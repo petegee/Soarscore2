@@ -1,6 +1,6 @@
 # Authentication & authorisation
 
-**Status:** in-progress — plan written 2026-09-14; WI-1 signed off 2026-09-15
+**Status:** Completed 2026-09-16 — plan written 2026-09-14; WI-1 signed off 2026-09-15
 
 ## What
 
