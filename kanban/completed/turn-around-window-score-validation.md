@@ -1,6 +1,6 @@
 # Story — Turn-around cap and window-sum plausibility warnings (field readout)
 
-**Status:** Backlog · **Raised:** 2026-09-30 from NdcScore
+**Status:** Completed · **Landed:** 2026-09-30 (WI-1–WI-5, as planned — no deviations).
 `kanban/backlog/turn-around-window-score-validation.md` (raised 2026-09-23,
 organiser feedback after an F3K evening). Counterpart story: the NdcScore item
 defers both rules engine-side (client law 2 — no client arithmetic) and forbids
