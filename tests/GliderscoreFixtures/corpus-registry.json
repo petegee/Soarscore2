@@ -234,7 +234,7 @@
     {
       "slug": "f5k-ni-round-2",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "modes": [{ "mode": "parity" }, { "mode": "parallel-run", "seed": "40-f5k" }],
       "sourceRef": "server-DB acquisition (extract/extract-mssql.py, WI-1 tooling, PII redaction on) + fixture provenance.json",
       "oracleRef": "server-persisted-progressive: expected-scores.json + expected-result.json (snapshot R1-R6; R7-R10 excluded)",
       "comparison": { "grains": ["raw", "normalised", "ranking"] },

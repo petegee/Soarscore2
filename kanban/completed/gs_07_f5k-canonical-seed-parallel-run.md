@@ -1,6 +1,6 @@
 # Story — Replay the F5K NI fixture under the canonical seed class
 
-**Status:** Backlog · **Raised:** 2026-10-01
+**Status:** Completed (2026-10-03) · **Raised:** 2026-10-01
 **Sequence:** GS 07/13 · Milestone 3: targeted seed witnesses
 **Dependencies:** GS 01 snapshot semantics, GS 02 complete-result comparison and
 GS 03 exact difference contracts. Use GS 04 registry/coverage tooling when landed.
@@ -43,16 +43,46 @@ measured end to end against this real event.
 
 ## Acceptance criteria
 
-- [ ] The published/adopted definition is the actual shipped `40-f5k` seed.
-- [ ] Snapshot and metric/binding provenance are checked mechanically.
-- [ ] All available result fields run under the complete comparison contract.
-- [ ] Every observed difference is exact and explained; expected candidates that
+- [x] The published/adopted definition is the actual shipped `40-f5k` seed.
+- [x] Snapshot and metric/binding provenance are checked mechanically.
+- [x] All available result fields run under the complete comparison contract.
+- [x] Every observed difference is exact and explained; expected candidates that
   do not occur remain provenance notes rather than dead ledger entries.
-- [ ] The historical F5K parity scenario remains independently covered.
-- [ ] Both-store strict GliderScore runs and fixture validation pass.
+- [x] The historical F5K parity scenario remains independently covered.
+- [x] Both-store strict GliderScore runs and fixture validation pass.
 
 ## Verification and completion
 
 Reuse comparison mutation/self-checks from GS 01–03. The new acceptance scenario
 is the real-data portability witness; add a domain regression only if triage
 finds a genuine scoring defect. Update coverage/debt and move to `completed/`.
+
+## Completion (2026-10-03)
+
+Measured outcome over the R1–R6 snapshot (R7–R10 prescribed-but-unentered,
+8 excluded group-cells): exactly 25 differences in 2 ledger entries —
+7 raw whole-point truncations (GS halves → whole, FAI 5.5.10.15) + 18
+normalised whole-point roundings (GS HalfUp-1dp → whole, incl. the r4g1p79
+boundary cross on own-truncation). The rulebook drop-from-7 never fires at
+6 rounds vs the club's GS Drop1At=5, so totals split but final placings are
+identical 80/75/82/79/102 — the ranking grain is empty. Drop policy, 30 s
+bonus-suppression guard, tie-breaks and floors are UNWITNESSED provenance
+notes, not ledger entries. No seed/engine defect found; no domain regression
+added. Bindings: minRounds 6 (in-window rounds flown), minPerGroup 2
+(smallest entered group, R6 G2), flyoffSize 1 (5.5.10 F12 silence,
+least-constraining, never exercised). Teams grain shut: UseTeams=false,
+measured 0/0. The historical F5K parity scenario is untouched and green.
+
+Proof, all local, strict mode throughout (`SOARSCORE_GS_LEDGER_MODE=strict`):
+new scenario `canonicalF5K` sqlite 1/1, postgres 1/1 (Testcontainers);
+full `Category=gliderscore` sqlite 19/19, postgres 19/19, zero skips each;
+`validate.py --index` corpus PASS (11 active, 1 skipped), `--self-test`
+29/29; `corpus.py regen --check` fresh, `--self-test` 16/16; contract suites
+(`CorpusCoverageTests` + `ExactDivergenceContractTests` +
+`CompleteResultOracleTests`) 77/77.
+
+Coverage/debt: registry gains the `parallel-run 40-f5k` mode; generated
+summaries re-ran (4 seed-witness pairs, 467 structured witness cells; seeds
+17 files, 4 witnessed / 13 uncovered; `40-f5k` witnessed 1 ledger, 2 entries /
+25 cells). No tech-debt change: the A/D pairing defects were already
+discharged, and triage found no new defect. Nothing committed.

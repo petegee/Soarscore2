@@ -317,6 +317,20 @@ public sealed class ReplayDriver(HttpClient client)
     ///              assertion about this club's practice.
     ///   targetTime = 600 — the comp's actual durTargetTime (the announced
     ///              10-minute target the fixture ran under).
+    ///
+    /// Derivations for the f5k pair (f5k-ni-round-2 ↔ 40-f5k.json, gs_07):
+    ///   minRounds  = 6  — the rounds actually flown (the oracle's scored
+    ///              window R1–R6; R7–R10 are prescribed-but-unentered per the
+    ///              GS 01 snapshot contract), matching the phase validity the
+    ///              seed resolves at finalisation.
+    ///   minPerGroup = 2 — the smallest group that will actually fly in the
+    ///              scored window (R6 G2 flies two; pilot 88's prescription-only
+    ///              slot restores the prescribed group to three).
+    ///   flyoffSize = 1  — 5.5.10 fixes no fly-off size (F12); least-
+    ///              constraining, never exercised (no fly-off drawn).
+    ///   nlh binds nothing — the seed's default (60) is the announced value:
+    ///              every F5KData row carries RefHeight 60 (TaskByRound guard).
+    ///   carryPenalties binds nothing — the standing KNOWN-UNEXERCISED SKIP.
     /// </summary>
     private static IReadOnlyList<(string Parameter, decimal Value)> DeriveParallelRunBindings(
         GliderscoreFixture fixture, ClassDefinition seed, IReadOnlyList<ScoresRow> drawnRows)
@@ -324,10 +338,29 @@ public sealed class ReplayDriver(HttpClient client)
         // The comp's actual shape, over the rows the realised draw keeps —
         // the same rows prescription will validate the seed's minPerGroup
         // against.
+        //
+        // gs_07 — the snapshot window scopes the "actually flown" measures:
+        // a snapshot fixture (f5k-ni-round-2: oracle scoredWindow R1–R6 of 10
+        // drawn) prescribes rounds it never enters, so the rounds actually
+        // flown are the in-window distinct RoundNos and the smallest group
+        // that will actually fly excludes prescription-only (never-entered)
+        // slots. Full-window fixtures are unaffected (their window spans the
+        // whole drawn range, so both measures reduce to the pre-gs_07 values).
+        var window = fixture.ExpectedResult.ScoredWindow;
+        var inWindow = window is null
+            ? drawnRows
+            : drawnRows.Where(r => r.RoundNo >= window.FirstRound && r.RoundNo <= window.LastRound).ToList();
         var largestActualGroup = drawnRows
             .GroupBy(r => (r.RoundNo, r.GroupNo))
             .Max(g => g.Count());
-        var roundsFlown = drawnRows.Select(r => r.RoundNo).Distinct().Count();
+        var roundsFlown = inWindow.Select(r => r.RoundNo).Distinct().Count();
+        var prescriptionOnly = (SyntheticPrescriptionOnlySlots.GetValueOrDefault(fixture.Slug) ?? [])
+            .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))
+            .ToHashSet();
+        var smallestEnteredGroup = inWindow
+            .Where(r => !prescriptionOnly.Contains((r.RoundNo, r.GroupNo, r.PilotNo)))
+            .GroupBy(r => (r.RoundNo, r.GroupNo))
+            .Min(g => g.Count());
 
         var binds = new List<(string Parameter, decimal Value)>();
 
@@ -352,6 +385,23 @@ public sealed class ReplayDriver(HttpClient client)
                 {
                     "groupSize" => (decimal)largestActualGroup,
                     "minRounds" => (decimal)roundsFlown,
+                    // gs_07 — minPerGroup: the smallest group that will
+                    // actually fly in the scored window (f5k-ni-round-2: R6 G2
+                    // flies two — provenance raggedness.groupSizes; pilot 88's
+                    // prescription-only slot restores the prescribed group to
+                    // three, so prescription validates). Matches the parity
+                    // definition's literal pin; safe under every reading —
+                    // prescription carries >= this many everywhere and the
+                    // flown reality never drops below it.
+                    "minPerGroup" => (decimal)smallestEnteredGroup,
+                    // gs_07 — flyoffSize = 1: 5.5.10 fixes no fly-off size
+                    // (F12 silence — SeedF5K.cs: the size is not fixed by the
+                    // rules), so 1 is the least-constraining
+                    // rulebook-consistent choice (the ales minNewGroup=1 and
+                    // f3j flyoffMinRounds=1 precedents). Never exercised — the
+                    // fly-off never draws on a single-phase prescription, so
+                    // promotion's TopN never resolves.
+                    "flyoffSize" => 1m,
                     "minNewGroup" => 1m,
                     // flyoffMinRounds = 1 — F3J.11 states no fly-off minimum
                     // (F12 — silence is a parameter); 1 is the

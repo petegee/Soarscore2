@@ -44,3 +44,10 @@ Feature: Parallel-running a GliderScore fixture under a seed competition class
     And the team standings match the GS team ladder exactly as the ledger triages
     And the witnessed split counts match the ledger's pins
     And every ledgered difference is a triaged rulebook-vs-local-practice difference with a citation
+
+  Scenario: The f5k-ni-round-2 parallel run under canonical F5K reports exactly the triaged differences
+    Given the fixture corpus manifest
+    When the harness parallel-runs the GliderScore fixture "f5k-ni-round-2" under the seed class "40-f5k"
+    Then the parallel-run verdict is exactly the triaged differences
+    And the final placings match the GliderScore oracle exactly
+    And every ledgered difference is a triaged rulebook-vs-local-practice difference with a citation
