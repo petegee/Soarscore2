@@ -73,12 +73,14 @@ public static class CorpusReplayRegistry
         new Dictionary<string, int>
         {
             ["f5j-christchurch-2019"] = 11,
+            ["f5j-nz-south-island"] = 11,
         };
 
     internal static readonly IReadOnlyDictionary<string, (string Instrument, string TapeFileName)> FallbackLandingTapes =
         new Dictionary<string, (string Instrument, string TapeFileName)>
         {
             ["f5j-christchurch-2019"] = ("nz-f3j-side", "tape-nz-f3j-side"),
+            ["f5j-nz-south-island"] = ("nz-f3j-side", "tape-nz-f3j-side"),
         };
 
     internal static readonly IReadOnlySet<string> FallbackSkipParityRoundBinds =

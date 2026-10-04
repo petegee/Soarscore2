@@ -214,12 +214,24 @@
     {
       "slug": "f5j-nz-south-island",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "modes": [{ "mode": "parity" }, { "mode": "parallel-run", "seed": "30-f5j" }],
       "sourceRef": "fixture provenance.json (NZ master slice) + extract/ staged tables",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R16 drawn, standings R1-R11)",
       "comparison": { "grains": ["raw", "normalised", "ranking"] },
       "evidenceLinks": ["ladder.py", "index.md f5j-nz-south-island bullet"],
-      "replay": {}
+      "replay": {
+        "parallelRun": {
+          "scoredWindowAssertion": {
+            "rounds": 11,
+            "basisRef": "ReplayDriver.cs ParallelRunScoredWindowRounds: the rollup window GS actually scored, rounds 1-11 (133 Updated rows; R12-16 are wholly-unflown placeholders); asserted against the fixture's own MAX(RoundNo where Updated=='True')."
+          },
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "ReplayDriver.cs ParallelRunLandingTapes: the NZ landing tape the fixture's landings were read on, declared for landingDistance via POST /declare-instruments (WI-0 landed contract); scale snapshotted via TapeMapping.ToReadingScale."
+          }
+        }
+      }
     },
     {
       "slug": "f3k-june-2020",

@@ -226,12 +226,12 @@ no fixture's coverage changed, only where each cell is owned:
 | f5j-christchurch-2019 | reconstructed-ladder (reconstructed) | R1–R18, finalised-full-including-unflown-placeholders | 324 | 324 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 8 entries/148 cells (scored window R1–R11) |
 | f5j-hawkes-bay-trials | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 288 | 288 | none | 0 (round, proven empty) | 0 | parity only |
 | f3k-southern-fling | reconstructed-ladder (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 0 (round, proven empty) | 0 | parity only |
-| f5j-nz-south-island | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 208 | 208 | none | 0 (round, proven empty) | 0 | parity only |
+| f5j-nz-south-island | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 208 | 208 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 6 entries/104 cells (scored window R1–R11) |
 | f3k-june-2020 | reconstructed-ladder (reconstructed) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw) | 0 (round, proven empty) | 0 | parity only |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
 | f3b-international | none (skipped) | — | n/a (no directory) | n/a | n/a | n/a | n/a | skipped |
 
-Corpus: 12 competitions (11 active, 1 skipped); 2807 archive rows; 2787 compared cells; 20 excluded-round cells uncompared; 29 ledgered divergence entries; 4 seed-witness pairs (4 ledgers landed, 467 structured witness cells); oracles 4 external / 7 reconstructed; team ladders 1.
+Corpus: 12 competitions (11 active, 1 skipped); 2807 archive rows; 2787 compared cells; 20 excluded-round cells uncompared; 29 ledgered divergence entries; 5 seed-witness pairs (5 ledgers landed, 571 structured witness cells); oracles 4 external / 7 reconstructed; team ladders 1.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

@@ -335,6 +335,52 @@ public sealed class ParallelRunSteps
             + $"{Environment.NewLine}{report.Render()}");
     }
 
+    // gs_09_f5j-south-island-seed-parallel-run.md — the exceptional-row
+    // witness leg. Unlike the christchurch pair (raw-exact on the declared
+    // scale), this pair's raw grain carries exactly the triaged floor cell:
+    // GS persists the clamp row's computed raw unfloored (-2026.0) while the
+    // seed floors the negative task raw to 0 per FAI 5.5.11.12 f. The raw
+    // grain must therefore be NON-empty and equal the declared raw set, and
+    // the normalised grain must equal its declared structured set — identity
+    // AND both pinned values in both directions (the verdict step asserts
+    // the global set-equality; this step asserts its raw/normalised legs
+    // with grain-scoped evidence).
+    [Then(@"^the exceptional raw row witnesses the rulebook floor exactly as the ledger triages$")]
+    public void ThenTheExceptionalRawRowWitnessesTheRulebookFloorExactlyAsTheLedgerTriages()
+    {
+        var report = Report();
+        var ledger = Ledger();
+
+        var rawComputed = report.ComputedDifferences
+            .Count(mismatch => mismatch.Grain == "raw");
+
+        rawComputed.Should().BePositive(
+            "the extreme-height clamp row is this pair's raw-grain product (GS -2026.0 unfloored vs the "
+            + "seed-run 0 floored per FAI 5.5.11.12 f) — an empty raw grain means the run did not witness "
+            + "the floor."
+            + $"{Environment.NewLine}{report.Render()}");
+
+        var declaredRaw = DeclaredCellCount(ledger, "raw");
+
+        rawComputed.Should().Be(declaredRaw,
+            $"the ledger's raw grain declares exactly {declaredRaw} witnessed difference cell(s) — every "
+            + "computed raw difference must equal a declared cell (identity and both pinned values)."
+            + $"{Environment.NewLine}{report.Render()}");
+
+        var normalisedComputed = report.ComputedDifferences
+            .Count(mismatch => mismatch.Grain == "normalised");
+
+        var declaredNormalised = DeclaredCellCount(ledger, "normalised");
+
+        declaredNormalised.Should().BePositive(
+            "the ledger's normalised grain must declare its exact witnessed difference set as structured cells.");
+
+        normalisedComputed.Should().Be(declaredNormalised,
+            $"the ledger's normalised grain declares exactly {declaredNormalised} witnessed difference cell(s) — "
+            + "every computed normalised difference must equal a declared cell (identity and both pinned values)."
+            + $"{Environment.NewLine}{report.Render()}");
+    }
+
     // gs_03 — the structured declared count for a grain: the distinct
     // (round, group, pilot, GS value, seed value) cells declared across the
     // grain's entries. No count is parsed from descriptive prose — the

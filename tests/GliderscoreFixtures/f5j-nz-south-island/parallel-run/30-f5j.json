@@ -1,0 +1,863 @@
+{
+  "pair": {
+    "fixture": "f5j-nz-south-island",
+    "seed": "30-f5j"
+  },
+  "seedClass": {
+    "name": "RC Electric Powered Thermal Duration Gliders",
+    "version": "FAI F5 Electric 2026 ed.2"
+  },
+  "provenance": {
+    "scoredWindowRounds": 11,
+    "parameterBindings": [],
+    "metricMappings": [
+      {
+        "metric": "overflySeconds",
+        "resolved": 0,
+        "mechanism": "seed-declared whenNotRecorded (Number 0), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map stays exactly the duration replay's and records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): seconds past the working time are what the timekeeper records; a flight landing within time has none. FAI 5.5.11.12 g — 'A zero score will be recorded for overflying the end of the Group's Working Time by more than one (1) minute' — and 5.5.11.12 k (no landing bonus when the model overflies the end of the working time) are the rulebook shape the seed's overflySeconds metric and its flightValidWhen/landing gates implement. Corroborated inside the foil's own data: the longest decoded flight is 599 s, inside the 600 s working time, so no row could carry a positive value."
+      },
+      {
+        "metric": "touchedByCompetitor",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine — no harness-emitted values.",
+        "justification": "P1: FAI 5.5.11.12 j — 'If during the landing procedure the model aircraft touches the competitor or his helper (or the team manager if present) or any deliberately placed obstruction, zero landing bonus must be allocated' — is an exception a helper records. No GS column records it on this fixture, so the benign value (no contact; the landing award stands per 5.5.11.12 h) is the negative recording. The seed declares the flag inside the conditional gating its landing lookup."
+      }
+    ],
+    "derivedMetrics": [
+      {
+        "metric": "startHeight",
+        "source": "Scores.FlightScoreDeduction",
+        "derivation": "P2 re-expression under the seed's metric name: a flown row with a positive payload captures startHeight = payload — the capture itself satisfies the seed's recordedness gate (Predicate.IsRecorded, add-recorded-predicate.md); a flown row with a zero payload would capture NOTHING, startHeight absent being the gate's false — the flight is cancelled and recorded as a zero score, still FLOWN (never exercised here — all 129 flown rows carry 81–1000 m). GS's FlightScoreDeduction column carries the start height on an F5J fixture ('misleadingly named', ladder.py:26-27).",
+        "justification": "FAI 5.5.11.12 d — 'The recorded Start Height in metres shall be truncated to the nearest metre' — the recorded quantity exists on every flown row here (81–1000 m); 5.5.11.12 e prices it (half a point per metre to 200 m, three points above). The seed's two-rate bands are byte-identical to GS's deduction. The height-less-zero outcome is FAI 5.5.11.7 e — 'the AMRT does not record any Start Height data' cancels the flight — carried by the seed's flightValidWhen recordedness gate (add-recorded-predicate.md: the rejected startHeightRecorded companion flag is gone)."
+      }
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.2.4.4"
+      }
+    ],
+    "notes": [
+      "Pairing is canonical F5J, not an inferred NDC classification: the fixture's GSCompClass is F5J at Lincoln NZ, a 16-drawn/11-scored-round club F5J comp — not 85c's 4-round NDC format (maxRounds 4, drops [] would erase the split). Per-pair NZ decision recorded in parallel-run-mapping.md; comps 45/135 pair identically.",
+      "No parameter bindings: the seed's two parameters (flyoffMaxGroup 14, flyoffMinRounds 3) both carry declared defaults bound at CompetitionSetup and neither is ever exercised — the fly-off never draws (second-phase draw refused; RankingEngine never reads promotion/finalRanking) — so DeriveParallelRunBindings' documented defaulted-parameter arm binds nothing and ParallelRunBindings is an empty dictionary, verified against this empty block.",
+      "Landing is NOT a derived metric: landingDistance carries the reading exactly as recorded (Scores.Landing), verbatim and naming the nz-f3j-side instrument, including 0 for the off-the-tape reading. The award is composed from the seed's own 5.5.11.12 h rows under the declared NZ.2.4.4 scale via the landed tape contract. GS scheme 11 is that same composition pre-composed (70/75/80/85/90/91–100 → 20/25/30/35/40/45/50 row for row over the fixture's 16 distinct recorded values) — a verification target for the composition, never adapter logic. The 29 off-the-tape zeros score 0 both sides (GS exact-match miss; seed OffScaleReading). A reading is not points (mark 55 would award 5) and not a claim about the physical tape's calibration.",
+      "WITNESSED — the extreme-height clamp row (the story's headline): R3/G3 SeqNo 2 PilotNo 99, launch height 1000 m (packed-mmss 714 → 434 s; landing 90 → award 40; penalty 100 + 3·800 = 2500; computed raw 434 + 40 − 2500 = −2026). GS persists the computed raw UNFLOORED at −2026.0 (pass-through identity, deferred-decisions.md §GliderScore replay harness D4) and normalises max(0, raw) → 0.0; the seed floors at the task-round grain per FAI 5.5.11.12 f ('Where the score is negative (below zero), a zero score will be recorded') BEFORE normalisation consumes it, so the seed-run raw is 0 and its normalised cell 0.0. Raw grain differs −2026 vs 0 (triaged entry); normalised agrees 0.0 vs 0.0. Only computed-negative row in the matrix; all other 128 flown raws are ≥ 0 on both sides.",
+      "Motor-restart row — observed zero, cause unproven (acceptance criterion): exactly one flagged row, R6/G1 SeqNo 2 PilotNo 131, F5JMotorReStarted=true with zero time, zero height, zero landing and Updated='True', beside Dur.F5JMotorRestartOption=1 (ladder.py asserts the knob and the all-zero score fields, and applies no scoring effect — the row is a zeroed no-flight contributing 0). What the flag proves: a restart was recorded and no flight time exists. What it does NOT prove: the FAI 5.5.11.7 g offence ('The propeller continued turning after the 30-second motor-run period') — the fixture carries no motor-run timing evidence, and GS's flag semantics are GS's own. The seed declares the propellerTurningAfterRun ZeroFlight penalty, but the harness emits NO infraction (Penalty is 0 on every row; the loud infraction-mapping refusal never fires). The seed-run zero arises from flight-lessness (zero time → no flight opened → NoResult ⇒ cell 0), exactly as GS's 0.0 — equivalent by construction, never a harness-emitted zeroing, and this replay does NOT validate the causal 7 g penalty branch.",
+      "75 m rows flight-less both sides: R2/G1 P79 and R5/G2 P99 carry LandingOver75m=true AND zero time/height/landing (both are among the four zero-time no-flights) with persisted 0.0 cells. The harness's zero-row rule (Time1Mins <= 0 → flight-less, no flight opened) makes them flight-less in the seed-run too — the landedWithin75m gate (FAI 5.5.11.7 d, whenNotRecorded true) is never evaluated on them and the harness maps no 75 m capture; absent resolves true. Cell 0 both sides. Equivalent; a provenance note. No other row carries the flag.",
+      "Zero-time no-flights (4 Updated rows, all cell 0 both sides): R1/G2 P79, R2/G1 P79 (75 m-flagged), R5/G2 P99 (75 m-flagged), R6/G1 P131 (motor-restart). Contrast set: the remaining 129 updated rows are genuine flights with positive time and height.",
+      "Overfly corroboration: the longest decoded flight is 599 s — nobody reached the 600 s working time, let alone overflew it — so the overflySeconds → 0 assumption is also what the foil's own data implies (FAI 5.5.11.12 g). The seed's 599 flight-points cap and its flightTime < 600 horn gate for the landing lookup never bind (no 600 reading exists).",
+      "The HalfUp-1dp grid is the christchurch rounding candidate materialised: GS normalises 1000·Raw/max HalfUp to 1 dp (effective GroupScoreDecimals 1 — all 129 positive NormalisedScore values match half-up rounding to exactly 1 dp) while the seed leaves the rulebook's exact values (FAI 5.5.11.12 l–m state no normalised rounding precision). It cascades into the ranking grain through the aggregate; a rounding-cascade disclosure, not a separate entry.",
+      "GS re-rounds Score and RawScore to GroupScoreDecimals (effective 1 dp, half-up) BEFORE comparing, then sorts Score DESC / RawScore DESC with ties displayed '=n' — the =n tie-display semantics vs the engine's exact-decimal ties.",
+      "R12–R16 declared outside the window: the fixture carries 16 rounds of rows but GS scored rounds 1–11 (MAX(RoundNo where Updated='True') = 11); R12–R16 are wholly-unflown placeholder rows whose persisted 0.0 oracle cells are deliberately outside the comparison universe (scoredWindowRounds 11), and a full-fixture run would let the seed's drop-from-5 eat a phantom zero and erase the witnessed split.",
+      "Draw shape — prescribed with SHOULD warnings (disclosed run shape, NOT a triaged difference): the baseline group shape G1=5/G2=4/G3=4 puts every drawn group below canonical F5J minPerGroup 6 (FAI 5.5.11.8.1 a, SHOULD-level), and R7/G1 flies 4 (SeqNos 1,2,4,5 — the vacant seat 3, occupant unknowable, left uninvented; R7 flies 4/5/4). Every round prescribes with a recorded SHOULD-level warning carried on PhaseDrawn.Warnings (should-level-minima-warn-dont-refuse.md). R7's gap is draw-realised only; aggregations are unaffected.",
+      "Penalties all 0 (G4 moot — the harness's loud infraction-mapping refusal never fires); no re-flights (OriginalRoundNo == RoundNo, ReFlightNo 0 everywhere); all 13 CompPilots carry Team='0' so the team mapping no-ops, and NbrForTeamScore=3 is never emulated, so the teams grain's gate stays shut (gs_10_teams-grain-parallel-comparison.md).",
+      "Class-total floor UNWITNESSED: the seed floors max(0, total − penalties) at class level (FloorTotalAtZero, FAI 5.5.11.12 n + 00-general-rules.md sec 6, owner decision 2026-09-30) — no negative post-deduction total exists in any oracle here (penalties 0, every total positive), so the floor never fires. A provenance note, NOT a ledger entry.",
+      "Partial-round history: pilot 86 flew once ever (R1/G3: 598 s, h=225 m, L95, raw 468.0, norm 838.7) and appears afterwards only as legitimately drawn placeholder rows (Updated='False') through rounds 2–16; his CompPilots.Retired stays false. Every other pilot flew all 11 scored rounds (11 Updated rows each, including the zero-time no-flights above). No pilot re-flew anywhere."
+    ]
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": 3,
+      "group": 3,
+      "pilotNo": 99,
+      "difference": "Extreme-height clamp row R3/G3 P99 (launch height 1000 m): GS persists the computed raw UNFLOORED at -2026.0 while the seed floors the negative task raw to 0 per the rulebook before normalisation consumes it. The single raw-grain witness of the pair.",
+      "citation": "Rulebook: FAI 5.5.11.12 f ('Where the score is negative (below zero), a zero score will be recorded') implemented by 30-f5j TaskD FloorAtZero (SeedF5J.cs:119, minimum-score-floor.md WI-3 — floor acts at the task-round grain BEFORE the group-score sentences). Local practice: GS pass-through identity — no option-0 floor replicated (deferred-decisions.md §GliderScore replay harness D4); comp 121's persisted RawScore is -2026.0 verbatim (ladder.py CLAMP_RAW_EXPECTED; expected-scores.json valuesAsPersisted). Normalisation agrees 0.0 both sides (GS max(0, raw) clamp; seed floored raw). Triage kind 1 — local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 99,
+          "gs": -2026.0,
+          "seed": 0
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Normalised-cell rounding grid: GS normalises 1000·Raw/max HalfUp to 1 dp (effective GroupScoreDecimals 1 — every scored cell lands on the grid) while the seed leaves the rulebook's exact values (full decimal expansion). Witnessed on every fractional cell of the window; cascades into the ranking grain through the aggregate. Declared as 91 structured cells (\"cells\": identity with pinned GS and seed-run values) — the exact witnessed set, measured 2026-10-04 on sqlite (143 normalised cells compared over the 11-round window; the 33 group-winner 1000.0 cells, the 15 zero cells and 4 already-on-grid cells compare exact, the 91 fractional cells differ).",
+      "citation": "Local practice: the club's GS grid rounds normalised cells HalfUp to 1 dp (stored GroupScoreDecimals null, effective 1, basis: all 129 positive NormalisedScore values match half-up rounding to exactly 1 dp). Rulebook: FAI 5.5.11.12 l–m normalise the group winner to 1000 and scale the rest by percentage, stating no normalised-score rounding precision — the f3j re-triage framing. Triage kind 1 — local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 970.1,
+          "seed": 970.1230228471001757469244288
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 104,
+          "gs": 304.9,
+          "seed": 304.9209138840070298769771529
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 131,
+          "gs": 705.6,
+          "seed": 705.62390158172231985940246046
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 158,
+          "gs": 982.4,
+          "seed": 982.4253075571177504393673111
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 134,
+          "gs": 836.6,
+          "seed": 836.6425992779783393501805054
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 137,
+          "gs": 919.7,
+          "seed": 919.6750902527075812274368231
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 77,
+          "gs": 483.0,
+          "seed": 482.97491039426523297491039427
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 673.8,
+          "seed": 673.83512544802867383512544803
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 86,
+          "gs": 838.7,
+          "seed": 838.7096774193548387096774194
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 983.4,
+          "seed": 983.4061135371179039301310044
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 83,
+          "gs": 936.2,
+          "seed": 936.2445414847161572052401747
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 104,
+          "gs": 903.1,
+          "seed": 903.0567685589519650655021834
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 954.3,
+          "seed": 954.2656112576956904133685136
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 131,
+          "gs": 900.6,
+          "seed": 900.61565523306948109058927
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 75,
+          "gs": 974.4,
+          "seed": 974.381625441696113074204947
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 134,
+          "gs": 968.2,
+          "seed": 968.197879858657243816254417
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 461.1,
+          "seed": 461.13074204946996466431095406
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 939.9,
+          "seed": 939.8625429553264604810996564
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 131,
+          "gs": 390.0,
+          "seed": 390.03436426116838487972508591
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 137,
+          "gs": 353.1,
+          "seed": 353.09278350515463917525773196
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 79,
+          "gs": 567.2,
+          "seed": 567.22689075630252100840336134
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 96,
+          "gs": 738.7,
+          "seed": 738.65546218487394957983193277
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 134,
+          "gs": 541.2,
+          "seed": 541.17647058823529411764705882
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 527.4,
+          "seed": 527.36318407960199004975124378
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 158,
+          "gs": 451.7,
+          "seed": 451.74129353233830845771144279
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 533.0,
+          "seed": 532.98611111111111111111111111
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 99,
+          "gs": 570.3,
+          "seed": 570.3125
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 134,
+          "gs": 396.7,
+          "seed": 396.70138888888888888888888889
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 75,
+          "gs": 911.9,
+          "seed": 911.9496855345911949685534591
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 96,
+          "gs": 510.5,
+          "seed": 510.4821802935010482180293501
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 158,
+          "gs": 889.9,
+          "seed": 889.9371069182389937106918239
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 708.3,
+          "seed": 708.33333333333333333333333333
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 131,
+          "gs": 619.8,
+          "seed": 619.79166666666666666666666667
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 658.0,
+          "seed": 657.98611111111111111111111111
+        },
+        {
+          "round": 5,
+          "group": 1,
+          "pilotNo": 79,
+          "gs": 882.6,
+          "seed": 882.6185101580135440180586907
+        },
+        {
+          "round": 5,
+          "group": 1,
+          "pilotNo": 104,
+          "gs": 687.4,
+          "seed": 687.35891647855530474040632054
+        },
+        {
+          "round": 5,
+          "group": 1,
+          "pilotNo": 137,
+          "gs": 248.3,
+          "seed": 248.3069977426636568848758465
+        },
+        {
+          "round": 5,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 839.9,
+          "seed": 839.9280575539568345323741007
+        },
+        {
+          "round": 5,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 449.6,
+          "seed": 449.6402877697841726618705036
+        },
+        {
+          "round": 5,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 797.9,
+          "seed": 797.9351032448377581120943953
+        },
+        {
+          "round": 5,
+          "group": 3,
+          "pilotNo": 131,
+          "gs": 541.3,
+          "seed": 541.2979351032448377581120944
+        },
+        {
+          "round": 5,
+          "group": 3,
+          "pilotNo": 134,
+          "gs": 803.8,
+          "seed": 803.8348082595870206489675516
+        },
+        {
+          "round": 6,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 992.1,
+          "seed": 992.1397379912663755458515284
+        },
+        {
+          "round": 6,
+          "group": 1,
+          "pilotNo": 99,
+          "gs": 948.5,
+          "seed": 948.4716157205240174672489083
+        },
+        {
+          "round": 6,
+          "group": 1,
+          "pilotNo": 104,
+          "gs": 993.9,
+          "seed": 993.8864628820960698689956332
+        },
+        {
+          "round": 6,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 854.1,
+          "seed": 854.1329011345218800648298217
+        },
+        {
+          "round": 6,
+          "group": 2,
+          "pilotNo": 134,
+          "gs": 859.0,
+          "seed": 858.9951377633711507293354943
+        },
+        {
+          "round": 6,
+          "group": 3,
+          "pilotNo": 80,
+          "gs": 996.3,
+          "seed": 996.3336388634280476626947754
+        },
+        {
+          "round": 6,
+          "group": 3,
+          "pilotNo": 96,
+          "gs": 653.5,
+          "seed": 653.52887259395050412465627864
+        },
+        {
+          "round": 6,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 184.2,
+          "seed": 184.23464711274060494958753437
+        },
+        {
+          "round": 7,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 322.9,
+          "seed": 322.8655544651619234543670265
+        },
+        {
+          "round": 7,
+          "group": 1,
+          "pilotNo": 99,
+          "gs": 418.1,
+          "seed": 418.05691854759568204121687929
+        },
+        {
+          "round": 7,
+          "group": 1,
+          "pilotNo": 158,
+          "gs": 740.9,
+          "seed": 740.92247301275760549558390579
+        },
+        {
+          "round": 7,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 767.3,
+          "seed": 767.30769230769230769230769231
+        },
+        {
+          "round": 7,
+          "group": 2,
+          "pilotNo": 137,
+          "gs": 234.6,
+          "seed": 234.61538461538461538461538462
+        },
+        {
+          "round": 7,
+          "group": 3,
+          "pilotNo": 75,
+          "gs": 752.1,
+          "seed": 752.07986688851913477537437604
+        },
+        {
+          "round": 7,
+          "group": 3,
+          "pilotNo": 131,
+          "gs": 732.1,
+          "seed": 732.11314475873544093178036606
+        },
+        {
+          "round": 7,
+          "group": 3,
+          "pilotNo": 134,
+          "gs": 627.3,
+          "seed": 627.28785357737104825291181364
+        },
+        {
+          "round": 8,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 991.0,
+          "seed": 991.0394265232974910394265233
+        },
+        {
+          "round": 8,
+          "group": 1,
+          "pilotNo": 83,
+          "gs": 924.7,
+          "seed": 924.7311827956989247311827957
+        },
+        {
+          "round": 8,
+          "group": 1,
+          "pilotNo": 134,
+          "gs": 291.2,
+          "seed": 291.21863799283154121863799283
+        },
+        {
+          "round": 8,
+          "group": 1,
+          "pilotNo": 158,
+          "gs": 924.7,
+          "seed": 924.7311827956989247311827957
+        },
+        {
+          "round": 8,
+          "group": 3,
+          "pilotNo": 79,
+          "gs": 995.4,
+          "seed": 995.4379562043795620437956204
+        },
+        {
+          "round": 8,
+          "group": 3,
+          "pilotNo": 99,
+          "gs": 991.8,
+          "seed": 991.7883211678832116788321168
+        },
+        {
+          "round": 8,
+          "group": 3,
+          "pilotNo": 131,
+          "gs": 362.2,
+          "seed": 362.22627737226277372262773723
+        },
+        {
+          "round": 9,
+          "group": 1,
+          "pilotNo": 83,
+          "gs": 900.4,
+          "seed": 900.3623188405797101449275362
+        },
+        {
+          "round": 9,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 802.5,
+          "seed": 802.5362318840579710144927536
+        },
+        {
+          "round": 9,
+          "group": 1,
+          "pilotNo": 99,
+          "gs": 818.8,
+          "seed": 818.8405797101449275362318841
+        },
+        {
+          "round": 9,
+          "group": 2,
+          "pilotNo": 79,
+          "gs": 787.0,
+          "seed": 786.95652173913043478260869565
+        },
+        {
+          "round": 9,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 808.7,
+          "seed": 808.6956521739130434782608696
+        },
+        {
+          "round": 9,
+          "group": 3,
+          "pilotNo": 77,
+          "gs": 992.0,
+          "seed": 992.0424403183023872679045093
+        },
+        {
+          "round": 9,
+          "group": 3,
+          "pilotNo": 134,
+          "gs": 884.2,
+          "seed": 884.1732979664014146772767462
+        },
+        {
+          "round": 9,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 829.4,
+          "seed": 829.354553492484526967285588
+        },
+        {
+          "round": 10,
+          "group": 1,
+          "pilotNo": 79,
+          "gs": 989.1,
+          "seed": 989.1402714932126696832579186
+        },
+        {
+          "round": 10,
+          "group": 1,
+          "pilotNo": 83,
+          "gs": 989.1,
+          "seed": 989.1402714932126696832579186
+        },
+        {
+          "round": 10,
+          "group": 1,
+          "pilotNo": 134,
+          "gs": 992.8,
+          "seed": 992.7601809954751131221719457
+        },
+        {
+          "round": 10,
+          "group": 1,
+          "pilotNo": 137,
+          "gs": 398.2,
+          "seed": 398.19004524886877828054298643
+        },
+        {
+          "round": 10,
+          "group": 2,
+          "pilotNo": 131,
+          "gs": 429.0,
+          "seed": 428.95683453237410071942446043
+        },
+        {
+          "round": 10,
+          "group": 2,
+          "pilotNo": 158,
+          "gs": 973.9,
+          "seed": 973.9208633093525179856115108
+        },
+        {
+          "round": 10,
+          "group": 3,
+          "pilotNo": 80,
+          "gs": 989.2,
+          "seed": 989.1989198919891989198919892
+        },
+        {
+          "round": 10,
+          "group": 3,
+          "pilotNo": 96,
+          "gs": 980.2,
+          "seed": 980.1980198019801980198019802
+        },
+        {
+          "round": 10,
+          "group": 3,
+          "pilotNo": 104,
+          "gs": 983.8,
+          "seed": 983.7983798379837983798379838
+        },
+        {
+          "round": 11,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 791.2,
+          "seed": 791.15044247787610619469026549
+        },
+        {
+          "round": 11,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 883.2,
+          "seed": 883.1858407079646017699115044
+        },
+        {
+          "round": 11,
+          "group": 1,
+          "pilotNo": 131,
+          "gs": 769.0,
+          "seed": 769.0265486725663716814159292
+        },
+        {
+          "round": 11,
+          "group": 1,
+          "pilotNo": 134,
+          "gs": 891.2,
+          "seed": 891.1504424778761061946902655
+        },
+        {
+          "round": 11,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 620.0,
+          "seed": 620.04662004662004662004662005
+        },
+        {
+          "round": 11,
+          "group": 2,
+          "pilotNo": 104,
+          "gs": 797.2,
+          "seed": 797.2027972027972027972027972
+        },
+        {
+          "round": 11,
+          "group": 2,
+          "pilotNo": 158,
+          "gs": 749.4,
+          "seed": 749.41724941724941724941724942
+        },
+        {
+          "round": 11,
+          "group": 3,
+          "pilotNo": 79,
+          "gs": 884.7,
+          "seed": 884.6863468634686346863468635
+        },
+        {
+          "round": 11,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 597.8,
+          "seed": 597.78597785977859778597785978
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 79,
+      "difference": "Final-placing split, pilot 79: GS rank 9 vs seed-run placing 8 (up 1). The pilot's lowest cells tie at 0.0 — R1/G2 and R2/G1, both zero-time no-flights (R2/G1 also carries the 75 m flag) — so the seed's drop eats a 0 and the aggregate is unchanged (GS 7831.0 vs seed-run Σ exact 7831.0665); the pilot rises relatively as the drop sheds rivals' positive cells, positioned by the HalfUp-1dp cascade. Covers the pilot’s rank-placement line and both tie-group membership lines.",
+      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum ties 0.0 across R1 and R2, so the Latest arm drops R2 (the later round).",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 79,
+          "gs": 9,
+          "seed": 8
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 79,
+          "gs": 9,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 79,
+          "gs": null,
+          "seed": 8
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 104,
+      "difference": "Final-placing split, pilot 104: GS rank 4 vs seed-run placing 3 (up 1). The seed drops the pilot's lowest round score — R1/G1 304.9, flown and uniquely lowest (next-lowest R5/G1 687.4, far beyond rounding-reorder reach) — while GS summed all 11; the HalfUp-1dp grid cascades through the aggregate at sub-0.05/cell level. Covers the pilot’s rank-placement line and both tie-group membership lines.",
+      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum is unique, arm untriggered.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 104,
+          "gs": 4,
+          "seed": 3
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 104,
+          "gs": 4,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 104,
+          "gs": null,
+          "seed": 3
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 134,
+      "difference": "Final-placing split, pilot 134: GS rank 8 vs seed-run placing 9 (down 1). The seed drops the pilot's lowest round score — R8/G1 291.2, flown and uniquely lowest (next-lowest R4/G1 396.7, far beyond rounding-reorder reach) — while GS summed all 11; the HalfUp-1dp grid cascades through the aggregate at sub-0.05/cell level. Covers the pilot’s rank-placement line and both tie-group membership lines.",
+      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum is unique, arm untriggered.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 134,
+          "gs": 8,
+          "seed": 9
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 134,
+          "gs": 8,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 134,
+          "gs": null,
+          "seed": 9
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 158,
+      "difference": "Final-placing split, pilot 158: GS rank 3 vs seed-run placing 4 (down 1). The seed drops the pilot's lowest round score — R3/G3 451.7, flown and uniquely lowest (next-lowest R7/G1 740.9, far beyond rounding-reorder reach) — while GS summed all 11; the HalfUp-1dp grid cascades through the aggregate at sub-0.05/cell level. Covers the pilot’s rank-placement line and both tie-group membership lines.",
+      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum is unique, arm untriggered.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 158,
+          "gs": 3,
+          "seed": 4
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 158,
+          "gs": 3,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 158,
+          "gs": null,
+          "seed": 4
+        }
+      ]
+    }
+  ]
+}
