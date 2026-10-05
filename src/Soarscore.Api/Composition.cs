@@ -22,6 +22,8 @@ using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Queries.Scoring;
+using Soarscore.Application.Queries.Tapes;
+using Soarscore.Application.Tapes;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -128,6 +130,14 @@ public static class Composition
         builder.Services.AddScoped<ICommandHandler<PublishClassDefinition, string>, PublishClassDefinitionHandler>();
         builder.Services.AddScoped<IQueryHandler<FindClassDefinitions, IReadOnlyList<ClassDefinitionSummary>>, FindClassDefinitionsHandler>();
         builder.Services.AddScoped<IQueryHandler<GetClassDefinition, ClassDefinition>, GetClassDefinitionHandler>();
+
+        // ss_tape-catalogue-on-the-wire.md WI-2: the read-only tape catalogue —
+        // one Singleton filled once at startup (TapeCatalogueHost below), read
+        // by both tape queries. No command, no event store, no lifecycle.
+        builder.Services.AddSingleton<TapeCatalogue>();
+        builder.Services.AddSingleton<ITapeCatalogue>(sp => sp.GetRequiredService<TapeCatalogue>());
+        builder.Services.AddScoped<IQueryHandler<FindTapes, IReadOnlyList<TapeView>>, FindTapesHandler>();
+        builder.Services.AddScoped<IQueryHandler<GetTape, TapeView>, GetTapeHandler>();
 
         builder.Services.AddScoped<ICommandHandler<CreateCompetition, CompetitionId>, CreateCompetitionHandler>();
         builder.Services.AddScoped<ICommandHandler<RegisterCompetitor, CompetitorId>, RegisterCompetitorHandler>();
@@ -251,6 +261,10 @@ public static class Composition
         // Registered hosted services start before the generic web host (Kestrel),
         // so the seed corpus is published before the API accepts a request.
         builder.Services.AddHostedService<Seeding.ClassCorpusSeederHost>();
+
+        // ss_tape-catalogue-on-the-wire.md WI-3: loads the frozen tape catalogue
+        // into the ITapeCatalogue singleton before Kestrel accepts requests.
+        builder.Services.AddHostedService<Seeding.TapeCatalogueHost>();
 
         // kanban/completed/cors-for-ndcscore-spa.md WI-1: cross-origin access for
         // the NDC companion SPA (~/Source/NdcScore), which is a pure web client of

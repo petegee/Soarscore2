@@ -1,6 +1,6 @@
 # Story — Tape catalogue on the wire (seed + serve)
 
-**Status:** Backlog
+**Status:** Completed
 **Raised:** 2026-10-06 — follow-up to `kanban/completed/seed-class-corpus-at-startup.md` (tapes deliberately excluded) and `kanban/completed/tape-points-landing-seeds.md` WI-2 (catalogue is test fixtures only).
 **Recommendation:** Option A (read-only ship + serve, no event store). Reasons below; plan is written for A.
 

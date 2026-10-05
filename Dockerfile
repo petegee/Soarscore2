@@ -20,11 +20,14 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app .
 
-# The frozen seed corpus — the sixteen FAI and NZ class definitions the seed
-# tool emits and byte-verifies. ClassCorpusSeederHost publishes them through
-# the ordinary PublishClassDefinition command at startup (idempotent by
-# content hash, so every boot is safe). Tapes are test fixtures, not
-# deployment data, and are excluded by .dockerignore.
+# The frozen seed corpus — the seventeen FAI and NZ class definitions the seed
+# tool emits and byte-verifies, plus the four landing tapes beside them.
+# ClassCorpusSeederHost publishes the classes through the ordinary
+# PublishClassDefinition command at startup (idempotent by content hash, so
+# every boot is safe); TapeCatalogueHost loads the tapes once into its
+# in-memory catalogue (ss_tape-catalogue-on-the-wire.md). The class readers
+# enumerate top-level *.json only, so the tapes subdirectory never enters the
+# class count.
 COPY tools/Soarscore.SeedData/json/ /app/seed/
 
 # SQLite database location (default store). For postgres instead:

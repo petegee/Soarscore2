@@ -385,8 +385,22 @@ internal static class Dummy
 
         var constructor = type.GetConstructors()
             .OrderBy(c => c.GetParameters().Length)
-            .FirstOrDefault()
-            ?? throw new Xunit.Sdk.XunitException($"Cannot build a dummy {type.Name}: no public constructor.");
+            .FirstOrDefault();
+
+        // ss_tape-catalogue-on-the-wire.md: FindTapes is the first parameterless
+        // message — a value type's implicit default constructor is invisible to
+        // GetConstructors, so build the default rather than failing the whole
+        // table. Content is irrelevant here: the property denies anonymous
+        // callers before any handler touches it.
+        if (constructor is null)
+        {
+            if (type.IsValueType)
+            {
+                return Activator.CreateInstance(type)!;
+            }
+
+            throw new Xunit.Sdk.XunitException($"Cannot build a dummy {type.Name}: no public constructor.");
+        }
 
         var arguments = constructor.GetParameters()
             .Select(p => Build(p.ParameterType, building, depth + 1))

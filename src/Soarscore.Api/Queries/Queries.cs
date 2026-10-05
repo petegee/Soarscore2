@@ -4,6 +4,8 @@ using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Queries.Scoring;
+using Soarscore.Application.Queries.Tapes;
+using Soarscore.Application.Tapes;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -21,6 +23,11 @@ public static class Queries
 
         app.MapQuery<FindClassDefinitions, IReadOnlyList<ClassDefinitionSummary>>("/class-definitions");
         app.MapQuery<GetClassDefinition, ClassDefinition>("/class-definition");
+
+        // ss_tape-catalogue-on-the-wire.md WI-2: the read-only tape catalogue
+        // (list + single get by file stem for the picker detail pane). GET only.
+        app.MapQuery<FindTapes, IReadOnlyList<TapeView>>("/tapes");
+        app.MapQuery<GetTape, TapeView>("/tape");
 
         app.MapQuery<FindCompetitions, IReadOnlyList<CompetitionSummary>>("/competitions");
         app.MapQuery<GetCompetition, CompetitionView>("/competition");

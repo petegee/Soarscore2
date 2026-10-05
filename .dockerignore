@@ -6,8 +6,6 @@ tests/
 tools/**
 !tools/Soarscore.SeedData/json
 !tools/Soarscore.SeedData/json/**
-tools/Soarscore.SeedData/json/tapes
-tools/Soarscore.SeedData/json/tapes/**
 docs/
 kanban/
 graphify-out/

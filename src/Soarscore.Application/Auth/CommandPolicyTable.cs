@@ -22,6 +22,7 @@ using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Queries.Scoring;
+using Soarscore.Application.Queries.Tapes;
 
 namespace Soarscore.Application.Auth;
 
@@ -89,6 +90,11 @@ public static class CommandPolicyTable
         // ---- Queries — D4: authenticated principal by default -----------------
         [typeof(FindClassDefinitions)] = new AuthenticatedPolicy(),
         [typeof(GetClassDefinition)] = new AuthenticatedPolicy(),
+        // ss_tape-catalogue-on-the-wire.md WI-2: the read-only tape catalogue —
+        // the D4 default (any authenticated caller). The view carries display
+        // scales only: no personal data, no organiser gate.
+        [typeof(FindTapes)] = new AuthenticatedPolicy(),
+        [typeof(GetTape)] = new AuthenticatedPolicy(),
         [typeof(FindCompetitions)] = new AuthenticatedPolicy(),
         [typeof(GetCompetition)] = new AuthenticatedPolicy(),
         [typeof(GetCompetitionEventLog)] = new AuthenticatedPolicy(),
