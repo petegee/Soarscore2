@@ -101,20 +101,46 @@ public class ConfigureCapturePolicyHandlerTests
 
     // ---- The decide's shape refusals surface verbatim ------------------------
 
-    [Fact]
-    public async Task A_non_AllowList_mode_with_capturers_surfaces_the_decides_capturersIgnored()
+    [Theory]
+    [InlineData(CapturePolicyMode.OrganisersOnly)]
+    [InlineData(CapturePolicyMode.AnyRegisteredPerson)]
+    [InlineData(CapturePolicyMode.CompetitorsOnly)]
+    [InlineData(CapturePolicyMode.OwnEntryOnly)]
+    public async Task A_non_AllowList_mode_with_capturers_surfaces_the_decides_capturersIgnored(CapturePolicyMode mode)
     {
         var (store, competitionId, people) = SeedCompetition();
         people.Seed(KnownPerson());   // a capturer that exists — the refusal is the decide's, not the existence check's
         var handler = Handler(store, people);
 
         var result = await handler.HandleAsync(
-            new ConfigureCapturePolicy(competitionId, new CapturePolicy(CapturePolicyMode.OrganisersOnly, [PersonId.New()])),
+            new ConfigureCapturePolicy(competitionId, new CapturePolicy(mode, [PersonId.New()])),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("competition.capturePolicy.capturersIgnored");
         Stream(store, competitionId.Value).Should().HaveCount(1);
+    }
+
+    [Theory]
+    [InlineData(CapturePolicyMode.CompetitorsOnly)]
+    [InlineData(CapturePolicyMode.OwnEntryOnly)]
+    public async Task A_competitor_mode_with_empty_capturers_appends_CapturePolicyConfigured(CapturePolicyMode mode)
+    {
+        var (store, competitionId, people) = SeedCompetition();
+        var handler = Handler(store, people);
+
+        var result = await handler.HandleAsync(
+            new ConfigureCapturePolicy(competitionId, new CapturePolicy(mode, [])),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(competitionId);
+
+        var stream = Stream(store, competitionId.Value);
+        stream.Should().HaveCount(2);
+        var configured = stream[1].Should().BeOfType<CapturePolicyConfigured>().Subject;
+        configured.Policy.Mode.Should().Be(mode);
+        configured.Policy.Capturers.Should().BeEmpty();
     }
 
     [Fact]

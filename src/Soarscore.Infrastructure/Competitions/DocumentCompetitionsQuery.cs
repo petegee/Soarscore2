@@ -9,6 +9,7 @@
 using JasperFx.Events.Documents;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.Competitions;
+using Soarscore.Domain.People;
 
 namespace Soarscore.Infrastructure.Competitions;
 
@@ -48,5 +49,27 @@ public sealed class DocumentCompetitionsQuery(IDocumentSessionFactory sessions) 
         await using var session = sessions.QuerySession();
         var all = await session.Query<CompetitionSummary>().ToListAsync(cancellationToken);
         return all.FirstOrDefault(s => s.Id == competitionRef)?.CapturePolicy;
+    }
+
+    // kanban/backlog/ss_capture-policy-modes.md WI-1 — the D10 capture-policy
+    // policy's second read (CompetitorsOnly / OwnEntryOnly). Same in-memory
+    // id-filter precedent as FindCapturePolicyAsync above and
+    // DocumentEntryQuery's header finding: PersonRef/CompetitionRef are
+    // strong-typed ids stored as nested JSON objects, so a server-side Where
+    // would duck-type straight onto a bare uuid. The row count is field-scale
+    // (one row per registered competitor ever), so loading every row and
+    // filtering in plain C# is the same legitimate trade the entry index
+    // makes. SingleOrDefault, not First: Decision 3's mapping is 0..1 (one
+    // person holds at most one competitor per competition —
+    // Competition.cs's ValidateNotAlreadyRegistered), so a second row is data
+    // corruption to surface, never an arbitrary pick for an authz decision.
+    public async Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default)
+    {
+        await using var session = sessions.QuerySession();
+        var all = await session.Query<CompetitionCompetitorRow>().ToListAsync(cancellationToken);
+        return all
+            .Where(r => r.CompetitionRef == competitionRef && r.PersonRef == personId)
+            .Select(r => new CompetitorLookup(r.Id, r.WithdrawnAt))
+            .SingleOrDefault();
     }
 }

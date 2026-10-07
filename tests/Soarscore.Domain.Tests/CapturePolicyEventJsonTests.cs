@@ -64,4 +64,21 @@ public class CapturePolicyEventJsonTests
             configured.At.Should().Be(At);
         });
     }
+
+    [Theory]
+    [InlineData(CapturePolicyMode.CompetitorsOnly)]
+    [InlineData(CapturePolicyMode.OwnEntryOnly)]
+    public void CapturePolicyConfigured_competitor_modes_round_trip_through_SoarscoreEventJson(CapturePolicyMode mode)
+    {
+        CompetitionEvent @event = new CapturePolicyConfigured(
+            new CapturePolicy(mode, []), At);
+
+        AssertRoundTrip(@event, "capturePolicyConfigured", reread =>
+        {
+            var configured = reread.Should().BeOfType<CapturePolicyConfigured>().Subject;
+            configured.Policy.Mode.Should().Be(mode);
+            configured.Policy.Capturers.Should().BeEmpty();
+            configured.At.Should().Be(At);
+        });
+    }
 }

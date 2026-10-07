@@ -77,9 +77,19 @@ public sealed class CapturePolicySteps
         var competitors = new List<CompetitorId>();
         for (var i = 0; i < count; i++)
         {
-            var personId = await AuthApi.PostCommandAsync<PersonId>(
-                Pete, "/register-person",
-                new RegisterPerson($"Pilot {slug}-{i}", new ContactDetails { Email = $"pilot-{slug}-{i}@example.com".ToLowerInvariant() }, null));
+            // ss_capture-policy-modes.md WI-4: competitor 1 is Tama — the
+            // persona whose token these features capture with — so the
+            // competitor-mode scenarios can exercise standing, withdrawal and
+            // own-entry binding against the Background's entry, which belongs
+            // to competitor 1. The pre-existing scenarios are unaffected: the
+            // default policy still refuses Tama (OrganisersOnly), the
+            // allow-list still admits them once named, and the machine-actor
+            // feature never involves Tama.
+            var personId = i == 0
+                ? await PersonIdOfAsync(AuthActors.Competitor)
+                : await AuthApi.PostCommandAsync<PersonId>(
+                    Pete, "/register-person",
+                    new RegisterPerson($"Pilot {slug}-{i}", new ContactDetails { Email = $"pilot-{slug}-{i}@example.com".ToLowerInvariant() }, null));
             competitors.Add(await AuthApi.PostCommandAsync<CompetitorId>(
                 Pete, "/register-competitor", new RegisterCompetitor(_state.CompetitionId, personId)));
         }
@@ -102,6 +112,21 @@ public sealed class CapturePolicySteps
         _state.EntryId = await AuthApi.PostCommandAsync<EntryId>(Pete, "/open-entry",
             new OpenEntry(_state.CompetitionId, 0, roundOrdinal, 1, groupId, _state.Competitors[competitorOrdinal - 1]));
         (await AuthApi.PostAsync(Pete, "/open-flight", new OpenFlight(_state.EntryId))).EnsureSuccessStatusCode();
+    }
+
+    [Given(@"^a reflight entry opened for competitor (\d+) in round (\d+), group (\d+) with its first flight open$")]
+    public async Task GivenAReflightEntryOpenedForCompetitorInRoundGroupWithFirstFlightOpen(
+        int competitorOrdinal, int roundOrdinal, int groupOrdinal)
+    {
+        // ss_capture-policy-modes.md WI-4: the cross-entry target — opened by
+        // the organiser (who passes every policy), so this Given works under
+        // any configured mode. Filler role, not Original: the drawn check is
+        // relaxed for reflight-role opens, so this holds whatever group the
+        // draw placed this competitor in.
+        var groupId = await AuthApi.ResolveGroupIdAsync(Pete, _state.CompetitionId.Value, roundOrdinal, groupOrdinal);
+        _state.OtherEntryId = await AuthApi.PostCommandAsync<EntryId>(Pete, "/open-entry",
+            new OpenEntry(_state.CompetitionId, 0, roundOrdinal, 1, groupId, _state.Competitors[competitorOrdinal - 1], Role: ReflightRole.Filler));
+        (await AuthApi.PostAsync(Pete, "/open-flight", new OpenFlight(_state.OtherEntryId))).EnsureSuccessStatusCode();
     }
 
     // ----------------------------------------------------------------- When
@@ -146,6 +171,76 @@ public sealed class CapturePolicySteps
             new CaptureMeasurement(_state.EntryId, sequence, "flightTime", MeasuredValue.Of((decimal)seconds)));
     }
 
+    // ss_capture-policy-modes.md WI-4 — the competitor-mode steps. Wording
+    // keeps clear of every neighbouring binding: "the other entry" and
+    // "their own entry" never collide with "the entry" or "flight N of the
+    // entry", and "tries to open" never collides with "the scorer tries".
+
+    [When(@"^Pete configures (competitors-only|own-entry-only) capture$")]
+    public async Task WhenPeteConfiguresCompetitorModeCapture(string mode)
+    {
+        var policyMode = mode == "competitors-only" ? CapturePolicyMode.CompetitorsOnly : CapturePolicyMode.OwnEntryOnly;
+        _state.LastResponse = await AuthApi.PostAsync(Pete, "/configure-capture-policy",
+            new ConfigureCapturePolicy(_state.CompetitionId, new CapturePolicy(policyMode, [])));
+        _state.LastResponse.EnsureSuccessStatusCode();
+    }
+
+    [When(@"^Tama withdraws as a competitor$")]
+    public async Task WhenTamaWithdrawsAsACompetitor()
+    {
+        // Competitor 1 is Tama (the competition Given) — withdrawal never
+        // closes (D6), so this runs under any configured mode.
+        (await AuthApi.PostAsync(Pete, "/withdraw-competitor",
+            new WithdrawCompetitor(_state.CompetitionId, _state.Competitors[0]))).EnsureSuccessStatusCode();
+    }
+
+    [When(@"^(Tama|FieldRig) tries to open an entry for competitor (\d+) in round (\d+), group (\d+)$")]
+    public async Task WhenSomeoneTriesToOpenAnEntry(string who, int competitorOrdinal, int roundOrdinal, int groupOrdinal)
+    {
+        var token = who == "Tama" ? TestJwt.ForPerson(AuthActors.Competitor) : TestJwt.ForPerson(AuthActors.Unlinked);
+        var groupId = await AuthApi.ResolveGroupIdAsync(Pete, _state.CompetitionId.Value, roundOrdinal, groupOrdinal);
+        _state.LastResponse = await AuthApi.PostAsync(token, "/open-entry",
+            new OpenEntry(_state.CompetitionId, 0, roundOrdinal, 1, groupId, _state.Competitors[competitorOrdinal - 1]));
+    }
+
+    [When(@"^Tama captures flightTime of (\d+) seconds on the other entry$")]
+    public async Task WhenTamaCapturesFlightTimeOnTheOtherEntry(int seconds)
+    {
+        _state.LastResponse = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Competitor), "/capture-measurement",
+            new CaptureMeasurement(_state.OtherEntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+    }
+
+    [When(@"^Tama opens a reflight entry for their own competitor in round (\d+), group (\d+)$")]
+    public async Task WhenTamaOpensAReflightEntryForTheirOwnCompetitor(int roundOrdinal, int groupOrdinal)
+    {
+        // Decision 3's acceptance proof: a reflight-role open of the caller's
+        // OWN entry is allowed. Same task-round as the Background entry —
+        // the handler's already-open guard only blocks Original opens, and
+        // the domain's drawn check is relaxed for reflight-role opens — so a
+        // 200 here is the policy allowing, end to end.
+        var groupId = await AuthApi.ResolveGroupIdAsync(Pete, _state.CompetitionId.Value, roundOrdinal, groupOrdinal);
+        _state.OwnEntryId = await AuthApi.PostCommandAsync<EntryId>(
+            TestJwt.ForPerson(AuthActors.Competitor), "/open-entry",
+            new OpenEntry(_state.CompetitionId, 0, roundOrdinal, 1, groupId, _state.Competitors[0], Role: ReflightRole.Filler));
+    }
+
+    [When(@"^Tama opens flight (\d+) on their own entry$")]
+    public async Task WhenTamaOpensFlightOnTheirOwnEntry(int sequence)
+    {
+        _state.LastResponse = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Competitor), "/open-flight", new OpenFlight(_state.OwnEntryId, sequence));
+        _state.LastResponse.EnsureSuccessStatusCode();
+    }
+
+    [When(@"^Tama captures flightTime of (\d+) seconds on their own entry$")]
+    public async Task WhenTamaCapturesFlightTimeOnTheirOwnEntry(int seconds)
+    {
+        _state.LastResponse = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Competitor), "/capture-measurement",
+            new CaptureMeasurement(_state.OwnEntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+    }
+
     // ----------------------------------------------------------------- Then
 
     [Then(@"^the capture is accepted$")]
@@ -158,6 +253,13 @@ public sealed class CapturePolicySteps
     {
         _state.LastResponse!.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await AuthApi.ProblemTitleAsync(_state.LastResponse)).Should().Be("auth.capturePolicy.denied");
+    }
+
+    [Then(@"^the response is 403 refusing with auth\.capturePolicy\.notOwnEntry$")]
+    public async Task ThenTheResponseIs403RefusingWithCapturePolicyNotOwnEntry()
+    {
+        _state.LastResponse!.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await AuthApi.ProblemTitleAsync(_state.LastResponse)).Should().Be("auth.capturePolicy.notOwnEntry");
     }
 
     [Then(@"^the entry holds two flights with flightTimes (\d+) and (\d+)$")]

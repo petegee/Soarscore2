@@ -185,6 +185,93 @@ public class AuthorizationPipelinePropertyTests
             .AuthorizeAsync(capture, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
     }
 
+    [Fact]
+    public void The_competitor_mode_decisions_are_invariant_under_arbitrary_captured_data_states()
+    {
+        // ss_capture-policy-modes.md WI-4 — the WI-10 property extended to the
+        // two competitor modes: the decision reads configuration (the policy,
+        // the caller's competitor standing) plus the target row's coordinate
+        // (its CompetitorRef — reused from competition resolution, never
+        // re-read), never what has been captured. So insertion, removal and
+        // reordering of other streams' capture rows must not move either
+        // decision — and the target row's own role must not either (Decision
+        // 3: any own entry, not Original-only).
+        var knownEntry = EntryId.New();
+        var capture = new CaptureMeasurement(knownEntry, FlightSequence: 1, Metric: "flightTime", MeasuredValue.Of(99m));
+
+        var owner = PersonId.New();
+        var ownCompetitor = CompetitorId.New();
+        var allowed = new FakeCurrentUser(IsAuthenticated: true, PersonId: owner, Provider: "mock", Subject: "owner");
+        var denied = new FakeCurrentUser(IsAuthenticated: true, PersonId: PersonId.New(), HeldRoles: [PersonRole.Competitor]);
+
+        var capturedDataState =
+            from noiseCount in Gen.Int[0, 20]
+            from phase in Gen.Int[0, 3]
+            from round in Gen.Int[1, 5]
+            from taskRound in Gen.Int[1, 5]
+            from role in Gen.Int[0, 2]
+            select (Noise: Enumerable.Range(0, noiseCount).Select(_ => EntryId.New()).ToArray(),
+                Phase: phase, Round: round, TaskRound: taskRound, Role: (ReflightRole)role);
+
+        foreach (var mode in new[] { CapturePolicyMode.CompetitorsOnly, CapturePolicyMode.OwnEntryOnly })
+        {
+            capturedDataState.Sample(state =>
+            {
+                var target = new EntrySummary(
+                    knownEntry, Competition, state.Phase, state.Round, state.TaskRound,
+                    GroupId.New(), ownCompetitor, state.Role);
+
+                var noiseRows = state.Noise
+                    .Select(id => new EntrySummary(
+                        id, Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
+                        GroupId.New(), CompetitorId.New(), ReflightRole.Original))
+                    .ToArray();
+
+                var baseline = new[] { target };
+                var inserted = baseline.Concat(noiseRows).ToArray();
+                var removed = baseline;
+                var reordered = noiseRows.Reverse().Prepend(target).ToArray();
+
+                var baselineOutcome = DecideForCompetitorMode(mode, capture, allowed, owner, ownCompetitor, baseline);
+                var deniedBaselineOutcome = DecideForCompetitorMode(mode, capture, denied, owner, ownCompetitor, baseline);
+
+                baselineOutcome.Allowed.Should().BeTrue(
+                    $"{mode}: this principal holds a live competitor — and the target row is their own");
+                deniedBaselineOutcome.Allowed.Should().BeFalse(
+                    $"{mode}: this principal holds no competitor here");
+
+                foreach (var variant in new[] { inserted, removed, reordered })
+                {
+                    DecideForCompetitorMode(mode, capture, allowed, owner, ownCompetitor, variant).Should().Be(baselineOutcome,
+                        $"{mode}: inserting, removing or reordering other streams' capture data must not move the decision");
+                    DecideForCompetitorMode(mode, capture, denied, owner, ownCompetitor, variant).Should().Be(deniedBaselineOutcome,
+                        $"{mode}: inserting, removing or reordering other streams' capture data must not move the decision");
+                }
+            });
+        }
+    }
+
+    private static AuthzOutcome DecideForCompetitorMode(
+        CapturePolicyMode mode,
+        CaptureMeasurement capture,
+        ICurrentUser user,
+        PersonId owner,
+        CompetitorId ownCompetitor,
+        IReadOnlyList<EntrySummary> rows)
+    {
+        var competitions = new FakeCompetitionsQuery();
+        competitions.SeedCapturePolicy(Competition, new CapturePolicy(mode, []));
+        competitions.SeedCompetitor(Competition, owner, new CompetitorLookup(ownCompetitor, WithdrawnAt: null));
+        var entries = new FakeEntryQuery();
+        foreach (var row in rows)
+        {
+            entries.Seed(row);
+        }
+
+        return PipelineFor(user, competitions, entries)
+            .AuthorizeAsync(capture, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+    }
+
     private static ICurrentUser PrincipalFor(int state) => state switch
     {
         Anonymous => new FakeCurrentUser(),

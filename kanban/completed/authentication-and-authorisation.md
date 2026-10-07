@@ -191,7 +191,7 @@ stored on the Competition aggregate and projected into the competitions read
 model:
 
 ```
-enum CapturePolicyMode { OrganisersOnly, AnyRegisteredPerson, AllowList }
+enum CapturePolicyMode { OrganisersOnly, AnyRegisteredPerson, AllowList, CompetitorsOnly, OwnEntryOnly }
 record CapturePolicy(CapturePolicyMode Mode, IReadOnlyList<PersonId> Capturers)
 ```
 
@@ -206,12 +206,37 @@ Evaluation for a capture command, in order (first match wins):
 5. Mode `AnyRegisteredPerson` → allow.
 6. Mode `AllowList` → allow iff `Capturers` contains the acting `PersonId`,
    else deny.
+7. Mode `CompetitorsOnly` → allow iff the caller's `PersonId` holds a live
+   (non-withdrawn) competitor in this competition, else deny
+   `auth.capturePolicy.denied` — withdrawn competitors are denied at the
+   policy, same as non-competitors. Any live competitor may enter scores
+   for anyone.
+8. Mode `OwnEntryOnly` → step 7's competitor gate first (same code); then
+   entry binding — the caller may open, capture and amend only entries of
+   their own competitor, whatever the entry's role (`Original`/`Entitled`/
+   `Filler` all count, so make-ups keep working). A caller with no live
+   competitor is denied regardless of whose `competitorRef` is in the body
+   (no probing/ghost opens). Entry mismatch denies
+   `auth.capturePolicy.notOwnEntry` (403): an `OpenEntry` body naming
+   another competitor, or an entry-scoped command whose index row belongs
+   to another competitor.
+
+`Capturers` stays empty/ignored for both competitor modes (the existing
+`capturersIgnored` validation).
 
 The policy reads **only** competition configuration and the principal — never
-task-round state, never what has been captured (NFR-4). A competition with no
+task-round state, never what has been captured (NFR-4). Competitor
+membership — including withdrawal — *is* configuration, so a withdrawal
+flipping a caller's authorisation mid-contest is the accepted configuration
+change, recorded here; the entry binding reads a coordinate (the index row's
+`CompetitorRef`), never captured state. A competition with no
 configured policy evaluates as `OrganisersOnly` (the safe default; today's
 single-operator behaviour). Reconfiguration is allowed at any time, including
 mid-contest; it changes *who may enter*, never *what has been entered*.
+
+Competition-list data is unchanged: no roster/summary widening — cards show
+Score optimistically and the area gate + API refuse honestly (Decision 8 of
+`kanban/backlog/ss_capture-policy-modes.md`).
 
 **D11 — Mock OIDC (`mock` mode) is the shipped enforcement path with a local
 issuer, plus dev personas.** Owner requirement (2026-09-14): a config item
@@ -676,6 +701,7 @@ folder, `wwwroot/integrators-guide.html`.
    handler/query registrations beside the existing blocks in `Composition.cs`.
 8. **Status codes** — `StatusCodeFor` gains: `auth.notAuthenticated` → 401,
    `auth.forbidden` → 403, `auth.capturePolicy.denied` → 403,
+   `auth.capturePolicy.notOwnEntry` → 403 (ss_capture-policy-modes step 8),
    `auth.policyMissing` → 500 (fail-closed bug alarm — the totality test
    should make this unreachable),
    `person.lastOrganiser` → 409; `person.roleAlreadyHeld` → 409.

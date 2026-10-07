@@ -38,6 +38,9 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
     private static readonly ClassDefinition F5LDefinition = Corpus.All.Single(c => c.FileName == "60-f5l").Definition;
     private static readonly ClassDefinition F3FDefinition = Corpus.All.Single(c => c.FileName == "70-f3f").Definition;
+    private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
+    private static readonly ClassDefinition F5KDefinition = Corpus.All.Single(c => c.FileName == "40-f5k").Definition;
+    private static readonly ClassDefinition NZMDefinition = Corpus.All.Single(c => c.FileName == "80-nz-m-ales200").Definition;
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
     {
@@ -136,6 +139,79 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         fetched.Value.Competition.Competitors.Should().HaveCount(3);
         fetched.Value.Competition.Competitors.Single(c => c.Id == first.Value).WithdrawnAt.Should().NotBeNull();
         fetched.Value.Competition.Competitors.Where(c => c.Id != first.Value).Should().OnlyContain(c => c.WithdrawnAt == null);
+    }
+
+    [Fact]
+    public async Task FindCompetitorForPerson_resolves_live_and_withdrawn_competitors_and_misses()
+    {
+        var competitionId = await CreateCompetitionAsync(fixture, F3KDefinition, "Competitor Lookup");
+        var personLive = await RegisterPersonAsync(fixture, "pilot-lookup-live@example.com");
+        var personWithdrawn = await RegisterPersonAsync(fixture, "pilot-lookup-withdrawn@example.com");
+        var personOutsider = await RegisterPersonAsync(fixture, "pilot-lookup-outsider@example.com");
+
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var live = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personLive), TestContext.Current.CancellationToken);
+        var outgoing = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personWithdrawn), TestContext.Current.CancellationToken);
+        live.IsSuccess.Should().BeTrue();
+        outgoing.IsSuccess.Should().BeTrue();
+
+        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock());
+        var withdrawn = await withdrawHandler.HandleAsync(new WithdrawCompetitor(competitionId, outgoing.Value), TestContext.Current.CancellationToken);
+        withdrawn.IsSuccess.Should().BeTrue();
+
+        // A live competitor resolves to their competitor id with no
+        // withdrawal marker — the CompetitorsOnly allow case's lookup.
+        var foundLive = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
+            competitionId, personLive, TestContext.Current.CancellationToken);
+        foundLive.Should().NotBeNull();
+        foundLive!.CompetitorRef.Should().Be(live.Value);
+        foundLive.WithdrawnAt.Should().BeNull();
+
+        // A withdrawn competitor still resolves (the row is a record, never a
+        // removal) but carries WithdrawnAt — the policy denies on exactly
+        // that marker (ss_capture-policy-modes.md Decision 2).
+        var foundWithdrawn = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
+            competitionId, personWithdrawn, TestContext.Current.CancellationToken);
+        foundWithdrawn.Should().NotBeNull();
+        foundWithdrawn!.CompetitorRef.Should().Be(outgoing.Value);
+        foundWithdrawn.WithdrawnAt.Should().NotBeNull();
+
+        // A person never registered in this competition is a miss, not a
+        // null-shaped row — the policy denies that case outright (Decision 5).
+        var outsider = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
+            competitionId, personOutsider, TestContext.Current.CancellationToken);
+        outsider.Should().BeNull();
+
+        // As is a lookup against a competition that never existed.
+        var elsewhere = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
+            CompetitionId.New(), personLive, TestContext.Current.CancellationToken);
+        elsewhere.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task FindCompetitorForPerson_is_scoped_to_the_competition()
+    {
+        var first = await CreateCompetitionAsync(fixture, F5KDefinition, "Lookup Scope One");
+        var second = await CreateCompetitionAsync(fixture, NZMDefinition, "Lookup Scope Two");
+        var person = await RegisterPersonAsync(fixture, "pilot-lookup-scope@example.com");
+
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var firstId = await registerHandler.HandleAsync(new RegisterCompetitor(first, person), TestContext.Current.CancellationToken);
+        var secondId = await registerHandler.HandleAsync(new RegisterCompetitor(second, person), TestContext.Current.CancellationToken);
+        firstId.IsSuccess.Should().BeTrue();
+        secondId.IsSuccess.Should().BeTrue();
+
+        // The same person holds a different competitor per competition, and
+        // each lookup resolves only its own — the OwnEntryOnly binding key is
+        // competition-scoped, never a person-global identity.
+        var inFirst = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
+            first, person, TestContext.Current.CancellationToken);
+        var inSecond = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
+            second, person, TestContext.Current.CancellationToken);
+        inFirst.Should().NotBeNull();
+        inSecond.Should().NotBeNull();
+        inFirst!.CompetitorRef.Should().Be(firstId.Value);
+        inSecond!.CompetitorRef.Should().Be(secondId.Value);
     }
 
     [Fact]

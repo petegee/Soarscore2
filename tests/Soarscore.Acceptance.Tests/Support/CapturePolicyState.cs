@@ -23,6 +23,19 @@ public sealed class CapturePolicyState
 
     public EntryId EntryId { get; set; }
 
+    /// <summary>
+    /// ss_capture-policy-modes.md WI-4: a second entry belonging to another
+    /// competitor — the cross-entry target the own-mode scenarios capture
+    /// against and Tama is refused on.
+    /// </summary>
+    public EntryId OtherEntryId { get; set; }
+
+    /// <summary>
+    /// ss_capture-policy-modes.md WI-4: the reflight-role entry Tama opens
+    /// for their own competitor — the any-own-entry (any role) proof.
+    /// </summary>
+    public EntryId OwnEntryId { get; set; }
+
     /// <summary>Persona slug → PersonId, resolved by idempotent link-sign-in.</summary>
     public Dictionary<string, PersonId> PersonIds { get; } = new();
 

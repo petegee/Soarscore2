@@ -130,6 +130,12 @@ public static class EndpointRouteBuilderExtensions
         "auth.notAuthenticated" => StatusCodes.Status401Unauthorized,
         "auth.forbidden" => StatusCodes.Status403Forbidden,
         "auth.capturePolicy.denied" => StatusCodes.Status403Forbidden,
+        // ss_capture-policy-modes.md WI-2 (D10 step 8): the own-entry refusal
+        // is an authorisation refusal like the rest of the capture-policy
+        // family — 403 with the existing auth.* ProblemDetails shape (title is
+        // the stable code), never the 400 default. Without this row the new
+        // code would fall into the default bucket.
+        "auth.capturePolicy.notOwnEntry" => StatusCodes.Status403Forbidden,
         // Security review 2026-09-16. 403 not 401: the identity itself
         // validated — what is untrustworthy is the token's unverified email
         // claim, which is the caller's token to fix at the IdP.

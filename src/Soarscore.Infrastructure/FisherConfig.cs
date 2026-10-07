@@ -100,6 +100,10 @@ public static class FisherConfig
             opts.Projections.Add(new FisherPersonIdentityProjection(), ProjectionLifecycle.Inline, "PersonIdentityProjection");
             opts.Projections.Add(new FisherClassDefinitionSummaryProjection(), ProjectionLifecycle.Inline, "ClassDefinitionSummaryProjection");
             opts.Projections.Add(new FisherCompetitionSummaryProjection(), ProjectionLifecycle.Inline, "CompetitionSummaryProjection");
+            // ss_capture-policy-modes.md WI-1 — the Fisher twin of
+            // MartenConfig.cs's competitor-rows registration above: same
+            // Inline projection under the same pinned name on both backends.
+            opts.Projections.Add(new FisherCompetitionCompetitorRowProjection(), ProjectionLifecycle.Inline, "CompetitionCompetitorProjection");
             opts.Projections.Add(new FisherEntryIndexProjection(), ProjectionLifecycle.Inline, "EntryIndexProjection");
         });
 

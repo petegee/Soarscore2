@@ -30,3 +30,29 @@ Feature: Capture policy
     And Tama captures flightTime of 380 seconds on flight 2 of the entry
     And Tama captures flightTime of 412 seconds on the entry
     Then the entry holds two flights with flightTimes 412 and 380
+
+  Scenario: Competitors-only lets any live competitor capture, nobody else
+    When Pete configures competitors-only capture
+    And Tama captures flightTime of 412 seconds on the entry
+    Then the capture is accepted
+    When FieldRig captures flightTime of 300 seconds on the entry
+    Then the response is 403 refusing with auth.capturePolicy.denied
+    When Tama withdraws as a competitor
+    And Tama captures flightTime of 412 seconds on the entry
+    Then the response is 403 refusing with auth.capturePolicy.denied
+
+  Scenario: Own-entry-only binds each competitor to their own entry
+    Given a reflight entry opened for competitor 2 in round 1, group 1 with its first flight open
+    When Pete configures own-entry-only capture
+    And Tama captures flightTime of 412 seconds on the entry
+    Then the capture is accepted
+    When Tama captures flightTime of 412 seconds on the other entry
+    Then the response is 403 refusing with auth.capturePolicy.notOwnEntry
+    When Tama tries to open an entry for competitor 2 in round 1, group 1
+    Then the response is 403 refusing with auth.capturePolicy.notOwnEntry
+    When FieldRig tries to open an entry for competitor 2 in round 1, group 1
+    Then the response is 403 refusing with auth.capturePolicy.denied
+    When Tama opens a reflight entry for their own competitor in round 1, group 1
+    And Tama opens flight 1 on their own entry
+    And Tama captures flightTime of 380 seconds on their own entry
+    Then the capture is accepted

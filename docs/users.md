@@ -103,7 +103,10 @@ interest), so they remain an indirect user by design.
 Whether a given person may enter scores is **per-competition capture policy** —
 competition configuration decided by the organiser (owner decision
 2026-09-14). The default policy keeps score entry with the organisers; a
-competition may widen it to named scorers or to every registered person. The
+competition may widen it to named scorers or to every registered person. A
+competitors-only policy lets any entered pilot score anyone, so pilots can
+score each other without a hand-maintained allow-list. An own-entry policy
+tightens that to each pilot entering only their own card. The
 'Multiple Hats' rule stands unchanged: the software's Organiser role covers
 the Contest Director's officiating authority for v1, and who may *enter*
 scores is governed by the competition's capture policy, not by the role a

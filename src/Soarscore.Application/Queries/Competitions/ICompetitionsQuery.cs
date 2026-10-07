@@ -9,6 +9,7 @@
 // listing/filtering a single stream cannot answer.
 
 using Soarscore.Domain.Competitions;
+using Soarscore.Domain.People;
 
 namespace Soarscore.Application.Queries.Competitions;
 
@@ -25,4 +26,15 @@ public interface ICompetitionsQuery
     /// through the organiser half.
     /// </summary>
     Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The caller's standing in this competition (kanban/backlog/
+    /// ss_capture-policy-modes.md WI-1, D10): which competitor a person holds
+    /// plus whether that competitor has withdrawn. Null when the person holds
+    /// no competitor here — the policy denies that case outright (a
+    /// no-competitor caller may not open entries for anyone, Decision 5).
+    /// Read-model-only, like FindCapturePolicyAsync: the policy never folds a
+    /// stream for this.
+    /// </summary>
+    Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default);
 }

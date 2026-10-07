@@ -253,7 +253,8 @@ defects when present. Status: codes ending <code>.notFound</code> →
 <code>concurrencyConflict</code> /
 <code>uniqueConstraintViolation</code> → <strong>409</strong>;
 <code>auth.notAuthenticated</code> → <strong>401</strong>;
-<code>auth.forbidden</code> / <code>auth.capturePolicy.denied</code> →
+<code>auth.forbidden</code> / <code>auth.capturePolicy.denied</code> /
+<code>auth.capturePolicy.notOwnEntry</code> →
 <strong>403</strong>; <code>person.lastOrganiser</code> /
 <code>person.roleAlreadyHeld</code> → <strong>409</strong>;
 <code>auth.policyMissing</code> → <strong>500</strong> (see §3); else
@@ -592,7 +593,14 @@ hold.</td>
 <td><code>auth.capturePolicy.denied</code></td>
 <td><strong>403</strong></td>
 <td>The competition's capture policy does not admit this person as a
-scorer.</td>
+scorer — including a withdrawn or non-competitor under a
+competitors-only or own-entry policy.</td>
+</tr>
+<tr>
+<td><code>auth.capturePolicy.notOwnEntry</code></td>
+<td><strong>403</strong></td>
+<td>Own-entry policy: the entry belongs to another competitor — each
+competitor may enter only their own entry, whatever its role.</td>
 </tr>
 <tr>
 <td><code>auth.signIn.emailNotVerified</code></td>
@@ -666,8 +674,12 @@ everything; the last Organiser cannot be revoked. Who a person played at
 a contest (CD, scorer) is unrelated to what they may call.</li>
 <li><strong>Capture policy</strong> — per-competition configuration
 naming who may enter scores: <code>OrganisersOnly</code> (the default),
-<code>AnyRegisteredPerson</code>, or an explicit
-<code>AllowList</code> of people. An organiser always passes; the policy
+<code>AnyRegisteredPerson</code>, an explicit
+<code>AllowList</code> of people, <code>CompetitorsOnly</code> (any live
+competitor may score anyone; withdrawn competitors are denied at the
+policy), or <code>OwnEntryOnly</code> (each competitor only their own
+entry, any role — another competitor's entry is refused with
+<code>auth.capturePolicy.notOwnEntry</code>). An organiser always passes; the policy
 is reconfigurable mid-contest via
 <code>/configure-capture-policy</code>, and it gates <em>who may
 enter</em>, never <em>what has been entered</em> (NFR-4).</li>

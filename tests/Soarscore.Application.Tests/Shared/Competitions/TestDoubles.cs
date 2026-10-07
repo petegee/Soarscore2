@@ -11,6 +11,7 @@
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
+using Soarscore.Domain.People;
 
 namespace Soarscore.Application.Tests.Shared.Competitions;
 
@@ -103,6 +104,18 @@ internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
 
     public Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default) =>
         Task.FromResult(_capturePolicies.GetValueOrDefault(competitionRef));
+
+    // ss_capture-policy-modes.md WI-1 port addition. A seeded map keyed by
+    // (competition, person): a missing key reads as "holds no competitor",
+    // exactly what the real read returns for a never-registered person — and
+    // the capture-policy policy denies that case outright (Decision 5).
+    private readonly Dictionary<(CompetitionId CompetitionRef, PersonId PersonRef), CompetitorLookup> _competitors = [];
+
+    public void SeedCompetitor(CompetitionId competitionRef, PersonId personId, CompetitorLookup lookup) =>
+        _competitors[(competitionRef, personId)] = lookup;
+
+    public Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_competitors.GetValueOrDefault((competitionRef, personId)));
 }
 
 /// <summary>Hand-written fake (LADR-0003 "Doubles") — resolves handlers from a fixed dictionary, no real DI container.</summary>

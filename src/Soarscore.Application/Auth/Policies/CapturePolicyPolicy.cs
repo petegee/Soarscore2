@@ -1,13 +1,18 @@
 // authentication-and-authorisation.md WI-5 — the capture path's policy (the
 // §Per-command policy table's C kind): OpenEntry and the three entry-scoped
-// capture commands. The evaluation is D10's six steps, IN ORDER (first match
+// capture commands. The evaluation is D10's eight steps, IN ORDER (first match
 // wins) — the order is load-bearing: the organiser pass precedes every
-// read-model read, so an organiser never pays for one.
+// read-model read, so an organiser never pays for one; the unlinked deny
+// precedes the competitor lookup, so a nobody never pays for one either.
 //
 // NFR-4 is why this policy is shaped the way it is: it reads ONLY competition
-// configuration (the policy itself) and the principal — never task-round
-// state, never what has been captured — so a capture's authorisation is
-// invariant under the order captures arrive. WI-10 pins that as a property.
+// configuration (the policy itself plus competitor membership — a withdrawal
+// flipping auth is the accepted configuration change, recorded in D10) and
+// coordinates (the EntrySummary row's CompetitorRef, already loaded to
+// resolve the entry-scoped competition and reused, never re-read) — never
+// task-round state, never what has been captured — so a capture's
+// authorisation is invariant under the order captures arrive. WI-10 pins that
+// as a property.
 //
 // Two deliberate non-denials:
 //   • entry not found ⇒ ALLOW THROUGH. The handler's stream load produces the
@@ -28,6 +33,7 @@
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
+using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 
@@ -52,8 +58,10 @@ public sealed class CapturePolicyPolicy : ICommandPolicy
 
         // Resolve the competition the capture addresses: competition-scoped
         // commands carry it; entry-scoped commands resolve it through the
-        // entry index.
+        // entry index. The row is retained: OwnEntryOnly (D10 step 8) reuses
+        // its CompetitorRef for entry binding — no second query.
         CompetitionId? competitionRef;
+        EntrySummary? entryRow = null;
         if (command is ICompetitionScopedCommand competitionScoped)
         {
             competitionRef = competitionScoped.CompetitionRef;
@@ -83,6 +91,7 @@ public sealed class CapturePolicyPolicy : ICommandPolicy
             }
 
             competitionRef = matches[0].CompetitionRef;
+            entryRow = matches[0];
         }
         else
         {
@@ -124,8 +133,73 @@ public sealed class CapturePolicyPolicy : ICommandPolicy
         }
 
         // D10 step 6 — the allow-list: allow iff the acting PersonId is on it.
-        return policy.Capturers.Contains(personId)
-            ? AuthzOutcome.Allow()
-            : AuthzOutcome.Deny("auth.capturePolicy.denied", "This competition's capture policy does not allow-list this person to enter scores.");
+        if (policy.Mode == CapturePolicyMode.AllowList)
+        {
+            return policy.Capturers.Contains(personId)
+                ? AuthzOutcome.Allow()
+                : AuthzOutcome.Deny("auth.capturePolicy.denied", "This competition's capture policy does not allow-list this person to enter scores.");
+        }
+
+        // D10 steps 7–8 — the competitor modes (ss_capture-policy-modes.md):
+        // both start from the same competitor gate — the caller's standing in
+        // this competition via FindCompetitorForPersonAsync (read-model-only,
+        // the same ICompetitionsQuery port as the policy read above, so no
+        // new missing-port shape). Missing (holds no competitor) or withdrawn
+        // denies with auth.capturePolicy.denied — a no-competitor caller may
+        // not open entries for anyone either (Decision 5: denies regardless
+        // of whose competitorRef is in the body, so no probing/ghost opens).
+        if (policy.Mode == CapturePolicyMode.CompetitorsOnly || policy.Mode == CapturePolicyMode.OwnEntryOnly)
+        {
+            var standing = await competitionsQuery.FindCompetitorForPersonAsync(competitionRef.Value, personId, ct);
+            if (standing is null || standing.WithdrawnAt is not null)
+            {
+                return AuthzOutcome.Deny(
+                    "auth.capturePolicy.denied",
+                    "This competition only allows its competitors to enter scores — this person holds no live competitor entry here.");
+            }
+
+            // D10 step 7 — CompetitorsOnly: the gate above is the whole check;
+            // any live competitor may enter scores for anyone.
+            if (policy.Mode == CapturePolicyMode.CompetitorsOnly)
+            {
+                return AuthzOutcome.Allow();
+            }
+
+            // D10 step 8 — OwnEntryOnly: the gate above, plus entry binding —
+            // the caller may open, capture and amend only entries of their own
+            // competitor, whatever the entry's role (Decision 3: any own
+            // entry, so make-ups keep working).
+            if (command is OpenEntry openEntry)
+            {
+                return openEntry.CompetitorRef == standing.CompetitorRef
+                    ? AuthzOutcome.Allow()
+                    : AuthzOutcome.Deny(
+                        "auth.capturePolicy.notOwnEntry",
+                        "This competition only allows a competitor to enter scores for their own entry.");
+            }
+
+            if (entryRow is not null)
+            {
+                return entryRow.CompetitorRef == standing.CompetitorRef
+                    ? AuthzOutcome.Allow()
+                    : AuthzOutcome.Deny(
+                        "auth.capturePolicy.notOwnEntry",
+                        "This competition only allows a competitor to enter scores for their own entry.");
+            }
+
+            // A competition-scoped capture command that is not OpenEntry, or
+            // an entry-scoped one with no retained row, is a wiring surprise
+            // the binding cannot evaluate — fail closed like the scope arms
+            // above.
+            return AuthzOutcome.Deny(
+                "auth.policyMissing",
+                $"{command.GetType().Name} is mapped to the capture policy but its entry binding cannot be evaluated; the pipeline fails closed.");
+        }
+
+        // Unrecognised mode (a future CapturePolicyMode value this policy does
+        // not know yet): deny rather than guess — the safe default, as step 3.
+        return AuthzOutcome.Deny(
+            "auth.capturePolicy.denied",
+            "This competition's capture policy is not one this service recognises; score entry is refused.");
     }
 }

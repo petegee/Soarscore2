@@ -34,8 +34,11 @@ public class CapturePolicyPolicyTests
     private static readonly CompetitionId Competition = CompetitionId.New();
     private static readonly PersonId CompetitorPerson = PersonId.New();
     private static readonly PersonId OtherPerson = PersonId.New();
+    private static readonly CompetitorId OwnCompetitor = CompetitorId.New();
+    private static readonly CompetitorId OtherCompetitor = CompetitorId.New();
     private static readonly EntryId KnownEntry = EntryId.New();
     private static readonly EntryId UnknownEntry = EntryId.New();
+    private static readonly DateTimeOffset WithdrawnAt = new(2026, 10, 8, 12, 0, 0, TimeSpan.Zero);
 
     private static readonly CapturePolicyPolicy Policy = new();
 
@@ -47,6 +50,14 @@ public class CapturePolicyPolicyTests
     private static OpenEntry OpenEntryCommand() => new(
         Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
         GroupRef: GroupId.New(), CompetitorRef: CompetitorId.New());
+
+    // ss_capture-policy-modes.md WI-4 — the competitor modes bind on the
+    // body's CompetitorRef (OpenEntry) or the index row's (entry-scoped), so
+    // these tests name the competitor explicitly instead of minting a fresh
+    // one per command.
+    private static OpenEntry OpenEntryFor(CompetitorId competitorRef, ReflightRole role = ReflightRole.Original) => new(
+        Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
+        GroupRef: GroupId.New(), CompetitorRef: competitorRef, Role: role);
 
     private static CaptureMeasurement CaptureCommand(EntryId entryRef) => new(
         entryRef, FlightSequence: 1, Metric: "flightTime", MeasuredValue.Of(120.5m));
@@ -87,6 +98,43 @@ public class CapturePolicyPolicyTests
         var competitions = new FakeCompetitionsQuery();
         competitions.SeedCapturePolicy(Competition, policy);
         return competitions;
+    }
+
+    // ss_capture-policy-modes.md WI-4 — a competitor-mode policy with the
+    // caller's standing seeded (null standing = holds no competitor here).
+    private static FakeCompetitionsQuery CompetitorModes(CapturePolicyMode mode, CompetitorLookup? standing)
+    {
+        var competitions = WithPolicy(new CapturePolicy(mode, []));
+        if (standing is not null)
+        {
+            competitions.SeedCompetitor(Competition, CompetitorPerson, standing);
+        }
+
+        return competitions;
+    }
+
+    private static FakeEntryQuery IndexRow(EntryId entryRef, CompetitorId competitorRef, ReflightRole role = ReflightRole.Original) =>
+        SeedIndex(new EntrySummary(
+            entryRef, Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
+            GroupId.New(), competitorRef, role));
+
+    /// <summary>
+    /// The ordering proof for D10 step 4 under the competitor modes: the
+    /// unlinked deny precedes the competitor lookup, so any lookup attempt
+    /// fails the test outright instead of reading as "holds no competitor".
+    /// </summary>
+    private sealed class ThrowOnCompetitorLookup(CapturePolicy policy) : ICompetitionsQuery
+    {
+        public Task<IReadOnlyList<CompetitionSummary>> SearchAsync(
+            DateOnly? onOrAfter, string? classContentHash, CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        public Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default) =>
+            Task.FromResult<CapturePolicy?>(policy);
+
+        public Task<CompetitorLookup?> FindCompetitorForPersonAsync(
+            CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("The competitor lookup must not run for an unlinked identity.");
     }
 
     // ---- D10 step 1: not authenticated (401) -------------------------------
@@ -265,6 +313,217 @@ public class CapturePolicyPolicyTests
     public async Task A_missing_competitions_index_fails_closed()
     {
         var outcome = await Policy.AuthorizeAsync(OpenEntryCommand(), Competitor, ServicesWith(competitions: null), TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.policyMissing");
+    }
+
+    // ---- D10 step 7: CompetitorsOnly -----------------------------------------
+    // Any live competitor may enter scores for anyone; missing or withdrawn
+    // denies with auth.capturePolicy.denied.
+
+    [Fact]
+    public async Task CompetitorsOnly_allows_a_live_competitor_to_open_any_entry()
+    {
+        // The body names ANOTHER competitor — CompetitorsOnly binds nothing.
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OtherCompetitor), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.CompetitorsOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null))),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task CompetitorsOnly_allows_a_live_competitor_an_entry_scoped_capture()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            CaptureCommand(KnownEntry), Competitor,
+            ServicesWith(
+                CompetitorModes(CapturePolicyMode.CompetitorsOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null)),
+                IndexRow(KnownEntry, OtherCompetitor)),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task CompetitorsOnly_denies_a_person_holding_no_competitor()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OtherCompetitor), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.CompetitorsOnly, standing: null)),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.denied");
+    }
+
+    [Fact]
+    public async Task CompetitorsOnly_denies_a_withdrawn_competitor()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OwnCompetitor), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.CompetitorsOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt))),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.denied");
+    }
+
+    [Fact]
+    public async Task CompetitorsOnly_denies_an_unlinked_identity_without_touching_the_competitor_index()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OtherCompetitor), Unlinked,
+            ServicesWith(new ThrowOnCompetitorLookup(new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []))),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.denied");
+    }
+
+    [Fact]
+    public async Task An_organiser_passes_under_CompetitorsOnly_without_any_read()
+    {
+        // The bare provider carries neither read port — Allow proves the
+        // organiser pass precedes every read.
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OtherCompetitor), Organiser, ServicesWith(), TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task An_organiser_passes_under_OwnEntryOnly_without_any_read()
+    {
+        // Entry-scoped, and still no index seeded: the organiser never reads
+        // the entry row, the policy, or the competitor map.
+        var outcome = await Policy.AuthorizeAsync(
+            CaptureCommand(KnownEntry), Organiser, ServicesWith(), TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    // ---- D10 step 8: OwnEntryOnly --------------------------------------------
+    // The competitor gate first (same code), then entry binding: OpenEntry's
+    // body CompetitorRef, or the index row's, must be the caller's own
+    // competitor — whatever the entry's role — else
+    // auth.capturePolicy.notOwnEntry.
+
+    [Fact]
+    public async Task OwnEntryOnly_allows_opening_the_callers_own_entry()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OwnCompetitor), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null))),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_allows_capturing_on_the_callers_own_entry()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            CaptureCommand(KnownEntry), Competitor,
+            ServicesWith(
+                CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null)),
+                IndexRow(KnownEntry, OwnCompetitor)),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_denies_opening_another_competitors_entry()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OtherCompetitor), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null))),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.notOwnEntry");
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_denies_capturing_on_another_competitors_entry()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            CaptureCommand(KnownEntry), Competitor,
+            ServicesWith(
+                CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null)),
+                IndexRow(KnownEntry, OtherCompetitor)),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.notOwnEntry");
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_denies_a_caller_with_no_competitor_whatever_the_body_names()
+    {
+        // Decision 5: no probing/ghost opens — the denial names the gate, not
+        // the mismatch.
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OtherCompetitor), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.OwnEntryOnly, standing: null)),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.denied");
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_denies_a_withdrawn_competitor_even_for_their_own_entry()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OwnCompetitor), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt))),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeFalse();
+        outcome.Code.Should().Be("auth.capturePolicy.denied");
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_allows_a_reflight_role_open_of_the_callers_own_entry()
+    {
+        // Decision 3: any own entry, not Original-only — make-ups keep
+        // working. The binding reads CompetitorRef only; the role is data.
+        var outcome = await Policy.AuthorizeAsync(
+            OpenEntryFor(OwnCompetitor, ReflightRole.Filler), Competitor,
+            ServicesWith(CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null))),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task OwnEntryOnly_allows_capturing_on_a_reflight_role_row_of_the_callers_own_entry()
+    {
+        var outcome = await Policy.AuthorizeAsync(
+            CaptureCommand(KnownEntry), Competitor,
+            ServicesWith(
+                CompetitorModes(CapturePolicyMode.OwnEntryOnly, new CompetitorLookup(OwnCompetitor, WithdrawnAt: null)),
+                IndexRow(KnownEntry, OwnCompetitor, ReflightRole.Entitled)),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue();
+    }
+
+    // ---- Fail-closed: the new port through the entry-scoped shape -------------
+
+    [Fact]
+    public async Task An_entry_scoped_capture_under_a_competitor_mode_without_a_competitions_index_fails_closed()
+    {
+        // The entry index resolves, but the policy + standing port is missing
+        // — the binding cannot be evaluated, so the pipeline fails closed.
+        var outcome = await Policy.AuthorizeAsync(
+            CaptureCommand(KnownEntry), Competitor,
+            ServicesWith(competitions: null, entries: IndexRow(KnownEntry, OwnCompetitor)),
+            TestContext.Current.CancellationToken);
 
         outcome.Allowed.Should().BeFalse();
         outcome.Code.Should().Be("auth.policyMissing");

@@ -93,6 +93,14 @@ public static class MartenConfig
             // PersonSummary.Email is.
             opts.Projections.Add(new MartenCompetitionSummaryProjection(), ProjectionLifecycle.Inline, "CompetitionSummaryProjection");
 
+            // ss_capture-policy-modes.md WI-1 — the competitor rows of the
+            // `competitions` read model (LADR-0004 §D2: join rows, not a new
+            // read model). No unique index: one-person-one-competitor is a
+            // decide-time invariant (alreadyRegistered), not a document
+            // constraint, the EntryIndexProjection precedent. Inline so the
+            // D10 policy's competitor lookup is read-your-own-writes.
+            opts.Projections.Add(new MartenCompetitionCompetitorRowProjection(), ProjectionLifecycle.Inline, "CompetitionCompetitorProjection");
+
             // WI-9 (capture-a-score-steel-thread-plan.md): no unique index — two
             // Entries can legitimately share a (task-round, competitor) pair once
             // reflights exist (EntrySummary.cs), so nothing here is unique the way

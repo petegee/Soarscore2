@@ -98,8 +98,28 @@ public class CapturePolicyDecideTests
     }
 
     [Theory]
+    [InlineData(CapturePolicyMode.CompetitorsOnly)]
+    [InlineData(CapturePolicyMode.OwnEntryOnly)]
+    public void ConfigureCapturePolicy_competitor_modes_with_empty_capturers_fold_the_policy(CapturePolicyMode mode)
+    {
+        var competition = SampleCompetition();
+
+        var result = competition.ConfigureCapturePolicy(
+            new CapturePolicy(mode, []), At);
+
+        result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
+
+        var updated = competition.Apply(result.Value);
+        updated.CapturePolicy.Should().NotBeNull();
+        updated.CapturePolicy!.Mode.Should().Be(mode);
+        updated.CapturePolicy.Capturers.Should().BeEmpty();
+    }
+
+    [Theory]
     [InlineData(CapturePolicyMode.OrganisersOnly)]
     [InlineData(CapturePolicyMode.AnyRegisteredPerson)]
+    [InlineData(CapturePolicyMode.CompetitorsOnly)]
+    [InlineData(CapturePolicyMode.OwnEntryOnly)]
     public void ConfigureCapturePolicy_non_allow_list_mode_with_a_list_fails_with_a_stable_code(CapturePolicyMode mode)
     {
         var competition = SampleCompetition();
