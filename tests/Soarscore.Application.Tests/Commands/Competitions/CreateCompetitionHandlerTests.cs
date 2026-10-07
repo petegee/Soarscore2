@@ -4,11 +4,14 @@
 
 using AwesomeAssertions;
 using Soarscore.Application;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Tests.Auth;
 using Soarscore.Application.Tests.Shared.CompetitionClasses;
 using Soarscore.Domain.Competitions;
+using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
 
@@ -43,7 +46,7 @@ public class CreateCompetitionHandlerTests
     public async Task Creating_against_a_known_active_class_definition_succeeds_with_a_full_adopted_rules_copy()
     {
         var (store, hash, definition) = SeedPublishedClassDefinition();
-        var handler = new CreateCompetitionHandler(store, new FakeClock(Now));
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 
         var result = await handler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", StartDate, EndDate, hash), TestContext.Current.CancellationToken);
@@ -61,7 +64,7 @@ public class CreateCompetitionHandlerTests
     public async Task Creating_against_an_unknown_hash_fails_with_classDefinitionNotFound()
     {
         var store = new FakeEventStore();
-        var handler = new CreateCompetitionHandler(store, new FakeClock(Now));
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 
         var result = await handler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", StartDate, EndDate, "00" + new string('0', 62)),
@@ -79,7 +82,7 @@ public class CreateCompetitionHandlerTests
         await store.AppendAsync(
             streamId, ExpectedVersion.Exact(1), [new ClassDefinitionRetired("superseded", Now)], TestContext.Current.CancellationToken);
 
-        var handler = new CreateCompetitionHandler(store, new FakeClock(Now));
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 
         var result = await handler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", StartDate, EndDate, hash), TestContext.Current.CancellationToken);
@@ -92,7 +95,7 @@ public class CreateCompetitionHandlerTests
     public async Task Blank_name_fails_via_CompetitionDecide()
     {
         var (store, hash, _) = SeedPublishedClassDefinition();
-        var handler = new CreateCompetitionHandler(store, new FakeClock(Now));
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 
         var result = await handler.HandleAsync(
             new CreateCompetition(" ", "Taupo", StartDate, EndDate, hash), TestContext.Current.CancellationToken);
@@ -105,7 +108,7 @@ public class CreateCompetitionHandlerTests
     public async Task Blank_location_fails_via_CompetitionDecide()
     {
         var (store, hash, _) = SeedPublishedClassDefinition();
-        var handler = new CreateCompetitionHandler(store, new FakeClock(Now));
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 
         var result = await handler.HandleAsync(
             new CreateCompetition("Nationals", " ", StartDate, EndDate, hash), TestContext.Current.CancellationToken);
@@ -118,12 +121,43 @@ public class CreateCompetitionHandlerTests
     public async Task Start_date_after_end_date_fails_via_CompetitionDecide()
     {
         var (store, hash, _) = SeedPublishedClassDefinition();
-        var handler = new CreateCompetitionHandler(store, new FakeClock(Now));
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 
         var result = await handler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", EndDate, StartDate, hash), TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("competition.dates.invalid");
+    }
+
+    [Fact]
+    public async Task Creating_as_a_linked_organiser_stamps_their_PersonId_on_the_event()
+    {
+        var (store, hash, _) = SeedPublishedClassDefinition();
+        var organiser = PersonId.New();
+        var caller = new FakeCurrentUser(
+            IsAuthenticated: true, PersonId: organiser, HeldRoles: [PersonRole.Organiser]);
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), caller);
+
+        var result = await handler.HandleAsync(
+            new CreateCompetition("Nationals", "Taupo", StartDate, EndDate, hash), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        var created = store.Streams[result.Value.Value].Single().Should().BeOfType<CompetitionCreated>().Subject;
+        created.OrganiserRef.Should().Be(organiser);
+    }
+
+    [Fact]
+    public async Task Creating_as_the_system_actor_leaves_organiser_null()
+    {
+        var (store, hash, _) = SeedPublishedClassDefinition();
+        var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
+
+        var result = await handler.HandleAsync(
+            new CreateCompetition("Nationals", "Taupo", StartDate, EndDate, hash), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        var created = store.Streams[result.Value.Value].Single().Should().BeOfType<CompetitionCreated>().Subject;
+        created.OrganiserRef.Should().BeNull();
     }
 }

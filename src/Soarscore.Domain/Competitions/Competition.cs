@@ -497,6 +497,13 @@ public sealed record Competition
 
     public required string EvaluatorVersion { get; init; }
 
+    /// <summary>
+    /// The creating organiser's person id, or null for competitions created
+    /// before the field existed (or by the system seeder, which is nobody's
+    /// identity link). Filter-only: no auth branches on it.
+    /// </summary>
+    public PersonId? OrganiserRef { get; init; }
+
     /// <summary>0..* — the field. See aggregate-roots.md §3's field-freeze note.</summary>
     public ImmutableArray<Competitor> Competitors { get; init; } = [];
 
@@ -575,6 +582,7 @@ public sealed record Competition
             StartDate = @event.StartDate,
             EndDate = @event.EndDate,
             EvaluatorVersion = @event.EvaluatorVersion,
+            OrganiserRef = @event.OrganiserRef,
             Competitors = [],
             Phases = [],
             AdoptedRules = @event.AdoptedRules,
@@ -882,13 +890,14 @@ public sealed record Competition
         DateOnly endDate,
         string evaluatorVersion,
         AdoptedRules adoptedRules,
-        DateTimeOffset at)
+        DateTimeOffset at,
+        PersonId? organiserRef = null)
     {
         var defect = ValidateName(name) ?? ValidateLocation(location) ?? ValidateDates(startDate, endDate);
         return defect is not null
             ? Result<CompetitionCreated>.Failure(defect.Code, defect.Message)
             : Result<CompetitionCreated>.Success(
-                new CompetitionCreated(id, name, location, startDate, endDate, evaluatorVersion, adoptedRules, at));
+                new CompetitionCreated(id, name, location, startDate, endDate, evaluatorVersion, adoptedRules, at, organiserRef));
     }
 
     private static Defect? ValidateName(string name) =>

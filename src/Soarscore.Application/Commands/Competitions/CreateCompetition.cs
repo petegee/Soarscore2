@@ -21,6 +21,7 @@ using Soarscore.Application.Shared.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
+using Soarscore.Application.Auth;
 
 namespace Soarscore.Application.Commands.Competitions;
 
@@ -31,7 +32,7 @@ public sealed record CreateCompetition(
     DateOnly EndDate,
     string ClassContentHash) : ICommand<CompetitionId>;
 
-public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock clock) : ICommandHandler<CreateCompetition, CompetitionId>
+public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<CreateCompetition, CompetitionId>
 {
     private const string EvaluatorVersion = "1";
 
@@ -81,7 +82,7 @@ public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock cloc
         };
 
         var decision = Competition.Decide(
-            id, command.Name, command.Location, command.StartDate, command.EndDate, EvaluatorVersion, adoptedRules, clock.UtcNow);
+            id, command.Name, command.Location, command.StartDate, command.EndDate, EvaluatorVersion, adoptedRules, clock.UtcNow, currentUser.PersonId);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

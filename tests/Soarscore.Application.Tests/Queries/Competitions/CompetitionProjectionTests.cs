@@ -57,6 +57,18 @@ public class CompetitionProjectionTests
         summary.EndDate.Should().Be(@event.EndDate);
         summary.ClassName.Should().Be(SampleDefinition.Name);
         summary.ClassContentHash.Should().Be(@event.AdoptedRules.SourceClassId);
+        summary.OrganiserRef.Should().BeNull();
+    }
+
+    [Fact]
+    public void CompetitionCreated_carries_the_organiser_onto_the_summary()
+    {
+        var organiser = PersonId.New();
+        var @event = SampleCreatedEvent() with { OrganiserRef = organiser };
+
+        var summary = CompetitionProjection.Apply(null, @event);
+
+        summary!.OrganiserRef.Should().Be(organiser);
     }
 
     [Fact]

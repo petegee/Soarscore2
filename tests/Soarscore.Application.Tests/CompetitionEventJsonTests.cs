@@ -56,6 +56,40 @@ public class CompetitionEventJsonTests
         json.Should().Contain("\"$kind\":\"competitionCreated\"");
     }
 
+    [Fact]
+    public void Created_event_round_trips_its_organiser_through_SoarscoreEventJson_byte_for_byte()
+    {
+        var organiser = PersonId.New();
+        CompetitionEvent created = SampleCreatedEvent() with { OrganiserRef = organiser };
+
+        var json = JsonSerializer.Serialize(created, SoarscoreEventJson.Options);
+
+        json.Should().Contain($"\"organiserRef\":{{\"value\":\"{organiser.Value}\"}}");
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options);
+        var reemitted = JsonSerializer.Serialize(reread, SoarscoreEventJson.Options);
+
+        reemitted.Should().Be(json);
+        reread.Should().BeOfType<CompetitionCreated>().Which.OrganiserRef.Should().Be(organiser);
+    }
+
+    [Fact]
+    public void Legacy_Created_payload_without_organiser_deserialises_to_null()
+    {
+        // WhenWritingNull omits the property entirely, so serialising an
+        // organiser-less event reproduces exactly the byte shape every store
+        // persisted before the field existed.
+        CompetitionEvent created = SampleCreatedEvent();
+
+        var json = JsonSerializer.Serialize(created, SoarscoreEventJson.Options);
+
+        json.Should().NotContain("organiserRef");
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options);
+
+        reread.Should().BeOfType<CompetitionCreated>().Which.OrganiserRef.Should().BeNull();
+    }
+
     private static Competitor SampleCompetitor() =>
         new()
         {

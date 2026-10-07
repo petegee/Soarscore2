@@ -38,6 +38,7 @@
 
 using AwesomeAssertions;
 using Soarscore.Application;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
@@ -71,7 +72,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5JDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition(name, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             TestContext.Current.CancellationToken);

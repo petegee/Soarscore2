@@ -50,6 +50,23 @@ public class CompetitionDecideTests
         result.Value.EvaluatorVersion.Should().Be("1.0.0");
         result.Value.AdoptedRules.Should().BeSameAs(adoptedRules);
         result.Value.At.Should().Be(at);
+        result.Value.OrganiserRef.Should().BeNull();
+    }
+
+    [Fact]
+    public void Decide_carries_the_organiser_onto_the_event_and_aggregate()
+    {
+        var organiser = PersonId.New();
+        var at = DateTimeOffset.UtcNow;
+
+        var result = Competition.Decide(
+            CompetitionId.New(), "Club Champs 2026", "Auckland",
+            new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15),
+            "1.0.0", SampleAdoptedRules(), at, organiser);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.OrganiserRef.Should().Be(organiser);
+        Competition.Create(result.Value).OrganiserRef.Should().Be(organiser);
     }
 
     [Fact]

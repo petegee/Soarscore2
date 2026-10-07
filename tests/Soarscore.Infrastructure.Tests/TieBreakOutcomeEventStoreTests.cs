@@ -22,6 +22,7 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.People;
@@ -51,7 +52,7 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5LDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition(name, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             Ct);

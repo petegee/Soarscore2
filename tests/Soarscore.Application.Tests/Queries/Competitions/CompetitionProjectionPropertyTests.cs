@@ -50,6 +50,7 @@ public class CompetitionProjectionPropertyTests
             className,
             classContentHash,
             state,
+            null,
             null);
 
     [Fact]

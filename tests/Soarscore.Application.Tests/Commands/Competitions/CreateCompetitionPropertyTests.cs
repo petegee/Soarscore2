@@ -6,6 +6,7 @@
 // hash used to look it up.
 
 using CsCheck;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Shared.CompetitionClasses;
@@ -42,7 +43,7 @@ public class CreateCompetitionPropertyTests
             var published = new ClassDefinitionPublished(expectedHash, t.definition, DateTimeOffset.UtcNow);
             eventStore.AppendAsync(classStreamId, ExpectedVersion.NoStream, [published]).GetAwaiter().GetResult();
 
-            var handler = new CreateCompetitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow));
+            var handler = new CreateCompetitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow), new SystemCurrentUser());
 
             var start = DateOnly.FromDateTime(DateTime.UtcNow.Date).AddDays(t.creation.OffsetDays);
             var end = start.AddDays(t.creation.DurationDays);

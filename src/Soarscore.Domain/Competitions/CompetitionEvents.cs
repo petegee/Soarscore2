@@ -22,6 +22,7 @@
 
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
+using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Domain.Competitions;
@@ -73,7 +74,8 @@ public sealed record CompetitionCreated(
     DateOnly EndDate,
     string EvaluatorVersion,
     AdoptedRules AdoptedRules,
-    DateTimeOffset At) : CompetitionEvent;
+    DateTimeOffset At,
+    PersonId? OrganiserRef = null) : CompetitionEvent;
 
 /// <summary>One person's registration into the field (aggregate-roots.md §3's field-freeze note).</summary>
 public sealed record CompetitorRegistered(

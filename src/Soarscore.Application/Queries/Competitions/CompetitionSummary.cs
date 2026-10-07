@@ -9,6 +9,7 @@
 // added it once PhaseDrawn and Finalised gave it two more values to hold.
 
 using Soarscore.Domain.Competitions;
+using Soarscore.Domain.People;
 
 namespace Soarscore.Application.Queries.Competitions;
 
@@ -46,4 +47,10 @@ public sealed record CompetitionSummary(
     /// FindCapturePolicyAsync's consumers evaluate null as OrganisersOnly
     /// (D10's safe default).
     /// </summary>
-    CapturePolicy? CapturePolicy);
+    CapturePolicy? CapturePolicy,
+    /// <summary>
+    /// The creating organiser's person id, or null for competitions created
+    /// before the field existed (or by the system seeder). Filter-only: the
+    /// UI's "Competitions I've organised" filter reads this, no extra calls.
+    /// </summary>
+    PersonId? OrganiserRef);

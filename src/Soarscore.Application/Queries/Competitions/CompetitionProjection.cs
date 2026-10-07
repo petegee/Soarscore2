@@ -34,7 +34,8 @@ public static class CompetitionProjection
             CompetitionCreated e => new CompetitionSummary(
                 e.Id, e.Name, e.Location, e.StartDate, e.EndDate,
                 e.AdoptedRules.Definition.Name, e.AdoptedRules.SourceClassId, "created",
-                CapturePolicy: null),
+                CapturePolicy: null,
+                OrganiserRef: e.OrganiserRef),
             PhaseDrawn when current is not null => current with { State = "drawn" },
             // draw-acceptance-redraw.md D8: the summary mirrors the live
             // phase's Draw.Status. Acceptance is the state the glossary
