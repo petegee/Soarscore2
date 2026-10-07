@@ -1254,15 +1254,21 @@ public sealed record Competition
     // resolved MinPerGroup) computed by earlier ones, and the happy path
     // needs them again to build the event, so this reads top-to-bottom with
     // early returns instead.
-    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at)
+    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null)
     {
-        var resolved = ResolveSchedule(rounds, taskRefs, "drawPhase");
+        if (targetGroupSize is < 2)
+        {
+            return Result<PhaseDrawn>.Failure(
+                "drawPhase.targetGroupSizeInvalid", "Target group size must be at least 2.");
+        }
+
+        var resolved = ResolveSchedule(rounds, taskRefs, "drawPhase", targetGroupSize);
         if (resolved.IsFailure)
         {
             return Result<PhaseDrawn>.Failure(resolved.Code!, resolved.Message!);
         }
 
-        var (phaseDefinition, resolvedTaskRefs, field, minPerGroupByRound, _, scheduleWarnings) = resolved.Value;
+        var (phaseDefinition, resolvedTaskRefs, field, minPerGroupByRound, _, _, scheduleWarnings) = resolved.Value;
 
         var groupedRounds = PhaseDraw.BuildGroups(field, minPerGroupByRound, DeriveProtectedPairs(field));
 
@@ -1366,7 +1372,7 @@ public sealed record Competition
             return Result<PhaseDrawn>.Failure(resolved.Code!, resolved.Message!);
         }
 
-        var (phaseDefinition, resolvedTaskRefs, field, minPerGroupByRound, enforcementByRound, scheduleWarnings) = resolved.Value;
+        var (phaseDefinition, resolvedTaskRefs, field, minPerGroupByRound, enforcementByRound, hasGroupByRound, scheduleWarnings) = resolved.Value;
 
         // One warning entry per breached SHOULD gate (WI-2): G4 entries
         // resolved warn-through above ride along, G6 entries collect below.
@@ -1417,6 +1423,15 @@ public sealed record Competition
                     return Result<PhaseDrawn>.Failure(
                         "prescribeDraw.groupTooSmall",
                         $"Round {roundIndex + 1}, group {groupIndex + 1}: a group needs at least 2 members; got {size}.");
+                }
+
+                // No GroupConstraint (NZ N/P) means the class does not
+                // group-score: groups are flight management only, so any
+                // size down to the sub-2 floor above is admissible and there
+                // is no class minimum to breach.
+                if (!hasGroupByRound[roundIndex])
+                {
+                    continue;
                 }
 
                 if (size < minPerGroupByRound[roundIndex])
@@ -1485,6 +1500,7 @@ public sealed record Competition
         ImmutableArray<CompetitorId> Field,
         ImmutableArray<int> MinPerGroupByRound,
         ImmutableArray<MinEnforcement> EnforcementByRound,
+        ImmutableArray<bool> HasGroupByRound,
         ImmutableArray<DrawWarning> Warnings);
 
     // The schedule validation shared by DrawPhase and PrescribeDraw — guards,
@@ -1493,7 +1509,15 @@ public sealed record Competition
     // for identical conditions: a caller can tell which command rejected
     // without reading the message (TaskRoundFound's rule). Every message is
     // verbatim the one DrawPhase has always emitted.
-    private Result<ResolvedSchedule> ResolveSchedule(int rounds, ImmutableArray<string> taskRefs, string codePrefix)
+    // targetGroupSize is the organiser/CD's requested group size (DrawPhase
+    // only; PrescribeDraw leaves it null and names its own groups): it
+    // overrides the class minimum as the draw's shaping size, but never
+    // lowers the bar silently — below a SHALL minimum it refuses, below a
+    // SHOULD minimum it draws with a recorded warning. For tasks without a
+    // GroupConstraint (NZ N/P) there is no class minimum at all, so the
+    // request shapes operational flight groups (individually scored) with an
+    // informational warning, and is the only way such a phase splits.
+    private Result<ResolvedSchedule> ResolveSchedule(int rounds, ImmutableArray<string> taskRefs, string codePrefix, int? targetGroupSize = null)
     {
         // The guard is "no live phase", not "never drawn": rejecting a draw
         // removes its phase (D2), so a redraw or re-prescription after a
@@ -1611,17 +1635,46 @@ public sealed record Competition
         // must fail the whole draw rather than emit a partial schedule.
         var minPerGroupByRound = ImmutableArray.CreateBuilder<int>(rounds);
         var enforcementByRound = ImmutableArray.CreateBuilder<MinEnforcement>(rounds);
+        var hasGroupByRound = ImmutableArray.CreateBuilder<bool>(rounds);
         var scheduleWarnings = ImmutableArray.CreateBuilder<DrawWarning>();
 
         for (var i = 0; i < rounds; i++)
         {
             var task = phaseDefinition.Tasks.First(t => t.Code == resolvedTaskRefs[i]);
+            var hasGroup = task.Group is not null;
 
             // Absent GroupConstraint means the class does not group-score at
             // all (NZ N/P) — one whole-field group, every round; minPerGroup
             // == field.Length makes PhaseDraw.BuildGroups's groupCount
             // formula produce exactly one group without a special case. No
             // minimum, so nothing to warn on; Shall is the inert default.
+            // An organiser targetGroupSize overrides that single-group shape
+            // with operational flight groups (individually scored — the split
+            // changes logistics, not scores), recorded as an informational
+            // warning so the choice is visible in the event log.
+            if (!hasGroup && targetGroupSize is { } wantedOperational)
+            {
+                hasGroupByRound.Add(false);
+                enforcementByRound.Add(MinEnforcement.Shall);
+
+                if (wantedOperational > field.Length)
+                {
+                    minPerGroupByRound.Add(field.Length);
+                    scheduleWarnings.Add(new DrawWarning(
+                        $"{codePrefix}.targetGroupSizeTooLarge",
+                        $"Round {i + 1} ('{task.Code}'): the requested group size ({wantedOperational}) exceeds the eligible field ({field.Length}); drawn as a single group."));
+                }
+                else
+                {
+                    minPerGroupByRound.Add(wantedOperational);
+                    scheduleWarnings.Add(new DrawWarning(
+                        $"{codePrefix}.operationalGroups",
+                        $"Round {i + 1} ('{task.Code}'): drawn in groups of {wantedOperational} at the organiser's request; this class scores individually, so the groups manage flying order only."));
+                }
+
+                continue;
+            }
+
             var minPerGroup = field.Length;
             var enforcement = MinEnforcement.Shall;
 
@@ -1641,7 +1694,50 @@ public sealed record Competition
                 minPerGroup = (int)resolvedGroup.MinPerGroup;
                 enforcement = resolvedGroup.MinEnforcement;
 
-                if (minPerGroup > field.Length)
+                if (targetGroupSize is { } wanted)
+                {
+                    // Organiser-requested shaping size: it may raise the bar
+                    // freely (fewer, fuller groups — the F3K.9.1 / 5.5.11.8
+                    // direction), but lowering it below the class minimum
+                    // follows the minimum's own hardness — SHALL refuses,
+                    // SHOULD draws with a recorded warning.
+                    if (wanted < minPerGroup)
+                    {
+                        if (enforcement == MinEnforcement.Should)
+                        {
+                            scheduleWarnings.Add(new DrawWarning(
+                                $"{codePrefix}.groupBelowClassMinimum",
+                                $"Round {i + 1} ('{task.Code}'): the requested group size ({wanted}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); drawn with a recorded warning."));
+                            minPerGroup = wanted;
+                        }
+                        else
+                        {
+                            return Result<ResolvedSchedule>.Failure(
+                                $"{codePrefix}.groupBelowClassMinimum",
+                                $"Round {i + 1} ('{task.Code}'): the requested group size ({wanted}) is smaller than the class's minimum group size ({minPerGroup}).");
+                        }
+                    }
+                    else if (wanted > field.Length)
+                    {
+                        if (enforcement == MinEnforcement.Should)
+                        {
+                            scheduleWarnings.Add(new DrawWarning(
+                                $"{codePrefix}.fieldTooSmall",
+                                $"Round {i + 1} ('{task.Code}'): the eligible field ({field.Length}) is smaller than the requested group size ({wanted}); scheduled with a recorded warning."));
+                        }
+                        else
+                        {
+                            return Result<ResolvedSchedule>.Failure(
+                                $"{codePrefix}.fieldTooSmall",
+                                $"Round {i + 1} ('{task.Code}'): the eligible field ({field.Length}) is smaller than the requested group size ({wanted}).");
+                        }
+                    }
+                    else
+                    {
+                        minPerGroup = wanted;
+                    }
+                }
+                else if (minPerGroup > field.Length)
                 {
                     // WI-2 (kanban/in-progress/should-level-minima-warn-dont-refuse.md
                     // G4): a SHOULD-level round minimum warns through — the
@@ -1666,6 +1762,7 @@ public sealed record Competition
 
             minPerGroupByRound.Add(minPerGroup);
             enforcementByRound.Add(enforcement);
+            hasGroupByRound.Add(hasGroup);
         }
 
         return Result<ResolvedSchedule>.Success(new ResolvedSchedule(
@@ -1674,6 +1771,7 @@ public sealed record Competition
             field,
             minPerGroupByRound.MoveToImmutable(),
             enforcementByRound.MoveToImmutable(),
+            hasGroupByRound.MoveToImmutable(),
             scheduleWarnings.ToImmutable()));
     }
 

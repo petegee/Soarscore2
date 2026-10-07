@@ -306,4 +306,79 @@ public class PhaseDrawnDecideTests
             taskRound.Groups[0].CompetitorRefs.Length.Should().Be(5);
         }
     }
+
+    [Fact]
+    public void DrawPhase_with_targetGroupSize_on_a_task_with_no_GroupConstraint_splits_into_operational_groups_with_a_recorded_warning()
+    {
+        // NZ N (ALES 123) scores individually — the CD still flies 2-3 groups
+        // of 3-4 on small fields for logistics; the split manages flying
+        // order only.
+        var competition = CompetitionAdopting(SeedNzNAles123.Definition, 9);
+
+        var result = competition.DrawPhase(1, [], DateTimeOffset.UtcNow, targetGroupSize: 4);
+
+        result.IsSuccess.Should().BeTrue();
+        var taskRound = result.Value.Rounds[0].TaskRounds[0];
+        taskRound.Groups.Length.Should().Be(2);
+        taskRound.Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(4, 5);
+        result.Advisories.Should().ContainSingle()
+            .Which.Code.Should().Be("drawPhase.operationalGroups");
+    }
+
+    [Fact]
+    public void DrawPhase_with_targetGroupSize_above_the_class_minimum_draws_fewer_fuller_groups()
+    {
+        // F3K.9.1 minimum 5: 12 pilots default to 2 groups (6, 6); asking for
+        // 6 keeps that shape explicitly rather than changing it.
+        var competition = CompetitionAdopting(SeedF3K.Definition, 12);
+
+        var result = competition.DrawPhase(1, ["A"], DateTimeOffset.UtcNow, targetGroupSize: 6);
+
+        result.IsSuccess.Should().BeTrue();
+        var taskRound = result.Value.Rounds[0].TaskRounds[0];
+        taskRound.Groups.Length.Should().Be(2);
+        taskRound.Groups.Should().OnlyContain(g => g.CompetitorRefs.Length == 6);
+        result.Advisories.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void DrawPhase_with_targetGroupSize_below_a_shall_minimum_refuses()
+    {
+        var competition = CompetitionAdopting(SeedF3K.Definition, 12);
+
+        var result = competition.DrawPhase(1, ["A"], DateTimeOffset.UtcNow, targetGroupSize: 3);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("drawPhase.groupBelowClassMinimum");
+    }
+
+    [Fact]
+    public void DrawPhase_with_targetGroupSize_below_a_should_minimum_draws_with_a_recorded_warning()
+    {
+        // F3J.6.1 a) "should": the CD's smaller groups stand, warned.
+        var competition = CompetitionAdopting(SeedF3J.Definition, 12);
+
+        var result = competition.DrawPhase(1, [], DateTimeOffset.UtcNow, targetGroupSize: 4);
+
+        result.IsSuccess.Should().BeTrue();
+        var taskRound = result.Value.Rounds[0].TaskRounds[0];
+        taskRound.Groups.Length.Should().Be(3);
+        taskRound.Groups.Should().OnlyContain(g => g.CompetitorRefs.Length == 4);
+        result.Advisories.Should().ContainSingle()
+            .Which.Code.Should().Be("drawPhase.groupBelowClassMinimum");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(-3)]
+    public void DrawPhase_with_targetGroupSize_below_two_fails_with_a_stable_code(int target)
+    {
+        var competition = CompetitionAdopting(SeedF3J.Definition, 12);
+
+        var result = competition.DrawPhase(1, [], DateTimeOffset.UtcNow, targetGroupSize: target);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("drawPhase.targetGroupSizeInvalid");
+    }
 }

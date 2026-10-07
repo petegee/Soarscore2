@@ -19,8 +19,15 @@ namespace Soarscore.Application.Commands.Competitions;
 /// omitted case a plain <c>null</c>; converted at the handler boundary.
 /// Optional and defaulted so every existing caller of /draw-phase (the
 /// FixedSequence classes) keeps working untouched.
+/// <see cref="TargetGroupSize"/> is the organiser/CD's requested group size:
+/// X groups of Y is expressed as Y (the count follows from the field via the
+/// usual fewest-groups shaping); it overrides the class minimum as the draw's
+/// shaping size but never lowers the bar silently — below a SHALL minimum the
+/// draw refuses, below a SHOULD minimum it draws with a recorded warning. For
+/// individually-scored classes (no GroupConstraint, e.g. NZ N/P) it is the
+/// only way to split: the groups manage flying order only.
 /// </summary>
-public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null) : ICommand<CompetitionId>;
+public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null, int? TargetGroupSize = null) : ICommand<CompetitionId>;
 
 public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock) : ICommandHandler<DrawPhase, CompetitionId>
 {
@@ -34,7 +41,7 @@ public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock) : ICo
 
         var (competition, version) = loaded.Value;
         var taskRefs = command.TaskRefs?.ToImmutableArray() ?? [];
-        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow);
+        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

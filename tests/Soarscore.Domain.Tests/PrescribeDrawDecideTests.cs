@@ -425,6 +425,27 @@ public class PrescribeDrawDecideTests
         result.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
     }
 
+    [Fact]
+    public void PrescribeDraw_against_a_task_with_no_GroupConstraint_accepts_operational_flight_groups()
+    {
+        // NZ N (ALES 123) scores individually: 2 x 4 + 1 x 3 for an 11-pilot
+        // field is flight management, so no class-minimum gate applies — only
+        // the 2-member floor.
+        var competition = CompetitionAdopting(SeedNzNAles123.Definition, 11);
+        var field = EligibleField(competition);
+
+        var result = competition.PrescribeDraw(
+            [MakeRound(
+                null,
+                field.Take(4).ToArray(),
+                field.Skip(4).Take(4).ToArray(),
+                field.Skip(8).Take(3).ToArray())],
+            "CD", Now);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Rounds[0].TaskRounds[0].Groups.Length.Should().Be(3);
+    }
+
     // ------------------------------------------------------------ lifecycle
 
     [Fact]
