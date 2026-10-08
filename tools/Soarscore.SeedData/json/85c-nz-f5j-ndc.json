@@ -196,12 +196,13 @@
             }
           ],
           "flights": {
-            "$kind": "last"
+            "$kind": "single"
           },
           "timing": {
             "kind": "Fixed",
             "workingTime": 600,
-            "preparationTime": 300
+            "preparationTime": 300,
+            "maxLaunches": 1
           },
           "group": {
             "minPerGroup": 6,

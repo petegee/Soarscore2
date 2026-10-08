@@ -42,7 +42,7 @@ public static class SeedX5j
                                                                                 //   absence ⇒ within
             Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // NZ.4.13 "rounded to the next full metre"
         ],
-        Flights = new LastFlight(),                                            // NZ.3.6 one official flight per round
+        Flights = new SingleFlight(),                                           // NZ.3.6(a) one official flight per round
         Timing = new()
         {
             Kind = WorkingTimeKind.Fixed,

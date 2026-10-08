@@ -602,11 +602,13 @@ now scores whole: the landing conditional reads `touchedByCompetitor` as
 own assumption, not a fabricated capture.
 
 **An omitted `maxLaunches` means the task limits launches not at all**, which is
-half the corpus — F3B, F3J, F5J, F5L and eight of F3K's tasks. It is the absence
+half the corpus — F3B, F3J, F5L and eight of F3K's tasks. It is the absence
 of a constraint rather than an invented one, and it is a §7 default; so is the
 omitted `else` on a conditional term, which contributes 0 to the sum. Both are
 stated in full there, with the three `else` clauses in F5K that are load-bearing
-and must stay written.
+and must stay written. The converse — a task that scores a single flight —
+states the limit: `flights single` always accompanies `maxLaunches 1`
+(adoption check 25), so capture opens the one flight the selection scores.
 
 **`group` is optional, and absent is not the same as `param(groupSize)` with no
 default.** The two were previously written almost identically and they state
@@ -733,7 +735,8 @@ override:
 
 | Notation | Model type | Meaning |
 |---|---|---|
-| `flights last` | `LastFlight` | only the last flight |
+| `flights last` | `LastFlight` | only the last flight (of many — the rules allow repeated attempts) |
+| `flights single` | `SingleFlight` | the one flight (the rules allow a single attempt per round) |
 | `flights lastN <n>` | `LastNFlights` | the final *n* flights |
 | `flights bestN <n>` | `BestNFlights` | the *n* highest-scoring flights |
 | `flights all` | `AllFlights` | every flight |

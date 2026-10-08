@@ -781,4 +781,99 @@ public class ClassDefinitionValidationTests
         ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
     }
 
+    // Check 25 (single-flight coherence): a SingleFlight task states the
+    // one-attempt rule twice — the selection at scoring, MaxLaunches = 1 at
+    // capture — and a LastFlight beside a literal MaxLaunches = 1 misstates
+    // a rule no second attempt can ever exercise.
+
+    [Fact]
+    public void Check25_single_flight_without_a_launch_limit_is_rejected()
+    {
+        // Absent MaxLaunches means unlimited launches (notation §5 §7
+        // default), which contradicts a selection that scores one flight.
+        var definition = Minimal();
+        var task = definition.Phases[0].Tasks[0] with
+        {
+            Flights = new SingleFlight(),
+        };
+        definition = WithSingleTask(definition, task);
+
+        var defects = ClassDefinitionValidation.Validate(definition);
+
+        var defect = defects.Should().ContainSingle().Which;
+        defect.Code.Should().Be("class-definition.check-25.single-flight-without-max-launches");
+        defect.Path.Should().Be("$.phases[0].tasks[0].timing.maxLaunches");
+    }
+
+    [Fact]
+    public void Check25_single_flight_with_more_than_one_launch_is_rejected()
+    {
+        var definition = Minimal();
+        var task = definition.Phases[0].Tasks[0] with
+        {
+            Flights = new SingleFlight(),
+            Timing = definition.Phases[0].Tasks[0].Timing with { MaxLaunches = 2 },
+        };
+        definition = WithSingleTask(definition, task);
+
+        var defects = ClassDefinitionValidation.Validate(definition);
+
+        var defect = defects.Should().ContainSingle().Which;
+        defect.Code.Should().Be("class-definition.check-25.single-flight-max-launches-not-one");
+        defect.Path.Should().Be("$.phases[0].tasks[0].timing.maxLaunches");
+    }
+
+    [Fact]
+    public void Check25_last_flight_with_a_single_launch_is_rejected()
+    {
+        // Where one flight can ever exist, "the last of many" misstates the
+        // rule — the single-flight spelling is the truthful one.
+        var definition = Minimal();
+        var task = definition.Phases[0].Tasks[0] with
+        {
+            Timing = definition.Phases[0].Tasks[0].Timing with { MaxLaunches = 1 },
+        };
+        definition = WithSingleTask(definition, task);
+
+        var defects = ClassDefinitionValidation.Validate(definition);
+
+        var defect = defects.Should().ContainSingle().Which;
+        defect.Code.Should().Be("class-definition.check-25.last-flight-with-max-launches-one");
+        defect.Path.Should().Be("$.phases[0].tasks[0].flights");
+    }
+
+    [Fact]
+    public void Check25_single_flight_with_max_launches_one_validates_clean()
+    {
+        var definition = Minimal();
+        var task = definition.Phases[0].Tasks[0] with
+        {
+            Flights = new SingleFlight(),
+            Timing = definition.Phases[0].Tasks[0].Timing with { MaxLaunches = 1 },
+        };
+        definition = WithSingleTask(definition, task);
+
+        ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Check25_single_flight_with_a_parameterised_launch_limit_is_accepted()
+    {
+        // A ParameterRef is a Competition-time fact this check cannot resolve
+        // against (the check-3 precedent): the binding, not the adoption,
+        // carries the 1.
+        var definition = Minimal() with
+        {
+            Parameters = [new Parameter { Name = "launches" }],
+        };
+        var task = definition.Phases[0].Tasks[0] with
+        {
+            Flights = new SingleFlight(),
+            Timing = definition.Phases[0].Tasks[0].Timing with { MaxLaunches = NumberOrParam.Param("launches") },
+        };
+        definition = WithSingleTask(definition, task);
+
+        ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
+    }
+
 }

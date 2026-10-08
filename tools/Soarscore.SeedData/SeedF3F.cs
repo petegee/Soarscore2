@@ -39,7 +39,7 @@ public static class SeedF3F
                                                                             //   timed flight, control by anyone other than the competitor:
                                                                             //   three officials' rulings, one recorded observation
         ],
-        Flights = new LastFlight(),                                            // F3F.1.5 "the competitor has one (1) attempt on each flight"
+        Flights = new SingleFlight(),                                           // F3F.1.5 "the competitor has one (1) attempt on each flight"
         Timing = new()
         {
             Kind = WorkingTimeKind.UntilAllFlightsComplete,

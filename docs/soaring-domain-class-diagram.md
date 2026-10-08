@@ -871,18 +871,29 @@ classDiagram
     class FlightSelection {
         <<abstract>>
     }
-    %% Five kinds, and the kind IS the type. What each may hold is a table
+    %% Six kinds, and the kind IS the type. What each may hold is a table
     %% rather than a sentence — `count` says nothing to Last or All,
-    %% `rankByMetric` nothing to four of the five, `targets`/`targetValues`
-    %% nothing to three — so the table is drawn instead of written. Fourteen of
+    %% `rankByMetric` nothing to five of the six, `targets`/`targetValues`
+    %% nothing to four — so the table is drawn instead of written. Fourteen of
     %% the corpus's thirty selections are `last` or `all` and carry no operand
-    %% at all. The SelectionKind enum went with the split: a subtype and a tag
-    %% naming that subtype are two records of one fact, and only one of them
-    %% can be wrong.
+    %% at all. `single` is the sixth: the task the rules allow exactly one
+    %% attempt at — one flight per round, period (F5J 5.5.11.5 b, F3F.1.5,
+    %% NZ.3.6(a), F3K.11.12) — as against `last`, which selects the final
+    %% flight of many (F3B.1.6, F3J.3 d, 5.5.12.8 d). The SelectionKind enum
+    %% went with the split: a subtype and a tag naming that subtype are two
+    %% records of one fact, and only one of them can be wrong.
 
     class LastFlight {
         <<value object>>
     }
+
+    class SingleFlight {
+        <<value object>>
+    }
+    %% No operand: the one-attempt rule is stated twice, once per stage that
+    %% reads it — here at scoring, and as TaskTiming.maxLaunches = 1 at
+    %% capture. Adoption check 25 rejects each half without the other, and
+    %% `last` beside a literal maxLaunches = 1 with it.
 
     class AllFlights {
         <<value object>>
@@ -1162,6 +1173,7 @@ classDiagram
     }
 
     FlightSelection <|-- LastFlight
+    FlightSelection <|-- SingleFlight
     FlightSelection <|-- LastNFlights
     FlightSelection <|-- BestNFlights
     FlightSelection <|-- AllFlights

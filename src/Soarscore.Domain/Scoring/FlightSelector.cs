@@ -144,6 +144,7 @@ public static class FlightSelector
         return selection switch
         {
             LastFlight => SelectLast(flights),
+            SingleFlight => SelectSingle(flights),
             AllFlights => flights,
             LastNFlights ln => SelectLastN(flights, ln.Count),
             BestNFlights bn => SelectBestN(flights, bn),
@@ -157,6 +158,18 @@ public static class FlightSelector
     {
         // The flight with the highest sequence number is last.
         // We assume flights are ordered by sequence.
+        return ImmutableArray.Create(flights[^1]);
+    }
+
+    private static ImmutableArray<InterpretedFlight> SelectSingle(
+        ImmutableArray<InterpretedFlight> flights)
+    {
+        // One flight per round, period: capture (MaxLaunches = 1, adoption
+        // check 25) guarantees a single complete flight, so well-formed data
+        // selects it either way. A surplus flight — legacy data captured
+        // before the limit, never a re-flight (those are separate Entries) —
+        // keeps the last, exactly as LastFlight would, so the migration from
+        // `last` changes the statement without moving a score.
         return ImmutableArray.Create(flights[^1]);
     }
 

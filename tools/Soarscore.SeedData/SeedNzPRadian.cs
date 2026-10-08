@@ -36,7 +36,7 @@ public static class SeedNzPRadian
             Metric.Flag("airborneAtRoundEnd", whenNotRecorded: false),              // NZ.7.7(e)(x), read per NZ.7.5(k) — see below; absence ⇒
                                                                                 //   landed within the round
         ],
-        Flights = new LastFlight(),                                            // NZ.3.6 one official flight per round
+        Flights = new SingleFlight(),                                           // NZ.3.6(a) one official flight per round
         Timing = new()
         {
             Kind = WorkingTimeKind.Fixed,

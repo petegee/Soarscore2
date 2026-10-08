@@ -106,7 +106,7 @@
             }
           ],
           "flights": {
-            "$kind": "last"
+            "$kind": "single"
           },
           "timing": {
             "kind": "Fixed",

@@ -41,7 +41,7 @@ public static class SeedNzNAles123
             Metric.Flag("airborneAtRoundEnd", whenNotRecorded: false),              // NZ.7.5(k) — the still-airborne-at-round-end ruling is what is
                                                                                 //   recorded; absence ⇒ landed within the round
         ],
-        Flights = new LastFlight(),                                            // NZ.3.6 one official flight per round
+        Flights = new SingleFlight(),                                           // NZ.3.6(a) one official flight per round
         Timing = new()
         {
             Kind = WorkingTimeKind.Fixed,

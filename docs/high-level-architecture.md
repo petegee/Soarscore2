@@ -254,6 +254,12 @@ the combinations absence makes incoherent.
     own kind — `Flag`/`Flag`, `Number`/`Number` — notation §5. An assumption
     on a metric no term reads is harmless; kind is the only adoption
     restriction on it.
+25. A task scoring a single flight states the one-attempt rule twice, once
+    per stage that reads it: `SingleFlight` accompanies `MaxLaunches = 1`,
+    and `LastFlight` beside a literal `MaxLaunches = 1` is rejected —
+    notation §5, diagram §3. Where one flight can ever exist, "the last of
+    many" misstates the rule. A parameterised launch limit passes: the
+    binding is a Competition-time fact.
 
 One candidate is deliberately **not** here: `zeroFlight` and `zeroRound` are
 unusable in a `LowerIsBetter` task, because a raw zero is the fastest time in

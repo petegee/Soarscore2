@@ -92,12 +92,13 @@ public static class SeedF5jNdc
         Code = "D",
         Name = "Duration",
         Metrics = FlightMetrics,
-        Flights = new LastFlight(),
+        Flights = new SingleFlight(),                                           // 5.5.11.5 b "only one attempt at each flight" (carried by NZ.2.4(c))
         Timing = new()
         {
             Kind = WorkingTimeKind.Fixed,
             WorkingTime = 600,                                                 // 5.5.11.8.2 b working time 10 minutes
             PreparationTime = 300,                                             // 5.5.11.8.2 a "competitors are entitled to five (5) minutes preparation time"
+            MaxLaunches = 1,                                                   // 5.5.11.5 b — one attempt, enforced at capture
         },
         Group = new() { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should },  // 5.5.11.8.1 a) "should" carries per NZ.2.4(c) and governs the DRAW only — SHOULD-level minimum (cf. advisory 5.5.11.14.1 d)-e)): warn, don't refuse
                                                                                //   its normalisation sentences (5.5.11.12 l/m) are

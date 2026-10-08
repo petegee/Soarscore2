@@ -48,7 +48,7 @@ public static class SeedNzMAles200
             Metric.Flag("touchedByCompetitor", whenNotRecorded: false),             // NZ.7.4(c)(v) "touches EITHER THE PILOT OR HIS HELPER"; absence ⇒ no touch
             Metric.Flag("landedWithin75m", whenNotRecorded: true),                  // NZ.4.13(c) — the outside-75m cancellation is what is recorded; absence ⇒ within
         ],
-        Flights = new LastFlight(),                                            // NZ.3.6 one official flight per round
+        Flights = new SingleFlight(),                                           // NZ.3.6(a) one official flight per round
         Timing = new()
         {
             Kind = WorkingTimeKind.UntilAllFlightsComplete,                    // NZ.7.4(b)(viii) one mass launch on a 10 s buzzer; NZ.7.4 sets no

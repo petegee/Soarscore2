@@ -71,11 +71,15 @@ public sealed record MetricDefinition
 // ------------------------------------------------------------ flight selection
 
 /// <summary>
-/// Five kinds, and the kind IS the type. Fourteen of the corpus's thirty
-/// selections are `last` or `all` and carry no operand at all.
+/// Six kinds, and the kind IS the type. Fourteen of the corpus's thirty
+/// selections are `last` or `all` and carry no operand at all; `single`
+/// is the sixth, for the task the rules allow exactly one attempt at —
+/// one flight per round, period (as against `last`, which selects the
+/// final flight of many).
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
 [JsonDerivedType(typeof(LastFlight), "last")]
+[JsonDerivedType(typeof(SingleFlight), "single")]
 [JsonDerivedType(typeof(AllFlights), "all")]
 [JsonDerivedType(typeof(LastNFlights), "lastN")]
 [JsonDerivedType(typeof(BestNFlights), "bestN")]
@@ -86,6 +90,17 @@ public abstract record FlightSelection
 }
 
 public sealed record LastFlight : FlightSelection;
+
+/// <summary>
+/// Exactly one scoring flight: the task's rules allow a single attempt per
+/// round (F5J 5.5.11.5 b "only one attempt at each flight", F3F.1.5 "one (1)
+/// attempt on each flight", NZ.3.6(a) "only one official flight per round",
+/// F3K.11.12 one launch). Singularity is enforced at capture by
+/// <c>TaskTiming.MaxLaunches = 1</c> and at adoption by check 25, so scoring
+/// sees one complete flight; the distinction from <see cref="LastFlight"/>
+/// is declarative — which rule the class states — not a different number.
+/// </summary>
+public sealed record SingleFlight : FlightSelection;
 
 public sealed record AllFlights : FlightSelection;
 

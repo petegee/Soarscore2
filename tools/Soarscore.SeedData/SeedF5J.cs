@@ -85,12 +85,13 @@ public static class SeedF5J
         Code = "D",
         Name = "Duration",
         Metrics = FlightMetrics,
-        Flights = new LastFlight(),
+        Flights = new SingleFlight(),                                           // 5.5.11.5 b "only one attempt at each flight"
         Timing = new()
         {
             Kind = WorkingTimeKind.Fixed,
             WorkingTime = 600,                                                 // 5.5.11.8.2 b working time 10 minutes
             PreparationTime = 300,                                             // 5.5.11.8.2 a "competitors are entitled to five (5) minutes preparation time"
+            MaxLaunches = 1,                                                   // 5.5.11.5 b — one attempt, enforced at capture
         },
         Group = new() { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should },  // 5.5.11.8.1 a) "should" — SHOULD-level minimum (cf. advisory 5.5.11.14.1 d)-e)): warn, don't refuse
         Normalise = new()
@@ -148,6 +149,7 @@ public static class SeedF5J
             Kind = WorkingTimeKind.Fixed,
             WorkingTime = 900,                                                 // 5.5.11.13 e "The Working Time for the fly-off rounds will be fifteen (15) minutes"
             PreparationTime = 300,                                             // 5.5.11.8.2 a
+            MaxLaunches = 1,                                                   // 5.5.11.5 b — one attempt, enforced at capture
         },
         Score =
         [

@@ -137,7 +137,7 @@
             }
           ],
           "flights": {
-            "$kind": "last"
+            "$kind": "single"
           },
           "timing": {
             "kind": "UntilAllFlightsComplete",

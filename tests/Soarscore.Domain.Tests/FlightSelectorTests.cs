@@ -36,6 +36,58 @@ public class FlightSelectorTests
         result.Selection!.Flights.Should().ContainSingle();
     }
 
+    // ------------------------------------------------------ SingleFlight selection
+
+    [Fact]
+    public void SingleFlight_selection_scores_the_one_flight()
+    {
+        // One flight per round, period (F5J 5.5.11.5 b, F3F.1.5, NZ.3.6(a)):
+        // well-formed data holds a single complete flight and it scores whole.
+        var task = MakeSingleFlightTask();
+        var flights = CreateFlights(task, [250m]);
+
+        var result = FlightSelector.SelectAndScore(
+            null, task, new Dictionary<string, MeasuredValue>(), flights);
+
+        result.State.Should().Be(TaskResultState.Valid);
+        result.RawScore.Should().Be(250m);
+        result.Selection.Should().NotBeNull();
+        result.Selection!.Flights.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void SingleFlight_selection_with_surplus_flights_keeps_the_last_without_moving_a_score()
+    {
+        // A surplus flight is legacy data capture predates the MaxLaunches = 1
+        // limit, never a re-flight (those are separate Entries): keeping the
+        // last matches LastFlight exactly, so the `last` → `single` migration
+        // changes the statement without moving a score.
+        var task = MakeSingleFlightTask();
+        var flights = CreateFlights(task, [100m, 200m, 300m]);
+
+        var result = FlightSelector.SelectAndScore(
+            null, task, new Dictionary<string, MeasuredValue>(), flights);
+
+        result.State.Should().Be(TaskResultState.Valid);
+        result.RawScore.Should().Be(300m);
+        result.Selection!.Flights.Should().ContainSingle();
+    }
+
+    private static ResolvedTask MakeSingleFlightTask()
+    {
+        return ResolveF3KTaskA() with
+        {
+            Flights = new SingleFlight(),
+            ValidWhen = null,
+            FlightValidWhen = null,
+            // Remove 300s cap so flights score their full flight time
+            Score = ImmutableArray.Create<ScoreTerm>(new RateTerm
+            {
+                MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight
+            }),
+        };
+    }
+
     // ------------------------------------------------------ LastNFlights
 
     [Fact]

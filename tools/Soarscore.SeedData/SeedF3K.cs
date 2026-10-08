@@ -189,8 +189,8 @@ public static class SeedF3K
     private static TaskDefinition TaskL => TaskA with
     {
         Code = "L",
-        Name = "One flight",                                                   // F3K.11.12
-        // `flights last` comes from A; only the timing and the cap differ.
+        Name = "One flight",                                                    // F3K.11.12
+        Flights = new SingleFlight(),                                           // F3K.11.12 one launch: one flight, period
         Timing = new()
         {
             Kind = WorkingTimeKind.Fixed,

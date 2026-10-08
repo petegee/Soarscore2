@@ -88,6 +88,7 @@ public static class SoarscoreJson
 [JsonSerializable(typeof(AllOf))]
 [JsonSerializable(typeof(FlightSelection))]
 [JsonSerializable(typeof(LastFlight))]
+[JsonSerializable(typeof(SingleFlight))]
 [JsonSerializable(typeof(AllFlights))]
 [JsonSerializable(typeof(LastNFlights))]
 [JsonSerializable(typeof(BestNFlights))]

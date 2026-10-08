@@ -46,7 +46,7 @@ public static class SeedNzMNdc
             Metric.Flag("damagedAndNotSafelyFlyable", whenNotRecorded: false),      // NZ.7.4(c)(iv) — conjunctive; see the parent for the full clause
             Metric.Flag("touchedByCompetitor", whenNotRecorded: false),             // NZ.7.4(c)(v) "touches either the pilot or his helper"
         ],
-        Flights = new LastFlight(),                                            // NZ.3.6
+        Flights = new SingleFlight(),                                           // NZ.3.6(a) one official flight per round
         Timing = new()
         {
             Kind = WorkingTimeKind.UntilAllFlightsComplete,                    // NZ.7.4(b)(viii)

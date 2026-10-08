@@ -108,7 +108,7 @@ public static class WindowPlausibility
     /// True when the task's own scoring ceiling exceeds the shared window, so
     /// the flights cannot share one window (per-launch windows). Structural:
     /// nMax is the selection's flight count (BestN/LastN/ExactlyN Count,
-    /// AllFlights → MaxLaunches, LastFlight → 1); ceiling is the TargetValues
+    /// AllFlights → MaxLaunches, LastFlight/SingleFlight → 1); ceiling is the TargetValues
     /// sum where targets are assigned, else the per-flight PerFlight RateTerm
     /// cap × nMax; unbounded where neither exists (then this returns false).
     /// </summary>
@@ -121,6 +121,7 @@ public static class WindowPlausibility
             ExactlyNInOrder en => en.Count,
             AllFlights => resolvedTask.Timing.MaxLaunches,
             LastFlight => 1,
+            SingleFlight => 1,
             _ => null,
         };
         if (nMax is null)

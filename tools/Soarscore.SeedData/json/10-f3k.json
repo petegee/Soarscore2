@@ -1329,7 +1329,7 @@
             }
           ],
           "flights": {
-            "$kind": "last"
+            "$kind": "single"
           },
           "timing": {
             "kind": "Fixed",
@@ -2549,7 +2549,7 @@
             }
           ],
           "flights": {
-            "$kind": "last"
+            "$kind": "single"
           },
           "timing": {
             "kind": "Fixed",

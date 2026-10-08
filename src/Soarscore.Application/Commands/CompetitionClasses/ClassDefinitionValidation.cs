@@ -1,8 +1,9 @@
-// Validate() — the twenty-four adoption checks (17–19: tie-break ladder,
+// Validate() — the twenty-five adoption checks (17–19: tie-break ladder,
 // kanban/in-progress/tie-break-policy-in-class-definition.md WI-2; 20:
 // kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-2; 22:
 // kanban/in-progress/metric-absence-semantics.md#wi-2; 23–24:
-// kanban/in-progress/add-recorded-predicate.md#wi-2).
+// kanban/in-progress/add-recorded-predicate.md#wi-2; 25: single-flight
+// coherence).
 // kanban/completed/class-definition-adoption-steel-thread-plan.md
 // WI-2, LADR-0002 §4 ("deserialise -> Validate -> canonicalise+hash -> append"),
 // docs/high-level-architecture.md "Validated at adoption" (the numbered, canonical
@@ -77,6 +78,7 @@ public static class ClassDefinitionValidation
         CheckWhenNotRecordedKindMatches(definition, defects);
         CheckIsRecordedConfinedToFlightGate(definition, defects);
         CheckWhenNotRecordedNotOnIsRecordedReferencedMetric(definition, defects);
+        CheckSingleFlightCoherence(definition, defects);
 
         return defects;
     }
@@ -667,6 +669,49 @@ public static class ClassDefinitionValidation
                         $"{taskPath}.metrics[{m}].whenNotRecorded",
                         $"Metric '{metric.Name}' on task '{task.Code}' is referenced by an IsRecorded predicate and declares a whenNotRecorded assumption: its absence cannot both resolve to a value and fail the flight (5.5.11.7 e — 'the AMRT does not record any Start Height data' — a recordedness rule, not a value rule)."));
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Check 25 — single-flight coherence: a `SingleFlight` task states the
+    /// one-attempt rule twice, once per stage that reads it. The selection
+    /// says the task scores one flight; `TaskTiming.MaxLaunches = 1` says
+    /// capture opens one flight — absently (null) the task limits launches
+    /// not at all, and any other literal contradicts the selection. A
+    /// `ParameterRef` passes: the binding is a Competition-time fact this
+    /// check has nothing to resolve against (the check-3 precedent). The
+    /// converse arm rejects `LastFlight` with a literal `MaxLaunches = 1`:
+    /// where one flight can ever exist, "the last of many" misstates the
+    /// rule and the single-flight spelling is the truthful one.
+    /// </summary>
+    private static void CheckSingleFlightCoherence(ClassDefinition definition, List<Defect> defects)
+    {
+        foreach (var (taskPath, _, task) in AllTasks(definition))
+        {
+            if (task.Flights is SingleFlight)
+            {
+                switch (task.Timing.MaxLaunches)
+                {
+                    case null:
+                        defects.Add(new Defect("class-definition.check-25.single-flight-without-max-launches",
+                            $"{taskPath}.timing.maxLaunches",
+                            $"Task '{task.Code}' scores a single flight but states no launch limit: a single-attempt task must cap MaxLaunches at 1."));
+                        break;
+                    case NumberOrParam.Literal literal when literal.Value != 1:
+                        defects.Add(new Defect("class-definition.check-25.single-flight-max-launches-not-one",
+                            $"{taskPath}.timing.maxLaunches",
+                            $"Task '{task.Code}' scores a single flight but allows {literal.Value} launches: a single-attempt task must cap MaxLaunches at 1."));
+                        break;
+                }
+            }
+            else if (task.Flights is LastFlight
+                && task.Timing.MaxLaunches is NumberOrParam.Literal literal
+                && literal.Value == 1)
+            {
+                defects.Add(new Defect("class-definition.check-25.last-flight-with-max-launches-one",
+                    $"{taskPath}.flights",
+                    $"Task '{task.Code}' allows one launch but selects the last flight: where one flight can ever exist, write the single-flight selection."));
             }
         }
     }
