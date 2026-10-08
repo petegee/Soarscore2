@@ -24,6 +24,7 @@
 // steps reuse it.
 
 using System.Net;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -138,6 +139,18 @@ public static class AuthAcceptanceFixture
             // order-independent. AuthActors.Newcomer is deliberately NOT a
             // seeded persona: SigningIn.feature's creation scenarios need a
             // caller no seeder has ever turned into a person.
+            //
+            // Testing-environment hermeticity (CorsPreflightSmokeTests'
+            // precedent): WithWebHostBuilder's UseEnvironment is the one
+            // WithWebHostBuilder seam that reaches host creation in time for a
+            // WebApplication.CreateBuilder app, and it pins file selection to
+            // the checked-in appsettings.json — a machine-local gitignored
+            // appsettings.Development.json (extra dev personas) would
+            // otherwise merge a longer persona array into these
+            // index-addressed overrides by position, re-introducing a second
+            // FieldRig that ParsePersonas refuses at boot (and leaking dev
+            // Roles into FieldRig's and Nova's roleless slots even without
+            // the clash).
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mode", "mock");
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Audience", TestJwt.Audience);
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__SigningKey", TestJwt.SigningKeyBase64);
@@ -153,7 +166,8 @@ public static class AuthAcceptanceFixture
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Personas__3__Name", "Nova");
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Personas__3__Email", AuthActors.Bootstrap.Email);
 
-            _factory = new WebApplicationFactory<Program>();
+            _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+                builder.UseEnvironment("Testing"));
             Client = _factory.CreateClient();
         }
         finally

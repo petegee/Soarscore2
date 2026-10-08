@@ -63,11 +63,18 @@ public sealed class CapturePolicySteps
     }
 
     [Given(@"^an F5J competition Pete created with (\d+) registered competitors$")]
-    public async Task GivenAnF5JCompetitionPeteCreatedWithRegisteredCompetitors(int count)
+    public async Task GivenAnF5JCompetitionPeteCreatedWithRegisteredCompetitors(int count) =>
+        await CreateCompetitionAsync(Corpus.All.Single(c => c.FileName == "30-f5j").Definition, count);
+
+    [Given(@"^an F3K task-A competition Pete created with (\d+) registered competitors$")]
+    public async Task GivenAnF3KTaskACompetitionPeteCreatedWithRegisteredCompetitors(int count) =>
+        await CreateCompetitionAsync(Corpus.All.Single(c => c.FileName == "10-f3k").Definition, count);
+
+    private async Task CreateCompetitionAsync(ClassDefinition definition, int count)
     {
         var contentHash = await AuthApi.PostCommandAsync<string>(
             Pete, "/publish-class-definition",
-            new PublishClassDefinition(Corpus.All.Single(c => c.FileName == "30-f5j").Definition));
+            new PublishClassDefinition(definition));
 
         var slug = Guid.NewGuid().ToString("N");
         _state.CompetitionId = await AuthApi.PostCommandAsync<CompetitionId>(
@@ -101,6 +108,17 @@ public sealed class CapturePolicySteps
     public async Task GivenTheOrganiserDrewAPreliminaryPhaseAndAcceptedIt(int rounds)
     {
         (await AuthApi.PostAsync(Pete, "/draw-phase", new DrawPhase(_state.CompetitionId, rounds))).EnsureSuccessStatusCode();
+        (await AuthApi.PostAsync(Pete, "/accept-draw", new AcceptDraw(_state.CompetitionId))).EnsureSuccessStatusCode();
+    }
+
+    [Given(@"^the organiser drew a single task-A round and accepted it$")]
+    public async Task GivenTheOrganiserDrewASingleTaskARoundAndAcceptedIt()
+    {
+        // F3K's preliminary is a catalogue-choice phase: the CD names each
+        // round's task as part of the draw itself. Task A allows unlimited
+        // attempts, so entries here may hold the two flights the late-capture
+        // scenario needs — F5J's single attempt (5.5.11.5 b) cannot.
+        (await AuthApi.PostAsync(Pete, "/draw-phase", new DrawPhase(_state.CompetitionId, 1, ["A"]))).EnsureSuccessStatusCode();
         (await AuthApi.PostAsync(Pete, "/accept-draw", new AcceptDraw(_state.CompetitionId))).EnsureSuccessStatusCode();
     }
 

@@ -39,6 +39,7 @@
 // IClassFixture gives it a per-class seam that Reqnroll step definitions do not
 // have.
 
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -163,7 +164,18 @@ public static class AcceptanceFixture
         // builds the host.
         Environment.SetEnvironmentVariable("Soarscore__SeedCorpusDirectory", FindSeedJsonDirectory());
 
-        _factory = new WebApplicationFactory<Program>();
+        // Host hermeticity (CorsPreflightSmokeTests' precedent): boot in the
+        // Testing environment, never Development, so a machine-local
+        // gitignored appsettings.Development.json can never leak into the
+        // suite's shared host. The failure it pins shut is config merge by
+        // array index: a Development file with a longer persona array merges
+        // into index-addressed overrides by position, so an un-overridden
+        // fifth entry re-introduces a second FieldRig and ParsePersonas
+        // refuses the duplicate slug at boot — and even without the clash,
+        // un-overridden Roles entries would leak dev roles into seeded
+        // personas. Under Testing only the checked-in appsettings.json loads.
+        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.UseEnvironment("Testing"));
         Client = _factory.CreateClient();
 
         // Same AddSoarscoreInfrastructure wiring the Infrastructure fixtures
