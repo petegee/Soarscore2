@@ -40,6 +40,13 @@ public static class PhaseDraw
     /// a defect waiting to be written). Group SHAPE may change from round to
     /// round; the cross-round pairing state (<c>pairCount</c>) does not reset
     /// between rounds regardless — that is the property this overload protects.
+    /// <para>
+    /// Multi-task rounds (multi-task-round-draws WI-1) pass one entry per
+    /// TASK-ROUND instead, flattened round-major then definition-order minor:
+    /// index <c>roundIndex * tasksPerRound + taskIndex</c>. Each entry gets its
+    /// own independent partition; the shared <c>pairCount</c> makes later
+    /// task-rounds avoid earlier co-groupings, including those of the same round.
+    /// </para>
     /// </summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
         ImmutableArray<CompetitorId> field, ImmutableArray<int> minPerGroupByRound) =>

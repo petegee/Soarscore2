@@ -17,15 +17,15 @@ namespace Soarscore.Domain.Tests;
 /// class-specific assumption leaking into the pipeline (CLAUDE.md's core
 /// architectural law).
 ///
-/// "Drawable" excludes only F3B: Competition.DrawPhase refuses a phase whose
-/// Rounds.TasksPerRound != 1 (F3B's multi-task rounds — still an algorithmic
-/// gap, kanban/in-progress/catalogue-choice-draws-plan.md's Out of scope).
-/// F3K and F5K's ChooseFromCatalogue phases are drawable as of that same
-/// thread, given a valid per-round task selection. The set is DERIVED from
-/// each class's own Rounds.TasksPerRound — not a hard-coded file list — so a
+/// "Drawable" is every corpus class the draw accepts (kanban/completed/
+/// multi-task-round-draws, WI-0..WI-1): single-task ChooseFromCatalogue
+/// phases (F3K, F5K) with a per-round task selection, and FixedSequence
+/// phases whose Tasks.Length == Rounds.TasksPerRound with an empty selection
+/// (F3B's three task-rounds per round, flown in definition order). The set is
+/// DERIVED from each class's own Rounds — not a hard-coded file list — so a
 /// corpus change is picked up automatically; the same "scan, don't hard-code"
 /// discipline BindParameterPropertyTests property 5 and
-/// CatalogueDrawPropertyTests property 6 already apply. That leaves 16 of the
+/// CatalogueDrawPropertyTests property 6 already apply. That is all 17 of the
 /// 17 corpus classes.
 ///
 /// Drives the Domain decide functions directly — Soarscore.Domain.Tests
@@ -73,22 +73,29 @@ public class ScoringCorpusPropertyTests
     [Fact]
     public void Every_drawable_corpus_class_scores_without_throwing_and_every_flown_competitor_is_placed()
     {
-        // Derived, not a hard-coded file list: a class is drawable when its
-        // first phase schedules exactly one task per round — the same rule
-        // Competition.DrawPhase itself enforces (Rounds.TasksPerRound != 1 is
-        // the only remaining refusal, F3B's multi-task rounds).
-        var drawable = Corpus.All.Where(c => c.Definition.Phases[0].Rounds.TasksPerRound == 1).ToImmutableArray();
+        // Derived, not a hard-coded file list. The rule mirrors
+        // Competition.ResolveSchedule's refusals: a ChooseFromCatalogue phase is
+        // drawable only single-task (catalogue choice is per-round by
+        // construction); a FixedSequence phase is drawable when it declares one
+        // task per task-round (Tasks.Length == Rounds.TasksPerRound, so
+        // single-task classes and F3B's three-task rounds both qualify).
+        var drawable = Corpus.All.Where(c => IsDrawable(c.Definition.Phases[0])).ToImmutableArray();
 
-        // Guards the premise: exactly 16 of the 17 corpus classes (everything
-        // but F3B). A corpus change that alters this set should fail here
-        // loudly, rather than silently under- or over-testing.
-        drawable.Length.Should().Be(16);
+        // Guards the premise: all 17 corpus classes. A corpus change that alters
+        // this set should fail here loudly, rather than silently under- or
+        // over-testing.
+        drawable.Length.Should().Be(17);
 
         foreach (var seedClass in drawable)
         {
             ScoreEndToEnd(seedClass);
         }
     }
+
+    private static bool IsDrawable(PhaseDefinition phase) =>
+        phase.Rounds.Kind == CompositionKind.FixedSequence
+            ? phase.Tasks.Length == phase.Rounds.TasksPerRound
+            : phase.Rounds.TasksPerRound == 1;
 
     private static void ScoreEndToEnd(SeedClass seedClass)
     {
@@ -142,47 +149,52 @@ public class ScoringCorpusPropertyTests
 
         foreach (var round in competition.Phases[0].Rounds)
         {
-            var taskRound = round.TaskRounds[0];
-
-            // Resolved per task-round, not once from Tasks[0]: a
-            // ChooseFromCatalogue phase (F3K, F5K) can put a different task
-            // on every round, and each round's captured metrics must match
-            // the task actually assigned to it (TaskRound.TaskRef).
-            var task = phaseDefinition.Tasks.First(t => t.Code == taskRound.TaskRef);
-
-            foreach (var group in taskRound.Groups)
+            // Every task-round of the round, not just the first: a multi-task
+            // round (F3B: A, B, C) flies each task with its own metric set, and
+            // a single-task round has exactly one task-round, so the loop is
+            // the same shape for both.
+            foreach (var taskRound in round.TaskRounds)
             {
-                foreach (var competitorRef in group.CompetitorRefs)
+                // Resolved per task-round, not once from Tasks[0]: a
+                // ChooseFromCatalogue phase (F3K, F5K) can put a different task
+                // on every round, and each task-round's captured metrics must
+                // match the task actually assigned to it (TaskRound.TaskRef).
+                var task = phaseDefinition.Tasks.First(t => t.Code == taskRound.TaskRef);
+
+                foreach (var group in taskRound.Groups)
                 {
-                    var opened = competition.OpenEntry(
-                        EntryId.New(), 0, round.Ordinal, taskRound.Ordinal, group.Id, competitorRef, ReflightRole.Original, Now);
-                    opened.IsSuccess.Should().BeTrue($"{seedClass.FileName}: {opened.Code}");
-
-                    var entry = Entry.Create(opened.Value);
-
-                    var flightOpened = entry.OpenFlight(1, maxLaunches: null, at: Now);
-                    flightOpened.IsSuccess.Should().BeTrue($"{seedClass.FileName}: {flightOpened.Code}");
-                    entry = entry.Apply(flightOpened.Value);
-
-                    // Capture SOMETHING for every declared metric — not
-                    // realistic flight physics, just presence with the right
-                    // Kind, which is what keeps FlightInterpreter /
-                    // PredicateEvaluator from throwing on a missing key. See
-                    // TaskDefinition.Metrics and this class's Score /
-                    // ValidWhen for what a real capture would need to name.
-                    foreach (var metric in task.Metrics)
+                    foreach (var competitorRef in group.CompetitorRefs)
                     {
-                        var value = metric.Kind == MeasuredKind.Number
-                            ? MeasuredValue.Of(100m)
-                            : MeasuredValue.Of(true);
+                        var opened = competition.OpenEntry(
+                            EntryId.New(), 0, round.Ordinal, taskRound.Ordinal, group.Id, competitorRef, ReflightRole.Original, Now);
+                        opened.IsSuccess.Should().BeTrue($"{seedClass.FileName}: {opened.Code}");
 
-                        var captured = entry.CaptureMeasurement(1, metric.Name, value, Now, task.Metrics);
-                        captured.IsSuccess.Should().BeTrue($"{seedClass.FileName}/{metric.Name}: {captured.Code}");
-                        entry = entry.Apply(captured.Value);
+                        var entry = Entry.Create(opened.Value);
+
+                        var flightOpened = entry.OpenFlight(1, maxLaunches: null, at: Now);
+                        flightOpened.IsSuccess.Should().BeTrue($"{seedClass.FileName}: {flightOpened.Code}");
+                        entry = entry.Apply(flightOpened.Value);
+
+                        // Capture SOMETHING for every declared metric — not
+                        // realistic flight physics, just presence with the right
+                        // Kind, which is what keeps FlightInterpreter /
+                        // PredicateEvaluator from throwing on a missing key. See
+                        // TaskDefinition.Metrics and this class's Score /
+                        // ValidWhen for what a real capture would need to name.
+                        foreach (var metric in task.Metrics)
+                        {
+                            var value = metric.Kind == MeasuredKind.Number
+                                ? MeasuredValue.Of(100m)
+                                : MeasuredValue.Of(true);
+
+                            var captured = entry.CaptureMeasurement(1, metric.Name, value, Now, task.Metrics);
+                            captured.IsSuccess.Should().BeTrue($"{seedClass.FileName}/{metric.Name}: {captured.Code}");
+                            entry = entry.Apply(captured.Value);
+                        }
+
+                        entries[entry.Id] = entry;
+                        flownCompetitors.Add(competitorRef);
                     }
-
-                    entries[entry.Id] = entry;
-                    flownCompetitors.Add(competitorRef);
                 }
             }
         }

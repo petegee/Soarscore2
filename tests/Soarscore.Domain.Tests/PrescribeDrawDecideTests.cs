@@ -187,16 +187,166 @@ public class PrescribeDrawDecideTests
     }
 
     [Fact]
-    public void PrescribeDraw_against_a_multi_task_per_round_composition_fails_with_a_stable_code()
+    public void PrescribeDraw_against_a_multi_task_phase_with_only_Groups_fails_with_taskRoundsRequired()
     {
         // F3B: TasksPerRound = 3 (a round is one flight each of A, B and C).
+        // Groups alone cannot say which task-round each grouping flies.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw([MakeRound(null, field.ToArray())], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
-        result.Code.Should().Be("prescribeDraw.unsupportedRoundComposition");
+        result.Code.Should().Be("prescribeDraw.taskRoundsRequired");
+    }
+
+    [Fact]
+    public void PrescribeDraw_against_a_multi_task_phase_with_no_arm_at_all_fails_with_taskRoundsRequired()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+
+        var result = competition.PrescribeDraw([new PrescribedRound(null, [])], "CD", Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.taskRoundsRequired");
+    }
+
+    [Fact]
+    public void PrescribeDraw_real_corpus_F3B_with_three_task_rounds_per_round_succeeds_in_definition_order()
+    {
+        // Twelve pilots, each task-round its own grouping: A (minimum 5) as
+        // 6+6, B (minimum 3) as 3+3+3+3, C (minimum 8) as one group of 12.
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        var field = EligibleField(competition).ToArray();
+        IReadOnlyList<PrescribedGroup> aGroups = [new PrescribedGroup(field.Take(6).ToArray()), new PrescribedGroup(field.Skip(6).ToArray())];
+        IReadOnlyList<PrescribedGroup> bGroups = [.. Partition(field.ToImmutableArray(), 3).Select(g => new PrescribedGroup(g))];
+        IReadOnlyList<PrescribedGroup> cGroups = [new PrescribedGroup(field)];
+
+        var round = new PrescribedRound(null, [], [new PrescribedTaskRound(aGroups), new PrescribedTaskRound(bGroups), new PrescribedTaskRound(cGroups)]);
+        var round2 = new PrescribedRound(null, [], [new PrescribedTaskRound(aGroups), new PrescribedTaskRound(bGroups), new PrescribedTaskRound(cGroups)]);
+
+        var result = competition.PrescribeDraw([round, round2], "CD", Now);
+
+        result.IsSuccess.Should().BeTrue(result.Code ?? "prescription succeeded");
+        result.Value.Rounds.Length.Should().Be(2);
+        foreach (var eventRound in result.Value.Rounds)
+        {
+            eventRound.TaskRounds.Select(tr => tr.TaskRef).Should().Equal("A", "B", "C");
+            eventRound.TaskRounds.Select(tr => tr.Ordinal).Should().Equal(1, 2, 3);
+            eventRound.TaskRounds.Select(tr => tr.Groups.Length).Should().Equal(2, 4, 1);
+            foreach (var taskRound in eventRound.TaskRounds)
+            {
+                taskRound.State.Should().Be(Competitions.TaskRoundState.Drawn);
+                taskRound.Groups.SelectMany(g => g.CompetitorRefs).Should().BeEquivalentTo(field);
+            }
+        }
+
+        var allGroupIds = result.Value.Rounds.SelectMany(r => r.TaskRounds).SelectMany(tr => tr.Groups).Select(g => g.Id.Value).ToArray();
+        allGroupIds.Distinct().Count().Should().Be(allGroupIds.Length);
+    }
+
+    [Fact]
+    public void PrescribeDraw_multi_task_with_a_task_round_count_not_matching_tasks_per_round_fails_with_a_stable_code()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        var field = EligibleField(competition).ToArray();
+        var whole = new PrescribedTaskRound([new PrescribedGroup(field)]);
+
+        var result = competition.PrescribeDraw(
+            [new PrescribedRound(null, [], [whole, whole])], "CD", Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.taskRoundCountMismatch");
+    }
+
+    [Fact]
+    public void PrescribeDraw_multi_task_with_both_arms_supplied_fails_with_a_stable_code()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        var field = EligibleField(competition).ToArray();
+        var whole = new PrescribedTaskRound([new PrescribedGroup(field)]);
+
+        var result = competition.PrescribeDraw(
+            [new PrescribedRound(null, [new PrescribedGroup(field)], [whole, whole, whole])], "CD", Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.taskRoundsNotPermitted");
+    }
+
+    [Fact]
+    public void PrescribeDraw_multi_task_with_a_task_ref_fails_with_taskSelectionNotPermitted()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        var field = EligibleField(competition).ToArray();
+        var whole = new PrescribedTaskRound([new PrescribedGroup(field)]);
+
+        var result = competition.PrescribeDraw(
+            [new PrescribedRound("A", [], [whole, whole, whole])], "CD", Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.taskSelectionNotPermitted");
+    }
+
+    [Fact]
+    public void PrescribeDraw_multi_task_with_an_undersized_group_in_one_task_round_fails_naming_that_task_round()
+    {
+        // F3B.1.8 b: task C's minimum is 8 (shall). Task A's 6+6 is fine; task
+        // C's 7+5 breaches its own minimum, not A's, and the message names it.
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        var field = EligibleField(competition).ToArray();
+        var a = new PrescribedTaskRound([new PrescribedGroup(field.Take(6).ToArray()), new PrescribedGroup(field.Skip(6).ToArray())]);
+        var b = new PrescribedTaskRound([.. Partition(field.ToImmutableArray(), 3).Select(g => new PrescribedGroup(g))]);
+        var c = new PrescribedTaskRound([new PrescribedGroup(field.Take(7).ToArray()), new PrescribedGroup(field.Skip(7).ToArray())]);
+
+        var result = competition.PrescribeDraw([new PrescribedRound(null, [], [a, b, c])], "CD", Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
+        result.Message.Should().StartWith("Round 1, task-round 3 ('C'), group 1:");
+    }
+
+    [Fact]
+    public void PrescribeDraw_multi_task_with_a_task_round_that_does_not_partition_the_field_fails_with_a_stable_code()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        var field = EligibleField(competition).ToArray();
+        var a = new PrescribedTaskRound([new PrescribedGroup(field.Take(6).ToArray()), new PrescribedGroup(field.Skip(6).ToArray())]);
+        var b = new PrescribedTaskRound([.. Partition(field.ToImmutableArray(), 3).Select(g => new PrescribedGroup(g))]);
+        var c = new PrescribedTaskRound([new PrescribedGroup(field.Take(11).ToArray())]);
+
+        var result = competition.PrescribeDraw([new PrescribedRound(null, [], [a, b, c])], "CD", Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.competitorMissing");
+        result.Message.Should().StartWith("Round 1, task-round 3 ('C'):");
+    }
+
+    [Fact]
+    public void PrescribeDraw_single_task_with_a_TaskRounds_arm_fails_with_taskRoundsNotPermitted()
+    {
+        var competition = CompetitionAdopting(SeedF3J.Definition, 12);
+        var field = EligibleField(competition).ToArray();
+        var whole = new PrescribedTaskRound([new PrescribedGroup(field)]);
+
+        var result = competition.PrescribeDraw(
+            [new PrescribedRound(null, [new PrescribedGroup(field)], [whole])], "CD", Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.taskRoundsNotPermitted");
+    }
+
+    [Fact]
+    public void ResolveSchedule_for_a_multi_task_prescription_names_the_task_round_under_the_prescribeDraw_prefix()
+    {
+        // The shared schedule validation keeps the caller's code prefix on the
+        // multi-task path too; 7 pilots cannot fill F3B's C minimum of 8.
+        var competition = CompetitionAdopting(SeedF3B.Definition, 7);
+
+        var result = competition.ResolveSchedule(1, [], "prescribeDraw");
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("prescribeDraw.fieldTooSmall");
+        result.Message.Should().StartWith("Round 1, task-round 3 ('C'):");
     }
 
     [Fact]

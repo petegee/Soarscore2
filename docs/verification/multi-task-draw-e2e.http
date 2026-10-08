@@ -1,0 +1,306 @@
+### docs/verification/multi-task-draw-e2e.http
+###
+### kanban/in-progress/ss_multi-task-round-draws.md WI-7 — checked-in record of
+### the end-to-end verification run against a live API, per the precedent of
+### catalogue-choice-draw-e2e.http (and bind-parameter-e2e.http) of not leaving
+### an undocumented manual e2e step.
+###
+### This file was executed for real on 2026-10-09 against:
+###   - the SQLite store (SOARSCORE_STORE=sqlite, a throwaway database file at
+###     /tmp/opencode/mt-e2e.db, not the checked-in src/Soarscore.Api/soarscore.db)
+###   - `ASPNETCORE_ENVIRONMENT=Development Soarscore__Auth__Mode=none
+###      SOARSCORE_STORE=sqlite SOARSCORE_CONNECTION_STRING="Data Source=/tmp/opencode/mt-e2e.db"
+###      dotnet run --project src/Soarscore.Api --urls http://localhost:5299`
+### (auth mode none is required outside Development's mock personas; the
+### Production guard refuses "none" by design.)
+### Every response below is what the run actually returned. Captured bodies
+### are abbreviated where noted; competition, person and competitor ids are
+### the run's own values and will differ on re-run.
+###
+### The F3B definition body is publish-f3b-body.json, the seed file
+### tools/Soarscore.SeedData/json/20-f3b.json wrapped in the
+### `{"definition": {...}}` envelope PublishClassDefinition requires.
+### Regenerate its wrapped copy here if the seed file changes.
+###
+### Scope: the four legs WI-7 names — the generated draw (success, 2 x 3
+### task-rounds), a non-empty taskRefs refusal, a prescription of the same
+### shape (success), and a prescription with the wrong task-round count.
+### The multi-task prescription arm's both-arms refusal is recorded at the
+### end (Part 5) because the story's validation table and the WI-3
+### implementation disagree on its code; see that part's note.
+
+@baseUrl = http://localhost:5299
+
+### =====================================================================
+### Part 1 — F3B: an empty-selection draw of two rounds succeeds with three
+### task-rounds per round, in definition order (A, B, C).
+### =====================================================================
+
+### 1. Publish F3B's real class definition.
+### Actual response: 200, body
+###   "c004b6d1f696f97c121e2c42859835061cc94cb68885f511c5a2161da8e18bb0"
+POST {{baseUrl}}/publish-class-definition
+Content-Type: application/json
+
+< ./publish-f3b-body.json
+
+> {%
+    client.global.set("f3bHash", JSON.parse(response.body));
+%}
+
+### 2. Create a competition adopting F3B.
+### Actual response: 200, body {"value":"01a11cf8-3570-7e5f-b0be-d208f211f66e"}
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "F3B E2E Test",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("f3bCompId", JSON.parse(response.body).value);
+%}
+
+### 3. Register twelve people + competitors — enough for F3B's per-task
+### minima to separate into different group counts: task A (min 5) -> two
+### groups, task B (min 3) -> four groups, task C (min 8) -> one group.
+### Run 1..12, abbreviated here to one shown; the actual run registered all
+### twelve against pilot-f3b-r{N}@example.com, each register-competitor call
+### returning 200 with a competitor id.
+POST {{baseUrl}}/register-person
+Content-Type: application/json
+
+{ "name": "Pilot F3B r1", "contact": { "email": "pilot-f3b-r1@example.com" }, "club": null }
+
+> {% client.global.set("f3bPersonId", JSON.parse(response.body).value); %}
+
+###
+POST {{baseUrl}}/register-competitor
+Content-Type: application/json
+
+{ "competitionId": { "value": "{{f3bCompId}}" }, "personId": { "value": "{{f3bPersonId}}" } }
+
+### 4. Draw two rounds with an empty selection — F3B's FixedSequence class
+### leaves no task choice, so the definition's order owns the tasks.
+### Actual response: 200, body {"value":"01a11cf8-3570-7e5f-b0be-d208f211f66e"}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{f3bCompId}}" },
+  "rounds": 2,
+  "taskRefs": []
+}
+
+### 5. Confirm via GET /competition: two rounds, each carrying three
+### task-rounds in A, B, C order with independent groupings sized by each
+### task's own minimum.
+### Actual response in this run (abbreviated to the fields that matter):
+###   round 1: task-round 1 'A' groups=[6, 6]
+###            task-round 2 'B' groups=[3, 3, 3, 3]
+###            task-round 3 'C' groups=[12]
+###   round 2: task-round 1 'A' groups=[6, 6]
+###            task-round 2 'B' groups=[3, 3, 3, 3]
+###            task-round 3 'C' groups=[12]
+GET {{baseUrl}}/competition?Id={{f3bCompId}}
+
+### =====================================================================
+### Part 2 — F3B: naming tasks in taskRefs is refused. The class leaves no
+### choice to make; a second competition is needed because a competition
+### can only be drawn once (drawPhase.alreadyDrawn).
+### =====================================================================
+
+### 6. Create a second competition adopting F3B, register twelve competitors
+### (abbreviated as in step 3), then draw naming the three tasks.
+### Actual response: 200 on the create; the register calls returned 200.
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "F3B E2E Test — non-empty selection",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("f3bCompId2", JSON.parse(response.body).value);
+%}
+
+### 7. Draw naming tasks.
+### Actual response: 400
+###   {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1",
+###    "title":"drawPhase.taskSelectionNotPermitted","status":400,
+###    "detail":"This phase's rounds follow a fixed sequence; the class leaves no task choice to make.", ...}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{f3bCompId2}}" },
+  "rounds": 2,
+  "taskRefs": ["A", "B", "C"]
+}
+
+### =====================================================================
+### Part 3 — F3B: prescribing the same Round × TaskRound × groups shape
+### succeeds. Competitor ids are the register-competitor response values of
+### the prescribed competition: `{{pN}}` is the N-th registered competitor
+### (0-based). Set p0..p11 from those responses before running steps 9-13
+### (the run's values are not reusable on re-run; register afresh).
+### =====================================================================
+
+### 8. Create a third competition adopting F3B and register twelve competitors
+### (abbreviated as in step 3), setting p0..p11 as in step 9's note.
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "F3B E2E Test — prescribed",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("f3bCompId3", JSON.parse(response.body).value);
+%}
+
+### 9. Prescribe two rounds. Each round's `groups` is empty and `taskRounds`
+### carries three task-rounds in A, B, C order:
+###   A: two groups of six   (p0..p5, p6..p11)
+###   B: four groups of three
+###   C: one group of twelve
+### Actual response: 200, body {"value":"01a11cf8-36b5-71e7-9186-9290537f43f4"}
+POST {{baseUrl}}/prescribe-draw
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{f3bCompId3}}" },
+  "rounds": [
+    {
+      "groups": [],
+      "taskRounds": [
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" } ] }, { "competitors": [ { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" } ] }, { "competitors": [ { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" }, { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] }
+      ]
+    },
+    {
+      "groups": [],
+      "taskRounds": [
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" } ] }, { "competitors": [ { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" } ] }, { "competitors": [ { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" }, { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] }
+      ]
+    }
+  ],
+  "by": "CD"
+}
+
+### =====================================================================
+### Part 4 — F3B: prescribing the wrong number of task-rounds is refused.
+### Two task-rounds where F3B flies three. Groups empty, so only the
+### task-round count is wrong.
+### =====================================================================
+
+### 10. Create a fourth competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3), setting p0..p11 as in step 9's note.
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "F3B E2E Test — wrong count",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("f3bCompId4", JSON.parse(response.body).value);
+%}
+
+### 11. Prescribe two rounds of two task-rounds each (F3B needs three).
+### Actual response: 400
+###   {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1",
+###    "title":"prescribeDraw.taskRoundCountMismatch","status":400,
+###    "detail":"Round 1: this phase flies 3 tasks per round; 2 task-round(s) were supplied.", ...}
+POST {{baseUrl}}/prescribe-draw
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{f3bCompId4}}" },
+  "rounds": [
+    {
+      "groups": [],
+      "taskRounds": [
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" }, { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] }
+      ]
+    },
+    {
+      "groups": [],
+      "taskRounds": [
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" }, { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] }
+      ]
+    }
+  ],
+  "by": "CD"
+}
+
+### =====================================================================
+### Part 5 — Discrepancy with the story's validation table (recorded, not
+### fixed here). The story row "any groups, non-null TaskRounds of the wrong
+### length -> taskRoundCountMismatch" holds only when Groups is empty. When a
+### round supplies BOTH Groups and TaskRounds, Competition.PrescribeDraw checks
+### the both-arms case first and returns taskRoundsNotPermitted, so the count
+### code is never reached. Both lines below are real.
+### =====================================================================
+
+### 12. Create a fifth competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3), setting p0..p11 as in step 9's note.
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "F3B E2E Test — both arms",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("f3bCompId5", JSON.parse(response.body).value);
+%}
+
+### 13. Prescribe two rounds that supply both Groups (one group of twelve)
+### and TaskRounds (three task-rounds).
+### Actual response: 400
+###   {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1",
+###    "title":"prescribeDraw.taskRoundsNotPermitted","status":400,
+###    "detail":"Round 1: supply either Groups or TaskRounds, not both.", ...}
+POST {{baseUrl}}/prescribe-draw
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{f3bCompId5}}" },
+  "rounds": [
+    {
+      "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" }, { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ],
+      "taskRounds": [
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" } ] }, { "competitors": [ { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" } ] }, { "competitors": [ { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" } ] }, { "competitors": [ { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] },
+        { "groups": [ { "competitors": [ { "value": "{{p0}}" }, { "value": "{{p1}}" }, { "value": "{{p2}}" }, { "value": "{{p3}}" }, { "value": "{{p4}}" }, { "value": "{{p5}}" }, { "value": "{{p6}}" }, { "value": "{{p7}}" }, { "value": "{{p8}}" }, { "value": "{{p9}}" }, { "value": "{{p10}}" }, { "value": "{{p11}}" } ] } ] }
+      ]
+    }
+  ],
+  "by": "CD"
+}

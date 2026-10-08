@@ -205,6 +205,79 @@ public class CompetitionEventJsonTests
     // legacy half is the backward-compatibility contract against both
     // stores' pre-P1 persisted history.
 
+    // kanban/in-progress/ss_multi-task-round-draws.md WI-7 — a multi-task
+    // PhaseDrawn (F3B shape): each round carries three task-rounds in
+    // definition order (A, B, C), each with its own independent groups.
+    private static PhaseDrawn SampleMultiTaskPhaseDrawnEvent(DateTimeOffset? at = null)
+    {
+        TaskRound MakeTaskRound(int ordinal, string taskRef) =>
+            new()
+            {
+                Ordinal = ordinal,
+                State = TaskRoundState.Drawn,
+                TaskRef = taskRef,
+                Groups =
+                [
+                    new Group
+                    {
+                        Id = GroupId.New(),
+                        Ordinal = 1,
+                        CompetitorRefs = [CompetitorId.New(), CompetitorId.New(), CompetitorId.New()],
+                    },
+                    new Group
+                    {
+                        Id = GroupId.New(),
+                        Ordinal = 2,
+                        CompetitorRefs = [CompetitorId.New(), CompetitorId.New(), CompetitorId.New()],
+                    },
+                ],
+            };
+
+        Round MakeRound(int ordinal) =>
+            new()
+            {
+                Ordinal = ordinal,
+                TaskRounds = [MakeTaskRound(1, "A"), MakeTaskRound(2, "B"), MakeTaskRound(3, "C")],
+            };
+
+        return new PhaseDrawn(
+            PhaseOrdinal: 0,
+            Type: PhaseType.Preliminary,
+            Draw: new Draw { CreatedAt = at ?? DateTimeOffset.UtcNow, Status = "drawn" },
+            Rounds: [MakeRound(1), MakeRound(2)],
+            At: at ?? DateTimeOffset.UtcNow);
+    }
+
+    [Fact]
+    public void PhaseDrawn_multi_task_round_trips_through_SoarscoreEventJson_byte_for_byte()
+    {
+        CompetitionEvent drawn = SampleMultiTaskPhaseDrawnEvent();
+
+        var json = JsonSerializer.Serialize(drawn, SoarscoreEventJson.Options);
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options);
+        var reemitted = JsonSerializer.Serialize(reread, SoarscoreEventJson.Options);
+
+        reemitted.Should().Be(json);
+        reread.Should().BeOfType<PhaseDrawn>();
+    }
+
+    [Fact]
+    public void PhaseDrawn_multi_task_round_trips_three_TaskRefs_per_round_in_definition_order()
+    {
+        CompetitionEvent drawn = SampleMultiTaskPhaseDrawnEvent();
+
+        var json = JsonSerializer.Serialize(drawn, SoarscoreEventJson.Options);
+        var reread = (PhaseDrawn)JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options)!;
+
+        reread.Rounds.Should().HaveCount(2);
+        foreach (var round in reread.Rounds)
+        {
+            round.TaskRounds.Select(tr => tr.TaskRef).Should().Equal("A", "B", "C");
+            round.TaskRounds.Select(tr => tr.Ordinal).Should().Equal(1, 2, 3);
+            round.TaskRounds.Select(tr => tr.Groups.Length).Should().AllBeEquivalentTo(2);
+        }
+    }
+
     [Fact]
     public void PhaseDrawn_round_trips_its_PrescribedBy_through_SoarscoreEventJson_byte_for_byte()
     {

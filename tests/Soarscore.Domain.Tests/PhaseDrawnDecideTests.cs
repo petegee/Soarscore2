@@ -52,6 +52,99 @@ public class PhaseDrawnDecideTests
         return definition with { Phases = [phase with { Tasks = [task] }] };
     }
 
+    /// <summary>Replaces one task's Group constraint, leaving every other task of the first phase as the corpus defines it.</summary>
+    private static ClassDefinition WithTaskGroup(ClassDefinition definition, string taskCode, GroupConstraint group)
+    {
+        var phase = definition.Phases[0];
+        var tasks = phase.Tasks.Select(t => t.Code == taskCode ? t with { Group = group } : t);
+        return definition with { Phases = [phase with { Tasks = [.. tasks] }] };
+    }
+
+    [Fact]
+    public void ResolveSchedule_for_a_multi_task_fixed_sequence_resolves_each_round_to_its_tasks_in_definition_order()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+
+        var result = competition.ResolveSchedule(2, [], "drawPhase");
+
+        result.IsSuccess.Should().BeTrue(result.Code);
+        result.Value.TasksPerRound.Should().Be(3);
+        result.Value.TaskRefsByTaskRound.Should().Equal("A", "B", "C", "A", "B", "C");
+        result.Value.MinPerGroupByTaskRound.Should().Equal(5, 3, 8, 5, 3, 8);
+        result.Value.EnforcementByTaskRound.Should().AllBeEquivalentTo(MinEnforcement.Shall);
+        result.Value.HasGroupByTaskRound.Should().AllBeEquivalentTo(true);
+    }
+
+    [Fact]
+    public void ResolveSchedule_for_a_multi_task_fixed_sequence_with_a_task_selection_fails_with_a_stable_code()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+
+        var result = competition.ResolveSchedule(1, ["A"], "drawPhase");
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("drawPhase.taskSelectionNotPermitted");
+    }
+
+    [Fact]
+    public void ResolveSchedule_for_a_multi_task_fixed_sequence_declaring_a_different_task_count_fails_as_unsupported()
+    {
+        var phase = SeedF3B.Definition.Phases[0];
+        var definition = SeedF3B.Definition with { Phases = [phase with { Tasks = [phase.Tasks[0], phase.Tasks[1]] }] };
+        var competition = CompetitionAdopting(definition, 12);
+
+        var result = competition.ResolveSchedule(1, [], "drawPhase");
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("drawPhase.unsupportedRoundComposition");
+        result.Message.Should().Contain("flies 3 task(s) per round but declares 2");
+    }
+
+    [Fact]
+    public void ResolveSchedule_for_a_multi_task_phase_names_the_task_round_when_a_task_minimum_is_unbound()
+    {
+        var definition = WithTaskGroup(SeedF3B.Definition, "B", new GroupConstraint { MinPerGroup = NumberOrParam.Param("minPerGroup") });
+        var competition = CompetitionAdopting(definition, 12);
+
+        var result = competition.ResolveSchedule(2, [], "drawPhase");
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("drawPhase.parameterUnbound");
+        result.Message.Should().StartWith("Round 1, task-round 2 ('B'):");
+    }
+
+    [Fact]
+    public void ResolveSchedule_for_a_multi_task_phase_names_the_task_round_when_a_shall_minimum_exceeds_the_field()
+    {
+        // F3B C's minimum is 8 (shall); 7 eligible pilots cannot fill one C group.
+        var competition = CompetitionAdopting(SeedF3B.Definition, 7);
+
+        var result = competition.ResolveSchedule(1, [], "drawPhase");
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("drawPhase.fieldTooSmall");
+        result.Message.Should().StartWith("Round 1, task-round 3 ('C'):");
+    }
+
+    [Fact]
+    public void ResolveSchedule_for_a_multi_task_phase_warns_through_a_should_minimum_on_one_task_round_only()
+    {
+        // B's minimum is 6 (should) against a field of 4: B warns through, A and C (shall, 3) do not.
+        var definition = WithTaskGroup(SeedF3B.Definition, "B", new GroupConstraint { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should });
+        definition = WithTaskGroup(definition, "A", new GroupConstraint { MinPerGroup = 3 });
+        definition = WithTaskGroup(definition, "C", new GroupConstraint { MinPerGroup = 3 });
+        var competition = CompetitionAdopting(definition, 4);
+
+        var result = competition.ResolveSchedule(1, [], "drawPhase");
+
+        result.IsSuccess.Should().BeTrue(result.Code);
+        result.Value.MinPerGroupByTaskRound.Should().Equal(3, 6, 3);
+        result.Value.EnforcementByTaskRound.Should().Equal(MinEnforcement.Shall, MinEnforcement.Should, MinEnforcement.Shall);
+        result.Value.Warnings.Should().ContainSingle()
+            .Which.Code.Should().Be("drawPhase.fieldTooSmall");
+        result.Value.Warnings.Single().Message.Should().StartWith("Round 1, task-round 2 ('B'):");
+    }
+
     [Fact]
     public void DrawPhase_with_12_competitors_minPerGroup_6_over_3_rounds_produces_3_rounds_of_2_groups_of_6()
     {
@@ -120,15 +213,56 @@ public class PhaseDrawnDecideTests
     }
 
     [Fact]
-    public void DrawPhase_against_a_multi_task_per_round_composition_fails_with_a_stable_code()
+    public void DrawPhase_real_corpus_F3B_emits_each_round_as_three_task_rounds_in_definition_order()
     {
-        // F3B: TasksPerRound = 3 (a round is one flight each of A, B and C).
+        // F3B: TasksPerRound = 3 (a round is one flight each of A, B and C),
+        // minima A=5, B=3, C=8 — 12 pilots give 2, 4 and 1 groups per task-round.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
 
-        var result = competition.DrawPhase(1, [], DateTimeOffset.UtcNow);
+        var result = competition.DrawPhase(2, [], DateTimeOffset.UtcNow);
 
-        result.IsFailure.Should().BeTrue();
-        result.Code.Should().Be("drawPhase.unsupportedRoundComposition");
+        result.IsSuccess.Should().BeTrue(result.Code);
+        result.Value.Rounds.Select(r => r.Ordinal).Should().Equal(1, 2);
+        foreach (var round in result.Value.Rounds)
+        {
+            round.TaskRounds.Select(tr => tr.Ordinal).Should().Equal(1, 2, 3);
+            round.TaskRounds.Select(tr => tr.TaskRef).Should().Equal("A", "B", "C");
+            round.TaskRounds.Should().OnlyContain(tr => tr.State == TaskRoundState.Drawn);
+            round.TaskRounds.Select(tr => tr.Groups.Length).Should().Equal(2, 4, 1);
+
+            foreach (var taskRound in round.TaskRounds)
+            {
+                var placed = taskRound.Groups.SelectMany(g => g.CompetitorRefs).ToArray();
+                placed.Length.Should().Be(12);
+                placed.Distinct().Count().Should().Be(12);
+                taskRound.Groups.Select(g => g.Ordinal).Should().Equal(Enumerable.Range(1, taskRound.Groups.Length));
+            }
+
+            round.TaskRounds[0].Groups.Select(g => g.CompetitorRefs.Length).Should().Equal(6, 6);
+            round.TaskRounds[1].Groups.Should().OnlyContain(g => g.CompetitorRefs.Length == 3);
+            round.TaskRounds[2].Groups.Should().OnlyContain(g => g.CompetitorRefs.Length == 12);
+        }
+
+        var groupIds = result.Value.Rounds.SelectMany(r => r.TaskRounds).SelectMany(tr => tr.Groups).Select(g => g.Id).ToArray();
+        groupIds.Distinct().Count().Should().Be(groupIds.Length);
+    }
+
+    [Fact]
+    public void DrawPhase_real_corpus_F3B_task_rounds_group_the_same_pilots_identically_on_every_draw()
+    {
+        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+
+        static CompetitorId[][] Membership(PhaseDrawn drawn) =>
+            drawn.Rounds
+                .SelectMany(r => r.TaskRounds)
+                .SelectMany(tr => tr.Groups)
+                .Select(g => g.CompetitorRefs.ToArray())
+                .ToArray();
+
+        var first = competition.DrawPhase(3, [], DateTimeOffset.UtcNow);
+        var second = competition.DrawPhase(3, [], DateTimeOffset.UtcNow);
+
+        Membership(first.Value).Should().BeEquivalentTo(Membership(second.Value), o => o.WithStrictOrdering());
     }
 
     [Fact]

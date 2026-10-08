@@ -74,9 +74,6 @@ Drained from `gap.md` (deleted 2026-08-16); decisions dated where the record has
 - **Flyoff-phase draws.** The current draw's field is unconditionally "every
   non-withdrawn Competitor". Flyoff field selection is a different algorithm, not a
   variation on this one.
-- **Multi-task rounds (F3B).** `FixedSequence` with `tasksPerRound: 3`, structurally
-  rejected by `Competition.DrawPhase` with `drawPhase.unsupportedRoundComposition`. A
-  different problem from catalogue choice, refused at the same single check.
 - **A draw-history read surface.** **Decided 2026-08-24**
   (`kanban/completed/draw-acceptance-redraw.md`, decision D2's stated consequence).
   Rejection removes the phase from the fold, so prior rejected draws are invisible
@@ -591,6 +588,13 @@ Kept briefly, because the reasoning still binds the code that resulted.
   data, and multi-phase orchestration (the fly-off qualifying-position wiring)
   remains future contest-flow work (story D9).
 
+- **Multi-task rounds (F3B).** **Decided 2026-10-08: each task-round of a multi-task
+  round gets its own independent grouping, tasks in definition order, no task selection
+  input** (`kanban/completed/ss_multi-task-round-draws.md`, Recommendation). Rules basis:
+  F3B.1.8 b sets per-task minima (5/3/8) that each bind their own task-round, and only
+  requires composition to change every round. A shared grouping per round was rejected.
+  Consequence recorded: a pair meeting in all three task-rounds of a round counts three
+  meetings in the draw matrix. Task C starting order is not modelled.
 - **Catalogue-choice rounds.** **Decided 2026-08-08: each round's task is set at draw
   time** — `PhaseDrawn` grows a per-round task selection rather than a separate later
   event. Shipped as `kanban/completed/catalogue-choice-draws-plan.md`.

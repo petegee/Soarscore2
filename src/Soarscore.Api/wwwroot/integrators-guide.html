@@ -813,7 +813,11 @@ refused with
 already realised on paper. Import it faithfully with
 <code>/prescribe-draw</code>: one <code>PrescribedRound</code> per
 round, one <code>PrescribedGroup</code> per group,
-<code>competitors</code> in flying order. The list position is the
+<code>competitors</code> in flying order. For a phase with several tasks
+per round, each <code>PrescribedRound</code> instead carries
+<code>taskRounds</code>: one entry per task-round in the phase's
+definition order, each with its own <code>groups</code>, and
+<code>taskRef</code> must be omitted. The list position is the
 single source of truth for ordinals — do not supply ordinals
 anywhere.</p>
 <pre class="http"><code>POST /prescribe-draw

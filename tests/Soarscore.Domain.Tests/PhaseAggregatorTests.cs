@@ -266,16 +266,185 @@ public class PhaseAggregatorTests
         earliest.Aggregate.Should().Be(900m);
     }
 
+    // ------------------------------------------------------ Multi-task rounds (WI-6)
+
+    [Fact]
+    public void Multi_task_one_of_three_complete_does_not_advance_round_gate()
+    {
+        // ByRound drop gated on 2 completed rounds. Each round has only task A
+        // complete out of three declared task-rounds, so neither round is complete.
+        var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 2)], tasksPerRound: 3);
+        var rounds = new[]
+        {
+            MakeRound(1, [new TaskRoundData(1, "A", TaskRoundState.Complete)]),
+            MakeRound(2, [new TaskRoundData(1, "A", TaskRoundState.Complete)]),
+        }.ToImmutableArray();
+        var allScores = new Dictionary<string, TaskRoundScore>
+        {
+            ["r1a"] = new("A", 1, 1, 100m),
+            ["r2a"] = new("A", 2, 1, 200m),
+        };
+
+        var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
+
+        result.Aggregate.Should().Be(300m);
+        result.DroppedScores.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Multi_task_three_of_three_complete_advances_round_gate()
+    {
+        var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 2)], tasksPerRound: 3);
+        var rounds = new[]
+        {
+            MakeRound(1, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete),
+                new TaskRoundData(3, "C", TaskRoundState.Complete)]),
+            MakeRound(2, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete),
+                new TaskRoundData(3, "C", TaskRoundState.Complete)]),
+        }.ToImmutableArray();
+        var allScores = new Dictionary<string, TaskRoundScore>
+        {
+            ["r1a"] = new("A", 1, 1, 100m),
+            ["r1b"] = new("B", 1, 2, 100m),
+            ["r1c"] = new("C", 1, 3, 100m),
+            ["r2a"] = new("A", 2, 1, 200m),
+            ["r2b"] = new("B", 2, 2, 200m),
+            ["r2c"] = new("C", 2, 3, 200m),
+        };
+
+        var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
+
+        // Round 1 (total 300) dropped as the lowest complete round; round 2 kept.
+        result.Aggregate.Should().Be(600m);
+        result.DroppedScores.Length.Should().Be(3);
+        result.DroppedScores.Should().OnlyContain(s => s.RoundOrdinal == 1);
+    }
+
+    [Fact]
+    public void Multi_task_annulled_task_round_is_a_droppable_zero_cell()
+    {
+        // Task B in round 2 is annulled: its stored score contributes 0 and, as the
+        // lowest cell for B, is the one ByTask drops.
+        var phase = MakePhase(drops: [ByTaskDrop(count: 1, completedAtLeast: null, resultsAtLeast: 3)], tasksPerRound: 3);
+        var rounds = new[]
+        {
+            MakeRound(1, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete),
+                new TaskRoundData(3, "C", TaskRoundState.Complete)]),
+            MakeRound(2, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Annulled),
+                new TaskRoundData(3, "C", TaskRoundState.Complete)]),
+            MakeRound(3, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete),
+                new TaskRoundData(3, "C", TaskRoundState.Complete)]),
+        }.ToImmutableArray();
+        var allScores = new Dictionary<string, TaskRoundScore>
+        {
+            ["r1a"] = new("A", 1, 1, 100m),
+            ["r1b"] = new("B", 1, 2, 900m),
+            ["r1c"] = new("C", 1, 3, 400m),
+            ["r2a"] = new("A", 2, 1, 200m),
+            ["r2b"] = new("B", 2, 2, 999m),
+            ["r2c"] = new("C", 2, 3, 400m),
+            ["r3a"] = new("A", 3, 1, 300m),
+            ["r3b"] = new("B", 3, 2, 800m),
+            ["r3c"] = new("C", 3, 3, 400m),
+        };
+
+        var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
+
+        result.DroppedScores.Length.Should().Be(3);
+        result.DroppedScores.Should().Contain(s => s.TaskCode == "B" && s.RoundOrdinal == 2 && s.Score == 0m);
+        // A: 100 dropped → 500. B: 0 dropped → 900 + 800 = 1700. C: 400 dropped (latest tie) → 800.
+        result.Aggregate.Should().Be(3000m);
+    }
+
+    [Fact]
+    public void Multi_task_annulled_task_round_does_not_advance_round_gate()
+    {
+        // Round 2 has task B annulled among complete task-rounds, so only rounds 1
+        // and 3 are complete. Gate needs 3 completed rounds: no drop.
+        var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 3)], tasksPerRound: 2);
+        var rounds = new[]
+        {
+            MakeRound(1, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete)]),
+            MakeRound(2, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Annulled)]),
+            MakeRound(3, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete)]),
+        }.ToImmutableArray();
+        var allScores = new Dictionary<string, TaskRoundScore>
+        {
+            ["r1a"] = new("A", 1, 1, 100m),
+            ["r1b"] = new("B", 1, 2, 100m),
+            ["r2a"] = new("A", 2, 1, 300m),
+            ["r2b"] = new("B", 2, 2, 999m), // annulled → contributes 0
+            ["r3a"] = new("A", 3, 1, 400m),
+            ["r3b"] = new("B", 3, 2, 400m),
+        };
+
+        var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
+
+        result.DroppedScores.Should().BeEmpty();
+        result.Aggregate.Should().Be(1300m); // 200 + 300 + 800, round 1 not dropped
+    }
+
+    [Fact]
+    public void Multi_task_entry_absent_task_round_is_omitted_and_not_counted_for_results_gate()
+    {
+        // Round 3 has no task-round A (entry-absent, so omitted from RoundData).
+        // Task A therefore has two cells, below ApplyWhenResultsAtLeast = 3, and
+        // must not drop; task B has three cells and drops its lowest.
+        var phase = MakePhase(drops: [ByTaskDrop(count: 1, completedAtLeast: null, resultsAtLeast: 3)], tasksPerRound: 2);
+        var rounds = new[]
+        {
+            MakeRound(1, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete)]),
+            MakeRound(2, [
+                new TaskRoundData(1, "A", TaskRoundState.Complete),
+                new TaskRoundData(2, "B", TaskRoundState.Complete)]),
+            MakeRound(3, [
+                new TaskRoundData(2, "B", TaskRoundState.Complete)]),
+        }.ToImmutableArray();
+        var allScores = new Dictionary<string, TaskRoundScore>
+        {
+            ["r1a"] = new("A", 1, 1, 100m),
+            ["r1b"] = new("B", 1, 2, 500m),
+            ["r2a"] = new("A", 2, 1, 200m),
+            ["r2b"] = new("B", 2, 2, 600m),
+            ["r3b"] = new("B", 3, 2, 700m),
+        };
+
+        var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
+
+        result.DroppedScores.Should().ContainSingle();
+        result.DroppedScores[0].TaskCode.Should().Be("B");
+        result.DroppedScores[0].RoundOrdinal.Should().Be(1);
+        result.Aggregate.Should().Be(1600m); // A: 300. B: 600 + 700.
+    }
+
     // ------------------------------------------------------ helpers
 
-    private static PhaseDefinition MakePhase(ImmutableArray<DropPolicy> drops) => new()
+    private static PhaseDefinition MakePhase(ImmutableArray<DropPolicy> drops, int tasksPerRound = 1) => new()
     {
         Ordinal = 1,
         Type = PhaseType.Preliminary,
         Rounds = new RoundComposition
         {
             Kind = CompositionKind.ChooseFromCatalogue,
-            TasksPerRound = 1,
+            TasksPerRound = tasksPerRound,
         },
         Validity = new ValidityRule { MinRounds = 1 },
         Drops = drops,

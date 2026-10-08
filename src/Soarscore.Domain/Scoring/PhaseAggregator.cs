@@ -94,9 +94,16 @@ public static class PhaseAggregator
             roundScores[round.RoundOrdinal] = roundTotal;
         }
 
-        // 2. Determine completed (non-annulled) rounds for gate evaluation.
+        // 2. Determine completed rounds for gate evaluation. A round is complete
+        // only when every declared task-round is Complete (F3B.2.8 "complete
+        // rounds"; matches Finalise's IsFullyFlown). The declared count guards
+        // against a partly-flown round: entry-absent task-rounds are omitted
+        // from RoundData, so `All` over the present ones alone would call a
+        // 1-of-3 round complete.
+        int declaredTaskRounds = Math.Max(1, phase.Rounds.TasksPerRound);
         int completedRounds = rounds.Count(r =>
-            r.TaskRounds.Any(tr => tr.State == TaskRoundState.Complete));
+            r.TaskRounds.Length == declaredTaskRounds
+            && r.TaskRounds.All(tr => tr.State == TaskRoundState.Complete));
 
         // 3. Apply drops — first matching policy wins.
         var allScoresSnap = scores.ToImmutableArray();

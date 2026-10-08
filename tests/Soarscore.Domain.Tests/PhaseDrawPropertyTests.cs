@@ -294,4 +294,36 @@ public class PhaseDrawPropertyTests
 
     private static (CompetitorId, CompetitorId) PairKey(CompetitorId a, CompetitorId b) =>
         a.Value.CompareTo(b.Value) <= 0 ? (a, b) : (b, a);
+
+    // ------------------------------------------------- multi-task-round shape
+
+    private static readonly Gen<(int Field, int[] MinPerTaskRound)> TaskRoundInput =
+        from field in Gen.Int[6, 16]
+        from taskRounds in Gen.Int[2, 6]
+        from minima in Gen.Int[2, 6].Array[taskRounds]
+        select (field, minima);
+
+    [Fact]
+    public void BuildGroups_flattened_task_rounds_each_get_their_own_partition_sized_by_their_own_minimum()
+    {
+        TaskRoundInput.Sample(t =>
+        {
+            var field = Field(t.Field);
+
+            var taskRounds = PhaseDraw.BuildGroups(field, [.. t.MinPerTaskRound], []);
+
+            taskRounds.Length.Should().Be(t.MinPerTaskRound.Length);
+            for (var k = 0; k < taskRounds.Length; k++)
+            {
+                var groupCount = Math.Max(1, t.Field / t.MinPerTaskRound[k]);
+                taskRounds[k].Length.Should().Be(groupCount);
+
+                var placed = taskRounds[k].SelectMany(g => g).ToArray();
+                placed.Length.Should().Be(t.Field);
+                placed.Distinct().Count().Should().Be(t.Field);
+                placed.Should().BeEquivalentTo(field);
+                taskRounds[k].Should().OnlyContain(g => g.Length >= t.MinPerTaskRound[k]);
+            }
+        });
+    }
 }

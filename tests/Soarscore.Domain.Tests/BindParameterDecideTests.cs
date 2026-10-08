@@ -279,6 +279,91 @@ public class BindParameterDecideTests
         result.Code.Should().Be("competition.parameter.roundInProgress");
     }
 
+    /// <summary>
+    /// Real corpus F3B (three task-rounds per round, A/B/C) with three
+    /// synthetic PerRound parameters — the corpus's F3B declares none. A and C
+    /// each reference their own workingTime parameter; workingTime.Z is
+    /// declared but referenced by no task. Round 1 is drawn with all three.
+    /// </summary>
+    private static Competition DrawnF3BWithRoundScopedParameters()
+    {
+        var definition = SeedF3B.Definition;
+        var phase = definition.Phases[0];
+        var definitionWithParameters = definition with
+        {
+            Parameters = definition.Parameters
+                .Add(new Parameter { Name = "workingTime.A", Kind = MeasuredKind.Number, BoundAt = ParameterBindingPoint.PerRound })
+                .Add(new Parameter { Name = "workingTime.C", Kind = MeasuredKind.Number, BoundAt = ParameterBindingPoint.PerRound })
+                .Add(new Parameter { Name = "workingTime.Z", Kind = MeasuredKind.Number, BoundAt = ParameterBindingPoint.PerRound }),
+            Phases = definition.Phases.SetItem(0, phase with
+            {
+                Tasks = [.. phase.Tasks.Select(t => t.Code is "A" or "C"
+                    ? t with { Timing = t.Timing with { WorkingTime = NumberOrParam.Param($"workingTime.{t.Code}") } }
+                    : t)],
+            }),
+        };
+
+        var competition = CompetitionAdopting(definitionWithParameters, 12);
+        var drawn = competition.DrawPhase(1, [], DateTimeOffset.UtcNow);
+        drawn.IsSuccess.Should().BeTrue();
+        return competition.Apply(drawn.Value);
+    }
+
+    [Fact]
+    public void BindParameter_unscoped_on_a_multi_task_round_is_unaffected_by_the_round_shape()
+    {
+        var competition = DrawnF3BWithRoundScopedParameters();
+
+        var result = competition.BindParameter("workingTime.Z", MeasuredValue.Of(420m), "CD", DateTimeOffset.UtcNow);
+
+        result.IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void BindParameter_round_scoped_on_a_multi_task_round_succeeds_when_a_later_task_consumes_the_parameter()
+    {
+        // Round 1 is A, B, C; only C (the last task-round) references workingTime.C.
+        var competition = DrawnF3BWithRoundScopedParameters();
+
+        var result = competition.BindParameter(
+            "workingTime.C", MeasuredValue.Of(240m), "CD", DateTimeOffset.UtcNow, phaseOrdinal: 0, roundOrdinal: 1);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Binding.RoundOrdinal.Should().Be(1);
+    }
+
+    [Fact]
+    public void BindParameter_round_scoped_on_a_multi_task_round_against_a_parameter_no_task_consumes_fails_with_a_stable_code()
+    {
+        var competition = DrawnF3BWithRoundScopedParameters();
+
+        var result = competition.BindParameter(
+            "workingTime.Z", MeasuredValue.Of(420m), "CD", DateTimeOffset.UtcNow, phaseOrdinal: 0, roundOrdinal: 1);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("competition.parameter.notConsumedByTask");
+    }
+
+    [Fact]
+    public void BindParameter_round_scoped_on_a_multi_task_round_is_frozen_when_any_one_task_round_has_left_Drawn()
+    {
+        // Task-round B completes; A and C are still Drawn. The freeze is the
+        // round's, not the task-round's, so both A's and C's parameters refuse.
+        var competition = DrawnF3BWithRoundScopedParameters();
+        competition = competition.Apply(new TaskRoundCompleted(
+            PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 2, DateTimeOffset.UtcNow));
+
+        var consumedByA = competition.BindParameter(
+            "workingTime.A", MeasuredValue.Of(420m), "CD", DateTimeOffset.UtcNow, phaseOrdinal: 0, roundOrdinal: 1);
+        var consumedByC = competition.BindParameter(
+            "workingTime.C", MeasuredValue.Of(240m), "CD", DateTimeOffset.UtcNow, phaseOrdinal: 0, roundOrdinal: 1);
+
+        consumedByA.IsFailure.Should().BeTrue();
+        consumedByA.Code.Should().Be("competition.parameter.roundFrozen");
+        consumedByC.IsFailure.Should().BeTrue();
+        consumedByC.Code.Should().Be("competition.parameter.roundFrozen");
+    }
+
     [Fact]
     public void BindParameter_unscoped_is_unaffected_by_a_round_having_flights_open()
     {
