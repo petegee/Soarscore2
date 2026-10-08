@@ -26,8 +26,18 @@ namespace Soarscore.Application.Commands.Competitions;
 /// draw refuses, below a SHOULD minimum it draws with a recorded warning. For
 /// individually-scored classes (no GroupConstraint, e.g. NZ N/P) it is the
 /// only way to split: the groups manage flying order only.
+/// <see cref="TargetGroupSizes"/> is the per-task-round form of the same knob
+/// (per-task-group-sizes WI-1): one entry per resolved task-round,
+/// round-major (<c>roundIndex * tasksPerRound + taskIndex</c>), mirroring the
+/// engine's own <c>minPerGroupByTaskRound</c> vector. A <c>null</c> entry falls
+/// back to that task-round's class minimum; an omitted list is today's
+/// behaviour. Like <see cref="TaskRefs"/> it is an
+/// <c>IReadOnlyList&lt;int?&gt;?</c> (not <c>ImmutableArray&lt;int?&gt;</c>) so
+/// the omitted case stays a plain <c>null</c>, converted at the handler
+/// boundary. Supplying both this and <see cref="TargetGroupSize"/> refuses
+/// the whole draw (<c>drawPhase.targetGroupSizesAndSizeBothSupplied</c>).
 /// </summary>
-public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null, int? TargetGroupSize = null) : ICommand<CompetitionId>;
+public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null, int? TargetGroupSize = null, IReadOnlyList<int?>? TargetGroupSizes = null) : ICommand<CompetitionId>;
 
 public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock) : ICommandHandler<DrawPhase, CompetitionId>
 {
@@ -41,7 +51,8 @@ public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock) : ICo
 
         var (competition, version) = loaded.Value;
         var taskRefs = command.TaskRefs?.ToImmutableArray() ?? [];
-        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize);
+        var targetGroupSizes = command.TargetGroupSizes?.ToImmutableArray();
+        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize, targetGroupSizes);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

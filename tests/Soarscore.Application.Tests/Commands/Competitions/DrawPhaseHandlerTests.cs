@@ -233,6 +233,77 @@ public class DrawPhaseHandlerTests
         result.Code.Should().Be("eventStore.concurrencyConflict");
     }
 
+    // per-task-group-sizes WI-2 — the array threads end-to-end through the
+    // handler (boundary conversion + decide), including null entries and the
+    // omitted list. F3B over 12 pilots: the blank oracle is A [6,6],
+    // B [3,3,3,3], C [12].
+
+    private static async Task<(FakeEventStore Store, CompetitionId CompetitionId)> SeedF3BCompetition()
+    {
+        var store = new FakeEventStore();
+        var id = CompetitionId.New();
+        var adoptedRules = new AdoptedRules
+        {
+            Definition = SeedF3B.Definition,
+            SourceClassId = "content-hash-abc123",
+            SourceVersion = SeedF3B.Definition.Version,
+            AdoptedAt = Now,
+        };
+        var created = new CompetitionCreated(
+            id, "F3B Per-task Draw", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
+            "1", adoptedRules, Now);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        SeedRegisteredCompetitors(store, id, 12, startingVersion: 1);
+        return (store, id);
+    }
+
+    [Fact]
+    public async Task Drawing_a_multi_task_phase_with_per_task_sizes_threads_the_array_with_null_entries()
+    {
+        var (store, competitionId) = await SeedF3BCompetition();
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+
+        var result = await handler.HandleAsync(
+            new DrawPhase(competitionId, 1, null, null, [null, 3, null]), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        var drawn = store.Streams[competitionId.Value][^1].Should().BeOfType<PhaseDrawn>().Subject;
+        var taskRounds = drawn.Rounds.Single().TaskRounds;
+        taskRounds.Select(tr => tr.TaskRef).Should().Equal("A", "B", "C");
+        taskRounds[0].Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(6, 6);
+        taskRounds[1].Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(3, 3, 3, 3);
+        taskRounds[2].Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(12);
+    }
+
+    [Fact]
+    public async Task Drawing_a_multi_task_phase_with_an_omitted_sizes_list_draws_todays_blank_shape()
+    {
+        var (store, competitionId) = await SeedF3BCompetition();
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+
+        var result = await handler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        var drawn = store.Streams[competitionId.Value][^1].Should().BeOfType<PhaseDrawn>().Subject;
+        var taskRounds = drawn.Rounds.Single().TaskRounds;
+        taskRounds[0].Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(6, 6);
+        taskRounds[1].Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(3, 3, 3, 3);
+        taskRounds[2].Groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(12);
+    }
+
+    [Fact]
+    public async Task Drawing_a_multi_task_phase_with_both_arms_fails_with_targetGroupSizesAndSizeBothSupplied()
+    {
+        var (store, competitionId) = await SeedF3BCompetition();
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+
+        var result = await handler.HandleAsync(
+            new DrawPhase(competitionId, 1, null, 6, [null, 3, null]), TestContext.Current.CancellationToken);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("drawPhase.targetGroupSizesAndSizeBothSupplied");
+    }
+
     /// <summary>
     /// Wraps a real FakeEventStore but truncates one stream's ReadStreamAsync
     /// result — standing in for a read that happened before a concurrent

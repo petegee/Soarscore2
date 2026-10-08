@@ -1,6 +1,94 @@
 # Story — Per-task-round group sizes for multi-task draws (F3B)
 
-**Status:** In-progress · **Raised:** 2026-10-09
+**Status:** Completed · **Raised:** 2026-10-09
+
+## Completion record (2026-10-09)
+
+Lane: `backlog/` → `in-progress/` (c350f4d) → `completed/` (this commit).
+No sub-agent fan-out: this environment exposes no sub-agent tool, so the
+five WIs were implemented sequentially in dependency order
+(WI-1 → WI-2/WI-4/WI-3 → WI-5), which satisfies the diagram trivially.
+No new refusal-code prefixes, no force-push, no scope expansion.
+
+**WI-1 — Command + handler + domain threading.** Done as specified:
+- `DrawPhase.cs`: `TargetGroupSizes: IReadOnlyList<int?>?` arm + doc
+  comment (boundary convention, round-major order, null-entry fallback,
+  both-arms refusal); handler converts `?.ToImmutableArray()` beside
+  `taskRefs` and threads both through.
+- `Competition.cs`: `DrawPhase` and `ResolveSchedule` extended with
+  `ImmutableArray<int?>? targetGroupSizes = null`; both-supplied refusal at
+  the `ResolveSchedule` head, length check after task resolution, per-index
+  entry-range check + `wantedForTaskRound` selection in the loop (replaces
+  the two `targetGroupSize`-only reads). `PrescribeDraw` call site passes
+  neither new argument — byte-identical path. Codes use the `{codePrefix}.`
+  interpolation (the TaskRoundFound rule); `PrescribeDraw` never passes the
+  array so it cannot trip them.
+- Re-verify outcome: zero drift — every cited `path:line` held at
+  implementation time (HEAD c350f4d = a148f53 + the lane-move commit only).
+
+**WI-2 — Tests.** 19 new tests, all green:
+- `tests/Soarscore.Domain.Tests/PerTaskGroupSizesDecideTests.cs` (11):
+  per-task shaping, both-arms / count-mismatch (incl. empty array) /
+  entry-invalid refusals, SHALL-breach atomic refusal naming
+  `Round 1, task-round 3 ('C')`, SHOULD-breach warn-through with unchanged
+  codes, scalar-apply-to-all, single-task array-vs-scalar shape equality,
+  the R=2 round-major example
+  (`[null,3,null,null,4,null]` → R1 A[6,6]/B[3,3,3,3]/C[12],
+  R2 A[6,6]/B[4,4,4]/C[12]), and the named CsCheck invariant
+  **`PerTaskRoundSizesShapeTheirOwnTaskRound`** (100 iterations, S pinned
+  to two distinct non-null entries at positions 0–1).
+- `tests/Soarscore.Application.Tests/.../DrawPhaseJsonTests.cs` (5):
+  omitted → null, explicit-null → null, `[null]` → supplied one-element
+  null list, `[]` → supplied empty list, round-major array binds per entry.
+- `DrawPhaseHandlerTests.cs` (+3): array threads end-to-end with null
+  entries, omitted list draws the blank shape, both-arms refusal threads.
+- Non-vacuousness proof: a temporary neighbour-index mutation
+  (`sizes[(k+1) % sizes.Length]`) failed 6 of the 11 decide tests
+  (property + R=2 example + shaping/refusal examples); reverted, diff clean.
+
+**WI-3 — API wiring + OpenAPI + auth.** No code change, as specified:
+`/draw-phase` flows through `MapCommand` automatically;
+`DrawPhase → OrganiserPolicy` untouched; no new route. Verified from a
+running Testing/sqlite build: `/openapi/v1.json` `DrawPhase` schema carries
+`targetGroupSizes` as null/array-of-nullable-int32 beside the existing arms.
+
+**WI-4 — BDD.** New `PerTaskGroupSizes.feature` (one thin scenario: 1-round
+F3B, Distance 3 + rest blank → A [6,6], B in 2s–3s, C [12]) +
+`PerTaskGroupSizesSteps.cs`. New file justified as specified (no existing
+feature owns generated per-task-sized draws). Green on sqlite (full-suite
+run below includes it); `.feature.cs` is git-ignored build output.
+
+**WI-5 — E2E checklist.** Ran live against Testing/sqlite
+(`/tmp/opencode/e2e.db`, port 5199); captured as checked-in evidence at
+`docs/verification/per-task-group-sizes-e2e.http` (+ generated
+`docs/verification/publish-f3j-body.json` sibling, same precedent as
+`publish-f3b-body.json`). Confirmed oracles:
+- Blank: A[6,6]/B[3,3,3,3]/C[12] (hand-over oracle, unchanged).
+- Per-task [null,3,null]: same shape (B 3 = B's class minimum); the
+  [4,4,4] shaping proof is the R=2 leg.
+- Scalar 8: every task-round one group of 12 (apply-to-all).
+- Both-arms → `targetGroupSizesAndSizeBothSupplied`; length-2 array →
+  `targetGroupSizesCountMismatch` (names 3 vs 2); entry 1 →
+  `targetGroupSizesEntryInvalid` (names `Round 1, task-round 2 ('B')`).
+- SHALL breach (C 3) → `groupBelowClassMinimum`, atomic, naming
+  `Round 1, task-round 3 ('C')`.
+- R=2 round-major: round-2 B [4,4,4] (broadcast misread would give
+  [3,3,3,3]).
+- Single-task regression: F3J blank [6,6]; 2-round [null,null] array →
+  [6,6] per round.
+
+**Test results (full runs, 2026-10-09):** `dotnet build` 0 warnings /
+0 errors; Domain 1022/1022; Application 546/546; Architecture 19/19;
+Acceptance 229/229 on sqlite AND 229/229 on postgres (incl. the new
+PerTaskGroupSizes scenario; steel-thread + catalogue suites green on both
+stores within those runs).
+
+**Reconciliation:** `kanban/tech-debt.md` — nothing new to record (no
+residual debt identified; the boundary helpers stay per-site, no new
+duplication). `kanban/deferred-decisions.md` — no new entry: the
+preliminary-only bound rides the existing flyoff-phase-draws deferral
+(§Draw) and the multi-task-rounds decision (2026-10-08), both of which
+stand unchanged.
 
 **Re-verify note:** all `path:line` below re-verified against current HEAD
 `a148f53` (which *is* the hand-over's observed commit — zero drift; every

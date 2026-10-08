@@ -1,0 +1,439 @@
+### docs/verification/per-task-group-sizes-e2e.http
+###
+### kanban/in-progress/per-task-group-sizes.md WI-5 — checked-in record of
+### the end-to-end verification run against a live API, per the precedent of
+### multi-task-draw-e2e.http (itself per catalogue-choice-draw-e2e.http /
+### bind-parameter-e2e.http) of not leaving an undocumented manual e2e step.
+###
+### This file was executed for real on 2026-10-09 against:
+###   - the SQLite store (a throwaway database file at /tmp/opencode/e2e.db,
+###     not the checked-in src/Soarscore.Api/soarscore.db)
+###   - `ASPNETCORE_ENVIRONMENT=Testing Soarscore__Store=sqlite
+###      ConnectionStrings__Soarscore="Data Source=/tmp/opencode/e2e.db"
+###      dotnet src/Soarscore.Api/bin/Debug/net10.0/Soarscore.Api.dll
+###      --urls http://localhost:5199`
+### (Testing carries Auth mode none from the checked-in appsettings.json.)
+### Every response below is what the run actually returned. Captured bodies
+### are abbreviated where noted; competition, person and competitor ids are
+### the run's own values and will differ on re-run.
+###
+### The F3B definition body is publish-f3b-body.json, the seed file
+### tools/Soarscore.SeedData/json/20-f3b.json wrapped in the
+### `{"definition": {...}}` envelope PublishClassDefinition requires.
+### The F3J definition body is tools/Soarscore.SeedData/json/50-f3j.json
+### wrapped the same way (ad-hoc for this run, not checked in).
+###
+### Scope: the WI-5 checklist — the blank oracle, the per-task draw (A null,
+### B 3, C null), the scalar-apply-to-all shape, the three new refusals
+### (both-arms / count-mismatch / entry-invalid), the SHALL-breach atomic
+### refusal, the R=2 round-major oracle, and the single-task regression.
+
+@baseUrl = http://127.0.0.1:5199
+
+### =====================================================================
+### Part 1 — F3B blank draw oracle (12 competitors): A [6,6], B [3,3,3,3],
+### C [12]. The hand-over's Blocking-note oracle, unchanged by this story.
+### =====================================================================
+
+### 1. Publish F3B's real class definition.
+### Actual response: 200, body
+###   "c004b6d1f696f97c121e2c42859835061cc94cb68885f511c5a2161da8e18bb0"
+POST {{baseUrl}}/publish-class-definition
+Content-Type: application/json
+
+< ./publish-f3b-body.json
+
+> {%
+    client.global.set("f3bHash", JSON.parse(response.body));
+%}
+
+### 2. Create a competition adopting F3B.
+### Actual response: 200, body {"value":"01a11d87-1572-7e39-a55e-f17e9bc71c0f"}
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E blank",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("blankCompId", JSON.parse(response.body).value);
+%}
+
+### 3. Register twelve people + competitors (abbreviated to one shown; the
+### actual run registered all twelve against pilot-blank-{N}@example.com,
+### each register-competitor call returning 200 with a competitor id).
+POST {{baseUrl}}/register-person
+Content-Type: application/json
+
+{ "name": "Pilot blank 1", "contact": { "email": "pilot-blank-0@example.com" }, "club": null }
+
+> {% client.global.set("blankPersonId", JSON.parse(response.body).value); %}
+
+###
+POST {{baseUrl}}/register-competitor
+Content-Type: application/json
+
+{ "competitionId": { "value": "{{blankCompId}}" }, "personId": { "value": "{{blankPersonId}}" } }
+
+### 4. Draw one round with neither arm — today's behaviour.
+### Actual response: 200, body {"value":"01a11d87-1572-7e39-a55e-f17e9bc71c0f"}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{blankCompId}}" },
+  "rounds": 1
+}
+
+### 5. Confirm via GET /competition.
+### Actual response in this run (abbreviated to the fields that matter):
+###   round 1: task-round 1 'A' groups=[6, 6]
+###            task-round 2 'B' groups=[3, 3, 3, 3]
+###            task-round 3 'C' groups=[12]
+GET {{baseUrl}}/competition?Id={{blankCompId}}
+
+### =====================================================================
+### Part 2 — F3B per-task draw (A null, B 3, C null): B in 2s-3s, C stays
+### one group, A at class minimum. A second competition is needed because a
+### competition can only be drawn once (drawPhase.alreadyDrawn).
+### =====================================================================
+
+### 6. Create a second competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E per-task",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("perTaskCompId", JSON.parse(response.body).value);
+%}
+
+### 7. Draw with per-task sizes: Distance 3, Duration and Speed blank.
+### Actual response: 200, body {"value":"01a11d87-163a-76cd-8613-3bec43fe4e14"}
+### (B 3 equals B's class minimum, so this oracle matches the blank shape;
+### the [4,4,4] shaping proof is Part 6's round-2 B entry.)
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{perTaskCompId}}" },
+  "rounds": 1,
+  "targetGroupSizes": [null, 3, null]
+}
+
+### 8. Confirm via GET /competition.
+### Actual response in this run (abbreviated to the fields that matter):
+###   round 1: task-round 1 'A' groups=[6, 6]
+###            task-round 2 'B' groups=[3, 3, 3, 3]
+###            task-round 3 'C' groups=[12]
+GET {{baseUrl}}/competition?Id={{perTaskCompId}}
+
+### =====================================================================
+### Part 3 — Scalar shorthand still applies-to-all on the multi-task phase:
+### TargetGroupSize 8 draws every task-round as one whole-field group.
+### =====================================================================
+
+### 9. Create a third competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E scalar",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("scalarCompId", JSON.parse(response.body).value);
+%}
+
+### 10. Draw with the scalar arm only.
+### Actual response: 200, body {"value":"01a11d87-166b-74d8-8430-202a8bbb3885"}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{scalarCompId}}" },
+  "rounds": 1,
+  "targetGroupSize": 8
+}
+
+### 11. Confirm via GET /competition: every task-round one group of twelve
+### (the blank oracle would give A [6,6], B [3,3,3,3] if the scalar did not
+### reach A and B).
+GET {{baseUrl}}/competition?Id={{scalarCompId}}
+
+### =====================================================================
+### Part 4 — The three new refusals: both arms, wrong length, entry < 2.
+### One fresh competition per refusal (a refused draw appends nothing, but a
+### successful one would close the competition to further draws, so each leg
+### below uses its own competition regardless).
+### =====================================================================
+
+### 12. Create a fourth competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E both arms",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("bothArmsCompId", JSON.parse(response.body).value);
+%}
+
+### 13. Draw supplying both arms.
+### Actual response: 400
+###   {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1",
+###    "title":"drawPhase.targetGroupSizesAndSizeBothSupplied","status":400,
+###    "detail":"Supply either TargetGroupSize or TargetGroupSizes, not both.", ...}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{bothArmsCompId}}" },
+  "rounds": 1,
+  "targetGroupSize": 6,
+  "targetGroupSizes": [null, 3, null]
+}
+
+### 14. Create a fifth competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E count",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("countCompId", JSON.parse(response.body).value);
+%}
+
+### 15. Draw with a length-2 array on a 1-round F3B phase (3 task-rounds).
+### Actual response: 400
+###   {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1",
+###    "title":"drawPhase.targetGroupSizesCountMismatch","status":400,
+###    "detail":"The draw resolves to 3 task-round(s) but 2 per-task-round group size(s) were supplied.", ...}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{countCompId}}" },
+  "rounds": 1,
+  "targetGroupSizes": [3, 3]
+}
+
+### 16. Create a sixth competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E entry",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("entryCompId", JSON.parse(response.body).value);
+%}
+
+### 17. Draw with entry 1 on the B task-round.
+### Actual response: 400
+###   {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1",
+###    "title":"drawPhase.targetGroupSizesEntryInvalid","status":400,
+###    "detail":"Round 1, task-round 2 ('B'): the requested group size (1) must be at least 2.", ...}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{entryCompId}}" },
+  "rounds": 1,
+  "targetGroupSizes": [null, 1, null]
+}
+
+### =====================================================================
+### Part 5 — SHALL breach on one task-round (C 3 < min 8) refuses the whole
+### draw atomically, naming the task-round.
+### =====================================================================
+
+### 18. Create a seventh competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E shall",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("shallCompId", JSON.parse(response.body).value);
+%}
+
+### 19. Draw with C at 3.
+### Actual response: 400
+###   {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1",
+###    "title":"drawPhase.groupBelowClassMinimum","status":400,
+###    "detail":"Round 1, task-round 3 ('C'): the requested group size (3) is smaller than the class's minimum group size (8).", ...}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{shallCompId}}" },
+  "rounds": 1,
+  "targetGroupSizes": [null, null, 3]
+}
+
+### =====================================================================
+### Part 6 — R=2 round-major oracle: sizes [null,3,null,null,4,null] shape
+### round 1's B at 3 and round 2's B at 4. A definition-order (by-task
+### broadcast) misread would yield round-2 B [3,3,3,3], failing the [4,4,4]
+### shape below.
+### =====================================================================
+
+### 20. Create an eighth competition adopting F3B and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E round-major",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3bHash}}"
+}
+
+> {%
+    client.global.set("roundMajorCompId", JSON.parse(response.body).value);
+%}
+
+### 21. Draw two rounds with round-major sizes.
+### Actual response: 200, body {"value":"01a11d87-178e-7541-813c-b948beb25ef7"}
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{roundMajorCompId}}" },
+  "rounds": 2,
+  "targetGroupSizes": [null, 3, null, null, 4, null]
+}
+
+### 22. Confirm via GET /competition.
+### Actual response in this run (abbreviated to the fields that matter):
+###   round 1: task-round 1 'A' groups=[6, 6]
+###            task-round 2 'B' groups=[3, 3, 3, 3]
+###            task-round 3 'C' groups=[12]
+###   round 2: task-round 1 'A' groups=[6, 6]
+###            task-round 2 'B' groups=[4, 4, 4]
+###            task-round 3 'C' groups=[12]
+GET {{baseUrl}}/competition?Id={{roundMajorCompId}}
+
+### =====================================================================
+### Part 7 — Single-task regression: F3J draws unchanged, and a
+### length-rounds array travels the same uniform path ([null,null] over two
+### rounds falls back to the class minimum per round).
+### =====================================================================
+
+### 23. Publish F3J (publish-f3j-body.json, the seed file
+### tools/Soarscore.SeedData/json/50-f3j.json wrapped in the
+### `{"definition": {...}}` envelope PublishClassDefinition requires,
+### generated the same way as publish-f3b-body.json).
+### Actual response: 200, body
+###   "9c77c2810eda0b51e52be5699a4fd466985e7408f40e61ef34ac7bf64ea5bd44"
+POST {{baseUrl}}/publish-class-definition
+Content-Type: application/json
+
+< ./publish-f3j-body.json
+
+> {%
+    client.global.set("f3jHash", JSON.parse(response.body));
+%}
+
+### 24. Create a ninth competition adopting F3J and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E F3J",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3jHash}}"
+}
+
+> {%
+    client.global.set("f3jCompId", JSON.parse(response.body).value);
+%}
+
+### 25. Blank draw.
+### Actual response: 200, body {"value":"01a11d87-17c7-7ad7-8d74-10ff66803569"}
+### GET /competition oracle: round 1 task-round 'D' groups=[6, 6].
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{f3jCompId}}" },
+  "rounds": 1
+}
+
+### 26. Create a tenth competition adopting F3J and register twelve
+### competitors (abbreviated as in step 3).
+POST {{baseUrl}}/create-competition
+Content-Type: application/json
+
+{
+  "name": "E2E F3J array",
+  "location": "Taupo",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12",
+  "classContentHash": "{{f3jHash}}"
+}
+
+> {%
+    client.global.set("f3jArrayCompId", JSON.parse(response.body).value);
+%}
+
+### 27. Draw two rounds with a [null, null] array.
+### Actual response: 200, body {"value":"01a11d87-1805-7b2a-b0b2-8d95fb2828c5"}
+### GET /competition oracle: both rounds task-round 'D' groups=[6, 6].
+POST {{baseUrl}}/draw-phase
+Content-Type: application/json
+
+{
+  "competitionId": { "value": "{{f3jArrayCompId}}" },
+  "rounds": 2,
+  "targetGroupSizes": [null, null]
+}

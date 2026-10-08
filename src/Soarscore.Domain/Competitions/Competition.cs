@@ -1274,7 +1274,7 @@ public sealed record Competition
     // resolved MinPerGroup) computed by earlier ones, and the happy path
     // needs them again to build the event, so this reads top-to-bottom with
     // early returns instead.
-    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null)
+    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null)
     {
         if (targetGroupSize is < 2)
         {
@@ -1282,7 +1282,7 @@ public sealed record Competition
                 "drawPhase.targetGroupSizeInvalid", "Target group size must be at least 2.");
         }
 
-        var resolved = ResolveSchedule(rounds, taskRefs, "drawPhase", targetGroupSize);
+        var resolved = ResolveSchedule(rounds, taskRefs, "drawPhase", targetGroupSize, targetGroupSizes);
         if (resolved.IsFailure)
         {
             return Result<PhaseDrawn>.Failure(resolved.Code!, resolved.Message!);
@@ -1625,8 +1625,22 @@ public sealed record Competition
     // GroupConstraint (NZ N/P) there is no class minimum at all, so the
     // request shapes operational flight groups (individually scored) with an
     // informational warning, and is the only way such a phase splits.
-    internal Result<ResolvedSchedule> ResolveSchedule(int rounds, ImmutableArray<string> taskRefs, string codePrefix, int? targetGroupSize = null)
+    // targetGroupSizes is the per-task-round form of the same knob (DrawPhase
+    // only; PrescribeDraw leaves it null): one entry per resolved task-round,
+    // round-major; a null entry falls back to that task-round's class minimum.
+    internal Result<ResolvedSchedule> ResolveSchedule(int rounds, ImmutableArray<string> taskRefs, string codePrefix, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null)
     {
+        // Per-task-round sizes (per-task-group-sizes WI-1): the scalar and
+        // the array are alternative arms — supplying both refuses the whole
+        // draw atomically. PrescribeDraw never passes the array, so it
+        // cannot trip this.
+        if (targetGroupSize is not null && targetGroupSizes is not null)
+        {
+            return Result<ResolvedSchedule>.Failure(
+                $"{codePrefix}.targetGroupSizesAndSizeBothSupplied",
+                "Supply either TargetGroupSize or TargetGroupSizes, not both.");
+        }
+
         // The guard is "no live phase", not "never drawn": rejecting a draw
         // removes its phase (D2), so a redraw or re-prescription after a
         // rejection is legal and Phases.Length is again the preliminary's
@@ -1725,6 +1739,16 @@ public sealed record Competition
             resolvedTaskRefs = taskRefs;
         }
 
+        // The supplied per-task-round array names one entry per resolved
+        // task-round (rounds x tasksPerRound); anything else refuses the
+        // whole draw atomically. An empty supplied list is a supplied list.
+        if (targetGroupSizes is { } suppliedSizes && suppliedSizes.Length != resolvedTaskRefs.Length)
+        {
+            return Result<ResolvedSchedule>.Failure(
+                $"{codePrefix}.targetGroupSizesCountMismatch",
+                $"The draw resolves to {resolvedTaskRefs.Length} task-round(s) but {suppliedSizes.Length} per-task-round group size(s) were supplied.");
+        }
+
         var field = Competitors
             .Where(c => c.WithdrawnAt is null)
             .Select(c => c.Id)
@@ -1757,6 +1781,22 @@ public sealed record Competition
                 : $"Round {roundIndex + 1}, task-round {k % tasksPerRound + 1} ('{task.Code}')";
             var hasGroup = task.Group is not null;
 
+            // Per-task-round entry (per-task-group-sizes WI-1): a non-null
+            // entry below 2 refuses naming this task-round; a null entry
+            // falls back to the class minimum below (never to the scalar —
+            // both arms supplied is refused at the head).
+            if (targetGroupSizes?[k] is < 2)
+            {
+                return Result<ResolvedSchedule>.Failure(
+                    $"{codePrefix}.targetGroupSizesEntryInvalid",
+                    $"{label}: the requested group size ({targetGroupSizes.Value[k]}) must be at least 2.");
+            }
+
+            // Effective shaping size for this task-round: the array entry
+            // when the array is supplied (null = class minimum), else the
+            // scalar apply-to-all shorthand.
+            var wantedForTaskRound = targetGroupSizes is { } sizes ? sizes[k] : targetGroupSize;
+
             // Absent GroupConstraint means the class does not group-score at
             // all (NZ N/P) — one whole-field group, every round; minPerGroup
             // == field.Length makes PhaseDraw.BuildGroups's groupCount
@@ -1766,7 +1806,7 @@ public sealed record Competition
             // with operational flight groups (individually scored — the split
             // changes logistics, not scores), recorded as an informational
             // warning so the choice is visible in the event log.
-            if (!hasGroup && targetGroupSize is { } wantedOperational)
+            if (!hasGroup && wantedForTaskRound is { } wantedOperational)
             {
                 hasGroupByTaskRound.Add(false);
                 enforcementByTaskRound.Add(MinEnforcement.Shall);
@@ -1808,7 +1848,7 @@ public sealed record Competition
                 minPerGroup = (int)resolvedGroup.MinPerGroup;
                 enforcement = resolvedGroup.MinEnforcement;
 
-                if (targetGroupSize is { } wanted)
+                if (wantedForTaskRound is { } wanted)
                 {
                     // Organiser-requested shaping size: it may raise the bar
                     // freely (fewer, fuller groups — the F3K.9.1 / 5.5.11.8
