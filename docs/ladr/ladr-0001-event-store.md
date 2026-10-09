@@ -14,7 +14,7 @@ have to change*, not *the swap is free*.
 ## 1. Why Marten
 
 - **MIT.** Marten 9.22.x, targets `net10.0` (net8.0 dropped), PostgreSQL 13 minimum,
-  15+ recommended. Actively released. Satisfies the open-source constraint.
+  15+ recommended. Actively released.
 - **We write no store code.** The hand-rolled SQLite alternative was costed at
   ~1,400 LOC / 7–10 focused days, plus a long tail of SQLite-specific footguns
   (deferred-transaction lock upgrade, WAL checkpoint starvation, decimal type

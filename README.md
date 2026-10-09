@@ -135,5 +135,6 @@ A maintained instance is deployed to Fly.io (see `fly.toml`).
 
 ## Licence
 
-Open source is a design goal and all dependencies are open source; a licence
-has not yet been chosen.
+Proprietary — all rights reserved. Not open source; no licence is granted to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell this
+software.

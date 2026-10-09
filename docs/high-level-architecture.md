@@ -17,7 +17,7 @@
  - Functional-Like as a Core Princple
  - Lightweight
  - Law of Demiter
- - Open Source
+ - Proprietary / closed source
 
  ### Headless
 The system must be headless in nature. It must not offer a UI or alternative interaction.
@@ -103,8 +103,8 @@ The application layer only supports either Commands or Queries. These are dispat
 mediator pattern. This dove-tails nicely with intent-based APIs.
 
 ### Lightweight  
-This application will be open source for people to host their own instances, as well as 
-a maintainer-hosted shared instance in the cloud (TBC). A Competition will likely never have 
+This application is proprietary and deployed as a maintainer-hosted shared
+instance in the cloud (TBC). A Competition will likely never have 
 more than 30-40 competitors over two days but more likely less. Entries are in real-time 
 as the competition progresses. It is anticipated an extremely low transaction/sec rate 
 even at its highest load. The application must remain as lightweight as possible and
@@ -114,9 +114,9 @@ not be over-engineered to handle large load (this will never happen).
 The Law of Demeter is a software design guideline summarized by the motto "only talk to 
 your immediate friends" and the principle of least knowledge.
 
-### Open Source 
-This application must be open source and its dependencies be open source so people 
-can freely use, fork, extend this application as they wish.
+### Proprietary / closed source
+This application is proprietary — all rights reserved. No licence is granted
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell it.
 
 ### Core-owned invariants
 
