@@ -583,6 +583,16 @@ public sealed record Competition
     /// </summary>
     public CapturePolicy? CapturePolicy { get; init; }
 
+    /// <summary>
+    /// Whether the generated draw may place a pilot in the last group of one
+    /// round and the first group of the next (back-to-back flying). False
+    /// until configured otherwise — the safe default is to prevent
+    /// back-to-backs; an organiser sets it true to allow them. Read by
+    /// <see cref="DrawPhase"/> and handed to the draw engine; a draw already
+    /// made is never reshaped by a later reconfiguration.
+    /// </summary>
+    public bool AllowBackToBacks { get; init; }
+
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
     public static Competition Create(CompetitionCreated @event) =>
         new()
@@ -609,6 +619,7 @@ public sealed record Competition
             ProtectionGroupMemberships = [],
             TeamClassification = null,
             CapturePolicy = null,
+            AllowBackToBacks = false,
         };
 
     // One overload per non-creation event — both the domain's own fold-by-type
@@ -796,6 +807,13 @@ public sealed record Competition
     public Competition Apply(CapturePolicyConfigured @event) =>
         this with { CapturePolicy = @event.Policy };
 
+    // Back-to-back policy — latest-wins whole replacement (the
+    // TeamClassificationConfigured precedent above): reconfiguration is
+    // allowed at any time before the draw, and the log keeps every
+    // configuration.
+    public Competition Apply(BackToBackPolicyConfigured @event) =>
+        this with { AllowBackToBacks = @event.AllowBackToBacks };
+
     /// <summary>
     /// Shared navigation for ReflightGroupAppended, TaskRoundCompleted,
     /// TaskRoundAnnulled and TaskRoundReopened: find the Phase/Round/TaskRound
@@ -876,6 +894,7 @@ public sealed record Competition
             ProtectionGroupMemberRemoved e => Require(current, e).Apply(e),
             TeamClassificationConfigured e => Require(current, e).Apply(e),
             CapturePolicyConfigured e => Require(current, e).Apply(e),
+            BackToBackPolicyConfigured e => Require(current, e).Apply(e),
             _ => throw new ArgumentException($"Unknown CompetitionEvent subtype: {@event.GetType().Name}"),
         };
 
@@ -1291,7 +1310,10 @@ public sealed record Competition
         var (phaseDefinition, tasksPerRound, resolvedTaskRefs, field, minPerGroupByTaskRound, _, _, scheduleWarnings) = resolved.Value;
 
         // One partition per task-round, flattened round-major (see ResolvedSchedule).
-        var groupedTaskRounds = PhaseDraw.BuildGroups(field, minPerGroupByTaskRound, DeriveProtectedPairs(field));
+        // The organiser's back-to-back policy rides along: false (the default)
+        // keeps pilots out of the last group of one task-round and the first
+        // of the next; true keeps the historical unconstrained behaviour.
+        var groupedTaskRounds = PhaseDraw.BuildGroups(field, minPerGroupByTaskRound, DeriveProtectedPairs(field), allowBackToBack: AllowBackToBacks);
 
         var rows = Enumerable.Range(0, groupedTaskRounds.Length / tasksPerRound)
             .Select(roundIndex => new Round
@@ -1318,6 +1340,29 @@ public sealed record Competition
             })
             .ToImmutableArray();
 
+        // One warning entry per breached SHOULD gate (above) plus, when the
+        // organiser's policy says prevent, one per round boundary where
+        // back-to-back flying survived — prevention is best-effort (see
+        // PhaseDraw.BuildGroups), so the surviving boundaries ride here and,
+        // identically, on the synchronous advisories: the caller (and the UI)
+        // sees the warning without a second round-trip (WI-2). An allowed
+        // draw never warns: the organiser opted into back-to-backs.
+        var warnings = scheduleWarnings.ToBuilder();
+        if (!AllowBackToBacks)
+        {
+            for (var k = 0; k + 1 < groupedTaskRounds.Length; k++)
+            {
+                var previousLast = groupedTaskRounds[k][^1].ToImmutableHashSet();
+                var overlap = groupedTaskRounds[k + 1][0].Count(previousLast.Contains);
+                if (overlap > 0)
+                {
+                    warnings.Add(new DrawWarning(
+                        "drawPhase.backToBackUnavoidable",
+                        $"{DrawBoundaryLabel(k, k + 1, tasksPerRound, resolvedTaskRefs)}: {overlap} pilot(s) fly the last group of the earlier task-round and the first group of the later one; back-to-back flying could not be avoided there — drawn with a recorded warning."));
+                }
+            }
+        }
+
         var @event = new PhaseDrawn(
             PhaseOrdinal: Phases.Length,
             Type: phaseDefinition.Type,
@@ -1328,9 +1373,26 @@ public sealed record Competition
             // (usually empty — the happy path is unchanged) and, identically,
             // on the synchronous advisories: the caller sees the warning
             // without a second round-trip (WI-2).
-            Warnings: [.. scheduleWarnings]);
+            Warnings: [.. warnings]);
 
-        return Result<PhaseDrawn>.Success(@event, [.. scheduleWarnings]);
+        return Result<PhaseDrawn>.Success(@event, [.. warnings]);
+    }
+
+    /// <summary>
+    /// Names one draw-order boundary between two consecutive flattened
+    /// task-rounds for a back-to-back warning — the ResolveSchedule label
+    /// shape (round only for single-task phases, round plus task-round and
+    /// task code for multi-task ones), joined by an arrow.
+    /// </summary>
+    private static string DrawBoundaryLabel(int prevTaskRoundIndex, int nextTaskRoundIndex, int tasksPerRound, ImmutableArray<string> taskRefs)
+    {
+        if (tasksPerRound == 1)
+        {
+            return $"Round {prevTaskRoundIndex + 1} → Round {nextTaskRoundIndex + 1}";
+        }
+
+        return $"Round {prevTaskRoundIndex / tasksPerRound + 1}, task-round {prevTaskRoundIndex % tasksPerRound + 1} ('{taskRefs[prevTaskRoundIndex]}')"
+            + $" → Round {nextTaskRoundIndex / tasksPerRound + 1}, task-round {nextTaskRoundIndex % tasksPerRound + 1} ('{taskRefs[nextTaskRoundIndex]}')";
     }
 
     /// <summary>
@@ -3313,6 +3375,23 @@ public sealed record Competition
         return defect is not null
             ? Result<CapturePolicyConfigured>.Failure(defect.Code, defect.Message)
             : Result<CapturePolicyConfigured>.Success(new CapturePolicyConfigured(policy, at));
+    }
+
+    /// <summary>
+    /// Declares (or re-declares — last-wins) the competition's back-to-back
+    /// flying policy. No gates beyond the audit breadcrumb: it shapes the
+    /// next generated draw, never what has already been drawn — and a
+    /// prescribed draw reproduces its imported schedule verbatim either way.
+    /// </summary>
+    public Result<BackToBackPolicyConfigured> ConfigureBackToBackPolicy(bool allowBackToBacks, string by, DateTimeOffset at)
+    {
+        if (string.IsNullOrWhiteSpace(by))
+        {
+            return Result<BackToBackPolicyConfigured>.Failure(
+                "configureBackToBackPolicy.byBlank", "By must not be blank — the configuration records who declared the policy.");
+        }
+
+        return Result<BackToBackPolicyConfigured>.Success(new BackToBackPolicyConfigured(allowBackToBacks, at));
     }
 
     // One code per command rather than one shared code, so a caller can tell

@@ -116,6 +116,7 @@ public static class EventLogSummariser
         ProtectionGroupMemberAdded e => $"{names.Competitor(e.Membership.CompetitorRef)} added to protection group {e.Membership.GroupRef.Value}",
         ProtectionGroupMemberRemoved e => $"{names.Competitor(e.CompetitorRef)} removed from protection group {e.GroupRef.Value}",
         TeamClassificationConfigured e => $"Team classification {(e.Configuration.Enabled ? "enabled" : "disabled")} (method: {e.Configuration.Method})",
+        BackToBackPolicyConfigured e => $"Back-to-back flying {(e.AllowBackToBacks ? "allowed" : "prevented")}",
 
         // Entry streams.
         EntryOpened e => $"{names.Competitor(e.CompetitorRef)} entered task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal}"

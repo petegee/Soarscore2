@@ -145,10 +145,14 @@ public class PerTaskGroupSizesDecideTests
         GroupSizesOf(taskRounds[0]).Should().Equal(6, 6);
         GroupSizesOf(taskRounds[1]).Should().Equal(4, 4, 4);
         GroupSizesOf(taskRounds[2]).Should().Equal(12);
-        result.Advisories.Should().ContainSingle()
+        // The SHOULD-minimum breach keeps its code and message; the draw may
+        // additionally carry back-to-back warnings (C flies one whole-field
+        // group, so its inbound boundary always overlaps) — those are a
+        // separate kind, asserted by BackToBackWarnTests.
+        result.Advisories.Where(w => w.Code == "drawPhase.groupBelowClassMinimum").Should().ContainSingle()
             .Which.Code.Should().Be("drawPhase.groupBelowClassMinimum");
-        result.Advisories.Single().Message.Should().StartWith("Round 1, task-round 2 ('B'):");
-        result.Value.Warnings.Should().ContainSingle()
+        result.Advisories.Single(w => w.Code == "drawPhase.groupBelowClassMinimum").Message.Should().StartWith("Round 1, task-round 2 ('B'):");
+        result.Value.Warnings!.Where(w => w.Code == "drawPhase.groupBelowClassMinimum").Should().ContainSingle()
             .Which.Code.Should().Be("drawPhase.groupBelowClassMinimum");
     }
 
@@ -167,7 +171,11 @@ public class PerTaskGroupSizesDecideTests
         {
             GroupSizesOf(taskRound).Should().Equal(12);
         }
-        result.Advisories.Should().BeEmpty();
+        // No minimum breached, so no minimum warnings — but every task-round
+        // is one whole-field group, so both boundaries overlap fully and each
+        // carries an unavoidable back-to-back warning.
+        result.Advisories.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable");
+        result.Advisories.Should().HaveCount(2);
     }
 
     [Fact]

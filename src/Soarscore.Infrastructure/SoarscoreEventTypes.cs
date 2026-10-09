@@ -111,6 +111,7 @@ internal static class SoarscoreEventTypes
         (typeof(ProtectionGroupMemberAdded), "protectionGroupMemberAdded"),
         (typeof(ProtectionGroupMemberRemoved), "protectionGroupMemberRemoved"),
         (typeof(TeamClassificationConfigured), "teamClassificationConfigured"),
+        (typeof(BackToBackPolicyConfigured), "backToBackPolicyConfigured"),
 
         // capture-a-score-steel-thread-plan.md WI-9 registered the narrow capture
         // slice: EntryOpened, FlightOpened, MeasurementCaptured.

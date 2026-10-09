@@ -30,8 +30,8 @@ public static class PhaseDraw
     /// (resolvable designs / "social golfer"), not an implementation slip.
     /// </summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
-        ImmutableArray<CompetitorId> field, int minPerGroup, int roundCount) =>
-        BuildGroups(field, Enumerable.Repeat(minPerGroup, roundCount).ToImmutableArray());
+        ImmutableArray<CompetitorId> field, int minPerGroup, int roundCount, bool allowBackToBack = true) =>
+        BuildGroups(field, Enumerable.Repeat(minPerGroup, roundCount).ToImmutableArray(), allowBackToBack);
 
     /// <summary>
     /// Per-round <paramref name="minPerGroupByRound"/> — one entry per round,
@@ -49,8 +49,8 @@ public static class PhaseDraw
     /// </para>
     /// </summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
-        ImmutableArray<CompetitorId> field, ImmutableArray<int> minPerGroupByRound) =>
-        BuildGroups(field, minPerGroupByRound, []);
+        ImmutableArray<CompetitorId> field, ImmutableArray<int> minPerGroupByRound, bool allowBackToBack = true) =>
+        BuildGroups(field, minPerGroupByRound, [], allowBackToBack);
 
     /// <summary>
     /// The two-input overload plus <paramref name="protectedPairs"/> — unordered
@@ -77,11 +77,30 @@ public static class PhaseDraw
     /// candidate is admissible and the plain, always-feasible unconstrained
     /// build is found no later.
     /// </para>
+    /// <para>
+    /// Back-to-back prevention (<paramref name="allowBackToBack"/> false): no
+    /// pilot flies the last group of one task-round and the first group of
+    /// the next — group position is the flying order, so the boundary pair is
+    /// (last group of partition k, first group of partition k+1). Applied
+    /// per consecutive pair of the flattened task-round sequence (which is
+    /// exactly the round sequence for single-task phases). Best-effort with a
+    /// fixed priority: protection budget first, boundary second, repeat
+    /// ceiling third. Each round first tries a partition whose first group is
+    /// disjoint from the previous round's last group (still minimising
+    /// repeats within that constrained space); when no such partition exists
+    /// at the current protection budget — geometrically forced
+    /// (first-group size + previous last-group size above the field size) or
+    /// ruled out by the repeat ceiling — the round falls back to the
+    /// unconstrained pairing-optimal partition rather than failing the draw
+    /// or spending more protection budget. Pass true to keep the historical
+    /// behaviour (no boundary constraint).
+    /// </para>
     /// </summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
         ImmutableArray<CompetitorId> field,
         ImmutableArray<int> minPerGroupByRound,
-        ImmutableArray<ProtectedPair> protectedPairs)
+        ImmutableArray<ProtectedPair> protectedPairs,
+        bool allowBackToBack = true)
     {
         var protectedSet = protectedPairs
             .Select(pair => PairKey(pair.A, pair.B))
@@ -92,13 +111,22 @@ public static class PhaseDraw
             var pairCount = new Dictionary<(CompetitorId, CompetitorId), int>();
             var rounds = ImmutableArray.CreateBuilder<ImmutableArray<ImmutableArray<CompetitorId>>>(minPerGroupByRound.Length);
             var feasible = true;
+            ImmutableArray<CompetitorId>? previousLastGroup = null;
 
             foreach (var minPerGroup in minPerGroupByRound)
             {
                 var groupCount = Math.Max(1, field.Length / minPerGroup);
                 var sizes = GroupSizes(field.Length, groupCount);
 
-                var groups = BuildOneRound(field, sizes, pairCount, protectedSet, violationBudget);
+                ImmutableArray<ImmutableArray<CompetitorId>>? groups = null;
+                if (!allowBackToBack && previousLastGroup is { Length: > 0 })
+                {
+                    var avoid = previousLastGroup.Value.ToImmutableHashSet();
+                    groups = BuildOneRound(field, sizes, pairCount, protectedSet, violationBudget, avoid);
+                }
+
+                groups ??= BuildOneRound(field, sizes, pairCount, protectedSet, violationBudget);
+
                 if (groups is null)
                 {
                     feasible = false;
@@ -107,6 +135,7 @@ public static class PhaseDraw
 
                 rounds.Add(groups.Value);
                 RecordPairings(groups.Value, pairCount);
+                previousLastGroup = groups.Value[^1];
             }
 
             if (feasible)
@@ -161,13 +190,14 @@ public static class PhaseDraw
         ImmutableArray<int> sizes,
         Dictionary<(CompetitorId, CompetitorId), int> pairCount,
         HashSet<(CompetitorId, CompetitorId)> protectedPairs,
-        int violationBudget)
+        int violationBudget,
+        ImmutableHashSet<CompetitorId>? avoidInFirstGroup = null)
     {
         var currentMax = pairCount.Count == 0 ? 0 : pairCount.Values.Max();
 
         for (var ceiling = Math.Max(1, currentMax); ceiling <= currentMax + 1; ceiling++)
         {
-            var attempt = TryBuildRound(sizes, 0, field, pairCount, ceiling, protectedPairs, violationBudget);
+            var attempt = TryBuildRound(sizes, 0, field, pairCount, ceiling, protectedPairs, violationBudget, avoidInFirstGroup);
             if (attempt is not null)
             {
                 return attempt;
@@ -184,18 +214,25 @@ public static class PhaseDraw
         Dictionary<(CompetitorId, CompetitorId), int> pairCount,
         int ceiling,
         HashSet<(CompetitorId, CompetitorId)> protectedPairs,
-        int remainingBudget)
+        int remainingBudget,
+        ImmutableHashSet<CompetitorId>? avoidInFirstGroup = null)
     {
         if (groupIndex == sizes.Length)
         {
             return ImmutableArray<ImmutableArray<CompetitorId>>.Empty;
         }
 
+        // The back-to-back boundary constrains the FIRST group only: it must
+        // hold no member of the previous round's last group. Later groups are
+        // unconstrained — the next boundary is against this round's last
+        // group, not yet known while building.
+        var forbidden = groupIndex == 0 ? avoidInFirstGroup : null;
+
         foreach (var (group, rest, violations) in CandidateGroups(
-            unplaced, sizes[groupIndex], pairCount, ceiling, protectedPairs, remainingBudget))
+            unplaced, sizes[groupIndex], pairCount, ceiling, protectedPairs, remainingBudget, forbidden))
         {
             var tail = TryBuildRound(
-                sizes, groupIndex + 1, rest, pairCount, ceiling, protectedPairs, remainingBudget - violations);
+                sizes, groupIndex + 1, rest, pairCount, ceiling, protectedPairs, remainingBudget - violations, avoidInFirstGroup);
             if (tail is not null)
             {
                 return tail.Value.Insert(0, group);
@@ -223,12 +260,31 @@ public static class PhaseDraw
         Dictionary<(CompetitorId, CompetitorId), int> pairCount,
         int ceiling,
         HashSet<(CompetitorId, CompetitorId)> protectedPairs,
-        int remainingBudget)
+        int remainingBudget,
+        ImmutableHashSet<CompetitorId>? forbiddenInThisGroup = null)
     {
         var candidates = new List<(ImmutableArray<CompetitorId> Group, int WorstPairing, int Sum, int Violations)>();
 
         foreach (var combo in Combinations(unplaced, size))
         {
+            if (forbiddenInThisGroup is not null)
+            {
+                var touchesBoundary = false;
+                foreach (var member in combo)
+                {
+                    if (forbiddenInThisGroup.Contains(member))
+                    {
+                        touchesBoundary = true;
+                        break;
+                    }
+                }
+
+                if (touchesBoundary)
+                {
+                    continue;
+                }
+            }
+
             var worst = 0;
             var sum = 0;
             var violations = 0;

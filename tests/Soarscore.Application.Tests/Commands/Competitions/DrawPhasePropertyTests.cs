@@ -99,13 +99,15 @@ public class DrawPhasePropertyTests
 
             result.IsSuccess.Should().BeTrue();
 
-            // No minimum breached, so no warning anywhere: neither on the
-            // recorded event nor on the synchronous channel.
-            result.Advisories.Should().BeEmpty();
+            // No minimum breached, so no minimum warning anywhere — the only
+            // warnings possible are unavoidable back-to-backs (e.g. small
+            // single-group fields): neither on the recorded event nor on the
+            // synchronous channel.
+            result.Advisories.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable");
 
             var stream = store.Streams[competitionId.Value];
             var drawn = stream[^1].Should().BeOfType<PhaseDrawn>().Subject;
-            drawn.Warnings.Should().BeEmpty();
+            drawn.Warnings.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable");
             drawn.Rounds.Length.Should().Be(t.rounds);
 
             foreach (var round in drawn.Rounds)
@@ -148,9 +150,14 @@ public class DrawPhasePropertyTests
             var drawn = stream[^1].Should().BeOfType<PhaseDrawn>().Subject;
             drawn.Warnings.Should().NotBeNull();
             var warnings = drawn.Warnings!;
-            warnings.Should().HaveCount(t.rounds);
-            warnings.Should().OnlyContain(w => w.Code == "drawPhase.fieldTooSmall");
-            warnings[0].Message.Should().Contain($"eligible field ({t.fieldSize})");
+            // One SHOULD-minimum entry per round, plus one unavoidable
+            // back-to-back entry per boundary — a below-minimum field draws
+            // one whole-field group per round, so every boundary overlaps.
+            warnings.Where(w => w.Code == "drawPhase.fieldTooSmall").Should().HaveCount(t.rounds);
+            warnings.Where(w => w.Code == "drawPhase.backToBackUnavoidable").Should().HaveCount(Math.Max(0, t.rounds - 1));
+            warnings.Should().OnlyContain(w =>
+                w.Code == "drawPhase.fieldTooSmall" || w.Code == "drawPhase.backToBackUnavoidable");
+            warnings.First(w => w.Code == "drawPhase.fieldTooSmall").Message.Should().Contain($"eligible field ({t.fieldSize})");
 
             // The handler forwards the decide's advisories synchronously.
             result.Advisories.Should().Equal(warnings);

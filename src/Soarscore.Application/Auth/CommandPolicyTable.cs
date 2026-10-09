@@ -75,6 +75,7 @@ public static class CommandPolicyTable
         [typeof(AssignScoringTeamMembership)] = new OrganiserPolicy(),
         [typeof(ClearScoringTeamMembership)] = new OrganiserPolicy(),
         [typeof(ConfigureTeamClassification)] = new OrganiserPolicy(),
+        [typeof(ConfigureBackToBackPolicy)] = new OrganiserPolicy(),
         [typeof(DefineProtectionGroup)] = new OrganiserPolicy(),
         [typeof(AddProtectionGroupMember)] = new OrganiserPolicy(),
         [typeof(RemoveProtectionGroupMember)] = new OrganiserPolicy(),

@@ -10,7 +10,8 @@
 // outcome, define scoring teams
 // and protection groups with their memberships, configure team
 // classification and, since authentication-and-authorisation.md WI-4, the
-// capture policy. Twenty-seven events total, mirroring aggregate-roots.md §3's
+// capture policy, plus the back-to-back flying policy. Twenty-eight events
+// total, mirroring aggregate-roots.md §3's
 // mutation list one-for-one plus teams-mvp.md's seven plus
 // tape-points-landing-seeds.md WI-3's declaration pair.
 //
@@ -55,6 +56,7 @@ namespace Soarscore.Domain.Competitions;
 [JsonDerivedType(typeof(ProtectionGroupMemberRemoved), "protectionGroupMemberRemoved")]
 [JsonDerivedType(typeof(TeamClassificationConfigured), "teamClassificationConfigured")]
 [JsonDerivedType(typeof(CapturePolicyConfigured), "capturePolicyConfigured")]
+[JsonDerivedType(typeof(BackToBackPolicyConfigured), "backToBackPolicyConfigured")]
 public abstract record CompetitionEvent : IDomainEvent
 {
     private protected CompetitionEvent() { }
@@ -314,4 +316,17 @@ public sealed record TeamClassificationConfigured(
 /// </summary>
 public sealed record CapturePolicyConfigured(
     CapturePolicy Policy,
+    DateTimeOffset At) : CompetitionEvent;
+
+/// <summary>
+/// Per-competition back-to-back flying policy — whether the generated draw
+/// must keep pilots out of the last group of one round and the first group
+/// of the next. Replaced whole — last-wins, the log is the audit trail (the
+/// TeamClassificationConfigured precedent). Reconfiguration is allowed at any
+/// time before the draw; it shapes the next generated draw, never a draw
+/// already made. Prescribed draws are unaffected: an imported schedule is
+/// reproduced verbatim.
+/// </summary>
+public sealed record BackToBackPolicyConfigured(
+    bool AllowBackToBacks,
     DateTimeOffset At) : CompetitionEvent;

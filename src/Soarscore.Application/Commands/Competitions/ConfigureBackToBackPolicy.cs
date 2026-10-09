@@ -1,0 +1,39 @@
+// The WithdrawCompetitor template (ConfigureTeamClassification's precedent).
+// By is the audit breadcrumb of who declared the policy, checked by the
+// decide (configureBackToBackPolicy.byBlank). Reconfiguration is allowed —
+// last-wins, the log is the audit trail.
+
+using Soarscore.Application.Shared.Competitions;
+using Soarscore.Domain;
+using Soarscore.Domain.Competitions;
+
+namespace Soarscore.Application.Commands.Competitions;
+
+public sealed record ConfigureBackToBackPolicy(CompetitionId CompetitionRef, bool AllowBackToBacks, string By)
+    : ICommand<CompetitionId>;
+
+public sealed class ConfigureBackToBackPolicyHandler(IEventStore eventStore, IClock clock)
+    : ICommandHandler<ConfigureBackToBackPolicy, CompetitionId>
+{
+    public async Task<Result<CompetitionId>> HandleAsync(ConfigureBackToBackPolicy command, CancellationToken cancellationToken)
+    {
+        var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return Result<CompetitionId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
+        }
+
+        var (competition, version) = loaded.Value;
+        var decision = competition.ConfigureBackToBackPolicy(command.AllowBackToBacks, command.By, clock.UtcNow);
+        if (decision.IsFailure)
+        {
+            return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);
+        }
+
+        var append = await eventStore.AppendAsync(
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+        return append.IsFailure
+            ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
+            : Result<CompetitionId>.Success(command.CompetitionRef);
+    }
+}
