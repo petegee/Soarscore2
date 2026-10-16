@@ -1,6 +1,6 @@
 # Plan — Pilot Groups (organiser-scoped pilot subsets)
 
-**Status:** In Progress · **Raised:** 2026-10-16 · **Planned:** 2026-10-17 · **Started:** 2026-10-17
+**Status:** Complete · **Raised:** 2026-10-16 · **Planned:** 2026-10-17 · **Started:** 2026-10-17
 
 **Gate decisions (owner approval, 2026-10-17 — the feature request itself):**
 Gate G0 **approved** — the proposed `Pilot Group` glossary text and the
