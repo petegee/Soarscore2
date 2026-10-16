@@ -3,6 +3,7 @@ using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
+using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Application.Queries.Tapes;
 using Soarscore.Application.Tapes;
@@ -20,6 +21,11 @@ public static class Queries
         app.MapQuery<FindPeople, IReadOnlyList<PersonSummary>>("/people");
         app.MapQuery<GetPerson, Person>("/person");
         app.MapQuery<WhoAmI, CurrentUserView>("/who-am-i");
+
+        // pilot-groups.md WI-7 — the picker list (owner implicit, nothing to
+        // spoof) and the single-group fold with member names.
+        app.MapQuery<FindMyPilotGroups, IReadOnlyList<PilotGroupSummary>>("/pilot-groups");
+        app.MapQuery<GetPilotGroup, PilotGroupView>("/pilot-group");
 
         app.MapQuery<FindClassDefinitions, IReadOnlyList<ClassDefinitionSummary>>("/class-definitions");
         app.MapQuery<GetClassDefinition, ClassDefinition>("/class-definition");

@@ -3,6 +3,7 @@
 // concerns (WI-7/WI-9), not something a handler test needs.
 
 using Soarscore.Application.Queries.People;
+using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
@@ -106,6 +107,15 @@ internal sealed class FakePeopleQuery : IPeopleQuery
 
     public Task<int> CountByRoleAsync(PersonRole role, CancellationToken cancellationToken = default) =>
         Task.FromResult(_roleCounts.GetValueOrDefault(role, 0));
+
+    // pilot-groups.md WI-4 — the port's first owner-scoped listing. Seeded
+    // rows, filtered in memory like every other id-typed read on this fake.
+    private readonly List<PilotGroupSummary> _pilotGroups = [];
+
+    public void SeedPilotGroup(PilotGroupSummary summary) => _pilotGroups.Add(summary);
+
+    public Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<PilotGroupSummary>>(_pilotGroups.Where(g => g.Owner == owner).ToList());
 }
 
 /// <summary>
@@ -132,6 +142,9 @@ internal sealed class RaceWinnerIdentityQuery(FakePeopleQuery inner) : IPeopleQu
 
     public Task<int> CountByRoleAsync(PersonRole role, CancellationToken cancellationToken = default) =>
         inner.CountByRoleAsync(role, cancellationToken);
+
+    public Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default) =>
+        inner.FindPilotGroupsByOwnerAsync(owner, cancellationToken);
 
     public Task<PersonIdentityMatch?> FindIdentityAsync(string provider, string subject, CancellationToken cancellationToken = default)
     {

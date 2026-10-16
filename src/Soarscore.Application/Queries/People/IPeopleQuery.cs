@@ -13,11 +13,10 @@
 // person streams to render readable summaries. It returns read-model summaries
 // for *labelling* — never a substitute for GetPerson's authoritative fold.
 
+using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain.People;
 
-namespace Soarscore.Application.Queries.People;
-
-public interface IPeopleQuery
+namespace Soarscore.Application.Queries.People;public interface IPeopleQuery
 {
     Task<PersonSummary?> FindByEmailAsync(string email, CancellationToken cancellationToken = default);
 
@@ -49,6 +48,19 @@ public interface IPeopleQuery
     /// invariant, and is race-tolerant — WI-7/tech-debt.md).
     /// </summary>
     Task<int> CountByRoleAsync(PersonRole role, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One organiser's pilot groups (kanban/in-progress/pilot-groups.md WI-4,
+    /// Gate G0′ Option A): a cross-stream listing no single stream can answer
+    /// (this port's stated purpose). `Find*` naming, the
+    /// <see cref="FindByIdsAsync"/> / `FindCapturePolicyAsync` /
+    /// `FindCompetitorForPersonAsync` precedent — not `List*`, which no port
+    /// method uses. The rows join the `people` read model as organiser-owned
+    /// master data (the PersonIdentityRow LADR-0004 §D2 precedent), not a
+    /// fifth read model; deleted groups are absent by WI-6's explicit document
+    /// delete, so no deleted-filter is needed here.
+    /// </summary>
+    Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

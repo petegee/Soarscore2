@@ -3,9 +3,11 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
+using Soarscore.Application.Commands.PilotGroups;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
+using Soarscore.Domain.PilotGroups;
 
 namespace Soarscore.Api.Commands;
 
@@ -66,6 +68,14 @@ public static class Commands
         app.MapCommand<AmendMeasurement, EntryId>("/amend-measurement");
         app.MapCommand<AnnulEntry, EntryId>("/annul-entry");
         app.MapCommand<RecordEntryPenalty, EntryId>("/record-entry-penalty");
+
+        // pilot-groups.md WI-7 — an organiser's pilot-group working sets.
+        // Verbs, never nouns; the owner never comes from the body.
+        app.MapCommand<CreatePilotGroup, PilotGroupId>("/create-pilot-group");
+        app.MapCommand<RenamePilotGroup, PilotGroupId>("/rename-pilot-group");
+        app.MapCommand<AddPilotGroupMember, PilotGroupId>("/add-pilot-group-member");
+        app.MapCommand<RemovePilotGroupMember, PilotGroupId>("/remove-pilot-group-member");
+        app.MapCommand<DeletePilotGroup, PilotGroupId>("/delete-pilot-group");
 
         return app;
     }

@@ -17,10 +17,12 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
+using Soarscore.Application.Commands.PilotGroups;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
+using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Application.Queries.Tapes;
 
@@ -88,6 +90,16 @@ public static class CommandPolicyTable
         [typeof(AnnulEntry)] = new OrganiserPolicy(),              // rulings, not capture
         [typeof(RecordEntryPenalty)] = new OrganiserPolicy(),      // rulings, not capture
 
+        // ---- Pilot-group commands (organiser-owned setup master data) --------
+        // pilot-groups.md WI-7: OrganiserPolicy for the five commands
+        // (setup/master-data authority, the RegisterPerson
+        // manual-pre-registration precedent).
+        [typeof(CreatePilotGroup)] = new OrganiserPolicy(),
+        [typeof(RenamePilotGroup)] = new OrganiserPolicy(),
+        [typeof(AddPilotGroupMember)] = new OrganiserPolicy(),
+        [typeof(RemovePilotGroupMember)] = new OrganiserPolicy(),
+        [typeof(DeletePilotGroup)] = new OrganiserPolicy(),
+
         // ---- Queries — D4: authenticated principal by default -----------------
         [typeof(FindClassDefinitions)] = new AuthenticatedPolicy(),
         [typeof(GetClassDefinition)] = new AuthenticatedPolicy(),
@@ -115,6 +127,13 @@ public static class CommandPolicyTable
         // same as RenamePerson; organiser for anyone's (security review
         // 2026-09-16, D4 deviation).
         [typeof(GetPerson)] = new SelfOrOrganiserPolicy(),
+        // pilot-groups.md WI-7: the two picker queries — AuthenticatedPolicy
+        // (private-by-construction through the owner filter/check, the WhoAmI
+        // precedent — not organiser-only, because the pipeline row only
+        // demands authentication while the owner check already restricts each
+        // caller to their own rows).
+        [typeof(FindMyPilotGroups)] = new AuthenticatedPolicy(),
+        [typeof(GetPilotGroup)] = new AuthenticatedPolicy(),
         [typeof(GetPendingTieBreaks)] = new AuthenticatedPolicy(),
         [typeof(ScoreCompetition)] = new AuthenticatedPolicy(),
         [typeof(ScoreTeamStandings)] = new AuthenticatedPolicy(),

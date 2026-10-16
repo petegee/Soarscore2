@@ -12,6 +12,7 @@
 
 using JasperFx.Events.Documents;
 using Soarscore.Application.Queries.People;
+using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain.People;
 
 namespace Soarscore.Infrastructure.People;
@@ -114,5 +115,25 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
         await using var session = sessions.QuerySession();
         var all = await session.Query<PersonSummary>().ToListAsync(cancellationToken);
         return all.Count(p => p.Roles.Contains(role));
+    }
+
+    /// <summary>
+    /// One organiser's pilot groups (pilot-groups.md WI-4, Gate G0′ Option A).
+    /// A server-side predicate on the storage-owned document's plain-scalar
+    /// OwnerId — the FindByEmailAsync shape, not the in-memory id-filter
+    /// shape: PilotGroupSummaryDocument carries the owner as a bare Guid
+    /// precisely so this filter is a scalar compare on both backends (the
+    /// WI-6 header note: indexing or filtering the Application row's nested
+    /// PersonId does not survive Marten). The deleted row is absent by WI-6's
+    /// explicit document delete, so no deleted-filter is needed — the comment
+    /// is the whole deleted-handling.
+    /// </summary>
+    public async Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default)
+    {
+        await using var session = sessions.QuerySession();
+        var rows = await session.Query<PilotGroupSummaryDocument>()
+            .Where(d => d.OwnerId == owner.Value)
+            .ToListAsync(cancellationToken);
+        return rows.Select(d => d.ToSummary()).ToList();
     }
 }

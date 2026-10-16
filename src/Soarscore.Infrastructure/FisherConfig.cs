@@ -90,6 +90,16 @@ public static class FisherConfig
             opts.Schema.For<PersonIdentityRowDocument>()
                 .UniqueIndex([x => x.Provider, x => x.Subject]);
 
+            // pilot-groups.md WI-6 — the Fisher twin of MartenConfig.cs's
+            // (OwnerId, Name) arbiter above, over the same storage-owned
+            // document: one compound unique index over both plain-scalar
+            // columns (the expression-array form builds ONE index, not one per
+            // column — AuthenticationEventStoreTests' arbiter test is the
+            // evidence), same 409 translation in FisherEventStore.cs, same no
+            // retry. Names match exactly, same as above.
+            opts.Schema.For<PilotGroupSummaryDocument>()
+                .UniqueIndex([x => x.OwnerId, x => x.Name]);
+
             // The per-store shims, with their names pinned for exactly the reason
             // MartenConfig.cs pins them: a projection's registered name is derived
             // from the instance's type, so the shim would otherwise re-register
@@ -105,6 +115,10 @@ public static class FisherConfig
             // Inline projection under the same pinned name on both backends.
             opts.Projections.Add(new FisherCompetitionCompetitorRowProjection(), ProjectionLifecycle.Inline, "CompetitionCompetitorProjection");
             opts.Projections.Add(new FisherEntryIndexProjection(), ProjectionLifecycle.Inline, "EntryIndexProjection");
+            // pilot-groups.md WI-6 — the Fisher twin of MartenConfig.cs's
+            // pilot-group registration above: same Inline projection under the
+            // same pinned name on both backends.
+            opts.Projections.Add(new FisherPilotGroupSummaryProjection(), ProjectionLifecycle.Inline, "PilotGroupSummaryProjection");
         });
 
         // Fisher does not build its schema lazily on first use the way Marten

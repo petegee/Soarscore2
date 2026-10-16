@@ -161,6 +161,23 @@ public static class EndpointRouteBuilderExtensions
         "eventStore.uniqueConstraintViolation" => StatusCodes.Status409Conflict,
         "person.lastOrganiser" => StatusCodes.Status409Conflict,
         "person.roleAlreadyHeld" => StatusCodes.Status409Conflict,
+        // pilot-groups.md WI-7 — exactly three new rows; every other new code
+        // lands in an existing row with no file change:
+        // - pilotGroup.nameTaken → 409 (the person.roleAlreadyHeld
+        //   precedent above: a set-membership already held);
+        // - pilotGroup.memberAlreadyPresent → 409 (same precedent);
+        // - pilotGroup.memberNotFound → 404 via its own explicit row — the
+        //   .notFound suffix row does NOT catch it (it requires the literal
+        //   ".notFound" boundary), so without the row it would 400.
+        // pilotGroup.notFound → 404 via the existing .notFound suffix row
+        // (no change); pilotGroup.unknownPerson → 400 default (the
+        // registerCompetitor.personNotFound precedent, likewise no dotted
+        // suffix); pilotGroup.name.blank, pilotGroup.members.duplicate,
+        // pilotGroup.deleted, pilotGroup.alreadyDeleted,
+        // pilotGroup.ownerMissing → 400 default (no suffix, no row).
+        "pilotGroup.nameTaken" => StatusCodes.Status409Conflict,
+        "pilotGroup.memberAlreadyPresent" => StatusCodes.Status409Conflict,
+        "pilotGroup.memberNotFound" => StatusCodes.Status404NotFound,
         _ => StatusCodes.Status400BadRequest,
     };
 }

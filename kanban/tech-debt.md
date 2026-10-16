@@ -324,3 +324,28 @@ See CLAUDE.md house-keeping rule 5.
   branch (`Composition.cs` only consults the alias when the array is empty).
   Unrelated to that story (no CORS surface touched); fix either the test's
   environment forcing or the config-merging assumption.
+- [ ] The pilot-group name-taken pre-read's race tolerance.
+  `kanban/completed/pilot-groups.md` WI-3/WI-6. `CreatePilotGroupHandler`
+  pre-reads the owner's list for the friendly `pilotGroup.nameTaken` failure,
+  and the read-model unique compound index on `(OwnerId, Name)` arbitrates
+  the race — a lost race surfaces as `eventStore.uniqueConstraintViolation`
+  (409 the client resolves by renaming), never a duplicate row, with no
+  handler retry. Documented, the last-organiser-guard entry's shape; revisit
+  only if the race is ever witnessed in practice.
+- [ ] `IPeopleQuery.FindPilotGroupsByOwnerAsync` is a method-append ripple.
+  `kanban/completed/pilot-groups.md` WI-4. Growing the `people` port gained
+  the method on every implementation at once (`DocumentPeopleQuery`,
+  `FakePeopleQuery`, `RaceWinnerIdentityQuery`) — compile-time enforced (the
+  compiler lists the sites), but noted as the ripple class: each future port
+  append repeats it. The deferred-decisions "four query ports are not
+  collapsed" entry cuts against proliferation, not against growing the port
+  whose read model owns the rows.
+- [ ] The explicit-delete shim arms on both backends.
+  `kanban/completed/pilot-groups.md` WI-6. The fold-level null ("row absent")
+  signal is translated to a document delete by one arm per per-store shim
+  (`MartenPilotGroupSummaryProjection` /
+  `FisherPilotGroupSummaryProjection`), because both stores' shims otherwise
+  only Store non-null folds and a null would leave the row in place. Noted
+  alongside whichever projection next needs a null-fold deletion — the arms
+  are per-projection, not shared, by the jasperfx-shared-store-contracts
+  split's design.

@@ -25,6 +25,7 @@
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
+using Soarscore.Domain.PilotGroups;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Infrastructure;
@@ -125,5 +126,16 @@ internal static class SoarscoreEventTypes
         (typeof(MeasurementAmended), "measurementAmended"),
         (typeof(EntryAnnulled), "entryAnnulled"),
         (typeof(Soarscore.Domain.Entries.PenaltyRecorded), "entryPenaltyRecorded"),
+
+        // pilot-groups.md WI-6 registered the five pilot-group events; as
+        // above, a missing line fails at runtime on BOTH backends per
+        // LADR-0001 §4.8. Aliases are the [JsonDerivedType] discriminators the
+        // event contracts carry — registry tag == JsonDerivedType alias as for
+        // every line here.
+        (typeof(PilotGroupCreated), "pilotGroupCreated"),
+        (typeof(PilotGroupRenamed), "pilotGroupRenamed"),
+        (typeof(PilotGroupMemberAdded), "pilotGroupMemberAdded"),
+        (typeof(PilotGroupMemberRemoved), "pilotGroupMemberRemoved"),
+        (typeof(PilotGroupDeleted), "pilotGroupDeleted"),
     ];
 }

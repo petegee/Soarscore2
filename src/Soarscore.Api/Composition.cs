@@ -17,16 +17,19 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
+using Soarscore.Application.Commands.PilotGroups;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
+using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Application.Queries.Tapes;
 using Soarscore.Application.Tapes;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
+using Soarscore.Domain.PilotGroups;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Infrastructure;
 using Soarscore.Infrastructure.Auth;
@@ -184,6 +187,16 @@ public static class Composition
         builder.Services.AddScoped<ICommandHandler<RecordEntryPenalty, EntryId>, RecordEntryPenaltyHandler>();
         builder.Services.AddScoped<IQueryHandler<FindEntries, IReadOnlyList<EntrySummary>>, FindEntriesHandler>();
         builder.Services.AddScoped<IQueryHandler<GetEntry, EntryView>, GetEntryHandler>();
+
+        // pilot-groups.md WI-7 — an organiser's pilot-group working sets:
+        // five commands plus the picker-list and single-group queries.
+        builder.Services.AddScoped<ICommandHandler<CreatePilotGroup, PilotGroupId>, CreatePilotGroupHandler>();
+        builder.Services.AddScoped<ICommandHandler<RenamePilotGroup, PilotGroupId>, RenamePilotGroupHandler>();
+        builder.Services.AddScoped<ICommandHandler<AddPilotGroupMember, PilotGroupId>, AddPilotGroupMemberHandler>();
+        builder.Services.AddScoped<ICommandHandler<RemovePilotGroupMember, PilotGroupId>, RemovePilotGroupMemberHandler>();
+        builder.Services.AddScoped<ICommandHandler<DeletePilotGroup, PilotGroupId>, DeletePilotGroupHandler>();
+        builder.Services.AddScoped<IQueryHandler<FindMyPilotGroups, IReadOnlyList<PilotGroupSummary>>, FindMyPilotGroupsHandler>();
+        builder.Services.AddScoped<IQueryHandler<GetPilotGroup, PilotGroupView>, GetPilotGroupHandler>();
 
         builder.Services.AddScoped<IQueryHandler<GetTaskRoundRecording, TaskRoundRecordingView>, GetTaskRoundRecordingHandler>();
         builder.Services.AddScoped<IQueryHandler<ScoreTaskRound, IReadOnlyList<GroupScoreView>>, ScoreTaskRoundHandler>();

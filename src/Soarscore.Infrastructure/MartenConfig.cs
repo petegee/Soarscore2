@@ -73,6 +73,29 @@ public static class MartenConfig
             // it drift would rename existing progression rows and break every
             // rebuild-by-name call site. Pinning it keeps the name a property of the
             // read model rather than of whichever store-specific shim is wiring it.
+            // pilot-groups.md WI-6 — the pilot-group rows join the people read
+            // model (Gate G0′ Option A, the PersonIdentityRow LADR-0004 §D2
+            // precedent above). The compound unique index on (Owner, Name) is
+            // the owner-scoped name-uniqueness arbiter, mirroring the
+            // (Provider, Subject) index above: pre-reads are best-effort, the
+            // adapter translates the projection-time violation to
+            // eventStore.uniqueConstraintViolation, and no handler retry is
+            // added (a lost name race is a 409 the client resolves by
+            // renaming, not a transient to replay — unlike D5's link race,
+            // there is no deterministic re-resolution). Names match exactly
+            // (ordinal, case-sensitive): "NZ Pilots" and "nz pilots" coexist.
+            //
+            // The index arms are plain scalars on the storage-owned document
+            // (PilotGroupSummaryDocument: Guid OwnerId, string Name) — not
+            // the Application row's nested PersonId Owner, which Marten maps
+            // to a uuid column but feeds the whole {"value":"…"} JSON (22P02,
+            // proven by the WI-6 suite; the nested-scalar form fails
+            // identically). That is the strong-typed-id finding
+            // (DocumentPeopleQuery's header, the in-memory filters) on the
+            // index path, and why storage owns its document shape here (the
+            // PersonIdentityRowDocument precedent).
+            opts.Schema.For<PilotGroupSummaryDocument>().UniqueIndex(x => x.OwnerId, x => x.Name);
+
             opts.Projections.Add(new MartenPersonSummaryProjection(), ProjectionLifecycle.Inline, "PersonSummaryProjection");
 
             // authentication-and-authorisation.md WI-8 — the identity rows of the
@@ -108,6 +131,15 @@ public static class MartenConfig
             // openEntry.alreadyOpen check (WI-8), not for an invariant entry_index
             // itself enforces.
             opts.Projections.Add(new MartenEntryIndexProjection(), ProjectionLifecycle.Inline, "EntryIndexProjection");
+
+            // pilot-groups.md WI-6 — the Inline twin of the people-model
+            // registration above: the same store-agnostic fold
+            // (PilotGroupSummaryProjection.Apply) under the same pinned name
+            // on both backends, so the name means the same thing in a rebuild
+            // whichever store answers it. Inline for read-your-own-writes for
+            // the WI-3 pre-reads (nameTaken friendliness, member existence),
+            // not only for the (Owner, Name) arbiter the index above declares.
+            opts.Projections.Add(new MartenPilotGroupSummaryProjection(), ProjectionLifecycle.Inline, "PilotGroupSummaryProjection");
         });
         return store;
     }

@@ -439,6 +439,18 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   `GET /competition-team-result` — never a retroactive mutation of the
   declaration.
 
+## Pilot groups
+
+- **Bulk registration from a group is refused *for now* — the picker client
+  fans out over the existing `RegisterCompetitor`.** **Decided 2026-10-17**
+  (`kanban/completed/pilot-groups.md`, WI-9). One person, one command, with
+  its own existence + duplicate checks intact: a bulk command would duplicate
+  that enforcement surface for one fewer round trip, at club scale (≤ 20
+  pilots) a handful of local requests. Reopen deliberately as
+  `kanban/backlog/bulk-register-from-group.md` (which carries the
+  all-or-nothing-vs-per-person design question) only if organisers feel the
+  pain — never as a silent scope increase on the pilot-groups thread.
+
 ## Score capture and corrections
 
 - **Correcting a flight's launch time is not built, and `Flight.LaunchAt` is not a
