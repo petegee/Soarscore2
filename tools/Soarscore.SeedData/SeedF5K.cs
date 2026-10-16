@@ -327,11 +327,21 @@ public static class SeedF5K
             // every launch band in the class, so an out-of-range binding silently
             // re-prices every flight in the contest.
             Params.Number("nlh", "m", 60, allowed: [60, 70],
-                          boundAt: ParameterBindingPoint.BeforeFlying),        // 5.5.10.3
-            Params.Number("flyoffSize"),                                       // 5.5.10 — size not fixed by the rules (F12)
-            Params.Number("minPerGroup"),                                      // F5K states no group minimum (F12)
-            Params.Flag("carryPenalties"),                                     // F5K states nothing (F12)
-            Params.Number("minRounds"),                                        // 5.5.10 states no minimum-rounds rule (F12)
+                          boundAt: ParameterBindingPoint.BeforeFlying,
+                          label: "Nominal launch height",
+                description: "Nominal Launch Height — 60 m in light wind, 70 m in moderate wind; CD announces it the day before from the mean wind (5.5.10.3)."),        // 5.5.10.3
+            Params.Number("flyoffSize",
+                label: "Fly-off size",
+                description: "Pilots promoted to the fly-off (5.5.10 — number not fixed by the rules; CD decides)."),                                       // 5.5.10 — size not fixed by the rules (F12)
+            Params.Number("minPerGroup",
+                label: "Minimum per group",
+                description: "Minimum pilots per group (rules state no minimum; CD decides)."),                                      // F5K states no group minimum (F12)
+            Params.Flag("carryPenalties",
+                label: "Carry penalties to fly-off",
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F5K states nothing (F12)
+            Params.Number("minRounds",
+                label: "Minimum rounds",
+                description: "Minimum rounds for a valid contest (5.5.10 states no minimum; CD decides)."),                                        // 5.5.10 states no minimum-rounds rule (F12)
         ],
 
         Reflight = new()

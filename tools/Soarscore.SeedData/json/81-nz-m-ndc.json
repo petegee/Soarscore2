@@ -6,6 +6,8 @@
     {
       "name": "minNewGroup",
       "kind": "Number",
+      "label": "Re-flight group minimum",
+      "description": "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     }

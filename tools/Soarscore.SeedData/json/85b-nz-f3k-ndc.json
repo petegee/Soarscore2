@@ -6,6 +6,8 @@
     {
       "name": "workingTime.B",
       "kind": "Number",
+      "label": "Task B working time",
+      "description": "Working time for Task B \u2014 10 min, 7 min for large fields (F3K.11.2; NZ.2.3(b)). Set per round.",
       "unit": "s",
       "defaultValue": {
         "kind": "Number",
@@ -26,6 +28,8 @@
     {
       "name": "maxFlight.B",
       "kind": "Number",
+      "label": "Task B max flight",
+      "description": "Maximum scoring flight for Task B \u2014 240 s, 180 s for large fields (F3K.11.2; NZ.2.3(b)). Set per round.",
       "unit": "s",
       "defaultValue": {
         "kind": "Number",

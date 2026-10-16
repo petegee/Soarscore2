@@ -6,6 +6,8 @@
     {
       "name": "reflightAfterNPilots",
       "kind": "Number",
+      "label": "Pilots before re-flight",
+      "description": "Pilots flown before a re-flight is inserted, e.g. 5 (F3F.1.5 \u2014 organiser pre-defines and announces it). Recorded only; not scored.",
       "allowedValues": [],
       "boundAt": "BeforeFlying"
     }

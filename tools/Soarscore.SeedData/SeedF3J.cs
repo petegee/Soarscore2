@@ -147,9 +147,15 @@ public static class SeedF3J
 
         Parameters =
         [
-            Params.Number("flyoffSize", @default: 9),                          // F3J.11 top >= 9; the CD may raise the number
-            Params.Flag("carryPenalties"),                                     // F3J states nothing (F12 — silence is a parameter)
-            Params.Number("flyoffMinRounds"),                                  // F3J.11 states no fly-off minimum (F12)
+            Params.Number("flyoffSize", @default: 9,
+                label: "Fly-off size",
+                description: "Pilots promoted to the fly-off — at least 9; the CD may raise the number (F3J.11)."),                          // F3J.11 top >= 9; the CD may raise the number
+            Params.Flag("carryPenalties",
+                label: "Carry penalties to fly-off",
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F3J states nothing (F12 — silence is a parameter)
+            Params.Number("flyoffMinRounds",
+                label: "Fly-off minimum rounds",
+                description: "Minimum fly-off rounds for a valid fly-off (rules state no minimum; CD decides)."),                                  // F3J.11 states no fly-off minimum (F12)
         ],
 
         Reflight = new()

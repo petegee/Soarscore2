@@ -7,6 +7,8 @@
     {
       "name": "flyoffSize",
       "kind": "Number",
+      "label": "Fly-off size",
+      "description": "Pilots promoted to the fly-off \u2014 at least 9; the CD may raise the number (F3J.11).",
       "defaultValue": {
         "kind": "Number",
         "number": 9
@@ -17,12 +19,16 @@
     {
       "name": "carryPenalties",
       "kind": "Flag",
+      "label": "Carry penalties to fly-off",
+      "description": "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "flyoffMinRounds",
       "kind": "Number",
+      "label": "Fly-off minimum rounds",
+      "description": "Minimum fly-off rounds for a valid fly-off (rules state no minimum; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     }

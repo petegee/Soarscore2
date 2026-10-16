@@ -104,7 +104,9 @@ public static class SeedX5j
 
         Parameters =
         [
-            Params.Number("minNewGroup"),                                      // NZ.7.6 states no minimum for a re-flight group (F12),
+            Params.Number("minNewGroup",
+                label: "Re-flight group minimum",
+                description: "Minimum pilots for a re-flight group (NZ.7.6 states no minimum; CD decides)."),                                      // NZ.7.6 states no minimum for a re-flight group (F12),
         ],                                                                     //   as Class M
 
         // NZ.7.6 is SILENT on re-flights — neither entitlement nor prohibition.

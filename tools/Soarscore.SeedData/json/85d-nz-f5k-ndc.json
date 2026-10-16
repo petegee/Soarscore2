@@ -6,6 +6,8 @@
     {
       "name": "minPerGroup",
       "kind": "Number",
+      "label": "Minimum per group",
+      "description": "Minimum pilots per group (NZ.7.8(y) states no minimum; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     }

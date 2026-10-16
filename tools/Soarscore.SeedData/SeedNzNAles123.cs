@@ -96,7 +96,9 @@ public static class SeedNzNAles123
 
         Parameters =
         [
-            Params.Number("roundDuration", "s", boundAt: ParameterBindingPoint.BeforeFlying),
+            Params.Number("roundDuration", "s", boundAt: ParameterBindingPoint.BeforeFlying,
+                label: "Round duration",
+                description: "Duration of each round in seconds — CD decides on field size, weather and other factors (NZ.7.5(l))."),
                                                                                // NZ.7.5(l) "the duration of each round will be decided by the
                                                                                //   CD taking into account the number of competitors, weather
                                                                                //   conditions and any other pertinent factors" — entirely open (F12)

@@ -118,14 +118,22 @@ public static class SeedNzMAles200
 
         Parameters =
         [
-            Params.Number("targetTime", "s", 600, boundAt: ParameterBindingPoint.BeforeFlying),
+            Params.Number("targetTime", "s", 600, boundAt: ParameterBindingPoint.BeforeFlying,
+                label: "Target time",
+                description: "Target flight time in seconds — 10 min recommended; CD may change it for local conditions (NZ.7.4(b)(vi–vii))."),
                                                                                // NZ.7.4(b)(vi) "a target time announced by the CD. 10 minutes is
                                                                                //   recommended"; NZ.7.4(b)(vii) the CD may change it "based on
                                                                                //   local conditions" — announced at the contestants meeting
                                                                                //   (NZ.4.14(a)), hence BeforeFlying
-            Params.Number("groupSize"),                                        // NZ.7.4 states no group size at all (F12)
-            Params.Number("minRounds"),                                        // NZ.7.4 states no round count (F12); only the NDC variant fixes one
-            Params.Number("minNewGroup"),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group (F12)
+            Params.Number("groupSize",
+                label: "Group size",
+                description: "Pilots per group for Man-On-Man scoring (NZ.7.4 states no size; CD decides)."),                                        // NZ.7.4 states no group size at all (F12)
+            Params.Number("minRounds",
+                label: "Minimum rounds",
+                description: "Minimum rounds for a valid contest (NZ.7.4 states no count; CD decides)."),                                        // NZ.7.4 states no round count (F12); only the NDC variant fixes one
+            Params.Number("minNewGroup",
+                label: "Re-flight group minimum",
+                description: "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides)."),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group (F12)
         ],
 
         // NZ.7.4(f)(xii) grants the re-flight and stops: nothing about placement or

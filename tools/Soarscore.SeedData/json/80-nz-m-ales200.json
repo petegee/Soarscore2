@@ -6,6 +6,8 @@
     {
       "name": "targetTime",
       "kind": "Number",
+      "label": "Target time",
+      "description": "Target flight time in seconds \u2014 10 min recommended; CD may change it for local conditions (NZ.7.4(b)(vi\u2013vii)).",
       "unit": "s",
       "defaultValue": {
         "kind": "Number",
@@ -17,18 +19,24 @@
     {
       "name": "groupSize",
       "kind": "Number",
+      "label": "Group size",
+      "description": "Pilots per group for Man-On-Man scoring (NZ.7.4 states no size; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "minRounds",
       "kind": "Number",
+      "label": "Minimum rounds",
+      "description": "Minimum rounds for a valid contest (NZ.7.4 states no count; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "minNewGroup",
       "kind": "Number",
+      "label": "Re-flight group minimum",
+      "description": "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     }

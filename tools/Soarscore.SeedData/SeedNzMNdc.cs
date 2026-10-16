@@ -112,7 +112,9 @@ public static class SeedNzMNdc
         // apply and the turning point is a rule constant again.
         Parameters =
         [
-            Params.Number("minNewGroup"),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group (F12),
+            Params.Number("minNewGroup",
+                label: "Re-flight group minimum",
+                description: "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides)."),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group (F12),
         ],                                                                     //   as the parent
 
         Reflight = new()

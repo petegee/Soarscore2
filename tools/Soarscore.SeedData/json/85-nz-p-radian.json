@@ -6,6 +6,8 @@
     {
       "name": "roundDuration",
       "kind": "Number",
+      "label": "Round duration",
+      "description": "Duration of each round in seconds \u2014 CD decides on field size, weather etc.; e.g. 1 hour (NZ.7.7(e)(xi)).",
       "unit": "s",
       "allowedValues": [],
       "boundAt": "BeforeFlying"

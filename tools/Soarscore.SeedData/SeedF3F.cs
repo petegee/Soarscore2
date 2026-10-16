@@ -83,7 +83,9 @@ public static class SeedF3F
             // announced by the organiser". Declared so the CD's choice reaches the
             // event log; NOTHING READS IT, which is legal — the resolution check
             // runs one way only (notation §3, adoption check 3).
-            Params.Number("reflightAfterNPilots", boundAt: ParameterBindingPoint.BeforeFlying),
+            Params.Number("reflightAfterNPilots", boundAt: ParameterBindingPoint.BeforeFlying,
+                label: "Pilots before re-flight",
+                description: "Pilots flown before a re-flight is inserted, e.g. 5 (F3F.1.5 — organiser pre-defines and announces it). Recorded only; not scored."),
         ],
 
         Reflight = new()

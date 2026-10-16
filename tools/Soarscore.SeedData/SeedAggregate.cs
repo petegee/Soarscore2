@@ -72,7 +72,9 @@ public static class SeedAggregate
             // on-the-day choice reaches the event log as a BeforeFlying binding —
             // the same path NZ-P's roundDuration takes for a choice the rules DO
             // leave open.
-            Params.Number("maxFlight", "s", @default: 180m, boundAt: ParameterBindingPoint.BeforeFlying),
+            Params.Number("maxFlight", "s", @default: 180m, boundAt: ParameterBindingPoint.BeforeFlying,
+                label: "Max flight time",
+                description: "Maximum scoring time per flight in seconds — 180 s default; CD may reduce it on the day for safety (NZFF.4.3 e)."),
         ],
 
         Reflight = new()

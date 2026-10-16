@@ -133,11 +133,19 @@ public static class SeedF5L
 
         Parameters =
         [
-            Params.Number("groupSize"),                                        // 5.5.12.4 — group size not fixed by the rules (F12);
+            Params.Number("groupSize",
+                label: "Group size",
+                description: "Pilots per group, preliminary and fly-off alike (5.5.12.4 — not fixed by the rules; CD decides)."),                                        // 5.5.12.4 — group size not fixed by the rules (F12);
                                                                                //   declared once because the fly-off must match it
-            Params.Number("flyoffSize"),                                       // 5.5.12.4 "the top normalised qualifiers" — number not stated (F12)
-            Params.Flag("carryPenalties"),                                     // F5L states nothing (F12)
-            Params.Number("minNewGroup"),                                      // 5.5.12.9 states no minimum for a re-flight group (F12)
+            Params.Number("flyoffSize",
+                label: "Fly-off size",
+                description: "Pilots promoted to the fly-off — the top normalised qualifiers, number not stated (5.5.12.4; CD decides)."),                                       // 5.5.12.4 "the top normalised qualifiers" — number not stated (F12)
+            Params.Flag("carryPenalties",
+                label: "Carry penalties to fly-off",
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F5L states nothing (F12)
+            Params.Number("minNewGroup",
+                label: "Re-flight group minimum",
+                description: "Minimum pilots for a re-flight group (5.5.12.9 states no minimum; CD decides)."),                                      // 5.5.12.9 states no minimum for a re-flight group (F12)
         ],
 
         // 5.5.12.9 states entitlement and the claim/waiver conditions and NOTHING

@@ -162,8 +162,12 @@ public static class SeedF3B
 
         Parameters =
         [
-            Params.Number("minRounds", @default: 1, allowed: [1, 5]),           // F3B.2.1 b — 1 normally, 5 at World/Continental Championships
-            Params.Number("minNewGroup"),                                      // F3B states no minimum for a re-flight group (F12)
+            Params.Number("minRounds", @default: 1, allowed: [1, 5],
+                label: "Minimum rounds",
+                description: "Minimum rounds for a valid contest — 1 normally, 5 at World/Continental Championships (F3B.2.1 b)."),           // F3B.2.1 b — 1 normally, 5 at World/Continental Championships
+            Params.Number("minNewGroup",
+                label: "Re-flight group minimum",
+                description: "Minimum pilots for a re-flight group (rules state no minimum; CD decides)."),                                      // F3B states no minimum for a re-flight group (F12)
         ],
 
         Reflight = new()

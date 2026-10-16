@@ -237,15 +237,33 @@ public static class SeedF3K
         // default is one the rules leave open entirely (F12).
         Parameters =
         [
-            Params.Number("workingTime.A", "s", 600, [420, 600], ParameterBindingPoint.PerRound),  // F3K.11.1
-            Params.Number("workingTime.B", "s", 600, [420, 600], ParameterBindingPoint.PerRound),  // F3K.11.2
-            Params.Number("maxFlight.B", "s", 240, [180, 240], ParameterBindingPoint.PerRound),    // F3K.11.2
-            Params.Number("launches.C", @default: 3, allowed: [3, 4, 5]),                          // F3K.11.3
-            Params.Number("workingTime.E", "s", 600, [600, 900], ParameterBindingPoint.PerRound),  // F3K.11.5
-            Params.Number("workingTime.L", "s", 600, [420, 600], ParameterBindingPoint.PerRound),  // F3K.11.12
-            Params.Number("maxFlight.L", "s", 599, [419, 599], ParameterBindingPoint.PerRound),    // F3K.11.12
-            Params.Number("flyoffSize"),                                                           // F3K.9.1 size not fixed by the rules
-            Params.Flag("carryPenalties"),                                                         // F3K states nothing (F12)
+            Params.Number("workingTime.A", "s", 600, [420, 600], ParameterBindingPoint.PerRound,
+                label: "Task A working time",
+                description: "Working time for Task A (Last flight) — 7 or 10 min (F3K.11.1). Set per round."),  // F3K.11.1
+            Params.Number("workingTime.B", "s", 600, [420, 600], ParameterBindingPoint.PerRound,
+                label: "Task B working time",
+                description: "Working time for Task B — 10 min, 7 min for large fields (F3K.11.2). Set per round."),  // F3K.11.2
+            Params.Number("maxFlight.B", "s", 240, [180, 240], ParameterBindingPoint.PerRound,
+                label: "Task B max flight",
+                description: "Maximum scoring flight for Task B — 240 s, 180 s for large fields (F3K.11.2). Set per round."),    // F3K.11.2
+            Params.Number("launches.C", @default: 3, allowed: [3, 4, 5],
+                label: "Task C launches",
+                description: "Launches allowed for Task C (All up, last down) — 3, 4 or 5 (F3K.11.3)."),                          // F3K.11.3
+            Params.Number("workingTime.E", "s", 600, [600, 900], ParameterBindingPoint.PerRound,
+                label: "Task E working time",
+                description: "Working time for Task E (Poker) — 10 or 15 min (F3K.11.5). Set per round."),  // F3K.11.5
+            Params.Number("workingTime.L", "s", 600, [420, 600], ParameterBindingPoint.PerRound,
+                label: "Task L working time",
+                description: "Working time for Task L (One flight) — 7 or 10 min (F3K.11.12). Set per round."),  // F3K.11.12
+            Params.Number("maxFlight.L", "s", 599, [419, 599], ParameterBindingPoint.PerRound,
+                label: "Task L max flight",
+                description: "Maximum scoring flight for Task L — 599 s, 419 s short option (F3K.11.12). Set per round."),    // F3K.11.12
+            Params.Number("flyoffSize",
+                label: "Fly-off size",
+                description: "Pilots promoted to the fly-off (F3K.9.1 — number not fixed by the rules; CD decides)."),                                                           // F3K.9.1 size not fixed by the rules
+            Params.Flag("carryPenalties",
+                label: "Carry penalties to fly-off",
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                                         // F3K states nothing (F12)
         ],
 
         Reflight = new()

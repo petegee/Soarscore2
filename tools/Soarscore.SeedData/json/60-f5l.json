@@ -7,24 +7,32 @@
     {
       "name": "groupSize",
       "kind": "Number",
+      "label": "Group size",
+      "description": "Pilots per group, preliminary and fly-off alike (5.5.12.4 \u2014 not fixed by the rules; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "flyoffSize",
       "kind": "Number",
+      "label": "Fly-off size",
+      "description": "Pilots promoted to the fly-off \u2014 the top normalised qualifiers, number not stated (5.5.12.4; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "carryPenalties",
       "kind": "Flag",
+      "label": "Carry penalties to fly-off",
+      "description": "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "minNewGroup",
       "kind": "Number",
+      "label": "Re-flight group minimum",
+      "description": "Minimum pilots for a re-flight group (5.5.12.9 states no minimum; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     }

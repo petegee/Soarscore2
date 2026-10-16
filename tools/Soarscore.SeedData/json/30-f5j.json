@@ -7,6 +7,8 @@
     {
       "name": "flyoffMaxGroup",
       "kind": "Number",
+      "label": "Fly-off max group",
+      "description": "Maximum fly-off group size \u2014 14; the CD may set a lower maximum (5.5.11.8).",
       "defaultValue": {
         "kind": "Number",
         "number": 14
@@ -17,6 +19,8 @@
     {
       "name": "flyoffMinRounds",
       "kind": "Number",
+      "label": "Fly-off minimum rounds",
+      "description": "Minimum fly-off rounds \u2014 3 normally, 2 in bad weather or poor visibility (5.5.11.13 d).",
       "defaultValue": {
         "kind": "Number",
         "number": 3

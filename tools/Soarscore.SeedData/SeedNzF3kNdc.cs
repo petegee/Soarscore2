@@ -131,8 +131,12 @@ public static class SeedNzF3kNdc
         // B/D/G/H is a parameter (D/G/H working times are literal 600).
         Parameters =
         [
-            Params.Number("workingTime.B", "s", 600, [420, 600], ParameterBindingPoint.PerRound),  // F3K.11.2; NZ.2.3(b)
-            Params.Number("maxFlight.B", "s", 240, [180, 240], ParameterBindingPoint.PerRound),    // F3K.11.2; NZ.2.3(b)
+            Params.Number("workingTime.B", "s", 600, [420, 600], ParameterBindingPoint.PerRound,
+                label: "Task B working time",
+                description: "Working time for Task B — 10 min, 7 min for large fields (F3K.11.2; NZ.2.3(b)). Set per round."),  // F3K.11.2; NZ.2.3(b)
+            Params.Number("maxFlight.B", "s", 240, [180, 240], ParameterBindingPoint.PerRound,
+                label: "Task B max flight",
+                description: "Maximum scoring flight for Task B — 240 s, 180 s for large fields (F3K.11.2; NZ.2.3(b)). Set per round."),    // F3K.11.2; NZ.2.3(b)
         ],
 
         Reflight = new()

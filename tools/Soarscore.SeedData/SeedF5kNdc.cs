@@ -337,7 +337,9 @@ public static class SeedF5kNdc
 
         Parameters =
         [
-            Params.Number("minPerGroup"),                                      // NZ.7.8(y) states no group minimum (F12)
+            Params.Number("minPerGroup",
+                label: "Minimum per group",
+                description: "Minimum pilots per group (NZ.7.8(y) states no minimum; CD decides)."),                                      // NZ.7.8(y) states no group minimum (F12)
         ],
 
         Reflight = new()

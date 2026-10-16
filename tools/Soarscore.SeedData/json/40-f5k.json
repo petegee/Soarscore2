@@ -7,6 +7,8 @@
     {
       "name": "nlh",
       "kind": "Number",
+      "label": "Nominal launch height",
+      "description": "Nominal Launch Height \u2014 60 m in light wind, 70 m in moderate wind; CD announces it the day before from the mean wind (5.5.10.3).",
       "unit": "m",
       "defaultValue": {
         "kind": "Number",
@@ -27,24 +29,32 @@
     {
       "name": "flyoffSize",
       "kind": "Number",
+      "label": "Fly-off size",
+      "description": "Pilots promoted to the fly-off (5.5.10 \u2014 number not fixed by the rules; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "minPerGroup",
       "kind": "Number",
+      "label": "Minimum per group",
+      "description": "Minimum pilots per group (rules state no minimum; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "carryPenalties",
       "kind": "Flag",
+      "label": "Carry penalties to fly-off",
+      "description": "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     },
     {
       "name": "minRounds",
       "kind": "Number",
+      "label": "Minimum rounds",
+      "description": "Minimum rounds for a valid contest (5.5.10 states no minimum; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     }

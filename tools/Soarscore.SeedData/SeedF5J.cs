@@ -173,7 +173,9 @@ public static class SeedF5J
 
         Parameters =
         [
-            Params.Number("flyoffMaxGroup", @default: 14),                     // 5.5.11.8 max 14; the CD may set a lower maximum
+            Params.Number("flyoffMaxGroup", @default: 14,
+                label: "Fly-off max group",
+                description: "Maximum fly-off group size — 14; the CD may set a lower maximum (5.5.11.8)."),                     // 5.5.11.8 max 14; the CD may set a lower maximum
 
             // NOT an F12 residual, and it was written as one until the ADR-0002
             // §6 review. 5.5.11.13 d states the number: "A minimum of three (3)
@@ -188,7 +190,9 @@ public static class SeedF5J
             // MinRounds and MinTasks only, and RoundComposition.MaxRounds bounds
             // what may be SCHEDULED rather than what is valid. Recorded as a model
             // gap, not transcribed.
-            Params.Number("flyoffMinRounds", @default: 3, allowed: [2, 3]),    // 5.5.11.13 d
+            Params.Number("flyoffMinRounds", @default: 3, allowed: [2, 3],
+                label: "Fly-off minimum rounds",
+                description: "Minimum fly-off rounds — 3 normally, 2 in bad weather or poor visibility (5.5.11.13 d)."),    // 5.5.11.13 d
         ],
 
         Reflight = new()

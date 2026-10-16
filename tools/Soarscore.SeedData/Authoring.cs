@@ -138,10 +138,14 @@ public static class Params
         string? unit = null,
         decimal? @default = null,
         decimal[]? allowed = null,
-        ParameterBindingPoint boundAt = ParameterBindingPoint.CompetitionSetup) => new()
+        ParameterBindingPoint boundAt = ParameterBindingPoint.CompetitionSetup,
+        string? description = null,
+        string? label = null) => new()
     {
         Name = name,
         Kind = MeasuredKind.Number,
+        Label = label,
+        Description = description,
         Unit = unit,
         DefaultValue = @default is null ? null : MeasuredValue.Of(@default.Value),
         AllowedValues = allowed is null ? [] : [.. allowed.Select(MeasuredValue.Of)],
@@ -152,10 +156,14 @@ public static class Params
     public static Parameter Flag(
         string name,
         bool? @default = null,
-        ParameterBindingPoint boundAt = ParameterBindingPoint.CompetitionSetup) => new()
+        ParameterBindingPoint boundAt = ParameterBindingPoint.CompetitionSetup,
+        string? description = null,
+        string? label = null) => new()
     {
         Name = name,
         Kind = MeasuredKind.Flag,
+        Label = label,
+        Description = description,
         DefaultValue = @default is null ? null : MeasuredValue.Of(@default.Value),
         BoundAt = boundAt,
     };

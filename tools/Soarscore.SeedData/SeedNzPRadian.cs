@@ -89,7 +89,9 @@ public static class SeedNzPRadian
 
         Parameters =
         [
-            Params.Number("roundDuration", "s", boundAt: ParameterBindingPoint.BeforeFlying),
+            Params.Number("roundDuration", "s", boundAt: ParameterBindingPoint.BeforeFlying,
+                label: "Round duration",
+                description: "Duration of each round in seconds — CD decides on field size, weather etc.; e.g. 1 hour (NZ.7.7(e)(xi))."),
                                                                                // NZ.7.7(e)(xi) "decided by the CD taking into account the number
                                                                                //   of competitors, weather conditions etc. For example each
                                                                                //   round could be 1 hour" (F12)

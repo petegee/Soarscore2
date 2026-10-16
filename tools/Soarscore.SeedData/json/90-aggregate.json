@@ -6,6 +6,8 @@
     {
       "name": "maxFlight",
       "kind": "Number",
+      "label": "Max flight time",
+      "description": "Maximum scoring time per flight in seconds \u2014 180 s default; CD may reduce it on the day for safety (NZFF.4.3 e).",
       "unit": "s",
       "defaultValue": {
         "kind": "Number",

@@ -123,14 +123,18 @@ public static class SeedNzHThermal2m
 
         Parameters =
         [
-            Params.Number("contestTime", "s", boundAt: ParameterBindingPoint.BeforeFlying),
+            Params.Number("contestTime", "s", boundAt: ParameterBindingPoint.BeforeFlying,
+                label: "Contest time",
+                description: "Maximum contest time in seconds — 3 hours is suggested (NZ.5.5(d)(i); CD determines). Contest flow only; not scored."),
                                                                                 // NZ.5.5(d)(i) "the contest director may determine a maximum
                                                                                 //   contest time … suggested that 3 hours is a suitable contest
                                                                                 //   time" — no default (F12): the suggestion is advisory, the CD
                                                                                 //   chooses at the contestants meeting (NZ.4.14(a)). Consumed by
                                                                                 //   no scoring stage — (d)(iii) expiry is contest flow (F3F
                                                                                 //   precedent)
-            Params.Number("minNewGroup"),                                      // NZ.5.5 states no minimum for a re-flight group (F12); the
+            Params.Number("minNewGroup",
+                label: "Re-flight group minimum",
+                description: "Minimum pilots for a re-flight group (NZ.5.5 states no minimum; CD decides)."),                                      // NZ.5.5 states no minimum for a re-flight group (F12); the
         ],                                                                     //   re-flight fields are Undefined (owner decision 3)
 
         Reflight = new()

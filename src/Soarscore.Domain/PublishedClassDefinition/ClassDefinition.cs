@@ -21,6 +21,22 @@ public sealed record Parameter
     public MeasuredKind Kind { get; init; } = MeasuredKind.Number;
 
     /// <summary>
+    /// Very short display label for competition-setup UI (a few words, e.g.
+    /// "Fly-off size"). Optional, free text, never interpreted by scoring
+    /// or validation — omitted from canonical JSON when null. Falls back
+    /// to <see cref="Name"/> when absent; <see cref="Description"/> carries
+    /// the longer help text.
+    /// </summary>
+    public string? Label { get; init; }
+
+    /// <summary>
+    /// Human-readable help shown at competition setup when the CD is asked to
+    /// bind this parameter. Optional, free text, never interpreted by scoring
+    /// or validation — omitted from canonical JSON when null.
+    /// </summary>
+    public string? Description { get; init; }
+
+    /// <summary>
     /// Nullable — a Flag parameter has no unit. Where a ParameterRef consumes a
     /// parameter in a slot that has its own unit the two must agree, checked at
     /// adoption (check 7).
