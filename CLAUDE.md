@@ -37,7 +37,7 @@ and no existing real data that needs to be preserved, or migrated.
 ## Repository map
 
 - `src/Soarscore.Domain` — the aggregates as immutable state + `Apply` folds
-  (`Person`, `Competition`, `Entry`, `PublishedClassDefinition`), decide
+  (`Person`, `Competition`, `Entry`, `PublishedClassDefinition`, `PilotGroup`), decide
   functions returning `Result<T>`, and the scoring engine. No dependency
   outside the BCL — enforced at build by `Soarscore.Architecture.Tests`.
 - `src/Soarscore.Application` — the hexagonal core: `IDispatcher`,
@@ -67,7 +67,8 @@ and no existing real data that needs to be preserved, or migrated.
 - `kanban/` — the work board. Stories live in one of four lane folders and their
   plans are cited from code as `WI-n`. See "Working the board" below.
 - `docs/ladr/` — architecture decision records binding the choices above
-  (`ladr-0001-event-store.md`, `ladr-0003-library-choices.md`).
+  (`ladr-0001-event-store.md`, `ladr-0003-library-choices.md`,
+  `ladr-0004-authentication.md`).
 - `docs/rules/` — the rule knowledge base. `source-docs/` is the verbatim
   official text; the files above it are condensed, software-relevant summaries.
   See House-keeping rule 1.
@@ -86,7 +87,7 @@ and no existing real data that needs to be preserved, or migrated.
   Canonical JSON is emitted into `tools/Soarscore.SeedData/json/`.
 - `docs/high-level-architecture.md`, `docs/aggregate-roots.md` — intended shape
   of the system.
-- `docs/non-functional-requirements.md` — NFR-1 … NFR-3.
+- `docs/non-functional-requirements.md` — NFR-1 … NFR-4.
 - `docs/users.md` — who needs this and why.
 - `.claude/skills/fai-rules/` — agent skill for looking up, citing and
   compliance-checking the rules — FAI and NZMAA — without loading whole rule
@@ -136,7 +137,6 @@ class-specific assumption and the design is wrong — not the class.
 This is not a style preference! Treat it as a constraint on
 every design and code decision.
 
-!!!CHECK
 Backing detail: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-centralised-flexible-competition-class-model)
 (one place that knows a class's shape), [NFR-2](docs/non-functional-requirements.md#nfr-2--additive-only-extensibility-for-new-competition-types)
 (extension is additive-only).
@@ -150,7 +150,7 @@ Backing detail: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-centralis
   scores — are governed by **per-competition capture policy**, not by a role
   hierarchy. No score sign-off; an **immutable event log of all mutations**
   remains the auditability backbone. See
-  `kanban/backlog/authentication-and-authorisation.md`.
+  `kanban/completed/authentication-and-authorisation.md`.
 - **Scale:** ≤ 20 pilots, ≤ 8 rounds/day, 1–2 day events;
 - **No imposed ordering on score capture:** never gate the contest on scores
   being up to date — [NFR-4](docs/non-functional-requirements.md#nfr-4--no-imposed-ordering-on-score-capture).
@@ -174,9 +174,21 @@ Backing detail: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-centralis
 5. Any residual technical debt identified or intentionally deferred during
    implementing a feature can go into `kanban/tech-debt.md` as a checklist item
    `[ ] tech debt heading. Description`
-6. Any newly identified feature identified during implementing a feature, which
-   would be out of scope of the current feature, becomes a new story stub in
-   `kanban/backlog/` — never a silent scope increase on the story in hand.
+6. Any newly identified feature that would be out of scope of the current
+   feature becomes a new story stub in `kanban/backlog/` — never a silent scope
+   increase on the story in hand.
+7. **A structural change and its documentation are one change.** Adding or
+   changing a domain concept, aggregate, or glossary term requires the *same*
+   story to reconcile the source-of-truth docs — `docs/soaring-domain-glossary.md`,
+   `docs/aggregate-roots.md`, `docs/soaring-domain-class-diagram.md`, and, where
+   touched, `docs/users.md` / `docs/non-functional-requirements.md` — and
+   `CLAUDE.md`'s own Repository map and counts. New aggregate root → a section in
+   `aggregate-roots.md` and an `<<aggregate root>>` class in the class diagram;
+   new term → a glossary entry. Propose the edits and get approval first (rules
+   3–4; glossary changes need explicit concept approval). A change that lands
+   without that reconciliation is unfinished — that gap is how `PilotGroup` stayed
+   missing from all three docs, and `CLAUDE.md` drifted to "NFR-1 … NFR-3" and a
+   four-aggregate list, between 2026-10-17 and 2026-10-19.
 
 ## Working the board
 
@@ -192,7 +204,21 @@ read it before "fixing" something that looks missing).
    and number; keep the filename stable so those citations survive.
 2. **Move the file between lane folders as the work progresses** — `git mv`, so
    history follows. That move *is* the status change; the lane, not prose, is the
-   truth. Update the `**Status:**` header line in the same commit.
+   truth. Update the `**Status:**` header line in the same commit — and, in that
+   same commit, re-point every citation to the old path. Code comments and other
+   board files cite a story by full path (`kanban/<lane>/<name>.md`), so a lane
+   move silently breaks them: `grep -rn "kanban/<oldlane>/<name>.md"` and fix
+   each — `CLAUDE.md`'s own references included. A story whose work is delivered
+   *under another story* is still moved here when that work lands — do not leave
+   a finished story in `backlog/`. **Run this check before finishing the move**
+   (it lists any citation whose target file no longer exists, ignoring the
+   `completed/` historical record and generated `graphify-out/`):
+
+   ```sh
+   grep -rEoh 'kanban/(backlog|in-progress|completed|blocked)/[A-Za-z0-9._-]+\.md' \
+     $(git ls-files '*.md' '*.cs' '*.props' '*.http' | grep -vE '^(kanban/completed/|graphify-out/)') \
+     | sort -u | while read -r p; do [ -f "$p" ] || echo "STALE CITATION: $p"; done
+   ```
 3. **Take a story into `in-progress/` before writing code**, and keep the lane
    thin — finish or park before pulling another.
 4. **Park to `blocked/`** when something outside the story stops it, recording the
@@ -203,15 +229,40 @@ read it before "fixing" something that looks missing).
    them to match later reality, and never delete one.
 6. **Plans in `completed/` describe the tree as built.** Read them as history, not
    instructions; where two disagree, the newer one wins and says so. They cite
-   `file:line` and test counts that drift — re-verify before acting on one.
+   `file:line` and test counts that drift — re-verify before acting on one. The
+   same holds for *live* code comments that assert a count or a `file:line`: they
+   are claims, not facts — re-check any you touch (the `HandlerRegistrationTests`
+   sanity floor has re-staled twice).
 7. **State lives in the tree, not in a status document.** Do not write a
    point-in-time audit of "what the code does not do" — it is stale on the next
    commit and outlives its accuracy. Open work is a `backlog/` story; a settled
    non-decision is a `deferred-decisions.md` entry.
+8. **A story is a point-in-time claim — re-verify its premises before acting, even
+   in `backlog/`.** Its `file:line` citations, counts, and "this exercises X"
+   rationales can be false by the time it is picked up. Check them against the
+   tree first; if a premise is wrong, correct the story (with a dated note) before
+   building on it, rather than implementing a story whose reason no longer holds
+   (`f3j-international-flyoff`'s central premise was false when it was audited).
 
+### Agent QA gates
 
+Each transition is gated by a sub-agent, not self-review alone:
 
-!!!CHECK
+- **Before writing code** — once the story is in `in-progress/`, fork a sub-agent
+  to audit it first: re-verify its premises against the tree (board rule 8), check
+  its `file:line` citations and counts still hold, and confirm its work items are
+  complete and consistent with the binding constraints, `deferred-decisions.md`,
+  and the glossary. **Continue only if the audit is clean.** If it flags a
+  problem, stop and ask the user — do not implement a story whose premise or plan
+  is faulty.
+- **On completion** — before `git mv`-ing to `completed/`, fork a sub-agent to run
+  a post-implementation review against the story: does the implementation satisfy
+  every work item and acceptance criterion, hold the binding constraints, and meet
+  the citation and doc-hygiene rules (board rules 2 and 7)? Is the test coverage
+  real rather than nominal? Fix any gap, or record it as a follow-up — a backlog
+  stub (board rule 6) or `tech-debt.md` (house rule 5) — before the story
+  completes.
+
 ## Pointers
 
 - Start any domain question at `docs/soaring-domain-glossary.md`.
