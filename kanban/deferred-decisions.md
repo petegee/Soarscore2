@@ -545,8 +545,9 @@ WI-11).
   poking without a token manager.
 - **D5's email-second arm and the S kind's contact-details authority are
   narrowed.** **Decided 2026-09-17** (owner-approved amendment from the
-  security review of PR #1; worked in
-  `kanban/in-progress/secure-automatic-identity-linking.md`). D5's
+  security review of PR #1; worked and **discharged** in
+  `kanban/completed/secure-automatic-identity-linking.md`, closed 2026-10-19 —
+  both guards shipped). D5's
   get-or-create let any verified token's email link onto the person
   registered under it — but that stored contact email was freely
   self-editable (`ChangePersonContactDetails` was plain self-or-organiser),

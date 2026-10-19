@@ -1,6 +1,6 @@
 # LADR-0004 — Authentication and authorisation
 
-**Status:** Accepted · **Date:** 2026-09-15 · **Follows:** LADR-0003
+**Status:** Accepted · **Date:** 2026-09-15 · **Amended:** 2026-10-19 · **Follows:** LADR-0003
 
 Decided with the owner 2026-09-14 and signed off 2026-09-15 as decisions D1–D12
 of the story (`authentication-and-authorisation.md`). This record states the
@@ -91,6 +91,20 @@ public reads are a later per-query opt-out, stubbed as backlog work (D4).
 `GET /who-am-i` is in scope because the SPA/BFF cannot derive the Soarscore
 `PersonId` from the token and needs it to decide what to render — the one
 read that cannot be reconstructed from the JWT alone (D9).
+
+Sign-in must also work against a real Auth0 tenant, whose custom-API access
+tokens carry no `email`, `email_verified` or `name` claims by default — and D2
+forbids the post-login Action that could add them. So `/link-sign-in` recovers
+those claims the other way (D5): when the access token has no email, the
+handler makes one outbound call to the tenant's OIDC `/userinfo` endpoint with
+the caller's own token, through an `IUserInfoProvider` port in Application
+implemented by `OidcUserInfoProvider` in Infrastructure (Application stays
+transport-blind). The call fires only on the email-less path, never per
+sign-in; a userinfo email counts verified only when the IdP vouches for it
+there; and an unreachable IdP maps to `auth.signIn.identityLookupFailed`
+(502). **Amended 2026-10-19** (`ui_production-oidc-sign-in.md`, implemented
+route (ii); the post-login-Action route (i) was rejected because it would
+amend this decision).
 
 ### Capture policy is competition configuration (D10)
 
@@ -239,9 +253,10 @@ neither.
 - Routes stay verbs (`MapCommand`/`MapQuery`); the new commands and query go
   through the unchanged GET/POST route-shape reflection test.
 
-**NFR-3 (headless core):** auth adds a transport concern (JwtBearer, Api
-only), one Application port (`ICurrentUser`), and policy interpretation in
-the Application layer. No UI, no UX assumptions; the SPA/BFF remains a
+**NFR-3 (headless core):** auth adds a transport concern (JwtBearer, the Api
+only token-validating layer; plus the sign-in `/userinfo` call — Api-triggered,
+Infrastructure-implemented), one Application port (`ICurrentUser`), and policy
+interpretation in the Application layer. No UI, no UX assumptions; the SPA/BFF remains a
 separate consuming system, which is why auth suits an SPA redirect/BFF flow
 from day one and why `/who-am-i` exists. In `mock`, persona tokens print to
 the console — no mock-token endpoint and no UI.
