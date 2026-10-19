@@ -1,6 +1,6 @@
 # Story — F5K 5.5.10.13 ii: launch altitude not recorded ⇒ re-flight entitlement
 
-**Status:** Backlog (raised 2026-09-22, corpus sweep of `kanban/in-progress/add-recorded-predicate.md` WI-4 item 4)
+**Status:** Backlog (raised 2026-09-22, corpus sweep of `kanban/completed/add-recorded-predicate.md` WI-4 item 4)
 
 ## What
 
@@ -35,5 +35,6 @@ nor a zero.
   re-flight) or is it an operational exception captured outside the score
   pipeline? NFR-2 additive-only applies.
 - NZ F5K (NDC Class Q §3.16, NZ.0.4) does NOT carry this ground —
-  `docs/rules/nz/source-docs/nzmaa-s5-soaring-2024.md:2211-2212` lists only
-  organisers'-fault — so the two F5K rulebooks would diverge if adopted.
+  `docs/rules/nz/source-docs/nzmaa-s5-soaring-2024.md:2137-2140` (§3.16.23
+  `(bb) Re-Flights`, re-extracted 2026-09-27) lists only organisers'-fault — so
+  the two F5K rulebooks would diverge if adopted.

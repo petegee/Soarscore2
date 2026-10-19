@@ -1,6 +1,6 @@
 # Story — F5J 5.5.11.1 h) iii: start height reset to "---" zeroes the flight (droppable, local rule)
 
-**Status:** Backlog (raised 2026-09-22, corpus sweep of `kanban/in-progress/add-recorded-predicate.md` WI-4 item 4)
+**Status:** Backlog (raised 2026-09-22, corpus sweep of `kanban/completed/add-recorded-predicate.md` WI-4 item 4)
 
 ## What
 

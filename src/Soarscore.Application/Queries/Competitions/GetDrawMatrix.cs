@@ -1,4 +1,4 @@
-// kanban/backlog/draw-fairness-matrix.md WI-1. Pure derivation over the folded
+// kanban/completed/draw-fairness-matrix.md WI-1. Pure derivation over the folded
 // Competition stream (CompetitionLoader.LoadAsync): the draw view (who is in
 // which group) plus the who-meets-whom matrix and stats in one round trip, so
 // the organiser can judge draw fairness without pivoting WI-6a's flat pair

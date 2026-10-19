@@ -1,4 +1,4 @@
-// kanban/backlog/draw-fairness-matrix.md WI-2. Covers GetDrawMatrixHandler
+// kanban/completed/draw-fairness-matrix.md WI-2. Covers GetDrawMatrixHandler
 // directly against a FakeEventStore, with the live phase built through the
 // Competition aggregate's own decide functions (the
 // GetDrawProtectionDiagnosticsHandlerTests seeding pattern: SeedCompetition,

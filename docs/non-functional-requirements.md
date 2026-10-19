@@ -117,7 +117,7 @@ Two consequences bind the design:
   full once the capture arrives. System errors are reserved for configuration
   and definition integrity, refused at adoption or binding time — never for
   data still to come. See
-  `kanban/in-progress/metric-absence-semantics.md`.)*
+  `kanban/completed/metric-absence-semantics.md`.)*
 
 **The one exception, and why it is not a contradiction.** A Contest Director may
 mark a task-round complete, which does close capture for it. That is the CD
@@ -132,7 +132,7 @@ arriving late reopens the task-round rather than being refused. See
 ## Scope amendment (2026-09-02, owner-approved) — teams in MVP software scope
 
 **Team separation** and **team classification** are in **MVP software scope**,
-as specified by the Option 2 plan in `kanban/in-progress/teams-mvp.md`. Team
+as specified by the Option 2 plan in `kanban/completed/teams-mvp.md`. Team
 separation is competition-scoped **scoring teams** — with per-member
 contribution eligibility — and independent **protection groups**
 (many-to-many membership) that drive same-group separation in generated

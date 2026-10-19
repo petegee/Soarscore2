@@ -5,7 +5,9 @@
 Items too small to be a story of their own. Take one opportunistically when a thread is
 already touching that file; none of them justifies a trip on its own. Drained from
 `gap.md` §7 (deleted 2026-08-16) and re-verified against the tree on that date — check
-before acting, this list is not self-updating.
+before acting, this list is not self-updating. Re-audited against the tree 2026-10-19:
+the two `[x]` items below had landed, item 7's fix had since re-staled, and item 4 was
+found superseded in part by `GET /competition-roster`.
 
 - [ ] **`RetireClassDefinition` has no command.** The event is mapped in `MartenConfig`,
   the fold exists on `PublishedClassDefinition`, and `ClassDefinitionProjection` handles
@@ -23,21 +25,29 @@ before acting, this list is not self-updating.
   arm stays for the reason its doc comment gives.
 - [ ] **`EvaluatorVersion` is a hard-coded literal** — `"1"` at
   `CreateCompetition.cs:36`, flagged as a deferred decision in that file's own header.
-- [ ] **No competitor-count column and no by-name joined view** on `CompetitionSummary`,
-  declared out of scope by `register-competitor-steel-thread-plan.md`.
+- [ ] **No competitor-count column on `CompetitionSummary`** (still absent; declared out of
+  scope by `register-competitor-steel-thread-plan.md`). The *by-name joined view* half was
+  satisfied elsewhere, not on `CompetitionSummary`: `GET /competition-roster`
+  (`kanban/completed/ui_competition-roster-read.md`) is a standalone roster read, so the
+  item's original "on `CompetitionSummary`" framing is superseded for that half.
 - [ ] **`command-side-steel-thread-plan.md` WI-11 housekeeping was never done** — no
-  `nuget-license` step in `.github/workflows/build-and-test.yml`, and no
-  `PublicAPI.Shipped.txt` baseline anywhere in the tree.
+  `PublicAPI.Shipped.txt` baseline anywhere in the tree, and no `nuget-license` step in
+  `.github/workflows/build-and-test.yml`. Re-scope the *nuget-license* half before
+  building it: the repo went proprietary on 2026-10-09 (`4b9d50e`, "Remove open-source
+  licence; make proprietary"), which changes — and does not obviously remove — the
+  third-party-licence-compliance motive. The `PublicAPI.Shipped.txt` half is unaffected.
 - [ ] **The `fai-rules` skill cannot check a live definition.**
   `.claude/skills/fai-rules/references/compliance-check.md` never mentions the API; it
   routes only to `docs/rules/`. Compliance is checkable against authored text, never
   against what was actually POSTed.
 - [x] **Stale sanity-floor comment** in
-  `tests/Soarscore.Architecture.Tests/HandlerRegistrationTests.cs` — said "ten commands
-  and four queries" against thirteen and seven. Corrected by
-  `kanban/completed/task-round-lifecycle.md` WI-6, which was already editing the routing
-  surface: seventeen commands and nine queries, and the floor raised from 10 to 17 so it
-  keeps catching a reflection technique that has silently stopped matching.
+  `tests/Soarscore.Architecture.Tests/HandlerRegistrationTests.cs`. First corrected by
+  `kanban/completed/task-round-lifecycle.md` WI-6 (then 17 commands / 9 queries, floor
+  raised 10 → 17 to keep catching a reflection technique that has silently stopped
+  matching). It had re-staled by 2026-10-19 — the comment said "42 commands + 16 queries"
+  against 48 commands (47 body + 1 bodiless) / 23 queries in the tree, with a floor of 44.
+  Refreshed again to 48 / 23, floor 60. This one drifts every time the routing surface
+  grows: re-check the counts whenever `Commands.cs`/`Queries.cs` is touched.
 
 ## Unclaimed
 

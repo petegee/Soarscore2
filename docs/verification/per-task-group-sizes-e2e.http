@@ -1,6 +1,6 @@
 ### docs/verification/per-task-group-sizes-e2e.http
 ###
-### kanban/in-progress/per-task-group-sizes.md WI-5 — checked-in record of
+### kanban/completed/per-task-group-sizes.md WI-5 — checked-in record of
 ### the end-to-end verification run against a live API, per the precedent of
 ### multi-task-draw-e2e.http (itself per catalogue-choice-draw-e2e.http /
 ### bind-parameter-e2e.http) of not leaving an undocumented manual e2e step.

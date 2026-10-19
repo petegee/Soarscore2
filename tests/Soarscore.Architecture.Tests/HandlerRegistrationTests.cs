@@ -72,13 +72,13 @@ public sealed class HandlerRegistrationTests
 
         // Sanity check on the reflection technique itself: if this is empty,
         // the metadata shape MapCommand/MapQuery rely on has changed and the
-        // test below would vacuously pass. Forty-two commands + sixteen
-        // queries are mapped as of authentication-and-authorisation.md WI-9
-        // (the five sign-in/role/capture-policy commands and /who-am-i on top
-        // of teams-mvp.md WI-6's surface). The count comment previously said
-        // thirty-four commands + thirteen queries; corrected while bumping,
-        // the smaller-items.md precedent.
-        mappedMessages.Should().HaveCountGreaterThanOrEqualTo(44);
+        // test below would vacuously pass. Forty-eight commands (47 body + 1
+        // bodiless) + twenty-three queries are mapped as of 2026-10-19. The
+        // floor sits below the live count so ordinary surface growth does not
+        // trip it, but a collapsed reflection technique still does; re-check
+        // the numbers whenever Commands.cs/Queries.cs grows (smaller-items.md
+        // item 7 — this comment has re-staled twice).
+        mappedMessages.Should().HaveCountGreaterThanOrEqualTo(60);
 
         using var scope = app.Services.CreateScope();
         var services = scope.ServiceProvider;

@@ -7,7 +7,7 @@ other roots, or entities that live inside another aggregate. Nothing inside one
 aggregate holds a direct object reference into another — across a boundary you
 reference by id only.
 
-## Why there are four roots, not three
+## Why there are five roots, not four
 
 The obvious split is three roots: **CompetitionClass**, **Competition**, and a
 per-person root — now **Person**, with **Competitor** naming a person's
@@ -25,6 +25,12 @@ standard "small aggregates, reference across boundaries by id" pattern, and the
 diagrams below assume this split. Folding Entry back into one large Competition
 aggregate would trade it for write contention on every score update — the wrong
 trade for live hardware capture.
+
+A **fifth root, PilotGroup** (§5), was added later: an organiser's private
+working set of known people. It is not identity data (so it does not belong
+inside Person) and it has an independent lifecycle, one stream per group (so it
+avoids cross-group write contention). It references Person by id and is
+referenced by nothing else.
 
 The penalty scope enum maps cleanly onto the boundary: **Flight** and **Entry**
 scoped penalties live in the Entry aggregate; **TaskRound** and **Competition**
@@ -454,6 +460,48 @@ classDiagram
     classDef external fill:#EEEEEE,stroke:#BDBDBD,stroke-width:1px,color:#555
     cssClass "Entry" root
     cssClass "Group,Competitor,Competition" external
+```
+
+---
+
+## 5. PilotGroup — an organiser's working set
+
+A named set of registered people one organiser keeps as a setup aid: the short
+list they pick from when building a competition's field, instead of searching
+the whole person register. A group belongs to exactly one organiser — its
+**Owner**, a Person referenced by id — and is visible and usable only by them.
+
+It is a root, one stream per group, rather than a collection inside Person: each
+group gets its own version chain (no cross-group contention on
+`ExpectedVersion.Exact`), the working-set lifecycle is not identity data (§2
+keeps Person free of it), and a group's lifecycle is independent of its owner's
+person record. Groups are creation-time aids only: a competition's field records
+the chosen persons, never which group aided the pick, and no draw, score, or
+capture path ever reads a group. Empty groups are valid; names match exactly
+(ordinal, case-sensitive), with owner-scoped uniqueness enforced by a
+cross-stream index — the standard cross-aggregate uniqueness answer, like
+Person's email. Deleting a group leaves its members (people) unaffected.
+
+```mermaid
+classDiagram
+    direction TB
+    class PilotGroup {
+        +id id
+        +personId owner
+        +string name
+        +personId[] members
+    }
+    class Person {
+        <<external root>>
+    }
+
+    PilotGroup ..> Person : owned by
+    PilotGroup ..> Person : members
+
+    classDef root fill:#FFE873,stroke:#E5B700,stroke-width:2px,color:#1A1A1A
+    classDef external fill:#EEEEEE,stroke:#BDBDBD,stroke-width:1px,color:#555
+    cssClass "PilotGroup" root
+    cssClass "Person" external
 ```
 
 ---

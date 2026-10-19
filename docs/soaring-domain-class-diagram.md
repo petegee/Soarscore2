@@ -125,6 +125,14 @@ classDiagram
         +timestamp withdrawnAt
     }
 
+    class PilotGroup {
+        <<aggregate root>>
+        +id id
+        +personId owner
+        +string name
+        +personId[] members
+    }
+
     class Phase {
         +PhaseType type
         +int ordinal
@@ -339,6 +347,8 @@ classDiagram
     Competitor "*" --> "1" Person : registration of
     Person "1" *-- "0..1" ClubAffiliation : club
     Person "1" *-- "0..*" IdentityLink : identities
+    PilotGroup "*" --> "1" Person : owned by
+    PilotGroup "0..*" --> "0..*" Person : members
     Competitor "1" --> "0..1" ScoringTeamMembership : scoring-team membership
     Competitor "1" --> "0..*" ProtectionGroupMembership : protection-group memberships
     ScoringTeamMembership "*" --> "1" ScoringTeam : of
@@ -368,7 +378,7 @@ classDiagram
 
     classDef aggregateRoot fill:#FFE873,stroke:#E5B700,stroke-width:2px,color:#1A1A1A
     classDef external fill:#EEEEEE,stroke:#BDBDBD,stroke-width:1px,color:#555
-    cssClass "Competition,Person,Entry" aggregateRoot
+    cssClass "Competition,Person,Entry,PilotGroup" aggregateRoot
     cssClass "CompetitionClass" external
 ```
 
@@ -1517,7 +1527,7 @@ stage reads anything new from `AdoptedRules` for it.
   not above the rulebook. F3B Task C (`F3B.1.5 e` names Tasks A/B only), F5L
   (`5.5.12.9` grants the re-flight and stops) and NZ Class M (`NZ.7.4(f)(xii)`,
   likewise) are the silences that forced it
-  (kanban/in-progress/reflight-scoring-rulings.md).
+  (kanban/completed/reflight-scoring-rulings.md).
 - **Finalisation captures, it does not compute.** Results are derived on demand
   while a competition is live. Finalising a phase freezes its results and names
   who was promoted — which is where a flyoff cut decision is recorded — and

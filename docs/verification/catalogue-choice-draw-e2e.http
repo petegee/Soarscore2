@@ -1,6 +1,6 @@
 ### catalogue-choice-draw-e2e.http
 ###
-### kanban/in-progress/catalogue-choice-draws-plan.md WI-9 — checked-in record of
+### kanban/completed/catalogue-choice-draws-plan.md WI-9 — checked-in record of
 ### the end-to-end verification run against a live API + real PostgreSQL, per
 ### the plan's own precedent (bind-parameter-e2e.http's WI-8) of not leaving
 ### an undocumented manual e2e step.

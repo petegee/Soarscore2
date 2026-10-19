@@ -1,6 +1,6 @@
 # Story — Draw view and meeting-frequency matrix (draw fairness read)
 
-**Status:** Backlog · **Raised:** 2026-09-30
+**Status:** Completed · **Raised:** 2026-09-30 · **Completed:** 2026-09-30
 
 ## What
 
@@ -65,8 +65,10 @@ not "fix" them back):
 - Names are NOT resolved server-side. GliderScore embeds `PltName` from a
   single MDB join; Soarscore keeps the aggregate boundary — `Competitor`
   carries `PersonRef` only, and no competition query to date resolves people
-  (`GetTeamRosters` returns bare `CompetitorId`s). The client joins pilot
-  labels via the existing people reads (`GET /people`, `GET /person`).
+  (`GetTeamRosters` returns bare `CompetitorId`s). Clients resolve pilot
+  labels via `GET /competition-roster` (any authenticated caller;
+  `/people` is organiser-only since the D4 narrowing), and organiser tooling
+  may still join via the people reads.
 - Re-flight groups ARE included. GliderScore filters `ReFlightNo=0`; the
   Soarscore fold has no such marker — `Group.CompetitorRefs` is all the
   query sees, and provenance-blind reading is the `teams-mvp.md` WI-6

@@ -7,11 +7,17 @@
 
 Per-client *read* scoping for machine actors. A registered M2M client today
 (the results-display case) holds nothing beyond `Authenticated` reads — which
-means it sees everything any authenticated principal sees: every person, every
-identity-bearing summary, every competition. This story introduces a way to
+means it sees everything any authenticated principal sees: every
+identity-bearing summary and every competition. This story introduces a way to
 narrow what a given client can read (per-client or per-person allow-lists over
 the query surface) without reintroducing scopes-in-tokens, which D12
 explicitly rejected.
+
+(2026-10-19 correction: the "every person" half is no longer true. The
+2026-09-16 security review moved `FindPeople` to `OrganiserPolicy` and `GetPerson`
+to `SelfOrOrganiserPolicy` (`CommandPolicyTable.cs:123-129`), so a bound client
+can no longer read the whole people read model. The remaining over-grant is the
+`Authenticated` competition/roster/event-log surface, still unscoped.)
 
 ## Why it matters
 

@@ -1761,7 +1761,7 @@ through the NdcScore organiser experience (the NDC F5J class) that entering the
 day's scores must be one input per fact. The model gained a predicate reading a
 metric's **recordedness** — whether a flight carries a measurement for it at
 all — and rule 2 made the notation follow
-(`kanban/in-progress/add-recorded-predicate.md`, docs approved 2026-09-22).
+(`kanban/completed/add-recorded-predicate.md`, docs approved 2026-09-22).
 
 | # | Extension | Forced by |
 |---|---|---|
