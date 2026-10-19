@@ -105,6 +105,26 @@ public class TeamsFoldTests
     }
 
     [Fact]
+    public void ProtectionGroupDefined_folds_the_scoring_team_link_and_null_when_absent()
+    {
+        var competition = Competition.Create(SampleCreatedEvent());
+        var teamId = ScoringTeamId.New();
+        var linked = new ProtectionGroup
+        {
+            Id = ProtectionGroupId.New(),
+            Name = "Kahu (team)",
+            ScoringTeamRef = teamId,
+        };
+        var manual = new ProtectionGroup { Id = ProtectionGroupId.New(), Name = "Helpers" };
+
+        competition = competition.Apply(new ProtectionGroupDefined(linked, At));
+        competition = competition.Apply(new ProtectionGroupDefined(manual, At));
+
+        competition.ProtectionGroups.Single(g => g.Id == linked.Id).ScoringTeamRef.Should().Be(teamId);
+        competition.ProtectionGroups.Single(g => g.Id == manual.Id).ScoringTeamRef.Should().BeNull();
+    }
+
+    [Fact]
     public void ProtectionGroupMemberAdded_appends_and_ProtectionGroupMemberRemoved_filters_the_matching_pair_only()
     {
         var competition = Competition.Create(SampleCreatedEvent());

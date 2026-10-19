@@ -361,3 +361,11 @@ See CLAUDE.md house-keeping rule 5.
   retiring the free-text `By` — is deliberately not done here; do it only if a
   consumer needs the fold, and treat any historical `By` as unverified client
   intent, not identity.
+- [ ] The integrators' guide endpoint map is stale.
+  `kanban/completed/ui_protect-scoring-team.md` WI-7. The endpoint table in
+  `src/Soarscore.Api/wwwroot/integrators-guide.html` still omits
+  `/configure-back-to-back-policy` and the pilot-group commands, and now
+  `/protect-scoring-team` as well. It is a hand-maintained HTML page, not
+  generated from the OpenAPI document, so it drifts silently. Either regenerate
+  it from `/openapi/v1.json` or delete the endpoint list and point at the
+  served document — the point is that it must stop being a hand-kept copy.

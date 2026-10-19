@@ -11,6 +11,8 @@
 // separate types: the draw engine never sees scoring teams, and scoring never
 // sees protection groups.
 
+using System.Collections.Immutable;
+
 namespace Soarscore.Domain.Competitions;
 
 /// <summary>
@@ -88,6 +90,15 @@ public sealed record ProtectionGroup
     public required ProtectionGroupId Id { get; init; }
 
     public required string Name { get; init; }
+
+    /// <summary>
+    /// Authoring provenance, not a domain concept: the scoring team this group
+    /// was created for by <c>ProtectScoringTeam</c>
+    /// (kanban/completed/ui_protect-scoring-team.md, D2/D7). Null for every
+    /// manually defined group, so pre-existing payloads deserialise unchanged —
+    /// nullable and deliberately not <c>required</c>.
+    /// </summary>
+    public ScoringTeamId? ScoringTeamRef { get; init; }
 }
 
 /// <summary>
@@ -155,4 +166,18 @@ public sealed record ProtectedPair
     public CompetitorId B { get; init; }
 
     public void Deconstruct(out CompetitorId a, out CompetitorId b) => (a, b) = (A, B);
+}
+
+/// <summary>
+/// The ordered events a successful <c>ProtectScoringTeam</c> decide wants
+/// appended — the group define when creating, then one member add per live
+/// team member missing from it. Empty for a no-op. <see cref="GroupRef"/> is
+/// explicit because a no-op emits no define event to read an id from; it is
+/// the id the handler returns either way.
+/// </summary>
+public sealed record ProtectScoringTeamDecision
+{
+    public required ProtectionGroupId GroupRef { get; init; }
+
+    public required ImmutableArray<CompetitionEvent> Events { get; init; }
 }

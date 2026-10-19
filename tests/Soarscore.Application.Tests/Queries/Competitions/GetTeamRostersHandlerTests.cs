@@ -213,6 +213,42 @@ public class GetTeamRostersHandlerTests
     }
 
     [Fact]
+    public async Task A_team_linked_protection_group_carries_its_scoring_team_and_its_live_members()
+    {
+        // kanban/completed/ui_protect-scoring-team.md WI-3 — the link is
+        // readable on the roster, and a manually defined group has none.
+        var wired = SeedWired();
+        var competitorA = SeedRegisteredCompetitor(wired.Store, wired.CompetitionId);
+        var competitorB = SeedRegisteredCompetitor(wired.Store, wired.CompetitionId);
+        var teamId = await DefineTeamAsync(wired, "Kahu");
+        await wired.Assign.HandleAsync(
+            new AssignScoringTeamMembership(wired.CompetitionId, competitorA, teamId, Contributes: true),
+            TestContext.Current.CancellationToken);
+        await wired.Assign.HandleAsync(
+            new AssignScoringTeamMembership(wired.CompetitionId, competitorB, teamId, Contributes: true),
+            TestContext.Current.CancellationToken);
+        var manualGroupId = await DefineGroupAsync(wired, "Helpers");
+
+        var protect = new ProtectScoringTeamHandler(wired.Store, new FakeClock(Now), TestActor.CurrentUser);
+        var protected_ = await protect.HandleAsync(
+            new ProtectScoringTeam(wired.CompetitionId, teamId), TestContext.Current.CancellationToken);
+        protected_.IsSuccess.Should().BeTrue(protected_.Code ?? "protected");
+
+        var view = await RostersAsync(wired);
+
+        var linked = view.ProtectionGroups.Single(g => g.GroupRef == protected_.Value);
+        linked.Name.Should().Be("Kahu (team)");
+        linked.ScoringTeamRef.Should().Be(teamId);
+        // Ordered by competitor ref, exactly as the projection orders it.
+        linked.Members.Should().BeEquivalentTo(
+            new[] { competitorA, competitorB }.OrderBy(id => id.Value),
+            o => o.WithStrictOrdering());
+
+        view.ProtectionGroups.Single(g => g.GroupRef == manualGroupId)
+            .ScoringTeamRef.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Rosters_against_an_unknown_competition_fail_with_competition_notFound()
     {
         var handler = new GetTeamRostersHandler(new FakeEventStore());

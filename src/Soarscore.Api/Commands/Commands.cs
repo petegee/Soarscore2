@@ -59,6 +59,7 @@ public static class Commands
         app.MapCommand<ClearScoringTeamMembership, CompetitionId>("/clear-scoring-team-membership");
         app.MapCommand<AddProtectionGroupMember, CompetitionId>("/add-protection-group-member");
         app.MapCommand<RemoveProtectionGroupMember, CompetitionId>("/remove-protection-group-member");
+        app.MapCommand<ProtectScoringTeam, ProtectionGroupId>("/protect-scoring-team");
         app.MapCommand<ConfigureTeamClassification, CompetitionId>("/configure-team-classification");
         app.MapCommand<ConfigureBackToBackPolicy, CompetitionId>("/configure-back-to-back-policy");
 

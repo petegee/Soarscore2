@@ -37,7 +37,7 @@ public static class ApiClient
     /// in the WI-2 {value, warnings} envelope (empty when the endpoint returned
     /// the value bare).
     /// </summary>
-    public static async Task<(TResult Value, IReadOnlyList<DrawWarning> Warnings)> PostCommandWithWarningsAsync<TResult>(
+    public static async Task<(TResult Value, IReadOnlyList<Advisory> Warnings)> PostCommandWithWarningsAsync<TResult>(
         HttpClient client, string path, object command)
     {
         var response = await client.PostAsJsonAsync(path, command, Options);
@@ -49,7 +49,7 @@ public static class ApiClient
         {
             var value = System.Text.Json.JsonSerializer.Deserialize<TResult>(
                 document.RootElement.GetProperty("value").GetRawText(), Options)!;
-            var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<DrawWarning>>(
+            var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(
                 warningsElement.GetRawText(), Options) ?? [];
             return (value, warnings);
         }

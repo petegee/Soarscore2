@@ -323,7 +323,7 @@ public class CompetitionEventJsonTests
         {
             Warnings =
             [
-                new DrawWarning(
+                new Advisory(
                     "prescribeDraw.groupBelowClassMinimum",
                     "Round 1, group 1: the group has 5 member(s), smaller than the class's SHOULD-level minimum group size (6); scheduled with a recorded warning."),
             ],
@@ -358,6 +358,60 @@ public class CompetitionEventJsonTests
 
         var folded = Competition.Create(SampleCreatedEvent()).Apply((PhaseDrawn)reread!);
         folded.Phases.Single().Warnings.Should().BeEmpty();
+    }
+
+    // kanban/completed/ui_protect-scoring-team.md WI-1 — Advisory's optional
+    // Subjects. A draw advisory is the "not about an entity" case: the event
+    // payload must stay byte-identical (no "subjects", never []), so an old
+    // payload and a new one re-emit the same bytes.
+
+    [Fact]
+    public void Advisory_without_Subjects_omits_the_property_from_event_JSON()
+    {
+        CompetitionEvent drawn = SamplePhaseDrawnEvent() with
+        {
+            Warnings = [new Advisory("prescribeDraw.groupBelowClassMinimum", "Group too small.")],
+        };
+
+        var json = JsonSerializer.Serialize(drawn, SoarscoreEventJson.Options);
+
+        json.Should().Contain("groupBelowClassMinimum");
+        json.Should().NotContain("subjects");
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options);
+        var reemitted = JsonSerializer.Serialize(reread, SoarscoreEventJson.Options);
+
+        reemitted.Should().Be(json);
+        reread.Should().BeOfType<PhaseDrawn>().Which.Warnings!.Single().Subjects.Should().BeNull();
+    }
+
+    [Fact]
+    public void Advisory_with_a_Subject_round_trips_the_labelled_tuple()
+    {
+        var competitorId = Guid.CreateVersion7();
+        CompetitionEvent drawn = SamplePhaseDrawnEvent() with
+        {
+            Warnings =
+            [
+                new Advisory(
+                    "protectScoringTeam.memberSkippedWithdrawn",
+                    "Competitor #4 has withdrawn, so was not kept apart.",
+                    [new AdvisorySubject("competitor", competitorId)]),
+            ],
+        };
+
+        var json = JsonSerializer.Serialize(drawn, SoarscoreEventJson.Options);
+
+        json.Should().Contain(
+            $"{{\"kind\":\"competitor\",\"id\":\"{competitorId}\"}}");
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(json, SoarscoreEventJson.Options);
+        var reemitted = JsonSerializer.Serialize(reread, SoarscoreEventJson.Options);
+
+        reemitted.Should().Be(json);
+        var subject = reread.Should().BeOfType<PhaseDrawn>().Which.Warnings!.Single().Subjects!.Single();
+        subject.Kind.Should().Be("competitor");
+        subject.Id.Should().Be(competitorId);
     }
 
     private static ParameterBinding SampleParameterBinding(

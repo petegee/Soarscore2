@@ -50,8 +50,11 @@ public sealed class PolicyTableTotalityTests
 
         // Same sanity floor as HandlerRegistrationTests: if the metadata shape
         // changes and the enumeration goes empty, the test must not pass
-        // vacuously. Forty-two commands + sixteen queries are mapped as of
-        // authentication-and-authorisation.md WI-9.
+        // vacuously. Forty-nine commands (48 body + 1 bodiless) + twenty-three
+        // queries are mapped as of 2026-10-20 — the same live surface
+        // HandlerRegistrationTests enumerates (its own count comment
+        // re-staled twice; re-check both whenever Commands.cs/Queries.cs
+        // grows).
         mappedMessages.Should().HaveCountGreaterThanOrEqualTo(44);
 
         var unmapped = mappedMessages

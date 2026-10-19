@@ -30,6 +30,7 @@ public sealed record ScoringTeamMemberView(CompetitorId CompetitorRef, bool Cont
 public sealed record ProtectionGroupRosterView(
     ProtectionGroupId GroupRef,
     string Name,
+    ScoringTeamId? ScoringTeamRef,
     ImmutableArray<CompetitorId> Members);
 
 /// <summary>
@@ -71,6 +72,7 @@ public sealed class GetTeamRostersHandler(IEventStore eventStore) : IQueryHandle
             .Select(group => new ProtectionGroupRosterView(
                 group.Id,
                 group.Name,
+                group.ScoringTeamRef,
                 competition.ProtectionGroupMemberships
                     .Where(m => m.GroupRef == group.Id)
                     .Select(m => m.CompetitorRef)

@@ -149,7 +149,7 @@ public sealed record TaskResult(
 /// A warn-through plausibility flag on one entry's readout row
 /// (kanban/completed/turn-around-window-score-validation.md WI-1): the score is
 /// never altered, the row is only annotated. NdcScore renders Code + Message
-/// verbatim. The draw path's <c>DrawWarning</c> is the precedent shape.
+/// verbatim. The draw path's <c>Advisory</c> is the precedent shape.
 /// </summary>
 public sealed record ScoreWarning(string Code, string Message);
 

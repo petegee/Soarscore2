@@ -42,7 +42,7 @@ public readonly struct Result<T>
 {
     private readonly T? _value;
 
-    private Result(bool isSuccess, T? value, string? code, string? message, IReadOnlyList<Defect> defects, IReadOnlyList<DrawWarning> advisories)
+    private Result(bool isSuccess, T? value, string? code, string? message, IReadOnlyList<Defect> defects, IReadOnlyList<Advisory> advisories)
     {
         IsSuccess = isSuccess;
         _value = value;
@@ -66,14 +66,14 @@ public readonly struct Result<T>
     public IReadOnlyList<Defect> Defects { get; }
 
     /// <summary>Success only. Empty (never null) on failure and on every path that predates advisories.</summary>
-    public IReadOnlyList<DrawWarning> Advisories { get; }
+    public IReadOnlyList<Advisory> Advisories { get; }
 
     /// <summary>Throws if <see cref="IsFailure"/> — read <see cref="IsSuccess"/> first, or use <see cref="Match{TResult}"/>.</summary>
     public T Value => IsSuccess
         ? _value!
         : throw new InvalidOperationException($"Result is a failure ({Code}): {Message}");
 
-    public static Result<T> Success(T value, IReadOnlyList<DrawWarning>? advisories = null) =>
+    public static Result<T> Success(T value, IReadOnlyList<Advisory>? advisories = null) =>
         new(true, value, null, null, [], advisories ?? []);
 
     public static Result<T> Failure(string code, string message, IReadOnlyList<Defect>? defects = null) =>

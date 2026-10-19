@@ -72,8 +72,8 @@ public sealed class HandlerRegistrationTests
 
         // Sanity check on the reflection technique itself: if this is empty,
         // the metadata shape MapCommand/MapQuery rely on has changed and the
-        // test below would vacuously pass. Forty-eight commands (47 body + 1
-        // bodiless) + twenty-three queries are mapped as of 2026-10-19. The
+        // test below would vacuously pass. Forty-nine commands (48 body + 1
+        // bodiless) + twenty-three queries are mapped as of 2026-10-20. The
         // floor sits below the live count so ordinary surface growth does not
         // trip it, but a collapsed reflection technique still does; re-check
         // the numbers whenever Commands.cs/Queries.cs grows (smaller-items.md

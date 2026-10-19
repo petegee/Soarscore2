@@ -145,6 +145,65 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
         replayed.ScoringTeamMemberships[0].Contributes.Should().BeFalse();
     }
 
+    // ------------------------------------------------- team link (protect-scoring-team WI-4)
+    //
+    // The link rides the EXISTING protectionGroupDefined payload — no new
+    // event type, so no alias-table line to add — but a real store can still
+    // break the serialisation of the new nullable field.
+
+    [Fact]
+    public async Task A_team_linked_protection_group_survives_the_real_store_and_replays()
+    {
+        var team = new ScoringTeam { Id = ScoringTeamId.New(), Name = "Kahu" };
+        var group = new ProtectionGroup
+        {
+            Id = ProtectionGroupId.New(),
+            Name = "Kahu (team)",
+            ScoringTeamRef = team.Id,
+        };
+        var competitor = CompetitorId.New();
+
+        var streamId = CompetitionId.New().Value;
+        await AppendAsync(
+            streamId, ExpectedVersion.NoStream,
+            SampleCreatedEvent(),
+            new ScoringTeamDefined(team, At),
+            new ProtectionGroupDefined(group, At),
+            new ProtectionGroupMemberAdded(
+                new ProtectionGroupMembership { CompetitorRef = competitor, GroupRef = group.Id }, At));
+
+        var stored = await ReadAsync(streamId);
+
+        stored.Count.Should().Be(4);
+        var storedGroup = stored.OfType<ProtectionGroupDefined>().Single().Group;
+        storedGroup.Id.Should().Be(group.Id);
+        storedGroup.Name.Should().Be("Kahu (team)");
+        storedGroup.ScoringTeamRef.Should().Be(team.Id);
+
+        var replayed = Fold(stored);
+        replayed.ProtectionGroups.Should().ContainSingle()
+            .Which.ScoringTeamRef.Should().Be(team.Id);
+        replayed.ProtectionGroupMemberships.Should().ContainSingle()
+            .Which.CompetitorRef.Should().Be(competitor);
+    }
+
+    [Fact]
+    public async Task An_unlinked_protection_group_replays_with_no_scoring_team()
+    {
+        var group = new ProtectionGroup { Id = ProtectionGroupId.New(), Name = "Helpers" };
+
+        var streamId = CompetitionId.New().Value;
+        await AppendAsync(
+            streamId, ExpectedVersion.NoStream,
+            SampleCreatedEvent(),
+            new ProtectionGroupDefined(group, At));
+
+        var stored = await ReadAsync(streamId);
+
+        stored.OfType<ProtectionGroupDefined>().Single().Group.ScoringTeamRef.Should().BeNull();
+        Fold(stored).ProtectionGroups.Single().ScoringTeamRef.Should().BeNull();
+    }
+
     // --------------------------------------------------- finalisation (teams-mvp.md WI-7)
     //
     // Finalisation.DeclaredTeamResults rides inside the existing Finalised

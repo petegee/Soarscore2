@@ -28,9 +28,13 @@ internal sealed class FakeEventStore : IEventStore
 
     public IReadOnlyDictionary<Guid, List<IDomainEvent>> Streams => _streams;
 
+    /// <summary>How many times AppendAsync was called — proves "one append" and "no append on a no-op".</summary>
+    public int AppendCallCount { get; private set; }
+
     public Task<Result<long>> AppendAsync(
         Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
     {
+        AppendCallCount++;
         var stream = _streams.GetValueOrDefault(streamId) ?? [];
 
         if (expected.IsNoStream && stream.Count != 0)

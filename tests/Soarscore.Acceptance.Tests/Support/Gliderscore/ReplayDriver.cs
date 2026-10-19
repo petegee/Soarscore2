@@ -1811,8 +1811,8 @@ public sealed class ReplayDriver(HttpClient client)
     // warnings on /prescribe-draw are retained in PrescribeWarnings (the
     // folded phase retains them too — the provenance the witness ledger
     // cites — but the harness keeps its own copy beside the command count).
-    internal IReadOnlyList<DrawWarning> PrescribeWarnings => _prescribeWarnings;
-    private readonly List<DrawWarning> _prescribeWarnings = [];
+    internal IReadOnlyList<Advisory> PrescribeWarnings => _prescribeWarnings;
+    private readonly List<Advisory> _prescribeWarnings = [];
 
     private async Task<T> PostAsync<T>(string path, object command)
     {
@@ -1831,7 +1831,7 @@ public sealed class ReplayDriver(HttpClient client)
         if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
             && document.RootElement.TryGetProperty("warnings", out var warningsElement))
         {
-            var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<DrawWarning>>(
+            var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(
                 warningsElement.GetRawText(), ApiClient.Options) ?? [];
             if (path == "/prescribe-draw" && warnings.Count > 0)
             {

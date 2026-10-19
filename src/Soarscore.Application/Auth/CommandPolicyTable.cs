@@ -81,6 +81,7 @@ public static class CommandPolicyTable
         [typeof(DefineProtectionGroup)] = new OrganiserPolicy(),
         [typeof(AddProtectionGroupMember)] = new OrganiserPolicy(),
         [typeof(RemoveProtectionGroupMember)] = new OrganiserPolicy(),
+        [typeof(ProtectScoringTeam)] = new OrganiserPolicy(),
 
         // ---- Entry commands ----------------------------------------------------
         [typeof(OpenEntry)] = new CapturePolicyPolicy(),           // competition-scoped capture (D10)

@@ -84,6 +84,7 @@ classDiagram
     class ProtectionGroup {
         +protectionGroupId id
         +string name
+        +scoringTeamId? scoringTeamRef
     }
 
     class ScoringTeamMembership {
@@ -371,6 +372,7 @@ classDiagram
     note for Finalisation "Captures what was declared; the raw record stays authoritative"
     note for ScoringTeam "Competition-scoped: never inferred from a person's club, nationality, or any other person-level fact"
     note for ProtectionGroup "Draw-only meaning: it never affects scores, normalisation, or classification"
+    note for ProtectionGroup "scoringTeamRef is authoring metadata, not a concept: the scoring team this group was created for (null for a manually defined group)"
     note for ScoringTeamMembership "contributes is the contribution eligibility — false for a member who competes alongside their team without contributing to it"
     note for TeamClassificationConfiguration "Competition-level configuration; method is a token from a closed vocabulary — the MVP member is bestThreeScoreSum"
     note for IdentityLink "Value object owned by Person: one external identity-provider account bound to exactly one Person"

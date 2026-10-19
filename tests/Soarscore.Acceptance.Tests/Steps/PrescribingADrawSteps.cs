@@ -170,13 +170,23 @@ public sealed class PrescribingADrawSteps
             await _rawResponse.Content.ReadAsStringAsync());
         document.RootElement.TryGetProperty("warnings", out _).Should().BeTrue(
             "a SHOULD breach returns the {value, warnings} envelope, not the bare value");
-        var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<DrawWarning>>(
+        var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(
             document.RootElement.GetProperty("warnings").GetRawText(), ApiClient.Options)!;
         var warning = warnings.Should().ContainSingle().Subject;
         warning.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
         warning.Message.Should().Contain($"group {groupOrdinal}");
         warning.Message.Should().Contain("5 member(s)");
         warning.Message.Should().Contain("(6)");
+
+        // kanban/completed/ui_protect-scoring-team.md WI-1/WI-6: the API
+        // path does not apply the event path's WhenWritingNull, so a draw
+        // advisory in a RESPONSE carries "subjects": null — the asymmetry the
+        // UI's regenerated types must expect. The event payload itself omits
+        // the property entirely (CompetitionEventJsonTests).
+        var rawWarning = document.RootElement.GetProperty("warnings")[0];
+        rawWarning.TryGetProperty("subjects", out var subjects).Should().BeTrue(
+            "the advisory carries the optional subject list on the API path");
+        subjects.ValueKind.Should().Be(System.Text.Json.JsonValueKind.Null);
     }
 
     // WI-4 — the same warning is retained on the folded phase, visible via the

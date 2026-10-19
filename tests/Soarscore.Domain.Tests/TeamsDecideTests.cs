@@ -19,9 +19,9 @@ namespace Soarscore.Domain.Tests;
 /// </summary>
 public class TeamsDecideTests
 {
-    private static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);
+    internal static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);
 
-    private static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
+    internal static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
     {
         var adoptedRules = new AdoptedRules
         {
@@ -47,14 +47,14 @@ public class TeamsDecideTests
     }
 
     /// <summary>F3J adopted, three registered competitors, no phase drawn — the base fixture.</summary>
-    private static (Competition Competition, ImmutableArray<CompetitorId> Competitors) UndrawnF3J()
+    internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors) UndrawnF3J()
     {
         var competition = CompetitionAdopting(SeedF3J.Definition, 3);
         return (competition, competition.Competitors.Select(c => c.Id).ToImmutableArray());
     }
 
     /// <summary>F3J adopted, twelve competitors, one round of the preliminary drawn — the live-phase fixture.</summary>
-    private static Competition DrawnF3J()
+    internal static Competition DrawnF3J()
     {
         var competition = CompetitionAdopting(SeedF3J.Definition, 12);
         var drawn = competition.DrawPhase(1, [], At);
@@ -62,7 +62,7 @@ public class TeamsDecideTests
         return competition.Apply(drawn.Value);
     }
 
-    private static (Competition Competition, ScoringTeamId TeamRef) WithScoringTeam(
+    internal static (Competition Competition, ScoringTeamId TeamRef) WithScoringTeam(
         Competition competition, string name = "Eagles")
     {
         var teamId = ScoringTeamId.New();
@@ -71,7 +71,7 @@ public class TeamsDecideTests
         return (competition.Apply(defined.Value), teamId);
     }
 
-    private static (Competition Competition, ProtectionGroupId GroupRef) WithProtectionGroup(
+    internal static (Competition Competition, ProtectionGroupId GroupRef) WithProtectionGroup(
         Competition competition, string name = "Helpers")
     {
         var groupId = ProtectionGroupId.New();

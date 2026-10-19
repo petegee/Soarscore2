@@ -460,7 +460,7 @@ public sealed record Phase
     /// <c>GET /competition</c> query surfaces them with no new endpoint.
     /// Empty on every shall-hard path and every pre-WI-2 draw.
     /// </summary>
-    public ImmutableArray<DrawWarning> Warnings { get; init; } = [];
+    public ImmutableArray<Advisory> Warnings { get; init; } = [];
 }
 
 /// <summary>
@@ -1356,7 +1356,7 @@ public sealed record Competition
                 var overlap = groupedTaskRounds[k + 1][0].Count(previousLast.Contains);
                 if (overlap > 0)
                 {
-                    warnings.Add(new DrawWarning(
+                    warnings.Add(new Advisory(
                         "drawPhase.backToBackUnavoidable",
                         $"{DrawBoundaryLabel(k, k + 1, tasksPerRound, resolvedTaskRefs)}: {overlap} pilot(s) fly the last group of the earlier task-round and the first group of the later one; back-to-back flying could not be avoided there — drawn with a recorded warning."));
                 }
@@ -1584,7 +1584,7 @@ public sealed record Competition
         int minPerGroup,
         MinEnforcement enforcement,
         bool hasGroup,
-        ICollection<DrawWarning> warnings)
+        ICollection<Advisory> warnings)
     {
         var placed = new HashSet<CompetitorId>();
 
@@ -1645,7 +1645,7 @@ public sealed record Competition
                 // group-score, whatever the class says.
                 if (enforcement == MinEnforcement.Should)
                 {
-                    warnings.Add(new DrawWarning(
+                    warnings.Add(new Advisory(
                         "prescribeDraw.groupBelowClassMinimum",
                         $"{label}, group {groupIndex + 1}: the group has {size} member(s), smaller than the class's SHOULD-level minimum group size ({minPerGroup}); scheduled with a recorded warning."));
                 }
@@ -1671,7 +1671,7 @@ public sealed record Competition
         ImmutableArray<int> MinPerGroupByTaskRound,
         ImmutableArray<MinEnforcement> EnforcementByTaskRound,
         ImmutableArray<bool> HasGroupByTaskRound,
-        ImmutableArray<DrawWarning> Warnings);
+        ImmutableArray<Advisory> Warnings);
 
     // The schedule validation shared by DrawPhase and PrescribeDraw — guards,
     // task resolution, eligible field, per-round minPerGroup resolution. The
@@ -1832,7 +1832,7 @@ public sealed record Competition
         var minPerGroupByTaskRound = ImmutableArray.CreateBuilder<int>(resolvedTaskRefs.Length);
         var enforcementByTaskRound = ImmutableArray.CreateBuilder<MinEnforcement>(resolvedTaskRefs.Length);
         var hasGroupByTaskRound = ImmutableArray.CreateBuilder<bool>(resolvedTaskRefs.Length);
-        var scheduleWarnings = ImmutableArray.CreateBuilder<DrawWarning>();
+        var scheduleWarnings = ImmutableArray.CreateBuilder<Advisory>();
 
         for (var k = 0; k < resolvedTaskRefs.Length; k++)
         {
@@ -1876,14 +1876,14 @@ public sealed record Competition
                 if (wantedOperational > field.Length)
                 {
                     minPerGroupByTaskRound.Add(field.Length);
-                    scheduleWarnings.Add(new DrawWarning(
+                    scheduleWarnings.Add(new Advisory(
                         $"{codePrefix}.targetGroupSizeTooLarge",
                         $"{label}: the requested group size ({wantedOperational}) exceeds the eligible field ({field.Length}); drawn as a single group."));
                 }
                 else
                 {
                     minPerGroupByTaskRound.Add(wantedOperational);
-                    scheduleWarnings.Add(new DrawWarning(
+                    scheduleWarnings.Add(new Advisory(
                         $"{codePrefix}.operationalGroups",
                         $"{label}: drawn in groups of {wantedOperational} at the organiser's request; this class scores individually, so the groups manage flying order only."));
                 }
@@ -1921,7 +1921,7 @@ public sealed record Competition
                     {
                         if (enforcement == MinEnforcement.Should)
                         {
-                            scheduleWarnings.Add(new DrawWarning(
+                            scheduleWarnings.Add(new Advisory(
                                 $"{codePrefix}.groupBelowClassMinimum",
                                 $"{label}: the requested group size ({wanted}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); drawn with a recorded warning."));
                             minPerGroup = wanted;
@@ -1937,7 +1937,7 @@ public sealed record Competition
                     {
                         if (enforcement == MinEnforcement.Should)
                         {
-                            scheduleWarnings.Add(new DrawWarning(
+                            scheduleWarnings.Add(new Advisory(
                                 $"{codePrefix}.fieldTooSmall",
                                 $"{label}: the eligible field ({field.Length}) is smaller than the requested group size ({wanted}); scheduled with a recorded warning."));
                         }
@@ -1963,7 +1963,7 @@ public sealed record Competition
                     // byte-identically to before.
                     if (enforcement == MinEnforcement.Should)
                     {
-                        scheduleWarnings.Add(new DrawWarning(
+                        scheduleWarnings.Add(new Advisory(
                             $"{codePrefix}.fieldTooSmall",
                             $"{label}: the eligible field ({field.Length}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); scheduled with a recorded warning."));
                     }
@@ -3325,6 +3325,115 @@ public sealed record Competition
     }
 
     /// <summary>
+    /// Protects an existing scoring team's current live members in the draw —
+    /// kanban/completed/ui_protect-scoring-team.md. Finds the protection
+    /// group linked to <paramref name="teamRef"/> (D2), creating one with a
+    /// derived, auto-uniquified name on first press (D3), and emits one member
+    /// add for each live team member missing from it. Idempotent top-up: never
+    /// removes anyone (D1), emits nothing when nothing is missing, and reports
+    /// one advisory per withdrawn non-member so the client can explain them
+    /// (D4). The whole command is refused while any live phase exists (D5).
+    /// </summary>
+    /// <param name="newGroupId">Minted by the handler; used only when there is no linked group yet.</param>
+    public Result<ProtectScoringTeamDecision> ProtectScoringTeam(
+        ScoringTeamId teamRef, ProtectionGroupId newGroupId, DateTimeOffset at)
+    {
+        var team = ScoringTeams.FirstOrDefault(t => t.Id == teamRef);
+
+        // The freeze gate is first, matching AddProtectionGroupMember: a
+        // frozen competition refuses the same way whatever the team state,
+        // including a would-be no-op (D5). The team-existence check is this
+        // decide's own — the ScoringTeamFound helper hardcodes
+        // assignTeamMembership.teamNotFound and would emit the wrong code.
+        var defect = ProtectionNotFrozen("protectScoringTeam")
+            ?? (team is null
+                ? new Defect(
+                    "protectScoringTeam.teamNotFound", "$.teamRef",
+                    "No scoring team with this id in this competition.")
+                : null);
+
+        if (defect is not null)
+        {
+            return Result<ProtectScoringTeamDecision>.Failure(defect.Code, defect.Message);
+        }
+
+        var linked = ProtectionGroups.FirstOrDefault(g => g.ScoringTeamRef == teamRef);
+
+        // Join to Competitors so a corrupt stream (a membership naming an
+        // absent competitor) cannot make this decide throw: an unresolved
+        // membership is treated as not live and produces no advisory. Do not
+        // use CompetitorNotWithdrawn here — it assumes existence (Single).
+        var members = ScoringTeamMemberships
+            .Where(m => m.TeamRef == teamRef)
+            .Select(m => (Membership: m, Competitor: Competitors.FirstOrDefault(c => c.Id == m.CompetitorRef)))
+            .Where(x => x.Competitor is not null)
+            .OrderBy(x => x.Competitor!.CompetitorNumber)
+            .ToArray();
+
+        var live = members.Where(x => x.Competitor!.WithdrawnAt is null).ToArray();
+        var withdrawn = members.Where(x => x.Competitor!.WithdrawnAt is not null).ToArray();
+
+        if (live.Length == 0)
+        {
+            return Result<ProtectScoringTeamDecision>.Failure(
+                "protectScoringTeam.noLiveMembers",
+                "This scoring team has no live members to keep apart.");
+        }
+
+        HashSet<CompetitorId> currentMemberIds = linked is null
+            ? []
+            : ProtectionGroupMemberships
+                .Where(m => m.GroupRef == linked.Id)
+                .Select(m => m.CompetitorRef)
+                .ToHashSet();
+
+        var missing = live
+            .Where(x => !currentMemberIds.Contains(x.Membership.CompetitorRef))
+            .ToArray();
+
+        // The advisory set describes the team's state, not this press's delta:
+        // a withdrawn non-member is reported on every press, including a no-op,
+        // so consecutive presses on an unchanged state answer identically.
+        var advisories = withdrawn
+            .Where(x => !currentMemberIds.Contains(x.Membership.CompetitorRef))
+            .Select(x => new Advisory(
+                "protectScoringTeam.memberSkippedWithdrawn",
+                $"Competitor #{x.Competitor!.CompetitorNumber} has withdrawn, so was not kept apart.",
+                [new AdvisorySubject("competitor", x.Membership.CompetitorRef.Value)]))
+            .ToArray();
+
+        var groupRef = linked?.Id ?? newGroupId;
+        var events = ImmutableArray.CreateBuilder<CompetitionEvent>();
+
+        if (linked is null)
+        {
+            events.Add(new ProtectionGroupDefined(
+                new ProtectionGroup
+                {
+                    Id = newGroupId,
+                    Name = DeriveProtectionGroupName(team!.Name),
+                    ScoringTeamRef = teamRef,
+                },
+                at));
+        }
+
+        foreach (var member in missing)
+        {
+            events.Add(new ProtectionGroupMemberAdded(
+                new ProtectionGroupMembership
+                {
+                    CompetitorRef = member.Membership.CompetitorRef,
+                    GroupRef = groupRef,
+                },
+                at));
+        }
+
+        return Result<ProtectScoringTeamDecision>.Success(
+            new ProtectScoringTeamDecision { GroupRef = groupRef, Events = events.ToImmutable() },
+            advisories);
+    }
+
+    /// <summary>
     /// Declares (or re-declares — last-wins) the competition's team
     /// classification policy. The MVP's closed vocabulary has exactly one
     /// member (owner decision 7), so the decide emits it literally; an
@@ -3440,4 +3549,35 @@ public sealed record Competition
             : new Defect(
                 $"{command}.drawExists", "$.competitionId",
                 "Protection membership is frozen once a phase has been drawn; reject the draw first.");
+
+    // The protect-scoring-team decide's own team check lives at the call
+    // site (kanban/completed/ui_protect-scoring-team.md WI-2): the shared
+    // ScoringTeamFound helper hardcodes assignTeamMembership.teamNotFound and
+    // would emit the wrong code.
+
+    // Cosmetic only (D3): the stored link is the join. The smallest free
+    // integer >= 2, re-derived from the base each time; case-insensitive
+    // against protection groups only, exactly like DefineProtectionGroup. The
+    // search terminates because ProtectionGroups is finite, so there is no cap
+    // and no nameTaken failure.
+    private string DeriveProtectionGroupName(string teamName)
+    {
+        var baseName = $"{teamName} (team)";
+        if (!ProtectionGroupNameExists(baseName))
+        {
+            return baseName;
+        }
+
+        for (var n = 2; ; n++)
+        {
+            var candidate = $"{baseName} {n}";
+            if (!ProtectionGroupNameExists(candidate))
+            {
+                return candidate;
+            }
+        }
+    }
+
+    private bool ProtectionGroupNameExists(string name) =>
+        ProtectionGroups.Any(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase));
 }

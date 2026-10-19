@@ -72,6 +72,45 @@ public class TeamsEventJsonTests
     }
 
     [Fact]
+    public void ProtectionGroupDefined_with_a_scoring_team_link_round_trips_the_link()
+    {
+        var teamId = ScoringTeamId.New();
+        CompetitionEvent @event = new ProtectionGroupDefined(
+            new ProtectionGroup
+            {
+                Id = ProtectionGroupId.New(),
+                Name = "Kahu (team)",
+                ScoringTeamRef = teamId,
+            },
+            At);
+
+        var json = JsonSerializer.Serialize(@event, SoarscoreEventJson.Options);
+
+        json.Should().Contain($"\"scoringTeamRef\":{{\"value\":\"{teamId.Value}\"}}");
+
+        AssertRoundTrip(@event, "protectionGroupDefined");
+    }
+
+    [Fact]
+    public void Legacy_ProtectionGroupDefined_without_the_link_deserialises_to_null_and_reemits_unchanged()
+    {
+        // WhenWritingNull omits the property, so an unlinked group's payload is
+        // byte-identical to every store's pre-change history.
+        CompetitionEvent unlinked = new ProtectionGroupDefined(
+            new ProtectionGroup { Id = ProtectionGroupId.New(), Name = "Helpers" }, At);
+
+        var oldShapeJson = JsonSerializer.Serialize(unlinked, SoarscoreEventJson.Options);
+        oldShapeJson.Should().NotContain("scoringTeamRef");
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(oldShapeJson, SoarscoreEventJson.Options);
+        var reemitted = JsonSerializer.Serialize(reread, SoarscoreEventJson.Options);
+
+        reemitted.Should().Be(oldShapeJson);
+        reread.Should().BeOfType<ProtectionGroupDefined>()
+            .Which.Group.ScoringTeamRef.Should().BeNull();
+    }
+
+    [Fact]
     public void ProtectionGroupMemberAdded_round_trips_through_SoarscoreEventJson_byte_for_byte()
     {
         CompetitionEvent @event = new ProtectionGroupMemberAdded(

@@ -439,6 +439,24 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   `GET /competition-team-result` — never a retroactive mutation of the
   declaration.
 
+- **A scoring team and its protection group stay in step by TOP-UP ON DEMAND,
+  never by ongoing sync — and there is no "unprotect this team" path.**
+  **Decided 2026-10-20** (`kanban/completed/ui_protect-scoring-team.md`,
+  decisions 2, 3 and D1/D6). `POST /protect-scoring-team` re-derives the
+  group's membership from the team's current live members each time it is
+  pressed, and never removes anyone; the link is stored on the protection
+  group (`ScoringTeamRef`), so the group follows a team if rename ever lands.
+  Two things are deliberately NOT built: (a) an ongoing sync, because
+  `/assign-scoring-team-membership` and `/clear-scoring-team-membership` would
+  then write protection membership and acquire a draw gate by the back door —
+  contradicting teams-mvp.md decision 6 (scoring-team commands stay ungated);
+  and (b) a removal path — no "unprotect this team", no protection-group
+  delete — because a half-applied batch of protection memberships is
+  unrecoverable (protection freezes at the draw and no delete command exists).
+  The client renders the reverse drift (a member kept apart but no longer on
+  the team) from the two reads; the engine does not detect it. Reopen as a
+  backlog story if an organiser needs either, not silently.
+
 ## Pilot groups
 
 - **Bulk registration from a group is refused *for now* — the picker client

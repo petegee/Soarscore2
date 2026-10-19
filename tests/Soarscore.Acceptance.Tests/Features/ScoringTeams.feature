@@ -35,3 +35,25 @@ Feature: Scoring teams through a live contest
     And every standings read after every capture has matched the scores present at its moment
     When the contest director closes the flown rounds and finalises the competition
     Then the declared team results equal the derived standings at that moment
+
+  Scenario: Protecting a scoring team keeps its live members apart and tops up as the team grows
+    Given a fresh F5J competition with 19 registered competitors
+    And the scoring team Kahu holds competitors 1, 2
+    And competitor 4 joins the scoring team Kahu
+    And competitor 4 withdraws before the draw
+    When the scoring team is protected in the draw
+    Then the protection group holds competitors 1, 2
+    And the competition read carries the link to the scoring team
+    And the skipped withdrawal is reported as an advisory naming competitor 4
+    When the scoring team is protected again
+    Then the same protection group comes back and the competition is unchanged
+    When competitor 3 now joins the scoring team Kahu
+    And the scoring team is protected again
+    Then only competitor 3 was added to the protection group
+    When a protection phase is drawn for 4 rounds
+    Then no group holds two members of the scoring team
+    And the draw diagnostics report no separation violations
+    When the protection draw is accepted
+    And the scoring team is protected once more
+    Then the protection is refused because the draw exists
+    And the openapi document publishes the protect-scoring-team command

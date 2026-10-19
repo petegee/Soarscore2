@@ -90,18 +90,31 @@ public sealed record CompetitorWithdrawn(
     DateTimeOffset At) : CompetitionEvent;
 
 /// <summary>
-/// One SHOULD-level minimum breach the draw was prescribed (or generated)
-/// through rather than refused for — kanban/in-progress
-/// /should-level-minima-warn-dont-refuse.md WI-2. Audit-only, exactly like
-/// <see cref="PhaseDrawn.PrescribedBy"/>: the decide computes one entry per
-/// breached SHOULD gate (the round/group identity, the minimum, the actual
-/// size), the fold retains them on the phase, and the log keeps the trace.
-/// <see cref="Code"/> names the gate that would have refused
-/// (<c>drawPhase.fieldTooSmall</c> /
-/// <c>prescribeDraw.groupBelowClassMinimum</c>); <see cref="Message"/> names
-/// the round, the group where there is one, and both sizes.
+/// One audit-only advisory recorded alongside an outcome — originally the
+/// SHOULD-level minimum breach a draw was prescribed (or generated) through
+/// rather than refused for (kanban/in-progress
+/// /should-level-minima-warn-dont-refuse.md WI-2), now the generic carrier for
+/// <see cref="Soarscore.Domain.Result{T}.Advisories"/> as well
+/// (kanban/completed/ui_protect-scoring-team.md WI-1). Exactly like
+/// <see cref="PhaseDrawn.PrescribedBy"/>: the decide computes one entry, the
+/// fold retains them where the outcome is persisted, and the log keeps the
+/// trace. <see cref="Code"/> names the gate or skipped work; <see cref="Message"/>
+/// is human-readable fallback text. <see cref="Subjects"/> optionally carries
+/// the machine-readable identity the advisory is about, so a client can render
+/// its own wording without parsing the message.
 /// </summary>
-public sealed record DrawWarning(string Code, string Message);
+public sealed record Advisory(
+    string Code,
+    string Message,
+    IReadOnlyList<AdvisorySubject>? Subjects = null);
+
+/// <summary>
+/// Optional machine-readable identity an advisory is about. <see cref="Kind"/>
+/// is a closed vocabulary token (<c>"competitor"</c>); <see cref="Id"/> is the
+/// referenced entity's id. Null/absent on every advisory that is not about a
+/// specific entity, which keeps existing payloads byte-identical.
+/// </summary>
+public sealed record AdvisorySubject(string Kind, Guid Id);
 
 /// <summary>
 /// The whole round/task-round/group schedule for one phase, drawn atomically
@@ -116,7 +129,7 @@ public sealed record PhaseDrawn(
     ImmutableArray<Round> Rounds,
     DateTimeOffset At,
     string? PrescribedBy = null,
-    IReadOnlyList<DrawWarning>? Warnings = null) : CompetitionEvent;
+    IReadOnlyList<Advisory>? Warnings = null) : CompetitionEvent;
 
 /// <summary>
 /// A reflight group appended to an existing task-round.
