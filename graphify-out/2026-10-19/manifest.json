@@ -2292,9 +2292,9 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1792186226.7059498,
-    "seen": 1792186563.488786,
-    "ast_hash": "f40f555b7153aeaa9857d3ff4d5bd3a2",
+    "mtime": 1792369694.3741872,
+    "seen": 1792370132.9431286,
+    "ast_hash": "b1727eb2a18485588b395699e143e549",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
@@ -4416,9 +4416,9 @@
     "semantic_hash": ""
   },
   "docs/ladr/ladr-0004-authentication.md": {
-    "mtime": 1790049564.3347242,
-    "seen": 1790634485.2641888,
-    "ast_hash": "86248f2c55a45d099602950b8c658373",
+    "mtime": 1792370042.9329882,
+    "seen": 1792370132.9402356,
+    "ast_hash": "03eea7a55699bc153aad7960aef596f9",
     "semantic_hash": ""
   },
   "kanban/completed/cors-for-ndcscore-spa.md": {
@@ -4689,12 +4689,6 @@
     "mtime": 1790049564.509051,
     "seen": 1790634485.2638035,
     "ast_hash": "0bdd8afe1ba13174ac35d61c11bf8b80",
-    "semantic_hash": ""
-  },
-  "kanban/in-progress/secure-automatic-identity-linking.md": {
-    "mtime": 1790049564.5027268,
-    "seen": 1790634485.26439,
-    "ast_hash": "76bd3f874a92cdd89e56a9e60dfb5271",
     "semantic_hash": ""
   },
   "kanban/backlog/f5j-start-height-reset-to-dashes.md": {
@@ -5172,9 +5166,9 @@
     "semantic_hash": ""
   },
   "kanban/completed/ui_production-oidc-sign-in.md": {
-    "mtime": 1790895616.339186,
-    "seen": 1790991586.2563016,
-    "ast_hash": "7c93b949e0a531f2f36add39ee384297",
+    "mtime": 1792370057.0469828,
+    "seen": 1792370132.9431074,
+    "ast_hash": "1a9b8eb195e1519699c6a4b2cfbc8aef",
     "semantic_hash": ""
   },
   "kanban/completed/ui_typed-openapi-responses.md": {
@@ -5603,10 +5597,16 @@
     "ast_hash": "2e216c9ac64a8ab4e233a02e19b047e9",
     "semantic_hash": ""
   },
-  "kanban/in-progress/pilot-groups.md": {
-    "mtime": 1792185131.041758,
-    "seen": 1792186563.4887936,
-    "ast_hash": "f3d173ecabf832f10980f2928466ed68",
+  "kanban/completed/pilot-groups.md": {
+    "mtime": 1792186567.5277393,
+    "seen": 1792370132.9425383,
+    "ast_hash": "3cce9500156226aaa138a11f30e77be2",
+    "semantic_hash": ""
+  },
+  "kanban/completed/secure-automatic-identity-linking.md": {
+    "mtime": 1792369683.5531938,
+    "seen": 1792370132.9427865,
+    "ast_hash": "d78db63c6933e3a1beef5be8a15d494f",
     "semantic_hash": ""
   }
 }
