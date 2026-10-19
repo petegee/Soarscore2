@@ -1,4 +1,4 @@
-// The PilotGroup aggregate — kanban/in-progress/pilot-groups.md WI-1.
+// The PilotGroup aggregate — kanban/completed/pilot-groups.md WI-1.
 //
 // An organiser-scoped named set of registered people kept by one organiser as
 // a setup aid: the short list they pick from when building a competition's

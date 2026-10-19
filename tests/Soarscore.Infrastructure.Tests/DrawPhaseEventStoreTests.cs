@@ -153,7 +153,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
 
         // Between draw and acceptance the field is still open — the freeze
         // moved from "any phase drawn" onto acceptance (D6,
-        // kanban/in-progress/draw-acceptance-redraw.md).
+        // kanban/completed/draw-acceptance-redraw.md).
         var betweenDrawPerson = await RegisterPersonAsync(fixture, "pilot-freeze-between@example.com");
         var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
         var betweenDrawRegistration = await registerHandler.HandleAsync(

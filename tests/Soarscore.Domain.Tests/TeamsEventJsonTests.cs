@@ -7,7 +7,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// JSON round-trips for the seven team events — kanban/in-progress/teams-mvp.md
+/// JSON round-trips for the seven team events — kanban/completed/teams-mvp.md
 /// WI-3, following the existing CompetitionEventJsonTests pattern byte for
 /// byte: serialize as the union, assert the <c>$kind</c> discriminator,
 /// deserialize, re-emit, and require byte-for-byte stability
@@ -99,7 +99,7 @@ public class TeamsEventJsonTests
         AssertRoundTrip(@event, "teamClassificationConfigured");
     }
 
-    // kanban/in-progress/teams-mvp.md WI-7 — the Finalisation shape change. The
+    // kanban/completed/teams-mvp.md WI-7 — the Finalisation shape change. The
     // declared team results ride inside the existing Finalised event, so the
     // round-trip proof is about the payload: the decimal-as-string convention
     // (LADR-0001 §4.6) reaches Total/Score through the generic converter, and

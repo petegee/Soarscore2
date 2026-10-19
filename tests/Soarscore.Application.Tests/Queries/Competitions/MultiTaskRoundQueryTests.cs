@@ -1,4 +1,4 @@
-// kanban/in-progress/ss_multi-task-round-draws.md WI-6 — the multi-task witnesses
+// kanban/completed/ss_multi-task-round-draws.md WI-6 — the multi-task witnesses
 // for the read side. One F3B (tasksPerRound: 3) prescription, built through the
 // Competition aggregate's own decide functions against a FakeEventStore, read
 // by GET /draw-diagnostics, GET /competition and GET /draw-matrix. The field is

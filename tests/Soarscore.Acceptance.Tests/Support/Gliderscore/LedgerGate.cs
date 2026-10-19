@@ -1,4 +1,4 @@
-// kanban/in-progress/gs-ledger-modes.md WI-3 — the rendered explanations the
+// kanban/completed/gs-ledger-modes.md WI-3 — the rendered explanations the
 // step classes assert with. The GATE policy lives in the steps (strict →
 // fail pending entries at the When tail, after the full compare, so a red run
 // still reports whether everything else was exact; any mode → fail unwitnessed

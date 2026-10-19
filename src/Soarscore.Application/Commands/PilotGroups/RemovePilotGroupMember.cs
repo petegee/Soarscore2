@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-3. Removal names no new person, so
+// kanban/completed/pilot-groups.md WI-3. Removal names no new person, so
 // no existence read — the decide refuses absent members with
 // pilotGroup.memberNotFound. Owner isolation as in RenamePilotGroup.cs.
 

@@ -1,4 +1,4 @@
-// kanban/in-progress/catalogue-choice-draws-plan.md WI-7 part 2 — step
+// kanban/completed/catalogue-choice-draws-plan.md WI-7 part 2 — step
 // definitions for Features/DrawingACatalogueChoicePhase.feature. Same real-HTTP
 // discipline as CapturingAScoreSteps.cs/ScoringACompetitionSteps.cs: a
 // self-contained [Binding] class with its own Given/When/Then phrasing (a

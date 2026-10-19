@@ -1,4 +1,4 @@
-// kanban/in-progress/lane-assignment.md WI-6, invariant P1, stated there
+// kanban/completed/lane-assignment.md WI-6, invariant P1, stated there
 // verbatim as:
 //
 //   **P1 — a spot assignment is an explicit bijection over the live group,

@@ -19,7 +19,7 @@
 // (NZ.5.5(f)(i)), not the NZ.4.12 gliding table (100→30) or the NZ.4.13
 // electric table.
 //
-// OWNER DECISIONS 2026-09-27 (Pete) — kanban/in-progress/nz-class-h-thermal-2m-seed.md:
+// OWNER DECISIONS 2026-09-27 (Pete) — kanban/completed/nz-class-h-thermal-2m-seed.md:
 //   1. Validity MinRounds = 5, fixed: (d)(ii) "required to complete flights of
 //      3,4,5,6 & 7 minutes" is treated as stated (the F3K-NDC ruling shape;
 //      the F5K/NZ-Class-M no-default-param pattern was considered and

@@ -1,4 +1,4 @@
-// kanban/in-progress/draw-acceptance-redraw.md WI-7 — step definitions for
+// kanban/completed/draw-acceptance-redraw.md WI-7 — step definitions for
 // Features/AcceptingTheDraw.feature: the glossary's draw sentence end to end
 // (draw → accept / reject → redraw → accept), against the real Api over the
 // real store. Step texts are deliberately worded apart from their

@@ -1,4 +1,4 @@
-// kanban/in-progress/competition-event-log-endpoint.md WI-2. The trust model's
+// kanban/completed/competition-event-log-endpoint.md WI-2. The trust model's
 // audit view: the immutable event log, read as JSON. Not a fold into an
 // aggregate — deliberately the *log*, every event in order, so questions
 // GET /competition cannot answer (e.g. why a draw was rejected — DrawRejected

@@ -1,4 +1,4 @@
-// Deployment seeding — kanban/in-progress/seed-class-corpus-at-startup.md WI-1.
+// Deployment seeding — kanban/completed/seed-class-corpus-at-startup.md WI-1.
 // A freshly created store has no published class definitions, so a new
 // deployment cannot adopt a class into a competition until the catalogue
 // exists. This is the mechanics half of startup seeding: read the frozen

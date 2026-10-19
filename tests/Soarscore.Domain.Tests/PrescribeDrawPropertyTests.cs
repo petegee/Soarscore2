@@ -1,5 +1,5 @@
 // Property tests for Competition.PrescribeDraw —
-// kanban/in-progress/prescribed-draw-import.md WI-2. CsCheck, in
+// kanban/completed/prescribed-draw-import.md WI-2. CsCheck, in
 // DrawAcceptancePropertyTests's style, driven on Corpus.All[0] (F3K): its
 // MinPerGroup is a literal (5), so resolved minima are known without binding
 // parameters, and its preliminary is ChooseFromCatalogue with

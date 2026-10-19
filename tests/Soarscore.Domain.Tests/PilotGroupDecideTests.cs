@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-1. Decide-function tests for the
+// kanban/completed/pilot-groups.md WI-1. Decide-function tests for the
 // PilotGroup aggregate: happy path for all five decides, every failure code,
 // and the deleted-stream refusal on every instance decide.
 

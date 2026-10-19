@@ -1,4 +1,4 @@
-// kanban/backlog/turn-around-window-score-validation.md WI-4 — step
+// kanban/completed/turn-around-window-score-validation.md WI-4 — step
 // definitions for Features/TurnaroundWindowWarnings.feature. Real HTTP against
 // the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
 // CapturingAScoreSteps.cs established.

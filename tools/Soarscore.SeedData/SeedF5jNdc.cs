@@ -37,7 +37,7 @@ public static class SeedF5jNdc
     // flight per 5.5.11.7 e (carried by NZ.2.4(c)). Blank ⇒ zero, typed ⇒ valid:
     // ONE input. The rejected second-input encoding — a startHeightRecorded
     // demanded Flag the organiser had to tick alongside the height — is gone
-    // (kanban/in-progress/add-recorded-predicate.md).
+    // (kanban/completed/add-recorded-predicate.md).
     // overflySeconds, touchedByCompetitor and landedWithin75m are the rulebook's
     // recorded EXCEPTIONS, so absence resolves to compliance.
 

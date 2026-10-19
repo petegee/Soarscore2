@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6/WI-7. Covers ScoreTeamStandingsHandler
+// kanban/completed/teams-mvp.md WI-6/WI-7. Covers ScoreTeamStandingsHandler
 // directly against a FakeEventStore + FakeEntryQuery. The handler runs the
 // REAL pipeline — CompetitionLoader -> EntryCollector -> ScoringService
 // .ScoreCompetition -> TeamClassificationEngine.Classify — never a stubbed

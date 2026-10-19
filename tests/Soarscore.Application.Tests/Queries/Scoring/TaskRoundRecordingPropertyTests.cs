@@ -316,7 +316,7 @@ public class TaskRoundRecordingPropertyTests
     // --------------------------------------- the recordedness carve-out (story WI-3 item 3)
 
     /// <summary>
-    /// WI-5 of kanban/in-progress/add-recorded-predicate.md, the F5J-NDC-shaped
+    /// WI-5 of kanban/completed/add-recorded-predicate.md, the F5J-NDC-shaped
     /// case through the real handler inputs: the referenced and recordedness
     /// sets come from the Domain's walks over the real NDC F5J task D
     /// (85c-nz-f5j-ndc), exactly as GetTaskRoundRecordingHandler passes them. A

@@ -1,6 +1,6 @@
 @gliderscore
 Feature: Replaying a GliderScore fixture
-  The golden-path test (kanban/in-progress/gliderscore-replay-and-compare-harness.md):
+  The golden-path test (kanban/completed/gliderscore-replay-and-compare-harness.md):
   a real completed GliderScore competition is replayed into Soarscore through
   the public command surface only — publish the authored class definition,
   create, register, prescribe the realised draw, accept, open entries/flights,

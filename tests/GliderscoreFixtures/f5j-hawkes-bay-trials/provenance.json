@@ -7,7 +7,7 @@
     "masterSha256": "e62cbce8e11784e59938d5a39ef99d2f7052e52d7ef6f9a9af79fdc4fd1048e7",
     "guiExportUnavailable": true,
     "sliceRationale": "committing the 168-comp master itself was rejected (PII-broad full Pilots table; would couple five fixtures to one file), so no sources/*.mdb exists for this fixture by design; the slices committed under extract/ were cut to CompNo=135 at extraction time (WI-1 sourcing option 2).",
-    "masterProvenance": "full master-DB backup supplied by the NZ competition manager per kanban/in-progress/grow-corpus-nz-master-five-fixtures.md; DBParams.UserName='Joe' identifies the install owner, not a fixture exporter."
+    "masterProvenance": "full master-DB backup supplied by the NZ competition manager per kanban/completed/grow-corpus-nz-master-five-fixtures.md; DBParams.UserName='Joe' identifies the install owner, not a fixture exporter."
   },
   "producer": {
     "product": "GliderScore",

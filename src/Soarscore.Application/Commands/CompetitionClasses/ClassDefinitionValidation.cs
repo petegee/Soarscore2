@@ -1,8 +1,8 @@
 // Validate() — the twenty-five adoption checks (17–19: tie-break ladder,
-// kanban/in-progress/tie-break-policy-in-class-definition.md WI-2; 20:
+// kanban/completed/tie-break-policy-in-class-definition.md WI-2; 20:
 // kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-2; 22:
-// kanban/in-progress/metric-absence-semantics.md#wi-2; 23–24:
-// kanban/in-progress/add-recorded-predicate.md#wi-2; 25: single-flight
+// kanban/completed/metric-absence-semantics.md#wi-2; 23–24:
+// kanban/completed/add-recorded-predicate.md#wi-2; 25: single-flight
 // coherence).
 // kanban/completed/class-definition-adoption-steel-thread-plan.md
 // WI-2, LADR-0002 §4 ("deserialise -> Validate -> canonicalise+hash -> append"),
@@ -193,7 +193,7 @@ public static class ClassDefinitionValidation
                 if (task.Group is { } group)
                 {
                     CheckNumberRef(group.MinPerGroup, $"{taskPath}.group.minPerGroup", declared, defects);
-                    // kanban/in-progress/should-level-minima-warn-dont-refuse.md
+                    // kanban/completed/should-level-minima-warn-dont-refuse.md
                     // WI-1: GroupConstraint.MinEnforcement is a closed enum carrying
                     // no ParameterRef, so check 3 has nothing further to resolve for
                     // it — Shall and Should alike validate clean by representation.
@@ -593,7 +593,7 @@ public static class ClassDefinitionValidation
     /// <summary>
     /// Check 22 — a metric's whenNotRecorded assumed value carries the metric's
     /// own MeasuredKind — Flag on a Flag metric, Number on a Number metric
-    /// (kanban/in-progress/metric-absence-semantics.md#wi-2). Kind is the ONLY
+    /// (kanban/completed/metric-absence-semantics.md#wi-2). Kind is the ONLY
     /// adoption restriction on an assumption: a whenNotRecorded on a metric no
     /// term or predicate reads is harmless — the class author owns the
     /// semantics — so the walk is over the declared metrics, not the
@@ -618,7 +618,7 @@ public static class ClassDefinitionValidation
 
     /// <summary>
     /// Check 23 — an IsRecorded predicate is legal only inside the task's
-    /// flightValidWhen gate (kanban/in-progress/add-recorded-predicate.md#wi-2,
+    /// flightValidWhen gate (kanban/completed/add-recorded-predicate.md#wi-2,
     /// settled decision 2). Per-term evaluation at the validWhen and
     /// ConditionalTerm.When sites could reach an absent metric and throw
     /// (Comparison treats absence as a throw, not a false); the gate is the one
@@ -646,7 +646,7 @@ public static class ClassDefinitionValidation
 
     /// <summary>
     /// Check 24 — a metric referenced by an IsRecorded predicate must not
-    /// declare whenNotRecorded (kanban/in-progress/add-recorded-predicate.md
+    /// declare whenNotRecorded (kanban/completed/add-recorded-predicate.md
     /// #wi-2, settled decision 5): "absence resolves to a value" and "absence
     /// fails the flight" cannot both hold for one metric — a
     /// self-contradictory declaration, the same style as check 22's kind

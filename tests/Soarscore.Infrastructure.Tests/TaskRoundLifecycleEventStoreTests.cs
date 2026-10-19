@@ -151,7 +151,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
             .HandleAsync(new OpenEntry(competitionId, 0, roundOrdinal, 1, groupRef, competitorRef), Ct);
 
     /// <summary>
-    /// D4 (kanban/in-progress/draw-acceptance-redraw.md): an entry cannot open
+    /// D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot open
     /// against a drawn-but-not-accepted competition — every scenario below
     /// flies flights, so the CD accepts right after the draw.
     /// </summary>

@@ -213,7 +213,7 @@ configuration actually matches a rulebook the seed encodes — the FAI F3K
 catalogue (A–N per `F3K.11`, working-time windows, drop-worst from round 6)
 or the NZ NDC format (B/D/G/H raw sum, `NZ.0.2.1`) — so the replay harness
 can run it under the **seed definition** (`tools/Soarscore.SeedData/json/10-f3k.json`,
-or the NDC class from `kanban/backlog/nz-f3k-ndc-seed-class.md`) and compare
+or the NDC class from `kanban/completed/nz-f3k-ndc-seed-class.md`) and compare
 against GS at the usual three grains.
 
 This is the missing witness for the theory the corpus otherwise proves only

@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. The WithdrawCompetitor template — all
+// kanban/completed/teams-mvp.md WI-6. The WithdrawCompetitor template — all
 // validation sits in the decide, whose phase gate
 // (addProtectionMember.drawExists) refuses membership edits while any live
 // phase exists ("reject the draw first", owner decision 6). Multi-group

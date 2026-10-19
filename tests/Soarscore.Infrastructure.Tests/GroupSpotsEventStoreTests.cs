@@ -1,4 +1,4 @@
-// kanban/in-progress/lane-assignment.md WI-7 — the store-backed proof of the
+// kanban/completed/lane-assignment.md WI-7 — the store-backed proof of the
 // field-spot lifecycle end to end: create -> register -> draw -> assign (->
 // accept) -> re-assign / reject -> redraw -> withdraw. Full cycles through the
 // DISPATCHER, never hand-appended events, against the fixture's real store —

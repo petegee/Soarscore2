@@ -1,4 +1,4 @@
-// kanban/in-progress/seed-definition-parallel-run.md WI-2 items 2–3 — the
+// kanban/completed/seed-definition-parallel-run.md WI-2 items 2–3 — the
 // parallel-run comparator: the difference set between GS's oracle
 // (expected-scores.json / expected-result.json) and a seed-run (ReplayDriver's
 // parallel-run mode), the set-equality verdict against the pair's ledger

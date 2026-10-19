@@ -7,7 +7,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// WI-2 of kanban/in-progress/operational-tie-break-resolution.md: the ranking
+/// WI-2 of kanban/completed/operational-tie-break-resolution.md: the ranking
 /// engine consumes recorded tie-break outcomes (D4). A halted group matching
 /// an outcome (directive kind + exact competitor set, last wins) is ordered by
 /// the recorded placing with dormant comparator rungs separating residual

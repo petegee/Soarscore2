@@ -4,7 +4,7 @@ r"""Converter: download-CSV records -> human-inspection triage JSON (WI-4).
 Pure conversion + draw-completeness checking + best-effort task scraping;
 no network, no filesystem. Input is one competition's list of
 csvparse.DownloadRecord. Semantics are authoritative per
-kanban/in-progress/gliderscore-webmine-tool.md §"Validation of the mining
+kanban/completed/gliderscore-webmine-tool.md §"Validation of the mining
 approach" and gliderscore-online-data-mining.md §2.4:
 
 - Duration classes (F3J/F5J/ALES/Thml) pack Time1Mins/Time1Secs/Time2Mins/

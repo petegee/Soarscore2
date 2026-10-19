@@ -222,7 +222,7 @@ See CLAUDE.md house-keeping rule 5.
   overriding the per-flight zeroing with an all-or-nothing gate. No corpus
   fixture witnesses the difference yet (the F5K flight-zeroing flag OOF is never
   true in `f5k-ni-round-2`; landedInPilotArea is a scored −10 term, not the
-  validWhen flag). Found 2026-09-04 during `kanban/in-progress/f5k-fixture-from-server-db.md`
+  validWhen flag). Found 2026-09-04 during `kanban/completed/f5k-fixture-from-server-db.md`
   WI-3. Decide which reading 5.5.10.12 means, align the two sites, and cover it
   with a domain test before a fixture witnesses a zeroed flight.
   **Discharged 2026-09-10.** 5.5.10.12 flight penalty b confirmed flight-scoped
@@ -252,13 +252,13 @@ See CLAUDE.md house-keeping rule 5.
   that every `F5KTaskandRefHeightByRound.RefHeight` equals the definition's
   `nlh` default). A comp with varying per-round NLH needs per-round binds
   decoded from `F5KDataByRound` (today loader-invisible, curation-only). Found
-  2026-09-04 during `kanban/in-progress/f5k-fixture-from-server-db.md` WI-2.
+  2026-09-04 during `kanban/completed/f5k-fixture-from-server-db.md` WI-2.
 - [ ] No product-version pin on the server-DB extraction path — the Jet corpus
   pins GliderScore 6.78 via `DBParams.json`; the SQL Server schema carries no
   version row, so `extract-mssql.py` slices record no GliderScore version.
   Nothing actionable unless a version-sensitive behaviour surfaces; recorded in
   `tests/GliderscoreFixtures/f5k-ni-round-2/provenance.json`. Found 2026-09-04
-  during `kanban/in-progress/f5k-fixture-from-server-db.md` WI-2.
+  during `kanban/completed/f5k-fixture-from-server-db.md` WI-2.
 - [ ] `TaskResult.AwaitingCapture`'s doc comment overstates `default`. Found
   2026-09-06 during `kanban/completed/metric-absence-semantics.md` WI-5. The
   comment claims `default` ≡ `IsEmpty == true`; on this runtime `IsEmpty`

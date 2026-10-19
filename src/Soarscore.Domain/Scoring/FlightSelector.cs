@@ -55,7 +55,7 @@ public static class FlightSelector
             return new TaskResult(TaskResultState.NoResult, null, 0m);
 
         // 1b. Pending flights are not selectable
-        //     (kanban/in-progress/metric-absence-semantics.md WI-1): selection,
+        //     (kanban/completed/metric-absence-semantics.md WI-1): selection,
         //     validWhen, targets and caps all operate on complete flights only
         //     — score what it can. If nothing complete remains, the flight-less
         //     precedent NoResult carries the diagnostics so reporting

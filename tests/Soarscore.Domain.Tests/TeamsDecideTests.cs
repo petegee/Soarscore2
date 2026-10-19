@@ -9,7 +9,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Decide-function tests for the seven team commands — kanban/in-progress/teams-mvp.md
+/// Decide-function tests for the seven team commands — kanban/completed/teams-mvp.md
 /// WI-3. Mirrors DrawAcceptanceDecideTests's style: the real F3J corpus
 /// ClassDefinition (Soarscore.SeedData) rather than a hand-built fixture, one
 /// fact per defect code (all fifteen, asserted by stable code) plus the happy

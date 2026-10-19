@@ -1,4 +1,4 @@
-// kanban/in-progress/gliderscore-replay-and-compare-harness.md WI-1 — the
+// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — the
 // compare half of the steel thread (decision D6): exact decimal comparison at
 // three grains, NO tolerance anywhere, minus a committed per-fixture divergence
 // ledger that starts EMPTY.
@@ -29,7 +29,7 @@
 //                       composition; the engine's own evaluation of those same
 //                       terms is exercised end-to-end by grain 2. Raw-stage
 //                       entry-penalty deductions remain parked
-//                       (kanban/backlog/entry-scoped-deduct-points-penalties-inert.md);
+//                       (kanban/completed/entry-scoped-deduct-points-penalties-inert.md);
 //                       if one ever lands, that is a new triage.
 //   grain 2 (normalised) — GS NormalisedScore vs GET /task-round-result per
 //                       round. CompetitorTaskResultView.RawScore carries the
@@ -1420,7 +1420,7 @@ public static class Comparator
     /// arranges them, folded through ScoringService.Aggregate's PhaseScores),
     /// exposed per competitor for the literal-record placings step's
     /// Dropped/Penalty/witness arms
-    /// (kanban/in-progress/literal-record-f3k-sample-comp.md WI-4).
+    /// (kanban/completed/literal-record-f3k-sample-comp.md WI-4).
     ///
     /// DroppedRoundOrdinals are the engine's dropped cells' round ordinals
     /// mapped to fixture RoundNos through the outcome's RoundOrdinalByRoundNo
@@ -1454,7 +1454,7 @@ public static class Comparator
     internal sealed record DroppedCell(int RoundNo, decimal Value);
 
     /// <summary>
-    /// kanban/in-progress/literal-record-f3k-sample-comp.md WI-4 — the
+    /// kanban/completed/literal-record-f3k-sample-comp.md WI-4 — the
     /// per-competitor state collapse behind <see cref="CheckConservation"/>
     /// and the literal-record placings step: load the competition from the
     /// event store, arrange the /task-round-result rows into

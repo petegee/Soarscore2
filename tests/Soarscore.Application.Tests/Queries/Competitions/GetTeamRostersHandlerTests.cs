@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. Covers GetTeamRostersHandler directly
+// kanban/completed/teams-mvp.md WI-6. Covers GetTeamRostersHandler directly
 // against a FakeEventStore, driven through the real team command handlers so
 // the views are built from exactly the events the API writes. The two
 // assertions the story names: the scoring/protection separation is visibly

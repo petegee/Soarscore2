@@ -12,7 +12,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// The minimum-score-floor story's pins (kanban/in-progress/minimum-score-floor.md WI-5):
+/// The minimum-score-floor story's pins (kanban/completed/minimum-score-floor.md WI-5):
 /// a task-round score floors at zero exactly where the task's
 /// <see cref="FloorAtZero"/> datum states it — the rulebook-stated route
 /// (F5J 5.5.11.12 f; NZ.7.8(c)(iv)), never an engine policy.
@@ -32,7 +32,7 @@ namespace Soarscore.Domain.Tests;
 /// ScoringServiceZeroRoutingTests (class-agnostic, NFR-1).
 ///
 /// The competition-grain extension below pins
-/// kanban/backlog/competition-total-floor-and-fai-floor-audit.md WI-5 as
+/// kanban/completed/competition-total-floor-and-fai-floor-audit.md WI-5 as
 /// reworked by owner decision 2026-09-30: the class-level
 /// <c>FloorTotalAtZero</c> datum (FAI F5J 5.5.11.12 n, corpus-wide) floors the
 /// post-deduction total through <see cref="ScoringService.ScoreCompetition"/>.

@@ -47,7 +47,7 @@ public sealed record TermContribution(
 );
 
 /// <summary>
-/// Pending is kanban/in-progress/metric-absence-semantics.md WI-1 (additive —
+/// Pending is kanban/completed/metric-absence-semantics.md WI-1 (additive —
 /// NFR-2): the flight awaits a declared metric no assumption covers. It is
 /// arithmetically identical to NoResult (contributes nothing — FlightSelector
 /// never selects it), but carries a distinct identity so reporting and
@@ -59,7 +59,7 @@ public enum FlightResultState { Valid, NoResult, Pending }
 /// <summary>
 /// The awaited-metric diagnostic for one pending flight — names the flight
 /// sequence and the declared metric whose capture the result is waiting for
-/// (kanban/in-progress/metric-absence-semantics.md WI-1). Carried on the
+/// (kanban/completed/metric-absence-semantics.md WI-1). Carried on the
 /// FlightResult via <see cref="FlightResult.Awaited"/> and aggregated onto the
 /// TaskResult via <see cref="TaskResult.AwaitingCapture"/>.
 /// </summary>
@@ -77,7 +77,7 @@ public sealed record FlightResult(
     ResolvedMeasurements Measurements,
     /// <summary>
     /// Set only when State is Pending: the metric this flight awaits
-    /// (kanban/in-progress/metric-absence-semantics.md WI-1).
+    /// (kanban/completed/metric-absence-semantics.md WI-1).
     /// </summary>
     PendingFlightDiagnostic? Awaited = null
 );
@@ -131,7 +131,7 @@ public sealed record TaskResult(
     bool Disqualified = false,
     /// <summary>
     /// The pending flights' awaited-metric diagnostics
-    /// (kanban/in-progress/metric-absence-semantics.md WI-1): carried on the
+    /// (kanban/completed/metric-absence-semantics.md WI-1): carried on the
     /// task result so read models can surface "awaiting capture" without
     /// re-deriving it. NoResult and Valid TaskResults may both carry it — an
     /// entry whose every flight is pending yields NoResult arithmetically but
@@ -147,7 +147,7 @@ public sealed record TaskResult(
 
 /// <summary>
 /// A warn-through plausibility flag on one entry's readout row
-/// (kanban/backlog/turn-around-window-score-validation.md WI-1): the score is
+/// (kanban/completed/turn-around-window-score-validation.md WI-1): the score is
 /// never altered, the row is only annotated. NdcScore renders Code + Message
 /// verbatim. The draw path's <c>DrawWarning</c> is the precedent shape.
 /// </summary>
@@ -166,7 +166,7 @@ public sealed record GroupResult(
     /// this row held when it entered Normalise, preserved through the overwrite.
     /// Keys are exactly <see cref="Results"/>' keys. Single writer:
     /// <see cref="NormalisationEngine.Normalise"/>
-    /// (kanban/in-progress/pre-normalisation-score-view-field.md#WI-1).
+    /// (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
     /// </summary>
     ImmutableDictionary<string, decimal> PreNormalisationScores,
     /// <summary>
@@ -218,7 +218,7 @@ public sealed record PhaseScores(
     /// diverges from <see cref="PreDropAggregate"/> (the SUM of dropped cells).
     /// A round-level figure: aggregate penalties deduct once from the final
     /// score, so NO penalty adjustment here — the prior art subtracts from
-    /// total-scale keys only. kanban/in-progress/tie-break-policy-in-class-definition.md
+    /// total-scale keys only. kanban/completed/tie-break-policy-in-class-definition.md
     /// D4.
     /// </summary>
     public decimal BestDroppedAggregate => DroppedScores.Length == 0 ? 0 : DroppedScores.Max(s => s.Score);
@@ -350,7 +350,7 @@ public sealed record ResolvedGroupConstraint(
     /// <summary>
     /// Total, never absent: the authored <c>GroupConstraint.MinEnforcement</c>
     /// with absent defaulting to <c>Shall</c> (today's hard refusal) —
-    /// kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-1. A
+    /// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1. A
     /// ParameterRef minimum inherits the constraint's hardness; the bound
     /// number carries no verb of its own.
     /// </summary>

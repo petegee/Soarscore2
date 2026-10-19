@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. The plain RegisterCompetitor
+// kanban/completed/teams-mvp.md WI-6. The plain RegisterCompetitor
 // read→fold→decide→append template — the handler mints the ScoringTeamId (the
 // new entity's identity is the response, RegisterCompetitor's precedent) and
 // the decide owns the name checks. No draw gate ever — the draw never sees

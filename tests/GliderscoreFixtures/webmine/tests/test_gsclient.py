@@ -3,7 +3,7 @@
 
 No live network: every test drives GsClient through an injected fake transport,
 fake monotonic clock and fake sleep. Properties target the WI-1 invariants
-from kanban/in-progress/gliderscore-webmine-tool.md:
+from kanban/completed/gliderscore-webmine-tool.md:
 allowlist closure, throttle floor, audit completeness/append-onlyness.
 """
 

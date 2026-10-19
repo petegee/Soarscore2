@@ -1,5 +1,5 @@
 // Example-based facts for the destination-aware scoring law —
-// kanban/in-progress/reflight-aggregate-destination.md WI-1. One competitor's
+// kanban/completed/reflight-aggregate-destination.md WI-1. One competitor's
 // score may be produced by a task-round other than the round it aggregates
 // into (a make-up flight: role Entitled, CountsForRoundOrdinal naming the
 // missed round), and each D7 refusal fires on its own shape. Mirrors

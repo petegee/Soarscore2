@@ -271,7 +271,7 @@ public static class Composition
             builder.Services.AddSingleton<ICurrentUser, AnonymousCurrentUser>();
         }
 
-        // Deployment seeding — kanban/in-progress/seed-class-corpus-at-startup.md WI-2.
+        // Deployment seeding — kanban/completed/seed-class-corpus-at-startup.md WI-2.
         // Registered hosted services start before the generic web host (Kestrel),
         // so the seed corpus is published before the API accepts a request.
         builder.Services.AddHostedService<Seeding.ClassCorpusSeederHost>();

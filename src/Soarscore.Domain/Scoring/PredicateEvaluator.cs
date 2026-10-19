@@ -25,7 +25,7 @@ public static class PredicateEvaluator
         {
             Comparison c => EvaluateComparison(c, measurements),
             AllOf a => a.Children.All(child => Evaluate(child, measurements)),
-            // kanban/in-progress/add-recorded-predicate.md WI-1: presence by metric
+            // kanban/completed/add-recorded-predicate.md WI-1: presence by metric
             // name — either input form fulfils it (metric-absence-semantics.md owner
             // decision 9). The plain lookup IS the pre-insertion evaluation: adoption
             // check 24 refuses whenNotRecorded on any metric an IsRecorded references,

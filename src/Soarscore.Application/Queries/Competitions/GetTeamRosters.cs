@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. Derived in-handler from the folded
+// kanban/completed/teams-mvp.md WI-6. Derived in-handler from the folded
 // Competition aggregate — no new read-model document, no projection change
 // (teams-mvp.md §Store and validation discipline). The response's two section
 // types are deliberately unrelated: the scoring/protection separation is

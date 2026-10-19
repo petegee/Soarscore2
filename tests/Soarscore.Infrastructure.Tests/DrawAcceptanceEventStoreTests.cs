@@ -1,4 +1,4 @@
-// kanban/in-progress/draw-acceptance-redraw.md WI-8 — the store-backed proof of
+// kanban/completed/draw-acceptance-redraw.md WI-8 — the store-backed proof of
 // the draw lifecycle end to end: create -> register -> draw -> accept / reject
 // -> redraw -> enter. Full cycles through the DISPATCHER, never hand-appended
 // events: a real Dispatcher over exactly the handler registrations the Api's

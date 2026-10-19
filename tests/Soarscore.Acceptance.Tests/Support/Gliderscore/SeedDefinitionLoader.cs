@@ -1,4 +1,4 @@
-// kanban/in-progress/seed-definition-parallel-run.md WI-1 item 1 — loads the
+// kanban/completed/seed-definition-parallel-run.md WI-1 item 1 — loads the
 // seed competition classes out of tools/Soarscore.SeedData/json/ for the
 // replay harness's parallel-run mode. The seed JSON is the single source of
 // truth — nothing is copied into the test project — and the deserialisation

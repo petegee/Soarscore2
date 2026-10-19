@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-groups.md WI-4. The command that makes a
+// kanban/completed/reflight-groups.md WI-4. The command that makes a
 // reflight group a first-class, recorded act — the last-but-one
 // CompetitionEvent (after RulesAmended) to be unreachable.
 //

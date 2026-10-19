@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-scoring-rulings.md WI-7 ("Acceptance") — step
+// kanban/completed/reflight-scoring-rulings.md WI-7 ("Acceptance") — step
 // definitions for Features/RecordingAReflightRuling.feature. Every step drives
 // real HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the
 // same discipline ReflightingAGroupSteps.cs established.

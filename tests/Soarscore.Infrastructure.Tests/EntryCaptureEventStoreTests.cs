@@ -100,7 +100,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     }
 
     /// <summary>
-    /// D4 (kanban/in-progress/draw-acceptance-redraw.md): an entry cannot open
+    /// D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot open
     /// against a drawn-but-not-accepted competition — every scenario below
     /// opens entries, so the CD accepts right after the draw.
     /// </summary>

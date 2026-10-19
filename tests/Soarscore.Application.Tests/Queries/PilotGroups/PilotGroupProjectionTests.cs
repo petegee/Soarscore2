@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-4. Fold tests for the pilot-group
+// kanban/completed/pilot-groups.md WI-4. Fold tests for the pilot-group
 // rows of the `people` read model: create → add ×2 → duplicate-add replay →
 // remove → rename → delete-returns-null, plus change-against-null throws.
 

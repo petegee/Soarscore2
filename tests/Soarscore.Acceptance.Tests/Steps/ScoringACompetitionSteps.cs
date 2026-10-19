@@ -47,7 +47,7 @@ public sealed class ScoringACompetitionSteps
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
     private static readonly DateTimeOffset LaunchAt = new(2026, 1, 10, 9, 3, 12, TimeSpan.Zero);
 
-    // WI-4 (kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md):
+    // WI-4 (kanban/completed/entry-scoped-deduct-points-penalties-inert.md):
     // no seed class declares an entry-scoped PerOccurrence deduct-points penalty
     // — all seven FAI classes declare their deductions for Competition-scope
     // recording (story D5) — so the scenario derives one from the F5J corpus
@@ -136,7 +136,7 @@ public sealed class ScoringACompetitionSteps
     private readonly Dictionary<GroupId, Dictionary<CompetitorId, decimal>> _flightTimesByGroup = new();
 
     // Populated by the penalty/annulment scenarios' When steps, read by their
-    // Then steps (kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-10).
+    // Then steps (kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-10).
     private CompetitorId _annulReplacementCompetitor;
     private CompetitorId _flightPenaltyCompetitor;
     private CompetitorId _flightPenaltyWinner;
@@ -144,7 +144,7 @@ public sealed class ScoringACompetitionSteps
     private readonly Dictionary<CompetitorId, decimal> _aggregateScenarioTimes = new();
 
     // Populated by the entry-scoped deduction scenario's When step, read by its
-    // Then steps (kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md WI-4).
+    // Then steps (kanban/completed/entry-scoped-deduct-points-penalties-inert.md WI-4).
     private CompetitorId _entryDeductionCompetitor;
     private CompetitorId _entryDeductionCleanWinner;
     // Every competitor's expected normalised score, computed in the When step
@@ -809,7 +809,7 @@ public sealed class ScoringACompetitionSteps
 
         // Assertion mapping. The view layer exposes only post-normalisation
         // scores (displaying pre-normalisation scores is out of scope here:
-        // kanban/backlog/pre-normalisation-score-view-field.md), so "200 lower
+        // kanban/completed/pre-normalisation-score-view-field.md), so "200 lower
         // than their unpenalised raw" rides the ratio the deduction feeds:
         // D3 places the subtraction pre-normalisation INSIDE winner finding,
         // so the group's 1000 anchors on the best DEDUCTED raw (500, a clean

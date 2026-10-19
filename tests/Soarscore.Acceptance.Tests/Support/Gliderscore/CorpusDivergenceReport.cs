@@ -1,4 +1,4 @@
-// kanban/in-progress/gs-ledger-modes.md WI-5 — the run-level corpus report:
+// kanban/completed/gs-ledger-modes.md WI-5 — the run-level corpus report:
 // one artifact answering "where and how does SoarScore diverge from
 // GliderScore", green or red, strict or ledgered. Written after the test run
 // walks every active fixture's divergences.json and every parallel-run pair

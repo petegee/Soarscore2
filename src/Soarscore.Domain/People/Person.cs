@@ -185,7 +185,7 @@ public sealed record Person
     public Result<ClubAffiliationChanged> ChangeClubAffiliation(ClubAffiliation? club, DateTimeOffset at) =>
         Result<ClubAffiliationChanged>.Success(new ClubAffiliationChanged(club, at));
 
-    // Roles and identity links — WI-3 (kanban/in-progress/authentication-and-authorisation.md).
+    // Roles and identity links — WI-3 (kanban/completed/authentication-and-authorisation.md).
     // Same single-event-or-failure discipline as every decide here. Like email
     // uniqueness, (Provider, Subject) uniqueness is only checkable against the
     // rest of the population — the store's unique index stays the arbiter

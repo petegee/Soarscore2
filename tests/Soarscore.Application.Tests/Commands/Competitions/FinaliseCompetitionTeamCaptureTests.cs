@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-7. The FinaliseCompetitionHandler's team
+// kanban/completed/teams-mvp.md WI-7. The FinaliseCompetitionHandler's team
 // half: after scoring the individuals the handler runs
 // TeamClassificationEngine.Classify and maps the standings into
 // Finalisation.DeclaredTeamResults, so the declaration freezes the full team

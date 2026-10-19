@@ -2,7 +2,7 @@
 """Strict parser for the GliderScore download CSV (pipe-delimited, headerless).
 
 Wire contract — behaviour cited from
-kanban/in-progress/gliderscore-webmine-tool.md §"Validation of the mining
+kanban/completed/gliderscore-webmine-tool.md §"Validation of the mining
 approach" (the authoritative cross-reference) and
 gliderscore-online-data-mining.md §2.4:
 

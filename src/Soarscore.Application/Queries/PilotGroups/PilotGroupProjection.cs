@@ -1,4 +1,4 @@
-// The pilot-group rows of the `people` read model — kanban/in-progress/pilot-groups.md
+// The pilot-group rows of the `people` read model — kanban/completed/pilot-groups.md
 // WI-4, Gate G0′ Option A. Organiser-owned master data joining the `people`
 // read model (the PersonIdentityRow LADR-0004 §D2 and CompetitionCompetitorRow
 // precedents) — not a fifth read model, so LADR-0001 §3's four-model

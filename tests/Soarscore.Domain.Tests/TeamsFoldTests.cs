@@ -10,7 +10,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Fold-semantics tests for the seven team events — kanban/in-progress/teams-mvp.md
+/// Fold-semantics tests for the seven team events — kanban/completed/teams-mvp.md
 /// WI-3, mirroring CompetitionFoldTests's style: events applied directly, fold
 /// effects asserted on the projection. The story's fold contract: membership
 /// Assigned REPLACES any existing record for that competitor; Cleared removes

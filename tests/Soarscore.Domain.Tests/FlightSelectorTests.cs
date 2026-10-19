@@ -14,7 +14,7 @@ namespace Soarscore.Domain.Tests;
 /// <summary>
 /// Black-box sociable tests for FlightSelector (WI-4).
 /// Tests flight selection, target assignment, validWhen, PerTask caps, and rounding.
-/// P4 (kanban/in-progress/out-of-order-flight-entry.md WI-5) adds the
+/// P4 (kanban/completed/out-of-order-flight-entry.md WI-5) adds the
 /// capture-order independence property over the real ScoreGroup pipeline.
 /// </summary>
 public class FlightSelectorTests
@@ -261,7 +261,7 @@ public class FlightSelectorTests
 
     /// <summary>
     /// P4 — Selection is capture-order independent
-    /// (kanban/in-progress/out-of-order-flight-entry.md WI-5): folding the same
+    /// (kanban/completed/out-of-order-flight-entry.md WI-5): folding the same
     /// FlightOpened + MeasurementCaptured events in a shuffled arrival order and
     /// scoring through the real ScoreGroup pipeline yields the same selected
     /// flights and raw score as folding them in launch order, for every

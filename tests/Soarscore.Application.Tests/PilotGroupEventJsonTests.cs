@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-6. Round-trips for all five
+// kanban/completed/pilot-groups.md WI-6. Round-trips for all five
 // pilot-group events through SoarscoreEventJson: the $kind discriminators
 // (registry tag == discriminator, SoarscoreEventTypes.cs's discipline), the
 // Members list and Owner serialising as nested {"value":"…"} PersonIds —

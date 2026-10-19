@@ -1,4 +1,4 @@
-// kanban/backlog/tape-points-landing-seeds.md WI-3. Covers
+// kanban/completed/tape-points-landing-seeds.md WI-3. Covers
 // DeclareInstrumentsHandler and CorrectInstrumentDeclarationHandler directly
 // against a FakeEventStore — the BindParameterHandlerTests shape: seed a
 // competition on a real seed definition (F3J, which declares landingDistance

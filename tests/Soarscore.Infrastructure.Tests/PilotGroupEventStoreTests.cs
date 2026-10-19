@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-6 — the store-backed tests for the
+// kanban/completed/pilot-groups.md WI-6 — the store-backed tests for the
 // pilot-group rows of the `people` read model, against real PostgreSQL via
 // Testcontainers and Fisher/SQLite temp files rather than the FakeEventStore
 // doubles the Application-layer handler tests use. Written once against

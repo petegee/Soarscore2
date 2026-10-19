@@ -1,5 +1,5 @@
 // PenaltyEngine — kanban/completed/scoring-service-plan.md WI-6; stage routing
-// amended per D1: kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md#wi-1;
+// amended per D1: kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-1;
 // raw-stage Disqualify flag per
 // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2.
 //
@@ -192,7 +192,7 @@ public static class PenaltyEngine
     /// <summary>
     /// Shared accrual for both pipeline stages (D2 — identical accrual and
     /// exclusion semantics at raw and aggregate):
-    /// kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md#wi-1.
+    /// kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-1.
     /// Matches penalties to definitions via the lookup and computes the total
     /// accrued contribution per definition, also tracking which definitions
     /// have a Disqualify effect.

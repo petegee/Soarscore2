@@ -11,7 +11,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide-function tests for <see cref="Entry.AnnulEntry"/> —
-/// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-2. One
+/// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-2. One
 /// example per defect code, the happy path asserting the emitted
 /// <see cref="Annulment"/> carries reason, by and the caller's instant, and a
 /// re-annulment fact. Mirrors AmendMeasurementDecideTests.cs: an annulment is a

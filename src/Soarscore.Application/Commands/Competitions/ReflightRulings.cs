@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-scoring-rulings.md WI-5. The command that gives
+// kanban/completed/reflight-scoring-rulings.md WI-5. The command that gives
 // a CD ruling somewhere to live where the class rulebook is silent — the plain
 // BindParameter/RecordCompetitionPenalty template:
 // CompetitionLoader.LoadAsync -> decide -> AppendAsync at ExpectedVersion.Exact.

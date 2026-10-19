@@ -9,7 +9,7 @@ namespace Soarscore.Domain.Tests;
 /// <summary>
 /// Decide-function tests for <see cref="Entry.OpenFlight"/> —
 /// kanban/completed/capture-a-score-steel-thread-plan.md WI-3, updated by
-/// kanban/in-progress/out-of-order-flight-entry.md WI-4: contiguity is no
+/// kanban/completed/out-of-order-flight-entry.md WI-4: contiguity is no
 /// longer enforced, so the old sequenceOutOfOrder case is replaced by one per
 /// surviving failure code (annulled, duplicateSequence, sequenceNotPositive,
 /// maxLaunchesExceeded), plus success, out-of-order success, and the sequence
@@ -51,7 +51,7 @@ public class OpenFlightDecideTests
         result.Code.Should().Be("entry.annulled");
     }
 
-    // WI-4 (kanban/in-progress/out-of-order-flight-entry.md): the contiguity
+    // WI-4 (kanban/completed/out-of-order-flight-entry.md): the contiguity
     // gate is gone — opening at 2 on an empty entry is this story's whole
     // point, and its failure codes are duplicateSequence / sequenceNotPositive.
 

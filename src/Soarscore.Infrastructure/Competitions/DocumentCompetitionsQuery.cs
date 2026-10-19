@@ -51,7 +51,7 @@ public sealed class DocumentCompetitionsQuery(IDocumentSessionFactory sessions) 
         return all.FirstOrDefault(s => s.Id == competitionRef)?.CapturePolicy;
     }
 
-    // kanban/backlog/ss_capture-policy-modes.md WI-1 — the D10 capture-policy
+    // kanban/completed/ss_capture-policy-modes.md WI-1 — the D10 capture-policy
     // policy's second read (CompetitorsOnly / OwnEntryOnly). Same in-memory
     // id-filter precedent as FindCapturePolicyAsync above and
     // DocumentEntryQuery's header finding: PersonRef/CompetitionRef are

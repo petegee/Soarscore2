@@ -11,7 +11,7 @@
 // f5j-christchurch-parallel-run-witness.md).
 //
 // The f5j-nz-south-island witness pairing re-runs against this definition;
-// parity holds (kanban/in-progress/add-recorded-predicate.md, settled decision 4).
+// parity holds (kanban/completed/add-recorded-predicate.md, settled decision 4).
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -32,7 +32,7 @@ public static class SeedF5J
         // record any Start Height data"). Blank ⇒ zero, typed ⇒ valid: ONE input.
         // The rejected second-input encoding — a startHeightRecorded demanded Flag
         // the organiser had to tick alongside the height — is gone
-        // (kanban/in-progress/add-recorded-predicate.md). overflySeconds
+        // (kanban/completed/add-recorded-predicate.md). overflySeconds
         // and touchedByCompetitor are the rulebook's recorded EXCEPTIONS, so their
         // absence is informative and resolves to compliance.
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),                 // 5.5.11.12 b truncated to the nearest second

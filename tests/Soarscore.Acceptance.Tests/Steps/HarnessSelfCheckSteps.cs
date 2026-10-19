@@ -1,4 +1,4 @@
-// kanban/in-progress/gliderscore-replay-and-compare-harness.md WI-5 — step
+// kanban/completed/gliderscore-replay-and-compare-harness.md WI-5 — step
 // definitions for the two self-check scenarios that do not extend the four
 // fixture scenarios: replay determinism (check 1) and ledger strictness
 // (check 3). Conservation (check 2) rides every replay through ReplaySteps'

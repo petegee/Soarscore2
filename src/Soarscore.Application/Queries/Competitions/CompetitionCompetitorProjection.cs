@@ -1,4 +1,4 @@
-// kanban/backlog/ss_capture-policy-modes.md WI-1. The competitor-rows fold —
+// kanban/completed/ss_capture-policy-modes.md WI-1. The competitor-rows fold —
 // the portable half of the jasperfx-shared-store-contracts.md WI-3 split
 // (CompetitionProjection.cs is the same shape for CompetitionSummary):
 // a plain static function over the two field events, taking the competition

@@ -168,7 +168,7 @@ public static class ScoringService
             taskResult = applied.Result with { Disqualified = applied.Disqualified };
 
             // 2d. Floor the task-round score where the definition states it
-            //     (kanban/in-progress/minimum-score-floor.md WI-2) — e.g.
+            //     (kanban/completed/minimum-score-floor.md WI-2) — e.g.
             //     F5J 5.5.11.12 f "where the score is negative (below zero), a
             //     zero score will be recorded". AFTER the raw penalties above,
             //     so the rulebook's "any penalty points applied in the round
@@ -622,7 +622,7 @@ public static class ScoringService
             // Subject-filtered: a Competition/TaskRound-scoped penalty names the
             // competitor it is against (Penalty.CompetitorRef), so each
             // competitor is deducted only their own penalties — never the whole
-            // field's. See kanban/in-progress/annul-and-penalise-the-second-entry-thread.md
+            // field's. See kanban/completed/annul-and-penalise-the-second-entry-thread.md
             // finding 2: before the subject field existed, every aggregate
             // penalty hit every competitor.
             var aggregatePenalties = GetAggregatePenalties(competition.Penalties, competitorRef);
@@ -760,7 +760,7 @@ public static class ScoringService
     /// Resolve the effective measurements for every Flight in an Entry, in
     /// sequence order, and interpret each through the task's raw score terms.
     /// Delegates to <see cref="FlightMetricResolution.InterpretAllFlights"/>
-    /// (kanban/in-progress/metric-absence-semantics.md WI-1): this is the
+    /// (kanban/completed/metric-absence-semantics.md WI-1): this is the
     /// single measurement-resolution point, where the task's declared absence
     /// semantics (assumed values, pending flights) are applied before any
     /// interpretation.
@@ -867,7 +867,7 @@ public static class ScoringService
     /// aggregate, grouped by infraction type and counted — filtered to the one
     /// <paramref name="competitorRef"/> that is their subject. Since the Penalty
     /// payload gained a <c>CompetitorRef</c>
-    /// (kanban/in-progress/annul-and-penalise-the-second-entry-thread.md), an
+    /// (kanban/completed/annul-and-penalise-the-second-entry-thread.md), an
     /// aggregate penalty applies to its subject alone, never uniformly to the
     /// whole field.
     /// </summary>

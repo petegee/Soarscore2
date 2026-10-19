@@ -1,4 +1,4 @@
-// kanban/in-progress/seed-class-corpus-at-startup.md WI-4. ClassCorpusSeeder's
+// kanban/completed/seed-class-corpus-at-startup.md WI-4. ClassCorpusSeeder's
 // own tests: it is the deployment-time replay of SeedCorpusIngestionTests's
 // proof — the corpus enters through the same door (IDispatcher → real
 // PublishClassDefinitionHandler → fake store), and the seeder adds nothing

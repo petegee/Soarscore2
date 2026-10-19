@@ -1,4 +1,4 @@
-// kanban/backlog/tape-points-landing-seeds.md WI-3. The capture/amendment
+// kanban/completed/tape-points-landing-seeds.md WI-3. The capture/amendment
 // handler loop with a declared tape, against a FakeEventStore on the real F3J
 // seed: a reading and a distance mix in one metric across flights, an
 // amendment retains/switches/clears the instrument, and every refusal appends

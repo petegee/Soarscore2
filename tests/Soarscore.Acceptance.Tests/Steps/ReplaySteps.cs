@@ -1,4 +1,4 @@
-// kanban/in-progress/gliderscore-replay-and-compare-harness.md WI-1 — step
+// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — step
 // definitions for Features/ReplayingAGliderscoreFixture.feature. The When step
 // replays the whole fixture through the public command surface (ReplayDriver)
 // and immediately runs the three-grain exact comparison (Comparator); the Then

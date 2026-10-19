@@ -8,7 +8,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Invariant T (kanban/in-progress/tie-break-policy-in-class-definition.md,
+/// Invariant T (kanban/completed/tie-break-policy-in-class-definition.md,
 /// verbatim): "For any field of active competitors and any phase policy: (1)
 /// placings realise the total preorder induced by the full ladder — Score
 /// DESC, then each stated comparator rung in order — for any two active

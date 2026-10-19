@@ -14,7 +14,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Example-based tests for the metric absence semantics —
-/// kanban/in-progress/metric-absence-semantics.md WI-5. Home to the
+/// kanban/completed/metric-absence-semantics.md WI-5. Home to the
 /// per-pipeline-stage half of invariant 3 (Pending-then-filled): (a) resolution
 /// pends the flight naming what it awaits, (b) selection excludes pending
 /// flights and yields NoResult-with-AwaitingCapture when nothing else is left,
@@ -25,7 +25,7 @@ namespace Soarscore.Domain.Tests;
 /// MEASUREMENTS are tolerated, missing PARAMETER bindings and undeclared
 /// referenced metrics (tier 3) are not.
 ///
-/// WI-5 of kanban/in-progress/add-recorded-predicate.md adds the recordedness
+/// WI-5 of kanban/completed/add-recorded-predicate.md adds the recordedness
 /// half: the IsRecorded-referenced carve-out (a blank gate metric is the
 /// gate's false — the flight zeroes per 5.5.11.7 e, it never pends), pinned
 /// here at the orchestrator (the pending-vs-zeroed distinction only exists
@@ -49,7 +49,7 @@ public class MetricAbsenceSemanticsTests
 
     /// <summary>
     /// Pending-then-filled, stage (a) — resolution
-    /// (kanban/in-progress/metric-absence-semantics.md#wi-5, invariant 3):
+    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 3):
     /// a flight missing an unassumed declared referenced metric interprets
     /// <see cref="FlightResultState.Pending"/> — never an error — with a
     /// <see cref="PendingFlightDiagnostic"/> naming the flight sequence and the
@@ -252,7 +252,7 @@ public class MetricAbsenceSemanticsTests
     // ============================================ WI-5 item 4: tolerance boundary
 
     /// <summary>
-    /// The tolerance boundary (kanban/in-progress/metric-absence-semantics.md
+    /// The tolerance boundary (kanban/completed/metric-absence-semantics.md
     /// WI-5 item 4, the owner's general rule): missing MEASUREMENTS are
     /// tolerated — the flight pends and scoring succeeds — while missing
     /// PARAMETER bindings are not. An unbound no-default parameter is still
@@ -299,7 +299,7 @@ public class MetricAbsenceSemanticsTests
     }
 
     /// <summary>
-    /// The tier-3 boundary (kanban/in-progress/metric-absence-semantics.md WI-5
+    /// The tier-3 boundary (kanban/completed/metric-absence-semantics.md WI-5
     /// item 4): a referenced-but-UNDECLARED metric still throws loudly at
     /// resolution — the <see cref="FlightMetricResolution"/> ArgumentException
     /// path. Adoption check 1 (ClassDefinitionValidation.CheckMetricReferencesResolve)
@@ -330,7 +330,7 @@ public class MetricAbsenceSemanticsTests
         group.Results[MetricAbsenceFixtures.RowKey(0)].RawScore.Should().Be(50m);
     }
 
-    // ============ WI-5 of kanban/in-progress/add-recorded-predicate.md: the recordedness carve-out ============
+    // ============ WI-5 of kanban/completed/add-recorded-predicate.md: the recordedness carve-out ============
     // The pending-vs-zeroed distinction only exists at the orchestrator
     // (FlightMetricResolution.InterpretAllFlights applies the tier table);
     // FlightInterpreter alone cannot tell a capture gap from a gate. Shapes

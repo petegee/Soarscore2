@@ -154,7 +154,7 @@ public static class AcceptanceFixture
         Environment.SetEnvironmentVariable("ConnectionStrings__Soarscore", connectionString);
         Environment.SetEnvironmentVariable("Soarscore__Store", storeName);
 
-        // kanban/in-progress/seed-class-corpus-at-startup.md WI-5: the Api now
+        // kanban/completed/seed-class-corpus-at-startup.md WI-5: the Api now
         // publishes the shipped class corpus at startup (ClassCorpusSeederHost).
         // Point the host at the repo's frozen corpus the same way the Docker
         // image points it at /app/seed — the suite then runs against a realistic

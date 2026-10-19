@@ -1,4 +1,4 @@
-// kanban/in-progress/draw-acceptance-redraw.md WI-3. DrawPhase's template
+// kanban/completed/draw-acceptance-redraw.md WI-3. DrawPhase's template
 // plus BindParameter's one addition: whether entries exist against the live
 // phase is a fact Competition cannot answer for itself (D5 — entries reference
 // the doomed draw's GroupIds), so it is resolved here via IEntryQuery and

@@ -1,4 +1,4 @@
-// Property tests — kanban/in-progress/ss_multi-task-round-draws.md WI-4.
+// Property tests — kanban/completed/ss_multi-task-round-draws.md WI-4.
 // CsCheck, in CatalogueDrawPropertyTests's style: drives PhaseDraw.BuildGroups
 // and Competition.DrawPhase directly, domain level — no FakeEventStore, no
 // command handler. Multi-task classes are discovered from Corpus.All, never

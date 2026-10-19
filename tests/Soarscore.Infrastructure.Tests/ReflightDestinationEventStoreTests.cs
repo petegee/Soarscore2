@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-aggregate-destination.md WI-2 — the store-backed
+// kanban/completed/reflight-aggregate-destination.md WI-2 — the store-backed
 // round-trip for the make-up datum: CountsForRoundOrdinal and Reason survive
 // write→read through a real store on BOTH backends, mirroring
 // ReflightGroupEventStoreTests.cs (real handlers, read back through a fresh

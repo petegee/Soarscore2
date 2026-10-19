@@ -1,4 +1,4 @@
-// ReflightSelector — kanban/in-progress/reflight-groups.md WI-6a; the
+// ReflightSelector — kanban/completed/reflight-groups.md WI-6a; the
 // destination-aware shape law is reflight-aggregate-destination.md WI-1.
 //
 // The pure rule that collapses a competitor's one or two live Entries for a

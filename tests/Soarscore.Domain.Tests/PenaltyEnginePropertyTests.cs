@@ -9,7 +9,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Property tests for PenaltyEngine — the WI-3 named invariants
-/// (kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md#wi-3),
+/// (kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-3),
 /// complementing the example-based shapes in <see cref="PenaltyEngineTests"/>.
 ///
 /// Generator design: a small synthetic vocabulary of pure-deduct definitions —
@@ -80,7 +80,7 @@ public class PenaltyEnginePropertyTests
 
     /// <summary>
     /// P-RawSymmetry
-    /// (kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md#wi-3):
+    /// (kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-3):
     /// "for the same recorded set and definitions, ApplyRawPenalties's
     /// surviving-deduction total equals ApplyAggregatePenalties.Deduction
     /// modulo the ≥0 floor". Because both stages run the one shared
@@ -156,7 +156,7 @@ public class PenaltyEnginePropertyTests
 
     /// <summary>
     /// P-RawOrderIndependence
-    /// (kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md#wi-3):
+    /// (kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-3):
     /// "the resulting TaskResult is invariant under any permutation of the
     /// recorded Penalty records on the Entry" — the single-pass guarantee
     /// (match all definitions, accrue all contributions, resolve exclusions

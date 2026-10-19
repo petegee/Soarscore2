@@ -1,4 +1,4 @@
-// kanban/in-progress/per-task-group-sizes.md WI-2 — decide-function tests for
+// kanban/completed/per-task-group-sizes.md WI-2 — decide-function tests for
 // the TargetGroupSizes arm. Drives the real F3B seed (SeedF3B.Definition:
 // A min 5, B min 3, C min 8, all SHALL) over a 12-pilot field, so the blank
 // oracle is A [6,6], B [3,3,3,3], C [12] throughout.

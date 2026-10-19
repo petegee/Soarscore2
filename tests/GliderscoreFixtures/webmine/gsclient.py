@@ -3,7 +3,7 @@
 
 Every request must go through one of the allowlisted URL builders on GsClient;
 no other code path can issue traffic. Each builder hardcodes its endpoint path
-and ACTION (verified read-only per kanban/in-progress/gliderscore-webmine-tool.md
+and ACTION (verified read-only per kanban/completed/gliderscore-webmine-tool.md
 "Safety contract" and gliderscore-online-data-mining.md 2.3/2.5), re-checks the
 ACTION against classify_action() as defence-in-depth, and refuses anything else
 with RefusedError. Any two network requests are separated by at least

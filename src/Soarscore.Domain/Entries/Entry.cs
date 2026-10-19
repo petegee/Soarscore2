@@ -631,7 +631,7 @@ public sealed record Entry
         return null;
     }
 
-    // Instance decide function — WI-2 (kanban/in-progress/annul-and-penalise-the-second-entry-thread.md).
+    // Instance decide function — WI-2 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
     // A ruling, not an infraction with a modelled cost: there is nothing to
     // validate against the class definition, and deliberately no gate on
     // task-round state (an annulment is a ruling *about* recorded data, and the
@@ -663,7 +663,7 @@ public sealed record Entry
         }));
     }
 
-    // Instance decide function — WI-3 (kanban/in-progress/annul-and-penalise-the-second-entry-thread.md).
+    // Instance decide function — WI-3 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
     // penaltyDefinitions arrives already resolved from the Competition's
     // AdoptedRules.Definition.Penalties — Entry never learns which class it is
     // flying under, exactly as CaptureMeasurement's metrics parameter. The

@@ -1,4 +1,4 @@
-// kanban/in-progress/per-task-group-sizes.md WI-4 — step definitions for
+// kanban/completed/per-task-group-sizes.md WI-4 — step definitions for
 // Features/PerTaskGroupSizes.feature. Same real-HTTP discipline as
 // DrawingACatalogueChoicePhaseSteps.cs: a self-contained [Binding] class with
 // its own Given/When/Then phrasing (a step regex shared verbatim across two

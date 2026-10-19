@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-3. The creation command: the owner
+// kanban/completed/pilot-groups.md WI-3. The creation command: the owner
 // comes from ICurrentUser.PersonId, never from the body (LinkSignIn's
 // precedent — a caller can spoof a body, never the token) —
 // CreateCompetitionHandler's (currentUser.PersonId → OrganiserRef) shape, for

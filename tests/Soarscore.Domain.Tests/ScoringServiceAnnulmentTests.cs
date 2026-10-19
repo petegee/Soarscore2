@@ -11,7 +11,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// The F3F.1.5 provisional re-flight shape, exercised through the scoring
-/// pipeline — kanban/in-progress/annul-and-penalise-the-second-entry-thread.md.
+/// pipeline — kanban/completed/annul-and-penalise-the-second-entry-thread.md.
 /// One competitor has two Entries for the same task-round: an annulled first
 /// attempt and a live replacement. The annulled Entry must contribute nothing
 /// and must not collide with the replacement when group entries are keyed by

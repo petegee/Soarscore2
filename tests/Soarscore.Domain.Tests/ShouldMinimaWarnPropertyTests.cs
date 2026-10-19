@@ -1,4 +1,4 @@
-// kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-2.
+// kanban/completed/should-level-minima-warn-dont-refuse.md WI-2.
 //
 // CsCheck property for the named invariant: "every SHOULD breach in [2, min)
 // prescribes + warns naming the group; every shall breach refuses; no group

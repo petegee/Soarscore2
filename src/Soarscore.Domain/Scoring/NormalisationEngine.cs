@@ -6,7 +6,7 @@
 // for group annulment (Issue #5). If the task has no Normalisation, raw
 // scores pass through unchanged. Each row's incoming raw score is captured
 // into GroupResult.PreNormalisationScores before the overwrite
-// (kanban/in-progress/pre-normalisation-score-view-field.md#WI-1).
+// (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
 
 using System.Collections.Immutable;
 using Soarscore.Domain.Competitions;
@@ -24,7 +24,7 @@ public static class NormalisationEngine
     /// raw scores pass through unchanged. NoResult entries are excluded
     /// from winner finding. Populates PreNormalisationScores with each
     /// row's incoming raw score
-    /// (kanban/in-progress/pre-normalisation-score-view-field.md#WI-1).
+    /// (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
     /// </summary>
     /// <param name="groupRef">Which group (informational — not used in computation).</param>
     /// <param name="taskResults">CompetitorRef → TaskResult.</param>
@@ -69,7 +69,7 @@ public static class NormalisationEngine
 
             // Pass-through is the identity, so the pre-normalisation values
             // are the same numbers as the final results
-            // (kanban/in-progress/pre-normalisation-score-view-field.md#WI-1).
+            // (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
             var preScores = taskResults.ToImmutableDictionary(
                 kv => kv.Key,
                 kv => kv.Value.RawScore);
@@ -110,7 +110,7 @@ public static class NormalisationEngine
         // taskResults — never from post-modification copies — so every
         // overwrite below (zero-guard continues, LowerIsBetter backstop,
         // the normalised rewrite) leaves the original value in the map
-        // (kanban/in-progress/pre-normalisation-score-view-field.md#WI-1).
+        // (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
         var preNormalisationScores = taskResults.ToImmutableDictionary(
             kv => kv.Key,
             kv => kv.Value.RawScore);

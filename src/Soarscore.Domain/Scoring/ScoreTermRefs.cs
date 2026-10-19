@@ -1,4 +1,4 @@
-// ScoreTermRefs — kanban/in-progress/per-term-score-breakdown.md WI-2.
+// ScoreTermRefs — kanban/completed/per-term-score-breakdown.md WI-2.
 //
 // The single shared conditional-unwrap for "which metric does this term
 // consume": Rate/Lookup/Piecewise name it directly, ConstantTerm names none

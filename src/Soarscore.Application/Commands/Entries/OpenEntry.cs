@@ -14,7 +14,7 @@
 // same task-round/competitor, so the failure message below must not imply
 // the rules forbid a second one, only that an Original one is already open.
 //
-// Annulment-aware (kanban/in-progress/annul-and-penalise-the-second-entry-thread.md
+// Annulment-aware (kanban/completed/annul-and-penalise-the-second-entry-thread.md
 // WI-6): the index deliberately carries "the coordinate and nothing else"
 // (EntrySummary.cs's header) — no annulled flag, because a stream load already
 // answers that question. So when the index reports an Original-role Entry, the
@@ -24,14 +24,14 @@
 // coordinate-only; EntryProjectionTests's assertion that EntryAnnulled leaves
 // the summary unchanged stays true.
 //
-// Reflight-aware (kanban/in-progress/reflight-groups.md WI-5): OpenEntry
+// Reflight-aware (kanban/completed/reflight-groups.md WI-5): OpenEntry
 // gains an optional ReflightRole (default Original — every existing caller is
 // unchanged), and the guard loads the stream for every entry the index returns
 // for the coordinator, whatever their role. Original opens block on any live
 // entry; Entitled/Filler opens block only on a live reflight-role entry, so
 // the ORIGINAL + one reflight-role pairing is the permitted reflight shape.
 //
-// Destination-aware (kanban/in-progress/reflight-aggregate-destination.md
+// Destination-aware (kanban/completed/reflight-aggregate-destination.md
 // WI-2): OpenEntry grows the optional CountsForRoundOrdinal/Reason pair (D5 —
 // the reflight-groups precedent: additive optional data on the existing
 // command). The reflight-role branch of the guard becomes
@@ -56,7 +56,7 @@ using Soarscore.Domain.Entries;
 
 namespace Soarscore.Application.Commands.Entries;
 
-// kanban/in-progress/reflight-aggregate-destination.md WI-2 (D5). The
+// kanban/completed/reflight-aggregate-destination.md WI-2 (D5). The
 // CountsForRoundOrdinal/Reason pair is additive and optional — null counts-for
 // means the entry's own round, so every existing caller is unchanged. Reason
 // is required exactly when CountsForRoundOrdinal is set (D4); the Competition
@@ -93,7 +93,7 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
             command.CompetitorRef,
             cancellationToken);
 
-        // The reflight-aware guard (kanban/in-progress/reflight-groups.md
+        // The reflight-aware guard (kanban/completed/reflight-groups.md
         // WI-5), made destination-aware by reflight-aggregate-destination.md
         // WI-2. Load the stream for every entry the index returns for this
         // competitor+task-round (not just Original-role ones — the index

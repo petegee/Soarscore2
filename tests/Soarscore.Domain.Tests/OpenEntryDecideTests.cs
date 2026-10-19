@@ -318,7 +318,7 @@ public class OpenEntryDecideTests
         result.Value.Role.Should().Be(role);
     }
 
-    // kanban/in-progress/reflight-groups.md WI-3. The role is a ruling
+    // kanban/completed/reflight-groups.md WI-3. The role is a ruling
     // recorded as data, not validated here — every existing fact above is
     // unchanged because the handler supplies ReflightRole.Original (WI-5).
 

@@ -436,7 +436,7 @@ public class FlightInterpreterTests
             .Should().Throw<ArgumentException>();
     }
 
-    // ----------------- IsRecorded (kanban/in-progress/add-recorded-predicate.md WI-5)
+    // ----------------- IsRecorded (kanban/completed/add-recorded-predicate.md WI-5)
 
     [Fact]
     public void PredicateEvaluator_IsRecorded_present_returns_true_whatever_the_input_form()

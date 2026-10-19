@@ -1,5 +1,5 @@
 // The Inline projection for the pilot-group rows of the `people` read model —
-// kanban/in-progress/pilot-groups.md WI-6, wrapping Application's
+// kanban/completed/pilot-groups.md WI-6, wrapping Application's
 // PilotGroupProjection.Apply fold (WI-4). The rows join the `people` read
 // model (Gate G0′ Option A, the PersonIdentityRow LADR-0004 §D2
 // precedent), not a fifth read model; the (OwnerId, Name) compound unique

@@ -178,7 +178,7 @@ public sealed record ParameterBinding
 
 /// <summary>
 /// One instrument in use, binding a reading scale to the named metric it was
-/// read against — kanban/backlog/tape-points-landing-seeds.md WI-3 (owner
+/// read against — kanban/completed/tape-points-landing-seeds.md WI-3 (owner
 /// decision 3). A competition declares a SET of these (possibly empty);
 /// each measurement names one of them or none. The scale is a snapshot, the
 /// way AdoptedRules snapshots the class definition: an audit of a reading
@@ -365,7 +365,7 @@ public sealed record Group
     /// presence proves, absence never disproves); there is no per-competition
     /// default and no auto-generated identity mapping, because the domain
     /// never infers a spot from sequence position (decision D2,
-    /// kanban/in-progress/lane-assignment.md). Assignments are explicit data,
+    /// kanban/completed/lane-assignment.md). Assignments are explicit data,
     /// replaced whole by each <see cref="GroupSpotsAssigned"/>, and a
     /// withdrawal after assignment leaves the entry recorded, reading as
     /// vacant on the read side (D4).
@@ -432,7 +432,7 @@ public sealed record Round
 /// kept that way deliberately. Vocabulary in folded state is
 /// <c>"drawn" | "accepted"</c>: a rejected draw's phase is REMOVED from Phases
 /// entirely (Phases holds only live phases — decision D2,
-/// kanban/in-progress/draw-acceptance-redraw.md), so no "rejected" value ever
+/// kanban/completed/draw-acceptance-redraw.md), so no "rejected" value ever
 /// appears here.
 /// </summary>
 public sealed record Draw
@@ -455,7 +455,7 @@ public sealed record Phase
 
     /// <summary>
     /// Audit-only SHOULD-minimum warnings recorded at draw time
-    /// (kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-2) —
+    /// (kanban/completed/should-level-minima-warn-dont-refuse.md WI-2) —
     /// retained from <see cref="PhaseDrawn.Warnings"/>, so the existing
     /// <c>GET /competition</c> query surfaces them with no new endpoint.
     /// Empty on every shall-hard path and every pre-WI-2 draw.
@@ -694,7 +694,7 @@ public sealed record Competition
     }
 
     // Removal, not a status write: Phases holds only live phases (decision D2,
-    // kanban/in-progress/draw-acceptance-redraw.md), which is what lets the
+    // kanban/completed/draw-acceptance-redraw.md), which is what lets the
     // draw decide functions (DrawPhase, PrescribeDraw) address the replacement
     // draw correctly with no edit and what reopens registration and unscoped
     // parameter binds automatically. Reason is audit-only — TaskRoundAnnulled's
@@ -744,7 +744,7 @@ public sealed record Competition
 
     // Whole-replacement semantics: the payload is the complete mapping and
     // replaces whatever was there (decision D3,
-    // kanban/in-progress/lane-assignment.md) — a group not named by the event
+    // kanban/completed/lane-assignment.md) — a group not named by the event
     // is untouched, and a rejection of the draw discards the whole phase with
     // every assignment on it.
     public Competition Apply(GroupSpotsAssigned @event) =>
@@ -991,7 +991,7 @@ public sealed record Competition
     }
 
     // Draw-lifecycle instance decide functions — WI-2
-    // (kanban/in-progress/draw-acceptance-redraw.md). Defect-chain style, like
+    // (kanban/completed/draw-acceptance-redraw.md). Defect-chain style, like
     // RegisterCompetitor/WithdrawCompetitor above: no later check needs an
     // earlier check's value beyond the live phase they all share. Both act on
     // THE LIVE PHASE — the single element of Phases (the story's P1 proves
@@ -1084,7 +1084,7 @@ public sealed record Competition
             }));
     }
 
-    // Instance decide functions — kanban/backlog/tape-points-landing-seeds.md
+    // Instance decide functions — kanban/completed/tape-points-landing-seeds.md
     // WI-3 (owner decisions 3, 4, 8). The per-competition declaration of the
     // SET of instruments in use, each binding a tape to a named metric — an
     // event, like ParameterBinding, precisely because re-scoring must
@@ -1433,7 +1433,7 @@ public sealed record Competition
     /// <summary>
     /// Sets the live phase's schedule explicitly — the prescribed-draw path
     /// beside <see cref="DrawPhase"/>
-    /// (kanban/in-progress/prescribed-draw-import.md WI-1). Emits the same
+    /// (kanban/completed/prescribed-draw-import.md WI-1). Emits the same
     /// <see cref="PhaseDrawn"/> event, with provenance in
     /// <see cref="PhaseDrawn.PrescribedBy"/>; group and round ordinals are
     /// assigned by position and members are stored in the supplied flying
@@ -1637,7 +1637,7 @@ public sealed record Competition
 
             if (size < minPerGroup)
             {
-                // WI-2 (kanban/in-progress/should-level-minima-warn-dont-refuse.md):
+                // WI-2 (kanban/completed/should-level-minima-warn-dont-refuse.md):
                 // a SHOULD-level minimum prescribes with a recorded
                 // warning; a shall minimum (the default — every existing
                 // path) refuses exactly as before. The sub-2 floor above
@@ -1955,7 +1955,7 @@ public sealed record Competition
                 }
                 else if (minPerGroup > field.Length)
                 {
-                    // WI-2 (kanban/in-progress/should-level-minima-warn-dont-refuse.md
+                    // WI-2 (kanban/completed/should-level-minima-warn-dont-refuse.md
                     // G4): a SHOULD-level round minimum warns through — the
                     // draw proceeds (DrawPhase's generator already emits the
                     // single-group shape; a prescription's groups are checked
@@ -2009,7 +2009,7 @@ public sealed record Competition
     // The entry's ReflightRole is data, not a ruling this aggregate makes:
     // whether a competitor is entitled or a filler is a witnessed CD ruling
     // recorded as the role at open and as Reason on the reflight append
-    // (kanban/in-progress/reflight-groups.md WI-3) — Competition cannot
+    // (kanban/completed/reflight-groups.md WI-3) — Competition cannot
     // adjudicate it, any more than it can hold Entry data.
     //
     // countsForRoundOrdinal/reason (reflight-aggregate-destination.md WI-2)
@@ -2045,7 +2045,7 @@ public sealed record Competition
                 "openEntry.phaseNotDrawn", "No phase has been drawn with this ordinal.");
         }
 
-        // D4 (kanban/in-progress/draw-acceptance-redraw.md): the competition
+        // D4 (kanban/completed/draw-acceptance-redraw.md): the competition
         // begins at acceptance, not at the draw — glossary "once accepted, the
         // competition can begin". Gating on the REFERENCED phase's status (not
         // "any accepted draw exists") is equivalent under P1 and truthful per
@@ -2289,7 +2289,7 @@ public sealed record Competition
                 new TaskRoundReopened(phaseOrdinal, roundOrdinal, taskRoundOrdinal, reason, at));
     }
 
-    // Instance decide function — WI-2 (kanban/in-progress/reflight-groups.md).
+    // Instance decide function — WI-2 (kanban/completed/reflight-groups.md).
     // Early-return style, like DrawPhase/OpenEntry: later checks need the rule
     // and the resolved MinNewGroupSize that earlier ones computed, and the
     // happy path needs the resolved rule again to build the event.
@@ -2417,7 +2417,7 @@ public sealed record Competition
             new ReflightGroupAppended(phaseOrdinal, roundOrdinal, taskRoundOrdinal, group, reason, at));
     }
 
-    // Instance decide function — WI-2 (kanban/in-progress/lane-assignment.md).
+    // Instance decide function — WI-2 (kanban/completed/lane-assignment.md).
     // Early-return style, like AppendReflightGroup beside it. Decisions D1–D4
     // of that story: D1 — one generic spot label, a distinct positive integer
     // per live member, not required contiguous (a broken lane skipped is the
@@ -2544,7 +2544,7 @@ public sealed record Competition
             ?.TaskRounds.FirstOrDefault(tr => tr.Ordinal == taskRoundOrdinal);
 
     // Both draw-lifecycle commands act on THE LIVE PHASE — the single element
-    // of Phases (kanban/in-progress/draw-acceptance-redraw.md, P1: at most one).
+    // of Phases (kanban/completed/draw-acceptance-redraw.md, P1: at most one).
     private Phase? LivePhase() =>
         Phases.IsEmpty ? null : Phases.Single();
 
@@ -2725,7 +2725,7 @@ public sealed record Competition
         return Result<Finalised>.Success(new Finalised(finalisation));
     }
 
-    // Instance decide function — WI-4 (kanban/in-progress/annul-and-penalise-the-second-entry-thread.md).
+    // Instance decide function — WI-4 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
     // Defect-chain style, like WithdrawCompetitor: no later check needs a value
     // an earlier one computed. Reads AdoptedRules.Definition.Penalties from its
     // own state — the same self-service read OpenEntry makes of AdoptedRules;
@@ -3041,7 +3041,7 @@ public sealed record Competition
             : null;
 
     // Frozen means the live draw is ACCEPTED, not merely drawn (D6,
-    // kanban/in-progress/draw-acceptance-redraw.md): a competitor who turns up
+    // kanban/completed/draw-acceptance-redraw.md): a competitor who turns up
     // after the draw can still be registered until the CD stands behind it.
     // Withdrawal stays ungated forever (WithdrawCompetitor's note above;
     // aggregate-roots.md §3's field-freeze note unchanged). Shares
@@ -3087,7 +3087,7 @@ public sealed record Competition
     // See ValidateFieldNotFrozen above for the other consumer of
     // HasAnAcceptedDraw — this asks whether THIS PARAMETER is settled, not
     // whether the field is closed, and keeps its own code for it. Frozen at
-    // acceptance too (D7, kanban/in-progress/draw-acceptance-redraw.md):
+    // acceptance too (D7, kanban/completed/draw-acceptance-redraw.md):
     // rebinding minPerGroup between reject and redraw may be precisely why
     // the CD rejected. Scoped to CompetitionSetup only: a BeforeFlying
     // parameter (e.g. F5K's nlh) is legitimately bound even after acceptance.
@@ -3100,7 +3100,7 @@ public sealed record Competition
     }
 
     // One accepted-draw check shared by both freeze validators (D6/D7) so the
-    // two cannot drift — kanban/in-progress/draw-acceptance-redraw.md.
+    // two cannot drift — kanban/completed/draw-acceptance-redraw.md.
     private bool HasAnAcceptedDraw() =>
         Phases.Any(p => p.Draw.Status == "accepted");
 
@@ -3141,7 +3141,7 @@ public sealed record Competition
         // Any-consumes: a round of N task-rounds (F3B: A, B, C) is in scope for
         // a parameter when at least one of its tasks consumes it. Permissive by
         // design — a future per-task PerRound parameter stays usable without a
-        // change here (kanban/in-progress/ss_multi-task-round-draws.md WI-2).
+        // change here (kanban/completed/ss_multi-task-round-draws.md WI-2).
         var tasks = round.TaskRounds
             .Select(tr => AdoptedRules.Definition.Phases.SelectMany(p => p.Tasks).First(t => t.Code == tr.TaskRef))
             .ToList();
@@ -3181,7 +3181,7 @@ public sealed record Competition
         return null;
     }
 
-    // Team decide functions — WI-3 (kanban/in-progress/teams-mvp.md).
+    // Team decide functions — WI-3 (kanban/completed/teams-mvp.md).
     // Defect-chain style, like WithdrawCompetitor/RecordPenalty: no later check
     // needs a value an earlier one computed. Two standing rules, both settled
     // with the owner (decision 6):

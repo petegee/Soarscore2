@@ -1,4 +1,4 @@
-// kanban/in-progress/competition-event-log-endpoint.md WI-1/WI-2/WI-4.
+// kanban/completed/competition-event-log-endpoint.md WI-1/WI-2/WI-4.
 // Mirrors GetCompetitionHandlerTests.cs's fake-driven style: fake event store,
 // entry_index and people query, no store, no HTTP. (The repo's doubles are
 // namespace-local by precedent, so the aliases below disambiguate them.)

@@ -1,4 +1,4 @@
-// kanban/in-progress/pre-normalisation-score-view-field.md WI-2. Covers
+// kanban/completed/pre-normalisation-score-view-field.md WI-2. Covers
 // ScoreTaskRoundHandler directly against a FakeEventStore + FakeEntryQuery,
 // same style as Queries/Entries/FindEntriesHandlerTests.cs. The handler runs
 // the REAL pipeline — CompetitionLoader -> EntryCollector -> ScoringService
@@ -189,7 +189,7 @@ public class ScoreTaskRoundHandlerTests
     /// <summary>The one-competition seeding plus one flown Entry per competitor,
     /// each capturing exactly its own (metric, value) pairs — the absence shapes
     /// need per-competitor capture plans
-    /// (kanban/in-progress/metric-absence-semantics.md WI-3).</summary>
+    /// (kanban/completed/metric-absence-semantics.md WI-3).</summary>
     private static (
         FakeEventStore Store,
         CompetitionId CompetitionId,
@@ -357,7 +357,7 @@ public class ScoreTaskRoundHandlerTests
     }
 
     // ------------------------------------------------- per-term breakdown
-    // (kanban/in-progress/per-term-score-breakdown.md WI-4): the view carries
+    // (kanban/completed/per-term-score-breakdown.md WI-4): the view carries
     // the engine's own per-term awards per flight, verbatim — the client
     // renders String(value), never a reading→points lookup of its own.
 
@@ -726,7 +726,7 @@ public class ScoreTaskRoundHandlerTests
     }
 
     // ------------------------------------------------- turn-around / window warnings
-    // (kanban/backlog/turn-around-window-score-validation.md WI-2): the view
+    // (kanban/completed/turn-around-window-score-validation.md WI-2): the view
     // carries the engine's per-entry warnings (WI-1) verbatim — code + message
     // as-is, scores untouched.
 

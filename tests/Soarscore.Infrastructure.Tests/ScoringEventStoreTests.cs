@@ -98,7 +98,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
     }
 
     /// <summary>
-    /// D4 (kanban/in-progress/draw-acceptance-redraw.md): an entry cannot open
+    /// D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot open
     /// against a drawn-but-not-accepted competition — every scenario below
     /// captures flights, so the CD accepts right after the draw.
     /// </summary>
@@ -226,7 +226,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
     [Fact]
     public async Task ScoreTaskRoundHandler_returns_an_entitled_reflight_as_a_second_row_for_the_same_group()
     {
-        // kanban/in-progress/reflight-groups.md WI-7: a group holding an
+        // kanban/completed/reflight-groups.md WI-7: a group holding an
         // Original and an Entitled entry from one competitor returns two rows,
         // each with its own Role and the correct winner — the collapse to one
         // score is the aggregate's job, not this per-group view's.

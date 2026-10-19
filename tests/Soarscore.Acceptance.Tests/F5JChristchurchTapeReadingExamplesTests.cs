@@ -1,4 +1,4 @@
-// WI-2 item 7 of kanban/in-progress/f5j-christchurch-parallel-run-witness.md —
+// WI-2 item 7 of kanban/completed/f5j-christchurch-parallel-run-witness.md —
 // fixture example tests over the parent story's landed contract
 // (tape-points-landing-seeds.md WI-0–WI-5: POST /declare-instruments,
 // CaptureMeasurement's optional Instrument, TapeComposition.Compose).

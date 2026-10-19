@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. Covers the scoring-side team command
+// kanban/completed/teams-mvp.md WI-6. Covers the scoring-side team command
 // handlers (DefineScoringTeam, AssignScoringTeamMembership,
 // ClearScoringTeamMembership, ConfigureTeamClassification) directly against a
 // FakeEventStore — same style as WithdrawCompetitorHandlerTests.cs. The decide

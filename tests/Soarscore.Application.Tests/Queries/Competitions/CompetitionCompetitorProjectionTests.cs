@@ -1,4 +1,4 @@
-// kanban/backlog/ss_capture-policy-modes.md WI-1's own "Verify": feed
+// kanban/completed/ss_capture-policy-modes.md WI-1's own "Verify": feed
 // CompetitorRegistered / CompetitorWithdrawn through
 // CompetitionCompetitorProjection.Apply and check the minted/updated row,
 // then feed an out-of-scope event type and assert pass-through rather than a

@@ -1,4 +1,4 @@
-// kanban/in-progress/prescribed-draw-import.md WI-6 — step definitions for
+// kanban/completed/prescribed-draw-import.md WI-6 — step definitions for
 // Features/PrescribingADraw.feature: the prescribed-draw path end to end over
 // real HTTP (prescribe → read back → reject → re-prescribe → accept), the
 // competitorMissing defect surfaced as a problem detail, and the TaskRef-

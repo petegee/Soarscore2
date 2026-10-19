@@ -1,4 +1,4 @@
-// kanban/in-progress/prescribed-draw-import.md WI-5 — the store-backed proof
+// kanban/completed/prescribed-draw-import.md WI-5 — the store-backed proof
 // of the prescription lifecycle end to end: create -> register -> PRESCRIBE
 // -> accept / reject -> re-prescribe -> enter, plus the two properties the
 // story adds beyond DrawAcceptanceEventStoreTests' lifecycle: the appended

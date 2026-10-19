@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. Owner decision 5's read side: the draw
+// kanban/completed/teams-mvp.md WI-6. Owner decision 5's read side: the draw
 // returns the least-bad draw (minimum protection violations) and the
 // violations become visible here instead of blocking the draw — the CD accepts
 // or rejects through the existing draw accept/reject path with this in hand.

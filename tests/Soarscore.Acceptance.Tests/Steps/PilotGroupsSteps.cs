@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-8 — step definitions for
+// kanban/completed/pilot-groups.md WI-8 — step definitions for
 // Features/PilotGroups.feature: the organiser creates an "NZ pilots" group,
 // adds members, and builds a competition field *from* it — issuing the
 // existing POST /register-competitor once per chosen member — then

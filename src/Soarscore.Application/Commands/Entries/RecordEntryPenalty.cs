@@ -1,4 +1,4 @@
-// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-7. The
+// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. The
 // Entry-scoped penalty command: the two-load shape from AmendMeasurementHandler
 // — the Entry for its state, the Competition (via the Entry's own coordinate)
 // for the adopted class's declared penalties. The Penalty is constructed here

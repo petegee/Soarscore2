@@ -11,7 +11,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide- and fold-function tests for <see cref="Competition.RecordTieBreakOutcome"/> —
-/// kanban/in-progress/operational-tie-break-resolution.md WI-1. One fact per
+/// kanban/completed/operational-tie-break-resolution.md WI-1. One fact per
 /// defect code plus the happy paths, mirroring RecordReflightRulingDecideTests's
 /// corpus-driven construction (the draw is bypassed; the Phase/Round/TaskRound/
 /// Group shape is hand-built directly). The accepting classes are the corpus's

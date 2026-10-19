@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. Covers GetDrawProtectionDiagnosticsHandler
+// kanban/completed/teams-mvp.md WI-6. Covers GetDrawProtectionDiagnosticsHandler
 // directly against a FakeEventStore, with the live phase built through the
 // Competition aggregate's own decide functions. The story's assertions: empty
 // when there are none, populated (group ordinal + the two competitor refs) when

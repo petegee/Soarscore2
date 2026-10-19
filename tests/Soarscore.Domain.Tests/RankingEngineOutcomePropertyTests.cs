@@ -8,7 +8,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Invariant O (kanban/in-progress/operational-tie-break-resolution.md,
+/// Invariant O (kanban/completed/operational-tie-break-resolution.md,
 /// verbatim): "For any field of active competitors, any stated ladder
 /// producing a pending group G sharing place P, and any outcome O recorded
 /// over exactly G's members: (1) the multiset of places over all active

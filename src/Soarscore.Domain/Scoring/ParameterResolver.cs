@@ -254,7 +254,7 @@ public static class ParameterResolver
     /// Resolve a task's <see cref="GroupConstraint"/> to its concrete minimum
     /// plus the authored hardness (absent hardness is
     /// <see cref="PublishedClassDefinition.MinEnforcement.Shall"/>) —
-    /// kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-1. A
+    /// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1. A
     /// ParameterRef minimum inherits the constraint's hardness; the bound
     /// number carries no verb of its own. Throws
     /// <see cref="UnresolvedParameterException"/> exactly as

@@ -1,4 +1,4 @@
-// kanban/backlog/ss_capture-policy-modes.md WI-1. The Inline projection for
+// kanban/completed/ss_capture-policy-modes.md WI-1. The Inline projection for
 // the competitor rows of the `competitions` read model — Application's
 // CompetitionCompetitorProjection.Apply is the portable fold, this file is
 // the jasperfx-shared-store-contracts.md WI-3 split around it: a

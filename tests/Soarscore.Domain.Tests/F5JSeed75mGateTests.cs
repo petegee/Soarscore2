@@ -8,7 +8,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// WI-1 of kanban/in-progress/f5j-christchurch-parallel-run-witness.md
+/// WI-1 of kanban/completed/f5j-christchurch-parallel-run-witness.md
 /// (decision 3): canonical F5J encodes 5.5.11.7 d ("nose not at rest within
 /// 75 m of the designated landing spot" → flight = 0, docs/rules/f5j.md:37)
 /// via a landedWithin75m Flag plus a flightValidWhen gate on both tasks,

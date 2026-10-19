@@ -1,4 +1,4 @@
-// kanban/in-progress/ss_multi-task-round-draws.md WI-5 — the store-backed
+// kanban/completed/ss_multi-task-round-draws.md WI-5 — the store-backed
 // payoff tests for multi-task round draws (F3B, tasksPerRound: 3), against a
 // real PostgreSQL via Testcontainers or SQLite via Fisher. Same style as
 // CatalogueDrawEventStoreTests.cs / PrescribeDrawEventStoreTests.cs: the real
@@ -239,7 +239,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
             .HandleAsync(new DrawPhase(competitionId, RoundCount), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
-        // Entries need an accepted draw (D4, kanban/in-progress/draw-acceptance-redraw.md).
+        // Entries need an accepted draw (D4, kanban/completed/draw-acceptance-redraw.md).
         var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock())
             .HandleAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");

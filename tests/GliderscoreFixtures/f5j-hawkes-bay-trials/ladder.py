@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ranking-oracle derivation of record for fixture f5j-hawkes-bay-trials (CompNo 135).
 
-Story: kanban/in-progress/grow-corpus-nz-master-five-fixtures.md WI-3 (ranking
+Story: kanban/completed/grow-corpus-nz-master-five-fixtures.md WI-3 (ranking
 oracle, default `reconstructed-ladder` per the hybrid decision recorded in
 kanban/completed/gliderscore-golden-fixture-pipeline.md "Ranking oracle —
 decided 2026-08-25 (hybrid)"). No GliderScore report transcript exists for this

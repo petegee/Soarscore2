@@ -1,4 +1,4 @@
-// kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-1.
+// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1.
 //
 // The hardness datum (GroupConstraint.MinEnforcement) is vocabulary +
 // resolution + JSON only: absent behaves exactly as today (Shall), present

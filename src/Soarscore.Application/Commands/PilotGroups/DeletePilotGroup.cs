@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-3. Deleting a group with members is
+// kanban/completed/pilot-groups.md WI-3. Deleting a group with members is
 // allowed; the members (people) are unaffected, and nothing references a
 // group, so the delete cascades nowhere. Owner isolation as in
 // RenamePilotGroup.cs.

@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-groups.md WI-9 ("Store-backed") — the store-backed
+// kanban/completed/reflight-groups.md WI-9 ("Store-backed") — the store-backed
 // test for AppendReflightGroup, mirroring TaskRoundLifecycleEventStoreTests.cs
 // exactly: real handlers, read-back through GetCompetitionHandler so the fold
 // is fresh (that file's header, lines 5-17, states why).

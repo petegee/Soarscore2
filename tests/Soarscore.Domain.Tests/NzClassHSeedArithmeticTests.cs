@@ -8,7 +8,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Targeted arithmetic locks for the NZ Class H seed (Thermal 2 Metre,
-/// kanban/in-progress/nz-class-h-thermal-2m-seed.md WI-5), driven through the
+/// kanban/completed/nz-class-h-thermal-2m-seed.md WI-5), driven through the
 /// same black-box harness as NzNdcSeedArithmeticTests: seed TaskDefinitions
 /// resolved through ParameterResolver, evaluated by FlightInterpreter.
 ///

@@ -1,4 +1,4 @@
-// Tie-break policy — kanban/in-progress/tie-break-policy-in-class-definition.md
+// Tie-break policy — kanban/completed/tie-break-policy-in-class-definition.md
 // (D2), retiring docs/soaring-domain-class-diagram.md's closing note
 // "Tie-breaking is not yet modelled".
 //

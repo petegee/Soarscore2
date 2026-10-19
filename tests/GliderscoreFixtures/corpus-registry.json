@@ -27,7 +27,7 @@
       "evidenceLinks": [
         "overall-results-transcript.csv",
         "team-results-transcript.csv",
-        "kanban/in-progress/f3j-international-parallel-run-retriage.md decision 4"
+        "kanban/completed/f3j-international-parallel-run-retriage.md decision 4"
       ],
       "replay": {
         "roundParameterBinds": [
@@ -99,7 +99,7 @@
       "comparison": { "grains": ["raw", "normalised", "ranking"] },
       "evidenceLinks": [
         "ladder.py (TaskLastRound = MAX(RoundNo where Updated='True'))",
-        "kanban/in-progress/f5j-christchurch-parallel-run-witness.md WI-2"
+        "kanban/completed/f5j-christchurch-parallel-run-witness.md WI-2"
       ],
       "replay": {
         "parallelRun": {

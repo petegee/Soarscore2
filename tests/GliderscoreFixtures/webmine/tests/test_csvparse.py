@@ -2,7 +2,7 @@
 """Unit + property tests for the webmine download-CSV parser (csvparse).
 
 Self-contained: no imports from test_gsclient. Properties target the WI-3
-invariants from kanban/in-progress/gliderscore-webmine-tool.md — no silent
+invariants from kanban/completed/gliderscore-webmine-tool.md — no silent
 column reordering, record count equals parsed line count, strictness closure
 (any structural corruption raises CsvParseError). The wire contract was
 validated against the story §"Validation of the mining approach" and then

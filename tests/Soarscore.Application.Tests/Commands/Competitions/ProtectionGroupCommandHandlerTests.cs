@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. Covers the protection-side team command
+// kanban/completed/teams-mvp.md WI-6. Covers the protection-side team command
 // handlers (DefineProtectionGroup, AddProtectionGroupMember,
 // RemoveProtectionGroupMember) directly against a FakeEventStore — the
 // ScoringTeamCommandHandlerTests.cs style. Beyond defect propagation, the

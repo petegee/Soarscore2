@@ -1,4 +1,4 @@
-// kanban/in-progress/lane-assignment.md WI-8. The scenario-scoped state that
+// kanban/completed/lane-assignment.md WI-8. The scenario-scoped state that
 // lets Features/AssigningSpots.feature reuse the shared draw-acceptance Givens
 // verbatim ("a published F5J rulebook for draw acceptance", "a
 // draw-acceptance competition with N registered competitors", the drawn-and-

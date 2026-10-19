@@ -14,7 +14,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Property tests for the presence-gated validity (recordedness) semantics —
-/// WI-5 of kanban/in-progress/add-recorded-predicate.md, the three invariants
+/// WI-5 of kanban/completed/add-recorded-predicate.md, the three invariants
 /// named at planning, over one F5J-NDC-shaped task (RecordednessFixtures at the
 /// foot of this file, written with the seed authoring factories the corpus
 /// uses):
@@ -53,7 +53,7 @@ namespace Soarscore.Domain.Tests;
 /// are generated like the precedent's sweep — the zeroed flight's slot
 /// consumption is only observable under selection, never in the raw sum alone.
 ///
-/// Mutation-proven teeth (kanban/in-progress/add-recorded-predicate.md WI-5):
+/// Mutation-proven teeth (kanban/completed/add-recorded-predicate.md WI-5):
 /// removing the IsRecorded carve-out from
 /// FlightMetricResolution.ResolveAndInterpret's tier-2 loop turns invariants 1
 /// and 3 red (a height-missing flight pends instead of zeroing); arming
@@ -66,7 +66,7 @@ public class IsRecordedPredicatePropertyTests
     // ================================================== invariant 1: partial capture
 
     /// <summary>
-    /// P-PartialCapture (amended; kanban/in-progress/add-recorded-predicate.md
+    /// P-PartialCapture (amended; kanban/completed/add-recorded-predicate.md
     /// WI-5, invariant 1): for any generated selection kind and any generated
     /// per-flight capture subset, scoring the entry AS CAPTURED is
 ///     observationally identical to scoring the twin entry where every
@@ -148,7 +148,7 @@ public class IsRecordedPredicatePropertyTests
     // ================================================== invariant 2: digest equivalence
 
     /// <summary>
-    /// P-DigestEquivalence (kanban/in-progress/add-recorded-predicate.md WI-5,
+    /// P-DigestEquivalence (kanban/completed/add-recorded-predicate.md WI-5,
     /// invariant 2): over generated measurement/amendment sets,
     /// IsRecorded(M) evaluates exactly as the amendment-resolved digest
     /// contains M — the plain dictionary lookup IS the recordedness fact
@@ -244,7 +244,7 @@ public class IsRecordedPredicatePropertyTests
     // ================================================== invariant 3: pend-then-zero
 
     /// <summary>
-    /// P-PendThenZero (kanban/in-progress/add-recorded-predicate.md WI-5,
+    /// P-PendThenZero (kanban/completed/add-recorded-predicate.md WI-5,
     /// invariant 3 — settled decision 6): a flight missing BOTH an
     /// IsRecorded-referenced metric and an ordinary referenced metric pends on
     /// the ordinary one — flightTime, first in the shape's declared order

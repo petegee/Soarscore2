@@ -1,4 +1,4 @@
-// kanban/in-progress/catalogue-choice-draws-plan.md WI-6 — the store-backed
+// kanban/completed/catalogue-choice-draws-plan.md WI-6 — the store-backed
 // payoff tests for catalogue-choice draws, against a real PostgreSQL via
 // Testcontainers. Same style as DrawPhaseEventStoreTests.cs /
 // BindParameterEventStoreTests.cs: calls the real handlers directly against
@@ -220,7 +220,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
             new DrawPhase(competitionId, 2, taskRefs), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
-        // D4 (kanban/in-progress/draw-acceptance-redraw.md): entries need an
+        // D4 (kanban/completed/draw-acceptance-redraw.md): entries need an
         // accepted draw. Tests 1-3 above deliberately never accept — they are
         // the regression guard for a drawn-but-not-accepted competition still
         // reading correctly; this one opens entries, so it accepts.

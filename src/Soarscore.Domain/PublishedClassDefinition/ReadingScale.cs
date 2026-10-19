@@ -1,4 +1,4 @@
-// The reading scale — kanban/backlog/tape-points-landing-seeds.md WI-1.
+// The reading scale — kanban/completed/tape-points-landing-seeds.md WI-1.
 //
 // A reading scale is a declared instrument's scale: an ordered set of marks,
 // each mapping a reading to a distance band, plus a distinguished off-scale

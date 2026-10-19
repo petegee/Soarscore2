@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. The AddProtectionGroupMember template —
+// kanban/completed/teams-mvp.md WI-6. The AddProtectionGroupMember template —
 // the decide's phase gate (removeProtectionMember.drawExists) is the same
 // "reject the draw first" rule, and the membership-must-exist check sits there
 // too.

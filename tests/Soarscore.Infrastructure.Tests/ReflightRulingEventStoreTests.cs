@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-scoring-rulings.md WI-6 ("Store-backed") — the
+// kanban/completed/reflight-scoring-rulings.md WI-6 ("Store-backed") — the
 // store-backed test for RecordReflightRuling, mirroring
 // ReflightGroupEventStoreTests.cs exactly: real handlers, read-back through
 // GetCompetitionHandler so the fold is fresh (that file's header, lines 5-17,

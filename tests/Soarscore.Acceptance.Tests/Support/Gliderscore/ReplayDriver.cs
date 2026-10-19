@@ -1,4 +1,4 @@
-// kanban/in-progress/gliderscore-replay-and-compare-harness.md WI-1 — the
+// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — the
 // replay half of the steel thread. Drives one fixture through the PUBLIC
 // command surface only (every write goes over AcceptanceFixture.Client via
 // ApiClient, same JSON options as the Api): publish class definition, create
@@ -368,7 +368,7 @@ public sealed class ReplayDriver(HttpClient client)
         {
             if (parameter.DefaultValue is null)
             {
-                // kanban/in-progress/f3j-international-parallel-run-retriage.md
+                // kanban/completed/f3j-international-parallel-run-retriage.md
                 // decision 6 — KNOWN-UNEXERCISED SKIP, checked before the
                 // unknown-parameter throw below: "carryPenalties" binds
                 // NOTHING. Flag kind; the decimal-typed bind pipeline would
@@ -1170,7 +1170,7 @@ public sealed class ReplayDriver(HttpClient client)
 
     // WI-4 — the infraction type f3k-sample-comp's class definition declares
     // for its Scores.Penalty column (post-sum per-pilot competition penalty).
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps can record penalties.
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps can record penalties.
     internal const string CompetitionPenaltyInfractionType = "competitionPenalty";
 
     /// <summary>
@@ -1363,7 +1363,7 @@ public sealed class ReplayDriver(HttpClient client)
     /// silent mis-score — the NLH is the origin of every launch band in the
     /// class, so a divergent round would re-price every flight in it.
     /// </summary>
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record Given prescribes the same schedule.
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record Given prescribes the same schedule.
     internal static IReadOnlyDictionary<int, string> TaskByRound(GliderscoreFixture fixture)
     {
         if (IsF5KFamily(fixture))
@@ -1443,7 +1443,7 @@ public sealed class ReplayDriver(HttpClient client)
     /// never bite this fixture's recorded data: every recorded slot set fits
     /// inside its reduced window with margin, so no cell needs ledgering.
     /// </summary>
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps resolve the same slot columns.
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps resolve the same slot columns.
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> F3KSlotMap =
         new Dictionary<string, IReadOnlyList<string>>
         {
@@ -1587,7 +1587,7 @@ public sealed class ReplayDriver(HttpClient client)
         return captures.Count == 0 ? null : captures;
     }
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-3 — widened
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — widened
     // private → internal so the literal-record self-check reads the same slot
     // columns as the driver's capture maps (the DecodePackedMinutesSeconds
     // precedent): one name → ScoresRow column mapping, never a second copy.
@@ -1608,7 +1608,7 @@ public sealed class ReplayDriver(HttpClient client)
     /// (Scoring_MOD.vb GetTimeInSeconds via arithmetic story Handoff §3):
     /// seconds = Fix(v/100)·60 + (v − 100·Fix(v/100)). "500.0" → 300 s.
     /// </summary>
-    // kanban/in-progress/literal-record-replay-scenarios.md WI-1 — widened private → internal so the literal-record steps share the one decode.
+    // kanban/completed/literal-record-replay-scenarios.md WI-1 — widened private → internal so the literal-record steps share the one decode.
     internal static decimal DecodePackedMinutesSeconds(decimal packed)
     {
         var minutes = Math.Truncate(packed / 100m);

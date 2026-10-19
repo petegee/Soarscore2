@@ -83,7 +83,7 @@ public sealed record ReflightRule
 /// scoped records act entirely at the task-round stage — Zero* zero the raw
 /// score and DeductPoints deducts pre-normalisation; TaskRound/Competition-
 /// scoped records act on the final aggregate (DeductPoints/Disqualify).
-/// Decision D1: kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md#wi-1.
+/// Decision D1: kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-1.
 /// </summary>
 public sealed record PenaltyEffectSpec(PenaltyEffect Effect, decimal? Points = null);
 
@@ -301,7 +301,7 @@ public sealed record PhaseDefinition
     /// class-level, because the corpus's directives attach to phase rankings and
     /// genuinely differ within one class (F3J's preliminary is silent while its
     /// fly-off states qualifying position) — same grain and reasoning as
-    /// <see cref="Drops"/>. kanban/in-progress/tie-break-policy-in-class-definition.md
+    /// <see cref="Drops"/>. kanban/completed/tie-break-policy-in-class-definition.md
     /// D1/D3.
     /// </summary>
     public ImmutableArray<TieBreakDirective> TieBreaks { get; init; } = [];
@@ -352,7 +352,7 @@ public sealed record ClassDefinition
     /// (deferred-decisions D4 identity default preserved in principle for
     /// unseeded definitions) — this datum is the rulebook-stated route,
     /// never an engine policy
-    /// (kanban/backlog/competition-total-floor-and-fai-floor-audit.md).
+    /// (kanban/completed/competition-total-floor-and-fai-floor-audit.md).
     ///
     /// FAI F5J 5.5.11.12 n verbatim (preliminary-rounds total, negative → 0):
     /// "Penalties shall be listed on the score sheet of the round in which

@@ -12,7 +12,7 @@
   <ItemGroup>
     <PackageVersion Include="AwesomeAssertions" Version="9.5.0" />
     <PackageVersion Include="CsCheck" Version="4.8.0" />
-    <!-- kanban/in-progress/multi-backend-deployment.md WI-1: the SQLite backend.
+    <!-- kanban/completed/multi-backend-deployment.md WI-1: the SQLite backend.
          Fisher 0.7.1 depends on JasperFx.Events 2.48.0 — the same version Marten
          9.24.0 pulls — so the store-agnostic adapter bodies in
          Soarscore.Infrastructure serve both without a bump on either side.

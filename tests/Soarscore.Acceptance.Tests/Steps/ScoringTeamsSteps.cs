@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-8 — step definitions for
+// kanban/completed/teams-mvp.md WI-8 — step definitions for
 // Features/ScoringTeams.feature: the one Given/When/Then scenario that walks a
 // team-classified competition end to end — teams and memberships (one
 // non-contributing member, the defending-champion shape), protection, draw

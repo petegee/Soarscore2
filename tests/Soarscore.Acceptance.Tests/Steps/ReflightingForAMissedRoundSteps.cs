@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-aggregate-destination.md WI-3 ("Acceptance BDD,
+// kanban/completed/reflight-aggregate-destination.md WI-3 ("Acceptance BDD,
 // parallel with WI-4") — step definitions for
 // Features/ReflightingForAMissedRound.feature. Every step drives real HTTP
 // against the real Soarscore.Api (AcceptanceFixture.Client), the same

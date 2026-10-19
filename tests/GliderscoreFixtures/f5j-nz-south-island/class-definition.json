@@ -1,7 +1,7 @@
 {
   "name": "Gliderscore F5J (f5j-nz-south-island)",
   "faiDesignation": "",
-  "version": "GliderScore NZ master export, authored per kanban/backlog/nz-fixture-replay-scenarios.md D3; arithmetic proven cell-exact against expected-scores.json (820/820 planning sweep)",
+  "version": "GliderScore NZ master export, authored per kanban/completed/nz-fixture-replay-scenarios.md D3; arithmetic proven cell-exact against expected-scores.json (820/820 planning sweep)",
   "parameters": [],
   "reflight": {
     "entitledScores": "UndefinedRequiresRuling",

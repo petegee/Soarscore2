@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. The WithdrawCompetitor template —
+// kanban/completed/teams-mvp.md WI-6. The WithdrawCompetitor template —
 // clears whatever scoring-team membership the competitor holds, whatever team
 // it named (the decide refuses a clear with nothing to clear). This is the
 // explicit correction that takes a withdrawn member out of their team's

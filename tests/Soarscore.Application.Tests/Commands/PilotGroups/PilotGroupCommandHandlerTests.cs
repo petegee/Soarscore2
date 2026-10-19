@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-3. Handler tests against
+// kanban/completed/pilot-groups.md WI-3. Handler tests against
 // FakeEventStore with a stub ICurrentUser carrying a fixed PersonId and a
 // fake IPeopleQuery: success appends exactly one event at the right version;
 // unknown group → pilotGroup.notFound; unknown member →

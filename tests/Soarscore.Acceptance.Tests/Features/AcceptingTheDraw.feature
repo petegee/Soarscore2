@@ -2,7 +2,7 @@ Feature: Accepting the draw
   A draw is produced at the start of the competition from the registered
   competitors, and can be accepted or rejected and redrawn. Once accepted,
   the competition can begin (docs/soaring-domain-glossary.md). This feature is
-  that sentence end to end — kanban/in-progress/draw-acceptance-redraw.md WI-7.
+  that sentence end to end — kanban/completed/draw-acceptance-redraw.md WI-7.
 
   Scenario: A CD reviews the drawn groups and accepts the draw
     Given a published F5J rulebook for draw acceptance

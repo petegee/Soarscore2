@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-3. The RegisterCompetitor single-read
+// kanban/completed/pilot-groups.md WI-3. The RegisterCompetitor single-read
 // shape: the handler confirms the added person exists (PersonLoader) before
 // deciding — pilotGroup.unknownPerson on miss — because the decide cannot
 // read people. Owner isolation as in RenamePilotGroup.cs; append at

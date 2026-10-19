@@ -1,7 +1,7 @@
 Feature: Prescribing a draw
   A draw can also be set explicitly — which competitors in which group, listed
   in flying order — instead of drawn fresh. This is how an imported competition
-  reproduces its realised draw (kanban/in-progress/prescribed-draw-import.md):
+  reproduces its realised draw (kanban/completed/prescribed-draw-import.md):
   prescribing emits the very same PhaseDrawn event as drawing, so everything
   downstream — acceptance, rejection, replacement — behaves exactly as it does
   on the generated path.

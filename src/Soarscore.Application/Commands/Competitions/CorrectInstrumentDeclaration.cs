@@ -1,4 +1,4 @@
-// kanban/backlog/tape-points-landing-seeds.md WI-3 (owner decisions 3, 4).
+// kanban/completed/tape-points-landing-seeds.md WI-3 (owner decisions 3, 4).
 // The correction path for the declared set of instruments: replaces the set
 // whole, retroactive by re-derivation, retaining reason, author and time —
 // the RulesAmendment shape. Reason is validated in the decide function, not

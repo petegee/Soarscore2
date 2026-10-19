@@ -1,7 +1,7 @@
 {
   "name": "Gliderscore F3K (f3k-june-2020)",
   "faiDesignation": "",
-  "version": "GliderScore NZ master export, comp 54 '2020 June F3K', authored per kanban/in-progress/nz-fixture-replay-scenarios.md D4/WI-6; the 13 GS task codes' arithmetic proven cell-exact against expected-scores.json (417/417 planning sweep across comps 17 and 54); task names for codes other than G and F are unverified (VB source unavailable) and use neutral descriptions; C(1)'s 180 s cap never bites this comp's data (AllUp-family convention, story trap 4); metric precision 0.1 is the tenth-second quantum (f3kDecimalsForTiming=1, story trap 1)",
+  "version": "GliderScore NZ master export, comp 54 '2020 June F3K', authored per kanban/completed/nz-fixture-replay-scenarios.md D4/WI-6; the 13 GS task codes' arithmetic proven cell-exact against expected-scores.json (417/417 planning sweep across comps 17 and 54); task names for codes other than G and F are unverified (VB source unavailable) and use neutral descriptions; C(1)'s 180 s cap never bites this comp's data (AllUp-family convention, story trap 4); metric precision 0.1 is the tenth-second quantum (f3kDecimalsForTiming=1, story trap 1)",
   "parameters": [],
   "reflight": {
     "entitledScores": "UndefinedRequiresRuling",

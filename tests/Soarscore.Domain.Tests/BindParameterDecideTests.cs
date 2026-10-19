@@ -110,7 +110,7 @@ public class BindParameterDecideTests
         result.Code.Should().Be("competition.parameter.valueNotAllowed");
     }
 
-    // kanban/in-progress/draw-acceptance-redraw.md D7: the CompetitionSetup
+    // kanban/completed/draw-acceptance-redraw.md D7: the CompetitionSetup
     // freeze moved from "any phase drawn" to "the live draw accepted", so a
     // rebind between reject and redraw stays possible. The accepted case folds
     // a hand-built DrawAccepted directly — no handler exists at this layer.

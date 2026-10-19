@@ -1,4 +1,4 @@
-// kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-2.
+// kanban/completed/should-level-minima-warn-dont-refuse.md WI-2.
 //
 // Example tests for the SHOULD-vs-shall recalibration: a SHOULD-level minimum
 // prescribes (or draws) with a recorded warning, a shall minimum refuses

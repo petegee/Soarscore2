@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. The plain WithdrawCompetitor
+// kanban/completed/teams-mvp.md WI-6. The plain WithdrawCompetitor
 // read→fold→decide→append template. Naming the SAME team is the
 // eligibility-correction path (flips Contributes — the decide refuses a
 // different team while a membership exists); no draw gate and no finalisation

@@ -1,4 +1,4 @@
-// kanban/in-progress/per-task-group-sizes.md WI-2 — the wire contract of
+// kanban/completed/per-task-group-sizes.md WI-2 — the wire contract of
 // the additive TargetGroupSizes arm. The API binds /draw-phase with the Web
 // JSON defaults (camelCase, Web options), so these tests deserialise the
 // command the same way: an old payload without the arm must still bind with

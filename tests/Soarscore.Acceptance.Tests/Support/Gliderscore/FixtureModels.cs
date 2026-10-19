@@ -1,4 +1,4 @@
-// kanban/in-progress/gliderscore-replay-and-compare-harness.md WI-1 — the
+// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — the
 // deserialised shapes of a GliderScore fixture's JSON files. Only the columns
 // the harness reads are modelled; System.Text.Json ignores the rest, which is
 // the right default for a corpus whose schema block is the verbatim GS table

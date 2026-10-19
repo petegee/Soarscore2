@@ -1,5 +1,5 @@
 Feature: Landing tape as a declared reading scale
-  WI-5 of kanban/backlog/tape-points-landing-seeds.md, on the unchanged
+  WI-5 of kanban/completed/tape-points-landing-seeds.md, on the unchanged
   canonical F3J and F5J classes. A competition may declare no instrument at
   all, and a competition that declares one may still record distances for the
   spots it had no tape for — both forms may mix freely within one group.

@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. The WithdrawCompetitor template. The
+// kanban/completed/teams-mvp.md WI-6. The WithdrawCompetitor template. The
 // By check is the decide's (configureTeamClassification.byBlank), not the
 // handler's: unlike BindParameter/PrescribeDraw, whose By checks are
 // load-bearing before the decide runs, here By is purely the audit breadcrumb

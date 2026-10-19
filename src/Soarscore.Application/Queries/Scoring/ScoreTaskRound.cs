@@ -29,16 +29,16 @@ namespace Soarscore.Application.Queries.Scoring;
 /// <param name="PreNormalisationScore">The engine's unnormalised (pre-normalisation)
 /// score for this row — the value <see cref="RawScore"/> held entering
 /// Normalise, preserved through the overwrite
-/// (kanban/in-progress/pre-normalisation-score-view-field.md#WI-2).</param>
+/// (kanban/completed/pre-normalisation-score-view-field.md#WI-2).</param>
 /// <param name="AwaitingCapture">The row's pending flights' awaited-metric
 /// diagnostics, carried on the engine's TaskResult and surfaced here rather
-/// than re-derived (kanban/in-progress/metric-absence-semantics.md#WI-3) — so
+/// than re-derived (kanban/completed/metric-absence-semantics.md#WI-3) — so
 /// the field readout distinguishes "awaiting capture" from a genuine
 /// no-result. Diagnostics are per TaskResult and rows are per Entry, so a
 /// competitor with two live entries sees each entry's on its own row.</param>
 /// <summary>One score term's awarded contribution on one flight, projected
 /// verbatim from the engine's own <see cref="TermContribution"/>
-/// (kanban/in-progress/per-term-score-breakdown.md#WI-1). Key by
+/// (kanban/completed/per-term-score-breakdown.md#WI-1). Key by
 /// <see cref="MetricRef"/>, not position: term order is an engine detail
 /// (NdcScore law 3). Raw <c>Score</c> terms only — <c>ScoreNormalised</c>
 /// terms evaluate inside normalisation and are out of scope.</summary>
@@ -58,7 +58,7 @@ public sealed record ScoreTermView(
     decimal Points);
 
 /// <summary>One selected flight's per-term breakdown, in that entry's
-/// selection (kanban/in-progress/per-term-score-breakdown.md#WI-1).
+/// selection (kanban/completed/per-term-score-breakdown.md#WI-1).
 /// Per-flight <see cref="ScoreTermView.Points"/> sum to the flight's score
 /// <b>before</b> PerTask-cap correction and <c>RawScore</c> rounding — the
 /// deltas stay server-side, so the column never re-derives
@@ -72,7 +72,7 @@ public sealed record FlightScoreView(
     ImmutableArray<ScoreTermView> Terms);
 
 /// <summary>One engine score warning, projected verbatim for the field readout
-/// (kanban/backlog/turn-around-window-score-validation.md WI-2): NdcScore
+/// (kanban/completed/turn-around-window-score-validation.md WI-2): NdcScore
 /// renders code + message as-is — no arithmetic, no thresholds client-side.
 /// </summary>
 /// <param name="Code">Stable warning code (<c>score.windowSumExceeded</c>,
@@ -89,11 +89,11 @@ public sealed record CompetitorTaskResultView(
     decimal PreNormalisationScore,
     ImmutableArray<PendingFlightDiagnostic> AwaitingCapture,
     /// <summary>The selected flights' per-term breakdowns, verbatim from
-    /// <c>TaskResult.Selection</c> (kanban/in-progress/per-term-score-breakdown.md#WI-1).
+    /// <c>TaskResult.Selection</c> (kanban/completed/per-term-score-breakdown.md#WI-1).
     /// Empty (never null) for <c>NoResult</c> rows — absence, never zero.</summary>
     ImmutableArray<FlightScoreView> Flights,
     /// <summary>The row's plausibility warnings, verbatim from the engine's
-    /// per-entry warnings (kanban/backlog/turn-around-window-score-validation.md#WI-2).
+    /// per-entry warnings (kanban/completed/turn-around-window-score-validation.md#WI-2).
     /// Empty (never null) for clean rows; NoResult rows carry empty. Scores are
     /// never altered by warnings — warn-through only.</summary>
     ImmutableArray<ScoreWarningView> Warnings);

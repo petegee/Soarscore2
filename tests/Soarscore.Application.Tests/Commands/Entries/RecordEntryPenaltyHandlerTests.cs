@@ -1,4 +1,4 @@
-// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
+// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
 // RecordEntryPenaltyHandler directly against a FakeEventStore — the two-load
 // shape from AmendMeasurementHandlerTests.cs (Entry for its state, Competition
 // for the adopted class's declared penalties). The adopted F5K definition

@@ -1,4 +1,4 @@
-// WI-5 of kanban/backlog/tape-points-landing-seeds.md — BDD proof for the
+// WI-5 of kanban/completed/tape-points-landing-seeds.md — BDD proof for the
 // landing tape as a declared reading scale, on the unchanged canonical F3J
 // (50-f3j) and F5J (30-f5j) classes. Step phrasing is unique to this feature
 // (the per-feature self-contained Steps discipline

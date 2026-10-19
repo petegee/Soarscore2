@@ -9,7 +9,7 @@
 // recorded ("not recorded", "missing") and none states a verdict. Nothing here
 // may be phrased or later renamed as "complete".
 //
-// Metric absence (kanban/in-progress/metric-absence-semantics.md WI-3)
+// Metric absence (kanban/completed/metric-absence-semantics.md WI-3)
 // refines the gap lists without touching that law. MissingMetrics stays the
 // pure recorded fact — declared on the task, no measurement recorded. The new
 // AwaitingCapture is its subset scoring actually awaits: referenced by the
@@ -57,10 +57,10 @@ namespace Soarscore.Application.Queries.Scoring;
 /// actually awaits: referenced by the task's predicates/score terms and
 /// declared without an assumed value — the engine pends the flight naming the
 /// first of these (declared order) and fills in as each capture arrives
-/// (kanban/in-progress/metric-absence-semantics.md WI-3). AwaitingCapture is
+/// (kanban/completed/metric-absence-semantics.md WI-3). AwaitingCapture is
 /// also NOT the IsRecorded-referenced metrics — absence on those is the
 /// gate's false and the flight zeroes (5.5.11.7 e), never an await
-/// (kanban/in-progress/add-recorded-predicate.md WI-3). Absence on the rest
+/// (kanban/completed/add-recorded-predicate.md WI-3). Absence on the rest
 /// either resolves to its declared assumed value or scoring never reads it.
 /// Both lists state facts; neither is a verdict.</summary>
 public sealed record FlightGapsView(
@@ -112,7 +112,7 @@ public sealed record GroupRecordingView(
 /// <summary>
 /// One declared metric and its optional assumed value, in the task's declared
 /// order — the class's absence semantics for the metric
-/// (kanban/in-progress/metric-absence-semantics.md WI-3). WhenNotRecorded null
+/// (kanban/completed/metric-absence-semantics.md WI-3). WhenNotRecorded null
 /// means the task declares no assumption: an uncaptured referenced metric
 /// then awaits capture.
 /// </summary>
@@ -221,7 +221,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
         }
 
         // The referenced set is the Domain's structural walk
-        // (FlightMetricResolution — kanban/in-progress/metric-absence-semantics.md
+        // (FlightMetricResolution — kanban/completed/metric-absence-semantics.md
         // WI-3): one resolution point, the same notion of "read by scoring" the
         // engine resolves absences with, never a re-derivation here. The
         // recordedness set (the metrics the IsRecorded predicates read) rides
@@ -253,7 +253,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
 /// metric. Annulled Entries have no result and count as neither recording nor
 /// gapping; a competitor whose only Entry is annulled reads as NotRecorded.
 /// Within the gaps, MissingMetrics is the recorded fact and AwaitingCapture
-/// the subset scoring awaits (kanban/in-progress/metric-absence-semantics.md
+/// the subset scoring awaits (kanban/completed/metric-absence-semantics.md
 /// WI-3) — the referenced set and the declared assumptions arrive as inputs,
 /// so no absence semantics is derived here. AwaitingCapture also excludes the
 /// IsRecorded-referenced metrics (add-recorded-predicate.md WI-3, settled

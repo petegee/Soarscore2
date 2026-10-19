@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-5. Handler-level companion to WI-2
+// kanban/completed/pilot-groups.md WI-5. Handler-level companion to WI-2
 // and the analogue of register-competitor-steel-thread-plan.md WI-4: drives
 // the real async handlers (not just the decides), so these prove the
 // cross-aggregate reads compose with the domain checks into invariants 3

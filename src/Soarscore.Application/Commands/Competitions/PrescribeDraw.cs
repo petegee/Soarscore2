@@ -1,4 +1,4 @@
-// kanban/in-progress/prescribed-draw-import.md WI-3. The plain
+// kanban/completed/prescribed-draw-import.md WI-3. The plain
 // DrawPhase read->fold->decide->append template — no cross-aggregate read:
 // AdoptedRules rides in the stream, and the no-entries precondition is
 // structural — no live phase means no accepted draw, so entries cannot exist.

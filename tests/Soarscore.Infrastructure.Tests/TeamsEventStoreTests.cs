@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-3 — the store-backed proof of the seven
+// kanban/completed/teams-mvp.md WI-3 — the store-backed proof of the seven
 // team events: registration (the alias table line is what makes each event
 // readable on EITHER backend — a missing line fails at runtime on both per
 // LADR-0001 §4.8) plus replay round-trip through the Competition fold.

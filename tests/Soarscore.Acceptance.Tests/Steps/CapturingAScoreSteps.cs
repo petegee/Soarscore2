@@ -162,7 +162,7 @@ public sealed class CapturingAScoreSteps
             Client, "/capture-measurement", new CaptureMeasurement(_entryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
     }
 
-    // WI-6 (kanban/in-progress/out-of-order-flight-entry.md, decision 4): the
+    // WI-6 (kanban/completed/out-of-order-flight-entry.md, decision 4): the
     // explicit launch label. Sequence is "which launch this was", not when it
     // was typed — posting 2 before 1 must be accepted, which is that story's
     // whole point.

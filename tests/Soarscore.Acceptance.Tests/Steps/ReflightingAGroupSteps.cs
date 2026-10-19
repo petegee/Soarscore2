@@ -1,4 +1,4 @@
-// kanban/in-progress/reflight-groups.md WI-10 ("Acceptance") — step definitions
+// kanban/completed/reflight-groups.md WI-10 ("Acceptance") — step definitions
 // for Features/ReflightingAGroup.feature. Every step drives real HTTP against
 // the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
 // ClosingACompetitionSteps.cs established.

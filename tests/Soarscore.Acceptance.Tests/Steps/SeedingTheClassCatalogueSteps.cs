@@ -1,4 +1,4 @@
-// kanban/in-progress/seed-class-corpus-at-startup.md WI-5 — the acceptance
+// kanban/completed/seed-class-corpus-at-startup.md WI-5 — the acceptance
 // proof of startup seeding. The host under test is the run's one
 // WebApplicationFactory, which AcceptanceFixture pointed at the repo's frozen
 // corpus before it built (the same thing the Docker image does with /app/seed);

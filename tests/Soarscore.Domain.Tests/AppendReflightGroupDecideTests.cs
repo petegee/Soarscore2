@@ -11,7 +11,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide-function tests for <see cref="Competition.AppendReflightGroup"/> —
-/// kanban/in-progress/reflight-groups.md WI-2. One fact per defect code plus
+/// kanban/completed/reflight-groups.md WI-2. One fact per defect code plus
 /// the happy path, mirroring TaskRoundLifecycleDecideTests's style. The
 /// draw itself is bypassed — F3K is ChooseFromCatalogue and DrawPhase does not
 /// support every corpus composition — so the Phase/Round/TaskRound/Group shape

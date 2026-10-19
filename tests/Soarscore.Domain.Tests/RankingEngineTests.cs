@@ -8,7 +8,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Black-box sociable tests for RankingEngine (WI-8; tie-break ladder per
-/// kanban/in-progress/tie-break-policy-in-class-definition.md WI-1).
+/// kanban/completed/tie-break-policy-in-class-definition.md WI-1).
 /// Tests simple ranking, ties, disqualified exclusion, and empty input on the
 /// absent-policy display ladder, plus the stated-policy ladder: comparator
 /// rungs, operational surfacing, silence, dormancy and exhaustion.

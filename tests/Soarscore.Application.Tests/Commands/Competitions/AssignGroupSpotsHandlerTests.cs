@@ -1,4 +1,4 @@
-// kanban/in-progress/lane-assignment.md WI-6 (Stage 2). Covers
+// kanban/completed/lane-assignment.md WI-6 (Stage 2). Covers
 // AssignGroupSpotsHandler directly against a FakeEventStore — same style as
 // DrawPhaseHandlerTests.cs: no cross-aggregate read (finding 9 — the decide
 // function re-derives the group's live membership from the fold itself, so

@@ -1,4 +1,4 @@
-// kanban/in-progress/ss_multi-task-round-draws.md WI-6 — the multi-task sweep of
+// kanban/completed/ss_multi-task-round-draws.md WI-6 — the multi-task sweep of
 // the Competition decide functions. Each test draws one F3B round (three
 // task-rounds: A, B, C in definition order) and checks that the operation
 // touches only the task-round it addresses, or that a task-round ordinal is

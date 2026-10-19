@@ -1,4 +1,4 @@
-// kanban/in-progress/draw-acceptance-redraw.md WI-3. The plain DrawPhase
+// kanban/completed/draw-acceptance-redraw.md WI-3. The plain DrawPhase
 // read->fold->decide->append template — no cross-aggregate read: acceptance
 // only moves the live phase's Draw.Status, so this handler needs no port
 // beyond IEventStore/IClock.

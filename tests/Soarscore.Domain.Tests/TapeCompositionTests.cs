@@ -291,7 +291,7 @@ public class TapeCompositionTests
         // Positive control: the generic centimetre scale reads metres, so
         // composing it with a distance-keyed table is the identity — the
         // same coincidence that makes the ALES M metre tape compose, now
-        // witnessed at centimetre grain (kanban/in-progress/tape-measure-scale.md).
+        // witnessed at centimetre grain (kanban/completed/tape-measure-scale.md).
         var tape = TapeMeasure();
         var (nzM, unit) = LandingLookup("80-nz-m-ales200");
 

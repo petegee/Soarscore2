@@ -1,4 +1,4 @@
-// kanban/in-progress/seed-definition-parallel-run.md WI-3 — step definitions
+// kanban/completed/seed-definition-parallel-run.md WI-3 — step definitions
 // for Features/ParallelRunningAGliderscoreFixture.feature. The When step
 // parallel-runs the fixture through the public command surface under a SEED
 // class (ReplayDriver's parallel-run mode: the seed definition is published

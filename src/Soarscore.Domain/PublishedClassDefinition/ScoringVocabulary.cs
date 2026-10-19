@@ -53,7 +53,7 @@ public sealed record MetricDefinition
     /// <summary>
     /// The value this metric's measurement resolves to when the flight records
     /// none (and no amendment overrides it) — the class-declared absence
-    /// semantics, kanban/in-progress/metric-absence-semantics.md WI-1. Absence
+    /// semantics, kanban/completed/metric-absence-semantics.md WI-1. Absence
     /// is informative: contest officials record exceptions, not compliance, so
     /// a clean flight carries only its observed quantities and a metric the
     /// class marks assumed resolves to the assumption. Explicit capture always
@@ -186,7 +186,7 @@ public sealed record AllOf : Predicate
     public required ImmutableArray<Predicate> Children { get; init; }
 }
 
-/// <summary>Presence-gated validity (kanban/in-progress/add-recorded-predicate.md): true iff the flight's measurements carry the named metric — the rule's subject is the RECORDEDNESS of an observation, not a value (5.5.11.7 e "the AMRT does not record any Start Height data"). Wire shape: { "$kind": "isRecorded", "metricRef": "startHeight" }. Legal only inside flightValidWhen (adoption check 23).</summary>
+/// <summary>Presence-gated validity (kanban/completed/add-recorded-predicate.md): true iff the flight's measurements carry the named metric — the rule's subject is the RECORDEDNESS of an observation, not a value (5.5.11.7 e "the AMRT does not record any Start Height data"). Wire shape: { "$kind": "isRecorded", "metricRef": "startHeight" }. Legal only inside flightValidWhen (adoption check 23).</summary>
 public sealed record IsRecorded : Predicate
 {
     public required string MetricRef { get; init; }
@@ -305,7 +305,7 @@ public sealed record GroupConstraint
 
     /// <summary>
     /// The rulebook modal verb behind <see cref="MinPerGroup"/> —
-    /// kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-1. Null
+    /// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1. Null
     /// (absent) is <see cref="MinEnforcement.Shall"/>: today's hard refusal,
     /// so every existing payload and seed behaves exactly as before (NFR-2
     /// additive-only; WhenWritingNull omits it from canonical JSON). A class

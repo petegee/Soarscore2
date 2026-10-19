@@ -247,7 +247,7 @@ public class PenaltyEngineTests
     // --------------------- Entry-scoped DeductPoints at the raw stage
     //
     // WI-2 pins the D1 wiring landed by WI-1:
-    // kanban/in-progress/entry-scoped-deduct-points-penalties-inert.md#wi-2.
+    // kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-2.
     // Flight/Entry-scoped DeductPoints effects now act at the task-round stage,
     // with accrual and exclusion-group semantics identical to the aggregate
     // stage (shared Accrue path, D2).

@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-3. The RenamePerson
+// kanban/completed/pilot-groups.md WI-3. The RenamePerson
 // read→fold→decide→append template, plus the owner-isolation check
 // (invariant 4): the folded Owner against ICurrentUser.PersonId, denying with
 // auth.forbidden on mismatch — a handler-resolved fact, the

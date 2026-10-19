@@ -1,4 +1,4 @@
-// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-7. The
+// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. The
 // Entry-annul command: the plain AmendMeasurement template — EntryLoader for
 // the Entry's state, decide, append at ExpectedVersion.Exact — but with one
 // load, not two: an annulment is a ruling with no class-definition cost to

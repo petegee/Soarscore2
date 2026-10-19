@@ -11,7 +11,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide-function tests for <see cref="Competition.AcceptDraw"/> and
-/// <see cref="Competition.RejectDraw"/> — kanban/in-progress/draw-acceptance-redraw.md
+/// <see cref="Competition.RejectDraw"/> — kanban/completed/draw-acceptance-redraw.md
 /// WI-6. Mirrors PhaseDrawnDecideTests's style: real seed-corpus ClassDefinitions
 /// (Soarscore.SeedData) rather than hand-built fixtures — F3J throughout, whose
 /// fixed-sequence preliminary draws with a bare <c>DrawPhase(1, [])</c>. The fold

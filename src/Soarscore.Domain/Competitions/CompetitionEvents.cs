@@ -197,7 +197,7 @@ public sealed record ParameterBound(ParameterBinding Binding) : CompetitionEvent
 /// <summary>
 /// The competition's declared set of instruments in use — possibly empty —
 /// each binding a reading scale to a named metric
-/// (kanban/backlog/tape-points-landing-seeds.md WI-3, owner decision 3).
+/// (kanban/completed/tape-points-landing-seeds.md WI-3, owner decision 3).
 /// Replaced whole by <see cref="InstrumentDeclarationCorrected"/>; the log
 /// keeps every declaration.
 /// </summary>

@@ -1,4 +1,4 @@
-// kanban/in-progress/competition-event-log-endpoint.md WI-4 — the merged-log
+// kanban/completed/competition-event-log-endpoint.md WI-4 — the merged-log
 // read against a real store, through the real Inline projections and the real
 // Document* adapters (fixture.EventStore/PeopleQuery/EntryQuery), generic over
 // the fixture so it runs unchanged on every backend — Marten/PostgreSQL and

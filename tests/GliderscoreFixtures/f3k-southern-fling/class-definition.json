@@ -1,7 +1,7 @@
 {
   "name": "Gliderscore F3K (f3k-southern-fling)",
   "faiDesignation": "",
-  "version": "GliderScore 6.78 master-DB slice (comp 17), authored per kanban/in-progress/nz-fixture-replay-scenarios.md D4; the twelve GS task codes' arithmetic decoded from CalcRawScoreF3K slot semantics and proven cell-exact against expected-scores.json (218/218 planning sweep). Task names are unverified — the VB source is unavailable, so only the names ReplayDriver.cs's F3KSlotMap comment records for matching codes are reused (G, F, D) and the rest are neutral descriptions. C(1)'s 180 cap is the AllUp-family convention and never bites this data.",
+  "version": "GliderScore 6.78 master-DB slice (comp 17), authored per kanban/completed/nz-fixture-replay-scenarios.md D4; the twelve GS task codes' arithmetic decoded from CalcRawScoreF3K slot semantics and proven cell-exact against expected-scores.json (218/218 planning sweep). Task names are unverified — the VB source is unavailable, so only the names ReplayDriver.cs's F3KSlotMap comment records for matching codes are reused (G, F, D) and the rest are neutral descriptions. C(1)'s 180 cap is the AllUp-family convention and never bites this data.",
   "parameters": [],
   "reflight": {
     "entitledScores": "UndefinedRequiresRuling",

@@ -9,7 +9,7 @@ namespace Soarscore.Domain.Tests;
 /// <summary>
 /// Re-expresses, at the scoring seam, the two parameterised-working-time
 /// resolution proofs that moved out of OpenEntryDecideTests when the stored
-/// TimeWindow was removed (kanban/in-progress/remove-stored-working-time.md
+/// TimeWindow was removed (kanban/completed/remove-stored-working-time.md
 /// WI-4). Today scoring resolves the declared working time through the same
 /// ParameterResolver OpenEntry once used, surfacing it as
 /// ResolvedTiming.WorkingTime on the ResolvedTask that

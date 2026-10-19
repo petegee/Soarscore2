@@ -1,4 +1,4 @@
-// kanban/in-progress/literal-record-replay-scenarios.md WI-1..WI-5 — step
+// kanban/completed/literal-record-replay-scenarios.md WI-1..WI-5 — step
 // definitions for Features/RecordingAGliderscoreFixture.feature: a whole
 // GliderScore fixture readable as Gherkin. One "<pilot> enters his scores"
 // block per pilot carries the whole draw; every command payload mirrors
@@ -44,17 +44,17 @@ public sealed class RecordingAGliderscoreFixtureSteps
 
     private static readonly Regex MmssPattern = new(@"^(\d+):(\d{1,2})$", RegexOptions.Compiled);
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-5 — the citation
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — the citation
     // discipline ReplaySteps.enforces over the committed ledger (D6).
     private static readonly Regex TriageCitationPattern =
         new(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b", RegexOptions.Compiled);
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-2 — the slot
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the slot
     // family's two zero-row markers (story decisions 1 and 2).
     private const string MarkerNoFlight = "no flight";
     private const string MarkerZeroUnrecorded = "zero (unrecorded)";
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-3 — the seven raw
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — the seven raw
     // columns GS packs per Scores row, in slot order; ReplayDriver.F3KSlotMap's
     // slot lists name these.
     private static readonly string[] RawSlotColumns =
@@ -76,7 +76,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
     private List<EnteredRow> _enteredRows = [];                    // tables as entered
     private HashSet<string> _enteredTableColumns = [];             // union of the tables' headers
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-2 — set by the
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — set by the
     // slot entry arm; the self-check's slot arm (WI-3) branches on it.
     private bool _slotFamilyTables;
     private int _commandsIssued;                                   // honesty only, unasserted
@@ -278,7 +278,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
             $"unknown pilot name '{pilotName}' — the fixture's pilots are [{string.Join(", ", _pilotNameByNo.Values.Order())}]");
         var pilotNo = matches.Single().Key;
 
-        // kanban/in-progress/literal-record-f3k-sample-comp.md WI-2 — the
+        // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the
         // entry blocks branch on table shape: the duration family carries a
         // Time column, the slot family Slot 1..7. A table carrying both or
         // neither is an authoring error, never a silent guess.
@@ -368,7 +368,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
         }
     }
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-2 — the slot
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the slot
     // family's entry arm. The authored m:ss slot cells are decoded with the
     // same mmss rule as the duration arm; WHICH slots a round reads comes
     // from the fixture's prescribed schedule via ReplayDriver.F3KSlotMap —
@@ -456,7 +456,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
 
             _entryIdBySlot[(roundNo, 1, pilotNo)] = entryId;
 
-            // kanban/in-progress/literal-record-f3k-sample-comp.md WI-2 — the
+            // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the
             // penalty arm: one POST per occurrence row (pilot 56's two rows →
             // two occurrences → one 200 deduction via PerOccurrence accrual),
             // exactly ReplayDriver.cs:741-748's payload.
@@ -526,7 +526,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
 
         if (_slotFamilyTables)
         {
-            // kanban/in-progress/literal-record-f3k-sample-comp.md WI-3 — the
+            // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — the
             // slot family's arm. The duration checks below must NOT run here:
             // their Time1Mins flown-rule and Time1Secs/Time2Mins/Time2Secs
             // neutrality would fire on this fixture's real slot values (§4
@@ -630,7 +630,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
             + $"{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-3 — the slot
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — the slot
     // family's self-check (§4 Then 6): the authored Task/Slot/Penalty cells are
     // diffed against scores-raw.json through the fixture's own task schedule
     // and slot map (the cells never drive behaviour), every mismatch collected
@@ -899,7 +899,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
     /// check — where every dropped candidate is a zero cell, conservation
     /// alone cannot catch a wrong-round drop, so the cell must be the
     /// engine's own dropped rounds
-    /// (kanban/in-progress/literal-record-f3k-sample-comp.md WI-4); the
+    /// (kanban/completed/literal-record-f3k-sample-comp.md WI-4); the
     /// witness CellSum − DroppedSum − PenaltyDeduction == FinalScore is the
     /// identity Comparator.CheckConservation asserts independently as the
     /// referee. All arms are data-driven off the table's columns and the
@@ -1047,7 +1047,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
             "score conservation must hold for every competitor"
             + $"{Environment.NewLine}{report.ConservationTable()}");
 
-        // kanban/in-progress/literal-record-f3k-sample-comp.md WI-5 — the
+        // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — the
         // referee may be excused exactly the committed ledger: _fixture
         // .Divergences (the fixture's triaged divergences.json) is compared
         // against the excused set the run carries on SubtractLedger's own
@@ -1260,7 +1260,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
 
     private string PilotName(long pilotNo) => _pilotNameByNo.GetValueOrDefault(pilotNo, $"pilot {pilotNo}");
 
-    // kanban/in-progress/literal-record-f3k-sample-comp.md WI-5 — a committed
+    // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — a committed
     // ledger entry's SubtractLedger identity, rendered for the excused-set
     // comparison (pilot as Covers sees it: number or "*").
     private static string IdentityPilotNo(DivergenceEntry entry) =>

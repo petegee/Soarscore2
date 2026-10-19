@@ -3,7 +3,7 @@ Feature: Assigning spots
   sequence position: the CD assigns — or re-assigns — the complete mapping
   for one group, the capture-time recording view reads it back spot-ordered,
   the assignment dies with the rejected draw, and score capture works exactly
-  as before on a group with none (kanban/in-progress/lane-assignment.md WI-8;
+  as before on a group with none (kanban/completed/lane-assignment.md WI-8;
   glossary "Spot"). The Givens are the shared draw-acceptance steps — the
   same composition AcceptingTheDraw.feature runs, ending in its accept.
 

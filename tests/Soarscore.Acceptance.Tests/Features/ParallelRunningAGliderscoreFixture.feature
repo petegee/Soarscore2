@@ -1,6 +1,6 @@
 @gliderscore
 Feature: Parallel-running a GliderScore fixture under a seed competition class
-  The parallel-run test (kanban/in-progress/seed-definition-parallel-run.md):
+  The parallel-run test (kanban/completed/seed-definition-parallel-run.md):
   a real completed GliderScore competition is replayed under a REAL seed
   competition class from tools/Soarscore.SeedData/json instead of its
   fixture-authored GS-mirrored definition — GliderScore as the authoritative

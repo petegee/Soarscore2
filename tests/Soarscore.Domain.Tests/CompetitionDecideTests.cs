@@ -132,7 +132,7 @@ public class CompetitionDecideTests
     /// a live phase. Nothing reads inside Rounds/TaskRounds for that check, so
     /// both are left empty. Status is "drawn": the field is not yet frozen —
     /// registration stays open until DrawAccepted folds
-    /// (kanban/in-progress/draw-acceptance-redraw.md, D6).
+    /// (kanban/completed/draw-acceptance-redraw.md, D6).
     /// </summary>
     private static Competition SampleCompetitionWithDrawnPhase()
     {
@@ -199,7 +199,7 @@ public class CompetitionDecideTests
         result.Code.Should().Be("competition.competitor.alreadyRegistered");
     }
 
-    // kanban/in-progress/draw-acceptance-redraw.md D6: the freeze moved from
+    // kanban/completed/draw-acceptance-redraw.md D6: the freeze moved from
     // "any phase drawn" to "the live draw accepted". The accepted case folds a
     // hand-built DrawAccepted directly — no handler exists at this layer.
 

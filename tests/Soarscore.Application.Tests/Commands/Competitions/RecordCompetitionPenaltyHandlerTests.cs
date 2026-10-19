@@ -1,4 +1,4 @@
-// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
+// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
 // RecordCompetitionPenaltyHandler directly against a FakeEventStore — the plain
 // BindParameter template (CompetitionLoader -> decide -> append), same style as
 // WithdrawCompetitorHandlerTests.cs. The adopted F5K definition declares

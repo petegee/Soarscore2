@@ -1,4 +1,4 @@
-// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
+// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
 // AnnulEntryHandler directly against a FakeEventStore — the same style as
 // AmendMeasurementHandlerTests.cs, minus the Competition read (an annulment has
 // no class-definition cost to validate against). Covers the IClock instant

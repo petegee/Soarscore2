@@ -1,5 +1,5 @@
 // kanban/completed/class-definition-adoption-steel-thread-plan.md WI-2 and
-// kanban/in-progress/tie-break-policy-in-class-definition.md WI-2 (checks 17–19).
+// kanban/completed/tie-break-policy-in-class-definition.md WI-2 (checks 17–19).
 // One negative fixture per numbered check, each built from a minimal baseline that itself
 // validates clean, mutated to break exactly the one construct that check
 // guards. Plus the corpus-wide "all seed classes validate clean" assertion
@@ -255,7 +255,7 @@ public class ClassDefinitionValidationTests
         defects.Should().ContainSingle().Which.Code.Should().Be("class-definition.check-15.normalisation-without-group");
     }
 
-    // WI-1 (kanban/in-progress/should-level-minima-warn-dont-refuse.md): the
+    // WI-1 (kanban/completed/should-level-minima-warn-dont-refuse.md): the
     // hardness datum is a closed enum carrying no ParameterRef, so check 3 has
     // nothing to resolve for it — Shall, Should and absent alike validate
     // clean, on literal and on parameterised minima.
@@ -478,7 +478,7 @@ public class ClassDefinitionValidationTests
         defects.Should().ContainSingle().Which.Code.Should().Be("class-definition.check-19.best-dropped-score-without-drop-policy");
     }
 
-    // Check 22 (kanban/in-progress/metric-absence-semantics.md#wi-2): a
+    // Check 22 (kanban/completed/metric-absence-semantics.md#wi-2): a
     // whenNotRecorded assumption carries the metric's own kind — Flag/Flag,
     // Number/Number. Kind is the only restriction: an assumption on a
     // reporting-only metric is harmless.

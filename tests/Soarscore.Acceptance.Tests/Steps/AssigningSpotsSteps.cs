@@ -1,4 +1,4 @@
-// kanban/in-progress/lane-assignment.md WI-8 — step definitions for
+// kanban/completed/lane-assignment.md WI-8 — step definitions for
 // Features/AssigningSpots.feature: the Spot glossary sentence end to end —
 // the CD assigns (or re-assigns) one drawn group's complete field-spot
 // mapping, the capture-time recording view reads it back spot-ordered, a

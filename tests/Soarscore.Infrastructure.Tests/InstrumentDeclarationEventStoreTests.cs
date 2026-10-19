@@ -1,4 +1,4 @@
-// kanban/backlog/tape-points-landing-seeds.md WI-3 — the store-backed proof
+// kanban/completed/tape-points-landing-seeds.md WI-3 — the store-backed proof
 // that declaration, mixed-form capture, amendment and correction round-trip
 // with their instruments on BOTH backends. Generic over the fixture
 // (IStoreFixture), run unchanged against Marten/PostgreSQL (Trait Category

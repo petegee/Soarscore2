@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6. The DefineScoringTeam template — the
+// kanban/completed/teams-mvp.md WI-6. The DefineScoringTeam template — the
 // handler mints the ProtectionGroupId and the decide owns the name checks.
 // Protection groups are a draw-only concept, so unlike AddProtectionGroupMember
 // this command has no phase gate either: defining a named group before any

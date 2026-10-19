@@ -1,4 +1,4 @@
-// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-7. The
+// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. The
 // Competition-scoped penalty command: the plain BindParameter template —
 // CompetitionLoader.LoadAsync -> decide -> AppendAsync at ExpectedVersion.Exact.
 // The Competition holds the adopted rules, so the decide function validates the

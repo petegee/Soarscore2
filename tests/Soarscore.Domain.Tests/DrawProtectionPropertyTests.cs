@@ -10,7 +10,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property-based tests for draw protection — kanban/in-progress/teams-mvp.md
+/// Property-based tests for draw protection — kanban/completed/teams-mvp.md
 /// WI-4, the four protection invariants the story names (protected separation,
 /// structural preservation, fairness priority, regression) plus the
 /// infeasibility behaviour (owner decision 5, least-bad). CsCheck, in

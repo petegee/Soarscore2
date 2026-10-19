@@ -1,4 +1,4 @@
-// kanban/in-progress/gs-ledger-modes.md WI-1 — the ledger-mode knob both GS
+// kanban/completed/gs-ledger-modes.md WI-1 — the ledger-mode knob both GS
 // harnesses read, after AcceptanceFixture's SOARSCORE_TEST_STORE pattern.
 //
 //   strict (default) — a fixture/pair carrying any PENDING ledger entry fails

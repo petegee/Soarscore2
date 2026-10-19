@@ -8,7 +8,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Targeted arithmetic locks for the three NZ NDC seed classes
-/// (kanban/in-progress/nz-ndc-seed-classes.md WI-5), driven through the same
+/// (kanban/completed/nz-ndc-seed-classes.md WI-5), driven through the same
 /// black-box harness as FlightInterpreterTests: seed TaskDefinitions resolved
 /// through ParameterResolver, evaluated by FlightInterpreter.
 ///

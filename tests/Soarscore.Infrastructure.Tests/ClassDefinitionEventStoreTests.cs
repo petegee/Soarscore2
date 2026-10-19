@@ -50,7 +50,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
         ClassDefinitionHashing.ComputeContentHash(fetched.Value).Should().Be(published.Value);
     }
 
-    // kanban/in-progress/metric-absence-semantics.md WI-1: the richest payload
+    // kanban/completed/metric-absence-semantics.md WI-1: the richest payload
     // with a whenNotRecorded assumption added to the first metric of every
     // task — a Flag metric assumed true, a Number metric assumed 0, exactly as
     // the notation will write it. Round-trips through both stores: the event

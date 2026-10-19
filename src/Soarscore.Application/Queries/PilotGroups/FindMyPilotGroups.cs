@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-4. The picker list: the caller's own
+// kanban/completed/pilot-groups.md WI-4. The picker list: the caller's own
 // groups, with ownership implicit in the principal — nothing to spoof (the
 // owner never comes from request JSON, LinkSignIn's precedent).
 //

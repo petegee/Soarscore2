@@ -216,7 +216,7 @@ public class ScoringServicePropertyTests
     }
 
     // ============================================================ WI-5 aggregate penalties
-    // Subject-filtered aggregate penalties — kanban/in-progress/annul-and-penalise-the-second-entry-thread.md
+    // Subject-filtered aggregate penalties — kanban/completed/annul-and-penalise-the-second-entry-thread.md
     // WI-5. Before the Penalty payload gained a CompetitorRef, every
     // TaskRound/Competition-scoped penalty deducted from every competitor in
     // the field (finding 2). These facts and P4 pin the fix: an aggregate

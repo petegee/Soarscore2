@@ -1,4 +1,4 @@
-// WI-2 of kanban/backlog/flight-zeroing-vs-task-gate.md — failing tests first.
+// WI-2 of kanban/completed/flight-zeroing-vs-task-gate.md — failing tests first.
 //
 // Pins the WI-1 decision: a flight zeroed by `flightValidWhen` does NOT
 // participate in the `task.ValidWhen` gate. The task gate judges countable
@@ -271,7 +271,7 @@ public class FlightZeroingTaskGateTests
 
     /// <summary>
     /// The recordedness zero stays selected at zero (settled decision 5's
-    /// re-evaluation consistency, kanban/in-progress/add-recorded-predicate.md
+    /// re-evaluation consistency, kanban/completed/add-recorded-predicate.md
     /// WI-5): the flight with no start height recorded (5.5.11.7 e) is FLOWN —
     /// it interprets to State Valid at score 0 and is the entry's selected
     /// flight for the round, consuming its slot. Under LastFlight selection the

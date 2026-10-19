@@ -12,7 +12,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide-function tests for <see cref="Competition.PrescribeDraw"/> —
-/// kanban/in-progress/prescribed-draw-import.md WI-2. Mirrors
+/// kanban/completed/prescribed-draw-import.md WI-2. Mirrors
 /// DrawAcceptanceDecideTests / PhaseDrawnDecideTests's style: real
 /// seed-corpus ClassDefinitions (Soarscore.SeedData) rather than hand-built
 /// fixtures, one case per defect code in WI-1's table, plus the reject →

@@ -21,7 +21,7 @@ sort bug warned about in the mining doc cannot recur. Individual malformed
 rows never abort the run: they degrade to undated entries with a stderr
 warning.
 
-Safety contract (kanban/in-progress/gliderscore-webmine-tool.md "Safety
+Safety contract (kanban/completed/gliderscore-webmine-tool.md "Safety
 contract"): read-only by allowlist enforcement inside GsClient, >= 1 s between
 requests (default 2 s), append-only JSONL audit log when --audit is given.
 First live use waits on the courtesy permission gate; offline/unit work runs

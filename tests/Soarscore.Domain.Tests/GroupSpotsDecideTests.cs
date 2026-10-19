@@ -10,7 +10,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide-function tests for <see cref="Competition.AssignGroupSpots"/> —
-/// kanban/in-progress/lane-assignment.md WI-6 (Stage 1). One fact per defect
+/// kanban/completed/lane-assignment.md WI-6 (Stage 1). One fact per defect
 /// code (all nine, asserted by stable code) plus the happy paths, mirroring
 /// AppendReflightGroupDecideTests's style. The draw itself is bypassed — F3K
 /// is ChooseFromCatalogue and DrawPhase is not needed for the decide checks —

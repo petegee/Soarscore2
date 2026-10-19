@@ -10,7 +10,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Reflight scoring through the pipeline — kanban/in-progress/reflight-groups.md
+/// Reflight scoring through the pipeline — kanban/completed/reflight-groups.md
 /// WI-6. One competitor can hold two live Entries for one task-round (the
 /// reflight shape); the group can no longer key by competitor, and the
 /// entitled/filler selection collapses the two to ONE task-round score (R1).

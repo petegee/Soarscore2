@@ -137,7 +137,7 @@ public class BindParameterHandlerTests
         result.Code.Should().Be("competition.parameter.kindMismatch");
     }
 
-    // kanban/in-progress/draw-acceptance-redraw.md D7 — the freeze moved to
+    // kanban/completed/draw-acceptance-redraw.md D7 — the freeze moved to
     // acceptance. The accepted case seeds the stream with a hand-built
     // DrawAccepted: no AcceptDraw handler exists until that story's stage 2,
     // and this layer only needs the event in the stream.

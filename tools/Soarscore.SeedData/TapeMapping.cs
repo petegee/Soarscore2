@@ -1,4 +1,4 @@
-// Catalogue-to-snapshot mapping — kanban/backlog/tape-points-landing-seeds.md
+// Catalogue-to-snapshot mapping — kanban/completed/tape-points-landing-seeds.md
 // WI-3. TapeDefinition.cs defers this mapping here rather than pre-empting
 // it: the catalogue stays nullable where the evidence is silent, and the
 // competition's declaration snapshots a WI-1 reading scale. Field-for-field:

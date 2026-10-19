@@ -1,4 +1,4 @@
-// kanban/backlog/ss_capture-policy-modes.md WI-1. What the capture-policy
+// kanban/completed/ss_capture-policy-modes.md WI-1. What the capture-policy
 // policy (D10) needs to know about one person's standing in one competition:
 // which competitor they hold (the OwnEntryOnly entry-binding key) and whether
 // that competitor has withdrawn (withdrawn is denied at the policy, Decision

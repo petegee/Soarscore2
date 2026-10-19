@@ -14,7 +14,7 @@ namespace Soarscore.Domain.Tests;
 /// Property tests for the Entry capture decide functions
 /// (<see cref="Entry.OpenFlight"/>, <see cref="Entry.CaptureMeasurement"/>) —
 /// kanban/completed/capture-a-score-steel-thread-plan.md WI-5, updated by
-/// kanban/in-progress/out-of-order-flight-entry.md WI-4/WI-5 (flights may now
+/// kanban/completed/out-of-order-flight-entry.md WI-4/WI-5 (flights may now
 /// be opened out of order; the fold keeps Flights ascending by Sequence).
 /// Each test is a named invariant so a failure names the invariant that broke,
 /// not just "a test failed".
@@ -511,7 +511,7 @@ public class EntryCapturePropertyTests
 
     // ============================================================ P1 (WI-5)
     // Capture-order independence — the story's own invariant
-    // (kanban/in-progress/out-of-order-flight-entry.md): a retrospectively
+    // (kanban/completed/out-of-order-flight-entry.md): a retrospectively
     // completed card must be indistinguishable from a live-typed one. Each
     // flight is planned as a block (its open plus any measurement payloads);
     // folding the blocks in ANY order and folding them in sequence order produce

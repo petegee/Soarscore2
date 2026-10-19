@@ -122,8 +122,8 @@ Drained from `gap.md` (deleted 2026-08-16); decisions dated where the record has
   designed. Skip-listed at fixture curation until a fixture demands it.
 - **How SHOULD-level breaches surface as warnings.** **Decided 2026-09-10**
   (owner decision on the R5 finding in
-  `kanban/blocked/f5j-christchurch-parallel-run-witness.md`, worked in
-  `kanban/backlog/should-level-minima-warn-dont-refuse.md`). The principle is
+  `kanban/completed/f5j-christchurch-parallel-run-witness.md`, worked in
+  `kanban/completed/should-level-minima-warn-dont-refuse.md`). The principle is
   settled: rules that read as "SHOULD" are non-terminal — a SHOULD-level breach
   (the case in hand: a drawn 5-group against F5J's SHOULD-schedule min-6,
   `5.5.11.8.1 a)`, which the club flew legitimately since `5.5.11.14.1 e)`
@@ -205,14 +205,14 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   band as before). Zero means zero on every real capture path with no engine
   change: direct entry via the `{0, 0}` row, points-tape reading 0 via the
   existing `OffScaleReading`, and tape-measure 0.0 via off-scale once the
-  tape-measure scale exists (`kanban/backlog/tape-measure-scale.md`). The
+  tape-measure scale exists (`kanban/completed/tape-measure-scale.md`). The
   only remaining split is synthetic — composing a mathematical d=0 distance
   through the physical scale reads the top mark — at an unphysical point no
   scorer can produce; it is pinned, not fixed (`TapeLandingScaleProofTests`:
   catalogue comparison excludes the convention row — the physical tape has
   no 0 m mark; d==0 composition divergence asserted deterministically).
   Revisit with the tape-measure-scale story or
-  `kanban/backlog/gs_13_jerilderie-2010-tape-witness.md`. Do not add an engine
+  `kanban/in-progress/gs_13_jerilderie-2010-tape-witness.md`. Do not add an engine
   zero-branch, do not "fix" the tape-path first-band award at 0, and do not
   drop the convention row to reunify them.
 
@@ -285,7 +285,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
 
 - **OPEN CD question — 50-f3j all-negative group: no datum seeded against silent
   text.** **Recorded 2026-09-30** (WI-6 of
-  `kanban/backlog/competition-total-floor-and-fai-floor-audit.md`, no local ruling
+  `kanban/completed/competition-total-floor-and-fai-floor-audit.md`, no local ruling
   sought or given). F3J's scoring clauses state no floor anywhere: `F3J.10.10`
   (winner = highest aggregate flight-plus-landing-minus-penalties → 1000, no floor
   sentence), `F3J.10.11` (losers = own/winner × 1000, no floor), `F3J.11.4` (final
@@ -376,7 +376,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   (e.g. F5J 5.5.11.12 f; NZ.7.8(c)(iv)), not the engine policy this decision
   refused. Comp 121's fixture-local definition states no datum, so its −2026
   oracle is untouched.
-  **Amended 2026-09-30** (`kanban/backlog/competition-total-floor-and-fai-floor-audit.md`):
+  **Amended 2026-09-30** (`kanban/completed/competition-total-floor-and-fai-floor-audit.md`):
   the second rulebook-stated route lands at the competition grain — a phase-level
   `FloorTotalAtZero` datum (`PhaseDefinition`), floored once at final assembly
   per phase (`max(0, phaseAggregate − deduction)` on both `Score` and
@@ -454,7 +454,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
 ## Score capture and corrections
 
 - **Correcting a flight's launch time is not built, and `Flight.LaunchAt` is not a
-  scoring input.** **Decided 2026-08-18** (`kanban/in-progress/amend-a-measurement.md`,
+  scoring input.** **Decided 2026-08-18** (`kanban/completed/amend-a-measurement.md`,
   working WI-6). The thread began intending to close `FlightOpened`'s uncorrectable
   `launchAt` alongside `MeasurementAmended`. A rule check reversed that: **no rule in
   either rulebook requires the clock time at which a flight was launched.** The rule
@@ -593,7 +593,7 @@ Kept briefly, because the reasoning still binds the code that resulted.
   out.** **Decided 2026-08-29**
   (`kanban/completed/ranking-secondary-rawscore-key.md`, decision D2);
   **absorbed 2026-08-30** by
-  `kanban/in-progress/tie-break-policy-in-class-definition.md` — both rungs
+  `kanban/completed/tie-break-policy-in-class-definition.md` — both rungs
   are now stated per phase as `TieBreakDirective`s
   (`bestDroppedScore`, `qualifyingPosition`), read generically by the engine,
   with the display ladder kept as the absent-policy fallback. Still binding:

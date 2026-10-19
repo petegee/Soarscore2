@@ -12,7 +12,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide-function tests for <see cref="Competition.RecordReflightRuling"/> —
-/// kanban/in-progress/reflight-scoring-rulings.md WI-2. One fact per defect
+/// kanban/completed/reflight-scoring-rulings.md WI-2. One fact per defect
 /// code plus the happy paths, mirroring AppendReflightGroupDecideTests's
 /// corpus-driven construction (the draw is bypassed; the Phase/Round/TaskRound/
 /// Group shape is hand-built directly). The accepting classes are the corpus's

@@ -137,7 +137,7 @@ public class CompetitionEventJsonTests
     }
 
     // Two rounds, two distinct TaskRef codes — a catalogue-choice draw
-    // shape (kanban/in-progress/catalogue-choice-draws-plan.md WI-5), so the
+    // shape (kanban/completed/catalogue-choice-draws-plan.md WI-5), so the
     // per-round TaskRef is actually covered by serialisation rather than
     // incidentally covered by a uniform one.
     private static PhaseDrawn SamplePhaseDrawnEvent(DateTimeOffset? at = null, string? prescribedBy = null)
@@ -200,12 +200,12 @@ public class CompetitionEventJsonTests
         reread.Rounds.Select(r => r.TaskRounds[0].TaskRef).Should().Equal("A", "B");
     }
 
-    // kanban/in-progress/prescribed-draw-import.md WI-3 — P1's appended
+    // kanban/completed/prescribed-draw-import.md WI-3 — P1's appended
     // PrescribedBy. The round-trip half proves the payload survives; the
     // legacy half is the backward-compatibility contract against both
     // stores' pre-P1 persisted history.
 
-    // kanban/in-progress/ss_multi-task-round-draws.md WI-7 — a multi-task
+    // kanban/completed/ss_multi-task-round-draws.md WI-7 — a multi-task
     // PhaseDrawn (F3B shape): each round carries three task-rounds in
     // definition order (A, B, C), each with its own independent groups.
     private static PhaseDrawn SampleMultiTaskPhaseDrawnEvent(DateTimeOffset? at = null)
@@ -311,7 +311,7 @@ public class CompetitionEventJsonTests
         reread.Should().BeOfType<PhaseDrawn>().Which.PrescribedBy.Should().BeNull();
     }
 
-    // kanban/in-progress/should-level-minima-warn-dont-refuse.md WI-2 — the
+    // kanban/completed/should-level-minima-warn-dont-refuse.md WI-2 — the
     // appended Warnings. The round-trip half proves the payload survives; the
     // legacy half is the backward-compatibility contract against both
     // stores' pre-WI-2 persisted history.
@@ -463,7 +463,7 @@ public class CompetitionEventJsonTests
         reread.Should().BeOfType<TaskRoundReopened>().Which.Should().Be(reopened);
     }
 
-    // kanban/in-progress/draw-acceptance-redraw.md WI-6 — the two
+    // kanban/completed/draw-acceptance-redraw.md WI-6 — the two
     // draw-acceptance events. DrawRejected carries a Reason like its
     // task-round siblings, so both discriminator and payload are asserted;
     // an unregistered alias fails at runtime on both backends
@@ -528,7 +528,7 @@ public class CompetitionEventJsonTests
         reemitted.Should().Be(json);
     }
 
-    // kanban/in-progress/lane-assignment.md WI-6 (Stage 1) — the spot-assignment
+    // kanban/completed/lane-assignment.md WI-6 (Stage 1) — the spot-assignment
     // event and the payload-compatibility pin. GroupSpotsAssigned carries a
     // $kind discriminator like its task-round siblings, so both discriminator
     // and payload are asserted; an unregistered or mistyped alias fails at

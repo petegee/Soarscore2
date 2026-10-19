@@ -11,7 +11,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Property test P1 — the draw-lifecycle state machine
-/// (kanban/in-progress/draw-acceptance-redraw.md WI-6):
+/// (kanban/completed/draw-acceptance-redraw.md WI-6):
 /// for any generated sequence over the alphabet {register person, withdraw
 /// competitor, draw, accept, reject} driven through the real decide functions
 /// and folded via Apply: (a) Phases holds at most one phase; (b) DrawPhase

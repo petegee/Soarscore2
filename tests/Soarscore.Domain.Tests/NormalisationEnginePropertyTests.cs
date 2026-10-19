@@ -294,7 +294,7 @@ public class NormalisationEnginePropertyTests
     // ------------------------------------------- pre-normalisation map (WI-1)
 
     // P1 — pre-normalisation preservation
-    // (kanban/in-progress/pre-normalisation-score-view-field.md, "Property-based
+    // (kanban/completed/pre-normalisation-score-view-field.md, "Property-based
     // testing"): for any group of arbitrary task results under any task
     // definition, Normalise preserves every row's received raw score —
     // ∀k: output.PreNormalisationScores[k] == input[k].RawScore — with the

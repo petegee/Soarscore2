@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-4. Handler tests for the two picker
+// kanban/completed/pilot-groups.md WI-4. Handler tests for the two picker
 // queries: FindMyPilotGroups returns the caller's groups only (anonymous
 // denial owned by the pipeline, asserted in the policy-table tests, not
 // here); GetPilotGroup folds the stream, maps deleted to notFound, and denies

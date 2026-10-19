@@ -1,4 +1,4 @@
-// FlightMetricResolution — kanban/in-progress/metric-absence-semantics.md WI-1.
+// FlightMetricResolution — kanban/completed/metric-absence-semantics.md WI-1.
 //
 // The single point where a flight's measurements meet the task's declared
 // metric semantics. After MeasurementDigest.Resolve has produced the
@@ -13,7 +13,7 @@
 //   the flight interprets as FlightResultState.Pending — never an error —
 //   naming the awaited metric. Missing measurements are never tier 3.
 //
-//   Carve-out (kanban/in-progress/add-recorded-predicate.md): absence of a
+//   Carve-out (kanban/completed/add-recorded-predicate.md): absence of a
 //   metric referenced by an IsRecorded predicate (recordedness gate) is the
 //   predicate's false — the flight zeroes (5.5.11.7 e: cancelled, still
 //   FLOWN), not tier 2 and never tier 3; only an ordinary referenced metric

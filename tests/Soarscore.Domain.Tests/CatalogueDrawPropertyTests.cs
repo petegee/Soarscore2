@@ -1,4 +1,4 @@
-// Property tests — kanban/in-progress/catalogue-choice-draws-plan.md WI-3.
+// Property tests — kanban/completed/catalogue-choice-draws-plan.md WI-3.
 // CsCheck, in PhaseDrawPropertyTests / BindParameterPropertyTests's style:
 // drives PhaseDraw.BuildGroups and Competition.DrawPhase directly, domain
 // level — no FakeEventStore, no command handler.

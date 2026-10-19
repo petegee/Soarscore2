@@ -1,4 +1,4 @@
-// kanban/in-progress/seed-definition-parallel-run.md WI-2 item 1 — the
+// kanban/completed/seed-definition-parallel-run.md WI-2 item 1 — the
 // parallel-run LEDGER's deserialised shape and its loader.
 //
 // The ledger is a DIFFERENT CONTRACT from a fixture's divergences.json

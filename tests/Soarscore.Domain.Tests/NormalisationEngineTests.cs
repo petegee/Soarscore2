@@ -310,7 +310,7 @@ public class NormalisationEngineTests
 
     // ------------------------------------------------------ PreNormalisationScores
 
-    // kanban/in-progress/pre-normalisation-score-view-field.md#WI-1 — the map
+    // kanban/completed/pre-normalisation-score-view-field.md#WI-1 — the map
     // carries each row's incoming RawScore through every overwrite branch.
     // Key-set equality with Results is part of the contract (story trap 4),
     // asserted on every group below.

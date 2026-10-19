@@ -1,5 +1,5 @@
 // RankingEngine — kanban/completed/scoring-service-plan.md WI-8; the tie-break
-// ladder per kanban/in-progress/tie-break-policy-in-class-definition.md.
+// ladder per kanban/completed/tie-break-policy-in-class-definition.md.
 //
 // Produces final placings from per-competitor scores, handling finalRanking
 // kinds and ties. Disqualified competitors are excluded from placings.

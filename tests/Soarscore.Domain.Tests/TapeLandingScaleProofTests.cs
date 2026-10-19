@@ -1,4 +1,4 @@
-// WI-5 of kanban/backlog/tape-points-landing-seeds.md — the shared prerequisite
+// WI-5 of kanban/completed/tape-points-landing-seeds.md — the shared prerequisite
 // proof: composition fidelity, refinement-iff, instrument equivalence and
 // eligibility invariance as named properties, plus membership / refusal /
 // three-way-distinction examples and the WI-3 declaration/capture/amendment
@@ -410,7 +410,7 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Tape_measure_scale_starts_above_zero_with_off_scale_zero()
     {
-        // kanban/in-progress/tape-measure-scale.md: the scale must start
+        // kanban/completed/tape-measure-scale.md: the scale must start
         // above 0 so an entered 0.0 resolves off-scale → 0 landing points
         // through the existing OffScaleReading machinery — no engine change.
         var scale = TapeMeasureScale();
@@ -888,7 +888,7 @@ public class TapeLandingScaleProofTests
                   var metrics = BaseMetrics(t.d);
                   metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);
                   metrics["restedWithin75m"] = MeasuredValue.Of(t.rested);
-                  // WI-1 kanban/in-progress/f5j-christchurch-parallel-run-witness.md:
+                  // WI-1 kanban/completed/f5j-christchurch-parallel-run-witness.md:
                   // canonical F5J's flightValidWhen also gates landedWithin75m
                   // (5.5.11.7 d); hold it compliant so this property keeps
                   // sweeping overfly against the landing value. Its

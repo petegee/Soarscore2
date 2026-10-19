@@ -11,7 +11,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Property tests for the metric absence semantics — the three invariants named
-/// at planning in WI-5 of kanban/in-progress/metric-absence-semantics.md:
+/// at planning in WI-5 of kanban/completed/metric-absence-semantics.md:
 ///
 /// 1. P-AbsenceTransparency — scoring is observationally identical whether an
 ///    assumed-declared metric is explicitly captured AT ITS ASSUMED VALUE or
@@ -143,7 +143,7 @@ public class MetricAbsenceSemanticsPropertyTests
 
     /// <summary>
     /// P-AbsenceTransparency
-    /// (kanban/in-progress/metric-absence-semantics.md#wi-5, invariant 1):
+    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 1):
     /// scoring is observationally identical whether an assumed-declared metric
     /// is explicitly captured AT ITS ASSUMED VALUE or not captured at all.
     /// For any generated shape and any generated capture subset — per flight,
@@ -179,7 +179,7 @@ public class MetricAbsenceSemanticsPropertyTests
 
     /// <summary>
     /// P-ExplicitCaptureWins
-    /// (kanban/in-progress/metric-absence-semantics.md#wi-5, invariant 2):
+    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 2):
     /// a captured value v ≠ assumed on an assumed-declared metric always scores
     /// as the captured value — the assumption never displaces an observation.
     /// Property: with every other referenced metric captured, scoring the class
@@ -218,7 +218,7 @@ public class MetricAbsenceSemanticsPropertyTests
 
     /// <summary>
     /// P-PendingArithmeticallyInvisible
-    /// (kanban/in-progress/metric-absence-semantics.md#wi-5, invariant 3, the
+    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 3, the
     /// CsCheck sweep of Pending-then-filled): for any subset S of an entry's
     /// flights, the score of the entry whose flights outside S are pending
     /// (each misses flightTime, a declared referenced metric with no

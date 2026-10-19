@@ -1,4 +1,4 @@
-// kanban/in-progress/pilot-groups.md WI-2. Property test for named invariant 2
+// kanban/completed/pilot-groups.md WI-2. Property test for named invariant 2
 // (member-set integrity): members are always a set, rejections name the true
 // present/absent state, deletion keeps history while refusing mutation, and
 // renames never touch the member set or the owner.

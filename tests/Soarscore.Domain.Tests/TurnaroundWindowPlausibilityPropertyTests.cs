@@ -1,4 +1,4 @@
-// kanban/backlog/turn-around-window-score-validation.md WI-4.
+// kanban/completed/turn-around-window-score-validation.md WI-4.
 //
 // CsCheck property for the named invariant: for any Fixed-working-time task
 // with a flightTime-consumed term, ceiling either unbounded or W >= ceiling,

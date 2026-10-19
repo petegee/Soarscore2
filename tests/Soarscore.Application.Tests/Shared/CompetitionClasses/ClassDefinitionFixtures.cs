@@ -45,7 +45,7 @@ internal static class ClassDefinitionFixtures
     /// reads: the class declares the assumption landedOut ⇒ false (officials
     /// record the exception, not compliance), while flightTime stays unassumed —
     /// the two absence shapes the views must distinguish
-    /// (kanban/in-progress/metric-absence-semantics.md WI-3).</summary>
+    /// (kanban/completed/metric-absence-semantics.md WI-3).</summary>
     public static ClassDefinition AbsenceSemantics() => WithSingleTask(
         Minimal(),
         new TaskDefinition

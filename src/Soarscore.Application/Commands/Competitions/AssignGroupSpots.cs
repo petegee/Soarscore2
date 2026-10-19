@@ -1,4 +1,4 @@
-// kanban/in-progress/lane-assignment.md WI-3. The command that makes a
+// kanban/completed/lane-assignment.md WI-3. The command that makes a
 // group's field spots explicit data: the CD (or a consuming setup UI)
 // assigns — or re-assigns — the complete spot mapping for one group of a
 // task-round. Whole-replacement semantics (story decision D3): the payload

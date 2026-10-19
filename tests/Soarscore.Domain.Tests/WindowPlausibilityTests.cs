@@ -9,7 +9,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// WI-1 pins for kanban/backlog/turn-around-window-score-validation.md:
+/// WI-1 pins for kanban/completed/turn-around-window-score-validation.md:
 /// warn-through plausibility flags computed per entry per group at ScoreGroup
 /// step 2e. Scores are never touched — every assertion below pins both the
 /// warning AND the unchanged score.

@@ -12,7 +12,7 @@ namespace Soarscore.Domain.Tests;
 
 /// <summary>
 /// Decide-function tests for <see cref="Competition.RecordPenalty"/> —
-/// kanban/in-progress/annul-and-penalise-the-second-entry-thread.md WI-4. One
+/// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-4. One
 /// example per defect code plus the happy path, seeded by folding
 /// CompetitionCreated → CompetitorRegistered → PhaseDrawn (the same pattern
 /// CompetitionDecideTests.cs uses). The adopted F5K definition declares

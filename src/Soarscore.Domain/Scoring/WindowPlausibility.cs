@@ -1,4 +1,4 @@
-// WindowPlausibility — kanban/backlog/turn-around-window-score-validation.md WI-1.
+// WindowPlausibility — kanban/completed/turn-around-window-score-validation.md WI-1.
 //
 // Warn-through plausibility checks on the field readout: given a resolved task
 // with a Fixed working time W and an entry with n > 1 selected flights, the

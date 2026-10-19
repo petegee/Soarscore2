@@ -1,4 +1,4 @@
-// Deployment seeding, policy half — kanban/in-progress/seed-class-corpus-at-startup.md
+// Deployment seeding, policy half — kanban/completed/seed-class-corpus-at-startup.md
 // WI-2. ClassCorpusSeeder (Application) is the mechanics; this hosted service
 // is the deployment policy around it:
 //

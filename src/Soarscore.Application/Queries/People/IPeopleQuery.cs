@@ -7,7 +7,7 @@
 // IEventStore, not this interface — this exists solely for the cross-stream
 // lookups a single stream cannot answer.
 //
-// `FindByIdsAsync` (kanban/in-progress/competition-event-log-endpoint.md WI-2)
+// `FindByIdsAsync` (kanban/completed/competition-event-log-endpoint.md WI-2)
 // is a cross-stream lookup in exactly that sense, not a get-by-id: the caller
 // has already loaded a competition's streams and needs the names that live on
 // person streams to render readable summaries. It returns read-model summaries
@@ -50,7 +50,7 @@ namespace Soarscore.Application.Queries.People;public interface IPeopleQuery
     Task<int> CountByRoleAsync(PersonRole role, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// One organiser's pilot groups (kanban/in-progress/pilot-groups.md WI-4,
+    /// One organiser's pilot groups (kanban/completed/pilot-groups.md WI-4,
     /// Gate G0′ Option A): a cross-stream listing no single stream can answer
     /// (this port's stated purpose). `Find*` naming, the
     /// <see cref="FindByIdsAsync"/> / `FindCapturePolicyAsync` /

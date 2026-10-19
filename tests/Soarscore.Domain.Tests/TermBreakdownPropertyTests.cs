@@ -1,4 +1,4 @@
-// TermBreakdownPropertyTests — kanban/in-progress/per-term-score-breakdown.md WI-4.
+// TermBreakdownPropertyTests — kanban/completed/per-term-score-breakdown.md WI-4.
 //
 // The named invariant: for any task and any metric inputs, the sum of a
 // selected flight's term Points equals that flight's pre-cap, pre-rounding

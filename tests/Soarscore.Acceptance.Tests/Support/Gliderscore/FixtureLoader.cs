@@ -1,4 +1,4 @@
-// kanban/in-progress/gliderscore-replay-and-compare-harness.md WI-1 — loads
+// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — loads
 // fixtures out of tests/GliderscoreFixtures/ for the replay harness (D1: the
 // corpus stays where it is; the harness resolves the directory from the test
 // assembly's location by walking up, so no build-output depth is hardcoded).

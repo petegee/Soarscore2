@@ -1,4 +1,4 @@
-// kanban/backlog/ss_capture-policy-modes.md WI-1. One row per registered
+// kanban/completed/ss_capture-policy-modes.md WI-1. One row per registered
 // competitor — rows of the `competitions` read model in the LADR-0004 §D2
 // sense (the PersonIdentityRowDocument precedent: a join row the read model
 // grows for a lookup no single stream answers, not a new read model), and the

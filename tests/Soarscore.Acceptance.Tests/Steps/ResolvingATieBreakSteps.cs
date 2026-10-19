@@ -1,4 +1,4 @@
-// kanban/in-progress/operational-tie-break-resolution.md WI-4 ("Acceptance") —
+// kanban/completed/operational-tie-break-resolution.md WI-4 ("Acceptance") —
 // step definitions for Features/ResolvingATieBreak.feature. Every step drives
 // real HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the
 // same discipline RecordingAReflightRulingSteps.cs established.

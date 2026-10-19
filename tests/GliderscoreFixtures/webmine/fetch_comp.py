@@ -5,7 +5,7 @@ Runs the app's own four-step read-only sequence
 (CheckScoresExist -> CreateScoringDataAsZipArchive -> GET
 scoredownload/<CompID>_DownloadData.zip -> DeleteDownloadFile); endpoints per
 gliderscore-online-data-mining.md §2.3, sequence and leave-no-trace contract
-per kanban/in-progress/gliderscore-webmine-tool.md (Safety contract + Plan
+per kanban/completed/gliderscore-webmine-tool.md (Safety contract + Plan
 WI-3). Every HTTP call is made exclusively through the gsclient.GsClient
 safety kernel — allowlist, throttle and audit log all apply.
 

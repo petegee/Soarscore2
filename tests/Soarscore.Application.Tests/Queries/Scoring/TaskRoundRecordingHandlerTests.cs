@@ -1,4 +1,4 @@
-// kanban/in-progress/metric-absence-semantics.md WI-3. Covers
+// kanban/completed/metric-absence-semantics.md WI-3. Covers
 // GetTaskRoundRecordingHandler directly against a FakeEventStore +
 // FakeEntryQuery, same style as ScoreTaskRoundHandlerTests — the handler runs
 // the REAL walk (CompetitionLoader -> entry_index slice -> EntryLoader ->

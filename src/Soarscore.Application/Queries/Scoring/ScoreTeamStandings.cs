@@ -1,4 +1,4 @@
-// kanban/in-progress/teams-mvp.md WI-6/WI-7. The team leaderboard: the same
+// kanban/completed/teams-mvp.md WI-6/WI-7. The team leaderboard: the same
 // scoring path ScoreCompetitionHandler runs (CompetitionLoader ->
 // EntryCollector -> ScoringService.ScoreCompetition) feeds
 // TeamClassificationEngine.Classify — the engine is pure and downstream of

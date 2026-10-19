@@ -49,7 +49,7 @@ public sealed record PersonRenamed(
     string Name,
     DateTimeOffset At) : PersonEvent;
 
-// Roles and identity links — WI-3 (kanban/in-progress/authentication-and-authorisation.md).
+// Roles and identity links — WI-3 (kanban/completed/authentication-and-authorisation.md).
 // Stream-scoped change events like PersonRenamed — no Id. Role changes are
 // organiser actions; IdentityLinked is appended at first sign-in or by an
 // organiser binding an external account (D5/D12).

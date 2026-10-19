@@ -1,4 +1,4 @@
-// Property tests — kanban/in-progress/reflight-groups.md WI-8, named
+// Property tests — kanban/completed/reflight-groups.md WI-8, named
 // invariants R1..R3 (CLAUDE.md: "a named invariant is what makes the property
 // test meaningful"). CsCheck, in ScoringServicePropertyTests's style: drives
 // ScoringService.ScoreCompetition / ReflightSelector directly with a small
