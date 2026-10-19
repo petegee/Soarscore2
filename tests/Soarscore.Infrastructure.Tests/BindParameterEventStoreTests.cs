@@ -70,7 +70,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(definition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -85,7 +85,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<PersonId> RegisterPersonAsync(IStoreFixture fixture, string email)
     {
-        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
@@ -97,7 +97,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
         var personId = await RegisterPersonAsync(fixture, email);
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterCompetitor(competitionId, personId), TestContext.Current.CancellationToken);
         registered.IsSuccess.Should().BeTrue();
@@ -110,7 +110,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
     {
         var competitionId = await CreateCompetitionAsync(fixture, F3JDefinition, "Bind Round Trip");
 
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var bound = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD Jane"),
             TestContext.Current.CancellationToken);
@@ -132,7 +132,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
     {
         var competitionId = await CreateCompetitionAsync(fixture, F3JDefinition, "Bind Twice");
 
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var first = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD Jane"),
             TestContext.Current.CancellationToken);
@@ -167,7 +167,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-nzm-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
         // Before this thread this would have failed the same way for good —
         // nothing in the system could clear drawPhase.parameterUnbound.
@@ -175,7 +175,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
         blocked.IsFailure.Should().BeTrue();
         blocked.Code.Should().Be("drawPhase.parameterUnbound");
 
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var bound = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "groupSize", MeasuredValue.Of(6m), "CD Jane"),
             TestContext.Current.CancellationToken);
@@ -217,12 +217,12 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
         }
 
         // F3K.11.1: round 1's task (A) references workingTime.A.
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(
             new DrawPhase(competitionId, 5, ["A", "B", "C", "D", "E"]), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var bound = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "workingTime.A", MeasuredValue.Of(420m), "CD Jane", PhaseOrdinal: 0, RoundOrdinal: 1),
             TestContext.Current.CancellationToken);
@@ -247,13 +247,13 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-bind-{i}@example.com");
         }
 
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var bound = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "groupSize", MeasuredValue.Of(5m), "CD Jane"),
             TestContext.Current.CancellationToken);
         bound.IsSuccess.Should().BeTrue();
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 

@@ -28,7 +28,7 @@ public sealed record AmendMeasurement(
     string? Instrument = null,
     bool ChangeInstrument = false) : ICommand<EntryId>, IEntryScopedCommand;
 
-public sealed class AmendMeasurementHandler(IEventStore eventStore, IClock clock)
+public sealed class AmendMeasurementHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<AmendMeasurement, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(AmendMeasurement command, CancellationToken cancellationToken)
@@ -75,7 +75,7 @@ public sealed class AmendMeasurementHandler(IEventStore eventStore, IClock clock
         }
 
         var append = await eventStore.AppendAsync(
-            command.EntryRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.EntryRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<EntryId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<EntryId>.Success(command.EntryRef);

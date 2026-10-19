@@ -8,6 +8,7 @@
 // authorisation claim, so its only handler-level obligation is "non-empty",
 // checked before the decide function runs.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
@@ -24,7 +25,7 @@ public sealed record BindParameter(
     int? PhaseOrdinal = null,
     int? RoundOrdinal = null) : ICommand<CompetitionId>;
 
-public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock)
+public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<BindParameter, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(BindParameter command, CancellationToken cancellationToken)
@@ -65,7 +66,7 @@ public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery ent
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

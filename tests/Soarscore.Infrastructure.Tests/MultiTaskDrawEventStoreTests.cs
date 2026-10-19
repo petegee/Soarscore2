@@ -50,7 +50,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, string name)
     {
-        var published = await new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock())
+        var published = await new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new PublishClassDefinition(F3BDefinition), Ct);
         published.IsSuccess.Should().BeTrue($"{published.Code}: {published.Message}");
 
@@ -63,11 +63,11 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var person = await new RegisterPersonHandler(fixture.EventStore, new SystemClock())
+        var person = await new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null), Ct);
         person.IsSuccess.Should().BeTrue($"{person.Code}: {person.Message}");
 
-        var competitor = await new RegisterCompetitorHandler(fixture.EventStore, new SystemClock())
+        var competitor = await new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new RegisterCompetitor(competitionId, person.Value), Ct);
         competitor.IsSuccess.Should().BeTrue($"{competitor.Code}: {competitor.Message}");
 
@@ -144,7 +144,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task CaptureAsync(IStoreFixture fixture, EntryId entryId, string metric, MeasuredValue value)
     {
-        var captured = await new CaptureMeasurementHandler(fixture.EventStore, new SystemClock())
+        var captured = await new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new CaptureMeasurement(entryId, 1, metric, value), Ct);
         captured.IsSuccess.Should().BeTrue($"{metric}: {captured.Code}: {captured.Message}");
     }
@@ -186,7 +186,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         var competitionId = await CreateCompetitionAsync(fixture, "F3B Multi-Task Payoff");
         var competitorIds = await RegisterFieldAsync(fixture, competitionId, "f3b-payoff", FieldSize);
 
-        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock())
+        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new DrawPhase(competitionId, RoundCount), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
@@ -202,7 +202,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         var competitionId = await CreateCompetitionAsync(fixture, "F3B Multi-Task Replay");
         await RegisterFieldAsync(fixture, competitionId, "f3b-replay", FieldSize);
 
-        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock())
+        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new DrawPhase(competitionId, RoundCount), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
@@ -235,18 +235,18 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         var competitionId = await CreateCompetitionAsync(fixture, "F3B Multi-Task Capture");
         var competitorIds = await RegisterFieldAsync(fixture, competitionId, "f3b-capture", FieldSize);
 
-        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock())
+        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new DrawPhase(competitionId, RoundCount), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
         // Entries need an accepted draw (D4, kanban/completed/draw-acceptance-redraw.md).
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock())
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
 
         var competition = await LoadAsync(fixture, competitionId);
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
-        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock());
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
+        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
         // Fly every task-round of every round. Each task-round is captured
         // against its own task's metric set, so a wrong dispatch on task
@@ -274,7 +274,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         }
 
         // Complete all three task-rounds of each round before scoring.
-        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, new SystemClock());
+        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         foreach (var round in OrderedRounds(competition))
         {
             foreach (var taskRound in OrderedTaskRounds(round))
@@ -319,7 +319,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
     {
         var generatedId = await CreateCompetitionAsync(fixture, "F3B Generated Twin");
         await RegisterFieldAsync(fixture, generatedId, "f3b-generated", FieldSize);
-        var generated = await new DrawPhaseHandler(fixture.EventStore, new SystemClock())
+        var generated = await new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new DrawPhase(generatedId, RoundCount), Ct);
         generated.IsSuccess.Should().BeTrue($"{generated.Code}: {generated.Message}");
 
@@ -351,7 +351,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
             rounds.Add(new PrescribedRound(null, [], taskRounds));
         }
 
-        var prescribed = await new PrescribeDrawHandler(fixture.EventStore, new SystemClock())
+        var prescribed = await new PrescribeDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new PrescribeDraw(prescribedId, rounds, "cd"), Ct);
         prescribed.IsSuccess.Should().BeTrue($"{prescribed.Code}: {prescribed.Message}");
 

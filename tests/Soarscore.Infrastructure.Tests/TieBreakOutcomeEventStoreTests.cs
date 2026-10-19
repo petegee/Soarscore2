@@ -48,7 +48,7 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5LDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
 
@@ -63,12 +63,12 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var person = await registerPersonHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null), Ct);
         person.IsSuccess.Should().BeTrue();
 
-        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var competitor = await registerCompetitorHandler.HandleAsync(
             new RegisterCompetitor(competitionId, person.Value), Ct);
         competitor.IsSuccess.Should().BeTrue();
@@ -98,13 +98,13 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
 
         // F5L's MinPerGroup is the parameter "groupSize" with no default —
         // unbound, DrawPhase fails drawPhase.parameterUnbound.
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var bound = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "groupSize", MeasuredValue.Of(2m), "CD"),
             Ct);
         bound.IsSuccess.Should().BeTrue($"{bound.Code}: {bound.Message}");
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
@@ -120,7 +120,7 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
 
         var instantBefore = new SystemClock().UtcNow;
 
-        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock());
+        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var appended = await recordHandler.HandleAsync(
             new RecordTieBreakOutcome(
                 competitionId, 0, new UndefinedRequiresRuling(),
@@ -151,7 +151,7 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Tie-Break Superseded", "supersede");
 
-        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock());
+        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var first = await recordHandler.HandleAsync(
             new RecordTieBreakOutcome(
                 competitionId, 0, new UndefinedRequiresRuling(),
@@ -184,7 +184,7 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Reason Required", "reason");
 
-        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock());
+        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var appended = await recordHandler.HandleAsync(
             new RecordTieBreakOutcome(
                 competitionId, 0, new UndefinedRequiresRuling(),
@@ -200,7 +200,7 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Phase Not Found", "phase");
 
-        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock());
+        var recordHandler = new RecordTieBreakOutcomeHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var appended = await recordHandler.HandleAsync(
             new RecordTieBreakOutcome(
                 competitionId, 99, new UndefinedRequiresRuling(),

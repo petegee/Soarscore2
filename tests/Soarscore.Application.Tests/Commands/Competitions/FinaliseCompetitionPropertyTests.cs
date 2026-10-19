@@ -60,7 +60,7 @@ public class FinaliseCompetitionPropertyTests
             var entryQuery = new FakeEntryQuery();
             var (competitionId, competition, entries) = Seed(store, entryQuery, t.fieldSize, t.rounds);
 
-            var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now));
+            var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
             var result = handler
                 .HandleAsync(new FinaliseCompetition(competitionId, "CD"), TestContext.Current.CancellationToken)
@@ -217,7 +217,7 @@ public class FinaliseCompetitionPropertyTests
                         entry = entry.Apply(captured.Value);
                     }
 
-                    store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, entryEvents)
+                    store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
                         .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
                     entryQuery.Seed(new EntrySummary(
@@ -239,7 +239,7 @@ public class FinaliseCompetitionPropertyTests
             competition = competition.Apply(completed.Value);
         }
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, competitionEvents)
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         return (competitionId, competition, entries);

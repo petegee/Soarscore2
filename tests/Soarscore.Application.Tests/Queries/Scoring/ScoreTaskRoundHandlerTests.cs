@@ -117,7 +117,7 @@ public class ScoreTaskRoundHandlerTests
 
         var group = competition.Phases[PhaseOrdinal].Rounds[0].TaskRounds[0].Groups.Single();
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, competitionEvents)
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         return (competition, competitionId, group, competitors.MoveToImmutable());
@@ -159,7 +159,7 @@ public class ScoreTaskRoundHandlerTests
             entry = entry.Apply(captured.Value);
         }
 
-        store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, entryEvents)
+        store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         entryQuery.Seed(new EntrySummary(
@@ -333,7 +333,7 @@ public class ScoreTaskRoundHandlerTests
             group.Id, competitors[0], ReflightRole.Original, Now);
         opened.IsSuccess.Should().BeTrue();
         var entry = Entry.Create(opened.Value);
-        (await store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, [opened.Value], TestContext.Current.CancellationToken))
+        (await store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened.Value], TestContext.Current.CancellationToken))
             .IsSuccess.Should().BeTrue();
         entryQuery.Seed(new EntrySummary(
             entry.Id, competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,
@@ -462,7 +462,7 @@ public class ScoreTaskRoundHandlerTests
             }
         }
 
-        store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, entryEvents)
+        store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         entryQuery.Seed(new EntrySummary(
@@ -538,7 +538,7 @@ public class ScoreTaskRoundHandlerTests
         competition = competition.Apply(declaredResult.Value);
         (await store.AppendAsync(
             competitionId.Value,
-            ExpectedVersion.Exact(store.Streams[competitionId.Value].Count),
+            ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
             [declaredResult.Value],
             TestContext.Current.CancellationToken))
             .IsSuccess.Should().BeTrue();
@@ -569,7 +569,7 @@ public class ScoreTaskRoundHandlerTests
         entryEvents.Add(marked.Value);
         entry = entry.Apply(marked.Value);
 
-        (await store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, entryEvents, TestContext.Current.CancellationToken))
+        (await store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents, TestContext.Current.CancellationToken))
             .IsSuccess.Should().BeTrue();
         entryQuery.Seed(new EntrySummary(
             entry.Id, competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,

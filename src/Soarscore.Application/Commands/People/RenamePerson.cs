@@ -18,7 +18,7 @@ public sealed record RenamePerson(PersonId Id, string Name) : ICommand<PersonId>
     PersonId ISelfPersonCommand.PersonRef => Id;
 }
 
-public sealed class RenamePersonHandler(IEventStore eventStore, IClock clock) : ICommandHandler<RenamePerson, PersonId>
+public sealed class RenamePersonHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<RenamePerson, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(RenamePerson command, CancellationToken cancellationToken)
     {
@@ -35,7 +35,7 @@ public sealed class RenamePersonHandler(IEventStore eventStore, IClock clock) : 
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        var append = await eventStore.AppendAsync(command.Id.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+        var append = await eventStore.AppendAsync(command.Id.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<PersonId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PersonId>.Success(command.Id);

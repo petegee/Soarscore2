@@ -44,15 +44,15 @@ public class GetEntryHandlerTests
     {
         var id = EntryId.New();
         var store = new FakeEventStore();
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [SampleOpened(id)], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [SampleOpened(id)], TestContext.Current.CancellationToken);
         await store.AppendAsync(
             id.Value,
-            ExpectedVersion.Exact(1),
+            ExpectedVersion.Exact(1), TestActor.Value,
             [new FlightOpened(1, Now.AddMinutes(1))],
             TestContext.Current.CancellationToken);
         await store.AppendAsync(
             id.Value,
-            ExpectedVersion.Exact(2),
+            ExpectedVersion.Exact(2), TestActor.Value,
             [new MeasurementCaptured(1, SampleMeasurement("flightTime", 512, Now.AddMinutes(2)))],
             TestContext.Current.CancellationToken);
         var handler = new GetEntryHandler(store);
@@ -86,12 +86,12 @@ public class GetEntryHandlerTests
     {
         var id = EntryId.New();
         var store = new FakeEventStore();
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [SampleOpened(id)], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [SampleOpened(id)], TestContext.Current.CancellationToken);
         await store.AppendAsync(
-            id.Value, ExpectedVersion.Exact(1), [new FlightOpened(1, Now)], TestContext.Current.CancellationToken);
+            id.Value, ExpectedVersion.Exact(1), TestActor.Value, [new FlightOpened(1, Now)], TestContext.Current.CancellationToken);
         await store.AppendAsync(
             id.Value,
-            ExpectedVersion.Exact(2),
+            ExpectedVersion.Exact(2), TestActor.Value,
             [new MeasurementCaptured(1, SampleMeasurement("flightTime", 215, Now.AddMinutes(1)))],
             TestContext.Current.CancellationToken);
         var amendment = new Amendment
@@ -104,7 +104,7 @@ public class GetEntryHandlerTests
         };
         await store.AppendAsync(
             id.Value,
-            ExpectedVersion.Exact(3),
+            ExpectedVersion.Exact(3), TestActor.Value,
             [new MeasurementAmended(1, "flightTime", amendment)],
             TestContext.Current.CancellationToken);
         var handler = new GetEntryHandler(store);
@@ -124,14 +124,14 @@ public class GetEntryHandlerTests
     {
         var id = EntryId.New();
         var store = new FakeEventStore();
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [SampleOpened(id)], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [SampleOpened(id)], TestContext.Current.CancellationToken);
         await store.AppendAsync(
-            id.Value, ExpectedVersion.Exact(1), [new FlightOpened(2, Now)], TestContext.Current.CancellationToken);
+            id.Value, ExpectedVersion.Exact(1), TestActor.Value, [new FlightOpened(2, Now)], TestContext.Current.CancellationToken);
         await store.AppendAsync(
-            id.Value, ExpectedVersion.Exact(2), [new FlightOpened(1, Now.AddMinutes(1))], TestContext.Current.CancellationToken);
+            id.Value, ExpectedVersion.Exact(2), TestActor.Value, [new FlightOpened(1, Now.AddMinutes(1))], TestContext.Current.CancellationToken);
         var annulment = new Annulment { Reason = "Protest upheld", By = "Jury", At = Now.AddMinutes(2) };
         await store.AppendAsync(
-            id.Value, ExpectedVersion.Exact(3), [new EntryAnnulled(annulment)], TestContext.Current.CancellationToken);
+            id.Value, ExpectedVersion.Exact(3), TestActor.Value, [new EntryAnnulled(annulment)], TestContext.Current.CancellationToken);
         var handler = new GetEntryHandler(store);
 
         var result = await handler.HandleAsync(new GetEntry(id), TestContext.Current.CancellationToken);

@@ -47,7 +47,7 @@ public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock cloc
                 $"No class definition found with content hash {command.ClassContentHash}.");
         }
 
-        var events = read.Value;
+        var events = read.Value.Select(r => r.Event).ToList();
         if (events.Count == 0)
         {
             return Result<CompetitionId>.Failure(
@@ -88,7 +88,7 @@ public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock cloc
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, [decision.Value], cancellationToken);
+        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(id);

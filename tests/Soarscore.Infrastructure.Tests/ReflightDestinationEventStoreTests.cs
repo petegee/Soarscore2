@@ -47,7 +47,7 @@ public abstract class ReflightDestinationEventStoreTests<TFixture>(TFixture fixt
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5JDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
 
@@ -62,12 +62,12 @@ public abstract class ReflightDestinationEventStoreTests<TFixture>(TFixture fixt
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var person = await registerPersonHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null), Ct);
         person.IsSuccess.Should().BeTrue();
 
-        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var competitor = await registerCompetitorHandler.HandleAsync(
             new RegisterCompetitor(competitionId, person.Value), Ct);
         competitor.IsSuccess.Should().BeTrue();
@@ -80,7 +80,7 @@ public abstract class ReflightDestinationEventStoreTests<TFixture>(TFixture fixt
     {
         var read = await fixture.EventStore.ReadStreamAsync(id.Value, 0, Ct);
         read.IsSuccess.Should().BeTrue();
-        return read.Value.Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
+        return read.Value.Select(r => r.Event).Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
     }
 
     /// <summary>Creates the competition, registers six pilots and draws two rounds — F5J's literal MinPerGroup 6 is one group per round.</summary>
@@ -95,11 +95,11 @@ public abstract class ReflightDestinationEventStoreTests<TFixture>(TFixture fixt
             competitors.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-{emailSlug}-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock())
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
 
@@ -122,7 +122,7 @@ public abstract class ReflightDestinationEventStoreTests<TFixture>(TFixture fixt
         var (competitionId, competitors, round2GroupRef) = await TwoRoundCompetitionAsync(fixture, "Make-up Round Trip", "makeup");
         var competitorRef = competitors[0];
 
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
 
         // The competitor's Original in round 2 — the ordinary entry, opened
         // first (trap 2's open-order law).

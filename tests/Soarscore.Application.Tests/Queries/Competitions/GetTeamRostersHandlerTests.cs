@@ -50,18 +50,18 @@ public class GetTeamRostersHandlerTests
                 SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         return new Wired(
             store,
             competitionId,
             new GetTeamRostersHandler(store),
-            new DefineScoringTeamHandler(store, new FakeClock(Now)),
-            new DefineProtectionGroupHandler(store, new FakeClock(Now)),
-            new AssignScoringTeamMembershipHandler(store, new FakeClock(Now)),
-            new ClearScoringTeamMembershipHandler(store, new FakeClock(Now)),
-            new AddProtectionGroupMemberHandler(store, new FakeClock(Now)),
-            new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now)));
+            new DefineScoringTeamHandler(store, new FakeClock(Now), TestActor.CurrentUser),
+            new DefineProtectionGroupHandler(store, new FakeClock(Now), TestActor.CurrentUser),
+            new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser),
+            new ClearScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser),
+            new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser),
+            new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser));
     }
 
     private static CompetitorId SeedRegisteredCompetitor(FakeEventStore store, CompetitionId competitionId)
@@ -74,7 +74,7 @@ public class GetTeamRostersHandlerTests
             RegisteredAt = Now,
         };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count),
+            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
             [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
         return competitor.Id;
     }

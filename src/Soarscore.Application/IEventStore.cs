@@ -1,8 +1,12 @@
 // The event-store port — kanban/completed/command-side-steel-thread-plan.md WI-3,
-// LADR-0001 §4.1. Exactly the three methods the ADR permits, and no more: no
-// IQueryable, no Marten type appears above Soarscore.Infrastructure, which is
-// the only project allowed to implement this interface (WI-7).
+// LADR-0001 §4.1, amended by §9 (kanban/completed/event-actor-attribution.md).
+// Exactly the three methods the ADR permits, and no more: no IQueryable, no
+// Marten type appears above Soarscore.Infrastructure, which is the only project
+// allowed to implement this interface (WI-7). §9 adds one required argument —
+// the acting identity on AppendAsync, WI-3 — and its read-side widening lands
+// in WI-4; the three methods survive in name and number.
 
+using Soarscore.Application.Auth;
 using Soarscore.Domain;
 
 namespace Soarscore.Application;
@@ -45,24 +49,36 @@ public readonly record struct ExpectedVersion
 }
 
 /// <summary>
-/// One event as read back from the store, carrying the addressing metadata a
-/// single-stream fold does not need but a cross-stream replay does.
-/// <see cref="IEventStore.ReadStreamAsync"/> already knows its one streamId,
-/// so it returns bare events; <see cref="IEventStore.ReadAllAsync"/> spans
-/// every stream in the log (LADR-0001 §4.10's full read-model replay) and
-/// must say which stream, and which position, each event belongs to.
+/// One event as read back from the store, carrying the addressing metadata and
+/// the append-time provenance that a fold does not need but a replay and an
+/// audit read do. Both read paths populate <see cref="Position"/> from the
+/// store's global sequence (<c>IEvent.Sequence</c>) — including
+/// <see cref="IEventStore.ReadStreamAsync"/>, which previously returned bare
+/// events — so it stays meaningful and non-nullable everywhere. LADR-0001 §9
+/// inverted the old rationale that a single-stream read need not carry
+/// addressing metadata: a stream read now carries provenance
+/// (<see cref="Actor"/>), and <see cref="IEventStore.ReadAllAsync"/> spans
+/// every stream in the log (LADR-0001 §4.10's full read-model replay) and must
+/// also say which stream each event belongs to.
 /// </summary>
-public sealed record RecordedEvent(Guid StreamId, long Version, long Position, IDomainEvent Event);
+public sealed record RecordedEvent(Guid StreamId, long Version, long Position, Actor? Actor, IDomainEvent Event);
 
 public interface IEventStore
 {
+    /// <summary>
+    /// Appends <paramref name="events"/> to <paramref name="streamId"/>.
+    /// <paramref name="actor"/> is the acting identity for this append, recorded
+    /// as store-level metadata on the immutable log (LADR-0001 §9) — required,
+    /// never ambient and never defaulted, so every site states its provenance.
+    /// </summary>
     Task<Result<long>> AppendAsync(
         Guid streamId,
         ExpectedVersion expected,
+        Actor actor,
         IReadOnlyList<IDomainEvent> events,
         CancellationToken cancellationToken = default);
 
-    Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+    Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId,
         long fromVersion,
         CancellationToken cancellationToken = default);

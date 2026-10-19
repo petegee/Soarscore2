@@ -80,7 +80,7 @@ public sealed class CreatePilotGroupHandler(
             return Result<PilotGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, [decision.Value], cancellationToken);
+        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<PilotGroupId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PilotGroupId>.Success(id);

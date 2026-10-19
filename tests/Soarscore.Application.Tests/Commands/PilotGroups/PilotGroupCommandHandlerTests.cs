@@ -10,6 +10,7 @@
 // are covered by the policy-table tests, not here.
 
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.PilotGroups;
 using Soarscore.Application.Queries.People;
@@ -40,7 +41,7 @@ public class PilotGroupCommandHandlerTests
         public bool CorruptNextAppendVersion { get; set; }
 
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
         {
             AppendCalls++;
             if (CorruptNextAppendVersion)
@@ -49,10 +50,10 @@ public class PilotGroupCommandHandlerTests
                 expected = ExpectedVersion.Exact(-1);
             }
 
-            return inner.AppendAsync(streamId, expected, events, cancellationToken);
+            return inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
         }
 
-        public Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             ReadCalls++;
@@ -84,7 +85,7 @@ public class PilotGroupCommandHandlerTests
         var id = PersonId.New();
         f.Store.AppendAsync(
             id.Value,
-            ExpectedVersion.NoStream,
+            ExpectedVersion.NoStream, TestActor.Value,
             [new PersonRegistered(id, "Pilot", new ContactDetails { Email = email ?? $"{id.Value}@example.com" }, null, Now)])
             .GetAwaiter().GetResult();
         var summary = new PersonSummary(id, "Pilot", email ?? $"{id.Value}@example.com", null, null, null, []);
@@ -97,7 +98,7 @@ public class PilotGroupCommandHandlerTests
         var id = PilotGroupId.New();
         f.Store.AppendAsync(
             id.Value,
-            ExpectedVersion.NoStream,
+            ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(id, f.Owner, name, members, Now)])
             .GetAwaiter().GetResult();
         f.People.SeedPilotGroup(new PilotGroupSummary(id, f.Owner, name, members));
@@ -117,7 +118,7 @@ public class PilotGroupCommandHandlerTests
         result.IsSuccess.Should().BeTrue();
         var events = await f.Store.ReadStreamAsync(result.Value.Value, 0, CancellationToken.None);
         events.Value.Should().HaveCount(1);
-        var created = events.Value[0].Should().BeOfType<PilotGroupCreated>().Subject;
+        var created = events.Value[0].Event.Should().BeOfType<PilotGroupCreated>().Subject;
         created.Id.Should().Be(result.Value);
         created.Owner.Should().Be(f.Owner);
         created.Name.Should().Be("NZ Pilots");
@@ -211,7 +212,7 @@ public class PilotGroupCommandHandlerTests
         result.Value.Should().Be(id);
         var events = await f.Store.ReadStreamAsync(id.Value, 0, CancellationToken.None);
         events.Value.Should().HaveCount(2);
-        events.Value[1].Should().Be(new PilotGroupRenamed("New", Now));
+        events.Value[1].Event.Should().Be(new PilotGroupRenamed("New", Now));
     }
 
     [Fact]
@@ -241,7 +242,7 @@ public class PilotGroupCommandHandlerTests
         result.Value.Should().Be(id);
         var events = await f.Store.ReadStreamAsync(id.Value, 0, CancellationToken.None);
         events.Value.Should().HaveCount(2);
-        events.Value[1].Should().Be(new PilotGroupMemberAdded(alice, Now));
+        events.Value[1].Event.Should().Be(new PilotGroupMemberAdded(alice, Now));
     }
 
     [Fact]
@@ -312,7 +313,7 @@ public class PilotGroupCommandHandlerTests
         result.Value.Should().Be(id);
         var events = await f.Store.ReadStreamAsync(id.Value, 0, CancellationToken.None);
         events.Value.Should().HaveCount(2);
-        events.Value[1].Should().Be(new PilotGroupDeleted(Now));
+        events.Value[1].Event.Should().Be(new PilotGroupDeleted(Now));
     }
 
     [Fact]

@@ -125,7 +125,7 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
         // never a domain event, and must not reach the Application layer.
         IReadOnlyList<RecordedEvent> result = events
             .Where(e => e.Data is IDomainEvent)
-            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, (IDomainEvent)e.Data))
+            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))
             .ToList();
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }

@@ -37,7 +37,7 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(
             new PublishClassDefinition(F3JDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
@@ -56,19 +56,19 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
     {
         for (var i = 0; i < 6; i++)
         {
-            var person = await new RegisterPersonHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+            var person = await new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
                 new RegisterPerson("Test Pilot", new ContactDetails { Email = $"pilot-tape-{tag}-{i}@example.com" }, Club: null),
                 TestContext.Current.CancellationToken);
             person.IsSuccess.Should().BeTrue();
-            var registered = await new RegisterCompetitorHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+            var registered = await new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
                 new RegisterCompetitor(competitionId, person.Value), TestContext.Current.CancellationToken);
             registered.IsSuccess.Should().BeTrue();
         }
 
-        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var drawn = await new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new AcceptDraw(competitionId), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue();
 
@@ -77,12 +77,12 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
         fetched.IsSuccess.Should().BeTrue();
         var group1 = fetched.Value.Competition.Phases.Single().Rounds.Single().TaskRounds.Single().Groups.Single();
 
-        var opened = await new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock()).HandleAsync(
+        var opened = await new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, group1.Id, group1.CompetitorRefs[0]),
             TestContext.Current.CancellationToken);
         opened.IsSuccess.Should().BeTrue($"{opened.Code}: {opened.Message}");
 
-        var flights = new OpenFlightHandler(fixture.EventStore, new SystemClock());
+        var flights = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var first = await flights.HandleAsync(new OpenFlight(opened.Value), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
         var second = await flights.HandleAsync(new OpenFlight(opened.Value), TestContext.Current.CancellationToken);
@@ -95,14 +95,14 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
     {
         var read = await fixture.EventStore.ReadStreamAsync(id.Value, 0, TestContext.Current.CancellationToken);
         read.IsSuccess.Should().BeTrue();
-        return read.Value.Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
+        return read.Value.Select(r => r.Event).Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
     }
 
     private static async Task<Competition> LoadCompetitionAsync(IStoreFixture fixture, CompetitionId id)
     {
         var read = await fixture.EventStore.ReadStreamAsync(id.Value, 0, TestContext.Current.CancellationToken);
         read.IsSuccess.Should().BeTrue();
-        return read.Value.Aggregate((Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
+        return read.Value.Select(r => r.Event).Aggregate((Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
     }
 
     [Fact]
@@ -112,14 +112,14 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
         var entryId = await SeedEntryWithTwoFlightsAsync(fixture, competitionId, "roundtrip");
         var ct = TestContext.Current.CancellationToken;
 
-        var declared = await new DeclareInstrumentsHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var declared = await new DeclareInstrumentsHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new DeclareInstruments(competitionId,
                 [new DeclaredInstrument { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = F3JSideScale() }],
                 "CD Jane"),
             ct);
         declared.IsSuccess.Should().BeTrue($"{declared.Code}: {declared.Message}");
 
-        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock());
+        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
         // Flight 1: a reading off the declared tape — stored verbatim, never rounded.
         var reading = await captureHandler.HandleAsync(
@@ -132,7 +132,7 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
         distance.IsSuccess.Should().BeTrue();
 
         // An amendment retaining the instrument (the ordinary correction).
-        var amended = await new AmendMeasurementHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var amended = await new AmendMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new AmendMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(95m), "misread", "the scorer"), ct);
         amended.IsSuccess.Should().BeTrue();
 
@@ -165,19 +165,19 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
         var entryId = await SeedEntryWithTwoFlightsAsync(fixture, competitionId, "corrected");
         var ct = TestContext.Current.CancellationToken;
 
-        var declared = await new DeclareInstrumentsHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var declared = await new DeclareInstrumentsHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new DeclareInstruments(competitionId,
                 [new DeclaredInstrument { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = F3JSideScale() }],
                 "CD Jane"),
             ct);
         declared.IsSuccess.Should().BeTrue();
 
-        var captured = await new CaptureMeasurementHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var captured = await new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(96m), "nz-f3j-side"), ct);
         captured.IsSuccess.Should().BeTrue();
 
         // The tapes never arrived: correct back to the empty set.
-        var corrected = await new CorrectInstrumentDeclarationHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var corrected = await new CorrectInstrumentDeclarationHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new CorrectInstrumentDeclaration(competitionId, [], "the tapes never arrived", "CD Jane"), ct);
         corrected.IsSuccess.Should().BeTrue();
 
@@ -201,7 +201,7 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
 
         // ALES M's metre tape cannot score F3J: boundary 0.2 sits inside band
         // (0, 1], straddling 100 vs 99.
-        var refused = await new DeclareInstrumentsHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var refused = await new DeclareInstrumentsHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new DeclareInstruments(competitionId,
                 [new DeclaredInstrument { Instrument = "ales-metre", Metric = "landingDistance", Scale = AlesMetreScale() }],
                 "CD Jane"),
@@ -215,14 +215,14 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
         var entryReadBefore = await fixture.EventStore.ReadStreamAsync(
             entryId.Value, 0, TestContext.Current.CancellationToken);
         entryReadBefore.IsSuccess.Should().BeTrue();
-        var badCapture = await new CaptureMeasurementHandler(fixture.EventStore, new SystemClock()).HandleAsync(
+        var badCapture = await new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
             new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(96m), "nz-f3j-side"), ct);
         badCapture.IsFailure.Should().BeTrue();
         badCapture.Code.Should().Be("captureMeasurement.instrumentNotDeclared");
         var entryReadAfter = await fixture.EventStore.ReadStreamAsync(
             entryId.Value, 0, TestContext.Current.CancellationToken);
         entryReadAfter.IsSuccess.Should().BeTrue();
-        entryReadAfter.Value.Should().Equal(entryReadBefore.Value, "an invalid capture appends no event");
+        entryReadAfter.Value.Select(r => r.Event).Should().Equal(entryReadBefore.Value.Select(r => r.Event).ToList(), "an invalid capture appends no event");
     }
 }
 

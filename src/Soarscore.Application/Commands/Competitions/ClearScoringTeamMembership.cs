@@ -5,6 +5,7 @@
 // classification, and the path that frees a competitor to join a different
 // team.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -14,7 +15,7 @@ namespace Soarscore.Application.Commands.Competitions;
 public sealed record ClearScoringTeamMembership(CompetitionId CompetitionRef, CompetitorId CompetitorRef)
     : ICommand<CompetitionId>;
 
-public sealed class ClearScoringTeamMembershipHandler(IEventStore eventStore, IClock clock)
+public sealed class ClearScoringTeamMembershipHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<ClearScoringTeamMembership, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(ClearScoringTeamMembership command, CancellationToken cancellationToken)
@@ -33,7 +34,7 @@ public sealed class ClearScoringTeamMembershipHandler(IEventStore eventStore, IC
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

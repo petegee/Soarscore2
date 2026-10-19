@@ -55,7 +55,7 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
 
     private async Task AppendAsync(Guid streamId, ExpectedVersion expected, params IDomainEvent[] events)
     {
-        var appended = await fixture.EventStore.AppendAsync(streamId, expected, events, Ct);
+        var appended = await fixture.EventStore.AppendAsync(streamId, expected, TestActor.Value, events, Ct);
         appended.IsSuccess.Should().BeTrue($"{appended.Code}: {appended.Message}");
     }
 
@@ -63,7 +63,7 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
     {
         var read = await fixture.EventStore.ReadStreamAsync(streamId, 0, Ct);
         read.IsSuccess.Should().BeTrue();
-        return read.Value;
+        return read.Value.Select(r => r.Event).ToList();
     }
 
     private static Competition Fold(IReadOnlyList<IDomainEvent> stream) =>

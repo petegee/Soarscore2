@@ -42,7 +42,7 @@ public abstract class NameSearchTests<TFixture>(TFixture fixture) : IClassFixtur
         var id = PersonId.New();
         await fixture.EventStore.AppendAsync(
             id.Value,
-            ExpectedVersion.NoStream,
+            ExpectedVersion.NoStream, TestActor.Value,
             [new PersonRegistered(id, "Amelia EARhart", new ContactDetails { Email = "amelia@name-search.test" }, null, At)],
             TestContext.Current.CancellationToken);
 
@@ -59,7 +59,7 @@ public abstract class NameSearchTests<TFixture>(TFixture fixture) : IClassFixtur
         var id = PersonId.New();
         await fixture.EventStore.AppendAsync(
             id.Value,
-            ExpectedVersion.NoStream,
+            ExpectedVersion.NoStream, TestActor.Value,
             [new PersonRegistered(id, "Jean Batten", new ContactDetails { Email = "jean@name-search.test" }, null, At)],
             TestContext.Current.CancellationToken);
 

@@ -6,6 +6,7 @@
 // surfaced unchanged, and the optimistic-concurrency append.
 
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Domain;
@@ -27,7 +28,7 @@ public class AnnulEntryHandlerTests
         var entryId = EntryId.New();
         var opened = new EntryOpened(
             entryId, CompetitionId.New(), 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original, Now);
-        store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, [opened]).GetAwaiter().GetResult();
+        store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value, [opened]).GetAwaiter().GetResult();
         return (store, entryId);
     }
 
@@ -35,7 +36,7 @@ public class AnnulEntryHandlerTests
     public async Task Annulling_an_open_entry_appends_an_EntryAnnulled_with_clock_at_and_the_recorded_ruling()
     {
         var (store, entryId) = SeedOpenEntry();
-        var handler = new AnnulEntryHandler(store, new FakeClock(Now));
+        var handler = new AnnulEntryHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AnnulEntry(entryId, "the competitor re-flew under protest", "the jury"),
@@ -57,7 +58,7 @@ public class AnnulEntryHandlerTests
     public async Task Annulling_an_unknown_entry_fails_with_entry_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new AnnulEntryHandler(store, new FakeClock(Now));
+        var handler = new AnnulEntryHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AnnulEntry(EntryId.New(), "r", "b"), TestContext.Current.CancellationToken);
@@ -70,7 +71,7 @@ public class AnnulEntryHandlerTests
     public async Task Annulling_with_a_blank_reason_fails_with_the_domain_code_surfaced_unchanged()
     {
         var (store, entryId) = SeedOpenEntry();
-        var handler = new AnnulEntryHandler(store, new FakeClock(Now));
+        var handler = new AnnulEntryHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AnnulEntry(entryId, "  ", "the jury"), TestContext.Current.CancellationToken);
@@ -87,10 +88,10 @@ public class AnnulEntryHandlerTests
         // Another scorer opened a flight for real between this handler's read
         // and its append.
         await store.AppendAsync(
-            entryId.Value, ExpectedVersion.Exact(1), [new FlightOpened(1, Now)], TestContext.Current.CancellationToken);
+            entryId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new FlightOpened(1, Now)], TestContext.Current.CancellationToken);
 
         var staleReadStore = new StaleReadEventStore(store, entryId.Value, visibleCount: 1);
-        var handler = new AnnulEntryHandler(staleReadStore, new FakeClock(Now));
+        var handler = new AnnulEntryHandler(staleReadStore, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AnnulEntry(entryId, "r", "b"), TestContext.Current.CancellationToken);
@@ -109,10 +110,10 @@ public class AnnulEntryHandlerTests
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
-            inner.AppendAsync(streamId, expected, events, cancellationToken);
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
 
-        public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
@@ -121,7 +122,7 @@ public class AnnulEntryHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<IDomainEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

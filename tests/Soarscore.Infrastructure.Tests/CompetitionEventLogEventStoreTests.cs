@@ -74,6 +74,21 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         events.All(e => e.Payload!.Value.GetProperty("$kind").GetString() == e.Name).Should().BeTrue();
     }
 
+    // WI-5: the append-time actor surfaces per event on the endpoint view, on
+    // every backend — the read path the merged-log handler walks, not just the
+    // raw RecordedEvent round-trip EventStoreTests already proves.
+    [Fact]
+    public async Task The_endpoint_view_surfaces_the_actor_recorded_at_append_time()
+    {
+        var (competitionId, _, _, _, _) = await AppendScenarioAsync();
+
+        var handler = new GetCompetitionEventLogHandler(fixture.EventStore, fixture.EntryQuery, fixture.PeopleQuery);
+        var view = await handler.HandleAsync(new GetCompetitionEventLog(competitionId), TestContext.Current.CancellationToken);
+
+        view.IsSuccess.Should().BeTrue();
+        view.Value.Streams.SelectMany(s => s.Events).Should().OnlyContain(e => e.Actor == TestActor.Value);
+    }
+
     [Fact]
     public async Task An_unknown_competition_id_fails_with_competition_notFound()
     {
@@ -141,7 +156,7 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
 
     private async Task AppendAsync(Guid streamId, IReadOnlyList<IDomainEvent> events)
     {
-        var append = await fixture.EventStore.AppendAsync(streamId, ExpectedVersion.Any, events, TestContext.Current.CancellationToken);
+        var append = await fixture.EventStore.AppendAsync(streamId, ExpectedVersion.Any, TestActor.Value, events, TestContext.Current.CancellationToken);
         append.IsSuccess.Should().BeTrue(append.Message);
     }
 

@@ -6,6 +6,7 @@
 // granting a held role is a mistake worth surfacing, while a re-sign-in must
 // stay silent.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
@@ -14,7 +15,7 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record GrantRole(PersonId PersonRef, PersonRole Role) : ICommand<PersonId>;
 
-public sealed class GrantRoleHandler(IEventStore eventStore, IClock clock) : ICommandHandler<GrantRole, PersonId>
+public sealed class GrantRoleHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<GrantRole, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(GrantRole command, CancellationToken cancellationToken)
     {
@@ -32,7 +33,7 @@ public sealed class GrantRoleHandler(IEventStore eventStore, IClock clock) : ICo
         }
 
         var append = await eventStore.AppendAsync(
-            command.PersonRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.PersonRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<PersonId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PersonId>.Success(command.PersonRef);

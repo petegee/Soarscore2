@@ -15,6 +15,7 @@
 // but the shape keeps the competition-command family uniform
 // (AppendReflightGroup, ICommand<GroupId>).
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -36,7 +37,7 @@ public sealed record AssignGroupSpots(
     GroupId GroupRef,
     IReadOnlyList<GroupSpot> Spots) : ICommand<GroupId>;
 
-public sealed class AssignGroupSpotsHandler(IEventStore eventStore, IClock clock)
+public sealed class AssignGroupSpotsHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<AssignGroupSpots, GroupId>
 {
     public async Task<Result<GroupId>> HandleAsync(
@@ -62,7 +63,7 @@ public sealed class AssignGroupSpotsHandler(IEventStore eventStore, IClock clock
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         if (append.IsFailure)
         {
             return Result<GroupId>.Failure(append.Code!, append.Message!, append.Defects);

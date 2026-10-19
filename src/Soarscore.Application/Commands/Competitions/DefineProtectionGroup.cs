@@ -4,6 +4,7 @@
 // this command has no phase gate either: defining a named group before any
 // draw exists is the normal sequence.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -12,7 +13,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record DefineProtectionGroup(CompetitionId CompetitionRef, string Name) : ICommand<ProtectionGroupId>;
 
-public sealed class DefineProtectionGroupHandler(IEventStore eventStore, IClock clock)
+public sealed class DefineProtectionGroupHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<DefineProtectionGroup, ProtectionGroupId>
 {
     public async Task<Result<ProtectionGroupId>> HandleAsync(DefineProtectionGroup command, CancellationToken cancellationToken)
@@ -33,7 +34,7 @@ public sealed class DefineProtectionGroupHandler(IEventStore eventStore, IClock 
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<ProtectionGroupId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<ProtectionGroupId>.Success(id);

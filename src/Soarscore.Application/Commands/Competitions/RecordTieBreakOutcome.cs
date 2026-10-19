@@ -8,6 +8,7 @@
 // halted group is inert, never refused.
 
 using System.Collections.Immutable;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -31,7 +32,7 @@ public sealed record RecordTieBreakOutcome(
     string Reason,
     string? By = null) : ICommand<CompetitionId>;
 
-public sealed class RecordTieBreakOutcomeHandler(IEventStore eventStore, IClock clock)
+public sealed class RecordTieBreakOutcomeHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<RecordTieBreakOutcome, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RecordTieBreakOutcome command, CancellationToken cancellationToken)
@@ -59,7 +60,7 @@ public sealed class RecordTieBreakOutcomeHandler(IEventStore eventStore, IClock 
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

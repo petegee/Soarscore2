@@ -37,7 +37,7 @@ public class CreateCompetitionHandlerTests
 
         var store = new FakeEventStore();
         var published = new ClassDefinitionPublished(hash, definition, Now);
-        store.AppendAsync(streamId, ExpectedVersion.NoStream, [published]).GetAwaiter().GetResult();
+        store.AppendAsync(streamId, ExpectedVersion.NoStream, TestActor.Value, [published]).GetAwaiter().GetResult();
 
         return (store, hash, definition);
     }
@@ -80,7 +80,7 @@ public class CreateCompetitionHandlerTests
         var (store, hash, _) = SeedPublishedClassDefinition();
         var streamId = ClassDefinitionStreamId.From(hash);
         await store.AppendAsync(
-            streamId, ExpectedVersion.Exact(1), [new ClassDefinitionRetired("superseded", Now)], TestContext.Current.CancellationToken);
+            streamId, ExpectedVersion.Exact(1), TestActor.Value, [new ClassDefinitionRetired("superseded", Now)], TestContext.Current.CancellationToken);
 
         var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 

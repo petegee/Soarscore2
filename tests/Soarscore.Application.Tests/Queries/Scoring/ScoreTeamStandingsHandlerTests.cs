@@ -55,7 +55,7 @@ public class ScoreTeamStandingsHandlerTests
         var created = new CompetitionCreated(
             id, "Teams Comp 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", AdoptedRulesFor(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -165,7 +165,7 @@ public class ScoreTeamStandingsHandlerTests
             entryEvents.Add(captured.Value);
             entry = entry.Apply(captured.Value);
 
-            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, entryEvents)
+            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
                 .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
             entryQuery.Seed(new EntrySummary(
@@ -173,7 +173,7 @@ public class ScoreTeamStandingsHandlerTests
                 group.Id, competitors[i], ReflightRole.Original));
         }
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, competitionEvents)
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         return (store, entryQuery, competitionId, teamId, competitors.MoveToImmutable());
@@ -196,14 +196,14 @@ public class ScoreTeamStandingsHandlerTests
     {
         var version = store.Streams[competitionId.Value].Count;
         store.AppendAsync(
-                competitionId.Value, ExpectedVersion.Exact(version),
+                competitionId.Value, ExpectedVersion.Exact(version), TestActor.Value,
                 [new TaskRoundCompleted(PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, Now)])
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
     }
 
     private static async Task FinaliseAsync(FakeEventStore store, FakeEntryQuery entryQuery, CompetitionId competitionId)
     {
-        var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new FinaliseCompetition(competitionId, "CD Jane"), TestContext.Current.CancellationToken);
         result.IsSuccess.Should().BeTrue($"{result.Code}: {result.Message}");
@@ -243,7 +243,7 @@ public class ScoreTeamStandingsHandlerTests
     public async Task A_disabled_classification_returns_derived_null()
     {
         var (store, competitionId) = SeedCompetition();
-        var configure = new ConfigureTeamClassificationHandler(store, new FakeClock(Now));
+        var configure = new ConfigureTeamClassificationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         (await configure.HandleAsync(
             new ConfigureTeamClassification(competitionId, Enabled: false, By: "CD"),
             TestContext.Current.CancellationToken)).IsSuccess.Should().BeTrue();
@@ -258,7 +258,7 @@ public class ScoreTeamStandingsHandlerTests
     public async Task An_enabled_classification_with_no_teams_defined_returns_derived_with_empty_standings()
     {
         var (store, competitionId) = SeedCompetition();
-        var configure = new ConfigureTeamClassificationHandler(store, new FakeClock(Now));
+        var configure = new ConfigureTeamClassificationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         (await configure.HandleAsync(
             new ConfigureTeamClassification(competitionId, Enabled: true, By: "CD"),
             TestContext.Current.CancellationToken)).IsSuccess.Should().BeTrue();
@@ -380,7 +380,7 @@ public class ScoreTeamStandingsHandlerTests
         CompleteTheSingleRound(store, competitionId);
         await FinaliseAsync(store, entryQuery, competitionId);
 
-        var cleared = await new ClearScoringTeamMembershipHandler(store, new FakeClock(Now))
+        var cleared = await new ClearScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser)
             .HandleAsync(new ClearScoringTeamMembership(competitionId, competitors[0]), TestContext.Current.CancellationToken);
         cleared.IsSuccess.Should().BeTrue($"{cleared.Code}: {cleared.Message}");
 
@@ -414,7 +414,7 @@ public class ScoreTeamStandingsHandlerTests
         CompleteTheSingleRound(store, competitionId);
         await FinaliseAsync(store, entryQuery, competitionId);
 
-        var disabled = await new ConfigureTeamClassificationHandler(store, new FakeClock(Now))
+        var disabled = await new ConfigureTeamClassificationHandler(store, new FakeClock(Now), TestActor.CurrentUser)
             .HandleAsync(new ConfigureTeamClassification(competitionId, Enabled: false, By: "CD"), TestContext.Current.CancellationToken);
         disabled.IsSuccess.Should().BeTrue($"{disabled.Code}: {disabled.Message}");
 

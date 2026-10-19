@@ -8,6 +8,7 @@
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Domain;
@@ -43,11 +44,11 @@ public class OpenFlightHandlerTests
         var created = new CompetitionCreated(
             competitionId, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         var competitor = new Competitor { Id = CompetitorId.New(), PersonRef = PersonId.New(), CompetitorNumber = 1, RegisteredAt = Now };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
 
         var groupRef = GroupId.New();
         var group = new Group { Id = groupRef, Ordinal = 1, CompetitorRefs = [competitor.Id] };
@@ -55,14 +56,14 @@ public class OpenFlightHandlerTests
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(2),
+            competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
             [new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now), new DrawAccepted(0, Now)])
             .GetAwaiter().GetResult();
 
         var competitionEvents = store.Streams[competitionId.Value];
         var competition = competitionEvents.Aggregate((Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
         var opened = competition.OpenEntry(EntryId.New(), 0, 1, 1, groupRef, competitor.Id, ReflightRole.Original, Now).Value;
-        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, [opened]).GetAwaiter().GetResult();
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened]).GetAwaiter().GetResult();
 
         return (store, competitionId, opened.Id);
     }
@@ -71,7 +72,7 @@ public class OpenFlightHandlerTests
     public async Task Opening_a_flight_on_a_drawn_entry_succeeds_and_appends_FlightOpened_at_sequence_1()
     {
         var (store, _, entryId) = SeedOpenEntry();
-        var handler = new OpenFlightHandler(store, new FakeClock(Now));
+        var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new OpenFlight(entryId), TestContext.Current.CancellationToken);
 
@@ -88,7 +89,7 @@ public class OpenFlightHandlerTests
     public async Task Opening_a_flight_against_an_unknown_entry_fails_with_entry_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new OpenFlightHandler(store, new FakeClock(Now));
+        var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new OpenFlight(EntryId.New()), TestContext.Current.CancellationToken);
 
@@ -104,8 +105,8 @@ public class OpenFlightHandlerTests
         var opened = new EntryOpened(
             entryId,
             CompetitionId.New(), 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original, Now);
-        await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, [opened], TestContext.Current.CancellationToken);
-        var handler = new OpenFlightHandler(store, new FakeClock(Now));
+        await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken);
+        var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new OpenFlight(entryId), TestContext.Current.CancellationToken);
 
@@ -117,7 +118,7 @@ public class OpenFlightHandlerTests
     public async Task Opening_more_flights_than_MaxLaunches_allows_fails_with_the_domain_code_surfaced_unchanged()
     {
         var (store, _, entryId) = SeedOpenEntry();
-        var handler = new OpenFlightHandler(store, new FakeClock(Now));
+        var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(new OpenFlight(entryId), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
@@ -137,7 +138,7 @@ public class OpenFlightHandlerTests
     public async Task An_explicit_sequence_is_recorded_verbatim_so_launch_2_can_be_typed_first()
     {
         var (store, _, entryId) = SeedOpenEntry();
-        var handler = new OpenFlightHandler(store, new FakeClock(Now));
+        var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new OpenFlight(entryId, 2), TestContext.Current.CancellationToken);
 
@@ -153,7 +154,7 @@ public class OpenFlightHandlerTests
     public async Task Omitting_sequence_derives_max_plus_one_when_a_gap_exists()
     {
         var (store, _, entryId) = SeedOpenEntry();
-        var handler = new OpenFlightHandler(store, new FakeClock(Now));
+        var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(new OpenFlight(entryId, 2), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
@@ -173,11 +174,11 @@ public class OpenFlightHandlerTests
         // Another scorer opened flight 1 for real between this handler's
         // read and its append.
         await store.AppendAsync(
-            entryId.Value, ExpectedVersion.Exact(1), [new FlightOpened(1, Now.AddMinutes(1))],
+            entryId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new FlightOpened(1, Now.AddMinutes(1))],
             TestContext.Current.CancellationToken);
 
         var staleReadStore = new StaleReadEventStore(store, entryId.Value, visibleCount: 1);
-        var handler = new OpenFlightHandler(staleReadStore, new FakeClock(Now));
+        var handler = new OpenFlightHandler(staleReadStore, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new OpenFlight(entryId), TestContext.Current.CancellationToken);
 
@@ -210,10 +211,10 @@ public class OpenFlightHandlerTests
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
-            inner.AppendAsync(streamId, expected, events, cancellationToken);
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
 
-        public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
@@ -222,7 +223,7 @@ public class OpenFlightHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<IDomainEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

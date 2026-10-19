@@ -49,11 +49,11 @@ public class TapeCaptureHandlerTests
         var created = new CompetitionCreated(
             competitionId, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         var competitor = new Competitor { Id = CompetitorId.New(), PersonRef = PersonId.New(), CompetitorNumber = 1, RegisteredAt = Now };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
 
         var groupRef = GroupId.New();
         var group = new Group { Id = groupRef, Ordinal = 1, CompetitorRefs = [competitor.Id] };
@@ -61,24 +61,24 @@ public class TapeCaptureHandlerTests
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(2),
+            competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
             [new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now), new DrawAccepted(0, Now)])
             .GetAwaiter().GetResult();
 
         var competitionEvents = store.Streams[competitionId.Value];
         var competition = competitionEvents.Aggregate((Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
         var opened = competition.OpenEntry(EntryId.New(), 0, 1, 1, groupRef, competitor.Id, ReflightRole.Original, Now).Value;
-        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, [opened]).GetAwaiter().GetResult();
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened]).GetAwaiter().GetResult();
 
         var flightOpened = new FlightOpened(1, Now.AddMinutes(1));
-        store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), [flightOpened]).GetAwaiter().GetResult();
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value, [flightOpened]).GetAwaiter().GetResult();
 
         return (store, competitionId, opened.Id);
     }
 
     private static async Task DeclareNzF3JSideAsync(FakeEventStore store, CompetitionId competitionId)
     {
-        var declared = await new DeclareInstrumentsHandler(store, new FakeClock(Now)).HandleAsync(
+        var declared = await new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
             new DeclareInstruments(competitionId, DeclaredNzF3JSide(), "CD Jane"),
             TestContext.Current.CancellationToken);
         declared.IsSuccess.Should().BeTrue($"{declared.Code}: {declared.Message}");
@@ -91,7 +91,7 @@ public class TapeCaptureHandlerTests
         var ct = TestContext.Current.CancellationToken;
         await DeclareNzF3JSideAsync(store, competitionId);
 
-        var captureHandler = new CaptureMeasurementHandler(store, new FakeClock(Now));
+        var captureHandler = new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         // Flight 1: a reading off the declared tape — stored verbatim.
         var reading = await captureHandler.HandleAsync(
@@ -99,7 +99,7 @@ public class TapeCaptureHandlerTests
         reading.IsSuccess.Should().BeTrue($"{reading.Code}: {reading.Message}");
 
         // Flight 2: a distance naming none — the existing path, Truncate 0.1.
-        await store.AppendAsync(entryId.Value, ExpectedVersion.Exact(3),
+        await store.AppendAsync(entryId.Value, ExpectedVersion.Exact(3), TestActor.Value,
             [new FlightOpened(2, Now.AddMinutes(10))], ct);
         var distance = await captureHandler.HandleAsync(
             new CaptureMeasurement(entryId, 2, "landingDistance", MeasuredValue.Of(1.57m)), ct);
@@ -119,7 +119,7 @@ public class TapeCaptureHandlerTests
     {
         // No declaration at all: distances only, exactly as today.
         var (store, _, entryId) = SeedOpenEntryWithFlight();
-        var handler = new CaptureMeasurementHandler(store, new FakeClock(Now));
+        var handler = new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(1.57m)),
@@ -137,7 +137,7 @@ public class TapeCaptureHandlerTests
         var (store, competitionId, entryId) = SeedOpenEntryWithFlight();
         await DeclareNzF3JSideAsync(store, competitionId);
         var before = store.Streams[entryId.Value].Count;
-        var handler = new CaptureMeasurementHandler(store, new FakeClock(Now));
+        var handler = new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(96m), "nz-f3b-side"),
@@ -155,8 +155,8 @@ public class TapeCaptureHandlerTests
         var ct = TestContext.Current.CancellationToken;
         await DeclareNzF3JSideAsync(store, competitionId);
 
-        var captureHandler = new CaptureMeasurementHandler(store, new FakeClock(Now));
-        var amendHandler = new AmendMeasurementHandler(store, new FakeClock(Now));
+        var captureHandler = new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
+        var amendHandler = new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         // Capture a distance naming none.
         var captured = await captureHandler.HandleAsync(
@@ -202,12 +202,12 @@ public class TapeCaptureHandlerTests
         var ct = TestContext.Current.CancellationToken;
         await DeclareNzF3JSideAsync(store, competitionId);
 
-        var captured = await new CaptureMeasurementHandler(store, new FakeClock(Now)).HandleAsync(
+        var captured = await new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
             new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(96m), "nz-f3j-side"), ct);
         captured.IsSuccess.Should().BeTrue();
         var before = store.Streams[entryId.Value].Count;
 
-        var result = await new AmendMeasurementHandler(store, new FakeClock(Now)).HandleAsync(
+        var result = await new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser).HandleAsync(
             new AmendMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(96m),
                 "guess", "the scorer", "nz-f3b-side", ChangeInstrument: true), ct);
 

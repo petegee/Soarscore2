@@ -29,7 +29,7 @@ public class GetCompetitionHandlerTests
             "1",
             BuildAdoptedRules(),
             Now);
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
 
         var handler = new GetCompetitionHandler(store);
 

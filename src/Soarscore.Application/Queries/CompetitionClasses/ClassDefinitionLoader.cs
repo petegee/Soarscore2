@@ -22,7 +22,7 @@ internal static class ClassDefinitionLoader
             return Result<PublishedClassDefinition>.Failure(read.Code!, read.Message!, read.Defects);
         }
 
-        var events = read.Value;
+        var events = read.Value.Select(r => r.Event).ToList();
         if (events.Count == 0)
         {
             return Result<PublishedClassDefinition>.Failure("classDefinition.notFound", $"No class definition found with content hash {contentHash}.");

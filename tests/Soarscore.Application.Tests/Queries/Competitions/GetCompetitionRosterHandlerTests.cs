@@ -48,7 +48,7 @@ public class GetCompetitionRosterHandlerTests
                 SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         var people = new PeopleDoubles.FakePeopleQuery();
         return new Wired(store, competitionId, people, new GetCompetitionRosterHandler(store, people));
@@ -64,7 +64,7 @@ public class GetCompetitionRosterHandlerTests
             RegisteredAt = Now,
         };
         wired.Store.AppendAsync(
-            wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count),
+            wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count), TestActor.Value,
             [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
         return competitor;
     }
@@ -72,7 +72,7 @@ public class GetCompetitionRosterHandlerTests
     private static void SeedWithdrawn(Wired wired, CompetitorId competitorRef)
     {
         wired.Store.AppendAsync(
-            wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count),
+            wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count), TestActor.Value,
             [new CompetitorWithdrawn(competitorRef, Now)]).GetAwaiter().GetResult();
     }
 

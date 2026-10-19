@@ -35,7 +35,7 @@ public sealed class DeletePilotGroupHandler(IEventStore eventStore, ICurrentUser
             return Result<PilotGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        var append = await eventStore.AppendAsync(command.Id.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+        var append = await eventStore.AppendAsync(command.Id.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<PilotGroupId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PilotGroupId>.Success(command.Id);

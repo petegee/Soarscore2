@@ -42,6 +42,15 @@ public interface ICurrentUser
     IReadOnlyList<PersonRole> Roles { get; }
 
     bool HasRole(PersonRole role);
+
+    /// <summary>
+    /// The acting identity for this request, recorded on every append as
+    /// store provenance — the port is Application's one seam to "who is
+    /// acting" (see the file header), and the actor rides it rather than
+    /// being inferred from <see cref="Provider"/> because machine detection
+    /// is the Api layer's convention (LADR-0001 §9).
+    /// </summary>
+    Actor Actor { get; }
 }
 
 /// <summary>
@@ -74,6 +83,8 @@ public sealed record SystemCurrentUser : ICurrentUser
     public IReadOnlyList<PersonRole> Roles { get; init; } = [PersonRole.Organiser];
 
     public bool HasRole(PersonRole role) => Roles.Contains(role);
+
+    public Actor Actor => Actor.System;
 }
 
 /// <summary>
@@ -103,4 +114,6 @@ public sealed record AnonymousCurrentUser : ICurrentUser
     public IReadOnlyList<PersonRole> Roles { get; } = [];
 
     public bool HasRole(PersonRole role) => false;
+
+    public Actor Actor => Actor.Anonymous;
 }

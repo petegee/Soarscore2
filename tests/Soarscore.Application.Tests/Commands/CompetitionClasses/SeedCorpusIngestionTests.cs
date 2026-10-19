@@ -25,7 +25,7 @@ public class SeedCorpusIngestionTests
         files.Should().NotBeEmpty("the seed corpus JSON must have already been emitted by the seed tool");
 
         var eventStore = new FakeEventStore();
-        var handler = new PublishClassDefinitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow));
+        var handler = new PublishClassDefinitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow), TestActor.CurrentUser);
 
         foreach (var file in files)
         {

@@ -23,7 +23,7 @@ public class PublishClassDefinitionTests
     {
         var services = new Dictionary<Type, object>
         {
-            [typeof(ICommandHandler<PublishClassDefinition, string>)] = new PublishClassDefinitionHandler(eventStore, clock),
+            [typeof(ICommandHandler<PublishClassDefinition, string>)] = new PublishClassDefinitionHandler(eventStore, clock, TestActor.CurrentUser),
             [typeof(IQueryHandler<GetClassDefinition, ClassDefinition>)] = new GetClassDefinitionHandler(eventStore),
         };
         return new Dispatcher(new FakeServiceProvider(services));

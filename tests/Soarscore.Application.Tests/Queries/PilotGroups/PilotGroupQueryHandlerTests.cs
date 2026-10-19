@@ -23,7 +23,7 @@ public class PilotGroupQueryHandlerTests
     private static FakeEventStore StoreWith(PilotGroupId id, params PilotGroupEvent[] events)
     {
         var store = new FakeEventStore();
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, events).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, events).GetAwaiter().GetResult();
         return store;
     }
 

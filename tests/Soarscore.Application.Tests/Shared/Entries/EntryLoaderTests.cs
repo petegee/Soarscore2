@@ -25,8 +25,8 @@ public class EntryLoaderTests
         var opened = new EntryOpened(
             id, CompetitionId.New(), 1, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original, Now);
         var flightOpened = new FlightOpened(1, Now.AddMinutes(1));
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [opened], TestContext.Current.CancellationToken);
-        await store.AppendAsync(id.Value, ExpectedVersion.Exact(1), [flightOpened], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.Exact(1), TestActor.Value, [flightOpened], TestContext.Current.CancellationToken);
 
         var result = await EntryLoader.LoadAsync(store, id, TestContext.Current.CancellationToken);
 

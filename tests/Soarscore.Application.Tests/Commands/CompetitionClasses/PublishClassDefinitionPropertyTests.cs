@@ -27,7 +27,7 @@ public class PublishClassDefinitionPropertyTests
         .Sample(t =>
         {
             var eventStore = new FakeEventStore();
-            var handler = new PublishClassDefinitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow));
+            var handler = new PublishClassDefinitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow), TestActor.CurrentUser);
             var expectedHash = ClassDefinitionHashing.ComputeContentHash(t.definition);
 
             var results = Enumerable.Range(0, t.republishCount)

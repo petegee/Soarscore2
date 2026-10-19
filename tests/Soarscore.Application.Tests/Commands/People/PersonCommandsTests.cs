@@ -16,10 +16,10 @@ public class PersonCommandsTests
     {
         var services = new Dictionary<Type, object>
         {
-            [typeof(ICommandHandler<RegisterPerson, PersonId>)] = new RegisterPersonHandler(eventStore, clock),
-            [typeof(ICommandHandler<RenamePerson, PersonId>)] = new RenamePersonHandler(eventStore, clock),
-            [typeof(ICommandHandler<ChangePersonContactDetails, PersonId>)] = new ChangePersonContactDetailsHandler(eventStore, clock),
-            [typeof(ICommandHandler<ChangePersonClubAffiliation, PersonId>)] = new ChangePersonClubAffiliationHandler(eventStore, clock),
+            [typeof(ICommandHandler<RegisterPerson, PersonId>)] = new RegisterPersonHandler(eventStore, clock, TestActor.CurrentUser),
+            [typeof(ICommandHandler<RenamePerson, PersonId>)] = new RenamePersonHandler(eventStore, clock, TestActor.CurrentUser),
+            [typeof(ICommandHandler<ChangePersonContactDetails, PersonId>)] = new ChangePersonContactDetailsHandler(eventStore, clock, TestActor.CurrentUser),
+            [typeof(ICommandHandler<ChangePersonClubAffiliation, PersonId>)] = new ChangePersonClubAffiliationHandler(eventStore, clock, TestActor.CurrentUser),
             [typeof(IQueryHandler<GetPerson, Person>)] = new GetPersonHandler(eventStore),
         };
         return new Dispatcher(new FakeServiceProvider(services));

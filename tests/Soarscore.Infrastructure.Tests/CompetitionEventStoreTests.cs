@@ -44,7 +44,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
     [Fact]
     public async Task CreateCompetition_adopting_a_published_definition_round_trips_the_full_definition()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -67,7 +67,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
     [Fact]
     public async Task CreateCompetition_against_a_retired_definition_is_rejected()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RetirementCandidateDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -77,7 +77,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
         var streamId = ClassDefinitionStreamId.From(published.Value);
         var retire = await fixture.EventStore.AppendAsync(
             streamId,
-            ExpectedVersion.Exact(1),
+            ExpectedVersion.Exact(1), TestActor.Value,
             [new ClassDefinitionRetired("test", DateTimeOffset.UtcNow)],
             TestContext.Current.CancellationToken);
         retire.IsSuccess.Should().BeTrue();
@@ -94,7 +94,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
     [Fact]
     public async Task Competitions_read_model_dropped_and_fully_replayed_lands_identical()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 

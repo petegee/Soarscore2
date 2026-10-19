@@ -41,7 +41,7 @@ public class CreateCompetitionPropertyTests
             var expectedHash = ClassDefinitionHashing.ComputeContentHash(t.definition);
             var classStreamId = ClassDefinitionStreamId.From(expectedHash);
             var published = new ClassDefinitionPublished(expectedHash, t.definition, DateTimeOffset.UtcNow);
-            eventStore.AppendAsync(classStreamId, ExpectedVersion.NoStream, [published]).GetAwaiter().GetResult();
+            eventStore.AppendAsync(classStreamId, ExpectedVersion.NoStream, TestActor.Value, [published]).GetAwaiter().GetResult();
 
             var handler = new CreateCompetitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow), new SystemCurrentUser());
 

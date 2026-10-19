@@ -59,15 +59,15 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
     {
         var clock = new SystemClock();
         var services = new ServiceCollection();
-        services.AddSingleton<ICommandHandler<PublishClassDefinition, string>>(new PublishClassDefinitionHandler(fixture.EventStore, clock));
+        services.AddSingleton<ICommandHandler<PublishClassDefinition, string>>(new PublishClassDefinitionHandler(fixture.EventStore, clock, TestActor.CurrentUser));
         services.AddSingleton<ICommandHandler<CreateCompetition, CompetitionId>>(new CreateCompetitionHandler(fixture.EventStore, clock, new SystemCurrentUser()));
-        services.AddSingleton<ICommandHandler<RegisterPerson, PersonId>>(new RegisterPersonHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<RegisterCompetitor, CompetitorId>>(new RegisterCompetitorHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<DrawPhase, CompetitionId>>(new DrawPhaseHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<AcceptDraw, CompetitionId>>(new AcceptDrawHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<RejectDraw, CompetitionId>>(new RejectDrawHandler(fixture.EventStore, fixture.EntryQuery, clock));
-        services.AddSingleton<ICommandHandler<WithdrawCompetitor, CompetitorId>>(new WithdrawCompetitorHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<AssignGroupSpots, GroupId>>(new AssignGroupSpotsHandler(fixture.EventStore, clock));
+        services.AddSingleton<ICommandHandler<RegisterPerson, PersonId>>(new RegisterPersonHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<RegisterCompetitor, CompetitorId>>(new RegisterCompetitorHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<DrawPhase, CompetitionId>>(new DrawPhaseHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<AcceptDraw, CompetitionId>>(new AcceptDrawHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<RejectDraw, CompetitionId>>(new RejectDrawHandler(fixture.EventStore, fixture.EntryQuery, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<WithdrawCompetitor, CompetitorId>>(new WithdrawCompetitorHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<AssignGroupSpots, GroupId>>(new AssignGroupSpotsHandler(fixture.EventStore, clock, TestActor.CurrentUser));
         return new Dispatcher(services.BuildServiceProvider());
     }
 
@@ -293,7 +293,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         var stream = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         stream.IsSuccess.Should().BeTrue();
 
-        var types = stream.Value.Select(e => e.GetType()).ToList();
+        var types = stream.Value.Select(r => r.Event.GetType()).ToList();
         types.Count(t => t == typeof(PhaseDrawn)).Should().Be(2);
         types.Count(t => t == typeof(DrawRejected)).Should().Be(1);
         types.Count(t => t == typeof(GroupSpotsAssigned)).Should().Be(4);
@@ -303,7 +303,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         types.IndexOf(typeof(GroupSpotsAssigned)).Should().BeLessThan(types.IndexOf(typeof(DrawRejected)));
         types.LastIndexOf(typeof(GroupSpotsAssigned)).Should().BeGreaterThan(types.LastIndexOf(typeof(PhaseDrawn)));
 
-        var assignments = stream.Value.OfType<GroupSpotsAssigned>().ToList();
+        var assignments = stream.Value.Select(r => r.Event).OfType<GroupSpotsAssigned>().ToList();
         assignments[0].GroupRef.Should().Be(drawn[0].Id);
         assignments[1].GroupRef.Should().Be(drawn[1].Id);
         assignments.Skip(2).Select(a => a.GroupRef).Should().Equal(redrawn[0].Id, redrawn[1].Id);

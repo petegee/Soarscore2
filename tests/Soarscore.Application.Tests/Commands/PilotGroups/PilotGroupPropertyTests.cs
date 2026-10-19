@@ -53,7 +53,7 @@ public class PilotGroupPropertyTests
             var id = PersonId.New();
             pool[i] = id;
             store.AppendAsync(
-                id.Value, ExpectedVersion.NoStream,
+                id.Value, ExpectedVersion.NoStream, TestActor.Value,
                 [new PersonRegistered(id, $"Pilot {i}", new ContactDetails { Email = $"pilot-pbt-{id.Value}@example.com" }, null, Now)])
                 .GetAwaiter().GetResult();
             people.Seed(new PersonSummary(id, $"Pilot {i}", $"pilot-pbt-{id.Value}@example.com", null, null, null, []));
@@ -68,7 +68,7 @@ public class PilotGroupPropertyTests
     private static PilotGroup FoldGroup(FakeEventStore store, PilotGroupId id)
     {
         var events = store.ReadStreamAsync(id.Value, 0, CancellationToken.None).GetAwaiter().GetResult().Value;
-        return events.Aggregate((PilotGroup?)null, (current, e) => PilotGroup.Apply(current, (PilotGroupEvent)e))!;
+        return events.Select(r => r.Event).Aggregate((PilotGroup?)null, (current, e) => PilotGroup.Apply(current, (PilotGroupEvent)e))!;
     }
 
     [Fact]

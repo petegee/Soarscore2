@@ -52,7 +52,7 @@ public class OpenEntryHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
         var version = 1L;
@@ -66,7 +66,7 @@ public class OpenEntryHandlerTests
                 RegisteredAt = Now,
             };
             store.AppendAsync(
-                id.Value, ExpectedVersion.Exact(version), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+                id.Value, ExpectedVersion.Exact(version), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
             competitors.Add(competitor.Id);
             version++;
         }
@@ -87,7 +87,7 @@ public class OpenEntryHandlerTests
 
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         store.AppendAsync(
-            id.Value, ExpectedVersion.Exact(version),
+            id.Value, ExpectedVersion.Exact(version), TestActor.Value,
             [new PhaseDrawn(0, PhaseType.Preliminary, draw, rounds.ToImmutable(), Now), new DrawAccepted(0, Now)])
             .GetAwaiter().GetResult();
 
@@ -106,7 +106,7 @@ public class OpenEntryHandlerTests
     {
         var (store, competitionId, competitors, groupRef) = SeedDrawnCompetition();
         var entryQuery = new FakeEntryQuery();
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0]), TestContext.Current.CancellationToken);
@@ -129,7 +129,7 @@ public class OpenEntryHandlerTests
     {
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(CompetitionId.New(), 0, 1, 1, GroupId.New(), CompetitorId.New()), TestContext.Current.CancellationToken);
@@ -143,7 +143,7 @@ public class OpenEntryHandlerTests
     {
         var (store, competitionId, competitors, _) = SeedDrawnCompetition();
         var entryQuery = new FakeEntryQuery();
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, GroupId.New(), competitors[0]), TestContext.Current.CancellationToken);
@@ -162,10 +162,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Original));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Original, Now)],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0]), TestContext.Current.CancellationToken);
@@ -189,13 +189,13 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Original));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Original, Now)],
             TestContext.Current.CancellationToken);
-        await store.AppendAsync(existingId.Value, ExpectedVersion.Exact(1),
+        await store.AppendAsync(existingId.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new EntryAnnulled(new Annulment { Reason = "protest", By = "the jury", At = Now })],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0]), TestContext.Current.CancellationToken);
@@ -214,10 +214,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Filler));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Filler, Now)],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0]), TestContext.Current.CancellationToken);
@@ -236,10 +236,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Original));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Original, Now)],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Entitled),
@@ -256,10 +256,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Entitled));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Entitled, Now)],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Entitled),
@@ -277,13 +277,13 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Entitled));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Entitled, Now)],
             TestContext.Current.CancellationToken);
-        await store.AppendAsync(existingId.Value, ExpectedVersion.Exact(1),
+        await store.AppendAsync(existingId.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new EntryAnnulled(new Annulment { Reason = "withdrawn ruling", By = "the jury", At = Now })],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0], ReflightRole.Entitled),
@@ -302,7 +302,7 @@ public class OpenEntryHandlerTests
         // scorer at a single task-round does not produce.
         var (store, competitionId, competitors, groupRef) = SeedDrawnCompetition();
         var entryQuery = new FakeEntryQuery();
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitors[0]), TestContext.Current.CancellationToken);
@@ -344,10 +344,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled, Now, 1, "Missed round 1")],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 2, 1, roundGroups[1], competitors[0],
@@ -370,10 +370,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 3, 1, roundGroups[2], competitors[0], ReflightRole.Entitled));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 3, 1, roundGroups[2], competitors[0], ReflightRole.Entitled, Now, 1, "Missed round 1")],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 3, 1, roundGroups[2], competitors[0],
@@ -398,10 +398,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             existingId, competitionId, 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled));
-        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(existingId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(existingId, competitionId, 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled, Now, 1, "Missed round 1")],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 2, 1, roundGroups[1], competitors[0]),
@@ -422,10 +422,10 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             flownRound1, competitionId, 0, 1, 1, roundGroups[0], competitors[0], ReflightRole.Original));
-        await store.AppendAsync(flownRound1.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(flownRound1.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(flownRound1, competitionId, 0, 1, 1, roundGroups[0], competitors[0], ReflightRole.Original, Now)],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 2, 1, roundGroups[1], competitors[0],
@@ -447,13 +447,13 @@ public class OpenEntryHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             flownRound1, competitionId, 0, 1, 1, roundGroups[0], competitors[0], ReflightRole.Original));
-        await store.AppendAsync(flownRound1.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(flownRound1.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new EntryOpened(flownRound1, competitionId, 0, 1, 1, roundGroups[0], competitors[0], ReflightRole.Original, Now)],
             TestContext.Current.CancellationToken);
-        await store.AppendAsync(flownRound1.Value, ExpectedVersion.Exact(1),
+        await store.AppendAsync(flownRound1.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new EntryAnnulled(new Annulment { Reason = "protest upheld", By = "the jury", At = Now })],
             TestContext.Current.CancellationToken);
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 2, 1, roundGroups[1], competitors[0],
@@ -471,7 +471,7 @@ public class OpenEntryHandlerTests
         // live entry in the destination round).
         var (store, competitionId, competitors, roundGroups) = SeedCompetition(competitorCount: 2, roundCount: 2);
         var entryQuery = new FakeEntryQuery();
-        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new OpenEntry(competitionId, 0, 2, 1, roundGroups[1], competitors[0],

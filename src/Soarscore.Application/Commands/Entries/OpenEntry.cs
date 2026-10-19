@@ -71,7 +71,7 @@ public sealed record OpenEntry(
     ReflightRole Role = ReflightRole.Original,
     int? CountsForRoundOrdinal = null, string? Reason = null) : ICommand<EntryId>, ICompetitionScopedCommand;
 
-public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock)
+public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<OpenEntry, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(OpenEntry command, CancellationToken cancellationToken)
@@ -217,7 +217,7 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
             return Result<EntryId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, [decision.Value], cancellationToken);
+        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<EntryId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<EntryId>.Success(id);

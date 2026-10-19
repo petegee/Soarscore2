@@ -63,9 +63,9 @@ public sealed class LinkSignInUserInfoFallbackTests
         userInfo.Calls.Should().Be(1);
         var stream = (await store.ReadStreamAsync(result.Value.PersonId.Value, 0, TestContext.Current.CancellationToken)).Value;
         stream.Should().HaveCount(2);
-        stream[0].Should().BeOfType<PersonRegistered>().Which.Should().Match<PersonRegistered>(e =>
+        stream[0].Event.Should().BeOfType<PersonRegistered>().Which.Should().Match<PersonRegistered>(e =>
             e.Contact.Email == "whetu@example.org" && e.Name == "Whetu");
-        stream[1].Should().BeOfType<IdentityLinked>().Which.Should().Match<IdentityLinked>(e =>
+        stream[1].Event.Should().BeOfType<IdentityLinked>().Which.Should().Match<IdentityLinked>(e =>
             e.Provider == "auth0" && e.Subject == "sub-9");
     }
 
@@ -75,7 +75,7 @@ public sealed class LinkSignInUserInfoFallbackTests
         var store = new FakeEventStore();
         var people = new FakePeopleQuery();
         var id = PersonId.New();
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PersonRegistered(id, "Pete Moss", new ContactDetails { Email = "pete@example.org" }, null, Now)],
             TestContext.Current.CancellationToken);
         people.Seed(new PersonSummary(id, "Pete Moss", "pete@example.org", null, null, null, []));
@@ -100,7 +100,7 @@ public sealed class LinkSignInUserInfoFallbackTests
         result.IsSuccess.Should().BeTrue();
         var stream = (await store.ReadStreamAsync(result.Value.PersonId.Value, 0, TestContext.Current.CancellationToken)).Value;
         stream.Should().HaveCount(3);
-        stream[2].Should().BeOfType<RoleGranted>().Which.Role.Should().Be(PersonRole.Organiser);
+        stream[2].Event.Should().BeOfType<RoleGranted>().Which.Role.Should().Be(PersonRole.Organiser);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class LinkSignInUserInfoFallbackTests
         var store = new FakeEventStore();
         var people = new FakePeopleQuery();
         var personId = PersonId.New();
-        await store.AppendAsync(personId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(personId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PersonRegistered(personId, "Pete Moss", new ContactDetails { Email = "pete@example.org" }, null, Now)],
             TestContext.Current.CancellationToken);
         people.SeedIdentity("auth0", "sub-9", personId);

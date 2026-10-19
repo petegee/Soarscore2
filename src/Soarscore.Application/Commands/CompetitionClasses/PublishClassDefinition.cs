@@ -19,6 +19,7 @@
 //      safe no-op at the domain level. Any OTHER append failure still
 //      propagates as Result.Failure.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -27,7 +28,7 @@ namespace Soarscore.Application.Commands.CompetitionClasses;
 
 public sealed record PublishClassDefinition(ClassDefinition Definition) : ICommand<string>;
 
-public sealed class PublishClassDefinitionHandler(IEventStore eventStore, IClock clock) : ICommandHandler<PublishClassDefinition, string>
+public sealed class PublishClassDefinitionHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<PublishClassDefinition, string>
 {
     public async Task<Result<string>> HandleAsync(PublishClassDefinition command, CancellationToken cancellationToken)
     {
@@ -47,7 +48,7 @@ public sealed class PublishClassDefinitionHandler(IEventStore eventStore, IClock
         var streamId = ClassDefinitionStreamId.From(hash);
         var published = new ClassDefinitionPublished(hash, command.Definition, clock.UtcNow);
 
-        var append = await eventStore.AppendAsync(streamId, ExpectedVersion.NoStream, [published], cancellationToken);
+        var append = await eventStore.AppendAsync(streamId, ExpectedVersion.NoStream, currentUser.Actor, [published], cancellationToken);
         if (append.IsSuccess || append.Code == "eventStore.streamAlreadyExists")
         {
             return Result<string>.Success(hash);

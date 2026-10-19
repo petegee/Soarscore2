@@ -32,7 +32,7 @@ public class LinkSignInHandlerTests
         new(store, people, user, new FakeClock(Now), bootstrap ?? new AuthBootstrap([]));
 
     private static IReadOnlyList<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value;
+        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
 
     private static PersonId SeedPerson(FakeEventStore store, string email, params PersonEvent[] afterRegistration)
     {
@@ -42,7 +42,7 @@ public class LinkSignInHandlerTests
             new PersonRegistered(id, "Pete Moss", SampleContact with { Email = email }, null, Now),
         };
         events.AddRange(afterRegistration);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, events).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, events).GetAwaiter().GetResult();
         return id;
     }
 
@@ -302,7 +302,7 @@ public class LinkSignInHandlerTests
     {
         var inner = new FakeEventStore();
         var winnerId = PersonId.New();
-        await inner.AppendAsync(winnerId.Value, ExpectedVersion.NoStream,
+        await inner.AppendAsync(winnerId.Value, ExpectedVersion.NoStream, TestActor.Value,
         [
             new PersonRegistered(winnerId, "Winner", SampleContact with { Email = "winner@example.org" }, null, Now),
             new IdentityLinked("google-oauth2", "sub-1", Now),

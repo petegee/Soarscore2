@@ -64,7 +64,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(definition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -79,7 +79,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
 
     private static async Task<PersonId> RegisterPersonAsync(IStoreFixture fixture, string email)
     {
-        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
@@ -91,7 +91,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
         var personId = await RegisterPersonAsync(fixture, email);
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterCompetitor(competitionId, personId), TestContext.Current.CancellationToken);
         registered.IsSuccess.Should().BeTrue();
@@ -106,7 +106,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     /// </summary>
     private static async Task AcceptDrawAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock())
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
     }
@@ -121,7 +121,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     {
         var read = await fixture.EventStore.ReadStreamAsync(id.Value, 0, TestContext.Current.CancellationToken);
         read.IsSuccess.Should().BeTrue();
-        return read.Value.Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
+        return read.Value.Select(r => r.Event).Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
     }
 
     // ---- 1. An Entry stream round-trips through PostgreSQL ------------------
@@ -147,7 +147,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             openedAt);
 
         var openAppend = await fixture.EventStore.AppendAsync(
-            entryId.Value, ExpectedVersion.NoStream, [opened], TestContext.Current.CancellationToken);
+            entryId.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken);
         openAppend.IsSuccess.Should().BeTrue();
 
         var flight1 = new FlightOpened(1, openedAt.AddMinutes(1));
@@ -162,14 +162,14 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
 
         var restAppend = await fixture.EventStore.AppendAsync(
             entryId.Value,
-            ExpectedVersion.Exact(1),
+            ExpectedVersion.Exact(1), TestActor.Value,
             [flight1, measurement1, flight2, measurement2, flight3, measurement3],
             TestContext.Current.CancellationToken);
         restAppend.IsSuccess.Should().BeTrue();
 
         var read = await fixture.EventStore.ReadStreamAsync(entryId.Value, 0, TestContext.Current.CancellationToken);
         read.IsSuccess.Should().BeTrue();
-        read.Value.Should().Equal(opened, flight1, measurement1, flight2, measurement2, flight3, measurement3);
+        read.Value.Select(r => r.Event).Should().Equal(opened, flight1, measurement1, flight2, measurement2, flight3, measurement3);
 
         var entry = await LoadEntryAsync(fixture, entryId);
         entry.Id.Should().Be(entryId);
@@ -205,7 +205,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-index-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
         await AcceptDrawAsync(fixture, competitionId);
@@ -221,7 +221,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         var round1Group2 = round1.TaskRounds.Single().Groups.Single(g => g.Ordinal == 2);
         var round2Group1 = round2.TaskRounds.Single().Groups.Single(g => g.Ordinal == 1);
 
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
 
         // Round 1 and round 2 are drawn independently, so a round2Group1
         // competitor can coincidentally be the very pilot already opened as
@@ -322,7 +322,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
 
         if (bindGroupSizeTo is { } groupSize)
         {
-            var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+            var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
             var bound = await bindHandler.HandleAsync(
                 new BindParameter(competitionId, "groupSize", MeasuredValue.Of(groupSize), "CD Jane"),
                 TestContext.Current.CancellationToken);
@@ -335,7 +335,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-payoff-{competitionName.Replace(" ", "-")}-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
         await AcceptDrawAsync(fixture, competitionId);
@@ -349,9 +349,9 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         group1.CompetitorRefs.Should().HaveCount(6);
         group1.CompetitorRefs.Should().BeEquivalentTo(competitorIds);
 
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
-        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock());
-        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock());
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
+        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
         foreach (var competitorRef in group1.CompetitorRefs)
         {
@@ -415,7 +415,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-index-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
         await AcceptDrawAsync(fixture, competitionId);
@@ -425,7 +425,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         fetched.IsSuccess.Should().BeTrue();
         var group1 = fetched.Value.Competition.Phases.Single().Rounds.Single().TaskRounds.Single().Groups.Single(g => g.Ordinal == 1);
 
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var openedIds = new List<EntryId>();
         foreach (var competitorRef in group1.CompetitorRefs)
         {

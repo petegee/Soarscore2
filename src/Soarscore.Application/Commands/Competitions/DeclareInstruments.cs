@@ -8,6 +8,7 @@
 // "non-empty", checked before the decide function runs.
 
 using System.Collections.Immutable;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -19,7 +20,7 @@ public sealed record DeclareInstruments(
     ImmutableArray<DeclaredInstrument> Instruments,
     string By) : ICommand<CompetitionId>;
 
-public sealed class DeclareInstrumentsHandler(IEventStore eventStore, IClock clock)
+public sealed class DeclareInstrumentsHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<DeclareInstruments, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(DeclareInstruments command, CancellationToken cancellationToken)
@@ -45,7 +46,7 @@ public sealed class DeclareInstrumentsHandler(IEventStore eventStore, IClock clo
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

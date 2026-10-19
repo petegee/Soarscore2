@@ -23,7 +23,7 @@ internal static class EntryLoader
             return Result<(Entry, long)>.Failure(read.Code!, read.Message!, read.Defects);
         }
 
-        var events = read.Value;
+        var events = read.Value.Select(r => r.Event).ToList();
         if (events.Count == 0)
         {
             return Result<(Entry, long)>.Failure("entry.notFound", $"No entry found with id {id}.");

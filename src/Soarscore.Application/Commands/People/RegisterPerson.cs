@@ -8,6 +8,7 @@
 // Pre-checking here would be read-check-write, which LADR-0001 §4.4 forbids
 // and which is racy under MVCC regardless.
 
+using Soarscore.Application.Auth;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
@@ -15,7 +16,7 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record RegisterPerson(string Name, ContactDetails Contact, ClubAffiliation? Club) : ICommand<PersonId>;
 
-public sealed class RegisterPersonHandler(IEventStore eventStore, IClock clock) : ICommandHandler<RegisterPerson, PersonId>
+public sealed class RegisterPersonHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<RegisterPerson, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(RegisterPerson command, CancellationToken cancellationToken)
     {
@@ -27,7 +28,7 @@ public sealed class RegisterPersonHandler(IEventStore eventStore, IClock clock) 
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, [decision.Value], cancellationToken);
+        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<PersonId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PersonId>.Success(id);

@@ -61,11 +61,18 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         public IReadOnlyList<PersonRole> Roles => [];
 
         public bool HasRole(PersonRole role) => false;
+
+        // The stub carries no Provider/Subject (the suite drives the handler
+        // half only), so a set PersonId is the person and a null one is
+        // nobody. Fixed identifiers stand in for the missing claims.
+        public Actor Actor => PersonId is null
+            ? Actor.Anonymous
+            : Actor.ForPerson(PersonId, "test", "test");
     }
 
     private static async Task<PersonId> RegisterPersonAsync(IStoreFixture fixture, string email)
     {
-        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
@@ -155,13 +162,13 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         // question belongs to the index, and only a real append on each
         // backend answers it.
         var first = await fixture.EventStore.AppendAsync(
-            firstId.Value, ExpectedVersion.NoStream,
+            firstId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(firstId, owner, "NZ Pilots", [], at)],
             TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
 
         var second = await fixture.EventStore.AppendAsync(
-            secondId.Value, ExpectedVersion.NoStream,
+            secondId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(secondId, owner, "nz pilots", [], at)],
             TestContext.Current.CancellationToken);
         second.IsSuccess.Should().BeTrue("names match exactly (ordinal, case-sensitive) — case differs, so no violation");
@@ -179,7 +186,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var secondId = PilotGroupId.New();
 
         var first = await fixture.EventStore.AppendAsync(
-            firstId.Value, ExpectedVersion.NoStream,
+            firstId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(firstId, owner, "Taken Name", [], at)],
             TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
@@ -190,7 +197,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         // inside the append transaction. The AuthenticationEventStoreTests
         // (Provider, Subject) arbiter shape exactly.
         var second = await fixture.EventStore.AppendAsync(
-            secondId.Value, ExpectedVersion.NoStream,
+            secondId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(secondId, owner, "Taken Name", [], at)],
             TestContext.Current.CancellationToken);
 
@@ -205,7 +212,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         // compound, not name-global.
         var otherOwnerId = PilotGroupId.New();
         var otherOwner = await fixture.EventStore.AppendAsync(
-            otherOwnerId.Value, ExpectedVersion.NoStream,
+            otherOwnerId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(otherOwnerId, PersonId.New(), "Taken Name", [], at)],
             TestContext.Current.CancellationToken);
         otherOwner.IsSuccess.Should().BeTrue();

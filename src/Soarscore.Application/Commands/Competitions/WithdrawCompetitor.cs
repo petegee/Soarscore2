@@ -3,6 +3,7 @@
 // unlike RegisterCompetitor.cs: withdrawal addresses a CompetitorId that, by
 // construction, is already in the field.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -11,7 +12,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record WithdrawCompetitor(CompetitionId CompetitionId, CompetitorId CompetitorId) : ICommand<CompetitorId>;
 
-public sealed class WithdrawCompetitorHandler(IEventStore eventStore, IClock clock) : ICommandHandler<WithdrawCompetitor, CompetitorId>
+public sealed class WithdrawCompetitorHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<WithdrawCompetitor, CompetitorId>
 {
     public async Task<Result<CompetitorId>> HandleAsync(WithdrawCompetitor command, CancellationToken cancellationToken)
     {
@@ -29,7 +30,7 @@ public sealed class WithdrawCompetitorHandler(IEventStore eventStore, IClock clo
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionId.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitorId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitorId>.Success(command.CompetitorId);

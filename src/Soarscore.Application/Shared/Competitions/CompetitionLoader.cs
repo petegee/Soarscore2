@@ -22,7 +22,7 @@ internal static class CompetitionLoader
             return Result<(Competition, long)>.Failure(read.Code!, read.Message!, read.Defects);
         }
 
-        var events = read.Value;
+        var events = read.Value.Select(r => r.Event).ToList();
         if (events.Count == 0)
         {
             return Result<(Competition, long)>.Failure("competition.notFound", $"No competition found with id {id}.");

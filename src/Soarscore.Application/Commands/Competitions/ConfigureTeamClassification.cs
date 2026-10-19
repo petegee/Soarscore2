@@ -6,6 +6,7 @@
 // it. Reconfiguration is allowed — last-wins, the log is the audit trail
 // (ParameterBindings precedent).
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -15,7 +16,7 @@ namespace Soarscore.Application.Commands.Competitions;
 public sealed record ConfigureTeamClassification(CompetitionId CompetitionRef, bool Enabled, string By)
     : ICommand<CompetitionId>;
 
-public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, IClock clock)
+public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<ConfigureTeamClassification, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureTeamClassification command, CancellationToken cancellationToken)
@@ -34,7 +35,7 @@ public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, I
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

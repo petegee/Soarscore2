@@ -5,6 +5,7 @@
 // Competitions/TestDoubles.cs, following the same precedent
 // Competitions/TestDoubles.cs's header records for not sharing People's copy.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -20,11 +21,23 @@ internal sealed class FakeClock(DateTimeOffset now) : IClock
 internal sealed class FakeEventStore : IEventStore
 {
     private readonly Dictionary<Guid, List<IDomainEvent>> _streams = [];
+    private readonly Dictionary<Guid, List<Actor?>> _actors = [];
 
     public IReadOnlyDictionary<Guid, List<IDomainEvent>> Streams => _streams;
 
     public Task<Result<long>> AppendAsync(
+        Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
+        => AppendCoreAsync(streamId, expected, actor, events);
+
+    // WI-5: append with no actor header — the shape of a pre-existing row (or
+    // an absent header). The port always stamps (WI-3), so the endpoint's
+    // null-actor rendering needs a fake-only way to write a headerless row.
+    public Task<Result<long>> AppendWithoutActorAsync(
         Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
+        => AppendCoreAsync(streamId, expected, null, events);
+
+    private Task<Result<long>> AppendCoreAsync(
+        Guid streamId, ExpectedVersion expected, Actor? actor, IReadOnlyList<IDomainEvent> events)
     {
         var stream = _streams.GetValueOrDefault(streamId) ?? [];
 
@@ -42,22 +55,34 @@ internal sealed class FakeEventStore : IEventStore
         updated.AddRange(events);
         _streams[streamId] = updated;
 
+        // WI-4: record the actor per appended event so the fake round-trips it
+        // through RecordedEvent like a real store does.
+        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        actors.AddRange(events.Select(_ => actor));
+        _actors[streamId] = actors;
+
         return Task.FromResult(Result<long>.Success((long)updated.Count));
     }
 
-    public Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+    public Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
     {
         var stream = _streams.GetValueOrDefault(streamId) ?? [];
-        IReadOnlyList<IDomainEvent> slice = stream.Skip((int)fromVersion).ToList();
-        return Task.FromResult(Result<IReadOnlyList<IDomainEvent>>.Success(slice));
+        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        IReadOnlyList<RecordedEvent> slice = stream
+            .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e))
+            .Skip((int)fromVersion)
+            .ToList();
+        return Task.FromResult(Result<IReadOnlyList<RecordedEvent>>.Success(slice));
     }
 
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition, int batchSize, CancellationToken cancellationToken = default)
     {
         var all = _streams
-            .SelectMany(stream => stream.Value.Select((e, index) => new RecordedEvent(stream.Key, index + 1, index + 1, e)))
+            .SelectMany(stream => stream.Value.Select((e, index) => new RecordedEvent(
+                stream.Key, index + 1, index + 1,
+                _actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e)))
             .Skip((int)fromPosition)
             .Take(batchSize)
             .ToList();

@@ -81,6 +81,51 @@ public class GetCompetitionEventLogHandlerTests
     }
 
     [Fact]
+    public async Task The_actor_recorded_at_append_time_appears_on_the_view_in_compact_and_full_modes()
+    {
+        var (store, entries, people, id) = Scenario();
+
+        var handler = new GetCompetitionEventLogHandler(store, entries, people);
+
+        var compact = await handler.HandleAsync(new GetCompetitionEventLog(id), TestContext.Current.CancellationToken);
+        compact.IsSuccess.Should().BeTrue();
+        compact.Value.Streams.SelectMany(s => s.Events).Should().OnlyContain(e => e.Actor == TestActor.Value);
+
+        var full = await handler.HandleAsync(new GetCompetitionEventLog(id, IncludePayload: true), TestContext.Current.CancellationToken);
+        full.IsSuccess.Should().BeTrue();
+        full.Value.Streams.SelectMany(s => s.Events).Should().OnlyContain(e => e.Actor == TestActor.Value);
+        // The actor is a sibling of the payload, never a key inside it.
+        full.Value.Streams.SelectMany(s => s.Events).Should().OnlyContain(e => !e.Payload!.Value.GetRawText().Contains("\"actor\""));
+    }
+
+    [Fact]
+    public async Task An_event_appended_with_no_actor_renders_null()
+    {
+        var id = CompetitionId.New();
+        var competitorRef = CompetitorId.New();
+        var personRef = PersonId.New();
+        var store = new EntryDoubles.FakeEventStore();
+        // A pre-existing row (or an absent header): written without the actor
+        // the port would stamp (WI-5; the fake's AppendWithoutActorAsync).
+        await store.AppendWithoutActorAsync(id.Value, ExpectedVersion.NoStream,
+        [
+            new CompetitionCreated(
+                id, "Nationals", "Taupo", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13), "1",
+                BuildAdoptedRules(), Now),
+            new CompetitorRegistered(
+                new Competitor { Id = competitorRef, PersonRef = personRef, CompetitorNumber = 3, RegisteredAt = Now }, Now),
+        ], TestContext.Current.CancellationToken);
+        var people = new PeopleDoubles.FakePeopleQuery();
+        people.Seed(new PersonSummary(personRef, "John Smith", "john@test", null, null, null, []));
+
+        var handler = new GetCompetitionEventLogHandler(store, new EntryDoubles.FakeEntryQuery(), people);
+        var result = await handler.HandleAsync(new GetCompetitionEventLog(id), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Streams[0].Events.Should().OnlyContain(e => e.Actor == null);
+    }
+
+    [Fact]
     public async Task Entry_streams_merge_in_contest_order_regardless_of_capture_order()
     {
         var (store, entries, people, id, first, second) = ScenarioWithTwoEntries();
@@ -147,7 +192,7 @@ public class GetCompetitionEventLogHandlerTests
     {
         var id = CompetitionId.New();
         var store = new EntryDoubles.FakeEventStore();
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [new CompetitionCreated(
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [new CompetitionCreated(
             id, "Nationals", "Taupo", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13), "1",
             BuildAdoptedRules(), Now)], TestContext.Current.CancellationToken);
 
@@ -158,7 +203,7 @@ public class GetCompetitionEventLogHandlerTests
         var entryId = new EntryId(Guid.CreateVersion7());
         var summary = new EntrySummary(
             entryId, id, 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original);
-        await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream,
+        await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value,
         [
             new EntryOpened(entryId, id, 0, 1, 1, summary.GroupRef, summary.CompetitorRef, ReflightRole.Original, Now),
             new FutureEvent(),
@@ -192,13 +237,13 @@ public class GetCompetitionEventLogHandlerTests
         {
             var id = CompetitionId.New();
             var store = new EntryDoubles.FakeEventStore();
-            store.AppendAsync(id.Value, ExpectedVersion.NoStream, generated.competitionStream, TestContext.Current.CancellationToken).Wait();
+            store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, generated.competitionStream, TestContext.Current.CancellationToken).Wait();
             var entryQuery = new EntryDoubles.FakeEntryQuery();
             foreach (var (summary, events) in generated.entryStreams)
             {
                 var scoped = summary with { CompetitionRef = id };
                 entryQuery.Seed(scoped);
-                store.AppendAsync(summary.Id.Value, ExpectedVersion.NoStream, events, TestContext.Current.CancellationToken).Wait();
+                store.AppendAsync(summary.Id.Value, ExpectedVersion.NoStream, TestActor.Value, events, TestContext.Current.CancellationToken).Wait();
             }
 
             var people = new PeopleDoubles.FakePeopleQuery();
@@ -328,7 +373,7 @@ public class GetCompetitionEventLogHandlerTests
         var competitorRef = CompetitorId.New();
         var personRef = PersonId.New();
         var store = new EntryDoubles.FakeEventStore();
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream,
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value,
         [
             new CompetitionCreated(
                 id, "Nationals", "Taupo", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13), "1",
@@ -353,13 +398,13 @@ private static (EntryDoubles.FakeEventStore Store, EntryDoubles.FakeEntryQuery E
         var secondCompetitor = CompetitorId.New();
         var second = new EntrySummary(
             new EntryId(Guid.CreateVersion7()), id, 0, 1, 1, GroupId.New(), secondCompetitor, ReflightRole.Filler);
-        store.AppendAsync(first.Id.Value, ExpectedVersion.NoStream,
+        store.AppendAsync(first.Id.Value, ExpectedVersion.NoStream, TestActor.Value,
         [
             new EntryOpened(first.Id, id, 0, 1, 1, first.GroupRef, competitorRef, ReflightRole.Original, Now),
             new FlightOpened(1, Now),
             new MeasurementCaptured(1, new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(47.3m), Instrument = "stopwatch", CapturedAt = Now }),
         ], TestContext.Current.CancellationToken).Wait();
-        store.AppendAsync(second.Id.Value, ExpectedVersion.NoStream,
+        store.AppendAsync(second.Id.Value, ExpectedVersion.NoStream, TestActor.Value,
         [
             new EntryOpened(second.Id, id, 0, 1, 1, second.GroupRef, secondCompetitor, ReflightRole.Filler, Now),
             new EntryAnnulled(new Annulment { Reason = "mid-air", By = "CD", At = Now }),

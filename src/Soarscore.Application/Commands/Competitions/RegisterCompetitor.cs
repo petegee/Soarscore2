@@ -8,6 +8,7 @@
 // check being made ("does this person exist, for the purpose of registering
 // them here") is this handler's concern, not PersonLoader's.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.People;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
@@ -18,7 +19,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record RegisterCompetitor(CompetitionId CompetitionId, PersonId PersonId) : ICommand<CompetitorId>;
 
-public sealed class RegisterCompetitorHandler(IEventStore eventStore, IClock clock) : ICommandHandler<RegisterCompetitor, CompetitorId>
+public sealed class RegisterCompetitorHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<RegisterCompetitor, CompetitorId>
 {
     public async Task<Result<CompetitorId>> HandleAsync(RegisterCompetitor command, CancellationToken cancellationToken)
     {
@@ -50,7 +51,7 @@ public sealed class RegisterCompetitorHandler(IEventStore eventStore, IClock clo
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionId.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitorId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitorId>.Success(id);

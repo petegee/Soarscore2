@@ -1,6 +1,6 @@
 # LADR-0001 — Event store: PostgreSQL + Marten
 
-**Status:** Accepted · **Date:** 2026-08-03 · **Amended (proposed):** 2026-08-16 — see §8
+**Status:** Accepted · **Date:** 2026-08-03 · **Amended (proposed):** 2026-08-16 — see §8 · **Amended:** 2026-10-19 — see §9
 
 ## Decision
 
@@ -316,3 +316,97 @@ wants SQL Server.
 
 Tracked at `kanban/completed/jasperfx-shared-store-contracts.md` and
 `kanban/completed/multi-backend-deployment.md`.
+
+## 9. Amendment, 2026-10-19 — actor attribution as append-time metadata
+
+**Status: Accepted.** This records **who** caused each append as *store-level event
+metadata*, not as a field of any domain event. Unlike §8 it overturns no reasoning above;
+it widens one seam §4.1 deliberately left narrow. It is the implementation of decision D6
+of `kanban/completed/authentication-and-authorisation.md` — the auth story that named both
+candidate designs and did neither. Planned at
+`kanban/completed/event-actor-attribution.md`.
+
+### The decision
+
+Every append carries the acting identity as an **event header**. The actor is
+*provenance*: it participates in no fold, no aggregate invariant reads it, and no
+`Decide` function branches on it. It therefore does not belong in the domain model, and
+the alternative design — an `Actor` field on every event record — is rejected here for the
+same reason §4.1 keeps the port narrow: it would widen the five event union bases
+(`PersonEvent`, `CompetitionEvent`, `EntryEvent`, `ClassDefinitionEvent`,
+`PilotGroupEvent`), every fold, and the event-schema version of §4.8, for a value the
+domain never consults. An append header leaves the domain untouched and is reversible.
+
+### The actor contract
+
+`Soarscore.Application.Auth.Actor(ActorKind Kind, PersonId? PersonId, string? Provider,
+string? Subject)`, with `ActorKind` ∈ `{anonymous, person, machine, system}`:
+
+- **person** — an interactive identity. `PersonId` is set when the identity is linked and
+  null while authenticated-but-unlinked; `Provider`/`Subject` carry the identity link.
+- **machine** — a client-credentials principal (D12: a `sub` without the `|` separator);
+  `Subject` is the client id, `PersonId` null.
+- **system** — seeding and bootstrap appends; no identifiers.
+- **anonymous** — none-mode, the pipeline absent; no identifiers.
+
+The kind is stated by the principal itself (`ICurrentUser.Actor`), not inferred by a
+factory, so `Application` never depends on the Api's client-credentials convention.
+
+### The port
+
+`IEventStore.AppendAsync` gains a **required** `Actor` argument. The three methods of §4.1
+survive unchanged in name and number — one argument is added, one return is widened:
+
+- `AppendAsync(streamId, expected, actor, events, ct)`.
+- `ReadStreamAsync` returns `IReadOnlyList<RecordedEvent>` (was bare `IDomainEvent`s), and
+  `RecordedEvent` gains `Actor? Actor`. §4.1's doc-comment rationale — that a single-stream
+  read needs no addressing metadata — is inverted by this amendment, because a stream read
+  now carries provenance; `Position` is populated from the store's global sequence on both
+  read paths, so it stays meaningful and non-nullable.
+
+### Serialization
+
+One canonical JSON string per actor, under the header key `soarscore.actor`, written by
+`ActorJson` and read back by the adapter. It is **opaque to the store and never
+queried** — §4.5, applied to metadata rather than to the payload.
+
+### The store seam
+
+The write path is portable, on the shared `JasperFx.Events` contract:
+`IEventStoreOperations.BuildEvent(data)` wraps a domain event, `IEvent.SetHeader(key,
+value)` stamps it, and both stores use an `IEvent` argument as-is rather than rewrapping
+it — so no new abstract member is added to `JasperFxEventStore`. What differs per store is
+configuration: **both stores persist headers only when explicitly enabled** — Marten via
+`StoreOptions.Events.MetadataConfig.HeadersEnabled = true` (a new line in `MartenConfig.cs`)
+and Fisher via `StoreOptions.Events.EnableHeaders = true` (a new line in `FisherConfig.cs`).
+The `headers` column then appears by each store's own existing mechanism: Fisher adds it
+through its explicit schema apply, `ApplyAllConfiguredChangesToDatabaseAsync()`, and Marten
+through its lazy first-touch schema build — the same asymmetry `FisherConfig.cs` already
+documents for the rest of the schema. As §8 insists for `expectedVersion`, both readings
+are established by *building* and by a shared test run against both stores, never by
+reading a package's documentation — this is the same family of undocumented per-store
+seam. (The original draft of this section asserted that Marten persists headers by default;
+that was disproved by decompiling the pinned Marten 9.24.0 — `EventMetadataCollection.Headers`
+is constructed `Enabled = false` and `EventsTable.AddIfActive` adds the column only when
+enabled — and corrected here on 2026-10-19, per §8's discipline.)
+
+### What it does not overturn
+
+- **§4.5/§4.6.** Event payloads are untouched, and headers carry no decimals; the
+  metadata-as-opaque-string rule is §4.5 extended, not weakened.
+- **§4.8.** No event-schema version bump and no upcaster: no payload changes, so there is
+  nothing to upcast.
+- **§4.4.** The optimistic-concurrency semantics are unchanged.
+- **§4.1's three methods.** Still three.
+- **§2 and §3.** The feature inventory and the four read models are unchanged;
+  projections consume `IEvent` and are unaffected by a header.
+- **§5.** A store-to-store migration still reads one store and appends to the other
+  through this same port, so headers travel with a replay.
+
+### Not decided here
+
+Whether the audit endpoint resolves a person's display name for an actor, and whether the
+pre-existing client-supplied `By` annotation fields on some events are ever folded into
+this. The audit endpoint also still covers the competition and entry streams only —
+widening it to person and class-definition streams is a separate backlog story. Tracked
+with the plan at `kanban/completed/event-actor-attribution.md`.

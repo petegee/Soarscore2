@@ -20,6 +20,7 @@ using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
+using Soarscore.Domain;
 
 namespace Soarscore.Infrastructure.Tests;
 
@@ -52,4 +53,16 @@ public interface IStoreFixture
     /// root, and means the same thing on every backend.
     /// </summary>
     Task RebuildProjectionAsync(string projectionName, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Appends events to a fresh stream through the store directly, stamping no
+    /// actor header — the shape of a row written before
+    /// kanban/completed/event-actor-attribution.md existed. The port always
+    /// stamps (WI-3), so it cannot produce a headerless row; the read-side
+    /// "absent actor reads null" test (WI-4, LADR-0001 §9 Decision 5) needs one.
+    /// Like <see cref="DropDocumentsAsync{TDocument}"/> this is a store
+    /// operation, not port surface, and lives only on the fixture.
+    /// </summary>
+    Task AppendWithoutActorHeaderAsync(
+        Guid streamId, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken);
 }

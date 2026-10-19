@@ -56,7 +56,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
     {
         var id = PersonId.New();
         var append = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.NoStream,
+            id.Value, ExpectedVersion.NoStream, TestActor.Value,
             [Registered(id, "ada@identity.test"), Linked("google-oauth2", "sub-roundtrip-a")],
             TestContext.Current.CancellationToken);
         append.IsSuccess.Should().BeTrue();
@@ -66,7 +66,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // it is why the row document's key is person-scoped (see
         // PersonIdentityRowDocument).
         var secondLink = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.Exact(2),
+            id.Value, ExpectedVersion.Exact(2), TestActor.Value,
             [Linked("microsoft", "sub-roundtrip-a2")],
             TestContext.Current.CancellationToken);
         secondLink.IsSuccess.Should().BeTrue();
@@ -95,14 +95,14 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var winnerId = PersonId.New();
         var winnerAppend = await fixture.EventStore.AppendAsync(
-            winnerId.Value, ExpectedVersion.NoStream,
+            winnerId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [Registered(winnerId, "winner@arbiter.test"), Linked(provider, subject)],
             TestContext.Current.CancellationToken);
         winnerAppend.IsSuccess.Should().BeTrue();
 
         var loserId = PersonId.New();
         var loserRegistered = await fixture.EventStore.AppendAsync(
-            loserId.Value, ExpectedVersion.NoStream,
+            loserId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [Registered(loserId, "loser@arbiter.test")],
             TestContext.Current.CancellationToken);
         loserRegistered.IsSuccess.Should().BeTrue();
@@ -115,7 +115,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // resolves on (D5); EndpointRouteBuilderExtensions.cs maps the code to
         // 409.
         var loserLink = await fixture.EventStore.AppendAsync(
-            loserId.Value, ExpectedVersion.Exact(1),
+            loserId.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [Linked(provider, subject)],
             TestContext.Current.CancellationToken);
 
@@ -124,7 +124,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         // The whole transaction rolled back — the losing stream was never extended.
         var loserRead = await fixture.EventStore.ReadStreamAsync(loserId.Value, 0, TestContext.Current.CancellationToken);
-        loserRead.Value.Should().ContainSingle().Which.Should().BeOfType<PersonRegistered>();
+        loserRead.Value.Select(r => r.Event).Should().ContainSingle().Which.Should().BeOfType<PersonRegistered>();
 
         // The winner keeps the link — the index decided, not the pre-reads.
         var match = await fixture.PeopleQuery.FindIdentityAsync(provider, subject, TestContext.Current.CancellationToken);
@@ -139,7 +139,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
     {
         var id = PersonId.New();
         var append = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.NoStream,
+            id.Value, ExpectedVersion.NoStream, TestActor.Value,
             [Registered(id, "tolerant@replay.test"), Linked("github", "sub-tolerant")],
             TestContext.Current.CancellationToken);
         append.IsSuccess.Should().BeTrue();
@@ -150,7 +150,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // deterministic, so the second Store updates the same row and the
         // index has nothing to arbitrate.
         var duplicate = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.Exact(2),
+            id.Value, ExpectedVersion.Exact(2), TestActor.Value,
             [Linked("github", "sub-tolerant")],
             TestContext.Current.CancellationToken);
         duplicate.IsSuccess.Should().BeTrue();
@@ -174,19 +174,19 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // identities → auth.signIn.explicitLinkRequired).
         var id = PersonId.New();
         var registered = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.NoStream,
+            id.Value, ExpectedVersion.NoStream, TestActor.Value,
             [Registered(id, "race@identity.test")],
             TestContext.Current.CancellationToken);
         registered.IsSuccess.Should().BeTrue();
 
         var first = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.Exact(1),
+            id.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [Linked("google-oauth2", "sub-race-a")],
             TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
 
         var second = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.Exact(1),
+            id.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [Linked("microsoft", "sub-race-b")],
             TestContext.Current.CancellationToken);
         second.IsFailure.Should().BeTrue();
@@ -194,7 +194,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var read = await fixture.EventStore.ReadStreamAsync(id.Value, 0, TestContext.Current.CancellationToken);
         read.Value.Should().HaveCount(2);
-        read.Value.OfType<IdentityLinked>().Should().ContainSingle();
+        read.Value.Select(r => r.Event).OfType<IdentityLinked>().Should().ContainSingle();
     }
 
     // ---- 5. Roles fold onto the summary and are countable and joinable -----
@@ -210,7 +210,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var id = PersonId.New();
         var append = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.NoStream,
+            id.Value, ExpectedVersion.NoStream, TestActor.Value,
             [Registered(id, "roles@fold.test"), Linked("auth0", "sub-roles"), new RoleGranted(PersonRole.Competitor, At)],
             TestContext.Current.CancellationToken);
         append.IsSuccess.Should().BeTrue();
@@ -221,13 +221,13 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
             .Should().Be(organisersBefore);
 
         var grant = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.Exact(3),
+            id.Value, ExpectedVersion.Exact(3), TestActor.Value,
             [new RoleGranted(PersonRole.Organiser, At.AddMinutes(1))],
             TestContext.Current.CancellationToken);
         grant.IsSuccess.Should().BeTrue();
 
         var revoke = await fixture.EventStore.AppendAsync(
-            id.Value, ExpectedVersion.Exact(4),
+            id.Value, ExpectedVersion.Exact(4), TestActor.Value,
             [new RoleRevoked(PersonRole.Competitor, At.AddMinutes(2))],
             TestContext.Current.CancellationToken);
         revoke.IsSuccess.Should().BeTrue();
@@ -254,7 +254,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
     [Fact]
     public async Task CapturePolicyConfigured_round_trips_on_the_competitions_summary_and_reconfiguration_wins()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -272,7 +272,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         var firstPerson = PersonId.New();
         var secondPerson = PersonId.New();
         var configure = await fixture.EventStore.AppendAsync(
-            created.Value.Value, ExpectedVersion.Exact(1),
+            created.Value.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new CapturePolicyConfigured(
                 new CapturePolicy(CapturePolicyMode.AllowList, [firstPerson, secondPerson]), At)],
             TestContext.Current.CancellationToken);
@@ -288,7 +288,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // Reconfiguration mid-contest is allowed and latest-wins on the fold
         // (D10) — it changes who may enter, never what has been entered (NFR-4).
         var reconfigure = await fixture.EventStore.AppendAsync(
-            created.Value.Value, ExpectedVersion.Exact(2),
+            created.Value.Value, ExpectedVersion.Exact(2), TestActor.Value,
             [new CapturePolicyConfigured(new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []), At.AddMinutes(1))],
             TestContext.Current.CancellationToken);
         reconfigure.IsSuccess.Should().BeTrue();
@@ -315,7 +315,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         foreach (var (entryId, competitionRef) in new[] { (entryA, competitionA), (entryB, competitionB) })
         {
             var append = await fixture.EventStore.AppendAsync(
-                entryId.Value, ExpectedVersion.NoStream, [Opened(entryId, competitionRef)],
+                entryId.Value, ExpectedVersion.NoStream, TestActor.Value, [Opened(entryId, competitionRef)],
                 TestContext.Current.CancellationToken);
             append.IsSuccess.Should().BeTrue();
         }

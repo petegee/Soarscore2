@@ -51,7 +51,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
     private static async Task<(CompetitionId CompetitionId, List<CompetitorId> Competitors)> SetUpAsync(
         IStoreFixture fixture, string name, int competitors, int rounds)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5JDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -64,7 +64,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
         var list = new List<CompetitorId>();
         for (var i = 0; i < competitors; i++)
         {
-            var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+            var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
             var person = await registerPersonHandler.HandleAsync(
                 new RegisterPerson(
                     "Test Pilot",
@@ -73,21 +73,21 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
                 TestContext.Current.CancellationToken);
             person.IsSuccess.Should().BeTrue();
 
-            var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+            var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
             var competitor = await registerCompetitorHandler.HandleAsync(
                 new RegisterCompetitor(created.Value, person.Value), TestContext.Current.CancellationToken);
             competitor.IsSuccess.Should().BeTrue();
             list.Add(competitor.Value);
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(created.Value, rounds), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 
         // D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot
         // open against a drawn-but-not-accepted competition — every scenario
         // below records entries, so the CD accepts right after the draw.
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock())
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(created.Value), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
 
@@ -112,7 +112,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
         bool fly = true,
         bool fullMetrics = true)
     {
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var opened = await openEntryHandler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, groupRef, competitorRef),
             TestContext.Current.CancellationToken);
@@ -123,11 +123,11 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
             return opened.Value;
         }
 
-        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock());
+        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var openedFlight = await openFlightHandler.HandleAsync(new OpenFlight(opened.Value), TestContext.Current.CancellationToken);
         openedFlight.IsSuccess.Should().BeTrue();
 
-        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock());
+        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
         async Task CaptureAsync(string metric, MeasuredValue value)
         {
@@ -258,7 +258,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
             await RecordAsync(fixture, competitionId, group.Id, competitorRef);
         }
 
-        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock());
+        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var withdrawn = await withdrawHandler.HandleAsync(
             new WithdrawCompetitor(competitionId, competitors[5]), TestContext.Current.CancellationToken);
         withdrawn.IsSuccess.Should().BeTrue();
@@ -286,7 +286,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
             await RecordAsync(fixture, competitionId, group.Id, competitorRef);
         }
 
-        var annulHandler = new AnnulEntryHandler(fixture.EventStore, new SystemClock());
+        var annulHandler = new AnnulEntryHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var annulled = await annulHandler.HandleAsync(
             new AnnulEntry(annulledEntry, "Landed outside the field — reflight under protest", "CD Jane"),
             TestContext.Current.CancellationToken);

@@ -46,7 +46,7 @@ public class RegisterCompetitorPropertyTests
         var created = new CompetitionCreated(
             id, "Field Property Test Comp", "Nowhere", new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15),
             "1.0.0", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return id;
     }
 
@@ -54,7 +54,7 @@ public class RegisterCompetitorPropertyTests
     {
         var id = PersonId.New();
         var registered = new PersonRegistered(id, "Pilot", new ContactDetails { Email = $"{id.Value}@example.com" }, null, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [registered]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [registered]).GetAwaiter().GetResult();
         return id;
     }
 
@@ -79,7 +79,7 @@ public class RegisterCompetitorPropertyTests
             var store = new FakeEventStore();
             var competitionId = SeedCompetition(store);
             var pool = Enumerable.Range(0, t.poolSize).Select(_ => SeedPerson(store)).ToImmutableArray();
-            var handler = new RegisterCompetitorHandler(store, new FakeClock(Now));
+            var handler = new RegisterCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
             foreach (var attempt in t.attempts)
             {

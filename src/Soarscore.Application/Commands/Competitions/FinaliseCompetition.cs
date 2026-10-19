@@ -22,6 +22,7 @@
 // score.taskNotDeclared) rather than as a finalisation defect.
 
 using System.Collections.Immutable;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
@@ -39,7 +40,7 @@ public sealed record FinaliseCompetition(
     CompetitionId CompetitionRef,
     string By) : ICommand<CompetitionId>;
 
-public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock)
+public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<FinaliseCompetition, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(FinaliseCompetition command, CancellationToken cancellationToken)
@@ -101,7 +102,7 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
 
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)

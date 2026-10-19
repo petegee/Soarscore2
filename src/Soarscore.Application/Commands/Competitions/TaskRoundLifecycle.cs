@@ -9,6 +9,7 @@
 // record of a ruling rather than a self-declared audit breadcrumb, so the
 // decide function owns it (Competition.AnnulTaskRound's doc comment).
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -41,32 +42,32 @@ public sealed record ReopenTaskRound(
     int TaskRoundOrdinal,
     string Reason) : ICommand<CompetitionId>;
 
-public sealed class CompleteTaskRoundHandler(IEventStore eventStore, IClock clock)
+public sealed class CompleteTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<CompleteTaskRound, CompetitionId>
 {
     public Task<Result<CompetitionId>> HandleAsync(CompleteTaskRound command, CancellationToken cancellationToken) =>
         TaskRoundLifecycle.AppendAsync(
-            eventStore, command.CompetitionRef, cancellationToken,
+            eventStore, currentUser.Actor, command.CompetitionRef, cancellationToken,
             competition => competition.CompleteTaskRound(
                 command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, clock.UtcNow));
 }
 
-public sealed class AnnulTaskRoundHandler(IEventStore eventStore, IClock clock)
+public sealed class AnnulTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<AnnulTaskRound, CompetitionId>
 {
     public Task<Result<CompetitionId>> HandleAsync(AnnulTaskRound command, CancellationToken cancellationToken) =>
         TaskRoundLifecycle.AppendAsync(
-            eventStore, command.CompetitionRef, cancellationToken,
+            eventStore, currentUser.Actor, command.CompetitionRef, cancellationToken,
             competition => competition.AnnulTaskRound(
                 command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow));
 }
 
-public sealed class ReopenTaskRoundHandler(IEventStore eventStore, IClock clock)
+public sealed class ReopenTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<ReopenTaskRound, CompetitionId>
 {
     public Task<Result<CompetitionId>> HandleAsync(ReopenTaskRound command, CancellationToken cancellationToken) =>
         TaskRoundLifecycle.AppendAsync(
-            eventStore, command.CompetitionRef, cancellationToken,
+            eventStore, currentUser.Actor, command.CompetitionRef, cancellationToken,
             competition => competition.ReopenTaskRound(
                 command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow));
 }
@@ -80,6 +81,7 @@ internal static class TaskRoundLifecycle
 {
     public static async Task<Result<CompetitionId>> AppendAsync<TEvent>(
         IEventStore eventStore,
+        Actor actor,
         CompetitionId competitionRef,
         CancellationToken cancellationToken,
         Func<Competition, Result<TEvent>> decide)
@@ -99,7 +101,7 @@ internal static class TaskRoundLifecycle
         }
 
         var append = await eventStore.AppendAsync(
-            competitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            competitionRef.Value, ExpectedVersion.Exact(version), actor, [decision.Value], cancellationToken);
 
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)

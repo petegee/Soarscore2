@@ -13,6 +13,7 @@
 // against the emitted group, whose id only the append knows).
 
 using System.Collections.Immutable;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -34,7 +35,7 @@ public sealed record AppendReflightGroup(
     IReadOnlyList<CompetitorId> Members,
     string Reason) : ICommand<GroupId>;
 
-public sealed class AppendReflightGroupHandler(IEventStore eventStore, IClock clock)
+public sealed class AppendReflightGroupHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<AppendReflightGroup, GroupId>
 {
     public async Task<Result<GroupId>> HandleAsync(
@@ -60,7 +61,7 @@ public sealed class AppendReflightGroupHandler(IEventStore eventStore, IClock cl
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         if (append.IsFailure)
         {
             return Result<GroupId>.Failure(append.Code!, append.Message!, append.Defects);

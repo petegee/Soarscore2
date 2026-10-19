@@ -24,7 +24,7 @@ public class BindIdentityHandlerTests
     {
         var store = new FakeEventStore();
         var id = PersonId.New();
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream,
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value,
         [
             new PersonRegistered(id, "Field Clock Rig", new ContactDetails { Email = "rig@example.org" }, null, Now),
         ]).GetAwaiter().GetResult();
@@ -32,13 +32,13 @@ public class BindIdentityHandlerTests
     }
 
     private static IReadOnlyList<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value;
+        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
 
     [Fact]
     public async Task Binding_an_identity_appends_IdentityLinked_at_the_next_version()
     {
         var (store, personId) = SeedPerson();
-        var handler = new BindIdentityHandler(store, new FakeClock(Now));
+        var handler = new BindIdentityHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindIdentity(personId, "client-credentials", "field-rig-client"), TestContext.Current.CancellationToken);
@@ -57,7 +57,7 @@ public class BindIdentityHandlerTests
     public async Task A_blank_provider_is_the_domain_decides_refusal()
     {
         var (store, personId) = SeedPerson();
-        var handler = new BindIdentityHandler(store, new FakeClock(Now));
+        var handler = new BindIdentityHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new BindIdentity(personId, "  ", "field-rig-client"), TestContext.Current.CancellationToken);
 
@@ -70,7 +70,7 @@ public class BindIdentityHandlerTests
     public async Task A_blank_subject_is_the_domain_decides_refusal()
     {
         var (store, personId) = SeedPerson();
-        var handler = new BindIdentityHandler(store, new FakeClock(Now));
+        var handler = new BindIdentityHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new BindIdentity(personId, "auth0", ""), TestContext.Current.CancellationToken);
 
@@ -82,7 +82,7 @@ public class BindIdentityHandlerTests
     [Fact]
     public async Task Binding_to_an_unknown_person_fails_notFound()
     {
-        var handler = new BindIdentityHandler(new FakeEventStore(), new FakeClock(Now));
+        var handler = new BindIdentityHandler(new FakeEventStore(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindIdentity(PersonId.New(), "auth0", "sub-1"), TestContext.Current.CancellationToken);

@@ -63,15 +63,15 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
     {
         var clock = new SystemClock();
         var services = new ServiceCollection();
-        services.AddSingleton<ICommandHandler<PublishClassDefinition, string>>(new PublishClassDefinitionHandler(fixture.EventStore, clock));
+        services.AddSingleton<ICommandHandler<PublishClassDefinition, string>>(new PublishClassDefinitionHandler(fixture.EventStore, clock, TestActor.CurrentUser));
         services.AddSingleton<ICommandHandler<CreateCompetition, CompetitionId>>(new CreateCompetitionHandler(fixture.EventStore, clock, new SystemCurrentUser()));
-        services.AddSingleton<ICommandHandler<RegisterPerson, PersonId>>(new RegisterPersonHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<RegisterCompetitor, CompetitorId>>(new RegisterCompetitorHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<DrawPhase, CompetitionId>>(new DrawPhaseHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<PrescribeDraw, CompetitionId>>(new PrescribeDrawHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<AcceptDraw, CompetitionId>>(new AcceptDrawHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<RejectDraw, CompetitionId>>(new RejectDrawHandler(fixture.EventStore, fixture.EntryQuery, clock));
-        services.AddSingleton<ICommandHandler<OpenEntry, EntryId>>(new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, clock));
+        services.AddSingleton<ICommandHandler<RegisterPerson, PersonId>>(new RegisterPersonHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<RegisterCompetitor, CompetitorId>>(new RegisterCompetitorHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<DrawPhase, CompetitionId>>(new DrawPhaseHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<PrescribeDraw, CompetitionId>>(new PrescribeDrawHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<AcceptDraw, CompetitionId>>(new AcceptDrawHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<RejectDraw, CompetitionId>>(new RejectDrawHandler(fixture.EventStore, fixture.EntryQuery, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<OpenEntry, EntryId>>(new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, clock, TestActor.CurrentUser));
         return new Dispatcher(services.BuildServiceProvider());
     }
 
@@ -221,17 +221,17 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         var stream = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         stream.IsSuccess.Should().BeTrue();
 
-        var types = stream.Value.Select(e => e.GetType()).ToList();
+        var types = stream.Value.Select(r => r.Event.GetType()).ToList();
         types.Count(t => t == typeof(PhaseDrawn)).Should().Be(2);
         types.Count(t => t == typeof(DrawAccepted)).Should().Be(1);
 
-        var rejection = stream.Value.OfType<DrawRejected>().Should().ContainSingle().Subject;
+        var rejection = stream.Value.Select(r => r.Event).OfType<DrawRejected>().Should().ContainSingle().Subject;
         rejection.PhaseOrdinal.Should().Be(0);
         rejection.Reason.Should().Be(reason);
 
         // Both prescriptions carry their provenance — the audit trail records
         // that these were prescribed, not generated (P1).
-        stream.Value.OfType<PhaseDrawn>().Should().OnlyContain(drawn => drawn.PrescribedBy == CdName);
+        stream.Value.Select(r => r.Event).OfType<PhaseDrawn>().Should().OnlyContain(drawn => drawn.PrescribedBy == CdName);
 
         // ...and in log order: first prescription -> reject -> second -> accept.
         types.IndexOf(typeof(PhaseDrawn)).Should().BeLessThan(types.IndexOf(typeof(DrawRejected)));
@@ -257,7 +257,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         var prescribedStream = await fixture.EventStore.ReadStreamAsync(prescribedCompetitionId.Value, 0, Ct);
         prescribedStream.IsSuccess.Should().BeTrue();
 
-        var prescribedDrawn = prescribedStream.Value.OfType<PhaseDrawn>().Should().ContainSingle().Subject;
+        var prescribedDrawn = prescribedStream.Value.Select(r => r.Event).OfType<PhaseDrawn>().Should().ContainSingle().Subject;
         prescribedDrawn.PrescribedBy.Should().Be(CdName);
 
         // Contrast leg: a GENERATED draw on the same store logs PrescribedBy
@@ -271,7 +271,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         var generatedStream = await fixture.EventStore.ReadStreamAsync(generatedCompetitionId.Value, 0, Ct);
         generatedStream.IsSuccess.Should().BeTrue();
 
-        generatedStream.Value.OfType<PhaseDrawn>().Should().ContainSingle().Which.PrescribedBy.Should().BeNull();
+        generatedStream.Value.Select(r => r.Event).OfType<PhaseDrawn>().Should().ContainSingle().Which.PrescribedBy.Should().BeNull();
     }
 
     // ---- 4. missing competitor refused, nothing appended ---------------------
@@ -287,7 +287,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         // per pilot, and nothing else — captured before the attempt under test.
         var baseline = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         baseline.IsSuccess.Should().BeTrue();
-        baseline.Value.Select(e => e.GetType()).Should().NotContain(typeof(PhaseDrawn));
+        baseline.Value.Select(r => r.Event.GetType()).Should().NotContain(typeof(PhaseDrawn));
         var baselineLength = baseline.Value.Count;
 
         // Five of the six placed — the partition invariant (every eligible
@@ -303,7 +303,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         var after = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         after.IsSuccess.Should().BeTrue();
         after.Value.Should().HaveCount(baselineLength);
-        after.Value.Select(e => e.GetType()).Should().NotContain(typeof(PhaseDrawn));
+        after.Value.Select(r => r.Event.GetType()).Should().NotContain(typeof(PhaseDrawn));
 
         // And the competition remains prescribable: the corrected full-field
         // prescription lands cleanly afterwards.

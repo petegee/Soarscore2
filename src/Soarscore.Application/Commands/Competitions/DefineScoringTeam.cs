@@ -4,6 +4,7 @@
 // the decide owns the name checks. No draw gate ever — the draw never sees
 // scoring teams (owner decision 6).
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -12,7 +13,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record DefineScoringTeam(CompetitionId CompetitionRef, string Name) : ICommand<ScoringTeamId>;
 
-public sealed class DefineScoringTeamHandler(IEventStore eventStore, IClock clock)
+public sealed class DefineScoringTeamHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<DefineScoringTeam, ScoringTeamId>
 {
     public async Task<Result<ScoringTeamId>> HandleAsync(DefineScoringTeam command, CancellationToken cancellationToken)
@@ -33,7 +34,7 @@ public sealed class DefineScoringTeamHandler(IEventStore eventStore, IClock cloc
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<ScoringTeamId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<ScoringTeamId>.Success(id);

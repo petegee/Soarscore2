@@ -19,7 +19,7 @@ internal static class PersonLoader
             return Result<(Person, long)>.Failure(read.Code!, read.Message!, read.Defects);
         }
 
-        var events = read.Value;
+        var events = read.Value.Select(r => r.Event).ToList();
         if (events.Count == 0)
         {
             return Result<(Person, long)>.Failure("person.notFound", $"No person found with id {id}.");

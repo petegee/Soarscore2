@@ -37,6 +37,16 @@ public static class FisherConfig
             // Confirmed by the WI-6 suite: the same stale-version test that proved
             // Rich mode necessary on Marten passes here unconfigured.
 
+            // kanban/completed/event-actor-attribution.md WI-3, LADR-0001 §9.
+            // The append-time actor rides an event header, and Fisher persists
+            // headers only when enabled — the mirror of MartenConfig.cs's
+            // MetadataConfig.HeadersEnabled, which is likewise required (the
+            // pinned Marten 9.24.0 does not persist headers by default either).
+            // The divergence was discovered by building, per LADR-0001 §8's
+            // "prove the seam on both stores" discipline. The new `headers`
+            // column is added by ApplyAllConfiguredChangesToDatabaseAsync below.
+            opts.Events.EnableHeaders = true;
+
             // The alias table lives in SoarscoreEventTypes.cs — one list, read by
             // every store's composition root, because these aliases are the on-disk
             // event-type names and LADR-0001 §5's store-to-store migration is a

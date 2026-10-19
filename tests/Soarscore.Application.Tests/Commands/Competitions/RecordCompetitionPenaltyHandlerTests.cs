@@ -6,6 +6,7 @@
 // codes surfaced unchanged, and the concurrency append.
 
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Domain;
@@ -42,20 +43,20 @@ public class RecordCompetitionPenaltyHandlerTests
             competitionId, "Club Champs 2026", "Auckland",
             new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         var competitor = new Competitor
         {
             Id = CompetitorId.New(), PersonRef = PersonId.New(), CompetitorNumber = 1, RegisteredAt = Now,
         };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
 
         var group = new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [competitor.Id] };
         var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = "A", Groups = [group] };
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(2),
+            competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
             [new PhaseDrawn(0, PhaseType.Preliminary, new Draw { CreatedAt = Now, Status = "drawn" }, [round], Now)])
             .GetAwaiter().GetResult();
 
@@ -66,7 +67,7 @@ public class RecordCompetitionPenaltyHandlerTests
     public async Task Recording_a_competition_penalty_appends_a_PenaltyRecorded_with_the_payload()
     {
         var (store, competitionId, competitorId) = SeedCompetition();
-        var handler = new RecordCompetitionPenaltyHandler(store);
+        var handler = new RecordCompetitionPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RecordCompetitionPenalty(competitionId, "safetyZone", PenaltyScope.Competition,
@@ -90,7 +91,7 @@ public class RecordCompetitionPenaltyHandlerTests
     public async Task Recording_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new RecordCompetitionPenaltyHandler(store);
+        var handler = new RecordCompetitionPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RecordCompetitionPenalty(CompetitionId.New(), "safetyZone", PenaltyScope.Competition,
@@ -105,7 +106,7 @@ public class RecordCompetitionPenaltyHandlerTests
     public async Task Recording_against_an_unknown_competitor_fails_with_the_domain_code_surfaced_unchanged()
     {
         var (store, competitionId, _) = SeedCompetition();
-        var handler = new RecordCompetitionPenaltyHandler(store);
+        var handler = new RecordCompetitionPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RecordCompetitionPenalty(competitionId, "safetyZone", PenaltyScope.Competition,
@@ -120,7 +121,7 @@ public class RecordCompetitionPenaltyHandlerTests
     public async Task Recording_an_undeclared_infraction_type_fails_with_the_domain_code_surfaced_unchanged()
     {
         var (store, competitionId, competitorId) = SeedCompetition();
-        var handler = new RecordCompetitionPenaltyHandler(store);
+        var handler = new RecordCompetitionPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RecordCompetitionPenalty(competitionId, "madeUp", PenaltyScope.Competition, competitorId, null, null),
@@ -138,11 +139,11 @@ public class RecordCompetitionPenaltyHandlerTests
         // Another mutation landed for real between this handler's read and its
         // append.
         await store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(3),
+            competitionId.Value, ExpectedVersion.Exact(3), TestActor.Value,
             [new TaskRoundCompleted(0, 1, 1, Now)], TestContext.Current.CancellationToken);
 
         var staleReadStore = new StaleReadEventStore(store, competitionId.Value, visibleCount: 3);
-        var handler = new RecordCompetitionPenaltyHandler(staleReadStore);
+        var handler = new RecordCompetitionPenaltyHandler(staleReadStore, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RecordCompetitionPenalty(competitionId, "safetyZone", PenaltyScope.Competition, competitorId, null, null),
@@ -155,10 +156,10 @@ public class RecordCompetitionPenaltyHandlerTests
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
-            inner.AppendAsync(streamId, expected, events, cancellationToken);
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
 
-        public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
@@ -167,7 +168,7 @@ public class RecordCompetitionPenaltyHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<IDomainEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

@@ -150,7 +150,7 @@ public class FinaliseCompetitionTeamCaptureTests
             entryEvents.Add(captured.Value);
             entry = entry.Apply(captured.Value);
 
-            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, entryEvents)
+            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
                 .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
             entryQuery.Seed(new EntrySummary(
@@ -165,7 +165,7 @@ public class FinaliseCompetitionTeamCaptureTests
         competitionEvents.Add(completed.Value);
         competition = competition.Apply(completed.Value);
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, competitionEvents)
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         return (store, entryQuery, competitionId, teamId, competitors.MoveToImmutable());
@@ -180,7 +180,7 @@ public class FinaliseCompetitionTeamCaptureTests
         var (store, entryQuery, competitionId, teamId, competitors) =
             SeedFinalisableTeamCompetition([600m, 500m, 400m, 300m], [true, true, true, false], classificationEnabled: true);
 
-        var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new FinaliseCompetition(competitionId, "CD Jane"), TestContext.Current.CancellationToken);
 
@@ -235,7 +235,7 @@ public class FinaliseCompetitionTeamCaptureTests
         var (store, entryQuery, competitionId, _, _) =
             SeedFinalisableTeamCompetition([600m, 500m, 400m, 300m], [true, true, true, false], classificationEnabled: false);
 
-        var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new FinaliseCompetitionHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new FinaliseCompetition(competitionId, "CD Jane"), TestContext.Current.CancellationToken);
 

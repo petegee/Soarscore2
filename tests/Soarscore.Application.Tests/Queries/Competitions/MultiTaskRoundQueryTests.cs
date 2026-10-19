@@ -28,13 +28,13 @@ public class MultiTaskRoundQueryTests
         where TEvent : CompetitionEvent
     {
         var read = store.ReadStreamAsync(competitionId.Value, 0).GetAwaiter().GetResult();
-        var competition = read.Value.Aggregate(
+        var competition = read.Value.Select(r => r.Event).Aggregate(
             (Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
 
         var decided = decide(competition);
         decided.IsSuccess.Should().BeTrue(decided.Code);
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), [decided.Value])
+            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [decided.Value])
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
     }
 
@@ -59,7 +59,7 @@ public class MultiTaskRoundQueryTests
                 SourceVersion = definition.Version!,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         var field = ImmutableArray.CreateBuilder<CompetitorId>();
         for (var i = 0; i < 12; i++)

@@ -9,6 +9,7 @@
 // Uniqueness across people stays with the store's unique index (WI-8), as
 // with every IdentityLinked append.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
@@ -17,7 +18,7 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record BindIdentity(PersonId PersonRef, string Provider, string Subject) : ICommand<PersonId>;
 
-public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock) : ICommandHandler<BindIdentity, PersonId>
+public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<BindIdentity, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(BindIdentity command, CancellationToken cancellationToken)
     {
@@ -35,7 +36,7 @@ public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock) : 
         }
 
         var append = await eventStore.AppendAsync(
-            command.PersonRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.PersonRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<PersonId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PersonId>.Success(command.PersonRef);

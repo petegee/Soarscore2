@@ -29,4 +29,11 @@ internal sealed record FakeCurrentUser(
     public IReadOnlyList<PersonRole> Roles => HeldRoles ?? [];
 
     public bool HasRole(PersonRole role) => HeldRoles?.Contains(role) ?? false;
+
+    // A person fake: an identity with both Provider and Subject set acts as a
+    // linked/unlinked person; otherwise nobody is acting. Simple by design —
+    // the truth tables only ever need the person/anonymous distinction.
+    public Actor Actor => Provider is not null && Subject is not null
+        ? Actor.ForPerson(PersonId, Provider, Subject)
+        : Actor.Anonymous;
 }

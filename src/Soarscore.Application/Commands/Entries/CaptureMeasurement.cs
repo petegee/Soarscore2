@@ -18,7 +18,7 @@ namespace Soarscore.Application.Commands.Entries;
 public sealed record CaptureMeasurement(
     EntryId EntryRef, int FlightSequence, string Metric, MeasuredValue Value, string? Instrument = null) : ICommand<EntryId>, IEntryScopedCommand;
 
-public sealed class CaptureMeasurementHandler(IEventStore eventStore, IClock clock)
+public sealed class CaptureMeasurementHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<CaptureMeasurement, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(CaptureMeasurement command, CancellationToken cancellationToken)
@@ -54,7 +54,7 @@ public sealed class CaptureMeasurementHandler(IEventStore eventStore, IClock clo
         }
 
         var append = await eventStore.AppendAsync(
-            command.EntryRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.EntryRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<EntryId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<EntryId>.Success(command.EntryRef);

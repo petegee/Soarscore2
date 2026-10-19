@@ -4,6 +4,7 @@
 // AdoptedRules, copied in at CreateCompetition.
 
 using System.Collections.Immutable;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -39,7 +40,7 @@ namespace Soarscore.Application.Commands.Competitions;
 /// </summary>
 public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null, int? TargetGroupSize = null, IReadOnlyList<int?>? TargetGroupSizes = null) : ICommand<CompetitionId>;
 
-public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock) : ICommandHandler<DrawPhase, CompetitionId>
+public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<DrawPhase, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(DrawPhase command, CancellationToken cancellationToken)
     {
@@ -63,7 +64,7 @@ public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock) : ICo
         // fails cleanly with drawPhase.alreadyDrawn, never a corrupted
         // schedule. No retry loop — no other handler in this codebase has one.
         var append = await eventStore.AppendAsync(
-            command.CompetitionId.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             // A SHOULD-minimum warn-through (should-level-minima story WI-2)

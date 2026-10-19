@@ -22,6 +22,6 @@ public static class EntryReader
             throw new InvalidOperationException($"Could not read Entry stream {id}: {read.Code} {read.Message}");
         }
 
-        return read.Value.Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
+        return read.Value.Select(r => r.Event).Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
     }
 }

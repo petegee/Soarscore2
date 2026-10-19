@@ -19,12 +19,12 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.Domain;
 
 /// <summary>
-/// Marker implemented by the four event-union bases (PersonEvent,
-/// CompetitionEvent, EntryEvent, ClassDefinitionEvent) so that
+/// Marker implemented by the five event-union bases (PersonEvent,
+/// CompetitionEvent, EntryEvent, ClassDefinitionEvent, PilotGroupEvent) so that
 /// <c>IEventStore</c> (Soarscore.Application, WI-3) has a typed signature
 /// instead of <see cref="object"/>. No members: it exists only to close the
 /// port's generic surface over "one of our event types", and touches none of
-/// the `[JsonPolymorphic]`/`$kind` machinery those four bases already carry.
+/// the `[JsonPolymorphic]`/`$kind` machinery those five bases already carry.
 /// </summary>
 public interface IDomainEvent;
 

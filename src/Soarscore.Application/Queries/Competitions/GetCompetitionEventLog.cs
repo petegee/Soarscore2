@@ -21,6 +21,7 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Shared.Competitions;
@@ -54,13 +55,17 @@ public sealed record EventLogStreamView(
 /// (1-based). <see cref="Summary"/> is null where a summary adds nothing —
 /// including for event kinds this reader predates, which degrade to name-only.
 /// <see cref="Payload"/> is the event's full JSON, present only when the query
-/// asked for it.
+/// asked for it. <see cref="Actor"/> is the append-time provenance (the raw
+/// identifiers, no display-name resolution — a client resolves
+/// <c>PersonId</c> itself); it is null for events with no actor header, such as
+/// pre-existing rows appended before attribution existed.
 /// </summary>
 public sealed record EventLogEventView(
     long Version,
     string Name,
     string? Summary,
-    JsonElement? Payload);
+    JsonElement? Payload,
+    Actor? Actor);
 
 /// <param name="IncludePayload">Opt-in — compact (name + summary) by default; true adds the full event payload.</param>
 public readonly record struct GetCompetitionEventLog(CompetitionId Id, bool IncludePayload = false) : IQuery<CompetitionEventLogView>;
@@ -80,7 +85,7 @@ public sealed class GetCompetitionEventLogHandler(
             return Result<CompetitionEventLogView>.Failure(competitionRead.Code!, competitionRead.Message!, competitionRead.Defects);
         }
 
-        var competitionEvents = competitionRead.Value;
+        var competitionEvents = competitionRead.Value.Select(r => r.Event).ToList();
         if (competitionEvents.Count == 0)
         {
             return Result<CompetitionEventLogView>.Failure(
@@ -117,7 +122,7 @@ public sealed class GetCompetitionEventLogHandler(
 
         var streams = ImmutableArray.CreateBuilder<EventLogStreamView>();
         streams.Add(StreamView(
-            query.Id.Value, "competition", null, competitionEvents, query.IncludePayload, names));
+            query.Id.Value, "competition", null, competitionRead.Value, query.IncludePayload, names));
 
         foreach (var entry in orderedEntries)
         {
@@ -139,19 +144,21 @@ public sealed class GetCompetitionEventLogHandler(
         Guid streamId,
         string kind,
         string? label,
-        IReadOnlyList<IDomainEvent> events,
+        IReadOnlyList<RecordedEvent> events,
         bool includePayload,
         EventLogNames names)
     {
         var builder = ImmutableArray.CreateBuilder<EventLogEventView>(events.Count);
         for (var i = 0; i < events.Count; i++)
         {
-            var @event = events[i];
+            var recorded = events[i];
+            var @event = recorded.Event;
             builder.Add(new EventLogEventView(
                 i + 1,
                 EventName.Of(@event),
                 EventLogSummariser.Summarise(@event, names),
-                includePayload ? Payload(@event) : null));
+                includePayload ? Payload(@event) : null,
+                recorded.Actor));
         }
 
         return new EventLogStreamView(streamId, kind, label, builder.MoveToImmutable());

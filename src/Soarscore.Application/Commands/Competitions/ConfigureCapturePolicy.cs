@@ -8,6 +8,7 @@
 // and the append is additive and harmless, and the decide still owns the
 // policy's shape (emptyAllowList / capturersIgnored).
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
@@ -17,7 +18,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record ConfigureCapturePolicy(CompetitionId CompetitionRef, CapturePolicy Policy) : ICommand<CompetitionId>;
 
-public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopleQuery peopleQuery, IClock clock)
+public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopleQuery peopleQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<ConfigureCapturePolicy, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureCapturePolicy command, CancellationToken cancellationToken)
@@ -53,7 +54,7 @@ public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopl
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

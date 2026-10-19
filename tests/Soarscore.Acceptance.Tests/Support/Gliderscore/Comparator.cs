@@ -2258,7 +2258,7 @@ public static class Comparator
             throw new InvalidOperationException($"Could not read competition stream: {read.Code} {read.Message}");
         }
 
-        return read.Value.Aggregate(
+        return read.Value.Select(r => r.Event).Aggregate(
             (Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
     }
 
@@ -2275,7 +2275,7 @@ public static class Comparator
                 throw new InvalidOperationException($"Could not read entry stream {entryId.Value}: {read.Code} {read.Message}");
             }
 
-            entries[entryId] = read.Value.Aggregate(
+            entries[entryId] = read.Value.Select(r => r.Event).Aggregate(
                 (Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
         }
 

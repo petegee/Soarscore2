@@ -227,7 +227,7 @@ public sealed class LinkSignInHandler(
         }
 
         var append = await eventStore.AppendAsync(
-            personId.Value, ExpectedVersion.Exact(version), [link.Value], cancellationToken);
+            personId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [link.Value], cancellationToken);
         if (append.IsFailure)
         {
             return Result<LinkSignInResult>.Failure(append.Code!, append.Message!, append.Defects);
@@ -283,7 +283,7 @@ public sealed class LinkSignInHandler(
             events.Add(grant.Value);
         }
 
-        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, events, cancellationToken);
+        var append = await eventStore.AppendAsync(id.Value, ExpectedVersion.NoStream, currentUser.Actor, events, cancellationToken);
         return append.IsFailure
             ? Result<LinkSignInResult>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<LinkSignInResult>.Success(new LinkSignInResult(id));
@@ -339,7 +339,7 @@ public sealed class LinkSignInHandler(
         }
 
         var append = await eventStore.AppendAsync(
-            personId.Value, ExpectedVersion.Exact(version), [grant.Value], cancellationToken);
+            personId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [grant.Value], cancellationToken);
         return append.IsFailure
             ? Result<PersonId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PersonId>.Success(personId);

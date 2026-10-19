@@ -6,6 +6,7 @@
 // coordinate, and the decide function rejects any other shape. No TaskResolver —
 // penalties are task-agnostic, and no IClock — Penalty carries no At (decision 2).
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Application.Shared.Entries;
 using Soarscore.Domain;
@@ -16,7 +17,7 @@ namespace Soarscore.Application.Commands.Entries;
 public sealed record RecordEntryPenalty(
     EntryId EntryRef, string InfractionType, PenaltyScope Scope, string? By) : ICommand<EntryId>;
 
-public sealed class RecordEntryPenaltyHandler(IEventStore eventStore)
+public sealed class RecordEntryPenaltyHandler(IEventStore eventStore, ICurrentUser currentUser)
     : ICommandHandler<RecordEntryPenalty, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(RecordEntryPenalty command, CancellationToken cancellationToken)
@@ -51,7 +52,7 @@ public sealed class RecordEntryPenaltyHandler(IEventStore eventStore)
         }
 
         var append = await eventStore.AppendAsync(
-            command.EntryRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.EntryRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<EntryId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<EntryId>.Success(command.EntryRef);

@@ -5,6 +5,7 @@
 // infraction type and the competitor/coordinate itself; the handler only
 // constructs the Penalty payload. No IClock — Penalty carries no At (decision 2).
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -19,7 +20,7 @@ public sealed record RecordCompetitionPenalty(
     TaskRoundCoordinate? TaskRound,
     string? By) : ICommand<CompetitionId>;
 
-public sealed class RecordCompetitionPenaltyHandler(IEventStore eventStore)
+public sealed class RecordCompetitionPenaltyHandler(IEventStore eventStore, ICurrentUser currentUser)
     : ICommandHandler<RecordCompetitionPenalty, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RecordCompetitionPenalty command, CancellationToken cancellationToken)
@@ -48,7 +49,7 @@ public sealed class RecordCompetitionPenaltyHandler(IEventStore eventStore)
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

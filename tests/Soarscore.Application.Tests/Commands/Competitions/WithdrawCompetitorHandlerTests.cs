@@ -37,7 +37,7 @@ public class WithdrawCompetitorHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -51,7 +51,7 @@ public class WithdrawCompetitorHandlerTests
             RegisteredAt = Now,
         };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
         return competitor.Id;
     }
 
@@ -60,7 +60,7 @@ public class WithdrawCompetitorHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
-        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now));
+        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new WithdrawCompetitor(competitionId, competitorId), TestContext.Current.CancellationToken);
@@ -78,7 +78,7 @@ public class WithdrawCompetitorHandlerTests
     public async Task Withdrawing_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now));
+        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new WithdrawCompetitor(CompetitionId.New(), CompetitorId.New()), TestContext.Current.CancellationToken);
@@ -91,7 +91,7 @@ public class WithdrawCompetitorHandlerTests
     public async Task Withdrawing_an_unknown_competitor_fails_with_competition_competitor_notFound()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now));
+        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new WithdrawCompetitor(competitionId, CompetitorId.New()), TestContext.Current.CancellationToken);
@@ -105,7 +105,7 @@ public class WithdrawCompetitorHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
-        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now));
+        var handler = new WithdrawCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(
             new WithdrawCompetitor(competitionId, competitorId), TestContext.Current.CancellationToken);

@@ -23,7 +23,7 @@ internal static class PilotGroupLoader
             return Result<(PilotGroup, long)>.Failure(read.Code!, read.Message!, read.Defects);
         }
 
-        var events = read.Value;
+        var events = read.Value.Select(r => r.Event).ToList();
         if (events.Count == 0)
         {
             return Result<(PilotGroup, long)>.Failure("pilotGroup.notFound", $"No pilot group found with id {id}.");

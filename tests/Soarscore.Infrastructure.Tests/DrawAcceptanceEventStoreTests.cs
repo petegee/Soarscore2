@@ -55,17 +55,17 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
     {
         var clock = new SystemClock();
         var services = new ServiceCollection();
-        services.AddSingleton<ICommandHandler<PublishClassDefinition, string>>(new PublishClassDefinitionHandler(fixture.EventStore, clock));
+        services.AddSingleton<ICommandHandler<PublishClassDefinition, string>>(new PublishClassDefinitionHandler(fixture.EventStore, clock, TestActor.CurrentUser));
         services.AddSingleton<ICommandHandler<CreateCompetition, CompetitionId>>(new CreateCompetitionHandler(fixture.EventStore, clock, new SystemCurrentUser()));
-        services.AddSingleton<ICommandHandler<RegisterPerson, PersonId>>(new RegisterPersonHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<RegisterCompetitor, CompetitorId>>(new RegisterCompetitorHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<DrawPhase, CompetitionId>>(new DrawPhaseHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<AcceptDraw, CompetitionId>>(new AcceptDrawHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<RejectDraw, CompetitionId>>(new RejectDrawHandler(fixture.EventStore, fixture.EntryQuery, clock));
-        services.AddSingleton<ICommandHandler<OpenEntry, EntryId>>(new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, clock));
-        services.AddSingleton<ICommandHandler<OpenFlight, EntryId>>(new OpenFlightHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<CaptureMeasurement, EntryId>>(new CaptureMeasurementHandler(fixture.EventStore, clock));
-        services.AddSingleton<ICommandHandler<WithdrawCompetitor, CompetitorId>>(new WithdrawCompetitorHandler(fixture.EventStore, clock));
+        services.AddSingleton<ICommandHandler<RegisterPerson, PersonId>>(new RegisterPersonHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<RegisterCompetitor, CompetitorId>>(new RegisterCompetitorHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<DrawPhase, CompetitionId>>(new DrawPhaseHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<AcceptDraw, CompetitionId>>(new AcceptDrawHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<RejectDraw, CompetitionId>>(new RejectDrawHandler(fixture.EventStore, fixture.EntryQuery, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<OpenEntry, EntryId>>(new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<OpenFlight, EntryId>>(new OpenFlightHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<CaptureMeasurement, EntryId>>(new CaptureMeasurementHandler(fixture.EventStore, clock, TestActor.CurrentUser));
+        services.AddSingleton<ICommandHandler<WithdrawCompetitor, CompetitorId>>(new WithdrawCompetitorHandler(fixture.EventStore, clock, TestActor.CurrentUser));
         return new Dispatcher(services.BuildServiceProvider());
     }
 
@@ -201,11 +201,11 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         var stream = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         stream.IsSuccess.Should().BeTrue();
 
-        var types = stream.Value.Select(e => e.GetType()).ToList();
+        var types = stream.Value.Select(r => r.Event.GetType()).ToList();
         types.Count(t => t == typeof(PhaseDrawn)).Should().Be(2);
         types.Count(t => t == typeof(DrawAccepted)).Should().Be(1);
 
-        var rejection = stream.Value.OfType<DrawRejected>().Should().ContainSingle().Subject;
+        var rejection = stream.Value.Select(r => r.Event).OfType<DrawRejected>().Should().ContainSingle().Subject;
         rejection.PhaseOrdinal.Should().Be(0);
         rejection.Reason.Should().Be(reason);
 

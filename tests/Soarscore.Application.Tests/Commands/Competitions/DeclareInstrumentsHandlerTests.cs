@@ -40,7 +40,7 @@ public class DeclareInstrumentsHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -57,7 +57,7 @@ public class DeclareInstrumentsHandlerTests
     public async Task Declaring_a_composable_scale_appends_exactly_one_event_and_folds()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now));
+        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DeclareInstruments(competitionId, [F3JSideBinding()], "CD Jane"),
@@ -82,7 +82,7 @@ public class DeclareInstrumentsHandlerTests
     public async Task Declaring_an_empty_set_succeeds_and_is_the_distances_only_default()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now));
+        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DeclareInstruments(competitionId, [], "CD Jane"),
@@ -99,7 +99,7 @@ public class DeclareInstrumentsHandlerTests
     public async Task Declaring_twice_is_refused_and_appends_nothing()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now));
+        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var ct = TestContext.Current.CancellationToken;
 
         var first = await handler.HandleAsync(
@@ -121,7 +121,7 @@ public class DeclareInstrumentsHandlerTests
         // F3J's table: boundary 0.2 sits inside band (0, 1], straddling 100
         // vs 99 — that side of the tape cannot score this class.
         var (store, competitionId) = SeedCompetition();
-        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now));
+        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DeclareInstruments(
@@ -140,7 +140,7 @@ public class DeclareInstrumentsHandlerTests
     public async Task Declaring_with_a_blank_By_is_refused_at_the_handler()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now));
+        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DeclareInstruments(competitionId, [F3JSideBinding()], " "),
@@ -155,7 +155,7 @@ public class DeclareInstrumentsHandlerTests
     public async Task Declaring_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now));
+        var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DeclareInstruments(CompetitionId.New(), [F3JSideBinding()], "CD Jane"),
@@ -169,7 +169,7 @@ public class DeclareInstrumentsHandlerTests
     public async Task Correcting_without_a_declaration_is_refused()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new CorrectInstrumentDeclarationHandler(store, new FakeClock(Now));
+        var handler = new CorrectInstrumentDeclarationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new CorrectInstrumentDeclaration(competitionId, [], "fix", "CD Jane"),
@@ -185,11 +185,11 @@ public class DeclareInstrumentsHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var ct = TestContext.Current.CancellationToken;
-        var declared = await new DeclareInstrumentsHandler(store, new FakeClock(Now))
+        var declared = await new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser)
             .HandleAsync(new DeclareInstruments(competitionId, [F3JSideBinding()], "CD Jane"), ct);
         declared.IsSuccess.Should().BeTrue();
 
-        var handler = new CorrectInstrumentDeclarationHandler(store, new FakeClock(Now));
+        var handler = new CorrectInstrumentDeclarationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new CorrectInstrumentDeclaration(competitionId, [], " ", "CD Jane"), ct);
 
@@ -203,11 +203,11 @@ public class DeclareInstrumentsHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var ct = TestContext.Current.CancellationToken;
-        var declared = await new DeclareInstrumentsHandler(store, new FakeClock(Now))
+        var declared = await new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser)
             .HandleAsync(new DeclareInstruments(competitionId, [F3JSideBinding()], "CD Jane"), ct);
         declared.IsSuccess.Should().BeTrue();
 
-        var handler = new CorrectInstrumentDeclarationHandler(store, new FakeClock(Now));
+        var handler = new CorrectInstrumentDeclarationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new CorrectInstrumentDeclaration(competitionId, [], "the tapes never arrived", "CD Jane"), ct);
 

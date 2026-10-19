@@ -140,7 +140,7 @@ public class ClassCorpusSeederTests
         var services = new Dictionary<Type, object>
         {
             [typeof(ICommandHandler<PublishClassDefinition, string>)] =
-                new PublishClassDefinitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow)),
+                new PublishClassDefinitionHandler(eventStore, new FakeClock(DateTimeOffset.UtcNow), TestActor.CurrentUser),
         };
         return (new Dispatcher(new FakeServiceProvider(services)), eventStore);
     }

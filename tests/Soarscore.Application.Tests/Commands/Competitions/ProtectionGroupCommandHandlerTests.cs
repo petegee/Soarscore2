@@ -45,7 +45,7 @@ public class ProtectionGroupCommandHandlerTests
                 SourceVersion = definition.Version!,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -60,7 +60,7 @@ public class ProtectionGroupCommandHandlerTests
             RegisteredAt = Now,
         };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), [new CompetitorRegistered(competitor, Now)])
+            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [new CompetitorRegistered(competitor, Now)])
             .GetAwaiter().GetResult();
         return competitor.Id;
     }
@@ -68,13 +68,13 @@ public class ProtectionGroupCommandHandlerTests
     private static void SeedWithdrawnCompetitor(FakeEventStore store, CompetitionId competitionId, CompetitorId competitorId)
     {
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count),
+            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
             [new CompetitorWithdrawn(competitorId, Now)]).GetAwaiter().GetResult();
     }
 
     private static async Task<ProtectionGroupId> SeedProtectionGroup(FakeEventStore store, CompetitionId competitionId, string name)
     {
-        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now));
+        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new DefineProtectionGroup(competitionId, name), TestContext.Current.CancellationToken);
         result.IsSuccess.Should().BeTrue();
@@ -89,13 +89,13 @@ public class ProtectionGroupCommandHandlerTests
         SeedRegisteredCompetitor(store, competitionId);
 
         var read = store.ReadStreamAsync(competitionId.Value, 0).GetAwaiter().GetResult();
-        var competition = read.Value.Aggregate(
+        var competition = read.Value.Select(r => r.Event).Aggregate(
             (Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
 
         var drawn = competition.DrawPhase(1, ImmutableArray<string>.Empty, Now);
         drawn.IsSuccess.Should().BeTrue();
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), [drawn.Value]).GetAwaiter().GetResult();
+            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [drawn.Value]).GetAwaiter().GetResult();
     }
 
     // ------------------------------------------------------ DefineProtectionGroup
@@ -104,7 +104,7 @@ public class ProtectionGroupCommandHandlerTests
     public async Task Defining_a_protection_group_appends_one_event_and_returns_the_minted_id()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now));
+        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DefineProtectionGroup(competitionId, "Helpers"), TestContext.Current.CancellationToken);
@@ -122,7 +122,7 @@ public class ProtectionGroupCommandHandlerTests
     public async Task Defining_a_protection_group_with_a_blank_name_fails_with_defineProtectionGroup_nameBlank()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now));
+        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DefineProtectionGroup(competitionId, ""), TestContext.Current.CancellationToken);
@@ -135,7 +135,7 @@ public class ProtectionGroupCommandHandlerTests
     public async Task Defining_a_protection_group_with_a_duplicate_name_fails_with_defineProtectionGroup_nameTaken()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now));
+        var handler = new DefineProtectionGroupHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         await SeedProtectionGroup(store, competitionId, "Helpers");
 
         var result = await handler.HandleAsync(
@@ -149,12 +149,12 @@ public class ProtectionGroupCommandHandlerTests
     public async Task A_protection_group_may_share_its_name_with_a_scoring_team()
     {
         var (store, competitionId) = SeedCompetition();
-        var scoringHandler = new DefineScoringTeamHandler(store, new FakeClock(Now));
+        var scoringHandler = new DefineScoringTeamHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var scoring = await scoringHandler.HandleAsync(
             new DefineScoringTeam(competitionId, "Eagles"), TestContext.Current.CancellationToken);
         scoring.IsSuccess.Should().BeTrue();
 
-        var protectionHandler = new DefineProtectionGroupHandler(store, new FakeClock(Now));
+        var protectionHandler = new DefineProtectionGroupHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var protection = await protectionHandler.HandleAsync(
             new DefineProtectionGroup(competitionId, "Eagles"), TestContext.Current.CancellationToken);
 
@@ -172,7 +172,7 @@ public class ProtectionGroupCommandHandlerTests
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
         var helpersId = await SeedProtectionGroup(store, competitionId, "Helpers");
         var juniorsId = await SeedProtectionGroup(store, competitionId, "Juniors");
-        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(
             new AddProtectionGroupMember(competitionId, competitorId, helpersId), TestContext.Current.CancellationToken);
@@ -204,7 +204,7 @@ public class ProtectionGroupCommandHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
-        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AddProtectionGroupMember(competitionId, competitorId, ProtectionGroupId.New()),
@@ -219,7 +219,7 @@ public class ProtectionGroupCommandHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var helpersId = await SeedProtectionGroup(store, competitionId, "Helpers");
-        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AddProtectionGroupMember(competitionId, CompetitorId.New(), helpersId),
@@ -236,7 +236,7 @@ public class ProtectionGroupCommandHandlerTests
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
         var helpersId = await SeedProtectionGroup(store, competitionId, "Helpers");
         SeedWithdrawnCompetitor(store, competitionId, competitorId);
-        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AddProtectionGroupMember(competitionId, competitorId, helpersId), TestContext.Current.CancellationToken);
@@ -252,7 +252,7 @@ public class ProtectionGroupCommandHandlerTests
         var lateCompetitorId = SeedRegisteredCompetitor(store, competitionId);
         var helpersId = await SeedProtectionGroup(store, competitionId, "Helpers");
         SeedDraw(store, competitionId);
-        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AddProtectionGroupMember(competitionId, lateCompetitorId, helpersId), TestContext.Current.CancellationToken);
@@ -269,12 +269,12 @@ public class ProtectionGroupCommandHandlerTests
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
         var helpersId = await SeedProtectionGroup(store, competitionId, "Helpers");
-        var addHandler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var addHandler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var added = await addHandler.HandleAsync(
             new AddProtectionGroupMember(competitionId, competitorId, helpersId), TestContext.Current.CancellationToken);
         added.IsSuccess.Should().BeTrue();
 
-        var handler = new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new RemoveProtectionGroupMember(competitionId, competitorId, helpersId), TestContext.Current.CancellationToken);
 
@@ -291,7 +291,7 @@ public class ProtectionGroupCommandHandlerTests
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
         var helpersId = await SeedProtectionGroup(store, competitionId, "Helpers");
-        var handler = new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RemoveProtectionGroupMember(competitionId, competitorId, helpersId), TestContext.Current.CancellationToken);
@@ -306,14 +306,14 @@ public class ProtectionGroupCommandHandlerTests
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId);
         var helpersId = await SeedProtectionGroup(store, competitionId, "Helpers");
-        var addHandler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var addHandler = new AddProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var added = await addHandler.HandleAsync(
             new AddProtectionGroupMember(competitionId, competitorId, helpersId), TestContext.Current.CancellationToken);
         added.IsSuccess.Should().BeTrue();
 
         SeedDraw(store, competitionId);
 
-        var handler = new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now));
+        var handler = new RemoveProtectionGroupMemberHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new RemoveProtectionGroupMember(competitionId, competitorId, helpersId), TestContext.Current.CancellationToken);
 

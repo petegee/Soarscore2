@@ -13,6 +13,7 @@
 // (Competition.RecordReflightRuling's doc comment). At comes from IClock, per
 // the ReflightGroups precedent.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -37,7 +38,7 @@ public sealed record RecordReflightRuling(
     string Reason,
     string? By) : ICommand<CompetitionId>;
 
-public sealed class RecordReflightRulingHandler(IEventStore eventStore, IClock clock)
+public sealed class RecordReflightRulingHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<RecordReflightRuling, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RecordReflightRuling command, CancellationToken cancellationToken)
@@ -65,7 +66,7 @@ public sealed class RecordReflightRulingHandler(IEventStore eventStore, IClock c
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

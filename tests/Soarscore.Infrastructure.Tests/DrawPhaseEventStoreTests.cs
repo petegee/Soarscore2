@@ -42,7 +42,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(definition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -57,7 +57,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
 
     private static async Task<PersonId> RegisterPersonAsync(IStoreFixture fixture, string email)
     {
-        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
@@ -69,7 +69,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
         var personId = await RegisterPersonAsync(fixture, email);
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterCompetitor(competitionId, personId), TestContext.Current.CancellationToken);
         registered.IsSuccess.Should().BeTrue();
@@ -88,7 +88,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-draw-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 3), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 
@@ -123,7 +123,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-redraw-{i}@example.com");
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var first = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
 
@@ -147,7 +147,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-freeze-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 
@@ -155,12 +155,12 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         // moved from "any phase drawn" onto acceptance (D6,
         // kanban/completed/draw-acceptance-redraw.md).
         var betweenDrawPerson = await RegisterPersonAsync(fixture, "pilot-freeze-between@example.com");
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var betweenDrawRegistration = await registerHandler.HandleAsync(
             new RegisterCompetitor(competitionId, betweenDrawPerson), TestContext.Current.CancellationToken);
         betweenDrawRegistration.IsSuccess.Should().BeTrue();
 
-        var acceptHandler = new AcceptDrawHandler(fixture.EventStore, new SystemClock());
+        var acceptHandler = new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var accepted = await acceptHandler.HandleAsync(new AcceptDraw(competitionId), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue();
 
@@ -175,7 +175,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
 
         // Withdrawing, by contrast, still succeeds — the draw records who was
         // put in a group at draw time; it does not block a competitor leaving.
-        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock());
+        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var withdrawn = await withdrawHandler.HandleAsync(
             new WithdrawCompetitor(competitionId, competitorIds[0]), TestContext.Current.CancellationToken);
         withdrawn.IsSuccess.Should().BeTrue();
@@ -191,7 +191,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-drawn-{i}@example.com");
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 

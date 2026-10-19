@@ -5,6 +5,7 @@
 
 using System.Linq;
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Domain;
@@ -39,7 +40,7 @@ public class DrawPhaseHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -56,7 +57,7 @@ public class DrawPhaseHandlerTests
                 RegisteredAt = Now,
             };
             store.AppendAsync(
-                competitionId.Value, ExpectedVersion.Exact(version), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+                competitionId.Value, ExpectedVersion.Exact(version), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
             version++;
         }
     }
@@ -66,7 +67,7 @@ public class DrawPhaseHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         SeedRegisteredCompetitors(store, competitionId, 12, startingVersion: 1);
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new DrawPhase(competitionId, 3), TestContext.Current.CancellationToken);
 
@@ -94,9 +95,9 @@ public class DrawPhaseHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", f3kAdoptedRules, Now);
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
         SeedRegisteredCompetitors(store, id, 10, startingVersion: 1);
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DrawPhase(id, 3, ["A", "B", "C"]), TestContext.Current.CancellationToken);
@@ -122,9 +123,9 @@ public class DrawPhaseHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", f3kAdoptedRules, Now);
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
         SeedRegisteredCompetitors(store, id, 10, startingVersion: 1);
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new DrawPhase(id, 3), TestContext.Current.CancellationToken);
 
@@ -137,7 +138,7 @@ public class DrawPhaseHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         SeedRegisteredCompetitors(store, competitionId, 12, startingVersion: 1);
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DrawPhase(competitionId, 1, ["D"]), TestContext.Current.CancellationToken);
@@ -151,7 +152,7 @@ public class DrawPhaseHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         SeedRegisteredCompetitors(store, competitionId, 12, startingVersion: 1);
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new DrawPhase(competitionId, 3, null), TestContext.Current.CancellationToken);
 
@@ -162,7 +163,7 @@ public class DrawPhaseHandlerTests
     public async Task Drawing_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new DrawPhase(CompetitionId.New(), 3), TestContext.Current.CancellationToken);
 
@@ -175,7 +176,7 @@ public class DrawPhaseHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         // No competitors registered — the field is empty.
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
 
@@ -188,7 +189,7 @@ public class DrawPhaseHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         SeedRegisteredCompetitors(store, competitionId, 6, startingVersion: 1);
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
@@ -221,11 +222,11 @@ public class DrawPhaseHandlerTests
             RegisteredAt = Now,
         };
         await store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(7), [new CompetitorRegistered(racingCompetitor, Now)],
+            competitionId.Value, ExpectedVersion.Exact(7), TestActor.Value, [new CompetitorRegistered(racingCompetitor, Now)],
             TestContext.Current.CancellationToken);
 
         var staleReadStore = new StaleReadEventStore(store, competitionId.Value, visibleCount: 7);
-        var handler = new DrawPhaseHandler(staleReadStore, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(staleReadStore, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
 
@@ -252,7 +253,7 @@ public class DrawPhaseHandlerTests
         var created = new CompetitionCreated(
             id, "F3B Per-task Draw", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", adoptedRules, Now);
-        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
         SeedRegisteredCompetitors(store, id, 12, startingVersion: 1);
         return (store, id);
     }
@@ -261,7 +262,7 @@ public class DrawPhaseHandlerTests
     public async Task Drawing_a_multi_task_phase_with_per_task_sizes_threads_the_array_with_null_entries()
     {
         var (store, competitionId) = await SeedF3BCompetition();
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DrawPhase(competitionId, 1, null, null, [null, 3, null]), TestContext.Current.CancellationToken);
@@ -279,7 +280,7 @@ public class DrawPhaseHandlerTests
     public async Task Drawing_a_multi_task_phase_with_an_omitted_sizes_list_draws_todays_blank_shape()
     {
         var (store, competitionId) = await SeedF3BCompetition();
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
 
@@ -295,7 +296,7 @@ public class DrawPhaseHandlerTests
     public async Task Drawing_a_multi_task_phase_with_both_arms_fails_with_targetGroupSizesAndSizeBothSupplied()
     {
         var (store, competitionId) = await SeedF3BCompetition();
-        var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DrawPhase(competitionId, 1, null, 6, [null, 3, null]), TestContext.Current.CancellationToken);
@@ -314,10 +315,10 @@ public class DrawPhaseHandlerTests
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
-            inner.AppendAsync(streamId, expected, events, cancellationToken);
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
 
-        public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
@@ -326,7 +327,7 @@ public class DrawPhaseHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<IDomainEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

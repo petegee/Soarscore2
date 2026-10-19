@@ -5,6 +5,7 @@
 // passed into the decide function as an already-resolved fact. Aggregate
 // boundary holds; only the handler ever calls RejectDraw.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
@@ -14,7 +15,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record RejectDraw(CompetitionId CompetitionRef, string Reason) : ICommand<CompetitionId>;
 
-public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock)
+public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<RejectDraw, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RejectDraw command, CancellationToken cancellationToken)
@@ -48,7 +49,7 @@ public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQ
         // Reason travels for audit only — TaskRoundAnnulled's precedent;
         // ExpectedVersion.Exact arbitrates a concurrent accept/reject race.
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

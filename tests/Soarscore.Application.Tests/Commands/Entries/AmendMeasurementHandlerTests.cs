@@ -6,6 +6,7 @@
 // Reason/By, and the optimistic-concurrency append.
 
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Domain;
@@ -43,7 +44,7 @@ public class AmendMeasurementHandlerTests
         var (store, competitionId, entryId) = SeedOpenEntryWithFlight();
 
         var captured = new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(flightTime), CapturedAt = Now };
-        store.AppendAsync(entryId.Value, ExpectedVersion.Exact(2), [new MeasurementCaptured(1, captured)]).GetAwaiter().GetResult();
+        store.AppendAsync(entryId.Value, ExpectedVersion.Exact(2), TestActor.Value, [new MeasurementCaptured(1, captured)]).GetAwaiter().GetResult();
 
         return (store, competitionId, entryId);
     }
@@ -55,11 +56,11 @@ public class AmendMeasurementHandlerTests
         var created = new CompetitionCreated(
             competitionId, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
 
         var competitor = new Competitor { Id = CompetitorId.New(), PersonRef = PersonId.New(), CompetitorNumber = 1, RegisteredAt = Now };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
 
         var groupRef = GroupId.New();
         var group = new Group { Id = groupRef, Ordinal = 1, CompetitorRefs = [competitor.Id] };
@@ -67,17 +68,17 @@ public class AmendMeasurementHandlerTests
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(2),
+            competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
             [new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now), new DrawAccepted(0, Now)])
             .GetAwaiter().GetResult();
 
         var competitionEvents = store.Streams[competitionId.Value];
         var competition = competitionEvents.Aggregate((Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
         var opened = competition.OpenEntry(EntryId.New(), 0, 1, 1, groupRef, competitor.Id, ReflightRole.Original, Now).Value;
-        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, [opened]).GetAwaiter().GetResult();
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened]).GetAwaiter().GetResult();
 
         var flightOpened = new FlightOpened(1, Now.AddMinutes(1));
-        store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), [flightOpened]).GetAwaiter().GetResult();
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value, [flightOpened]).GetAwaiter().GetResult();
 
         return (store, competitionId, opened.Id);
     }
@@ -86,7 +87,7 @@ public class AmendMeasurementHandlerTests
     public async Task Correcting_a_captured_metric_appends_a_MeasurementAmended_with_clock_at_and_the_recorded_actors()
     {
         var (store, _, entryId) = SeedEntryWithCapturedFlightTime();
-        var handler = new AmendMeasurementHandler(store, new FakeClock(Now));
+        var handler = new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AmendMeasurement(entryId, 1, "flightTime", MeasuredValue.Of(412.37m), "mistyped the flight time", "the contest director"),
@@ -112,7 +113,7 @@ public class AmendMeasurementHandlerTests
     public async Task Correcting_against_an_unknown_entry_fails_with_entry_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new AmendMeasurementHandler(store, new FakeClock(Now));
+        var handler = new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AmendMeasurement(EntryId.New(), 1, "flightTime", MeasuredValue.Of(100m), "r", "b"),
@@ -130,9 +131,9 @@ public class AmendMeasurementHandlerTests
         var opened = new EntryOpened(
             entryId,
             CompetitionId.New(), 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original, Now);
-        await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, [opened], TestContext.Current.CancellationToken);
-        await store.AppendAsync(entryId.Value, ExpectedVersion.Exact(1), [new FlightOpened(1, Now)], TestContext.Current.CancellationToken);
-        var handler = new AmendMeasurementHandler(store, new FakeClock(Now));
+        await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken);
+        await store.AppendAsync(entryId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new FlightOpened(1, Now)], TestContext.Current.CancellationToken);
+        var handler = new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AmendMeasurement(entryId, 1, "flightTime", MeasuredValue.Of(100m), "r", "b"), TestContext.Current.CancellationToken);
@@ -145,7 +146,7 @@ public class AmendMeasurementHandlerTests
     public async Task Correcting_a_metric_that_was_never_captured_fails_with_the_domain_code_surfaced_unchanged()
     {
         var (store, _, entryId) = SeedOpenEntryWithFlight(); // flight opened, nothing captured
-        var handler = new AmendMeasurementHandler(store, new FakeClock(Now));
+        var handler = new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AmendMeasurement(entryId, 1, "flightTime", MeasuredValue.Of(100m), "r", "b"),
@@ -164,10 +165,10 @@ public class AmendMeasurementHandlerTests
         // handler's read and its append.
         var racing = new Measurement { Metric = "landedWithinWindow", Value = MeasuredValue.Of(true), CapturedAt = Now };
         await store.AppendAsync(
-            entryId.Value, ExpectedVersion.Exact(3), [new MeasurementCaptured(1, racing)], TestContext.Current.CancellationToken);
+            entryId.Value, ExpectedVersion.Exact(3), TestActor.Value, [new MeasurementCaptured(1, racing)], TestContext.Current.CancellationToken);
 
         var staleReadStore = new StaleReadEventStore(store, entryId.Value, visibleCount: 3);
-        var handler = new AmendMeasurementHandler(staleReadStore, new FakeClock(Now));
+        var handler = new AmendMeasurementHandler(staleReadStore, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AmendMeasurement(entryId, 1, "flightTime", MeasuredValue.Of(100m), "r", "b"),
@@ -187,10 +188,10 @@ public class AmendMeasurementHandlerTests
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
-            inner.AppendAsync(streamId, expected, events, cancellationToken);
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
 
-        public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
@@ -199,7 +200,7 @@ public class AmendMeasurementHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<IDomainEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

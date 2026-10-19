@@ -3,6 +3,7 @@
 // AdoptedRules rides in the stream, and the no-entries precondition is
 // structural — no live phase means no accepted draw, so entries cannot exist.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -27,7 +28,7 @@ namespace Soarscore.Application.Commands.Competitions;
 public sealed record PrescribeDraw(CompetitionId CompetitionId, IReadOnlyList<PrescribedRound> Rounds, string By)
     : ICommand<CompetitionId>;
 
-public sealed class PrescribeDrawHandler(IEventStore eventStore, IClock clock) : ICommandHandler<PrescribeDraw, CompetitionId>
+public sealed class PrescribeDrawHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<PrescribeDraw, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(PrescribeDraw command, CancellationToken cancellationToken)
     {
@@ -61,7 +62,7 @@ public sealed class PrescribeDrawHandler(IEventStore eventStore, IClock clock) :
         // fails cleanly with prescribeDraw.alreadyDrawn, never a corrupted
         // schedule. No retry loop — no other handler in this codebase has one.
         var append = await eventStore.AppendAsync(
-            command.CompetitionId.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             // A SHOULD-minimum warn-through (should-level-minima story WI-2)

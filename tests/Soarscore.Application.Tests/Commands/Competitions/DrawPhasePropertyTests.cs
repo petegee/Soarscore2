@@ -48,7 +48,7 @@ public class DrawPhasePropertyTests
         var created = new CompetitionCreated(
             id, "Draw Property Test Comp", "Nowhere", new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15),
             "1.0.0", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return id;
     }
 
@@ -68,7 +68,7 @@ public class DrawPhasePropertyTests
                 RegisteredAt = Now,
             };
             var append = store.AppendAsync(
-                competitionId.Value, ExpectedVersion.Exact(i + 1), [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+                competitionId.Value, ExpectedVersion.Exact(i + 1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
             append.IsSuccess.Should().BeTrue();
             ids.Add(competitor.Id);
         }
@@ -90,7 +90,7 @@ public class DrawPhasePropertyTests
             var store = new FakeEventStore();
             var competitionId = SeedCompetition(store);
             var competitorIds = SeedRegisteredCompetitors(store, competitionId, t.fieldSize);
-            var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+            var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
             var result = handler
                 .HandleAsync(new DrawPhase(competitionId, t.rounds), TestContext.Current.CancellationToken)
@@ -137,7 +137,7 @@ public class DrawPhasePropertyTests
             var store = new FakeEventStore();
             var competitionId = SeedCompetition(store);
             SeedRegisteredCompetitors(store, competitionId, t.fieldSize);
-            var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+            var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
             var result = handler
                 .HandleAsync(new DrawPhase(competitionId, t.rounds), TestContext.Current.CancellationToken)
@@ -175,7 +175,7 @@ public class DrawPhasePropertyTests
             var store = new FakeEventStore();
             var competitionId = SeedCompetition(store);
             SeedRegisteredCompetitors(store, competitionId, t.fieldSize);
-            var handler = new DrawPhaseHandler(store, new FakeClock(Now));
+            var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
             var result = handler
                 .HandleAsync(new DrawPhase(competitionId, t.rounds), TestContext.Current.CancellationToken)

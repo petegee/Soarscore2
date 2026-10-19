@@ -33,7 +33,7 @@ namespace Soarscore.Application.Commands.Entries;
 // entryRef filter).
 public sealed record OpenFlight(EntryId EntryRef, int? Sequence = null) : ICommand<EntryId>, IEntryScopedCommand;
 
-public sealed class OpenFlightHandler(IEventStore eventStore, IClock clock) : ICommandHandler<OpenFlight, EntryId>
+public sealed class OpenFlightHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<OpenFlight, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(OpenFlight command, CancellationToken cancellationToken)
     {
@@ -68,7 +68,7 @@ public sealed class OpenFlightHandler(IEventStore eventStore, IClock clock) : IC
         }
 
         var append = await eventStore.AppendAsync(
-            command.EntryRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.EntryRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<EntryId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<EntryId>.Success(command.EntryRef);

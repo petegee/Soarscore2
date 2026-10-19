@@ -46,7 +46,7 @@ public class ScoringTeamCommandHandlerTests
         var created = new CompetitionCreated(
             id, "Teams Comp 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -60,7 +60,7 @@ public class ScoringTeamCommandHandlerTests
             RegisteredAt = Now,
         };
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1 + competitorNumber - 1), [new CompetitorRegistered(competitor, Now)])
+            competitionId.Value, ExpectedVersion.Exact(1 + competitorNumber - 1), TestActor.Value, [new CompetitorRegistered(competitor, Now)])
             .GetAwaiter().GetResult();
         return competitor.Id;
     }
@@ -68,13 +68,13 @@ public class ScoringTeamCommandHandlerTests
     private static void SeedWithdrawnCompetitor(FakeEventStore store, CompetitionId competitionId, CompetitorId competitorId)
     {
         store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count),
+            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
             [new CompetitorWithdrawn(competitorId, Now)]).GetAwaiter().GetResult();
     }
 
     private static async Task<ScoringTeamId> SeedScoringTeam(FakeEventStore store, CompetitionId competitionId, string name)
     {
-        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now));
+        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new DefineScoringTeam(competitionId, name), TestContext.Current.CancellationToken);
         result.IsSuccess.Should().BeTrue();
@@ -87,7 +87,7 @@ public class ScoringTeamCommandHandlerTests
     public async Task Defining_a_scoring_team_appends_one_event_and_returns_the_minted_id()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now));
+        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DefineScoringTeam(competitionId, "Hawks"), TestContext.Current.CancellationToken);
@@ -106,7 +106,7 @@ public class ScoringTeamCommandHandlerTests
     public async Task Defining_a_scoring_team_with_a_blank_name_fails_with_defineScoringTeam_nameBlank()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now));
+        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DefineScoringTeam(competitionId, "   "), TestContext.Current.CancellationToken);
@@ -119,7 +119,7 @@ public class ScoringTeamCommandHandlerTests
     public async Task Defining_a_scoring_team_with_a_duplicate_name_fails_with_defineScoringTeam_nameTaken()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now));
+        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         await SeedScoringTeam(store, competitionId, "Hawks");
 
         var result = await handler.HandleAsync(
@@ -133,7 +133,7 @@ public class ScoringTeamCommandHandlerTests
     public async Task Defining_a_scoring_team_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now));
+        var handler = new DefineScoringTeamHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new DefineScoringTeam(CompetitionId.New(), "Hawks"), TestContext.Current.CancellationToken);
@@ -150,7 +150,7 @@ public class ScoringTeamCommandHandlerTests
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
         var teamId = await SeedScoringTeam(store, competitionId, "Hawks");
-        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now));
+        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var assigned = await handler.HandleAsync(
             new AssignScoringTeamMembership(competitionId, competitorId, teamId, Contributes: true),
@@ -176,7 +176,7 @@ public class ScoringTeamCommandHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
-        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now));
+        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AssignScoringTeamMembership(competitionId, competitorId, ScoringTeamId.New(), Contributes: true),
@@ -191,7 +191,7 @@ public class ScoringTeamCommandHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var teamId = await SeedScoringTeam(store, competitionId, "Hawks");
-        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now));
+        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AssignScoringTeamMembership(competitionId, CompetitorId.New(), teamId, Contributes: true),
@@ -208,7 +208,7 @@ public class ScoringTeamCommandHandlerTests
         var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
         var teamId = await SeedScoringTeam(store, competitionId, "Hawks");
         SeedWithdrawnCompetitor(store, competitionId, competitorId);
-        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now));
+        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AssignScoringTeamMembership(competitionId, competitorId, teamId, Contributes: true),
@@ -225,7 +225,7 @@ public class ScoringTeamCommandHandlerTests
         var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
         var hawksId = await SeedScoringTeam(store, competitionId, "Hawks");
         var falconsId = await SeedScoringTeam(store, competitionId, "Falcons");
-        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now));
+        var handler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(
             new AssignScoringTeamMembership(competitionId, competitorId, hawksId, Contributes: true),
@@ -249,8 +249,8 @@ public class ScoringTeamCommandHandlerTests
         var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
         var hawksId = await SeedScoringTeam(store, competitionId, "Hawks");
         var falconsId = await SeedScoringTeam(store, competitionId, "Falcons");
-        var assignHandler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now));
-        var clearHandler = new ClearScoringTeamMembershipHandler(store, new FakeClock(Now));
+        var assignHandler = new AssignScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
+        var clearHandler = new ClearScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var assigned = await assignHandler.HandleAsync(
             new AssignScoringTeamMembership(competitionId, competitorId, hawksId, Contributes: true),
@@ -280,7 +280,7 @@ public class ScoringTeamCommandHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var competitorId = SeedRegisteredCompetitor(store, competitionId, 1);
-        var handler = new ClearScoringTeamMembershipHandler(store, new FakeClock(Now));
+        var handler = new ClearScoringTeamMembershipHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new ClearScoringTeamMembership(competitionId, competitorId), TestContext.Current.CancellationToken);
@@ -295,7 +295,7 @@ public class ScoringTeamCommandHandlerTests
     public async Task Configuring_then_reconfiguring_appends_both_events_last_wins()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new ConfigureTeamClassificationHandler(store, new FakeClock(Now));
+        var handler = new ConfigureTeamClassificationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(
             new ConfigureTeamClassification(competitionId, Enabled: true, By: "CD"), TestContext.Current.CancellationToken);
@@ -319,7 +319,7 @@ public class ScoringTeamCommandHandlerTests
     public async Task Configuring_with_a_blank_by_fails_with_configureTeamClassification_byBlank()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new ConfigureTeamClassificationHandler(store, new FakeClock(Now));
+        var handler = new ConfigureTeamClassificationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new ConfigureTeamClassification(competitionId, Enabled: true, By: " "), TestContext.Current.CancellationToken);
@@ -332,7 +332,7 @@ public class ScoringTeamCommandHandlerTests
     public async Task Configuring_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new ConfigureTeamClassificationHandler(store, new FakeClock(Now));
+        var handler = new ConfigureTeamClassificationHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new ConfigureTeamClassification(CompetitionId.New(), Enabled: true, By: "CD"),

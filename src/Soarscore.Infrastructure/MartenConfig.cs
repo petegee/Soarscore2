@@ -24,6 +24,17 @@ public static class MartenConfig
             // support it.
             opts.Events.AppendMode = EventAppendMode.Rich;
 
+            // kanban/completed/event-actor-attribution.md WI-3, LADR-0001 §9.
+            // The append-time actor rides an event header; on the pinned Marten
+            // 9.24.0 that header is NOT persisted by default —
+            // EventMetadataCollection.Headers is constructed Enabled = false and
+            // the `headers` column is only added when enabled, so SetHeader is
+            // silently dropped on Postgres without this. The divergence from
+            // Fisher (which needs its own EnableHeaders toggle) was discovered by
+            // building, per LADR-0001 §8's "prove the seam on both stores"
+            // discipline — not read from package documentation.
+            opts.Events.MetadataConfig.HeadersEnabled = true;
+
             // The alias table lives in SoarscoreEventTypes.cs — one list, read by
             // every store's composition root, because these aliases are the on-disk
             // event-type names and LADR-0001 §5's store-to-store migration is a

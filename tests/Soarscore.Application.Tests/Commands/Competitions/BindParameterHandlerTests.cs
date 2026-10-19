@@ -8,6 +8,7 @@
 // MeasuredValue.Of(decimal) bind succeeds cleanly.
 
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.Entries;
@@ -47,7 +48,7 @@ public class BindParameterHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -55,7 +56,7 @@ public class BindParameterHandlerTests
     public async Task Binding_a_declared_parameter_succeeds_and_appends_exactly_one_event_at_the_next_version()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD Jane"),
@@ -79,7 +80,7 @@ public class BindParameterHandlerTests
     public async Task Binding_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(CompetitionId.New(), "flyoffMinRounds", MeasuredValue.Of(3m), "CD"),
@@ -93,7 +94,7 @@ public class BindParameterHandlerTests
     public async Task Binding_an_undeclared_parameter_name_surfaces_the_decide_functions_code_unchanged()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "notAThing", MeasuredValue.Of(5m), "CD"),
@@ -109,7 +110,7 @@ public class BindParameterHandlerTests
     public async Task Binding_with_an_empty_or_whitespace_By_fails_with_competition_parameter_byRequired_before_the_decide_function_runs(string by)
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), by),
@@ -127,7 +128,7 @@ public class BindParameterHandlerTests
     {
         // F3J's carryPenalties is a Flag parameter (SeedF3J.cs).
         var (store, competitionId) = SeedCompetition();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "carryPenalties", MeasuredValue.Of(5m), "CD"),
@@ -146,7 +147,7 @@ public class BindParameterHandlerTests
     public async Task Binding_a_CompetitionSetup_parameter_after_a_draw_but_before_acceptance_succeeds()
     {
         var (store, competitionId) = await SeedRegisteredDrawnCompetitionAsync();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD"),
@@ -162,10 +163,10 @@ public class BindParameterHandlerTests
 
         var version = store.Streams[competitionId.Value].Count;
         await store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(version), [new DrawAccepted(0, Now)],
+            competitionId.Value, ExpectedVersion.Exact(version), TestActor.Value, [new DrawAccepted(0, Now)],
             TestContext.Current.CancellationToken);
 
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD"),
@@ -183,7 +184,7 @@ public class BindParameterHandlerTests
         var created = new CompetitionCreated(
             competitionId, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
 
         var version = 1L;
         for (var i = 0; i < 12; i++)
@@ -196,12 +197,12 @@ public class BindParameterHandlerTests
                 RegisteredAt = Now,
             };
             await store.AppendAsync(
-                competitionId.Value, ExpectedVersion.Exact(version), [new CompetitorRegistered(competitor, Now)],
+                competitionId.Value, ExpectedVersion.Exact(version), TestActor.Value, [new CompetitorRegistered(competitor, Now)],
                 TestContext.Current.CancellationToken);
             version++;
         }
 
-        var drawHandler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var drawHandler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 
@@ -218,12 +219,12 @@ public class BindParameterHandlerTests
         // stale one-event read below, no longer matches the store's actual
         // two-event stream.
         await store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1),
+            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new ParameterBound(new ParameterBinding { ParameterName = "flyoffMinRounds", BoundValue = MeasuredValue.Of(4m), By = "Other CD", At = Now })],
             TestContext.Current.CancellationToken);
 
         var staleReadStore = new StaleReadEventStore(store, competitionId.Value, visibleCount: 1);
-        var handler = new BindParameterHandler(staleReadStore, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(staleReadStore, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD"),
@@ -237,7 +238,7 @@ public class BindParameterHandlerTests
     public async Task Appended_ParameterBound_folds_idempotently_when_applied_twice()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD Jane"),
@@ -264,7 +265,7 @@ public class BindParameterHandlerTests
     public async Task Binding_round_scoped_against_a_non_PerRound_parameter_surfaces_the_decide_functions_code_unchanged()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "flyoffMinRounds", MeasuredValue.Of(3m), "CD", PhaseOrdinal: 0, RoundOrdinal: 1),
@@ -280,7 +281,7 @@ public class BindParameterHandlerTests
         // F3K.11.1: round 1's task (A) references workingTime.A.
         var (store, competitionId) = await SeedDrawnF3KAsync();
 
-        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now));
+        var handler = new BindParameterHandler(store, new FakeEntryQuery(), new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "workingTime.A", MeasuredValue.Of(420m), "CD", PhaseOrdinal: 0, RoundOrdinal: 1),
             TestContext.Current.CancellationToken);
@@ -307,7 +308,7 @@ public class BindParameterHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             EntryId.New(), competitionId, 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original));
-        var handler = new BindParameterHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new BindParameterHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "workingTime.A", MeasuredValue.Of(420m), "CD", PhaseOrdinal: 0, RoundOrdinal: 1),
@@ -327,7 +328,7 @@ public class BindParameterHandlerTests
         var entryQuery = new FakeEntryQuery();
         entryQuery.Seed(new EntrySummary(
             EntryId.New(), competitionId, 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original));
-        var handler = new BindParameterHandler(store, entryQuery, new FakeClock(Now));
+        var handler = new BindParameterHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new BindParameter(competitionId, "workingTime.A", MeasuredValue.Of(420m), "CD"),
@@ -358,7 +359,7 @@ public class BindParameterHandlerTests
         var created = new CompetitionCreated(
             competitionId, "F3K Round Scope Test", "Nowhere", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", f3kAdoptedRules, Now);
-        await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
 
         var version = 1L;
         for (var i = 0; i < 10; i++)
@@ -371,12 +372,12 @@ public class BindParameterHandlerTests
                 RegisteredAt = Now,
             };
             await store.AppendAsync(
-                competitionId.Value, ExpectedVersion.Exact(version), [new CompetitorRegistered(competitor, Now)],
+                competitionId.Value, ExpectedVersion.Exact(version), TestActor.Value, [new CompetitorRegistered(competitor, Now)],
                 TestContext.Current.CancellationToken);
             version++;
         }
 
-        var drawHandler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var drawHandler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(
             new DrawPhase(competitionId, 5, ["A", "B", "C", "D", "E"]), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
@@ -394,10 +395,10 @@ public class BindParameterHandlerTests
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
-            inner.AppendAsync(streamId, expected, events, cancellationToken);
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
 
-        public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
@@ -406,7 +407,7 @@ public class BindParameterHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<IDomainEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

@@ -3,6 +3,7 @@
 // needed — same style as CreateCompetitionHandlerTests.cs.
 
 using AwesomeAssertions;
+using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Domain;
@@ -37,7 +38,7 @@ public class RegisterCompetitorHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -45,7 +46,7 @@ public class RegisterCompetitorHandlerTests
     {
         var id = PersonId.New();
         var registered = new PersonRegistered(id, "Alex Pilot", new ContactDetails { Email = "alex@example.com" }, null, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, [registered]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [registered]).GetAwaiter().GetResult();
         return id;
     }
 
@@ -54,7 +55,7 @@ public class RegisterCompetitorHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var personId = SeedPerson(store);
-        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now));
+        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RegisterCompetitor(competitionId, personId), TestContext.Current.CancellationToken);
@@ -74,7 +75,7 @@ public class RegisterCompetitorHandlerTests
     {
         var store = new FakeEventStore();
         var personId = SeedPerson(store);
-        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now));
+        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RegisterCompetitor(CompetitionId.New(), personId), TestContext.Current.CancellationToken);
@@ -87,7 +88,7 @@ public class RegisterCompetitorHandlerTests
     public async Task Registering_an_unknown_person_fails_with_registerCompetitor_personNotFound()
     {
         var (store, competitionId) = SeedCompetition();
-        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now));
+        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RegisterCompetitor(competitionId, PersonId.New()), TestContext.Current.CancellationToken);
@@ -101,7 +102,7 @@ public class RegisterCompetitorHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
         var personId = SeedPerson(store);
-        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now));
+        var handler = new RegisterCompetitorHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(
             new RegisterCompetitor(competitionId, personId), TestContext.Current.CancellationToken);
@@ -133,11 +134,11 @@ public class RegisterCompetitorHandlerTests
             RegisteredAt = Now,
         };
         await store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), [new CompetitorRegistered(racingCompetitor, Now)],
+            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(racingCompetitor, Now)],
             TestContext.Current.CancellationToken);
 
         var staleReadStore = new StaleReadEventStore(store, competitionId.Value, visibleCount: 1);
-        var handler = new RegisterCompetitorHandler(staleReadStore, new FakeClock(Now));
+        var handler = new RegisterCompetitorHandler(staleReadStore, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new RegisterCompetitor(competitionId, personId), TestContext.Current.CancellationToken);
@@ -155,10 +156,10 @@ public class RegisterCompetitorHandlerTests
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(
-            Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
-            inner.AppendAsync(streamId, expected, events, cancellationToken);
+            Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default) =>
+            inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
 
-        public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+        public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
         {
             var read = await inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
@@ -167,7 +168,7 @@ public class RegisterCompetitorHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<IDomainEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

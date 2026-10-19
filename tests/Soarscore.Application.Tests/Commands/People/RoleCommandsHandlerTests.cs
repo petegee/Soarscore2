@@ -29,12 +29,12 @@ public class RoleCommandsHandlerTests
             new PersonRegistered(id, "Pete Moss", new ContactDetails { Email = "pete@example.org" }, null, Now),
         };
         events.AddRange(afterRegistration);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, events).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, events).GetAwaiter().GetResult();
         return (store, id, new FakePeopleQuery());
     }
 
     private static IReadOnlyList<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value;
+        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
 
     // ---- GrantRole ----------------------------------------------------------
 
@@ -42,7 +42,7 @@ public class RoleCommandsHandlerTests
     public async Task GrantRole_appends_RoleGranted_at_the_next_version()
     {
         var (store, personId, _) = SeedPerson();
-        var handler = new GrantRoleHandler(store, new FakeClock(Now));
+        var handler = new GrantRoleHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new GrantRole(personId, PersonRole.Competitor), TestContext.Current.CancellationToken);
 
@@ -58,7 +58,7 @@ public class RoleCommandsHandlerTests
     public async Task GrantRole_of_an_already_held_role_fails_roleAlreadyHeld_and_appends_nothing()
     {
         var (store, personId, _) = SeedPerson(new RoleGranted(PersonRole.Competitor, Now));
-        var handler = new GrantRoleHandler(store, new FakeClock(Now));
+        var handler = new GrantRoleHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new GrantRole(personId, PersonRole.Competitor), TestContext.Current.CancellationToken);
 
@@ -70,7 +70,7 @@ public class RoleCommandsHandlerTests
     [Fact]
     public async Task GrantRole_for_an_unknown_person_fails_notFound()
     {
-        var handler = new GrantRoleHandler(new FakeEventStore(), new FakeClock(Now));
+        var handler = new GrantRoleHandler(new FakeEventStore(), new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new GrantRole(PersonId.New(), PersonRole.Competitor), TestContext.Current.CancellationToken);
 
@@ -84,7 +84,7 @@ public class RoleCommandsHandlerTests
     public async Task RevokeRole_removes_a_held_role()
     {
         var (store, personId, people) = SeedPerson(new RoleGranted(PersonRole.Competitor, Now));
-        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now));
+        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new RevokeRole(personId, PersonRole.Competitor), TestContext.Current.CancellationToken);
 
@@ -100,7 +100,7 @@ public class RoleCommandsHandlerTests
     public async Task RevokeRole_of_an_unheld_role_fails_roleNotHeld_and_never_consults_the_organiser_count()
     {
         var (store, personId, people) = SeedPerson();
-        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now));
+        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new RevokeRole(personId, PersonRole.Competitor), TestContext.Current.CancellationToken);
 
@@ -116,7 +116,7 @@ public class RoleCommandsHandlerTests
     {
         var (store, personId, people) = SeedPerson(new RoleGranted(PersonRole.Organiser, Now));
         people.SeedRoleCount(PersonRole.Organiser, 1);
-        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now));
+        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new RevokeRole(personId, PersonRole.Organiser), TestContext.Current.CancellationToken);
 
@@ -130,7 +130,7 @@ public class RoleCommandsHandlerTests
     {
         var (store, personId, people) = SeedPerson(new RoleGranted(PersonRole.Organiser, Now));
         people.SeedRoleCount(PersonRole.Organiser, 2);
-        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now));
+        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new RevokeRole(personId, PersonRole.Organiser), TestContext.Current.CancellationToken);
 
@@ -143,7 +143,7 @@ public class RoleCommandsHandlerTests
     {
         var (store, personId, people) = SeedPerson(new RoleGranted(PersonRole.Competitor, Now));
         people.SeedRoleCount(PersonRole.Organiser, 1);   // would refuse, if the guard consulted it for non-Organiser roles
-        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now));
+        var handler = new RevokeRoleHandler(store, people, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new RevokeRole(personId, PersonRole.Competitor), TestContext.Current.CancellationToken);
 

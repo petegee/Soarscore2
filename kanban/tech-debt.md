@@ -349,3 +349,15 @@ See CLAUDE.md house-keeping rule 5.
   alongside whichever projection next needs a null-fold deletion — the arms
   are per-projection, not shared, by the jasperfx-shared-store-contracts
   split's design.
+- [ ] The client-supplied `By` annotation fields coexist with the authoritative
+  `Actor`. `kanban/completed/event-actor-attribution.md` decision 4. Several
+  events carry an optional/`required` caller-supplied `By` string —
+  `Penalty.By`, `Annulment.By`, `Amendment.By`, `ReflightRuling.By` (`By` is
+  `required` on `Annulment`/`Amendment`, optional on the others) — an
+  annotation a client may set to anything, never authenticated. `Actor`
+  (LADR-0001 §9) is now the authoritative provenance on every append. They
+  coexist in v1; `By` is never authoritative and must not be read as an
+  identity. A possible future fold — surfacing `Actor` for these events and
+  retiring the free-text `By` — is deliberately not done here; do it only if a
+  consumer needs the fold, and treat any historical `By` as unverified client
+  intent, not identity.

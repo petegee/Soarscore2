@@ -54,7 +54,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock());
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(definition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -69,13 +69,13 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock());
+        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var person = await registerPersonHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
         person.IsSuccess.Should().BeTrue();
 
-        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock());
+        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var competitor = await registerCompetitorHandler.HandleAsync(
             new RegisterCompetitor(competitionId, person.Value), TestContext.Current.CancellationToken);
         competitor.IsSuccess.Should().BeTrue();
@@ -107,7 +107,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         await RegisterFieldAsync(fixture, competitionId, "f3k", 5);
 
         var taskRefs = new[] { "A", "B", "C", "D", "E" };
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(
             new DrawPhase(competitionId, 5, taskRefs), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
@@ -137,7 +137,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
 
         await RegisterFieldAsync(fixture, competitionId, "f5k", 5);
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
         // Before binding: minPerGroup has no declared default (SeedF5K.cs),
         // so even a valid task selection cannot resolve group sizing.
@@ -146,7 +146,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         beforeBind.IsFailure.Should().BeTrue();
         beforeBind.Code.Should().Be("drawPhase.parameterUnbound");
 
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
         var bound = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "minPerGroup", MeasuredValue.Of(5m), "cd"), TestContext.Current.CancellationToken);
         bound.IsSuccess.Should().BeTrue($"{bound.Code}: {bound.Message}");
@@ -176,7 +176,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         await RegisterFieldAsync(fixture, competitionId, "f3k-replay", 5);
 
         var taskRefs = new[] { "A", "D", "E" };
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(
             new DrawPhase(competitionId, 3, taskRefs), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
@@ -215,7 +215,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         // FlightMetrics (SeedF3K.cs) — "a different task per round" without
         // dragging in Poker targets (E) or UntilAllFlightsComplete (C).
         var taskRefs = new[] { "A", "D" };
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock());
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(
             new DrawPhase(competitionId, 2, taskRefs), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
@@ -224,7 +224,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         // accepted draw. Tests 1-3 above deliberately never accept — they are
         // the regression guard for a drawn-but-not-accepted competition still
         // reading correctly; this one opens entries, so it accepts.
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock())
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
 
@@ -237,9 +237,9 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         rounds[0].TaskRounds.Single().TaskRef.Should().Be("A");
         rounds[1].TaskRounds.Single().TaskRef.Should().Be("D");
 
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock());
-        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock());
-        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock());
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
+        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
         var launchAt = new DateTimeOffset(2026, 1, 10, 9, 3, 0, TimeSpan.Zero);
 

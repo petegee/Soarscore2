@@ -38,9 +38,11 @@
 // and MartenEventStore.cs records what happens when it is not. Fisher has no
 // such setting (FisherConfig.cs).
 
+using System.Text.Json;
 using JasperFx.Events;
 using JasperFx.Events.Documents;
 using Soarscore.Application;
+using Soarscore.Application.Auth;
 using Soarscore.Domain;
 
 namespace Soarscore.Infrastructure;
@@ -60,6 +62,7 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soa
     public async Task<Result<long>> AppendAsync(
         Guid streamId,
         ExpectedVersion expected,
+        Actor actor,
         IReadOnlyList<IDomainEvent> events,
         CancellationToken cancellationToken = default)
     {
@@ -71,17 +74,31 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soa
         await using var session = sessions.LightweightSession();
         var eventOperations = EventOperationsOf(session);
 
+        // The write mechanism of kanban/completed/event-actor-attribution.md
+        // WI-3: stamp the actor as a header on each event, then append the
+        // stamped objects. BuildEvent returns an IEvent ("Helper to create an
+        // event wrapper ... when custom metadata is needed"); both stores take
+        // an IEvent argument as-is rather than rewrapping it, so the same
+        // stamped list is portable across backends. The per-store difference
+        // is configuration only (MartenConfig.cs / FisherConfig.cs).
+        var stamped = events.Select(e =>
+        {
+            var wrapped = eventOperations.BuildEvent(e);
+            wrapped.SetHeader(ActorJson.HeaderKey, ActorJson.Serialize(actor));
+            return (object)wrapped;
+        }).ToList();
+
         if (expected.IsNoStream)
         {
-            eventOperations.StartStream(streamId, events);
+            eventOperations.StartStream(streamId, stamped);
         }
         else if (expected.IsExact)
         {
-            eventOperations.Append(streamId, AppendExpectedVersion(expected.Version, events.Count), events);
+            eventOperations.Append(streamId, AppendExpectedVersion(expected.Version, stamped.Count), stamped);
         }
         else
         {
-            eventOperations.Append(streamId, events);
+            eventOperations.Append(streamId, stamped);
         }
 
         // Assigned from inside the exception filter below so that an exception
@@ -119,14 +136,14 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soa
         return Result<long>.Success(state!.Version);
     }
 
-    public async Task<Result<IReadOnlyList<IDomainEvent>>> ReadStreamAsync(
+    public async Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId,
         long fromVersion,
         CancellationToken cancellationToken = default)
     {
         if (streamId == Guid.Empty)
         {
-            return RejectEmptyStreamId<IReadOnlyList<IDomainEvent>>();
+            return RejectEmptyStreamId<IReadOnlyList<RecordedEvent>>();
         }
 
         await using var session = sessions.QuerySession();
@@ -137,11 +154,17 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soa
         // bookkeeping marker events can be interleaved into a real stream's row
         // set (confirmed on Marten, whose high-water-mark agent does exactly
         // that), and they must not reach the Application layer.
-        IReadOnlyList<IDomainEvent> result = events
+        //
+        // The read mechanism of kanban/completed/event-actor-attribution.md
+        // WI-4: a stream read now carries the append-time actor and the store's
+        // global sequence (Position), exactly as the cross-stream read does —
+        // FetchStreamAsync returns the same IEvent rows either way, so Sequence
+        // is available and meaningful here too.
+        IReadOnlyList<RecordedEvent> result = events
             .Where(e => e.Data is IDomainEvent)
-            .Select(e => (IDomainEvent)e.Data)
+            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))
             .ToList();
-        return Result<IReadOnlyList<IDomainEvent>>.Success(result);
+        return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }
 
     /// <summary>
@@ -201,4 +224,27 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soa
     /// </summary>
     protected static Result<T> RejectEmptyStreamId<T>() =>
         Result<T>.Failure("eventStore.emptyStreamId", "A stream id must not be Guid.Empty.");
+
+    /// <summary>
+    /// Reads the append-time actor off an event row — kanban/in-progress/
+    /// event-actor-attribution.md WI-4, LADR-0001 §9. The header value is the
+    /// opaque JSON string <see cref="ActorJson.Serialize"/> wrote, but a store
+    /// may hand it back as that string or as a parsed <see cref="JsonElement"/>,
+    /// so both are accepted rather than guessed at; a missing header, or any
+    /// other shape, reads as <c>null</c> ("unknown" — pre-existing rows have no
+    /// header at all, per the story's Decision 5).
+    /// </summary>
+    protected static Actor? ActorOf(IEvent e)
+    {
+        var header = e.GetHeader(ActorJson.HeaderKey);
+
+        var value = header switch
+        {
+            string s => s,
+            JsonElement { ValueKind: JsonValueKind.String } json => json.GetString(),
+            _ => null,
+        };
+
+        return ActorJson.TryParse(value);
+    }
 }

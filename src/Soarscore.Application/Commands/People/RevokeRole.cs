@@ -17,6 +17,7 @@
 // decide (person.roleNotHeld) and never reaches the guard, so lastOrganiser
 // means exactly "revoking Organiser from a holder, and they are the only one".
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Shared.People;
 using Soarscore.Domain;
@@ -26,7 +27,7 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record RevokeRole(PersonId PersonRef, PersonRole Role) : ICommand<PersonId>;
 
-public sealed class RevokeRoleHandler(IEventStore eventStore, IPeopleQuery peopleQuery, IClock clock)
+public sealed class RevokeRoleHandler(IEventStore eventStore, IPeopleQuery peopleQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<RevokeRole, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(RevokeRole command, CancellationToken cancellationToken)
@@ -57,7 +58,7 @@ public sealed class RevokeRoleHandler(IEventStore eventStore, IPeopleQuery peopl
         }
 
         var append = await eventStore.AppendAsync(
-            command.PersonRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.PersonRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<PersonId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PersonId>.Success(command.PersonRef);

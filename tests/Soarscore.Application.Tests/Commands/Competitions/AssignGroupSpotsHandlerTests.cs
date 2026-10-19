@@ -49,7 +49,7 @@ public class AssignGroupSpotsHandlerTests
         var created = new CompetitionCreated(
             competitionId, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, [created], TestContext.Current.CancellationToken);
+        await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
 
         var version = 1L;
         for (var i = 0; i < 8; i++)
@@ -62,12 +62,12 @@ public class AssignGroupSpotsHandlerTests
                 RegisteredAt = Now,
             };
             await store.AppendAsync(
-                competitionId.Value, ExpectedVersion.Exact(version), [new CompetitorRegistered(competitor, Now)],
+                competitionId.Value, ExpectedVersion.Exact(version), TestActor.Value, [new CompetitorRegistered(competitor, Now)],
                 TestContext.Current.CancellationToken);
             version++;
         }
 
-        var drawHandler = new DrawPhaseHandler(store, new FakeClock(Now));
+        var drawHandler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(
             new DrawPhase(competitionId, 1, ["A"]), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue(drawn.Code ?? "draw succeeded");
@@ -83,7 +83,7 @@ public class AssignGroupSpotsHandlerTests
     public async Task Assigning_a_drawn_groups_spots_appends_the_event_and_returns_the_group_id_it_named()
     {
         var (store, competitionId, groupRef, members) = await SeedDrawnCompetitionAsync();
-        var handler = new AssignGroupSpotsHandler(store, new FakeClock(Now));
+        var handler = new AssignGroupSpotsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         // Deliberately non-contiguous spots in an as-given scramble (D1: a
         // broken lane skipped is the ordinary case) — the fold stores exactly
@@ -129,7 +129,7 @@ public class AssignGroupSpotsHandlerTests
             .Select((member, index) => new GroupSpot(member, index + 1))
             .ToList();
 
-        var handler = new AssignGroupSpotsHandler(store, new FakeClock(Now));
+        var handler = new AssignGroupSpotsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
         var result = await handler.HandleAsync(
             new AssignGroupSpots(competitionId, 0, 1, 1, groupRef, commanded),
             TestContext.Current.CancellationToken);
@@ -145,7 +145,7 @@ public class AssignGroupSpotsHandlerTests
     public async Task Assigning_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
-        var handler = new AssignGroupSpotsHandler(store, new FakeClock(Now));
+        var handler = new AssignGroupSpotsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
             new AssignGroupSpots(CompetitionId.New(), 0, 1, 1, GroupId.New(), [new GroupSpot(CompetitorId.New(), 1)]),

@@ -113,4 +113,15 @@ public sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
     public IReadOnlyList<PersonRole> Roles => roles;
 
     public bool HasRole(PersonRole role) => roles.Contains(role);
+
+    // The actor this request appends under (LADR-0001 §9). Before bind, or for
+    // a principal whose sub never parsed, nobody is acting (subject is null ⇒
+    // Anonymous). A client-credentials token (D12: sub without '|') is the
+    // machine whose client id is the subject; every other parsed sub is the
+    // person, linked or not (PersonId null while authenticated-but-unlinked).
+    public Actor Actor => subject is null
+        ? Actor.Anonymous
+        : provider == ClientCredentialsProvider
+            ? Actor.Machine(subject)
+            : Actor.ForPerson(personId, provider!, subject);
 }

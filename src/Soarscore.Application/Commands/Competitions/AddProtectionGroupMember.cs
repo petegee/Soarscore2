@@ -5,6 +5,7 @@
 // membership is allowed and expected; only a duplicate of THIS group is
 // refused.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -16,7 +17,7 @@ public sealed record AddProtectionGroupMember(
     CompetitorId CompetitorRef,
     ProtectionGroupId GroupRef) : ICommand<CompetitionId>;
 
-public sealed class AddProtectionGroupMemberHandler(IEventStore eventStore, IClock clock)
+public sealed class AddProtectionGroupMemberHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<AddProtectionGroupMember, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(AddProtectionGroupMember command, CancellationToken cancellationToken)
@@ -36,7 +37,7 @@ public sealed class AddProtectionGroupMemberHandler(IEventStore eventStore, IClo
         }
 
         var append = await eventStore.AppendAsync(
-            command.CompetitionRef.Value, ExpectedVersion.Exact(version), [decision.Value], cancellationToken);
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
         return append.IsFailure
             ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<CompetitionId>.Success(command.CompetitionRef);

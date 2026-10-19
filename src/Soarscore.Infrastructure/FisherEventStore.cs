@@ -122,7 +122,7 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
             .Where(e => e.Data is IDomainEvent)
             .OrderBy(e => e.Sequence)
             .Take(batchSize)
-            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, (IDomainEvent)e.Data))
+            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))
             .ToList();
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }

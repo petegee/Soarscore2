@@ -21,6 +21,7 @@ using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
+using Soarscore.Domain;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -52,6 +53,15 @@ public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
     {
         using var daemon = await DocumentStore.BuildProjectionDaemonAsync();
         await daemon.RebuildProjectionAsync(projectionName, cancellationToken);
+    }
+
+    /// <summary>WI-4: a headerless row through Marten directly — see IStoreFixture.</summary>
+    public async Task AppendWithoutActorHeaderAsync(
+        Guid streamId, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken)
+    {
+        await using var session = DocumentStore.LightweightSession();
+        session.Events.StartStream(streamId, events.Cast<object>().ToList());
+        await session.SaveChangesAsync(cancellationToken);
     }
 
     public async ValueTask InitializeAsync()
