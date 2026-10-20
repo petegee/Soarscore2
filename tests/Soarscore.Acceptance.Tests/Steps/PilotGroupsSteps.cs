@@ -52,6 +52,10 @@ public sealed class PilotGroupsSteps
 
     private CompetitionId _competitionId;
 
+    // Groups this scenario created, so the shared store never carries one
+    // scenario's groups into the next (see the AfterScenario hook below).
+    private readonly List<PilotGroupId> _createdGroups = [];
+
     private HttpResponseMessage? _response;
 
     // ---------------------------------------------------------------- Given
@@ -80,6 +84,7 @@ public sealed class PilotGroupsSteps
         _groupId = await AuthApi.PostCommandAsync<PilotGroupId>(
             PeteToken, "/create-pilot-group",
             new CreatePilotGroup($"NZ pilots {_slug}", [_pilots[0], _pilots[1]]));
+        _createdGroups.Add(_groupId);
     }
 
     [When(@"^Pete creates a second group with the same name$")]
@@ -156,10 +161,15 @@ public sealed class PilotGroupsSteps
         var groups = await AuthApi.ReadAsync<List<PilotGroupSummary>>(
             await AuthApi.GetAsync(PeteToken, "/pilot-groups"));
 
-        groups.Should().ContainSingle();
-        groups[0].Id.Should().Be(_groupId);
-        groups[0].Name.Should().Be($"NZ pilots {_slug}");
-        groups[0].Members.Should().Equal([_pilots[0], _pilots[1]]);
+        // Scoped to this scenario's slug: xunit does not promise scenario
+        // order, so another scenario's group (the "second persona" scenario
+        // also acts as Pete and leaves its group behind while it runs) may be
+        // in the list. This scenario's group must still be the only one with
+        // its name, and no duplicate may have been created.
+        var mine = groups.Where(g => g.Name == $"NZ pilots {_slug}").ToList();
+        mine.Should().ContainSingle();
+        mine[0].Id.Should().Be(_groupId);
+        mine[0].Members.Should().Equal([_pilots[0], _pilots[1]]);
     }
 
     [Then(@"^the pilot-group response is (\d+) refusing with ([\w.]+)$")]
@@ -222,6 +232,7 @@ public sealed class PilotGroupsSteps
         var reused = await AuthApi.PostCommandAsync<PilotGroupId>(
             PeteToken, "/create-pilot-group",
             new CreatePilotGroup($"Canterbury pilots {_slug}", []));
+        _createdGroups.Add(reused);
 
         reused.Should().NotBe(_groupId);
     }
@@ -233,5 +244,23 @@ public sealed class PilotGroupsSteps
             await AuthApi.GetAsync(TamaToken, "/pilot-groups"));
 
         groups.Should().NotContain(g => g.Id == _groupId);
+    }
+
+    // ----------------------------------------------------------------- Hooks
+
+    // xunit promises no file order for scenarios, so the "second persona"
+    // scenario can run first and leave its group in the shared auth store
+    // while the long scenario runs. Deleting what each scenario created keeps
+    // the picker assertions independent of that order (the scoped assertion
+    // above is the second line of defence). Best effort: a scenario may
+    // already have deleted a group in a step, and a failed scenario may never
+    // have created one.
+    [AfterScenario]
+    public async Task DeleteCreatedGroups()
+    {
+        foreach (var groupId in _createdGroups.DistinctBy(g => g.Value))
+        {
+            await AuthApi.PostAsync(PeteToken, "/delete-pilot-group", new DeletePilotGroup(groupId));
+        }
     }
 }
