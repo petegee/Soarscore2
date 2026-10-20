@@ -72,7 +72,7 @@ public class NormalisationEnginePropertyTests
                 .ToDictionary(x => x.Item1, x => x.Item2);
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             // The entry whose raw score equals winnerRaw always normalises to
             // exactly WinnerScore, regardless of direction — because for that
@@ -103,7 +103,7 @@ public class NormalisationEnginePropertyTests
             };
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             var loScore = group.Results["Lo"].RawScore;
             var hiScore = group.Results["Hi"].RawScore;
@@ -136,7 +136,7 @@ public class NormalisationEnginePropertyTests
                 k => k.state == TaskResultState.Valid ? ValidResult(k.raw) : NoResultResult());
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             return keyed
                 .Where(k => k.state == TaskResultState.NoResult)
@@ -162,7 +162,7 @@ public class NormalisationEnginePropertyTests
                 k => k.state == TaskResultState.Valid ? ValidResult(k.raw) : NoResultResult());
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             return keyed.All(k => group.Results[k.Key].RawScore == results[k.Key].RawScore);
         });
@@ -196,7 +196,7 @@ public class NormalisationEnginePropertyTests
                 k => k.state == TaskResultState.Valid ? ValidResult(k.raw) : NoResultResult());
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             return keyed.All(k => group.Results[k.Key].RawScore % t.rounding.Precision == 0m);
         });
@@ -227,7 +227,7 @@ public class NormalisationEnginePropertyTests
                 .ToDictionary(x => x.Item1, x => x.Item2);
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             if (group.Results.Values.Any(v => v.RawScore < 0m))
                 return false;
@@ -273,7 +273,7 @@ public class NormalisationEnginePropertyTests
                 .ToDictionary(x => x.Item1, x => x.Item2);
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             var winnerRaw = t.direction == NormalisationDirection.HigherIsBetter
                 ? raws.Max()
@@ -336,7 +336,7 @@ public class NormalisationEnginePropertyTests
                 k => new TaskResult(k.state, null, k.raw));
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             if (!results.Keys.ToHashSet()
                     .SetEquals(group.PreNormalisationScores.Keys))
@@ -368,7 +368,7 @@ public class NormalisationEnginePropertyTests
                 k => new TaskResult(k.state, null, k.raw));
 
             var group = NormalisationEngine.Normalise(
-                "G1", results.ToImmutableDictionary(), task, EmptyBindings);
+                "G1", results.ToImmutableDictionary(), task);
 
             if (!results.Keys.ToHashSet()
                     .SetEquals(group.PreNormalisationScores.Keys))
@@ -384,7 +384,7 @@ public class NormalisationEnginePropertyTests
     private static TaskResult ValidResult(decimal rawScore) => new(
         TaskResultState.Valid,
         new SelectedFlights(
-            ImmutableArray<InterpretedFlight>.Empty,
+            [],
             new Dictionary<int, decimal?>()),
         rawScore);
 
@@ -393,7 +393,7 @@ public class NormalisationEnginePropertyTests
 
     private static ResolvedTask MakeTask(Normalisation? norm) => new(
         Code: "T", Name: "Test",
-        Metrics: ImmutableArray<MetricDefinition>.Empty,
+        Metrics: [],
         Flights: new AllFlights(),
         Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
         Group: null,
@@ -402,12 +402,9 @@ public class NormalisationEnginePropertyTests
         FlightValidWhen: null,
         RawScore: null,
         Reflight: null,
-        Score: ImmutableArray<ScoreTerm>.Empty,
-        ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+        Score: [],
+        ScoreNormalised: []
     );
 
     private static ResolvedTask MakeUnnormalisedTask() => MakeTask(null);
-
-    private static readonly IReadOnlyDictionary<string, MeasuredValue> EmptyBindings =
-        new Dictionary<string, MeasuredValue>();
 }

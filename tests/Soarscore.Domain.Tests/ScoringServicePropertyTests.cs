@@ -607,7 +607,7 @@ public class ScoringServicePropertyTests
             }
         }
 
-        competition = competition with { Penalties = aggregateRecords.ToImmutableArray() };
+        competition = competition with { Penalties = [.. aggregateRecords] };
 
         var result = ScoringService.ScoreCompetition(competition, entries);
         result.IsSuccess.Should().BeTrue();
@@ -648,7 +648,7 @@ public class ScoringServicePropertyTests
 
             // Permutation invariance: the OR and the sum do not care about
             // the order the records were folded in.
-            var reversed = ScoreSubjectWithRecords(list.AsEnumerable().Reverse().ToList());
+            var reversed = ScoreSubjectWithRecords([.. list.AsEnumerable().Reverse()]);
             reversed.Disqualified.Should().Be(original.Disqualified);
             reversed.Score.Should().Be(original.Score);
 

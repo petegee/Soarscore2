@@ -28,12 +28,12 @@ public class PenaltyEnginePropertyTests
 
     private static PenaltyDefinition Deduct(
         string infractionType, decimal points, PenaltyAccrual accrual, string[] exclusionGroups) => new()
-    {
-        InfractionType = infractionType,
-        Accrual = accrual,
-        ExclusionGroups = [.. exclusionGroups],
-        Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, points)],
-    };
+        {
+            InfractionType = infractionType,
+            Accrual = accrual,
+            ExclusionGroups = [.. exclusionGroups],
+            Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, points)],
+        };
 
     private static readonly ImmutableArray<PenaltyDefinition> PureDeductDefinitions =
     [
@@ -72,7 +72,7 @@ public class PenaltyEnginePropertyTests
 
     private static TaskResult ValidResult(decimal rawScore) =>
         new(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: rawScore);
 
@@ -178,8 +178,8 @@ public class PenaltyEnginePropertyTests
 
             var input = ValidResult(OrderProbeRawScore);
             var original = PenaltyEngine.ApplyRawPenalties(input, t.penalties, PureDeductDefinitions).Result;
-            var reorderedA = PenaltyEngine.ApplyRawPenalties(input, t.permutedA.ToImmutableArray(), PureDeductDefinitions).Result;
-            var reorderedB = PenaltyEngine.ApplyRawPenalties(input, t.permutedB.ToImmutableArray(), PureDeductDefinitions).Result;
+            var reorderedA = PenaltyEngine.ApplyRawPenalties(input, [.. t.permutedA], PureDeductDefinitions).Result;
+            var reorderedB = PenaltyEngine.ApplyRawPenalties(input, [.. t.permutedB], PureDeductDefinitions).Result;
 
             foreach (var reordered in new[] { reorderedA, reorderedB })
             {

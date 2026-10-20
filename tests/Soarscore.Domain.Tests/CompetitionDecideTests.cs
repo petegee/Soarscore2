@@ -142,7 +142,7 @@ public class CompetitionDecideTests
             Type = PhaseType.Preliminary,
             Ordinal = 0,
             Draw = draw,
-            Rounds = ImmutableArray<Round>.Empty,
+            Rounds = [],
         };
 
         return SampleCompetition() with { Phases = [phase] };

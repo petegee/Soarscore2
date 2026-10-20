@@ -303,24 +303,24 @@ public class FlightInterpreterTests
         var lookupTerm = new LookupTerm
         {
             MetricRef = "test",
-            Rows = new[]
-            {
+            Rows =
+            [
                 new LookupRow(UpTo: 1m, Points: 10m),
                 new LookupRow(UpTo: 3m, Points: 20m),
                 new LookupRow(UpTo: 5m, Points: 30m),
                 new LookupRow(UpTo: null, Points: 40m),
-            }.ToImmutableArray()
+            ]
         };
 
         var task = new ResolvedTask(
             Code: "T", Name: "Test",
-            Metrics: ImmutableArray<MetricDefinition>.Empty,
+            Metrics: [],
             Flights: new AllFlights(),
             Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
             Group: null, Normalise: null, ValidWhen: null, FlightValidWhen: null,
             RawScore: null, Reflight: null,
-            Score: ImmutableArray.Create<ScoreTerm>(lookupTerm),
-            ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+            Score: [lookupTerm],
+            ScoreNormalised: []
         );
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -342,22 +342,22 @@ public class FlightInterpreterTests
         var piecewise = new PiecewiseTerm
         {
             MetricRef = "test",
-            Bands = new[]
-            {
+            Bands =
+            [
                 new Band(From: null, To: 100m, RatePerUnit: 1m),
                 new Band(From: 100m, To: null, RatePerUnit: 2m),
-            }.ToImmutableArray()
+            ]
         };
 
         var task = new ResolvedTask(
             Code: "T", Name: "Test",
-            Metrics: ImmutableArray<MetricDefinition>.Empty,
+            Metrics: [],
             Flights: new AllFlights(),
             Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
             Group: null, Normalise: null, ValidWhen: null, FlightValidWhen: null,
             RawScore: null, Reflight: null,
-            Score: ImmutableArray.Create<ScoreTerm>(piecewise),
-            ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+            Score: [piecewise],
+            ScoreNormalised: []
         );
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -378,12 +378,23 @@ public class FlightInterpreterTests
     {
         var pred = new AllOf
         {
-            Children = ImmutableArray.Create<Predicate>(
-                new Comparison { LeftMetricRef = "a", Op = Comparator.EqualTo,
-                    RightValue = MeasuredValue.Of(true) },
-                new Comparison { LeftMetricRef = "b", Op = Comparator.GreaterThan,
-                    RightValue = MeasuredValue.Of(10m) }
-            )
+            Children =
+
+            [
+                new Comparison
+                        {
+                            LeftMetricRef = "a",
+                            Op = Comparator.EqualTo,
+                            RightValue = MeasuredValue.Of(true)
+                        },
+                new Comparison
+                {
+                    LeftMetricRef = "b",
+                    Op = Comparator.GreaterThan,
+                    RightValue = MeasuredValue.Of(10m)
+                }
+,
+            ]
         };
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -400,12 +411,23 @@ public class FlightInterpreterTests
     {
         var pred = new AllOf
         {
-            Children = ImmutableArray.Create<Predicate>(
-                new Comparison { LeftMetricRef = "a", Op = Comparator.EqualTo,
-                    RightValue = MeasuredValue.Of(true) },
-                new Comparison { LeftMetricRef = "b", Op = Comparator.GreaterThan,
-                    RightValue = MeasuredValue.Of(10m) }
-            )
+            Children =
+
+            [
+                new Comparison
+                        {
+                            LeftMetricRef = "a",
+                            Op = Comparator.EqualTo,
+                            RightValue = MeasuredValue.Of(true)
+                        },
+                new Comparison
+                {
+                    LeftMetricRef = "b",
+                    Op = Comparator.GreaterThan,
+                    RightValue = MeasuredValue.Of(10m)
+                }
+,
+            ]
         };
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -588,27 +610,32 @@ public class FlightInterpreterTests
     private static ResolvedTask RecordednessAllOfGateTask() =>
         MakeRecordednessGateTask(new AllOf
         {
-            Children = ImmutableArray.Create<Predicate>(
+            Children =
+            [
                 new IsRecorded { MetricRef = "startHeight" },
                 new Comparison
                 {
                     LeftMetricRef = "landedWithin75m",
                     Op = Comparator.EqualTo,
                     RightValue = MeasuredValue.Of(true),
-                }),
+                },
+            ],
         });
 
     private static ResolvedTask MakeRecordednessGateTask(Predicate gate) => new(
         Code: "RG", Name: "Recordedness gate",
-        Metrics: ImmutableArray<MetricDefinition>.Empty,
+        Metrics: [],
         Flights: new LastFlight(),
         Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
         Group: null, Normalise: null, ValidWhen: null, FlightValidWhen: gate,
         RawScore: null, Reflight: null,
-        Score: ImmutableArray.Create<ScoreTerm>(new RateTerm
+        Score: [new RateTerm
         {
-            MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight
-        }),
-        ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+            MetricRef = "flightTime",
+            Rate = 1,
+            Cap = null,
+            CapScope = CapScope.PerFlight
+        }],
+        ScoreNormalised: []
     );
 }

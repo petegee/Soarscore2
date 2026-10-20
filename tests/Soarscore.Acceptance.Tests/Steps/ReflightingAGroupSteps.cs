@@ -126,8 +126,7 @@ public sealed class ReflightingAGroupSteps
         // The entitled competitor is the group's winner and the first of the
         // field; the fillers are the next <fillerCount> pilots.
         var entitled = group.CompetitorRefs.OrderByDescending(c => _originalTimeByCompetitor[c]).First();
-        _reflightMembers = new List<CompetitorId> { entitled };
-        _reflightMembers.AddRange(group.CompetitorRefs.Where(c => c != entitled).Take(fillerCount));
+        _reflightMembers = [entitled, .. group.CompetitorRefs.Where(c => c != entitled).Take(fillerCount)];
 
         _reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(
             Client,
@@ -178,7 +177,7 @@ public sealed class ReflightingAGroupSteps
         _refusedAppend = await ApiClient.PostCommandRawAsync(
             Client,
             "/append-reflight-group",
-            new AppendReflightGroup(_competitionId, 0, 1, 1, _competitors.Take(memberCount).ToList(), "Mid-air collision"));
+            new AppendReflightGroup(_competitionId, 0, 1, 1, [.. _competitors.Take(memberCount)], "Mid-air collision"));
     }
 
     [When(@"^the contest director appends a reflight group of the entitled competitor and (\d+) fillers$")]

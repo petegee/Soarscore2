@@ -52,8 +52,8 @@ internal static class SeedNzF3kNdc
         Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); governs the draw —
                                                                                //   its normalisation sentence is superseded by
                                                                                //   NZ.2.3(a)'s raw-sum total
-        // NO normalise (F25): NZ.2.3(a) "Total is sum of raw scores" — there is no
-        //   normalisation scale anywhere in this class.
+                                                                               // NO normalise (F25): NZ.2.3(a) "Total is sum of raw scores" — there is no
+                                                                               //   normalisation scale anywhere in this class.
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
             Predicate.Is("launchedInWorkingTime", true)),                              // F3K.7

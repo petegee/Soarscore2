@@ -325,7 +325,7 @@ public class DrawPhaseHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success([.. read.Value.Take(visibleCount)]);
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

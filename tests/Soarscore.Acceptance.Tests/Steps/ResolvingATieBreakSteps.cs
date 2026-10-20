@@ -72,10 +72,10 @@ public sealed class ResolvingATieBreakSteps
     private CompetitorId _recordedFirst;
 
     /// <summary>Outsider placings snapshotted before the outcome is recorded (scenario 2).</summary>
-    private readonly Dictionary<CompetitorId, int?> _outsiderPlacings = new();
+    private readonly Dictionary<CompetitorId, int?> _outsiderPlacings = [];
 
     /// <summary>Leaderboard snapshot (score + placing per competitor) taken when the tie is engineered.</summary>
-    private readonly Dictionary<CompetitorId, (decimal Score, int? Placing)> _baseline = new();
+    private readonly Dictionary<CompetitorId, (decimal Score, int? Placing)> _baseline = [];
 
     // ---------------------------------------------------------------- Given
 
@@ -182,7 +182,7 @@ public sealed class ResolvingATieBreakSteps
                 _competitionId,
                 0,
                 new UndefinedRequiresRuling(),
-                new[] { _tiedPair[0], CompetitorId.New() }.Select((c, i) => new TieBreakOutcomePlacing(c, i + 1)).ToImmutableArray(),
+                [.. new[] { _tiedPair[0], CompetitorId.New() }.Select((c, i) => new TieBreakOutcomePlacing(c, i + 1))],
                 "Typo protection probe",
                 "the contest director"));
 
@@ -208,7 +208,7 @@ public sealed class ResolvingATieBreakSteps
                 _competitionId,
                 0,
                 new TieBreakFlyoff(),
-                new[] { _tiedPair[0], _tiedPair[1] }.Select((c, i) => new TieBreakOutcomePlacing(c, i + 1)).ToImmutableArray(),
+                [.. new[] { _tiedPair[0], _tiedPair[1] }.Select((c, i) => new TieBreakOutcomePlacing(c, i + 1))],
                 "A fly-off the adopted rules never state",
                 "the contest director"));
 
@@ -324,9 +324,9 @@ public sealed class ResolvingATieBreakSteps
         view.Scores.Should().HaveCount(_baseline.Count);
         foreach (var score in view.Scores)
         {
-            var expected = _baseline[score.CompetitorRef];
-            score.Score.Should().Be(expected.Score);
-            score.Placing.Should().Be(expected.Placing);
+            var (Score, Placing) = _baseline[score.CompetitorRef];
+            score.Score.Should().Be(Score);
+            score.Placing.Should().Be(Placing);
         }
 
         var pending = await ApiClient.GetAsync<PendingTieBreaksView>(

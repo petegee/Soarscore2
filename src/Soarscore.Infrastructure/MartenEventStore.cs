@@ -123,10 +123,9 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
         // Marten interleaves its own Tombstone marker events into the global stream
         // for the high-water-mark agent (LADR-0001 §1) — infrastructure bookkeeping,
         // never a domain event, and must not reach the Application layer.
-        IReadOnlyList<RecordedEvent> result = events
+        IReadOnlyList<RecordedEvent> result = [.. events
             .Where(e => e.Data is IDomainEvent)
-            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))
-            .ToList();
+            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))];
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }
 

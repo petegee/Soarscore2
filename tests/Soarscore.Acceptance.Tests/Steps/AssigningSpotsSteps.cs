@@ -45,11 +45,11 @@ using Xunit;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class AssigningSpotsSteps
+public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
-    private readonly DrawAcceptanceState _state;
+    private readonly DrawAcceptanceState _state = state;
 
     // The spot coordinates are fixed by the shared Givens' composition: one
     // drawn round, F5J's single task per round, one group of six.
@@ -63,8 +63,6 @@ public sealed class AssigningSpotsSteps
     // Set by every successful assignment, read by the fresh-group Then: the
     // redraw must mint a new GroupId, not resurrect the assigned one.
     private GroupId? _lastAssignedGroupId;
-
-    public AssigningSpotsSteps(DrawAcceptanceState state) => _state = state;
 
     // ----------------------------------------------------------------- When
 
@@ -220,9 +218,7 @@ public sealed class AssigningSpotsSteps
 
         // Reqnroll's default binding culture is en-US, but the parse is
         // explicit so the step text's list never depends on host culture.
-        csv.Split(',')
-            .Select(s => int.Parse(s.Trim(), System.Globalization.CultureInfo.InvariantCulture))
-            .ToList();
+        [.. csv.Split(',').Select(s => int.Parse(s.Trim(), System.Globalization.CultureInfo.InvariantCulture))];
 
     private async Task<GroupId> ResolveGroupIdAsync()
     {

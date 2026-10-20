@@ -133,7 +133,7 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
 
         var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var appended = await appendHandler.HandleAsync(
-            new AppendReflightGroup(competitionId, 0, 1, 1, competitors.Take(5).ToList(), "Mid-air collision"), Ct);
+            new AppendReflightGroup(competitionId, 0, 1, 1, [.. competitors.Take(5)], "Mid-air collision"), Ct);
 
         appended.IsFailure.Should().BeTrue();
         appended.Code.Should().Be("appendReflightGroup.groupTooSmall");

@@ -53,7 +53,7 @@ public class PerTaskGroupSizesDecideTests
     }
 
     private static int[] GroupSizesOf(TaskRound taskRound) =>
-        taskRound.Groups.Select(g => g.CompetitorRefs.Length).Order().ToArray();
+        [.. taskRound.Groups.Select(g => g.CompetitorRefs.Length).Order()];
 
     [Fact]
     public void Per_task_draw_with_Distance_3_and_Speed_blank_shapes_each_task_round_from_its_own_size()

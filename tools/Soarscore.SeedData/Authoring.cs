@@ -111,14 +111,14 @@ internal static class Metric
     public static MetricDefinition Number(
         string name, string unit, RoundingMode mode, decimal precision, bool declaredBeforeLaunch = false,
         decimal? whenNotRecorded = null) => new()
-    {
-        Name = name,
-        Kind = MeasuredKind.Number,
-        Unit = unit,
-        Precision = new Rounding(mode, precision),
-        DeclaredBeforeLaunch = declaredBeforeLaunch,
-        WhenNotRecorded = whenNotRecorded is null ? null : MeasuredValue.Of(whenNotRecorded.Value),
-    };
+        {
+            Name = name,
+            Kind = MeasuredKind.Number,
+            Unit = unit,
+            Precision = new Rounding(mode, precision),
+            DeclaredBeforeLaunch = declaredBeforeLaunch,
+            WhenNotRecorded = whenNotRecorded is null ? null : MeasuredValue.Of(whenNotRecorded.Value),
+        };
 
     public static MetricDefinition Flag(string name, bool? whenNotRecorded = null) => new()
     {
@@ -141,16 +141,16 @@ internal static class Params
         ParameterBindingPoint boundAt = ParameterBindingPoint.CompetitionSetup,
         string? description = null,
         string? label = null) => new()
-    {
-        Name = name,
-        Kind = MeasuredKind.Number,
-        Label = label,
-        Description = description,
-        Unit = unit,
-        DefaultValue = @default is null ? null : MeasuredValue.Of(@default.Value),
-        AllowedValues = allowed is null ? [] : [.. allowed.Select(MeasuredValue.Of)],
-        BoundAt = boundAt,
-    };
+        {
+            Name = name,
+            Kind = MeasuredKind.Number,
+            Label = label,
+            Description = description,
+            Unit = unit,
+            DefaultValue = @default is null ? null : MeasuredValue.Of(@default.Value),
+            AllowedValues = allowed is null ? [] : [.. allowed.Select(MeasuredValue.Of)],
+            BoundAt = boundAt,
+        };
 
     /// <summary>A Flag parameter has no unit to state; all four in the corpus are carryPenalties.</summary>
     public static Parameter Flag(
@@ -159,14 +159,14 @@ internal static class Params
         ParameterBindingPoint boundAt = ParameterBindingPoint.CompetitionSetup,
         string? description = null,
         string? label = null) => new()
-    {
-        Name = name,
-        Kind = MeasuredKind.Flag,
-        Label = label,
-        Description = description,
-        DefaultValue = @default is null ? null : MeasuredValue.Of(@default.Value),
-        BoundAt = boundAt,
-    };
+        {
+            Name = name,
+            Kind = MeasuredKind.Flag,
+            Label = label,
+            Description = description,
+            DefaultValue = @default is null ? null : MeasuredValue.Of(@default.Value),
+            BoundAt = boundAt,
+        };
 }
 
 // ------------------------------------------------------------------ predicates

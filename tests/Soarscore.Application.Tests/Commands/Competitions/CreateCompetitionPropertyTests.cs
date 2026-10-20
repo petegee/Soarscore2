@@ -58,8 +58,7 @@ public class CreateCompetitionPropertyTests
             }
 
             var stream = eventStore.Streams[result.Value.Value];
-            var created = stream.Single() as CompetitionCreated;
-            if (created is null)
+            if (stream.Single() is not CompetitionCreated created)
             {
                 return false;
             }

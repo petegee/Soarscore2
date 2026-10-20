@@ -119,7 +119,7 @@ public sealed class ScoringACompetitionSteps
     private readonly List<CompetitorId> _competitors = [];
 
     // Populated by scenario 1's When step, read by its Then steps.
-    private readonly Dictionary<CompetitorId, decimal> _scenario1FlightTimes = new();
+    private readonly Dictionary<CompetitorId, decimal> _scenario1FlightTimes = [];
 
     // Populated by scenario 2's When step, read by its Then step.
     private CompetitorId _competitor1;
@@ -127,12 +127,12 @@ public sealed class ScoringACompetitionSteps
     private decimal _expectedWithoutDrop;
 
     // Populated by scenario 3's When step, read by its Then step.
-    private readonly Dictionary<CompetitorId, decimal> _scenario3ExpectedTotals = new();
+    private readonly Dictionary<CompetitorId, decimal> _scenario3ExpectedTotals = [];
 
     // Populated by the two-group scenario's When step, read by its Then steps:
     // groupRef → (competitorRef → flight time), so each group's own winner is
     // recoverable without reference to the other group's.
-    private readonly Dictionary<GroupId, Dictionary<CompetitorId, decimal>> _flightTimesByGroup = new();
+    private readonly Dictionary<GroupId, Dictionary<CompetitorId, decimal>> _flightTimesByGroup = [];
 
     // Populated by the penalty/annulment scenarios' When steps, read by their
     // Then steps (kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-10).
@@ -140,7 +140,7 @@ public sealed class ScoringACompetitionSteps
     private CompetitorId _flightPenaltyCompetitor;
     private CompetitorId _flightPenaltyWinner;
     private CompetitorId _aggregatePenaltyCompetitor;
-    private readonly Dictionary<CompetitorId, decimal> _aggregateScenarioTimes = new();
+    private readonly Dictionary<CompetitorId, decimal> _aggregateScenarioTimes = [];
 
     // Populated by the entry-scoped deduction scenario's When step, read by its
     // Then steps (kanban/completed/entry-scoped-deduct-points-penalties-inert.md WI-4).
@@ -148,7 +148,7 @@ public sealed class ScoringACompetitionSteps
     private CompetitorId _entryDeductionCleanWinner;
     // Every competitor's expected normalised score, computed in the When step
     // from the deducted-ratio arithmetic the Then steps assert.
-    private readonly Dictionary<CompetitorId, decimal> _entryDeductionExpectedScores = new();
+    private readonly Dictionary<CompetitorId, decimal> _entryDeductionExpectedScores = [];
 
     // Populated by the task-round-scoped zero scenario's Given, read by its
     // Then steps (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-4).

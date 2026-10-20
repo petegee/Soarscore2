@@ -61,11 +61,10 @@ public sealed class GetTeamRostersHandler(IEventStore eventStore) : IQueryHandle
             .Select(team => new ScoringTeamRosterView(
                 team.Id,
                 team.Name,
-                competition.ScoringTeamMemberships
+                [.. competition.ScoringTeamMemberships
                     .Where(m => m.TeamRef == team.Id)
                     .OrderBy(m => m.CompetitorRef.Value)
-                    .Select(m => new ScoringTeamMemberView(m.CompetitorRef, m.Contributes))
-                    .ToImmutableArray()))
+                    .Select(m => new ScoringTeamMemberView(m.CompetitorRef, m.Contributes))]))
             .ToImmutableArray();
 
         var protectionGroups = competition.ProtectionGroups
@@ -73,11 +72,10 @@ public sealed class GetTeamRostersHandler(IEventStore eventStore) : IQueryHandle
                 group.Id,
                 group.Name,
                 group.ScoringTeamRef,
-                competition.ProtectionGroupMemberships
+                [.. competition.ProtectionGroupMemberships
                     .Where(m => m.GroupRef == group.Id)
                     .Select(m => m.CompetitorRef)
-                    .OrderBy(c => c.Value)
-                    .ToImmutableArray()))
+                    .OrderBy(c => c.Value)]))
             .ToImmutableArray();
 
         return Result<TeamRostersView>.Success(new TeamRostersView(scoringTeams, protectionGroups));

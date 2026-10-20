@@ -18,12 +18,10 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class IntegrationsSteps
+public sealed class IntegrationsSteps(CapturePolicyState state)
 {
-    private readonly CapturePolicyState _state;
+    private readonly CapturePolicyState _state = state;
     private string _machineClientId = AuthActors.MachineClientId;
-
-    public IntegrationsSteps(CapturePolicyState state) => _state = state;
 
     // ----------------------------------------------------------------- When
 

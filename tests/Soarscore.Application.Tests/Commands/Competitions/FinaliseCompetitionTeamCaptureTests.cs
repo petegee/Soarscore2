@@ -111,7 +111,7 @@ public class FinaliseCompetitionTeamCaptureTests
 
         // task.Group is null (whole-field, one group), so DrawPhase needs no
         // parameter binding — see Competition.DrawPhase's minPerGroup default.
-        var drawn = competition.DrawPhase(1, ImmutableArray<string>.Empty, Now);
+        var drawn = competition.DrawPhase(1, [], Now);
         drawn.IsSuccess.Should().BeTrue();
         competitionEvents.Add(drawn.Value);
         competition = competition.Apply(drawn.Value);
@@ -161,7 +161,6 @@ public class FinaliseCompetitionTeamCaptureTests
         var completed = competition.CompleteTaskRound(PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, Now);
         completed.IsSuccess.Should().BeTrue();
         competitionEvents.Add(completed.Value);
-        competition = competition.Apply(completed.Value);
 
         store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();

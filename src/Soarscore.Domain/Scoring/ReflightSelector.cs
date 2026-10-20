@@ -101,7 +101,7 @@ public static class ReflightSelector
 
         return liveEntries
             .GroupBy(e => e.CountsFor ?? roundOrdinal)
-            .All(destinationGroup => ShapePermits(destinationGroup.Select(e => e.Role).ToList()));
+            .All(destinationGroup => ShapePermits([.. destinationGroup.Select(e => e.Role)]));
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public static class ReflightSelector
         }
 
         var isEntitled = candidates.Any(c => c.Role == ReflightRole.Entitled);
-        var reflight = candidates.First(c => c.Role != ReflightRole.Original);
+        var (Role, Score) = candidates.First(c => c.Role != ReflightRole.Original);
         var original = candidates.First(c => c.Role == ReflightRole.Original);
         var selection = isEntitled ? rule.EntitledScores : rule.OthersScore;
 
@@ -158,8 +158,8 @@ public static class ReflightSelector
 
         return selection switch
         {
-            ReflightSelection.Replacement => Result<decimal>.Success(reflight.Score),
-            ReflightSelection.BetterOf => Result<decimal>.Success(Math.Max(original.Score, reflight.Score)),
+            ReflightSelection.Replacement => Result<decimal>.Success(Score),
+            ReflightSelection.BetterOf => Result<decimal>.Success(Math.Max(original.Score, Score)),
             ReflightSelection.NotPermitted => Result<decimal>.Failure(
                 "score.reflightNotPermitted",
                 "This class permits no re-flights; a reflight-role entry was captured anyway."),

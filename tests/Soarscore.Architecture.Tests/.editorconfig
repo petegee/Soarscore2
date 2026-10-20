@@ -1,0 +1,14 @@
+# The namespace of this project deliberately differs from its folder name:
+# "Soarscore.ArchitectureTests", not "Soarscore.Architecture.Tests". A
+# namespace segment literally named "Architecture" shadows
+# ArchUnitNET.Domain.Architecture for every unqualified reference in these
+# files, even behind a using-alias — see the comment above the namespace
+# declaration in LayerRuleTests.cs, which is where the rules live.
+#
+# IDE0130 (namespace should match folder structure) is therefore not a defect
+# here; it is the one style rule this project declines, and this file records
+# the reason next to the code that depends on it.
+root = true
+
+[*.cs]
+dotnet_diagnostic.IDE0130.severity = none

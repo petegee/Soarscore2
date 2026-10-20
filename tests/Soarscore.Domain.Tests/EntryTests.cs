@@ -31,44 +31,50 @@ public class EntryTests
             GroupRef = GroupId.New(),
             CompetitorRef = CompetitorId.New(),
             Role = ReflightRole.Original,
-            Flights = ImmutableArray.Create(
+            Flights =
+            [
                 new Flight
-                {
-                    Sequence = 1,
-                    Measurements = ImmutableArray.Create(
-                        new Measurement
                         {
-                            Metric = "flightTime",
-                            Value = MeasuredValue.Of(180m),
-                            CapturedAt = Now.AddMinutes(4),
+                            Sequence = 1,
+                            Measurements =
+                            [
+                                new Measurement
+                                                {
+                                                    Metric = "flightTime",
+                                                    Value = MeasuredValue.Of(180m),
+                                                    CapturedAt = Now.AddMinutes(4),
+                                                },
+                                new Measurement
+                                {
+                                    Metric = "landedInDefinedArea",
+                                    Value = MeasuredValue.Of(true),
+                                    CapturedAt = Now.AddMinutes(4),
+                                }
+,
+                            ],
                         },
-                        new Measurement
-                        {
-                            Metric = "landedInDefinedArea",
-                            Value = MeasuredValue.Of(true),
-                            CapturedAt = Now.AddMinutes(4),
-                        }
-                    ),
-                },
                 new Flight
                 {
                     Sequence = 2,
-                    Measurements = ImmutableArray.Create(
+                    Measurements =
+                    [
                         new Measurement
-                        {
-                            Metric = "flightTime",
-                            Value = MeasuredValue.Of(210m),
-                            CapturedAt = Now.AddMinutes(8),
-                        },
+                                        {
+                                            Metric = "flightTime",
+                                            Value = MeasuredValue.Of(210m),
+                                            CapturedAt = Now.AddMinutes(8),
+                                        },
                         new Measurement
                         {
                             Metric = "landedInDefinedArea",
                             Value = MeasuredValue.Of(false),
                             CapturedAt = Now.AddMinutes(8),
                         }
-                    ),
+,
+                    ],
                 }
-            ),
+,
+            ],
         };
 
         entry.Flights.Length.Should().Be(2);
@@ -86,15 +92,13 @@ public class EntryTests
             Metric = "flightTime",
             Value = MeasuredValue.Of(180m),
             CapturedAt = Now,
-            Amendments = ImmutableArray.Create(
-                new Amendment
+            Amendments = [new Amendment
                 {
                     NewValue = MeasuredValue.Of(182m),
                     Reason = "Timing card transcription error",
                     By = "CD",
                     At = Now.AddMinutes(30),
-                }
-            ),
+                }],
         };
 
         measurement.Value.Number.Should().Be(180m);
@@ -121,20 +125,16 @@ public class EntryTests
                 By = "Jury",
                 At = Now.AddHours(1),
             },
-            Flights = ImmutableArray.Create(
-                new Flight
+            Flights = [new Flight
                 {
                     Sequence = 1,
-                    Measurements = ImmutableArray.Create(
-                        new Measurement
+                    Measurements = [new Measurement
                         {
                             Metric = "flightTime",
                             Value = MeasuredValue.Of(150m),
                             CapturedAt = Now.AddMinutes(4),
-                        }
-                    ),
-                }
-            ),
+                        }],
+                }],
         };
 
         entry.Annulment.Should().NotBeNull();
@@ -156,15 +156,11 @@ public class EntryTests
             GroupRef = groupRef,
             CompetitorRef = CompetitorId.New(),
             Role = ReflightRole.Entitled,
-            Flights = ImmutableArray.Create(
-                new Flight
+            Flights = [new Flight
                 {
                     Sequence = 1,
-                    Measurements = ImmutableArray.Create(
-                        new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(90m), CapturedAt = Now }
-                    ),
-                }
-            ),
+                    Measurements = [new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(90m), CapturedAt = Now }],
+                }],
         };
 
         var filler = entitled with
@@ -191,25 +187,33 @@ public class EntryTests
             new Flight
             {
                 Sequence = 1,
-                Measurements = ImmutableArray.Create(
-                    new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(120m), CapturedAt = Now }
-                ),
+                Measurements = [new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(120m), CapturedAt = Now }],
             }
         );
 
         var a = new Entry
         {
-            Id = id, CompetitionRef = competitionRef,
-            PhaseOrdinal = 1, RoundOrdinal = 1, TaskRoundOrdinal = 1,
-            GroupRef = groupRef, CompetitorRef = competitorRef,
-            Role = ReflightRole.Original, Flights = flights,
+            Id = id,
+            CompetitionRef = competitionRef,
+            PhaseOrdinal = 1,
+            RoundOrdinal = 1,
+            TaskRoundOrdinal = 1,
+            GroupRef = groupRef,
+            CompetitorRef = competitorRef,
+            Role = ReflightRole.Original,
+            Flights = flights,
         };
         var b = new Entry
         {
-            Id = id, CompetitionRef = competitionRef,
-            PhaseOrdinal = 1, RoundOrdinal = 1, TaskRoundOrdinal = 1,
-            GroupRef = groupRef, CompetitorRef = competitorRef,
-            Role = ReflightRole.Original, Flights = flights,
+            Id = id,
+            CompetitionRef = competitionRef,
+            PhaseOrdinal = 1,
+            RoundOrdinal = 1,
+            TaskRoundOrdinal = 1,
+            GroupRef = groupRef,
+            CompetitorRef = competitorRef,
+            Role = ReflightRole.Original,
+            Flights = flights,
         };
 
         b.Should().Be(a);

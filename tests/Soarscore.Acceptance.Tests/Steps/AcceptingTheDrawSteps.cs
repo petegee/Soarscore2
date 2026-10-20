@@ -31,7 +31,7 @@ using Soarscore.SeedData;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class AcceptingTheDrawSteps
+public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
@@ -40,9 +40,7 @@ public sealed class AcceptingTheDrawSteps
     private readonly List<CompetitorId> _competitors = [];
     private EntryId _entryId;
     private HttpResponseMessage? _rawResponse;
-    private readonly DrawAcceptanceState _state;
-
-    public AcceptingTheDrawSteps(DrawAcceptanceState state) => _state = state;
+    private readonly DrawAcceptanceState _state = state;
 
     // ---------------------------------------------------------------- Given
 

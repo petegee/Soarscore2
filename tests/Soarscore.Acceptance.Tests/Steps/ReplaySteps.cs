@@ -10,6 +10,7 @@
 // fields below are scenario-scoped; AcceptanceFixture's HttpClient/IEventStore
 // are shared run-wide exactly as in every sibling feature.
 
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
@@ -18,8 +19,10 @@ using Soarscore.Acceptance.Tests.Support.Gliderscore;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class ReplaySteps
+public sealed partial class ReplaySteps
 {
+    [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b", RegexOptions.IgnoreCase)]
+    private static partial Regex TriageCitationPattern();
     private GliderscoreFixture? _fixture;
     private ComparisonReport _report = null!;
 
@@ -323,21 +326,21 @@ public sealed class ReplaySteps
 
         var oracleByTeam = oracle.Standings.ToDictionary(s => s.Team);
 
-        foreach (var standing in pinned)
+        foreach (var (Team, Rank, TeamScore, CountedPilots) in pinned)
         {
-            oracleByTeam.TryGetValue(standing.Team, out var oracleStanding);
+            oracleByTeam.TryGetValue(Team, out var oracleStanding);
 
             oracleStanding.Should().NotBeNull(
-                $"{Fixture.Slug}'s GS ladder names no standing for team {standing.Team}.");
+                $"{Fixture.Slug}'s GS ladder names no standing for team {Team}.");
 
-            oracleStanding!.Rank.Should().Be(standing.Rank,
-                $"team {standing.Team}'s GS rank must match the scenario's pin exactly.");
+            oracleStanding!.Rank.Should().Be(Rank,
+                $"team {Team}'s GS rank must match the scenario's pin exactly.");
 
-            oracleStanding.TeamScore.Should().Be(standing.TeamScore,
-                $"team {standing.Team}'s GS team score must match the scenario's pin exact-decimal.");
+            oracleStanding.TeamScore.Should().Be(TeamScore,
+                $"team {Team}'s GS team score must match the scenario's pin exact-decimal.");
 
-            oracleStanding.CountedPilots.Should().BeEquivalentTo(standing.CountedPilots,
-                $"team {standing.Team}'s counted pilots must match the scenario's pin (a set, never GS's trim order).");
+            oracleStanding.CountedPilots.Should().BeEquivalentTo(CountedPilots,
+                $"team {Team}'s counted pilots must match the scenario's pin (a set, never GS's trim order).");
         }
 
         report.LadderStandingsCompared.Should().Be(pinned.Count,
@@ -407,8 +410,7 @@ public sealed class ReplaySteps
         // not a divergence. Individual grains are unaffected either way:
         // team membership is not an input to any individual score.
         var unattributed = Fixture!.Divergences
-            .Where(d => !System.Text.RegularExpressions.Regex.IsMatch(
-                d.Reason, @"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            .Where(d => !TriageCitationPattern().IsMatch(d.Reason))
             .ToList();
 
         unattributed.Should().BeEmpty(

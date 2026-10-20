@@ -29,7 +29,7 @@ public sealed class RenamePersonHandler(IEventStore eventStore, IClock clock, IC
             return Result<PersonId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
         }
 
-        var (person, version) = loaded.Value;
+        var (_, version) = loaded.Value;
         var decision = Person.Rename(command.Name, clock.UtcNow);
         if (decision.IsFailure)
         {

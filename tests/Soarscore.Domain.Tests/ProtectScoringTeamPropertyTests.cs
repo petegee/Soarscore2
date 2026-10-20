@@ -51,8 +51,8 @@ public class ProtectScoringTeamPropertyTests
         from teamName in Gen.OneOfConst("Kahu", "Rangi", "kahu", "KAHU")
         from perm in Gen.Shuffle(Enumerable.Range(0, competitorCount).ToArray())
         from withdrawnPerm in Gen.Shuffle(Enumerable.Range(0, competitorCount).ToArray())
-        // One competitor is always left out of the team, so the "add" branch of
-        // PT-2 has a non-member to add.
+            // One competitor is always left out of the team, so the "add" branch of
+            // PT-2 has a non-member to add.
         from memberCount in Gen.Int[1, competitorCount - 1]
         from withdrawnCount in Gen.Int[0, memberCount]
         from manualCount in Gen.Int[0, 2]
@@ -61,10 +61,8 @@ public class ProtectScoringTeamPropertyTests
         select new Scenario(
             competitorCount,
             teamName,
-            perm.Take(memberCount).ToArray(),
-            perm.Take(memberCount)
-                .Where(m => Array.IndexOf(withdrawnPerm, m) < withdrawnCount)
-                .ToArray(),
+            [.. perm.Take(memberCount)],
+            [.. perm.Take(memberCount).Where(m => Array.IndexOf(withdrawnPerm, m) < withdrawnCount)],
             manualCount switch
             {
                 0 => [],
@@ -135,30 +133,26 @@ public class ProtectScoringTeamPropertyTests
     }
 
     private static ImmutableArray<CompetitorId> GroupMembers(Competition competition, ProtectionGroupId groupRef) =>
-        competition.ProtectionGroupMemberships
+        [.. competition.ProtectionGroupMemberships
             .Where(m => m.GroupRef == groupRef)
-            .Select(m => m.CompetitorRef)
-            .ToImmutableArray();
+            .Select(m => m.CompetitorRef)];
 
     private static ImmutableArray<CompetitorId> LiveTeamMembers(
         Competition competition, ScoringTeamId teamRef) =>
-        competition.ScoringTeamMemberships
+        [.. competition.ScoringTeamMemberships
             .Where(m => m.TeamRef == teamRef)
             .Select(m => m.CompetitorRef)
-            .Where(id => competition.Competitors.Any(c => c.Id == id && c.WithdrawnAt is null))
-            .ToImmutableArray();
+            .Where(id => competition.Competitors.Any(c => c.Id == id && c.WithdrawnAt is null))];
 
     private static ImmutableArray<CompetitorId> LiveGroupMembers(
         Competition competition, ProtectionGroupId groupRef) =>
-        GroupMembers(competition, groupRef)
-            .Where(id => competition.Competitors.Any(c => c.Id == id && c.WithdrawnAt is null))
-            .ToImmutableArray();
+        [.. GroupMembers(competition, groupRef).Where(id => competition.Competitors.Any(c => c.Id == id && c.WithdrawnAt is null))];
 
     private static ImmutableArray<Guid> AdvisorySubjectIds(IReadOnlyList<Advisory> advisories) =>
-        advisories.Select(a => a.Subjects!.Single().Id).ToImmutableArray();
+        [.. advisories.Select(a => a.Subjects!.Single().Id)];
 
     private static ImmutableArray<string> AdvisoryCodes(IReadOnlyList<Advisory> advisories) =>
-        advisories.Select(a => a.Code).ToImmutableArray();
+        [.. advisories.Select(a => a.Code)];
 
     // -------------------------------------------------------------- PT-1 … PT-7
 
@@ -272,10 +266,10 @@ public class ProtectScoringTeamPropertyTests
             var (competition, teamRef, _) = Build(scenario);
             var permuted = competition with
             {
-                ScoringTeamMemberships = competition.ScoringTeamMemberships.Reverse().ToImmutableArray(),
-                ProtectionGroups = competition.ProtectionGroups.Reverse().ToImmutableArray(),
-                ProtectionGroupMemberships = competition.ProtectionGroupMemberships.Reverse().ToImmutableArray(),
-                Competitors = competition.Competitors.Reverse().ToImmutableArray(),
+                ScoringTeamMemberships = [.. competition.ScoringTeamMemberships.Reverse()],
+                ProtectionGroups = [.. competition.ProtectionGroups.Reverse()],
+                ProtectionGroupMemberships = [.. competition.ProtectionGroupMemberships.Reverse()],
+                Competitors = [.. competition.Competitors.Reverse()],
             };
 
             // The minted id is an input to the decide, so both presses use the

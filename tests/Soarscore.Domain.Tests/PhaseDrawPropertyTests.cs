@@ -15,7 +15,7 @@ namespace Soarscore.Domain.Tests;
 public class PhaseDrawPropertyTests
 {
     private static ImmutableArray<CompetitorId> Field(int size) =>
-        Enumerable.Range(0, size).Select(_ => CompetitorId.New()).ToImmutableArray();
+        [.. Enumerable.Range(0, size).Select(_ => CompetitorId.New())];
 
     // ------------------------------------------------------- structural
 

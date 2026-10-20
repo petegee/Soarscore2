@@ -349,7 +349,7 @@ public sealed class ReplayDriver(HttpClient client)
         var window = fixture.ExpectedResult.ScoredWindow;
         var inWindow = window is null
             ? drawnRows
-            : drawnRows.Where(r => r.RoundNo >= window.FirstRound && r.RoundNo <= window.LastRound).ToList();
+            : [.. drawnRows.Where(r => r.RoundNo >= window.FirstRound && r.RoundNo <= window.LastRound)];
         var largestActualGroup = drawnRows
             .GroupBy(r => (r.RoundNo, r.GroupNo))
             .Max(g => g.Count());
@@ -608,7 +608,7 @@ public sealed class ReplayDriver(HttpClient client)
         var snapshotWindow = fixture.ExpectedResult.ScoredWindow;
 
         var unscoredRounds = snapshotWindow is null
-            ? new HashSet<int>()
+            ? []
             : keptRows.Select(r => r.RoundNo)
                 .Where(n => n < snapshotWindow.FirstRound || n > snapshotWindow.LastRound)
                 .ToHashSet();
@@ -632,7 +632,7 @@ public sealed class ReplayDriver(HttpClient client)
                     .GroupBy(r => r.GroupNo)
                     .OrderBy(g => g.Key)
                     .Select(g => new PrescribedGroup(
-                        g.OrderBy(r => r.SeqNo).Select(r => competitorByPilotNo[r.PilotNo]).ToList()))
+                        [.. g.OrderBy(r => r.SeqNo).Select(r => competitorByPilotNo[r.PilotNo])]))
                     .ToList();
 
                 return new PrescribedRound(
@@ -1047,15 +1047,9 @@ public sealed class ReplayDriver(HttpClient client)
         var maxScored = fixture.ScoresRaw.Rows
             .Where(r => string.Equals(r.Updated, "True", StringComparison.OrdinalIgnoreCase))
             .Select(r => (int?)r.RoundNo)
-            .Max();
-
-        if (maxScored is null)
-        {
-            throw new InvalidOperationException(
+            .Max() ?? throw new InvalidOperationException(
                 $"Fixture '{fixture.Slug}' declares scored-window {scoredWindow} but carries no Updated='True' "
                 + "scores-raw row to witness it against — the window names a rollup the fixture never scored.");
-        }
-
         if (maxScored != scoredWindow)
         {
             throw new InvalidOperationException(
@@ -1081,15 +1075,9 @@ public sealed class ReplayDriver(HttpClient client)
         var maxScored = fixture.ScoresRaw.Rows
             .Where(r => string.Equals(r.Updated, "True", StringComparison.OrdinalIgnoreCase))
             .Select(r => (int?)r.RoundNo)
-            .Max();
-
-        if (maxScored is null)
-        {
-            throw new InvalidOperationException(
+            .Max() ?? throw new InvalidOperationException(
                 $"Fixture '{fixture.Slug}' declares scored window R{window.FirstRound}–R{window.LastRound} but carries "
                 + "no Updated='True' scores-raw row to witness it against — the window names a rollup the fixture never scored.");
-        }
-
         if (maxScored != window.LastRound)
         {
             throw new InvalidOperationException(
@@ -1397,7 +1385,7 @@ public sealed class ReplayDriver(HttpClient client)
         }
 
         return fixture.Competition.ScheduleTables?.F3KTaskByRound?.Rows.ToDictionary(r => r.RoundNo, r => r.Task)
-            ?? new Dictionary<int, string>();
+            ?? [];
     }
 
     /// <summary>
@@ -1528,9 +1516,7 @@ public sealed class ReplayDriver(HttpClient client)
 
         return decoded.All(v => v == 0m)
             ? null
-            : decoded
-                .Select((value, index) => new SlotCapture("flightTime", value, Flight: index + 1))
-                .ToList();
+            : [.. decoded.Select((value, index) => new SlotCapture("flightTime", value, Flight: index + 1))];
     }
 
     /// <summary>Task H (nz-fixture-replay-scenarios.md D5 item 3): the non-zero
@@ -1546,9 +1532,7 @@ public sealed class ReplayDriver(HttpClient client)
 
         return decoded.Count == 0
             ? null
-            : decoded
-                .Select((value, index) => new SlotCapture("flightTime", value, Flight: index + 1))
-                .ToList();
+            : [.. decoded.Select((value, index) => new SlotCapture("flightTime", value, Flight: index + 1))];
     }
 
     private static List<SlotCapture>? CaptureSlotsSkippingZeros(
@@ -1679,9 +1663,7 @@ public sealed class ReplayDriver(HttpClient client)
         return taskCode switch
         {
             "B" => CaptureF5BLastFlight(fixture, row, flights),
-            "A" or "C" or "D" => flights
-                .SelectMany((flight, index) => F5KFlightCaptures(flight, index + 1))
-                .ToList(),
+            "A" or "C" or "D" => [.. flights.SelectMany((flight, index) => F5KFlightCaptures(flight, index + 1))],
             _ => throw new NotSupportedException(
                 $"Fixture '{fixture.Slug}': round {row.RoundNo} names GS task '{taskCode}', which is not in the "
                 + "F5K capture map (this comp's F5KData catalogue is A–D) — widen CaptureF5KInputs with its semantics first."),

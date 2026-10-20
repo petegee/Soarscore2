@@ -371,7 +371,7 @@ public class MetricAbsenceSemanticsPropertyTests
         static (int Sequence, decimal Score)[] Profile(SelectedFlights selection) =>
             [.. selection.Flights.Select(f => (
                 Sequence: (int)f.Metrics["flight.sequence"].Number!.Value,
-                Score: f.Score))];
+                 f.Score))];
 
         Profile(left).Should().Equal(Profile(right!), because);
     }

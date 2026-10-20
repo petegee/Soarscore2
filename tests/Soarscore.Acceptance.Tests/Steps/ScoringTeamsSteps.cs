@@ -104,7 +104,7 @@ public sealed class ScoringTeamsSteps
 
     private (CompetitorId A, CompetitorId B) _protectedPair;
 
-    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = new();
+    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = [];
 
     // One standings-plus-leaderboard read per capture, recorded by the When
     // steps and verified by the Then steps — "available and correct after each
@@ -275,7 +275,7 @@ public sealed class ScoringTeamsSteps
             violation.TaskRoundOrdinal.Should().Be(1);
             violation.GroupOrdinal.Should().Be(1);
             new HashSet<CompetitorId> { violation.CompetitorA, violation.CompetitorB }
-                .Should().BeEquivalentTo(new[] { _protectedPair.A, _protectedPair.B });
+                .Should().BeEquivalentTo([_protectedPair.A, _protectedPair.B]);
         }
     }
 
@@ -360,29 +360,29 @@ public sealed class ScoringTeamsSteps
         falcons.Total.Should().Be(8400m);
         falcons.PlacingSum.Should().Be(12);
         falcons.BestIndividualPlacing.Should().Be(3);
-        falcons.Contributors.Should().BeEquivalentTo(new[]
-        {
+        falcons.Contributors.Should().BeEquivalentTo(
+        [
             new { CompetitorRef = Competitor(3), Score = 3200m, Placing = 3 },
             new { CompetitorRef = Competitor(4), Score = 2800m, Placing = 4 },
             new { CompetitorRef = Competitor(5), Score = 2400m, Placing = 5 },
-        }, o => o.WithStrictOrdering());
+        ], o => o.WithStrictOrdering());
 
         harriers.Name.Should().Be("Harriers");
         harriers.Placing.Should().Be(2);
         harriers.Total.Should().Be(5600m);
         harriers.PlacingSum.Should().Be(8);
         harriers.BestIndividualPlacing.Should().Be(2);
-        harriers.Contributors.Should().BeEquivalentTo(new[]
-        {
+        harriers.Contributors.Should().BeEquivalentTo(
+        [
             new { CompetitorRef = Competitor(2), Score = 3600m, Placing = 2 },
             new { CompetitorRef = Competitor(6), Score = 2000m, Placing = 6 },
-        }, o => o.WithStrictOrdering());
-        harriers.Members.Should().BeEquivalentTo(new[]
-        {
+        ], o => o.WithStrictOrdering());
+        harriers.Members.Should().BeEquivalentTo(
+        [
             new { CompetitorRef = Competitor(1), State = TeamContributionState.Ineligible },
             new { CompetitorRef = Competitor(2), State = TeamContributionState.Contributor },
             new { CompetitorRef = Competitor(6), State = TeamContributionState.Contributor },
-        });
+        ]);
 
         _finishedStandings = derived;
 

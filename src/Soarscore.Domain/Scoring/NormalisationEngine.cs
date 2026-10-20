@@ -29,7 +29,6 @@ public static class NormalisationEngine
     /// <param name="groupRef">Which group (informational — not used in computation).</param>
     /// <param name="taskResults">CompetitorRef → TaskResult.</param>
     /// <param name="task">The resolved task definition.</param>
-    /// <param name="parameterBindings">Parameter bindings (for ScoreNormalised term resolution).</param>
     /// <param name="declaredInstruments">
     /// The competition's declared set (tape-points-landing-seeds.md WI-3) for
     /// ScoreNormalised terms (WI-4): NZ-M ALES lands its landing bonus AFTER
@@ -42,7 +41,6 @@ public static class NormalisationEngine
         string groupRef,
         ImmutableDictionary<string, TaskResult> taskResults,
         ResolvedTask task,
-        IReadOnlyDictionary<string, MeasuredValue> parameterBindings,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
         ArgumentNullException.ThrowIfNull(taskResults);

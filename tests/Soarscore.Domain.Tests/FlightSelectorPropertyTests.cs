@@ -45,8 +45,7 @@ public class FlightSelectorPropertyTests
             var result = FlightSelector.SelectAndScore(
                 entry: null,
                 task: task,
-                parameterBindings: EmptyBindings,
-                interpretedFlights: ImmutableArray.Create(flight));
+                interpretedFlights: [flight]);
 
             return result.State == TaskResultState.Valid
                 && result.RawScore % t.rounding.Precision == 0m;
@@ -57,7 +56,7 @@ public class FlightSelectorPropertyTests
 
     private static ResolvedTask MakeTask(Rounding rounding) => new(
         Code: "T", Name: "Test",
-        Metrics: ImmutableArray<MetricDefinition>.Empty,
+        Metrics: [],
         Flights: new AllFlights(),
         Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
         Group: null,
@@ -66,10 +65,7 @@ public class FlightSelectorPropertyTests
         FlightValidWhen: null,
         RawScore: rounding,
         Reflight: null,
-        Score: ImmutableArray<ScoreTerm>.Empty,
-        ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+        Score: [],
+        ScoreNormalised: []
     );
-
-    private static readonly IReadOnlyDictionary<string, MeasuredValue> EmptyBindings =
-        new Dictionary<string, MeasuredValue>();
 }

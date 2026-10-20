@@ -185,7 +185,7 @@ public sealed record GroupResult(
     /// compiling unchanged.
     /// </summary>
     public ImmutableDictionary<string, ImmutableArray<ScoreWarning>> Warnings { get; init; } =
-        ImmutableDictionary<string, ImmutableArray<ScoreWarning>>.Empty;
+        [];
 }
 
 // --------------------------------------------------------------- phase aggregation

@@ -60,10 +60,9 @@ internal sealed class FakeEventStore : IEventStore
     {
         var stream = _streams.GetValueOrDefault(streamId) ?? [];
         var actors = _actors.GetValueOrDefault(streamId) ?? [];
-        IReadOnlyList<RecordedEvent> slice = stream
+        IReadOnlyList<RecordedEvent> slice = [.. stream
             .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e))
-            .Skip((int)fromVersion)
-            .ToList();
+            .Skip((int)fromVersion)];
         return Task.FromResult(Result<IReadOnlyList<RecordedEvent>>.Success(slice));
     }
 
@@ -94,10 +93,10 @@ internal sealed class FakePeopleQuery : IPeopleQuery
 
     public Task<IReadOnlyList<PersonSummary>> SearchByNameAsync(string name, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PersonSummary>>(
-            _people.Where(p => p.Name.Contains(name, StringComparison.OrdinalIgnoreCase)).ToList());
+            [.. _people.Where(p => p.Name.Contains(name, StringComparison.OrdinalIgnoreCase))]);
 
     public Task<IReadOnlyList<PersonSummary>> FindByIdsAsync(IReadOnlyList<PersonId> ids, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<PersonSummary>>(_people.Where(p => ids.Contains(p.Id)).ToList());
+        Task.FromResult<IReadOnlyList<PersonSummary>>([.. _people.Where(p => ids.Contains(p.Id))]);
 
     // WI-5 port additions (authentication-and-authorisation.md). Seeded
     // dictionaries rather than folds of IdentityLinked/RoleGranted events:
@@ -129,7 +128,7 @@ internal sealed class FakePeopleQuery : IPeopleQuery
     public void SeedPilotGroup(PilotGroupSummary summary) => _pilotGroups.Add(summary);
 
     public Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<PilotGroupSummary>>(_pilotGroups.Where(g => g.Owner == owner).ToList());
+        Task.FromResult<IReadOnlyList<PilotGroupSummary>>([.. _pilotGroups.Where(g => g.Owner == owner)]);
 }
 
 /// <summary>

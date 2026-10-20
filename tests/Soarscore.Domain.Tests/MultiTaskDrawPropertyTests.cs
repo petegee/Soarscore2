@@ -20,7 +20,7 @@ public class MultiTaskDrawPropertyTests
     private static readonly DateTimeOffset Now = new(2026, 10, 8, 9, 0, 0, TimeSpan.Zero);
 
     private static ImmutableArray<CompetitorId> Field(int size) =>
-        Enumerable.Range(0, size).Select(_ => CompetitorId.New()).ToImmutableArray();
+        [.. Enumerable.Range(0, size).Select(_ => CompetitorId.New())];
 
     /// <summary>
     /// Adopts <paramref name="definition"/> over exactly <paramref name="field"/>
@@ -65,10 +65,9 @@ public class MultiTaskDrawPropertyTests
     }
 
     private static ImmutableArray<ClassDefinition> MultiTaskClasses() =>
-        Corpus.All
+        [.. Corpus.All
             .Select(c => c.Definition)
-            .Where(d => d.Phases[0].Rounds.TasksPerRound > 1)
-            .ToImmutableArray();
+            .Where(d => d.Phases[0].Rounds.TasksPerRound > 1)];
 
     private static int MinPerGroupOf(TaskDefinition task, int fieldSize)
     {
@@ -219,11 +218,10 @@ public class MultiTaskDrawPropertyTests
     }
 
     private static string[] Shape(PhaseDrawn drawn) =>
-        drawn.Rounds
+        [.. drawn.Rounds
             .SelectMany(r => r.TaskRounds.Select(tr =>
                 $"{r.Ordinal}.{tr.Ordinal}:{tr.TaskRef}:" +
-                string.Join(";", tr.Groups.Select(g => string.Join(",", g.CompetitorRefs.Select(c => c.Value))))))
-            .ToArray();
+                string.Join(";", tr.Groups.Select(g => string.Join(",", g.CompetitorRefs.Select(c => c.Value))))))];
 
     // ------------------------------------------- property 5: corpus-generic
 

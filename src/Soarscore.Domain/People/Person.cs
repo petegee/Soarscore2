@@ -93,9 +93,9 @@ public sealed record Person
 
     public ClubAffiliation? Club { get; init; }
 
-    public ImmutableHashSet<PersonRole> Roles { get; init; } = ImmutableHashSet<PersonRole>.Empty;
+    public ImmutableHashSet<PersonRole> Roles { get; init; } = [];
 
-    public ImmutableArray<IdentityLink> Identities { get; init; } = ImmutableArray<IdentityLink>.Empty;
+    public ImmutableArray<IdentityLink> Identities { get; init; } = [];
 
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
     public static Person Create(PersonRegistered @event)

@@ -26,7 +26,7 @@ public sealed class ChangePersonContactDetailsHandler(IEventStore eventStore, IC
             return Result<PersonId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
         }
 
-        var (person, version) = loaded.Value;
+        var (_, version) = loaded.Value;
         var decision = Person.ChangeContactDetails(command.Contact, clock.UtcNow);
         if (decision.IsFailure)
         {

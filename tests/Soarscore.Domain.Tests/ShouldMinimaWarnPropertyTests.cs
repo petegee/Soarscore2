@@ -116,7 +116,7 @@ public class ShouldMinimaWarnPropertyTests
         var cursor = 0;
         foreach (var size in sizes)
         {
-            groups.Add(field.Skip(cursor).Take(size).ToList());
+            groups.Add([.. field.Skip(cursor).Take(size)]);
             cursor += size;
         }
 

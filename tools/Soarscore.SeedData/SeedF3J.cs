@@ -41,7 +41,7 @@ internal static class SeedF3J
     // duplicate — the F22/F24 failure shape, where one drifted row still adopts,
     // still runs and still produces a plausible number.
     private static ImmutableArray<LookupRow> LandingRows => // F3J.10.5
-        // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
+                                                            // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
         Rows.UpTo(0, 0)
             .ThenUpTo(0.2m, 100)
             .ThenUpTo(0.4m, 99)
@@ -97,9 +97,9 @@ internal static class SeedF3J
         FlightValidWhen = Predicate.All(
             Predicate.LessThanOrEqual("overflySeconds", 60),                                        // F3J.10.4 "a zero score will be recorded for overflying … by more than one (1) minute"
             Predicate.Is("restedWithin75m", true)),                                    // F3J.5.1 e "the flight is cancelled and recorded as a zero score if,
-                                                                               //   during landing, some part of the model aircraft does not come to
-                                                                               //   rest within 75 metres of the centre of the competitor's
-                                                                               //   designated landing circle"
+                                                                                       //   during landing, some part of the model aircraft does not come to
+                                                                                       //   rest within 75 metres of the centre of the competitor's
+                                                                                       //   designated landing circle"
         Score =
         [
             ScoreTerm.Rate("flightTime", 1, cap: 599),                                 // F3J.10 1 pt/s, cap at 9:59: a 600 reading is a flyaway, never out-scores a landed 9:59; timed to the end of working time (F3J.10.1 c)

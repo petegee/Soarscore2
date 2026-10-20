@@ -160,9 +160,9 @@ internal static class SeedF5kNdc
         Group = new() { MinPerGroup = NumberOrParam.Param("minPerGroup") },    // NZ.7.8(y) states no group minimum (F12); governs the
                                                                                //   draw only — its normalisation sentence is superseded
                                                                                //   by NZ.7.8(mm)(iii)'s raw-sum total
-        // NO normalise (F25): NZ.7.8(mm)(iii) "the sum of the rounds RAW Scores
-        //   only. Do NOT Normalize scores" — there is no normalisation scale
-        //   anywhere in this class.
+                                                                               // NO normalise (F25): NZ.7.8(mm)(iii) "the sum of the rounds RAW Scores
+                                                                               //   only. Do NOT Normalize scores" — there is no normalisation scale
+                                                                               //   anywhere in this class.
         RawScore = new(RoundingMode.Truncate, 0.1m),                           // F12 residual: raw-score rounding unstated; 0.1 s per NZ.7.8(mm)(iv)
         FlightValidWhen = FlightValidWhen,                                     // NZ.7.8(l)(ii)/(iv); 7.8(z)(ii); 7.8(w)(iv)
 

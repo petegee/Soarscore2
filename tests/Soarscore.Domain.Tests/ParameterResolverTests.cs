@@ -14,7 +14,7 @@ namespace Soarscore.Domain.Tests;
 /// </summary>
 public class ParameterResolverTests
 {
-    private static readonly Dictionary<string, MeasuredValue> NoBindings = new();
+    private static readonly Dictionary<string, MeasuredValue> NoBindings = [];
 
     // ---------------------------------------------------------- Number path
 
@@ -78,7 +78,9 @@ public class ParameterResolverTests
         var bindings = new Dictionary<string, MeasuredValue> { ["carryPenalties"] = MeasuredValue.Of(true) };
         var declared = ImmutableArray.Create(new Parameter
         {
-            Name = "carryPenalties", Kind = MeasuredKind.Flag, DefaultValue = MeasuredValue.Of(false)
+            Name = "carryPenalties",
+            Kind = MeasuredKind.Flag,
+            DefaultValue = MeasuredValue.Of(false)
         });
 
         var result = ParameterResolver.ResolveFlag(FlagOrParam.Param("carryPenalties"), bindings, declared);
@@ -91,7 +93,9 @@ public class ParameterResolverTests
     {
         var declared = ImmutableArray.Create(new Parameter
         {
-            Name = "carryPenalties", Kind = MeasuredKind.Flag, DefaultValue = MeasuredValue.Of(false)
+            Name = "carryPenalties",
+            Kind = MeasuredKind.Flag,
+            DefaultValue = MeasuredValue.Of(false)
         });
 
         var result = ParameterResolver.ResolveFlag(FlagOrParam.Param("carryPenalties"), NoBindings, declared);
@@ -125,7 +129,9 @@ public class ParameterResolverTests
     {
         var declared = ImmutableArray.Create(new Parameter
         {
-            Name = "carryPenalties", Kind = MeasuredKind.Flag, DefaultValue = MeasuredValue.Of(5m)
+            Name = "carryPenalties",
+            Kind = MeasuredKind.Flag,
+            DefaultValue = MeasuredValue.Of(5m)
         });
 
         FluentActions.Invoking(() =>

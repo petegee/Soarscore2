@@ -173,10 +173,9 @@ public class TaskRoundRecordingPropertyTests
             var liveRows = Enumerable.Range(0, fieldSize)
                 .Select(i => new LiveRow(
                     i,
-                    world.Entries
+                    [.. world.Entries
                         .Where(p => !p.Spec.Annulled && p.Spec.Where == Noise.None
-                                 && p.Spec.CompetitorIndex % fieldSize == i && AtCoordinate(p))
-                        .ToList()))
+                                 && p.Spec.CompetitorIndex % fieldSize == i && AtCoordinate(p))]))
                 .ToList();
 
             foreach (var row in liveRows)

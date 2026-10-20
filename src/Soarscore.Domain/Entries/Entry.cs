@@ -764,14 +764,14 @@ public sealed record Entry
         ImmutableArray<Flight> flights,
         int sequence,
         Func<Flight, Flight> update) =>
-        flights.Select(flight => flight.Sequence == sequence ? update(flight) : flight).ToImmutableArray();
+        [.. flights.Select(flight => flight.Sequence == sequence ? update(flight) : flight)];
 
     /// <summary>Finds the Measurement matching <paramref name="metric"/> and replaces it via <paramref name="update"/>.</summary>
     private static ImmutableArray<Measurement> ReplaceMeasurement(
         ImmutableArray<Measurement> measurements,
         string metric,
         Func<Measurement, Measurement> update) =>
-        measurements.Select(measurement => measurement.Metric == metric ? update(measurement) : measurement).ToImmutableArray();
+        [.. measurements.Select(measurement => measurement.Metric == metric ? update(measurement) : measurement)];
 
     /// <summary>
     /// Generic replay entry point — same signature <c>EntryProjection.Apply</c>

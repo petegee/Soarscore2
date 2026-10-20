@@ -157,7 +157,6 @@ public class TermBreakdownPropertyTests
 
             var result = FlightSelector.SelectAndScore(
                 entry: null, task: task,
-                parameterBindings: new Dictionary<string, MeasuredValue>(),
                 interpretedFlights: interpreted);
 
             if (result.State != TaskResultState.Valid || result.Selection is null)
@@ -178,49 +177,49 @@ public class TermBreakdownPropertyTests
         ScoreTermRefs.GetTermMetricRef(new RateTerm { MetricRef = "flightTime", Rate = 1 })
             .Should().Be("flightTime");
         ScoreTermRefs.GetTermMetricRef(new LookupTerm
-            { MetricRef = "landingDistance", Rows = [new LookupRow(null, 0)] })
+        { MetricRef = "landingDistance", Rows = [new LookupRow(null, 0)] })
             .Should().Be("landingDistance");
         ScoreTermRefs.GetTermMetricRef(new PiecewiseTerm
-            { MetricRef = "flightTime", Bands = [new Band(null, null, 1)] })
+        { MetricRef = "flightTime", Bands = [new Band(null, null, 1)] })
             .Should().Be("flightTime");
         ScoreTermRefs.GetTermMetricRef(new ConstantTerm { Value = -30 })
             .Should().BeNull();
         ScoreTermRefs.GetTermMetricRef(new ConditionalTerm
+        {
+            When = new Comparison
             {
-                When = new Comparison
-                {
-                    LeftMetricRef = "overflySeconds",
-                    Op = Comparator.EqualTo,
-                    RightValue = MeasuredValue.Of(0m),
-                },
-                Then = new LookupTerm
-                    { MetricRef = "landingDistance", Rows = [new LookupRow(null, 0)] },
-            })
+                LeftMetricRef = "overflySeconds",
+                Op = Comparator.EqualTo,
+                RightValue = MeasuredValue.Of(0m),
+            },
+            Then = new LookupTerm
+            { MetricRef = "landingDistance", Rows = [new LookupRow(null, 0)] },
+        })
             .Should().Be("landingDistance");
         // Then contributes nothing (a bare constant): fall back to Else.
         ScoreTermRefs.GetTermMetricRef(new ConditionalTerm
+        {
+            When = new Comparison
             {
-                When = new Comparison
-                {
-                    LeftMetricRef = "overflySeconds",
-                    Op = Comparator.EqualTo,
-                    RightValue = MeasuredValue.Of(0m),
-                },
-                Then = new ConstantTerm { Value = -30 },
-                Else = new RateTerm { MetricRef = "flightTime", Rate = 1 },
-            })
+                LeftMetricRef = "overflySeconds",
+                Op = Comparator.EqualTo,
+                RightValue = MeasuredValue.Of(0m),
+            },
+            Then = new ConstantTerm { Value = -30 },
+            Else = new RateTerm { MetricRef = "flightTime", Rate = 1 },
+        })
             .Should().Be("flightTime");
         // Neither branch names a metric: null, the ConstantTerm convention.
         ScoreTermRefs.GetTermMetricRef(new ConditionalTerm
+        {
+            When = new Comparison
             {
-                When = new Comparison
-                {
-                    LeftMetricRef = "overflySeconds",
-                    Op = Comparator.EqualTo,
-                    RightValue = MeasuredValue.Of(0m),
-                },
-                Then = new ConstantTerm { Value = -30 },
-            })
+                LeftMetricRef = "overflySeconds",
+                Op = Comparator.EqualTo,
+                RightValue = MeasuredValue.Of(0m),
+            },
+            Then = new ConstantTerm { Value = -30 },
+        })
             .Should().BeNull();
     }
 }

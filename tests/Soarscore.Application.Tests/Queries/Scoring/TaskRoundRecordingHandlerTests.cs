@@ -75,7 +75,7 @@ public class TaskRoundRecordingHandlerTests
 
         // task.Group is null (whole-field, one group), so DrawPhase needs no
         // parameter binding — see Competition.DrawPhase's minPerGroup default.
-        var drawn = competition.DrawPhase(1, ImmutableArray<string>.Empty, Now);
+        var drawn = competition.DrawPhase(1, [], Now);
         drawn.IsSuccess.Should().BeTrue();
         competitionEvents.Add(drawn.Value);
         competition = competition.Apply(drawn.Value);

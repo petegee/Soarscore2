@@ -54,7 +54,7 @@ public sealed class TapeCatalogueHostTests
         // No SeedTapesDirectory set and no SeedCorpusDirectory pointing at the
         // repo (a bare base directory): the host looks under <base>/seed/tapes,
         // finds nothing, and starts empty rather than failing.
-        var (host, catalogue) = BuildHost(new Dictionary<string, string?>());
+        var (host, catalogue) = BuildHost([]);
 
         await host.StartAsync(TestContext.Current.CancellationToken);
 

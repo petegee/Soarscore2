@@ -141,7 +141,7 @@ public class CompetitionEventJsonTests
     // incidentally covered by a uniform one.
     private static PhaseDrawn SamplePhaseDrawnEvent(DateTimeOffset? at = null, string? prescribedBy = null)
     {
-        Round MakeRound(int ordinal, string taskRef)
+        static Round MakeRound(int ordinal, string taskRef)
         {
             var group1 = new Group
             {
@@ -627,7 +627,7 @@ public class CompetitionEventJsonTests
         rereadAssigned.TaskRoundOrdinal.Should().Be(assigned.TaskRoundOrdinal);
         rereadAssigned.GroupRef.Should().Be(assigned.GroupRef);
         rereadAssigned.At.Should().Be(assigned.At);
-        rereadAssigned.Spots.ToArray().Should().Equal(assigned.Spots.ToArray());
+        rereadAssigned.Spots.ToArray().Should().Equal([.. assigned.Spots]);
     }
 
     // lane-assignment.md finding 5's compatibility claim, pinned: Group.Spots

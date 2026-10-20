@@ -72,7 +72,7 @@ public sealed record PilotGroup
 
     public required string Name { get; init; }
 
-    public ImmutableArray<PersonId> Members { get; init; } = ImmutableArray<PersonId>.Empty;
+    public ImmutableArray<PersonId> Members { get; init; } = [];
 
     public DateTimeOffset? DeletedAt { get; init; }
 

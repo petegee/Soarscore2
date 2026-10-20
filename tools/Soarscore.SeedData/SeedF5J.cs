@@ -64,7 +64,7 @@ internal static class SeedF5J
              .Rest(-3);
 
     private static ImmutableArray<LookupRow> LandingRows =>                    // 5.5.11.12 h
-        // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
+                                                                               // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
         Rows.UpTo(0, 0)
             .ThenUpTo(1, 50)
             .ThenUpTo(2, 45)
@@ -108,7 +108,7 @@ internal static class SeedF5J
             Predicate.LessThanOrEqual("overflySeconds", 60),                                        // 5.5.11.12 g "zero score … for overflying by more than one (1) minute"
             Predicate.IsRecorded("startHeight"),   // 5.5.11.7 e
             Predicate.Is("landedWithin75m", true)),                                    // 5.5.11.7 d (WI-1 kanban/in-progress/
-                                                                                 //   f5j-christchurch-parallel-run-witness.md; cf. SeedF5jNdc.cs:107)
+                                                                                       //   f5j-christchurch-parallel-run-witness.md; cf. SeedF5jNdc.cs:107)
 
         // 5.5.11.12 f: "Where the score is negative (below zero), a zero score
         //   will be recorded. Note that any penalty points applied in the round

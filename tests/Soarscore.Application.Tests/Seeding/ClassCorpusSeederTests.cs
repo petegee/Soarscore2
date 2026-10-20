@@ -76,7 +76,7 @@ public class ClassCorpusSeederTests
             "the seeder sends every file again and relies on the publish command's own idempotency");
         eventStore.Streams.Should().HaveCount(streamsAfterFirst,
             "republishing identical content appends nothing — no new streams after the second pass");
-  }
+    }
 
     // -------------------------------------------------------- failure paths
 

@@ -31,7 +31,7 @@ public class PhaseAggregatorPropertyTests
         {
             var rounds = Enumerable.Range(1, t.roundCount)
                 .Select(r => new RoundData(r,
-                    ImmutableArray.Create(new TaskRoundData(1, "A", TaskRoundState.Complete))))
+                    [new TaskRoundData(1, "A", TaskRoundState.Complete)]))
                 .ToImmutableArray();
 
             var allScores = Enumerable.Range(1, t.roundCount)
@@ -75,9 +75,7 @@ public class PhaseAggregatorPropertyTests
         .Sample(t =>
         {
             var rounds = Enumerable.Range(1, t.roundsPerTask)
-                .Select(r => new RoundData(r, ImmutableArray.Create(
-                    new TaskRoundData(1, "A", TaskRoundState.Complete),
-                    new TaskRoundData(2, "B", TaskRoundState.Complete))))
+                .Select(r => new RoundData(r, [new TaskRoundData(1, "A", TaskRoundState.Complete), new TaskRoundData(2, "B", TaskRoundState.Complete)]))
                 .ToImmutableArray();
 
             var allScores = new Dictionary<string, TaskRoundScore>();
@@ -144,7 +142,7 @@ public class PhaseAggregatorPropertyTests
         {
             var rounds = Enumerable.Range(1, t.roundCount)
                 .Select(r => new RoundData(r,
-                    ImmutableArray.Create(new TaskRoundData(1, "A", TaskRoundState.Complete))))
+                    [new TaskRoundData(1, "A", TaskRoundState.Complete)]))
                 .ToImmutableArray();
 
             var allScores = Enumerable.Range(1, t.roundCount)
@@ -178,9 +176,7 @@ public class PhaseAggregatorPropertyTests
         .Sample(t =>
         {
             var rounds = Enumerable.Range(1, t.roundsPerTask)
-                .Select(r => new RoundData(r, ImmutableArray.Create(
-                    new TaskRoundData(1, "A", TaskRoundState.Complete),
-                    new TaskRoundData(2, "B", TaskRoundState.Complete))))
+                .Select(r => new RoundData(r, [new TaskRoundData(1, "A", TaskRoundState.Complete), new TaskRoundData(2, "B", TaskRoundState.Complete)]))
                 .ToImmutableArray();
 
             var allScores = new Dictionary<string, TaskRoundScore>();
@@ -222,7 +218,7 @@ public class PhaseAggregatorPropertyTests
         {
             var rounds = Enumerable.Range(1, t.roundCount)
                 .Select(r => new RoundData(r,
-                    ImmutableArray.Create(new TaskRoundData(1, "A", TaskRoundState.Complete))))
+                    [new TaskRoundData(1, "A", TaskRoundState.Complete)]))
                 .ToImmutableArray();
 
             var allScores = Enumerable.Range(1, t.roundCount)
@@ -255,7 +251,7 @@ public class PhaseAggregatorPropertyTests
         ImmutableArray<TaskRoundScore> dropped,
         out List<TaskRoundScore> kept)
     {
-        kept = all.ToList();
+        kept = [.. all];
         foreach (var d in dropped)
         {
             if (!kept.Remove(d))
@@ -269,7 +265,7 @@ public class PhaseAggregatorPropertyTests
         Ordinal = 1,
         Type = PhaseType.Preliminary,
         Validity = new ValidityRule { MinRounds = 1 },
-        Drops = ImmutableArray.Create(policy),
-        Tasks = ImmutableArray<TaskDefinition>.Empty,
+        Drops = [policy],
+        Tasks = [],
     };
 }

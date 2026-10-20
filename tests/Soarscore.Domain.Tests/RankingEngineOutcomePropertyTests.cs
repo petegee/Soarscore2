@@ -83,17 +83,16 @@ public class RankingEngineOutcomePropertyTests
         var builder = ImmutableArray.CreateBuilder<Entry>(raw.Length);
         for (var i = 0; i < raw.Length; i++)
         {
-            var e = raw[i];
+            var (Score, Cells, Position, Disq, OrderKey, Cut) = raw[i];
             builder.Add(new Entry(
-                $"C{i}", e.Score, e.Score + e.Cells.Sum(), e.Cells.Max(),
-                e.Position, e.Disq, e.OrderKey, e.Cut));
+                $"C{i}", Score, Score + Cells.Sum(), Cells.Max(),
+                Position, Disq, OrderKey, Cut));
         }
         return builder.MoveToImmutable();
     }
 
     private static ImmutableArray<FinalCompetitorScore> ToScores(ImmutableArray<Entry> entries) =>
-        entries.Select(e => new FinalCompetitorScore(e.Ref, e.Score, e.PreDrop, e.BestDropped, e.Disqualified))
-            .ToImmutableArray();
+        [.. entries.Select(e => new FinalCompetitorScore(e.Ref, e.Score, e.PreDrop, e.BestDropped, e.Disqualified))];
 
     private static ImmutableDictionary<string, int> ToPositions(ImmutableArray<Entry> entries) =>
         entries.ToImmutableDictionary(e => e.Ref, e => e.Position);
@@ -103,7 +102,7 @@ public class RankingEngineOutcomePropertyTests
     /// (deterministic in the sample, no ambient randomness).
     /// </summary>
     private static List<Entry> Permute(IReadOnlyList<Entry> members) =>
-        members.OrderBy(e => e.OrderKey).ThenBy(e => e.Ref).ToList();
+        [.. members.OrderBy(e => e.OrderKey).ThenBy(e => e.Ref)];
 
     /// <summary>Strict recorded ordering: 1..n over the permutation.</summary>
     private static ResolvedTieBreakOutcome StrictOutcome(
@@ -170,8 +169,8 @@ public class RankingEngineOutcomePropertyTests
 
             var outcomes = baseline.PendingTieBreaks
                 .Select(g => strict
-                    ? StrictOutcome(halt, g.CompetitorRefs.Select(r => entries.Single(e => e.Ref == r)).ToList())
-                    : TiedOutcome(halt, g.CompetitorRefs.Select(r => entries.Single(e => e.Ref == r)).ToList()))
+                    ? StrictOutcome(halt, [.. g.CompetitorRefs.Select(r => entries.Single(e => e.Ref == r))])
+                    : TiedOutcome(halt, [.. g.CompetitorRefs.Select(r => entries.Single(e => e.Ref == r))]))
                 .ToImmutableArray();
 
             var resolved = RankingEngine.Rank(
@@ -292,7 +291,7 @@ public class RankingEngineOutcomePropertyTests
             // (5) no recorded outcomes: identical placings and pendings.
             var empty = RankingEngine.Rank(
                 scores, null, null,
-                new TieBreakContext(policy, positions, ImmutableArray<ResolvedTieBreakOutcome>.Empty));
+                new TieBreakContext(policy, positions, []));
             empty.Placings.Should().Equal(baseline.Placings);
             empty.PendingTieBreaks.Should().BeEquivalentTo(baseline.PendingTieBreaks);
 
@@ -315,7 +314,7 @@ public class RankingEngineOutcomePropertyTests
                 var outsider = active.Select(e => e.Ref).FirstOrDefault(r => !refs.Contains(r));
                 var wrongRefs = outsider is not null
                     ? refs.Skip(1).Append(outsider).ToList()
-                    : refs.SkipLast(1).ToList();
+                    : [.. refs.SkipLast(1)];
                 var map = ImmutableDictionary.CreateBuilder<string, int>();
                 for (var i = 0; i < wrongRefs.Count; i++)
                     map[wrongRefs[i]] = i + 1;

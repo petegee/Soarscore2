@@ -69,7 +69,7 @@ internal static class SeedF3K
         Code = "C",
         Name = "All up, last down",                                            // F3K.11.3
         Metrics = [.. FlightMetrics, Metric.Flag("launchedOnSignal", whenNotRecorded: true)],  // F3K.11.3 — the early/>3 s-late launch zero is what is
-                                                                                            //   recorded; absence ⇒ launched on the signal
+                                                                                               //   recorded; absence ⇒ launched on the signal
         Flights = new AllFlights(),
         Timing = new()
         {

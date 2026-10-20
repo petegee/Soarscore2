@@ -70,9 +70,6 @@ public class CompetitionProjectionPropertyTests
             RegisteredAt = at,
         };
         var group = new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [CompetitorId.New()] };
-        var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = "A", Groups = [group] };
-        var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
-        var draw = new Draw { CreatedAt = at, Status = "Accepted" };
         var penalty = new Penalty { InfractionType = "late launch", Scope = PenaltyScope.TaskRound };
         var rulesAmendment = new RulesAmendment
         {

@@ -56,7 +56,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         return new ReadingScale
         {
             Unit = tape.Unit,
-            Marks = tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading)).ToImmutableArray(),
+            Marks = [.. tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading))],
             OffScaleReading = tape.OffTapeReading,
         };
     }
@@ -263,7 +263,12 @@ public sealed class LandingTapeDeclaredScaleSteps
         // flight time. Pilot 2's 598 is the group's best raw.
         var expected = new Dictionary<int, decimal>
         {
-            [1] = 500m, [2] = 598m, [3] = 590m, [4] = 575m, [5] = 540m, [6] = 500m,
+            [1] = 500m,
+            [2] = 598m,
+            [3] = 590m,
+            [4] = 575m,
+            [5] = 540m,
+            [6] = 500m,
         };
         var view = (await FetchGroupViewAsync());
         foreach (var (pilot, pre) in expected)
@@ -281,7 +286,12 @@ public sealed class LandingTapeDeclaredScaleSteps
         // F3J.10.11 Truncate-0.1 over the 598 winner: exact decimals.
         var expected = new Dictionary<int, decimal>
         {
-            [1] = 836.1m, [2] = 1000m, [3] = 986.6m, [4] = 961.5m, [5] = 903.0m, [6] = 836.1m,
+            [1] = 836.1m,
+            [2] = 1000m,
+            [3] = 986.6m,
+            [4] = 961.5m,
+            [5] = 903.0m,
+            [6] = 836.1m,
         };
         var view = await FetchGroupViewAsync();
         view.WinnerRef.Should().Be(_competitors[1]);

@@ -135,7 +135,7 @@ public class ScoringCorpusPropertyTests
         var phaseDefinition = definition.Phases[0];
         var rounds = Math.Min(Rounds, phaseDefinition.Rounds.MaxRounds ?? Rounds);
         var taskRefs = phaseDefinition.Rounds.Kind == CompositionKind.ChooseFromCatalogue
-            ? phaseDefinition.Tasks.Take(rounds).Select(t => t.Code).ToImmutableArray()
+            ? [.. phaseDefinition.Tasks.Take(rounds).Select(t => t.Code)]
             : ImmutableArray<string>.Empty;
 
         var drawn = competition.DrawPhase(rounds, taskRefs, Now);

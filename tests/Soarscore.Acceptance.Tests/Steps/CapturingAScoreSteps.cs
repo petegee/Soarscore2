@@ -40,13 +40,13 @@ public sealed class CapturingAScoreSteps
     private string? _classContentHash;
     private CompetitionId _competitionId;
     private readonly List<CompetitorId> _competitors = [];
-    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = new();
+    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = [];
     private EntryId _entryId;
 
     // Populated by the amend scenario's full-flight When step, keyed by
     // competitor ordinal — the correction must be assertable back against the
     // specific entry it was made on, not the last entry opened.
-    private readonly Dictionary<int, EntryId> _entryIds = new();
+    private readonly Dictionary<int, EntryId> _entryIds = [];
 
     // Populated by the refused-penalty scenario's When step, read by its Then.
     private HttpResponseMessage? _rawResponse;

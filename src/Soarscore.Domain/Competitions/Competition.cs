@@ -727,7 +727,7 @@ public sealed record Competition
     // precedent; the log keeps every rejected draw even though this fold
     // forgets them.
     public Competition Apply(DrawRejected @event) =>
-        this with { Phases = Phases.Where(p => p.Ordinal != @event.PhaseOrdinal).ToImmutableArray() };
+        this with { Phases = [.. Phases.Where(p => p.Ordinal != @event.PhaseOrdinal)] };
 
     public Competition Apply(RulesAmended @event)
     {
@@ -813,9 +813,7 @@ public sealed record Competition
             @event.PhaseOrdinal, @event.RoundOrdinal, @event.TaskRoundOrdinal,
             taskRound => taskRound with
             {
-                Groups = taskRound.Groups
-                    .Select(g => g.Id == @event.GroupRef ? g with { Spots = @event.Spots } : g)
-                    .ToImmutableArray(),
+                Groups = [.. taskRound.Groups.Select(g => g.Id == @event.GroupRef ? g with { Spots = @event.Spots } : g)],
             });
     }
 
@@ -1419,14 +1417,13 @@ public sealed record Competition
                         Ordinal = taskIndex + 1,
                         State = TaskRoundState.Drawn,
                         TaskRef = resolvedTaskRefs[taskRoundIndex],
-                        Groups = groupedTaskRounds[taskRoundIndex]
+                        Groups = [.. groupedTaskRounds[taskRoundIndex]
                             .Select((members, groupIndex) => new Group
                             {
                                 Id = GroupId.New(),
                                 Ordinal = groupIndex + 1,
                                 CompetitorRefs = members,
-                            })
-                            .ToImmutableArray(),
+                            })],
                     };
                 })],
             })
@@ -1639,14 +1636,13 @@ public sealed record Competition
                         Ordinal = taskIndex + 1,
                         State = TaskRoundState.Drawn,
                         TaskRef = resolvedTaskRefs[taskRoundIndex],
-                        Groups = groupsByTaskRound[taskRoundIndex]
+                        Groups = [.. groupsByTaskRound[taskRoundIndex]
                             .Select((group, groupIndex) => new Group
                             {
                                 Id = GroupId.New(),
                                 Ordinal = groupIndex + 1,
                                 CompetitorRefs = [.. group.Competitors],
-                            })
-                            .ToImmutableArray(),
+                            })],
                     };
                 })],
             })
@@ -3484,10 +3480,9 @@ public sealed record Competition
 
         HashSet<CompetitorId> currentMemberIds = linked is null
             ? []
-            : ProtectionGroupMemberships
+            : [.. ProtectionGroupMemberships
                 .Where(m => m.GroupRef == linked.Id)
-                .Select(m => m.CompetitorRef)
-                .ToHashSet();
+                .Select(m => m.CompetitorRef)];
 
         var missing = live
             .Where(x => !currentMemberIds.Contains(x.Membership.CompetitorRef))

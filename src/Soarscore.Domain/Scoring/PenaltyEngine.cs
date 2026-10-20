@@ -254,7 +254,7 @@ public static class PenaltyEngine
             .ToList();
 
         if (active.Count == 0)
-            return new HashSet<PenaltyDefinition>(contributions.Keys);  // all survive
+            return [.. contributions.Keys];  // all survive
 
         // Build per-group view: groupName → list of (definition, contribution)
         var groups = new Dictionary<string, List<(PenaltyDefinition Def, decimal Contribution)>>();
@@ -265,7 +265,7 @@ public static class PenaltyEngine
             {
                 if (!groups.TryGetValue(groupName, out var list))
                 {
-                    list = new List<(PenaltyDefinition, decimal)>();
+                    list = [];
                     groups[groupName] = list;
                 }
                 list.Add((def, info.TotalDeduction));

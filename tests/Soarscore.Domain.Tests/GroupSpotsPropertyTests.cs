@@ -106,7 +106,7 @@ public class GroupSpotsPropertyTests
         // assigned). Withdrawal never touches it — vacancy is read-side (D4).
         public Dictionary<int, List<GroupSpot>> Assigned { get; } = [];
 
-        public List<CompetitorId> Live => Drawn.Where(d => !Withdrawn.Contains(d)).ToList();
+        public List<CompetitorId> Live => [.. Drawn.Where(d => !Withdrawn.Contains(d))];
     }
 
     private static Competition SampleCompetition()
@@ -146,9 +146,7 @@ public class GroupSpotsPropertyTests
 
     /// <summary>A full would-be-valid mapping over the live members, as-given order scrambled by the permutation, distinct positive (SpotBase-offset, so sometimes non-contiguous) spots.</summary>
     private static List<GroupSpot> Mapping(List<CompetitorId> live, int[] perm, int spotBase) =>
-        perm.Where(i => i < live.Count)
-            .Select((liveIndex, position) => new GroupSpot(live[liveIndex], spotBase + position))
-            .ToList();
+        [.. perm.Where(i => i < live.Count).Select((liveIndex, position) => new GroupSpot(live[liveIndex], spotBase + position))];
 
     [Fact]
     public void P1_a_spot_assignment_is_a_whole_replaced_bijection_that_dies_with_the_draw()
@@ -210,148 +208,148 @@ public class GroupSpotsPropertyTests
                 switch (op.Kind)
                 {
                     case OpKind.Valid:
-                    {
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
+                        {
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 
-                        result.IsSuccess.Should().BeTrue(result.Code ?? "assignment succeeded");
-                        competition = competition.Apply(result.Value);
+                            result.IsSuccess.Should().BeTrue(result.Code ?? "assignment succeeded");
+                            competition = competition.Apply(result.Value);
 
-                        var assigned = GroupOf(competition, op.TargetRound, groupRef);
+                            var assigned = GroupOf(competition, op.TargetRound, groupRef);
 
-                        // (a) after every success: exactly a bijection between
-                        // the live members and distinct positive integers.
-                        IsBijection(assigned.Spots, live).Should().BeTrue();
+                            // (a) after every success: exactly a bijection between
+                            // the live members and distinct positive integers.
+                            IsBijection(assigned.Spots, live).Should().BeTrue();
 
-                        // (c)'s mechanics: the fold is the new list verbatim —
-                        // as given, no reordering, nothing of the first left.
-                        assigned.Spots.ToArray().Should().Equal(commanded);
+                            // (c)'s mechanics: the fold is the new list verbatim —
+                            // as given, no reordering, nothing of the first left.
+                            assigned.Spots.ToArray().Should().Equal(commanded);
 
-                        model.Assigned[op.TargetRound] = [.. commanded];
-                        break;
-                    }
+                            model.Assigned[op.TargetRound] = [.. commanded];
+                            break;
+                        }
 
                     case OpKind.UnknownCompetitor:
                     case OpKind.WithdrawnCompetitor:
-                    {
-                        // Same defect, different provenance: neither id is a
-                        // live member. Withdrawn falls back to unknown when the
-                        // generated competition has no withdrawal to point at.
-                        var competitorRef = op.Kind == OpKind.WithdrawnCompetitor && model.Withdrawn.Count > 0
-                            ? model.Withdrawn.ElementAt(op.Index % model.Withdrawn.Count)
-                            : CompetitorId.New();
+                        {
+                            // Same defect, different provenance: neither id is a
+                            // live member. Withdrawn falls back to unknown when the
+                            // generated competition has no withdrawal to point at.
+                            var competitorRef = op.Kind == OpKind.WithdrawnCompetitor && model.Withdrawn.Count > 0
+                                ? model.Withdrawn.ElementAt(op.Index % model.Withdrawn.Count)
+                                : CompetitorId.New();
 
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
-                        commanded[op.Index % commanded.Count] =
-                            commanded[op.Index % commanded.Count] with { CompetitorRef = competitorRef };
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
+                            commanded[op.Index % commanded.Count] =
+                                commanded[op.Index % commanded.Count] with { CompetitorRef = competitorRef };
 
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.competitorNotInGroup");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.competitorNotInGroup");
+                            break;
+                        }
 
                     case OpKind.RepeatedCompetitor:
-                    {
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
-                        var last = commanded.Count - 1;
-                        commanded[last] = commanded[last] with { CompetitorRef = commanded[0].CompetitorRef };
+                        {
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
+                            var last = commanded.Count - 1;
+                            commanded[last] = commanded[last] with { CompetitorRef = commanded[0].CompetitorRef };
 
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.competitorRepeated");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.competitorRepeated");
+                            break;
+                        }
 
                     case OpKind.RepeatedSpot:
-                    {
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
-                        var last = commanded.Count - 1;
-                        commanded[last] = commanded[last] with { Spot = commanded[0].Spot };
+                        {
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
+                            var last = commanded.Count - 1;
+                            commanded[last] = commanded[last] with { Spot = commanded[0].Spot };
 
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.spotDuplicated");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.spotDuplicated");
+                            break;
+                        }
 
                     case OpKind.InvalidSpot:
-                    {
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
-                        commanded[0] = commanded[0] with { Spot = -1 - (op.Index % 3) };
+                        {
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
+                            commanded[0] = commanded[0] with { Spot = -1 - (op.Index % 3) };
 
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.spotInvalid");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.spotInvalid");
+                            break;
+                        }
 
                     case OpKind.MissingMember:
-                    {
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
-                        commanded.RemoveAt(commanded.Count - 1);
+                        {
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
+                            commanded.RemoveAt(commanded.Count - 1);
 
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.memberMissing");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.memberMissing");
+                            break;
+                        }
 
                     case OpKind.EmptyList:
-                    {
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, [], Now);
+                        {
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, [], Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.assignmentsEmpty");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.assignmentsEmpty");
+                            break;
+                        }
 
                     case OpKind.UnknownGroup:
-                    {
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
+                        {
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
 
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, GroupId.New(), commanded, Now);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, GroupId.New(), commanded, Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.groupNotFound");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.groupNotFound");
+                            break;
+                        }
 
                     case OpKind.UnknownTaskRound:
-                    {
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
+                        {
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
 
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 99, groupRef, commanded, Now);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 99, groupRef, commanded, Now);
 
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.taskRoundNotFound");
-                        break;
-                    }
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.taskRoundNotFound");
+                            break;
+                        }
 
                     case OpKind.AnnulRound:
-                    {
-                        competition = competition.Apply(
-                            new TaskRoundAnnulled(0, op.TargetRound, 1, "found faulty", Now));
+                        {
+                            competition = competition.Apply(
+                                new TaskRoundAnnulled(0, op.TargetRound, 1, "found faulty", Now));
 
-                        var commanded = Mapping(live, op.Perm, op.SpotBase);
-                        var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
+                            var commanded = Mapping(live, op.Perm, op.SpotBase);
+                            var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 
-                        // (b): the annulled round refuses with its stable code.
-                        result.IsFailure.Should().BeTrue();
-                        result.Code.Should().Be("assignSpots.taskRoundAnnulled");
+                            // (b): the annulled round refuses with its stable code.
+                            result.IsFailure.Should().BeTrue();
+                            result.Code.Should().Be("assignSpots.taskRoundAnnulled");
 
-                        // Reopen so later ops see a live round again — the
-                        // surviving assignments (the annul/reopen cycle never
-                        // touches Spots) are asserted by the lockstep below.
-                        competition = competition.Apply(
-                            new TaskRoundReopened(0, op.TargetRound, 1, "annulled in error", Now));
-                        break;
-                    }
+                            // Reopen so later ops see a live round again — the
+                            // surviving assignments (the annul/reopen cycle never
+                            // touches Spots) are asserted by the lockstep below.
+                            competition = competition.Apply(
+                                new TaskRoundReopened(0, op.TargetRound, 1, "annulled in error", Now));
+                            break;
+                        }
                 }
 
                 if (op.Kind is not (OpKind.Valid or OpKind.AnnulRound))
@@ -445,7 +443,7 @@ public class GroupSpotsPropertyTests
 
             var view = RecordingCore.ComputeGroupViews(
                 competition, 0, 1, 1,
-                competition.Phases[0].Rounds.SelectMany(r => r.TaskRounds[0].Groups).ToImmutableArray(),
+                [.. competition.Phases[0].Rounds.SelectMany(r => r.TaskRounds[0].Groups)],
                 new Dictionary<EntryId, Entry>(),
                 taskDefinition.Metrics,
                 FlightMetricResolution.ReferencedMetrics(taskDefinition),

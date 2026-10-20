@@ -91,10 +91,10 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
     }
 
     private static List<Round> OrderedRounds(Competition competition) =>
-        competition.Phases.Single().Rounds.OrderBy(r => r.Ordinal).ToList();
+        [.. competition.Phases.Single().Rounds.OrderBy(r => r.Ordinal)];
 
     private static IReadOnlyList<TaskRound> OrderedTaskRounds(Round round) =>
-        round.TaskRounds.OrderBy(t => t.Ordinal).ToList();
+        [.. round.TaskRounds.OrderBy(t => t.Ordinal)];
 
     // ---- shape assertions shared by the generated and prescribed legs -------
 
@@ -133,10 +133,9 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
     // Sizes and counts only, for comparing two different fields (generated vs
     // prescribed) without comparing their member identities.
     private static List<string> GroupSizeShape(Competition competition) =>
-        OrderedRounds(competition)
+        [.. OrderedRounds(competition)
             .SelectMany(OrderedTaskRounds)
-            .Select(t => string.Join(",", t.Groups.Select(g => g.CompetitorRefs.Length)))
-            .ToList();
+            .Select(t => string.Join(",", t.Groups.Select(g => g.CompetitorRefs.Length)))];
 
     // ---- capture helpers --------------------------------------------------
 
@@ -361,7 +360,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
     }
 
     private static List<CompetitorId> Rotate(List<CompetitorId> source, int by) =>
-        source.Skip(by % source.Count).Concat(source.Take(by % source.Count)).ToList();
+        [.. source.Skip(by % source.Count), .. source.Take(by % source.Count)];
 }
 
 [Trait("Category", "Storage")]

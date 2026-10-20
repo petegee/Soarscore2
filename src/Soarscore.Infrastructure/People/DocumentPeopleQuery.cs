@@ -64,7 +64,7 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
 
         await using var session = sessions.QuerySession();
         var all = await session.Query<PersonSummary>().ToListAsync(cancellationToken);
-        return all.Where(p => ids.Contains(p.Id)).ToList();
+        return [.. all.Where(p => ids.Contains(p.Id))];
     }
 
     // authentication-and-authorisation.md WI-8 — the D2 identity resolution
@@ -135,6 +135,6 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
         var rows = await session.Query<PilotGroupSummaryDocument>()
             .Where(d => d.OwnerId == owner.Value)
             .ToListAsync(cancellationToken);
-        return rows.Select(d => d.ToSummary()).ToList();
+        return [.. rows.Select(d => d.ToSummary())];
     }
 }

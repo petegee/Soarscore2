@@ -61,7 +61,7 @@ public sealed class GetCompetitionRosterHandler(IEventStore eventStore, IPeopleQ
         var competition = loaded.Value.Competition;
 
         var namesByPerson = (await peopleQuery.FindByIdsAsync(
-                competition.Competitors.Select(c => c.PersonRef).ToImmutableArray(), cancellationToken))
+                [.. competition.Competitors.Select(c => c.PersonRef)], cancellationToken))
             .ToDictionary(p => p.Id, p => p.Name);
 
         var entries = competition.Competitors

@@ -25,7 +25,7 @@ public sealed class ConfigureBackToBackPolicyHandler(IEventStore eventStore, ICl
             return Result<CompetitionId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
         }
 
-        var (competition, version) = loaded.Value;
+        var (_, version) = loaded.Value;
         var decision = Competition.ConfigureBackToBackPolicy(command.AllowBackToBacks, command.By, clock.UtcNow);
         if (decision.IsFailure)
         {

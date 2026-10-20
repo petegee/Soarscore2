@@ -46,7 +46,7 @@ public sealed class SeeingWhatIsRecordedSteps
 
     private CompetitionId _competitionId;
     private GroupId _groupRef;
-    private List<CompetitorId> _competitors = [];
+    private readonly List<CompetitorId> _competitors = [];
 
     private CompetitorId _neverEntered = default!;
     private CompetitorId _enteredNotFlown = default!;

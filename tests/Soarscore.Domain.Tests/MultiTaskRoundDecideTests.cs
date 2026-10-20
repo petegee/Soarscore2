@@ -44,7 +44,7 @@ public class MultiTaskRoundDecideTests
 
         CompetitorId[][] aGroups = [[c[0], c[1], c[2], c[3], c[4], c[5]], [c[6], c[7], c[8], c[9], c[10], c[11]]];
         CompetitorId[][] bGroups = [[c[0], c[1], c[2]], [c[3], c[4], c[5]], [c[6], c[7], c[8]], [c[9], c[10], c[11]]];
-        CompetitorId[][] cGroups = [c.ToArray()];
+        CompetitorId[][] cGroups = [[.. c]];
 
         var drawn = competition.PrescribeDraw(
             [new PrescribedRound(null, [], [
@@ -154,7 +154,10 @@ public class MultiTaskRoundDecideTests
         var (competition, _) = DrawnF3BRound();
         var declared = ImmutableArray.Create(new DeclaredResult
         {
-            CompetitorRef = CompetitorId.New(), Aggregate = 1000m, Placing = 1, Promoted = false,
+            CompetitorRef = CompetitorId.New(),
+            Aggregate = 1000m,
+            Placing = 1,
+            Promoted = false,
         });
 
         competition = competition.Apply(competition.CompleteTaskRound(0, 1, 1, Now).Value);

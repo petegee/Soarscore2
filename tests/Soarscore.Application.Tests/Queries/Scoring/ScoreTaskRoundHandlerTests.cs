@@ -110,7 +110,7 @@ public class ScoreTaskRoundHandlerTests
 
         // task.Group is null (whole-field, one group), so DrawPhase needs no
         // parameter binding — see Competition.DrawPhase's minPerGroup default.
-        var drawn = competition.DrawPhase(1, ImmutableArray<string>.Empty, Now);
+        var drawn = competition.DrawPhase(1, [], Now);
         drawn.IsSuccess.Should().BeTrue();
         competitionEvents.Add(drawn.Value);
         competition = competition.Apply(drawn.Value);
@@ -842,8 +842,8 @@ public class ScoreTaskRoundHandlerTests
         var row = new CompetitorTaskResultView(
             CompetitorId.New(), ReflightRole.Original, TaskResultState.Valid,
             600m, 600m,
-            ImmutableArray<PendingFlightDiagnostic>.Empty,
-            ImmutableArray<FlightScoreView>.Empty,
+            [],
+            [],
             [new ScoreWarningView("score.windowSumExceeded", "Entry c in group g: flight-time sum 600s reaches the 600s working time (task D)")]);
 
         var options = new System.Text.Json.JsonSerializerOptions
@@ -871,7 +871,7 @@ public class ScoreTaskRoundHandlerTests
         // Old payload (pre-story, no warnings array) still reads — default,
         // never throws; IsDefaultOrEmpty treats it as empty at the boundary.
         var cleanJson = System.Text.Json.JsonSerializer.Serialize(
-            row with { Warnings = ImmutableArray<ScoreWarningView>.Empty }, options);
+            row with { Warnings = [] }, options);
         var node = System.Text.Json.Nodes.JsonNode.Parse(cleanJson)!.AsObject();
         node.Remove("warnings").Should().BeTrue();
         var oldJson = node.ToJsonString();

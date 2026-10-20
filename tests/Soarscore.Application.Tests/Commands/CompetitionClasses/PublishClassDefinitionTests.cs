@@ -93,9 +93,7 @@ public class PublishClassDefinitionTests
         var dispatcher = BuildDispatcher(eventStore, new FakeClock(DateTimeOffset.UtcNow));
         var tooManyParameters = ValidDefinition with
         {
-            Parameters = Enumerable.Range(0, ClassDefinitionIngestion.MaxParametersPerDefinition + 1)
-                .Select(i => new Parameter { Name = $"p{i}" })
-                .ToImmutableArray(),
+            Parameters = [.. Enumerable.Range(0, ClassDefinitionIngestion.MaxParametersPerDefinition + 1).Select(i => new Parameter { Name = $"p{i}" })],
         };
 
         var result = await dispatcher.SendAsync(new PublishClassDefinition(tooManyParameters), TestContext.Current.CancellationToken);

@@ -252,11 +252,10 @@ public class PhaseDrawnDecideTests
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
 
         static CompetitorId[][] Membership(PhaseDrawn drawn) =>
-            drawn.Rounds
+            [.. drawn.Rounds
                 .SelectMany(r => r.TaskRounds)
                 .SelectMany(tr => tr.Groups)
-                .Select(g => g.CompetitorRefs.ToArray())
-                .ToArray();
+                .Select(g => g.CompetitorRefs.ToArray())];
 
         var first = competition.DrawPhase(3, [], DateTimeOffset.UtcNow);
         var second = competition.DrawPhase(3, [], DateTimeOffset.UtcNow);

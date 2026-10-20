@@ -42,7 +42,7 @@ public sealed class TurnaroundWindowWarningsSteps
     private string? _classContentHash;
     private CompetitionId _competitionId;
     private readonly List<CompetitorId> _competitors = [];
-    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = new();
+    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = [];
     private List<GroupScoreView>? _views;
 
     // ---------------------------------------------------------------- Given

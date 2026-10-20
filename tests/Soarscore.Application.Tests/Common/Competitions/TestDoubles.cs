@@ -65,10 +65,9 @@ internal sealed class FakeEventStore : IEventStore
     {
         var stream = _streams.GetValueOrDefault(streamId) ?? [];
         var actors = _actors.GetValueOrDefault(streamId) ?? [];
-        IReadOnlyList<RecordedEvent> slice = stream
+        IReadOnlyList<RecordedEvent> slice = [.. stream
             .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e))
-            .Skip((int)fromVersion)
-            .ToList();
+            .Skip((int)fromVersion)];
         return Task.FromResult(Result<IReadOnlyList<RecordedEvent>>.Success(slice));
     }
 
@@ -108,7 +107,7 @@ internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
             query = query.Where(c => c.ClassContentHash == classContentHash);
         }
 
-        return Task.FromResult<IReadOnlyList<CompetitionSummary>>(query.ToList());
+        return Task.FromResult<IReadOnlyList<CompetitionSummary>>([.. query]);
     }
 
     // WI-5 port addition (authentication-and-authorisation.md). A seeded

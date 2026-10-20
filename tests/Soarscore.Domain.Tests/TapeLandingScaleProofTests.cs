@@ -131,7 +131,7 @@ public class TapeLandingScaleProofTests
         return new ReadingScale
         {
             Unit = tape.Unit,
-            Marks = tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading)).ToImmutableArray(),
+            Marks = [.. tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading))],
             OffScaleReading = tape.OffTapeReading,
         };
     }
@@ -142,7 +142,7 @@ public class TapeLandingScaleProofTests
         return new ReadingScale
         {
             Unit = tape.Unit,
-            Marks = tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading)).ToImmutableArray(),
+            Marks = [.. tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading))],
             OffScaleReading = tape.OffTapeReading,
         };
     }
@@ -159,7 +159,7 @@ public class TapeLandingScaleProofTests
         return new ReadingScale
         {
             Unit = tape.Unit,
-            Marks = tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading)).ToImmutableArray(),
+            Marks = [.. tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading))],
             OffScaleReading = tape.OffTapeReading,
         };
     }
@@ -174,7 +174,7 @@ public class TapeLandingScaleProofTests
         return new ReadingScale
         {
             Unit = tape.Unit,
-            Marks = tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading)).ToImmutableArray(),
+            Marks = [.. tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading))],
             OffScaleReading = tape.OffTapeReading,
         };
     }
@@ -223,7 +223,7 @@ public class TapeLandingScaleProofTests
             Group: null, Normalise: null, ValidWhen: null, FlightValidWhen: null,
             RawScore: null, Reflight: null,
             Score: score,
-            ScoreNormalised: ImmutableArray<ScoreTerm>.Empty);
+            ScoreNormalised: []);
 
     private static Dictionary<string, MeasuredValue> BaseMetrics(decimal landingDistance) => new()
     {
@@ -336,7 +336,7 @@ public class TapeLandingScaleProofTests
              var scale = new ReadingScale
              {
                  Unit = "m",
-                 Marks = bounds.Select((b, i) => new ScaleMark(b, 1000m + i)).ToImmutableArray(),
+                 Marks = [.. bounds.Select((b, i) => new ScaleMark(b, 1000m + i))],
                  OffScaleReading = 0m,
              };
              var classBounds = bounds.Where((_, i) => i % 2 == 0).ToArray();
@@ -370,11 +370,30 @@ public class TapeLandingScaleProofTests
         var f5j = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
         var expected = new Dictionary<decimal, decimal>
         {
-            [100] = 50, [99] = 50, [98] = 50, [97] = 50, [96] = 50,
-            [95] = 45, [94] = 45, [93] = 45, [92] = 45, [91] = 45,
-            [90] = 40, [85] = 35, [80] = 30, [75] = 25, [70] = 20,
-            [65] = 15, [60] = 10, [55] = 5, [50] = 0, [45] = 0,
-            [40] = 0, [35] = 0, [30] = 0, [0] = 0,
+            [100] = 50,
+            [99] = 50,
+            [98] = 50,
+            [97] = 50,
+            [96] = 50,
+            [95] = 45,
+            [94] = 45,
+            [93] = 45,
+            [92] = 45,
+            [91] = 45,
+            [90] = 40,
+            [85] = 35,
+            [80] = 30,
+            [75] = 25,
+            [70] = 20,
+            [65] = 15,
+            [60] = 10,
+            [55] = 5,
+            [50] = 0,
+            [45] = 0,
+            [40] = 0,
+            [35] = 0,
+            [30] = 0,
+            [0] = 0,
         };
         foreach (var reading in scale.ReadingSet)
             TapeComposition.Resolve(scale, "m", f5j, reading).Value.Should().Be(expected[reading], $"reading {reading}");
@@ -480,14 +499,14 @@ public class TapeLandingScaleProofTests
              var bounds = new List<decimal>();
              decimal running = 0m;
              foreach (var g in t.gaps) { running += g / 10m; bounds.Add(running); }
-             Func<ReadingScale> Scale = () => new()
+             ReadingScale Scale() => new()
              {
                  Unit = "m",
-                 Marks = bounds.Select((b, i) => new ScaleMark(b, 1000m + i)).ToImmutableArray(),
+                 Marks = [.. bounds.Select((b, i) => new ScaleMark(b, 1000m + i))],
                  OffScaleReading = 0m,
              };
-             Func<IEnumerable<decimal>, ImmutableArray<LookupRow>> Rows = b =>
-                 b.Select((x, i) => new LookupRow(x, 50m - i)).Append(new LookupRow(null, 0m)).ToImmutableArray();
+             ImmutableArray<LookupRow> Rows(IEnumerable<decimal> b) =>
+                 [.. b.Select((x, i) => new LookupRow(x, 50m - i)), new LookupRow(null, 0m)];
 
              var subset = bounds.Where((_, i) => i % t.dropEvery != 0).ToArray();
              var verdict = TapeComposition.Compose(Scale(), "m", Rows(subset));
@@ -592,7 +611,7 @@ public class TapeLandingScaleProofTests
         var f3bSide = new ReadingScale
         {
             Unit = "m",
-            Marks = Enumerable.Range(1, 15).Select(i => new ScaleMark(i, 100m - (i - 1) * 5m)).ToImmutableArray(),
+            Marks = [.. Enumerable.Range(1, 15).Select(i => new ScaleMark(i, 100m - (i - 1) * 5m))],
             OffScaleReading = 0m,
         };
         var refused = competition.DeclareInstruments(
@@ -608,7 +627,7 @@ public class TapeLandingScaleProofTests
     public void Declaration_refuses_non_compositional_defects_with_named_codes()
     {
         var scale = NzF3JSideScale();
-        DeclaredInstrument Binding(string instrument, string metric, ReadingScale s) =>
+        static DeclaredInstrument Binding(string instrument, string metric, ReadingScale s) =>
             new() { Instrument = instrument, Metric = metric, Scale = s };
 
         AdoptedCompetition(F3JDefinition).DeclareInstruments(
@@ -862,7 +881,7 @@ public class TapeLandingScaleProofTests
              foreach (var table in tables)
              {
                  var task = TaskWith([new ConditionalTerm { When = table.When!, Then = table.Lookup }],
-                     ImmutableArray<MetricDefinition>.Empty);
+                     []);
                  var gate = PredicateEvaluator.Evaluate(table.When!, metrics);
                  var score = FlightInterpreter.Interpret(task, 1, metrics).Score;
                  if (!gate)
@@ -887,18 +906,19 @@ public class TapeLandingScaleProofTests
          {
              foreach (var (validWhen, name) in new[] { (f3jValidWhen!, "F3J"), (f5jValidWhen!, "F5J") })
              {
-                  var metrics = BaseMetrics(t.d);
-                  metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);
-                  metrics["restedWithin75m"] = MeasuredValue.Of(t.rested);
-                  // WI-1 kanban/completed/f5j-christchurch-parallel-run-witness.md:
-                  // canonical F5J's flightValidWhen also gates landedWithin75m
-                  // (5.5.11.7 d); hold it compliant so this property keeps
-                  // sweeping overfly against the landing value. Its
-                  // recordedness gate (5.5.11.7 e, Predicate.IsRecorded) passes
-                  // because BaseMetrics always captures startHeight.
-                  metrics["landedWithin75m"] = MeasuredValue.Of(true);
-                 var task = TaskWith([new ConstantTerm { Value = 1m }], ImmutableArray<MetricDefinition>.Empty)
-                     with { FlightValidWhen = validWhen };
+                 var metrics = BaseMetrics(t.d);
+                 metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);
+                 metrics["restedWithin75m"] = MeasuredValue.Of(t.rested);
+                 // WI-1 kanban/completed/f5j-christchurch-parallel-run-witness.md:
+                 // canonical F5J's flightValidWhen also gates landedWithin75m
+                 // (5.5.11.7 d); hold it compliant so this property keeps
+                 // sweeping overfly against the landing value. Its
+                 // recordedness gate (5.5.11.7 e, Predicate.IsRecorded) passes
+                 // because BaseMetrics always captures startHeight.
+                 metrics["landedWithin75m"] = MeasuredValue.Of(true);
+                 var task = TaskWith([new ConstantTerm { Value = 1m }], [])
+                     with
+                 { FlightValidWhen = validWhen };
                  var result = FlightInterpreter.Interpret(task, 1, metrics);
                  if (!PredicateEvaluator.Evaluate(validWhen, metrics))
                      result.Score.Should().Be(0m, $"{name} invalid flight must score 0 whatever d={t.d} is");

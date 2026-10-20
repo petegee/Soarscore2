@@ -362,7 +362,7 @@ public sealed record DivergenceEntry(
         "excludedoraclecell" => "excludedOracleCell",
         "syntheticslot" => "syntheticSlot",
         "unsupportedcomparison" => "unsupportedComparison",
-        var k => throw new InvalidOperationException(
+        _ => throw new InvalidOperationException(
             $"Ledger entry has unknown kind '{Kind}' (valid: numeric, excludedOracleCell, syntheticSlot, "
             + $"unsupportedComparison): {Reason[..Math.Min(80, Reason.Length)]}"),
     };

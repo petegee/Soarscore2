@@ -32,7 +32,7 @@ public class BindIdentityHandlerTests
     }
 
     private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
+        [.. store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event)];
 
     [Fact]
     public async Task Binding_an_identity_appends_IdentityLinked_at_the_next_version()

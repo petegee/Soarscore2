@@ -63,7 +63,7 @@ public static class PilotGroupProjection
             : current with { Members = [.. current.Members, @event.PersonRef] };
 
     private static PilotGroupSummary Remove(PilotGroupSummary current, PilotGroupMemberRemoved @event) =>
-        current with { Members = current.Members.Where(m => m != @event.PersonRef).ToList() };
+        current with { Members = [.. current.Members.Where(m => m != @event.PersonRef)] };
 
     private static PilotGroupSummary? Delete(PilotGroupSummary _) => null;
 }

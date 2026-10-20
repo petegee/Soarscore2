@@ -176,7 +176,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
         var groups = taskRound.Groups;
         if (query.GroupRef is { } groupRef)
         {
-            groups = groups.Where(g => g.Id == groupRef).ToImmutableArray();
+            groups = [.. groups.Where(g => g.Id == groupRef)];
             if (groups.IsEmpty)
             {
                 return Result<TaskRoundRecordingView>.Failure(
@@ -310,7 +310,7 @@ internal static class RecordingCore
                     entry.Id,
                     entry.CompetitorRef,
                     entry.Role,
-                    entry.Flights
+                    [.. entry.Flights
                         .Select(flight =>
                         {
                             // MissingMetrics: the recorded fact — declared on
@@ -337,8 +337,7 @@ internal static class RecordingCore
                                                   && !isRecordedReferencedMetrics.Contains(metric.Name))
                                     .Select(metric => metric.Name)]);
                         })
-                        .Where(gaps => !gaps.MissingMetrics.IsEmpty)
-                        .ToImmutableArray()))
+                        .Where(gaps => !gaps.MissingMetrics.IsEmpty)]))
                 .Where(gaps => !gaps.Flights.IsEmpty)
                 .ToImmutableArray();
 

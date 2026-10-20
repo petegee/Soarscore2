@@ -313,7 +313,5 @@ public sealed class ProtectScoringTeamSteps
     private CompetitorId Competitor(int ordinal) => _competitors[ordinal - 1];
 
     private static int[] ParseOrdinals(string ordinals) =>
-        ordinals.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(int.Parse)
-            .ToArray();
+        [.. ordinals.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse)];
 }

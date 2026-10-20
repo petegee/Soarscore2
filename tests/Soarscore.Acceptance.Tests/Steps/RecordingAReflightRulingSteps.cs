@@ -237,7 +237,7 @@ public sealed class RecordingAReflightRulingSteps
     /// </summary>
     private async Task AppendReflightGroupAndFlyAsync(decimal winnerTime, decimal fillerTime)
     {
-        var originalGroup = await ResolveOriginalGroupAsync();
+        _ = await ResolveOriginalGroupAsync();
 
         _reflightMembers = [_competitors[0], _competitors[1]];
         var reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(

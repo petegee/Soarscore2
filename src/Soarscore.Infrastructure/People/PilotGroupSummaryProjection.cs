@@ -82,11 +82,11 @@ public sealed record PilotGroupSummaryDocument(Guid Id, Guid OwnerId, string Nam
     public static PilotGroupSummaryDocument From(PilotGroupSummary row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return new(row.Id.Value, row.Owner.Value, row.Name, row.Members.Select(m => m.Value).ToList());
+        return new(row.Id.Value, row.Owner.Value, row.Name, [.. row.Members.Select(m => m.Value)]);
     }
 
     public PilotGroupSummary ToSummary() =>
-        new(new PilotGroupId(Id), new PersonId(OwnerId), Name, MemberIds.Select(g => new PersonId(g)).ToList());
+        new(new PilotGroupId(Id), new PersonId(OwnerId), Name, [.. MemberIds.Select(g => new PersonId(g))]);
 }
 
 internal class PilotGroupSummaryProjection<TOperations> : IJasperFxProjection<TOperations>

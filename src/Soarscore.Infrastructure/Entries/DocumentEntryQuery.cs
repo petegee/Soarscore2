@@ -98,6 +98,6 @@ public sealed class DocumentEntryQuery(IDocumentSessionFactory sessions) : IEntr
             results = results.Where(s => s.CompetitorRef == competitorRef.Value);
         }
 
-        return results.ToList();
+        return [.. results];
     }
 }

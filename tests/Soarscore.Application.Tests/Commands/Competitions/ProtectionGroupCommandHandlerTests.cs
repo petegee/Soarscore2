@@ -87,7 +87,7 @@ public class ProtectionGroupCommandHandlerTests
         var competition = read.Value.Select(r => r.Event).Aggregate(
             (Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
 
-        var drawn = competition.DrawPhase(1, ImmutableArray<string>.Empty, Now);
+        var drawn = competition.DrawPhase(1, [], Now);
         drawn.IsSuccess.Should().BeTrue();
         store.AppendAsync(
             competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [drawn.Value]).GetAwaiter().GetResult();

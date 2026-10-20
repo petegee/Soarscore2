@@ -326,11 +326,11 @@ public static class ParameterResolver
             PiecewiseTerm t => t with
             {
                 Origin = ResolveNumberOrParamNullable(t.Origin, bindings, declaredParameters),
-                Bands = t.Bands.Select(b => b with
+                Bands = [.. t.Bands.Select(b => b with
                 {
                     From = ResolveNumberOrParamNullable(b.From, bindings, declaredParameters),
                     To = ResolveNumberOrParamNullable(b.To, bindings, declaredParameters)
-                }).ToImmutableArray()
+                })]
             },
 
             ConstantTerm t => t,  // no NumberOrParam slots

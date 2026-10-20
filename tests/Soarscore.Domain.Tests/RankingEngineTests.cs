@@ -84,7 +84,7 @@ public class RankingEngineTests
     public void Empty_input_produces_empty_output()
     {
         var result = RankingEngine.Rank(
-            ImmutableArray<FinalCompetitorScore>.Empty, null, null, TieBreakContext.Display);
+            [], null, null, TieBreakContext.Display);
 
         result.Placings.Should().BeEmpty();
         result.PendingTieBreaks.Should().BeEmpty();
@@ -173,7 +173,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new BestDroppedScore()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 
@@ -250,7 +250,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new UndefinedRequiresRuling()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 
@@ -282,7 +282,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new EqualPlaces()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 
@@ -308,7 +308,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new EqualPlaces(), new TieBreakFlyoff()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 
@@ -336,7 +336,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new AdditionalFullRound()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 
@@ -364,7 +364,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new ClassificationRounds(), new BestDroppedScore()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 
@@ -390,7 +390,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new BestDroppedScore(), new TieBreakFlyoff()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 
@@ -418,7 +418,7 @@ public class RankingEngineTests
 
         var context = new TieBreakContext(
             [new AdditionalFullRound()],
-            ImmutableDictionary<string, int>.Empty);
+            []);
 
         var result = RankingEngine.Rank(scores, null, null, context);
 

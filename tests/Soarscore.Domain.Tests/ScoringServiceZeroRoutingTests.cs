@@ -57,16 +57,16 @@ public class ScoringServiceZeroRoutingTests
 
     private static ClassDefinition MakeClassDefinition(
         TaskDefinition task, ImmutableArray<PenaltyDefinition> penalties) => new()
-    {
-        Name = "Synthetic",
-        Version = "1.0",
-        Reflight = new ReflightRule
         {
-            EntitledScores = ReflightSelection.Replacement,
-            OthersScore = ReflightSelection.BetterOf,
-        },
-        Penalties = penalties,
-        Phases =
+            Name = "Synthetic",
+            Version = "1.0",
+            Reflight = new ReflightRule
+            {
+                EntitledScores = ReflightSelection.Replacement,
+                OthersScore = ReflightSelection.BetterOf,
+            },
+            Penalties = penalties,
+            Phases =
         [
             new PhaseDefinition
             {
@@ -76,7 +76,7 @@ public class ScoringServiceZeroRoutingTests
                 Tasks = [task],
             },
         ],
-    };
+        };
 
     // F3B.2.2 p shape (SeedF3B.cs:164-172): the rule zeroes the flight AND
     // deducts 1000 from the final score — two effects at two points in the
@@ -274,7 +274,7 @@ public class ScoringServiceZeroRoutingTests
         var task = MakeTask();
         var classDef = MakeClassDefinition(task, NonConformingWinchDefs);
         var coordinate = new TaskRoundCoordinate(0, 1, 1);
-        var (entries, subject, other) = BuildTwoCompetitorGroup();
+        var (entries, subject, _) = BuildTwoCompetitorGroup();
 
         // Part 1 — the raw stage, fed through the production routing helper
         // (D-A2) exactly as ScoreCompetition builds it.

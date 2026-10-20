@@ -28,7 +28,7 @@ public class FlightSelectorTests
         var flights = CreateFlights(task, [100m, 200m, 300m]);
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights);
+            null, task, flights);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(300m);
@@ -47,7 +47,7 @@ public class FlightSelectorTests
         var flights = CreateFlights(task, [250m]);
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights);
+            null, task, flights);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(250m);
@@ -66,7 +66,7 @@ public class FlightSelectorTests
         var flights = CreateFlights(task, [100m, 200m, 300m]);
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights);
+            null, task, flights);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(300m);
@@ -81,10 +81,13 @@ public class FlightSelectorTests
             ValidWhen = null,
             FlightValidWhen = null,
             // Remove 300s cap so flights score their full flight time
-            Score = ImmutableArray.Create<ScoreTerm>(new RateTerm
+            Score = [new RateTerm
             {
-                MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight
-            }),
+                MetricRef = "flightTime",
+                Rate = 1,
+                Cap = null,
+                CapScope = CapScope.PerFlight
+            }],
         };
     }
 
@@ -97,7 +100,7 @@ public class FlightSelectorTests
         var flights = CreateFlights(task, [100m, 200m, 300m, 400m]);
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights);
+            null, task, flights);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(700m); // 300 + 400
@@ -112,7 +115,7 @@ public class FlightSelectorTests
         var flights = CreateFlights(task, [100m, 200m, 300m]);
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights);
+            null, task, flights);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(600m); // 100 + 200 + 300
@@ -127,7 +130,7 @@ public class FlightSelectorTests
         var flights = CreateFlights(task, [50m, 150m, 100m, 200m]);
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights);
+            null, task, flights);
 
         result.State.Should().Be(TaskResultState.Valid);
         // Best 3 by score: 200, 150, 100 = 450
@@ -158,7 +161,7 @@ public class FlightSelectorTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         // Longest first: 240→240 target (110), 180→180 (180), 120→120 (120),
@@ -178,18 +181,20 @@ public class FlightSelectorTests
         // Best 3: 50, 47, 45 = 142
         var task = ResolveF3KTaskE();
 
-        var flights = new List<InterpretedFlight>();
-        // Flight 1: achieved 45
-        flights.Add(InterpretFlight(task, 1, flightTime: 47m, targetTime: 45m));
-        // Flight 2: missed
-        flights.Add(InterpretFlight(task, 2, flightTime: 30m, targetTime: 60m));
-        // Flight 3: achieved 50
-        flights.Add(InterpretFlight(task, 3, flightTime: 52m, targetTime: 50m));
-        // Flight 4: achieved 47
-        flights.Add(InterpretFlight(task, 4, flightTime: 50m, targetTime: 47m));
+        var flights = new List<InterpretedFlight>
+        {
+            // Flight 1: achieved 45
+            InterpretFlight(task, 1, flightTime: 47m, targetTime: 45m),
+            // Flight 2: missed
+            InterpretFlight(task, 2, flightTime: 30m, targetTime: 60m),
+            // Flight 3: achieved 50
+            InterpretFlight(task, 3, flightTime: 52m, targetTime: 50m),
+            // Flight 4: achieved 47
+            InterpretFlight(task, 4, flightTime: 50m, targetTime: 47m)
+        };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(142m);
@@ -210,7 +215,7 @@ public class FlightSelectorTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.NoResult);
         result.RawScore.Should().Be(0m);
@@ -225,8 +230,8 @@ public class FlightSelectorTests
         var task = ResolveF3KTaskA();
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(),
-            ImmutableArray<InterpretedFlight>.Empty);
+            null, task,
+            []);
 
         result.State.Should().Be(TaskResultState.NoResult);
         result.RawScore.Should().Be(0m);
@@ -389,10 +394,13 @@ public class FlightSelectorTests
             ValidWhen = null,
             FlightValidWhen = null,
             // Remove 300s cap so flights score their full flight time
-            Score = ImmutableArray.Create<ScoreTerm>(new RateTerm
+            Score = [new RateTerm
             {
-                MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight
-            }),
+                MetricRef = "flightTime",
+                Rate = 1,
+                Cap = null,
+                CapScope = CapScope.PerFlight
+            }],
         };
     }
 
@@ -403,10 +411,13 @@ public class FlightSelectorTests
             Flights = new AllFlights(),
             ValidWhen = null,
             FlightValidWhen = null,
-            Score = ImmutableArray.Create<ScoreTerm>(new RateTerm
+            Score = [new RateTerm
             {
-                MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight
-            }),
+                MetricRef = "flightTime",
+                Rate = 1,
+                Cap = null,
+                CapScope = CapScope.PerFlight
+            }],
         };
     }
 
@@ -417,10 +428,13 @@ public class FlightSelectorTests
             Flights = new BestNFlights { Count = count },
             ValidWhen = null,
             FlightValidWhen = null,
-            Score = ImmutableArray.Create<ScoreTerm>(new RateTerm
+            Score = [new RateTerm
             {
-                MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight
-            }),
+                MetricRef = "flightTime",
+                Rate = 1,
+                Cap = null,
+                CapScope = CapScope.PerFlight
+            }],
         };
     }
 
@@ -439,8 +453,8 @@ public class FlightSelectorTests
         }
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(),
-            flights.ToImmutableArray());
+            null, task,
+            [.. flights]);
 
         // 4 × 150 = 600, PerTask cap 599 → reduction (600-599)*1 = 1 → 599
         result.State.Should().Be(TaskResultState.Valid);
@@ -451,27 +465,27 @@ public class FlightSelectorTests
     {
         return new ResolvedTask(
             Code: "T", Name: "Test",
-            Metrics: ImmutableArray<MetricDefinition>.Empty,
+            Metrics: [],
             Flights: new AllFlights(),
             Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
             Group: null, Normalise: null, ValidWhen: null, FlightValidWhen: null,
             RawScore: null, Reflight: null,
-            Score: ImmutableArray.Create<ScoreTerm>(new RateTerm
+            Score: [new RateTerm
             {
                 MetricRef = "flightTime",
                 Rate = 1,
                 Cap = 599m,  // implicit conversion to NumberOrParam.Literal
                 CapScope = CapScope.PerTask,
-            }),
-            ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+            }],
+            ScoreNormalised: []
         );
     }
 
     private static ImmutableArray<InterpretedFlight> CreateFlights(ResolvedTask task, decimal[] flightTimes)
     {
-        return flightTimes.Select((ft, i) =>
+        return [.. flightTimes.Select((ft, i) =>
             InterpretFlightSimple(task, i + 1, ft)
-        ).ToImmutableArray();
+        )];
     }
 
     private static InterpretedFlight InterpretFlightSimple(ResolvedTask task, int seq, decimal flightTime)

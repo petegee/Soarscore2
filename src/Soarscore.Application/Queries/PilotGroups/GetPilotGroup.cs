@@ -81,10 +81,9 @@ public sealed class GetPilotGroupHandler(
             group.Id,
             group.Owner,
             group.Name,
-            group.Members
+            [.. group.Members
                 .Select(m => new PilotGroupMemberView(
                     m,
-                    namesByPerson.TryGetValue(m, out var name) ? name : m.Value.ToString()))
-                .ToList()));
+                    namesByPerson.TryGetValue(m, out var name) ? name : m.Value.ToString()))]));
     }
 }

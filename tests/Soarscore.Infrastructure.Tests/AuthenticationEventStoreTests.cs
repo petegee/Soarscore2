@@ -306,7 +306,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         var competitionA = CompetitionId.New();
         var competitionB = CompetitionId.New();
 
-        EntryOpened Opened(EntryId entryId, CompetitionId competitionRef) =>
+        static EntryOpened Opened(EntryId entryId, CompetitionId competitionRef) =>
             new(entryId, competitionRef, 1, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original, At);
 
         var entryA = EntryId.New();

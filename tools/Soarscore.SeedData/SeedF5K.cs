@@ -75,7 +75,7 @@ internal static class SeedF5K
 
     private static ConditionalTerm PilotAreaDeduction =>
         ScoreTerm.When(Predicate.Is("landedInPilotArea", false), ScoreTerm.Constant(-10));             // 5.5.10.6 h "Landing outside the Pilot Area but within the flying
-                                                                               //   field results in a 10 points penalty PER LANDING"
+                                                                                                       //   field results in a 10 points penalty PER LANDING"
 
     private static ConditionalTerm OverflyDeduction =>
         ScoreTerm.When(Predicate.Is("overflewLandingWindow", true), ScoreTerm.Constant(-100));         // 5.5.10.12 flight penalty a

@@ -121,7 +121,7 @@ public class GetCompetitionRosterHandlerTests
         var known = PersonId.New();
         SeedPerson(wired, known, "Alice A");
 
-        var first = SeedRegisteredCompetitor(wired, known, 1);
+        _ = SeedRegisteredCompetitor(wired, known, 1);
         var ghost = SeedRegisteredCompetitor(wired, PersonId.New(), 2);
 
         var view = await RosterAsync(wired);

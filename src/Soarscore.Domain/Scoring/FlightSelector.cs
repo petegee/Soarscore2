@@ -26,7 +26,6 @@ public static class FlightSelector
     /// </summary>
     /// <param name="entry">The entry (pass null if annulled).</param>
     /// <param name="task">The resolved task definition.</param>
-    /// <param name="parameterBindings">Parameter bindings (for round/scale resolution).</param>
     /// <param name="interpretedFlights">
     /// Pre-interpreted flights for this entry, ordered by flight sequence.
     /// The orchestrator resolves amendments and calls FlightInterpreter before
@@ -42,7 +41,6 @@ public static class FlightSelector
     public static TaskResult SelectAndScore(
         Entry? entry,
         ResolvedTask task,
-        IReadOnlyDictionary<string, MeasuredValue> parameterBindings,
         ImmutableArray<InterpretedFlight> interpretedFlights,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
@@ -73,9 +71,7 @@ public static class FlightSelector
 
         var complete = pending.IsEmpty
             ? interpretedFlights
-            : interpretedFlights
-                .Where(f => f.Result.State != FlightResultState.Pending)
-                .ToImmutableArray();
+            : [.. interpretedFlights.Where(f => f.Result.State != FlightResultState.Pending)];
 
         if (complete.IsDefaultOrEmpty)
             return new TaskResult(TaskResultState.NoResult, null, 0m, AwaitingCapture: awaiting);
@@ -160,7 +156,7 @@ public static class FlightSelector
     {
         // The flight with the highest sequence number is last.
         // We assume flights are ordered by sequence.
-        return ImmutableArray.Create(flights[^1]);
+        return [flights[^1]];
     }
 
     private static ImmutableArray<InterpretedFlight> SelectSingle(
@@ -172,14 +168,14 @@ public static class FlightSelector
         // before the limit, never a re-flight (those are separate Entries) —
         // keeps the last, exactly as LastFlight would, so the migration from
         // `last` changes the statement without moving a score.
-        return ImmutableArray.Create(flights[^1]);
+        return [flights[^1]];
     }
 
     private static ImmutableArray<InterpretedFlight> SelectLastN(
         ImmutableArray<InterpretedFlight> flights, int count)
     {
         int take = Math.Min(count, flights.Length);
-        return flights.Skip(flights.Length - take).Take(take).ToImmutableArray();
+        return [.. flights.Skip(flights.Length - take).Take(take)];
     }
 
     private static ImmutableArray<InterpretedFlight> SelectBestN(
@@ -203,14 +199,14 @@ public static class FlightSelector
             ranked = flights.OrderByDescending(f => f.Score);
         }
 
-        return ranked.Take(take).ToImmutableArray();
+        return [.. ranked.Take(take)];
     }
 
     private static ImmutableArray<InterpretedFlight> SelectExactlyN(
         ImmutableArray<InterpretedFlight> flights, ExactlyNInOrder spec)
     {
         int take = Math.Min(spec.Count, flights.Length);
-        return flights.Take(take).ToImmutableArray();
+        return [.. flights.Take(take)];
     }
 
     // ---------------------------------------------------- target assignment
@@ -450,6 +446,6 @@ public static class FlightSelector
         // on the flights themselves via their clamped measurements.
         // The target values can be inferred from the difference between the
         // original and clamped metric values.
-        return new Dictionary<int, decimal?>();
+        return [];
     }
 }

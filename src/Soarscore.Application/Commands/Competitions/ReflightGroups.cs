@@ -53,7 +53,7 @@ public sealed class AppendReflightGroupHandler(IEventStore eventStore, IClock cl
             command.PhaseOrdinal,
             command.RoundOrdinal,
             command.TaskRoundOrdinal,
-            command.Members.ToImmutableArray(),
+            [.. command.Members],
             command.Reason,
             clock.UtcNow);
         if (decision.IsFailure)

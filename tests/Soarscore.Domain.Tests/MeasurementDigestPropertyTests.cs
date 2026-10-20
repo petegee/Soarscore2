@@ -46,9 +46,9 @@ public class MeasurementDigestPropertyTests
                 Metric = "flightTime",
                 Value = MeasuredValue.Of(t.originalValue),
                 CapturedAt = Base,
-                Amendments = t.amendments.ToImmutableArray(),
+                Amendments = [.. t.amendments],
             };
-            var flight = new Flight { Sequence = 1, Measurements = ImmutableArray.Create(measurement) };
+            var flight = new Flight { Sequence = 1, Measurements = [measurement] };
 
             var resolved = MeasurementDigest.Resolve(flight);
 

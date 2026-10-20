@@ -43,15 +43,15 @@ public class ReflightDestinationTests
         ReflightSelection entitled = ReflightSelection.Replacement,
         ReflightSelection others = ReflightSelection.BetterOf,
         ImmutableArray<DropPolicy>? drops = null) => new()
-    {
-        Name = "Synthetic",
-        Version = "1.0",
-        Reflight = new ReflightRule
         {
-            EntitledScores = entitled,
-            OthersScore = others,
-        },
-        Phases =
+            Name = "Synthetic",
+            Version = "1.0",
+            Reflight = new ReflightRule
+            {
+                EntitledScores = entitled,
+                OthersScore = others,
+            },
+            Phases =
         [
             new PhaseDefinition
             {
@@ -62,7 +62,7 @@ public class ReflightDestinationTests
                 Tasks = tasks,
             },
         ],
-    };
+        };
 
     /// <summary>
     /// Three registered competitors; one Drawn group per round holding all of

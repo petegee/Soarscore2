@@ -245,7 +245,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         {
             await AssignAsync(
                 dispatcher, competitionId, group.Id,
-                group.CompetitorRefs.Select((c, i) => new GroupSpot(c, i + 1)).ToList());
+                [.. group.CompetitorRefs.Select((c, i) => new GroupSpot(c, i + 1))]);
         }
 
         const string reason = "Spots were marked out on the wrong paddock";
@@ -276,7 +276,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         {
             await AssignAsync(
                 dispatcher, competitionId, group.Id,
-                group.CompetitorRefs.Select((c, i) => new GroupSpot(c, (i + 1) * 10)).ToList());
+                [.. group.CompetitorRefs.Select((c, i) => new GroupSpot(c, (i + 1) * 10))]);
         }
 
         var after = (await LoadCompetitionAsync(fixture, competitionId))

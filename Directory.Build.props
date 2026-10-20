@@ -17,4 +17,12 @@
     <SoarscoreTargetFramework>net10.0</SoarscoreTargetFramework>
   </PropertyGroup>
 
+  <!-- One assembly-level decision for every project: the assemblies are
+       explicitly not CLS-compliant (see build/AssemblyAttributes.cs for why).
+       CA1014 asks each assembly for the mark; the attribute is per-assembly,
+       so the file is shared rather than copied ten times. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)build/AssemblyAttributes.cs" />
+  </ItemGroup>
+
 </Project>

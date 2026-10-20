@@ -16,7 +16,9 @@
 using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain.People;
 
-namespace Soarscore.Application.Queries.People;public interface IPeopleQuery
+namespace Soarscore.Application.Queries.People;
+
+public interface IPeopleQuery
 {
     Task<PersonSummary?> FindByEmailAsync(string email, CancellationToken cancellationToken = default);
 

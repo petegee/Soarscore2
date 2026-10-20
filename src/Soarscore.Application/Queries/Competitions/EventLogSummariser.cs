@@ -83,59 +83,59 @@ public static class EventLogSummariser
         ArgumentNullException.ThrowIfNull(names);
         return @event switch
         {
-        // Competition stream — setup.
-        CompetitionCreated e => $"Created \"{e.Name}\" at {e.Location}, {e.StartDate:yyyy-MM-dd} to {e.EndDate:yyyy-MM-dd}",
-        CompetitorRegistered e => $"{names.Competitor(e.Competitor.Id)} registered into the field",
-        CompetitorWithdrawn e => $"{names.Competitor(e.CompetitorRef)} withdrawn from the field",
-        PhaseDrawn e => $"Phase {e.PhaseOrdinal} drawn: {e.Rounds.Length} round(s)"
-            + (e.PrescribedBy is null ? "" : $", prescribed by {e.PrescribedBy}")
-            + (e.Warnings is { Count: > 0 } ? $", {e.Warnings.Count} warning(s) recorded" : ""),
-        DrawAccepted e => $"Phase {e.PhaseOrdinal} draw accepted",
-        DrawRejected e => $"Phase {e.PhaseOrdinal} draw rejected: {e.Reason}",
-        ParameterBound e => $"Parameter \"{e.Binding.ParameterName}\" bound to {Value(e.Binding.BoundValue)} by {e.Binding.By}"
-            + (e.Binding.PhaseOrdinal is null ? "" : $" (phase {e.Binding.PhaseOrdinal}, round {e.Binding.RoundOrdinal})"),
-        InstrumentsDeclared e => $"{e.Declaration.Instruments.Length} instrument(s) declared by {e.Declaration.By}",
-        InstrumentDeclarationCorrected e => $"Instrument declaration corrected by {e.Correction.By}: {e.Correction.Reason}",
-        RulesAmended => "Rules amended retroactively",
+            // Competition stream — setup.
+            CompetitionCreated e => $"Created \"{e.Name}\" at {e.Location}, {e.StartDate:yyyy-MM-dd} to {e.EndDate:yyyy-MM-dd}",
+            CompetitorRegistered e => $"{names.Competitor(e.Competitor.Id)} registered into the field",
+            CompetitorWithdrawn e => $"{names.Competitor(e.CompetitorRef)} withdrawn from the field",
+            PhaseDrawn e => $"Phase {e.PhaseOrdinal} drawn: {e.Rounds.Length} round(s)"
+                + (e.PrescribedBy is null ? "" : $", prescribed by {e.PrescribedBy}")
+                + (e.Warnings is { Count: > 0 } ? $", {e.Warnings.Count} warning(s) recorded" : ""),
+            DrawAccepted e => $"Phase {e.PhaseOrdinal} draw accepted",
+            DrawRejected e => $"Phase {e.PhaseOrdinal} draw rejected: {e.Reason}",
+            ParameterBound e => $"Parameter \"{e.Binding.ParameterName}\" bound to {Value(e.Binding.BoundValue)} by {e.Binding.By}"
+                + (e.Binding.PhaseOrdinal is null ? "" : $" (phase {e.Binding.PhaseOrdinal}, round {e.Binding.RoundOrdinal})"),
+            InstrumentsDeclared e => $"{e.Declaration.Instruments.Length} instrument(s) declared by {e.Declaration.By}",
+            InstrumentDeclarationCorrected e => $"Instrument declaration corrected by {e.Correction.By}: {e.Correction.Reason}",
+            RulesAmended => "Rules amended retroactively",
 
-        // Competition stream — task-round lifecycle.
-        TaskRoundCompleted e => $"Task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} completed",
-        TaskRoundAnnulled e => $"Task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} annulled: {e.Reason}",
-        TaskRoundReopened e => $"Task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} reopened: {e.Reason}",
-        Finalised e => $"{e.Finalisation.Scope} finalised (revision {e.Finalisation.Revision}) by {e.Finalisation.By}",
+            // Competition stream — task-round lifecycle.
+            TaskRoundCompleted e => $"Task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} completed",
+            TaskRoundAnnulled e => $"Task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} annulled: {e.Reason}",
+            TaskRoundReopened e => $"Task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} reopened: {e.Reason}",
+            Finalised e => $"{e.Finalisation.Scope} finalised (revision {e.Finalisation.Revision}) by {e.Finalisation.By}",
 
-        // Competition stream — field and group operations.
-        GroupSpotsAssigned e => $"Field spots assigned for task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} ({e.Spots.Length} assigned)",
-        ReflightGroupAppended e => $"Reflight group appended to task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal}: {e.Reason}",
-        ReflightRulingRecorded e => $"Reflight ruling for {names.Competitor(e.Ruling.CompetitorRef)} in task-round {e.Ruling.TaskRound.PhaseOrdinal}.{e.Ruling.TaskRound.RoundOrdinal}.{e.Ruling.TaskRound.TaskRoundOrdinal}: {e.Ruling.Selection} — {e.Ruling.Reason}",
-        TieBreakOutcomeRecorded e => $"Tie-break outcome recorded ({e.Outcome.Directive}): {e.Outcome.Reason}",
-        Soarscore.Domain.Competitions.PenaltyRecorded e => $"Penalty recorded ({e.Penalty.Scope})"
-            + (e.Penalty.CompetitorRef is { } against ? $" against {names.Competitor(against)}" : "")
-            + $": {e.Penalty.InfractionType}",
+            // Competition stream — field and group operations.
+            GroupSpotsAssigned e => $"Field spots assigned for task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal} ({e.Spots.Length} assigned)",
+            ReflightGroupAppended e => $"Reflight group appended to task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal}: {e.Reason}",
+            ReflightRulingRecorded e => $"Reflight ruling for {names.Competitor(e.Ruling.CompetitorRef)} in task-round {e.Ruling.TaskRound.PhaseOrdinal}.{e.Ruling.TaskRound.RoundOrdinal}.{e.Ruling.TaskRound.TaskRoundOrdinal}: {e.Ruling.Selection} — {e.Ruling.Reason}",
+            TieBreakOutcomeRecorded e => $"Tie-break outcome recorded ({e.Outcome.Directive}): {e.Outcome.Reason}",
+            Soarscore.Domain.Competitions.PenaltyRecorded e => $"Penalty recorded ({e.Penalty.Scope})"
+                + (e.Penalty.CompetitorRef is { } against ? $" against {names.Competitor(against)}" : "")
+                + $": {e.Penalty.InfractionType}",
 
-        // Competition stream — teams.
-        ScoringTeamDefined e => $"Scoring team \"{e.Team.Name}\" defined",
-        ScoringTeamMembershipAssigned e => $"{names.Competitor(e.Membership.CompetitorRef)} assigned to scoring team {e.Membership.TeamRef.Value}"
-            + (e.Membership.Contributes ? "" : " (non-contributing)"),
-        ScoringTeamMembershipCleared e => $"Scoring-team membership cleared for {names.Competitor(e.CompetitorRef)}",
-        ProtectionGroupDefined e => $"Protection group \"{e.Group.Name}\" defined",
-        ProtectionGroupMemberAdded e => $"{names.Competitor(e.Membership.CompetitorRef)} added to protection group {e.Membership.GroupRef.Value}",
-        ProtectionGroupMemberRemoved e => $"{names.Competitor(e.CompetitorRef)} removed from protection group {e.GroupRef.Value}",
-        TeamClassificationConfigured e => $"Team classification {(e.Configuration.Enabled ? "enabled" : "disabled")} (method: {e.Configuration.Method})",
-        BackToBackPolicyConfigured e => $"Back-to-back flying {(e.AllowBackToBacks ? "allowed" : "prevented")}",
+            // Competition stream — teams.
+            ScoringTeamDefined e => $"Scoring team \"{e.Team.Name}\" defined",
+            ScoringTeamMembershipAssigned e => $"{names.Competitor(e.Membership.CompetitorRef)} assigned to scoring team {e.Membership.TeamRef.Value}"
+                + (e.Membership.Contributes ? "" : " (non-contributing)"),
+            ScoringTeamMembershipCleared e => $"Scoring-team membership cleared for {names.Competitor(e.CompetitorRef)}",
+            ProtectionGroupDefined e => $"Protection group \"{e.Group.Name}\" defined",
+            ProtectionGroupMemberAdded e => $"{names.Competitor(e.Membership.CompetitorRef)} added to protection group {e.Membership.GroupRef.Value}",
+            ProtectionGroupMemberRemoved e => $"{names.Competitor(e.CompetitorRef)} removed from protection group {e.GroupRef.Value}",
+            TeamClassificationConfigured e => $"Team classification {(e.Configuration.Enabled ? "enabled" : "disabled")} (method: {e.Configuration.Method})",
+            BackToBackPolicyConfigured e => $"Back-to-back flying {(e.AllowBackToBacks ? "allowed" : "prevented")}",
 
-        // Entry streams.
-        EntryOpened e => $"{names.Competitor(e.CompetitorRef)} entered task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal}"
-            + (e.CountsForRoundOrdinal is { } countsFor ? $" (counts for round {countsFor}: {e.Reason})" : ""),
-        FlightOpened e => $"Flight {e.Sequence} opened",
-        MeasurementCaptured e => $"Flight {e.FlightSequence}: {e.Measurement.Metric} = {Value(e.Measurement.Value)}"
-            + (e.Measurement.Instrument is { } instrument ? $" (on {instrument})" : ""),
-        MeasurementAmended e => $"Flight {e.FlightSequence}: {e.Metric} amended to {Value(e.Amendment.NewValue)} — {e.Amendment.Reason}",
-        EntryAnnulled e => $"Entry annulled by {e.Annulment.By}: {e.Annulment.Reason}",
-        Soarscore.Domain.Entries.PenaltyRecorded e => $"Penalty recorded ({e.Penalty.Scope}): {e.Penalty.InfractionType}",
+            // Entry streams.
+            EntryOpened e => $"{names.Competitor(e.CompetitorRef)} entered task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal}"
+                + (e.CountsForRoundOrdinal is { } countsFor ? $" (counts for round {countsFor}: {e.Reason})" : ""),
+            FlightOpened e => $"Flight {e.Sequence} opened",
+            MeasurementCaptured e => $"Flight {e.FlightSequence}: {e.Measurement.Metric} = {Value(e.Measurement.Value)}"
+                + (e.Measurement.Instrument is { } instrument ? $" (on {instrument})" : ""),
+            MeasurementAmended e => $"Flight {e.FlightSequence}: {e.Metric} amended to {Value(e.Amendment.NewValue)} — {e.Amendment.Reason}",
+            EntryAnnulled e => $"Entry annulled by {e.Annulment.By}: {e.Annulment.Reason}",
+            Soarscore.Domain.Entries.PenaltyRecorded e => $"Penalty recorded ({e.Penalty.Scope}): {e.Penalty.InfractionType}",
 
-        // Unknown kinds summarise to nothing — name-only, never an error.
-        _ => null,
+            // Unknown kinds summarise to nothing — name-only, never an error.
+            _ => null,
         };
     }
 

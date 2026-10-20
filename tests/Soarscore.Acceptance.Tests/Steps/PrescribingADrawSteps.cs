@@ -91,7 +91,7 @@ public sealed class PrescribingADrawSteps
     public async Task WhenTheContestDirectorPrescribesNamingTasksAndGroups(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
+        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         await PrescribeAsync(table);
     }
 
@@ -107,7 +107,7 @@ public sealed class PrescribingADrawSteps
     public async Task WhenTheContestDirectorTriesToPrescribeNamingTasksAndGroups(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
+        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         _rawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/prescribe-draw", new PrescribeDraw(_competitionId, BuildRounds(table), CdName));
     }
@@ -272,7 +272,7 @@ public sealed class PrescribingADrawSteps
         var hasTask = table.Header.Any(header => header == "task");
         var hasGroup = table.Header.Any(header => header == "group");
 
-        return table.Rows
+        return [.. table.Rows
             .Select((row, index) => (
                 Round: hasRound ? int.Parse(row["round"], System.Globalization.CultureInfo.InvariantCulture) : 1,
                 TaskRef: hasTask ? row["task"] : null,
@@ -282,12 +282,11 @@ public sealed class PrescribingADrawSteps
             .OrderBy(g => g.Key)
             .Select(roundRows => new PrescribedRound(
                 TaskRef: roundRows.First().TaskRef,
-                Groups: [.. roundRows.OrderBy(r => r.Group).Select(r => new PrescribedGroup(r.Members))]))
-            .ToList();
+                Groups: [.. roundRows.OrderBy(r => r.Group).Select(r => new PrescribedGroup(r.Members))]))];
     }
 
     private List<CompetitorId> ParseFlyingOrder(string csv) =>
-        FlyingOrderOrdinals(csv).Select(ordinal => _competitors[ordinal - 1]).ToList();
+        [.. FlyingOrderOrdinals(csv).Select(ordinal => _competitors[ordinal - 1])];
 
     // Competitors appear in the feature tables by their registration ordinal
     // ("pilot 6"), the same convention every other feature uses; the comma

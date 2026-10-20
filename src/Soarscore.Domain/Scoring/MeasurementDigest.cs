@@ -38,7 +38,7 @@ public static class MeasurementDigest
         {
             metrics[measurement.Metric] = EffectiveValue(measurement);
             if (measurement.EffectiveInstrument is { } named)
-                (instruments ??= new Dictionary<string, string>())[measurement.Metric] = named;
+                (instruments ??= [])[measurement.Metric] = named;
         }
 
         return new ResolvedMeasurements(metrics, instruments);

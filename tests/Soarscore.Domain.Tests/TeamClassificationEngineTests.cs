@@ -41,7 +41,7 @@ public class TeamClassificationEngineTests
         CompetitionResult individual, ScoringTeam[] teams, ScoringTeamMembership[] memberships,
         TeamClassificationConfiguration? config) =>
         TeamClassificationEngine.Classify(
-            individual, teams.ToImmutableArray(), memberships.ToImmutableArray(), config);
+            individual, [.. teams], [.. memberships], config);
 
     private static CompetitionResult Individual(
         params (CompetitorId Ref, decimal Score, decimal? PreDrop, bool Disqualified)[] rows)

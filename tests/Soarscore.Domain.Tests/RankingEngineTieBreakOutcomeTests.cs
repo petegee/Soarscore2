@@ -27,7 +27,7 @@ public class RankingEngineTieBreakOutcomeTests
     private static TieBreakContext Context(
         ImmutableArray<TieBreakDirective> directives,
         ImmutableArray<ResolvedTieBreakOutcome> outcomes) =>
-        new(directives, ImmutableDictionary<string, int>.Empty, outcomes);
+        new(directives, [], outcomes);
 
     [Fact]
     public void Matching_outcome_reorders_the_group_and_clears_pending()

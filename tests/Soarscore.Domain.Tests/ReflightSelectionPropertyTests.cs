@@ -413,5 +413,5 @@ public class ReflightSelectionPropertyTests
     }
 
     private static ImmutableArray<CompetitorId> RegisteredCompetitors(Competition competition) =>
-        competition.Competitors.Select(c => c.Id).ToImmutableArray();
+        [.. competition.Competitors.Select(c => c.Id)];
 }

@@ -73,8 +73,8 @@ internal static class SeedNzHThermal2m
             Kind = WorkingTimeKind.UntilAllFlightsComplete,                    // NZ.5.5(d)(ii) "when to launch is up to the individual" — there is
                                                                                //   no per-flight window to state; the only boundary is the CD's
                                                                                //   contest window (NZ.5.5(d)(i), the contestTime parameter)
-            // MaxLaunches unset: NZ.5.5 states no launch limit; repeat attempts
-            //   are NZ.3.6(b)'s CD workflow (owner decision 3)
+                                                                               // MaxLaunches unset: NZ.5.5 states no launch limit; repeat attempts
+                                                                               //   are NZ.3.6(b)'s CD workflow (owner decision 3)
         },
 
         // no group: NZ.5.5 never groups pilots — individual scoring throughout

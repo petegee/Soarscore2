@@ -345,7 +345,7 @@ internal static class Dummy
 
     private static readonly DateTimeOffset Now = new(2026, 9, 16, 9, 0, 0, TimeSpan.Zero);
 
-    public static object For(Type type) => Build(type, new Dictionary<Type, object>(), 0);
+    public static object For(Type type) => Build(type, [], 0);
 
     private static object Build(Type type, Dictionary<Type, object> building, int depth)
     {

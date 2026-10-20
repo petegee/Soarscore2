@@ -70,7 +70,7 @@ public sealed class GetPendingTieBreaksHandler(IEventStore eventStore, IEntryQue
                 // The only reachable ranking, the D9 single-phase stance —
                 // trap 7: the positional index, NOT PhaseDefinition.Ordinal.
                 PhaseOrdinal: 0,
-                CompetitorRefs: t.CompetitorRefs.Select(r => CompetitorId.Parse(r, null)).ToImmutableArray(),
+                CompetitorRefs: [.. t.CompetitorRefs.Select(r => CompetitorId.Parse(r, null))],
                 SharedPlace: result.Placings[t.CompetitorRefs[0]],
                 Directive: t.Directive))
             .ToImmutableArray();

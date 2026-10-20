@@ -34,7 +34,7 @@ public class RoleCommandsHandlerTests
     }
 
     private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
+        [.. store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event)];
 
     // ---- GrantRole ----------------------------------------------------------
 

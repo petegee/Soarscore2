@@ -49,7 +49,10 @@ public class RecordEntryPenaltyHandlerTests
 
         var competitor = new Competitor
         {
-            Id = CompetitorId.New(), PersonRef = PersonId.New(), CompetitorNumber = 1, RegisteredAt = Now,
+            Id = CompetitorId.New(),
+            PersonRef = PersonId.New(),
+            CompetitorNumber = 1,
+            RegisteredAt = Now,
         };
         store.AppendAsync(
             competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
@@ -160,7 +163,7 @@ public class RecordEntryPenaltyHandlerTests
                 return read;
             }
 
-            return Result<IReadOnlyList<RecordedEvent>>.Success(read.Value.Take(visibleCount).ToList());
+            return Result<IReadOnlyList<RecordedEvent>>.Success([.. read.Value.Take(visibleCount)]);
         }
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

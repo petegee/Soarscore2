@@ -49,7 +49,7 @@ public class TeamClassificationPropertyTests
         int Split,                         // how many field results exist "so far"
         int Seed)
     {
-        public ImmutableArray<Row> Present => Field.Take(Split).ToImmutableArray();
+        public ImmutableArray<Row> Present => [.. Field.Take(Split)];
     }
 
     private static readonly Gen<Row> RowGen =
@@ -82,15 +82,12 @@ public class TeamClassificationPropertyTests
 
     private static CompetitionResult Rank(ImmutableArray<Row> rows) =>
         RankingEngine.Rank(
-            rows.Select(r => new FinalCompetitorScore(
-                    r.Competitor.ToString(), r.Score, r.Score, 0m, r.Disqualified))
-                .ToImmutableArray(),
+            [.. rows.Select(r => new FinalCompetitorScore(
+                    r.Competitor.ToString(), r.Score, r.Score, 0m, r.Disqualified))],
             null, null, TieBreakContext.Display);
 
     private static ImmutableArray<ScoringTeam> Teams(int count) =>
-        Enumerable.Range(0, count)
-            .Select(i => new ScoringTeam { Id = TeamId(i), Name = $"Team {i:00}" })
-            .ToImmutableArray();
+        [.. Enumerable.Range(0, count).Select(i => new ScoringTeam { Id = TeamId(i), Name = $"Team {i:00}" })];
 
     private static (ImmutableArray<ScoringTeam> Teams, ImmutableArray<ScoringTeamMembership> Memberships)
         MembershipsOf(Scenario scenario)
@@ -128,12 +125,11 @@ public class TeamClassificationPropertyTests
             candidates.Add((member.CompetitorRef, score.Score, placing));
         }
 
-        return candidates
+        return [.. candidates
             .OrderByDescending(c => c.Score)
             .ThenBy(c => c.Placing)
             .ThenBy(c => c.Competitor.Value)
-            .Take(3)
-            .ToList();
+            .Take(3)];
     }
 
     private static void AssertStandingEvidence(
@@ -153,7 +149,7 @@ public class TeamClassificationPropertyTests
     [SuppressMessage("Security", "CA5394:Do not use insecure randomness",
         Justification = "Seeded, deterministic Random for reproducible property tests; randomness is not used for any security decision.")]
     private static ImmutableArray<T> Shuffled<T>(IEnumerable<T> items, Random rnd) =>
-        items.OrderBy(_ => rnd.Next()).ToImmutableArray();
+        [.. items.OrderBy(_ => rnd.Next())];
 
     // ------------------------------ Invariant 5: contributor selection
 

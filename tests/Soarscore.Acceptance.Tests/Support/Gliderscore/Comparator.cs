@@ -401,7 +401,7 @@ public static class Comparator
             rawMismatches,
             normalisedMismatches,
             rankingMismatches,
-            teamMismatches.Concat(ladderMismatches).ToList(),
+            [.. teamMismatches.Concat(ladderMismatches)],
             conservationBreaks,
             comparedRaw.Count,
             comparedNormalised.Count,
@@ -1404,7 +1404,7 @@ public static class Comparator
     /// same rows as the complete-result grains' actual side).
     /// </summary>
     internal static IReadOnlyList<ConservationBreak> BreaksOf(IReadOnlyList<ConservationRow> rows) =>
-        rows
+        [.. rows
             .Where(row => row.ExpectedFinal != row.FinalScore
                 || row.ExpectedDisqualified != row.ActualDisqualified)
             .Select(row => new ConservationBreak(
@@ -1416,8 +1416,7 @@ public static class Comparator
                 row.ExpectedFinal,
                 row.FinalScore,
                 row.ExpectedDisqualified,
-                row.ActualDisqualified))
-            .ToList();
+                row.ActualDisqualified))];
 
     /// <summary>
     /// One competitor's conservation figures — the same state collapse
@@ -1553,7 +1552,7 @@ public static class Comparator
         var rounds = phase.Rounds.OrderBy(r => r.Ordinal)
             .Select(round => new RoundData(
                 round.Ordinal,
-                round.TaskRounds.OrderBy(tr => tr.Ordinal)
+                [.. round.TaskRounds.OrderBy(tr => tr.Ordinal)
                     .Where(tr => entries.Values.Any(e =>
                         e.PhaseOrdinal == phase.Ordinal
                         && e.RoundOrdinal == round.Ordinal
@@ -1570,8 +1569,7 @@ public static class Comparator
                                 ScoringTaskRoundState.Complete,
                             _ => throw new ArgumentOutOfRangeException(
                                 nameof(outcome), tr.State, "Unknown TaskRoundState."),
-                        }))
-                    .ToImmutableArray()))
+                        }))]))
             .Where(round => round.TaskRounds.Length > 0)
             .ToImmutableArray();
 
@@ -1649,7 +1647,7 @@ public static class Comparator
                 competitorRef,
                 cells.Sum(c => c.Score),
                 droppedSum,
-                droppedRoundNos.Distinct().OrderBy(n => n).ToList(),
+                [.. droppedRoundNos.Distinct().OrderBy(n => n)],
                 droppedCells,
                 phaseScores.Aggregate,
                 applied.Deduction,
@@ -1806,11 +1804,11 @@ public static class Comparator
                 .ThenBy(x => x.Final!.Placing!.Value)
                 .ThenBy(x => x.Ref.Value)
                 .Take(3)
-                .Select(x => (x.Ref, Score: x.Final!.Score, Placing: x.Final!.Placing!.Value))
+                .Select(x => (x.Ref, x.Final!.Score, Placing: x.Final!.Placing!.Value))
                 .ToList();
 
             var actualContributors = standing.Contributors
-                .Select(c => (Ref: c.CompetitorRef, Score: c.Score, Placing: c.Placing))
+                .Select(c => (Ref: c.CompetitorRef, c.Score, c.Placing))
                 .ToList();
 
             if (!actualContributors.SequenceEqual(expectedContributors))

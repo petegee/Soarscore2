@@ -98,7 +98,7 @@ public static class TapeCatalogueLoader
                 Path.GetFileNameWithoutExtension(file),
                 document.Name!,
                 document.Unit!,
-                document.Marks.Select(m => new TapeMarkView(m.UpTo!.Value, m.Reading)).ToImmutableArray(),
+                [.. document.Marks.Select(m => new TapeMarkView(m.UpTo!.Value, m.Reading))],
                 document.OffTapeReading));
         }
 

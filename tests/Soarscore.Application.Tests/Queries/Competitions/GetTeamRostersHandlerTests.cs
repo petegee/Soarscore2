@@ -149,7 +149,7 @@ public class GetTeamRostersHandlerTests
         hawks.Members.Single(m => m.CompetitorRef == scorer1).Contributes.Should().BeTrue();
         hawks.Members.Single(m => m.CompetitorRef == scorer2).Contributes.Should().BeFalse();
 
-        view.ProtectionGroups.Select(g => g.GroupRef).Should().Equal(new ProtectionGroupId[] { helpersId, juniorsId });
+        view.ProtectionGroups.Select(g => g.GroupRef).Should().Equal([helpersId, juniorsId]);
 
         var helpers = view.ProtectionGroups.Single(g => g.GroupRef == helpersId);
         helpers.Name.Should().Be("Helpers");

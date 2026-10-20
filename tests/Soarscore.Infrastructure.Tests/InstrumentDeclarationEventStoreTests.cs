@@ -219,7 +219,7 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
         var entryReadAfter = await fixture.EventStore.ReadStreamAsync(
             entryId.Value, 0, TestContext.Current.CancellationToken);
         entryReadAfter.IsSuccess.Should().BeTrue();
-        entryReadAfter.Value.Select(r => r.Event).Should().Equal(entryReadBefore.Value.Select(r => r.Event).ToList(), "an invalid capture appends no event");
+        entryReadAfter.Value.Select(r => r.Event).Should().Equal([.. entryReadBefore.Value.Select(r => r.Event)], "an invalid capture appends no event");
     }
 }
 

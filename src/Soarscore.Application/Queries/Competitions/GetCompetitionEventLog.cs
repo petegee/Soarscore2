@@ -99,7 +99,7 @@ public sealed class GetCompetitionEventLogHandler(
         // degrading to the number.
         var numbersByCompetitor = competition.Competitors.ToDictionary(c => c.Id, c => c.CompetitorNumber);
         var namesByPerson = (await peopleQuery.FindByIdsAsync(
-                competition.Competitors.Select(c => c.PersonRef).ToImmutableArray(), cancellationToken))
+                [.. competition.Competitors.Select(c => c.PersonRef)], cancellationToken))
             .ToDictionary(p => p.Id, p => p.Name);
         var names = new EventLogNames(competition.Competitors.ToDictionary(
             c => c.Id,

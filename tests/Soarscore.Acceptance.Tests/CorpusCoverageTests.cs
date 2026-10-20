@@ -17,8 +17,13 @@ using Soarscore.Acceptance.Tests.Support.Gliderscore;
 
 namespace Soarscore.Acceptance.Tests;
 
-public sealed class CorpusCoverageTests
+public sealed partial class CorpusCoverageTests
 {
+    [GeneratedRegex(
+        @"parallel-runs the GliderScore fixture ""([^""]+)"" under the seed class ""([^""]+)""",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex ParallelRunScenarioPattern();
+
     [Fact]
     public void ActiveSlugs_follow_the_registry_with_the_index_agreeing()
     {
@@ -53,7 +58,7 @@ public sealed class CorpusCoverageTests
         var missing = CorpusReplayRegistry.ManifestEntries()
             .SelectMany(e => e.Modes
                 .Where(m => m.Mode == "parallel-run")
-                .Select(m => (Slug: e.Slug, Seed: m.Seed ?? "<no seed declared>")))
+                .Select(m => (e.Slug, Seed: m.Seed ?? "<no seed declared>")))
             .Where(want => !pairs.Contains((want.Slug, want.Seed ?? string.Empty)) || want.Seed is null)
             .Select(want => want.Seed is null
                 ? $"{want.Slug} declares a parallel-run mode with no seed"
@@ -100,10 +105,7 @@ public sealed class CorpusCoverageTests
             .ToHashSet(StringComparer.Ordinal);
 
     private static HashSet<(string Slug, string Seed)> ScenarioPairs(string feature) =>
-        Regex.Matches(
-                feature,
-                @"parallel-runs the GliderScore fixture ""([^""]+)"" under the seed class ""([^""]+)""",
-                RegexOptions.CultureInvariant)
-            .Select(m => (m.Groups[1].Value, m.Groups[2].Value))
-            .ToHashSet();
+        [.. ParallelRunScenarioPattern()
+            .Matches(feature)
+            .Select(m => (m.Groups[1].Value, m.Groups[2].Value))];
 }

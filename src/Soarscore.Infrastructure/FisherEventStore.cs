@@ -118,12 +118,11 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
         // apply — a store's own bookkeeping marker events must never reach the
         // Application layer — followed by the ordering and paging the query
         // itself could not express.
-        IReadOnlyList<RecordedEvent> result = events
+        IReadOnlyList<RecordedEvent> result = [.. events
             .Where(e => e.Data is IDomainEvent)
             .OrderBy(e => e.Sequence)
             .Take(batchSize)
-            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))
-            .ToList();
+            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))];
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }
 

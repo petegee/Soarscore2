@@ -102,7 +102,7 @@ public class ShouldMinimaWarnTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(field.Take(5).ToArray(), field.Skip(5).Take(6).ToArray(), field.Skip(11).Take(7).ToArray())],
+            [MakeRound([.. field.Take(5)], [.. field.Skip(5).Take(6)], [.. field.Skip(11).Take(7)])],
             "CD", Now);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "prescription succeeded");
@@ -132,7 +132,7 @@ public class ShouldMinimaWarnTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(field.Take(5).ToArray(), field.Skip(5).Take(6).ToArray(), field.Skip(11).Take(7).ToArray())],
+            [MakeRound([.. field.Take(5)], [.. field.Skip(5).Take(6)], [.. field.Skip(11).Take(7)])],
             "CD", Now);
 
         result.IsFailure.Should().BeTrue();
@@ -151,7 +151,7 @@ public class ShouldMinimaWarnTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(field.Take(1).ToArray(), field.Skip(1).Take(11).ToArray())],
+            [MakeRound([.. field.Take(1)], [.. field.Skip(1).Take(11)])],
             "CD", Now);
 
         result.IsFailure.Should().BeTrue();
@@ -207,7 +207,7 @@ public class ShouldMinimaWarnTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(field.Take(6).ToArray(), field.Skip(6).Take(6).ToArray())], "CD", Now);
+            [MakeRound([.. field.Take(6)], [.. field.Skip(6).Take(6)])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.alreadyDrawn");
@@ -245,7 +245,7 @@ public class ShouldMinimaWarnTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(field.Take(6).ToArray(), field.Skip(6).Take(6).ToArray())], "CD", Now);
+            [MakeRound([.. field.Take(6)], [.. field.Skip(6).Take(6)])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.parameterUnbound");
@@ -261,7 +261,7 @@ public class ShouldMinimaWarnTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(field.Take(6).ToArray(), field.Skip(6).Take(6).ToArray())], "CD", Now);
+            [MakeRound([.. field.Take(6)], [.. field.Skip(6).Take(6)])], "CD", Now);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Warnings.Should().BeEmpty();

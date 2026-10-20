@@ -47,7 +47,7 @@ public class FlightZeroingTaskGateTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(540m); // 240 + 180 + 120, zeroed flight contributes 0
@@ -74,7 +74,7 @@ public class FlightZeroingTaskGateTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(0m);
@@ -103,7 +103,7 @@ public class FlightZeroingTaskGateTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(100m);
@@ -127,7 +127,7 @@ public class FlightZeroingTaskGateTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(100m);
@@ -151,7 +151,7 @@ public class FlightZeroingTaskGateTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.NoResult);
         result.RawScore.Should().Be(0m);
@@ -172,7 +172,7 @@ public class FlightZeroingTaskGateTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(0m);
@@ -202,7 +202,7 @@ public class FlightZeroingTaskGateTests
         };
 
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), flights.ToImmutableArray());
+            null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
         result.Selection!.Flights.Should().HaveCount(4);
@@ -240,7 +240,7 @@ public class FlightZeroingTaskGateTests
                 .ToImmutableArray();
 
             var result = FlightSelector.SelectAndScore(
-                null, task, new Dictionary<string, MeasuredValue>(), flights);
+                null, task, flights);
 
             var voids = flags.onField.Zip(flags.inZone, (on, inZ) => on && !inZ).Any(v => v);
 
@@ -375,18 +375,21 @@ public class FlightZeroingTaskGateTests
     /// </summary>
     private static ResolvedTask MakeTwoGateTask(FlightSelection flights) => new(
         Code: "ZT", Name: "Two-gate synthetic",
-        Metrics: ImmutableArray<MetricDefinition>.Empty,
+        Metrics: [],
         Flights: flights,
         Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
         Group: null, Normalise: null,
         ValidWhen: FlagIs("inZone", true),
         FlightValidWhen: FlagIs("onField", true),
         RawScore: null, Reflight: null,
-        Score: ImmutableArray.Create<ScoreTerm>(new RateTerm
+        Score: [new RateTerm
         {
-            MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight
-        }),
-        ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+            MetricRef = "flightTime",
+            Rate = 1,
+            Cap = null,
+            CapScope = CapScope.PerFlight
+        }],
+        ScoreNormalised: []
     );
 
     private static Comparison FlagIs(string metric, bool value) => new()

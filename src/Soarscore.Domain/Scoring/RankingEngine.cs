@@ -45,7 +45,7 @@ public sealed record TieBreakContext(
     /// PreDropScore DESC) with nothing ever surfaced as pending.
     /// </summary>
     public static TieBreakContext Display { get; } =
-        new(ImmutableArray<TieBreakDirective>.Empty, ImmutableDictionary<string, int>.Empty);
+        new([], []);
 }
 
 /// <summary>
@@ -86,7 +86,7 @@ public static class RankingEngine
         {
             return new CompetitionResult(
                 Scores: scores.ToImmutableDictionary(s => s.CompetitorRef),
-                Placings: ImmutableDictionary<string, int>.Empty
+                Placings: []
             );
         }
 
@@ -116,9 +116,7 @@ public static class RankingEngine
         var haltIndex = halt is null ? -1 : directives.IndexOf(halt);
         var dormantRungs = haltIndex < 0
             ? Array.Empty<TieBreakDirective>()
-            : directives.Skip(haltIndex + 1)
-                .Where(d => d is BestDroppedScore or QualifyingPosition)
-                .ToArray();
+            : [.. directives.Skip(haltIndex + 1).Where(d => d is BestDroppedScore or QualifyingPosition)];
 
         int CompareDormant(FinalCompetitorScore a, FinalCompetitorScore b)
         {
@@ -249,7 +247,7 @@ public static class RankingEngine
                 if (match is null)
                 {
                     pending.Add(new PendingTieBreak(
-                        ranked.Skip(i).Take(j - i).Select(s => s.CompetitorRef).ToImmutableArray(),
+                        [.. ranked.Skip(i).Take(j - i).Select(s => s.CompetitorRef)],
                         halt));
                 }
                 else

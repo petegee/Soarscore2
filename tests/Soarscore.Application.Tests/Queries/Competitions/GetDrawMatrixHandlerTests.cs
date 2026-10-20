@@ -265,7 +265,7 @@ public class GetDrawMatrixHandlerTests
         var (store, competitionId) = SeedCompetition();
         RegisterSix(store, competitionId);
         Append(store, competitionId, competition => competition.DrawPhase(
-            3, ImmutableArray<string>.Empty, Now));
+            3, [], Now));
 
         // Same row shape through the phase-scoped read: pilots on the number
         // axis, groups in ordinal order with drawn order preserved, sparse

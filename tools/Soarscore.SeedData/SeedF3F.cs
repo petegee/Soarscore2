@@ -62,9 +62,9 @@ internal static class SeedF3F
             Predicate.Is("seenEnteringCourse", true),
             Predicate.Is("flownWithinRules", true),
             Predicate.GreaterThan("courseTime", 0)),                                           // a captured 0 is a mis-capture, not a course flown in zero
-                                                                               //   time — courseCompleted=true alone does not rule that out,
-                                                                               //   and a raw 0 would otherwise be crowned the group's winner
-                                                                               //   (this file's own header note on the inverted task)
+                                                                                               //   time — courseCompleted=true alone does not rule that out,
+                                                                                               //   and a raw 0 would otherwise be crowned the group's winner
+                                                                                               //   (this file's own header note on the inverted task)
         Score = [ScoreTerm.Rate("courseTime", 1)],                                     // the raw result IS the elapsed time; the direction inverts it
     };
 

@@ -69,19 +69,19 @@ public class IsRecordedPredicatePropertyTests
     /// P-PartialCapture (amended; kanban/completed/add-recorded-predicate.md
     /// WI-5, invariant 1): for any generated selection kind and any generated
     /// per-flight capture subset, scoring the entry AS CAPTURED is
-///     observationally identical to scoring the twin entry where every
-///     height-only-missing flight is realized as the 5.5.11.7 e flight it is —
-///     height captured, gate failed through the 75 m arm — so zeroed, still
-///     selected, consuming its slot. The twin equality is what makes
-///     "zeroed, not removed" a proved statement rather than an asserted one:
-///     a flight that pended would be filtered before selection and its slot
-///     would go to a different flight. State, raw score entering
-///     normalisation, final score, selected-flight profile and awaited
-///     diagnostics all match; and directly at the orchestrator, each
-///     height-only-missing flight IS the zeroed state (Valid, 0, no
-///     contributions, no awaited diagnostic), while the ordinary gaps name
-///     their awaited metric and a blank startHeight contributes none.
-/// </summary>
+    ///     observationally identical to scoring the twin entry where every
+    ///     height-only-missing flight is realized as the 5.5.11.7 e flight it is —
+    ///     height captured, gate failed through the 75 m arm — so zeroed, still
+    ///     selected, consuming its slot. The twin equality is what makes
+    ///     "zeroed, not removed" a proved statement rather than an asserted one:
+    ///     a flight that pended would be filtered before selection and its slot
+    ///     would go to a different flight. State, raw score entering
+    ///     normalisation, final score, selected-flight profile and awaited
+    ///     diagnostics all match; and directly at the orchestrator, each
+    ///     height-only-missing flight IS the zeroed state (Valid, 0, no
+    ///     contributions, no awaited diagnostic), while the ordinary gaps name
+    ///     their awaited metric and a blank startHeight contributes none.
+    /// </summary>
     [Fact]
     public void P_PartialCapture_height_only_missing_flights_zero_and_stay_selected_ordinary_missing_ones_are_removed()
     {
@@ -494,7 +494,7 @@ public class IsRecordedPredicatePropertyTests
         static (int Sequence, decimal Score)[] Profile(SelectedFlights selection) =>
             [.. selection.Flights.Select(f => (
                 Sequence: (int)f.Metrics["flight.sequence"].Number!.Value,
-                Score: f.Score))];
+                 f.Score))];
 
         Profile(left).Should().Equal(Profile(right!), because);
     }

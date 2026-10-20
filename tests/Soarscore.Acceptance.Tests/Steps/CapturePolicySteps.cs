@@ -28,12 +28,9 @@ using HttpStatusCode = System.Net.HttpStatusCode;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class CapturePolicySteps
+public sealed class CapturePolicySteps(CapturePolicyState state)
 {
-    private readonly CapturePolicyState _state;
-    
-
-    public CapturePolicySteps(CapturePolicyState state) => _state = state;
+    private readonly CapturePolicyState _state = state;
 
     private static string Pete => TestJwt.ForPerson(AuthActors.Organiser);
 

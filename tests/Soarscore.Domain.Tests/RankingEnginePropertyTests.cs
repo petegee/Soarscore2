@@ -67,16 +67,16 @@ public class RankingEnginePropertyTests
     private static readonly Gen<ImmutableArray<TieBreakDirective>> PolicyGen =
         from stated in Gen.Bool
         from directives in DirectiveGen.Array[1, 4]
-        select stated ? directives.ToImmutableArray() : ImmutableArray<TieBreakDirective>.Empty;
+        select stated ? [.. directives] : ImmutableArray<TieBreakDirective>.Empty;
 
     private static ImmutableArray<Entry> Build((decimal Score, decimal[] Cells, int Position, bool Disq)[] raw)
     {
         var builder = ImmutableArray.CreateBuilder<Entry>(raw.Length);
         for (var i = 0; i < raw.Length; i++)
         {
-            var e = raw[i];
+            var (Score, Cells, Position, Disq) = raw[i];
             builder.Add(new Entry(
-                $"C{i}", e.Score, e.Score + e.Cells.Sum(), e.Cells.Max(), e.Position, e.Disq));
+                $"C{i}", Score, Score + Cells.Sum(), Cells.Max(), Position, Disq));
         }
         return builder.MoveToImmutable();
     }
@@ -154,7 +154,7 @@ public class RankingEnginePropertyTests
                 j++;
 
             if (j - i > 1)
-                groups.Add(active.Skip(i).Take(j - i).ToList());
+                groups.Add([.. active.Skip(i).Take(j - i)]);
 
             i = j;
         }

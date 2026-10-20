@@ -40,19 +40,17 @@ public static class ScoringService
     public static TaskResult SelectFlights(
         Entry? entry,
         ResolvedTask task,
-        IReadOnlyDictionary<string, MeasuredValue> parameterBindings,
         ImmutableArray<InterpretedFlight> interpretedFlights,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default) =>
-        FlightSelector.SelectAndScore(entry, task, parameterBindings, interpretedFlights, declaredInstruments);
+        FlightSelector.SelectAndScore(entry, task, interpretedFlights, declaredInstruments);
 
     /// <summary>Normalise a group's task results.</summary>
     public static GroupResult NormaliseGroup(
         string groupRef,
         ImmutableDictionary<string, TaskResult> results,
         ResolvedTask task,
-        IReadOnlyDictionary<string, MeasuredValue> parameterBindings,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default) =>
-        NormalisationEngine.Normalise(groupRef, results, task, parameterBindings, declaredInstruments);
+        NormalisationEngine.Normalise(groupRef, results, task, declaredInstruments);
 
     /// <summary>Aggregate phase scores for one competitor, applying drops.</summary>
     public static PhaseScores Aggregate(
@@ -132,7 +130,7 @@ public static class ScoringService
             // 2b. Select flights and assemble raw score. Annulment is checked
             //     inside FlightSelector.SelectAndScore.
             var taskResult = FlightSelector.SelectAndScore(
-                entry, resolvedTask, parameterBindings, interpretedFlights, declaredInstruments);
+                entry, resolvedTask, interpretedFlights, declaredInstruments);
 
             // 2c. Apply raw penalties scoped to this Entry (Flight/Entry scope),
             //     plus any aggregate-scoped Zero* records routed to this
@@ -157,7 +155,7 @@ public static class ScoringService
             var routed = taskRoundPenalties is not null
                 && taskRoundPenalties.TryGetValue(entry.CompetitorRef.ToString(), out var zeros)
                     ? zeros
-                    : ImmutableArray<RecordedPenalty>.Empty;
+                    : [];
 
             var applied = PenaltyEngine.ApplyRawPenalties(
                 taskResult, entryPenalties.AddRange(routed), classDef.Penalties);
@@ -216,7 +214,7 @@ public static class ScoringService
 
         // 3. Normalise the group.
         var groupResult = NormalisationEngine.Normalise(
-            groupRef, taskResults.ToImmutable(), resolvedTask, parameterBindings, declaredInstruments);
+            groupRef, taskResults.ToImmutable(), resolvedTask, declaredInstruments);
 
         return groupResult with { Warnings = warnings };
     }
@@ -700,7 +698,7 @@ public static class ScoringService
             Rank(finalScores.ToImmutable(), classDef.FinalRanking, promotion,
                 new TieBreakContext(
                     classDef.Phases[0].TieBreaks,
-                    ImmutableDictionary<string, int>.Empty,
+                    [],
                     resolvedOutcomes)));
     }
 
@@ -786,11 +784,10 @@ public static class ScoringService
     /// (finding 4).
     /// </summary>
     private static ImmutableArray<RecordedPenalty> GetEntryPenalties(Entry entry) =>
-        entry.Penalties
+        [.. entry.Penalties
             .Where(p => p.Scope is PenaltyScope.Flight or PenaltyScope.Entry)
             .GroupBy(p => p.InfractionType)
-            .Select(g => new RecordedPenalty(g.Key, g.Count()))
-            .ToImmutableArray();
+            .Select(g => new RecordedPenalty(g.Key, g.Count()))];
 
     /// <summary>
     /// The per-competitor map of aggregate-scoped Zero* penalties that anchor to
@@ -882,10 +879,9 @@ public static class ScoringService
     /// </summary>
     private static ImmutableArray<RecordedPenalty> GetAggregatePenalties(
         ImmutableArray<Penalty> competitionPenalties, string competitorRef) =>
-        competitionPenalties
+        [.. competitionPenalties
             .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
             .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
             .GroupBy(p => p.InfractionType)
-            .Select(g => new RecordedPenalty(g.Key, g.Count()))
-            .ToImmutableArray();
+            .Select(g => new RecordedPenalty(g.Key, g.Count()))];
 }

@@ -109,153 +109,153 @@ public class DrawAcceptancePropertyTests
                 switch (op.Kind)
                 {
                     case DrawOp.Register:
-                    {
-                        var personRef = pool[op.Index % pool.Length];
-                        var modelAlreadyPresent = model.Persons.Contains(personRef);
-                        var modelFrozen = model.LiveStatus == "accepted";
-
-                        var result = competition.RegisterCompetitor(CompetitorId.New(), personRef, Now);
-
-                        if (!modelAlreadyPresent && !modelFrozen)
                         {
-                            // (c) in the success direction.
-                            result.IsSuccess.Should().BeTrue(result.Code ?? "registration succeeded");
-                            competition = competition.Apply(result.Value);
-                            model.Persons.Add(personRef);
-                            model.Withdrawn.Add(false);
-                        }
-                        else
-                        {
-                            result.IsFailure.Should().BeTrue();
-                            // alreadyRegistered outranks field.frozen in the chain.
-                            result.Code.Should().Be(modelAlreadyPresent
-                                ? "competition.competitor.alreadyRegistered"
-                                : "competition.field.frozen");
-                        }
+                            var personRef = pool[op.Index % pool.Length];
+                            var modelAlreadyPresent = model.Persons.Contains(personRef);
+                            var modelFrozen = model.LiveStatus == "accepted";
 
-                        break;
-                    }
+                            var result = competition.RegisterCompetitor(CompetitorId.New(), personRef, Now);
 
-                    case DrawOp.Withdraw:
-                    {
-                        if (model.Persons.Count == 0)
-                        {
+                            if (!modelAlreadyPresent && !modelFrozen)
+                            {
+                                // (c) in the success direction.
+                                result.IsSuccess.Should().BeTrue(result.Code ?? "registration succeeded");
+                                competition = competition.Apply(result.Value);
+                                model.Persons.Add(personRef);
+                                model.Withdrawn.Add(false);
+                            }
+                            else
+                            {
+                                result.IsFailure.Should().BeTrue();
+                                // alreadyRegistered outranks field.frozen in the chain.
+                                result.Code.Should().Be(modelAlreadyPresent
+                                    ? "competition.competitor.alreadyRegistered"
+                                    : "competition.field.frozen");
+                            }
+
                             break;
                         }
 
-                        var index = op.Index % competition.Competitors.Length;
-                        var target = competition.Competitors[index];
-                        var result = competition.WithdrawCompetitor(target.Id, Now);
-
-                        if (model.Withdrawn[index])
+                    case DrawOp.Withdraw:
                         {
-                            // Withdrawal is not idempotent: re-withdrawing fails.
-                            result.IsFailure.Should().BeTrue();
-                            result.Code.Should().Be("competition.competitor.alreadyWithdrawn");
-                        }
-                        else
-                        {
-                            // Withdrawal stays ungated forever (D6) — always succeeds.
-                            result.IsSuccess.Should().BeTrue(result.Code ?? "withdrawal succeeded");
-                            competition = competition.Apply(result.Value);
-                            model.Withdrawn[index] = true;
-                        }
-
-                        break;
-                    }
-
-                    case DrawOp.DrawPhase:
-                    {
-                        var modelCanDraw = model.LiveStatus is null && model.Eligible >= MinPerGroupFloor;
-                        var taskRefs = CatalogueHead.Take(op.Rounds).ToImmutableArray();
-
-                        var result = competition.DrawPhase(op.Rounds, taskRefs, Now);
-
-                        if (modelCanDraw)
-                        {
-                            // (b) in the success direction.
-                            result.IsSuccess.Should().BeTrue(result.Code ?? "draw succeeded");
-                            result.Value.PhaseOrdinal.Should().Be(0);
-
-                            // (d): the schedule partitions exactly the eligible field,
-                            // once per round — this is what a later accept stands behind.
-                            var eligibleNow = competition.Competitors
-                                .Where(c => c.WithdrawnAt is null)
-                                .Select(c => c.Id)
-                                .ToImmutableArray();
-                            foreach (var round in result.Value.Rounds)
+                            if (model.Persons.Count == 0)
                             {
-                                var placed = round.TaskRounds[0].Groups
-                                    .SelectMany(g => g.CompetitorRefs)
-                                    .ToArray();
-                                placed.Length.Should().Be(eligibleNow.Length);
-                                placed.Distinct().Count().Should().Be(eligibleNow.Length);
-                                placed.Should().BeSubsetOf(eligibleNow);
+                                break;
                             }
 
-                            competition = competition.Apply(result.Value);
-                            model.LiveStatus = "drawn";
-                        }
-                        else
-                        {
-                            result.IsFailure.Should().BeTrue();
-                            result.Code.Should().Be(model.LiveStatus is not null
-                                ? "drawPhase.alreadyDrawn"
-                                : model.Eligible == 0 ? "drawPhase.fieldEmpty" : "drawPhase.fieldTooSmall");
+                            var index = op.Index % competition.Competitors.Length;
+                            var target = competition.Competitors[index];
+                            var result = competition.WithdrawCompetitor(target.Id, Now);
+
+                            if (model.Withdrawn[index])
+                            {
+                                // Withdrawal is not idempotent: re-withdrawing fails.
+                                result.IsFailure.Should().BeTrue();
+                                result.Code.Should().Be("competition.competitor.alreadyWithdrawn");
+                            }
+                            else
+                            {
+                                // Withdrawal stays ungated forever (D6) — always succeeds.
+                                result.IsSuccess.Should().BeTrue(result.Code ?? "withdrawal succeeded");
+                                competition = competition.Apply(result.Value);
+                                model.Withdrawn[index] = true;
+                            }
+
+                            break;
                         }
 
-                        break;
-                    }
+                    case DrawOp.DrawPhase:
+                        {
+                            var modelCanDraw = model.LiveStatus is null && model.Eligible >= MinPerGroupFloor;
+                            var taskRefs = CatalogueHead.Take(op.Rounds).ToImmutableArray();
+
+                            var result = competition.DrawPhase(op.Rounds, taskRefs, Now);
+
+                            if (modelCanDraw)
+                            {
+                                // (b) in the success direction.
+                                result.IsSuccess.Should().BeTrue(result.Code ?? "draw succeeded");
+                                result.Value.PhaseOrdinal.Should().Be(0);
+
+                                // (d): the schedule partitions exactly the eligible field,
+                                // once per round — this is what a later accept stands behind.
+                                var eligibleNow = competition.Competitors
+                                    .Where(c => c.WithdrawnAt is null)
+                                    .Select(c => c.Id)
+                                    .ToImmutableArray();
+                                foreach (var round in result.Value.Rounds)
+                                {
+                                    var placed = round.TaskRounds[0].Groups
+                                        .SelectMany(g => g.CompetitorRefs)
+                                        .ToArray();
+                                    placed.Length.Should().Be(eligibleNow.Length);
+                                    placed.Distinct().Count().Should().Be(eligibleNow.Length);
+                                    placed.Should().BeSubsetOf(eligibleNow);
+                                }
+
+                                competition = competition.Apply(result.Value);
+                                model.LiveStatus = "drawn";
+                            }
+                            else
+                            {
+                                result.IsFailure.Should().BeTrue();
+                                result.Code.Should().Be(model.LiveStatus is not null
+                                    ? "drawPhase.alreadyDrawn"
+                                    : model.Eligible == 0 ? "drawPhase.fieldEmpty" : "drawPhase.fieldTooSmall");
+                            }
+
+                            break;
+                        }
 
                     case DrawOp.Accept:
-                    {
-                        var result = competition.AcceptDraw(Now);
-
-                        if (model.LiveStatus == "drawn")
                         {
-                            result.IsSuccess.Should().BeTrue(result.Code ?? "accept succeeded");
-                            result.Value.PhaseOrdinal.Should().Be(0);
-                            competition = competition.Apply(result.Value);
-                            model.LiveStatus = "accepted";
-                        }
-                        else
-                        {
-                            result.IsFailure.Should().BeTrue();
-                            result.Code.Should().Be(model.LiveStatus is null
-                                ? "acceptDraw.noDrawnPhase"
-                                : "acceptDraw.alreadyAccepted");
-                        }
+                            var result = competition.AcceptDraw(Now);
 
-                        break;
-                    }
+                            if (model.LiveStatus == "drawn")
+                            {
+                                result.IsSuccess.Should().BeTrue(result.Code ?? "accept succeeded");
+                                result.Value.PhaseOrdinal.Should().Be(0);
+                                competition = competition.Apply(result.Value);
+                                model.LiveStatus = "accepted";
+                            }
+                            else
+                            {
+                                result.IsFailure.Should().BeTrue();
+                                result.Code.Should().Be(model.LiveStatus is null
+                                    ? "acceptDraw.noDrawnPhase"
+                                    : "acceptDraw.alreadyAccepted");
+                            }
+
+                            break;
+                        }
 
                     case DrawOp.Reject:
-                    {
-                        var reason = op.BlankReason ? "   " : "CD spotted a problem";
-                        var result = competition.RejectDraw(phaseHasEntries: false, reason, Now);
+                        {
+                            var reason = op.BlankReason ? "   " : "CD spotted a problem";
+                            var result = competition.RejectDraw(phaseHasEntries: false, reason, Now);
 
-                        if (model.LiveStatus is null)
-                        {
-                            result.IsFailure.Should().BeTrue();
-                            result.Code.Should().Be("rejectDraw.noDrawnPhase");
-                        }
-                        else if (op.BlankReason)
-                        {
-                            result.IsFailure.Should().BeTrue();
-                            result.Code.Should().Be("rejectDraw.reasonRequired");
-                        }
-                        else
-                        {
-                            // (e): rejection removes the live phase whatever its status.
-                            result.IsSuccess.Should().BeTrue(result.Code ?? "reject succeeded");
-                            result.Value.PhaseOrdinal.Should().Be(0);
-                            competition = competition.Apply(result.Value);
-                            model.LiveStatus = null;
-                            competition.Phases.Should().BeEmpty();
-                        }
+                            if (model.LiveStatus is null)
+                            {
+                                result.IsFailure.Should().BeTrue();
+                                result.Code.Should().Be("rejectDraw.noDrawnPhase");
+                            }
+                            else if (op.BlankReason)
+                            {
+                                result.IsFailure.Should().BeTrue();
+                                result.Code.Should().Be("rejectDraw.reasonRequired");
+                            }
+                            else
+                            {
+                                // (e): rejection removes the live phase whatever its status.
+                                result.IsSuccess.Should().BeTrue(result.Code ?? "reject succeeded");
+                                result.Value.PhaseOrdinal.Should().Be(0);
+                                competition = competition.Apply(result.Value);
+                                model.LiveStatus = null;
+                                competition.Phases.Should().BeEmpty();
+                            }
 
-                        break;
-                    }
+                            break;
+                        }
                 }
 
                 // (a): at most one live phase through every step of every sequence.

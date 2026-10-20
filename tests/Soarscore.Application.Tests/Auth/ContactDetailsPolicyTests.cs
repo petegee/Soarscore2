@@ -30,7 +30,7 @@ public class ContactDetailsPolicyTests
 
     private static FakeServiceProvider Services(FakePeopleQuery? people) =>
         people is null
-            ? new FakeServiceProvider(new Dictionary<Type, object>())
+            ? new FakeServiceProvider([])
             : new FakeServiceProvider(new Dictionary<Type, object> { [typeof(IPeopleQuery)] = people });
 
     private static FakePeopleQuery PeopleWithStoredRow()

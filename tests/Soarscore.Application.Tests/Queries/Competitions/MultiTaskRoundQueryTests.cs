@@ -73,7 +73,7 @@ public class MultiTaskRoundQueryTests
 
         CompetitorId[][] aGroups = [[c[0], c[2], c[3], c[4], c[5], c[6]], [c[1], c[7], c[8], c[9], c[10], c[11]]];
         CompetitorId[][] bGroups = [[c[0], c[2], c[3]], [c[1], c[4], c[5]], [c[6], c[7], c[8]], [c[9], c[10], c[11]]];
-        CompetitorId[][] cGroups = [c.ToArray()];
+        CompetitorId[][] cGroups = [[.. c]];
 
         Append(store, id, competition => competition.PrescribeDraw(
             [new PrescribedRound(null, [], [

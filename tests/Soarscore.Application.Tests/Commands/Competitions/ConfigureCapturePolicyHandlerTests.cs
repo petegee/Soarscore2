@@ -48,7 +48,7 @@ public class ConfigureCapturePolicyHandlerTests
         new(PersonId.New(), "Tama Pilot", "tama@example.org", null, null, null, []);
 
     private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
+        [.. store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event)];
 
     private static ConfigureCapturePolicyHandler Handler(FakeEventStore store, FakePeopleQuery people) =>
         new(store, people, new FakeClock(Now), TestActor.CurrentUser);
@@ -76,7 +76,7 @@ public class ConfigureCapturePolicyHandlerTests
         stream.Should().HaveCount(2);
         var configured = stream[1].Should().BeOfType<CapturePolicyConfigured>().Subject;
         configured.Policy.Mode.Should().Be(CapturePolicyMode.AllowList);
-        configured.Policy.Capturers.Should().BeEquivalentTo(new[] { tama.Id, hana.Id });
+        configured.Policy.Capturers.Should().BeEquivalentTo([tama.Id, hana.Id]);
     }
 
     // ---- The cross-aggregate read -------------------------------------------

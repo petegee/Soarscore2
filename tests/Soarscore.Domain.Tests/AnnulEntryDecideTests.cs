@@ -141,11 +141,14 @@ public class AnnulEntryDecideTests
         Timing: new ResolvedTiming(WorkingTimeKind.Fixed, 600, null, null),
         Group: null, Normalise: null, ValidWhen: null, FlightValidWhen: null,
         RawScore: null, Reflight: null,
-        Score: ImmutableArray.Create<ScoreTerm>(new RateTerm
+        Score: [new RateTerm
         {
-            MetricRef = "flightTime", Rate = 1, Cap = null, CapScope = CapScope.PerFlight,
-        }),
-        ScoreNormalised: ImmutableArray<ScoreTerm>.Empty);
+            MetricRef = "flightTime",
+            Rate = 1,
+            Cap = null,
+            CapScope = CapScope.PerFlight,
+        }],
+        ScoreNormalised: []);
 
     [Fact]
     public void Annulment_dominates_capture()
@@ -178,12 +181,12 @@ public class AnnulEntryDecideTests
 
             if (t.flightCount > 0)
             {
-                FlightSelector.SelectAndScore(entry, MinimalTask, bindings, interpreted)
+                FlightSelector.SelectAndScore(entry, MinimalTask, interpreted)
                     .State.Should().Be(TaskResultState.Valid);
             }
 
             var annulled = entry.Apply(Entry.AnnulEntry("protest", "jury", Base).Value);
-            var result = FlightSelector.SelectAndScore(annulled, MinimalTask, bindings, interpreted);
+            var result = FlightSelector.SelectAndScore(annulled, MinimalTask, interpreted);
 
             result.State.Should().Be(TaskResultState.NoResult);
             result.RawScore.Should().Be(0m);

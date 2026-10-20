@@ -31,7 +31,7 @@ public static class PhaseDraw
     /// </summary>
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildGroups(
         ImmutableArray<CompetitorId> field, int minPerGroup, int roundCount, bool allowBackToBack = true) =>
-        BuildGroups(field, Enumerable.Repeat(minPerGroup, roundCount).ToImmutableArray(), allowBackToBack);
+        BuildGroups(field, [.. Enumerable.Repeat(minPerGroup, roundCount)], allowBackToBack);
 
     /// <summary>
     /// Per-round <paramref name="minPerGroupByRound"/> — one entry per round,

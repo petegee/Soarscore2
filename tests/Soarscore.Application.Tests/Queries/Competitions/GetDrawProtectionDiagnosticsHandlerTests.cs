@@ -102,7 +102,7 @@ public class GetDrawProtectionDiagnosticsHandlerTests
     {
         var (store, competitionId, a, b) = SeedCompetitionWithProtectedPair();
         Append(store, competitionId, competition => competition.DrawPhase(
-            1, ImmutableArray<string>.Empty, Now));
+            1, [], Now));
 
         var violations = await QueryViolations(store, competitionId);
 
@@ -145,7 +145,7 @@ public class GetDrawProtectionDiagnosticsHandlerTests
         Append(store, competitionId, competition => competition.RemoveProtectionGroupMember(
             b, competition.ProtectionGroups[0].Id, Now));
         Append(store, competitionId, competition => competition.DrawPhase(
-            1, ImmutableArray<string>.Empty, Now));
+            1, [], Now));
 
         var violations = await QueryViolations(store, competitionId);
 

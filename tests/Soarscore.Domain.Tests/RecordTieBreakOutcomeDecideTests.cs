@@ -72,7 +72,7 @@ public class RecordTieBreakOutcomeDecideTests
         {
             PhaseOrdinal = phaseOrdinal,
             Directive = directive,
-            Placings = refs.Zip(places, (c, p) => new TieBreakOutcomePlacing(c, p)).ToImmutableArray(),
+            Placings = [.. refs.Zip(places, (c, p) => new TieBreakOutcomePlacing(c, p))],
             Reason = reason,
             By = by,
             At = At,
@@ -155,7 +155,7 @@ public class RecordTieBreakOutcomeDecideTests
         ArgumentNullException.ThrowIfNull(places);
         var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
         var refs = places.Length == 1
-            ? ImmutableArray.Create(competitors[0])
+            ? [competitors[0]]
             : competitors;
 
         var result = competition.RecordTieBreakOutcome(

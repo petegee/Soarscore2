@@ -20,7 +20,7 @@ public class CatalogueDrawPropertyTests
     private static readonly DateTimeOffset Now = new(2026, 8, 16, 9, 0, 0, TimeSpan.Zero);
 
     private static ImmutableArray<CompetitorId> Field(int size) =>
-        Enumerable.Range(0, size).Select(_ => CompetitorId.New()).ToImmutableArray();
+        [.. Enumerable.Range(0, size).Select(_ => CompetitorId.New())];
 
     private static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
     {

@@ -23,11 +23,11 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "motorRestart",
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.ZeroFlight) }.ToImmutableArray() }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.ZeroFlight)] }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -44,13 +44,13 @@ public class PenaltyEngineTests
     public void No_raw_penalties_returns_result_unchanged()
     {
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
         var applied = PenaltyEngine.ApplyRawPenalties(
-            result, ImmutableArray<RecordedPenalty>.Empty,
-            ImmutableArray<PenaltyDefinition>.Empty).Result;
+            result, [],
+            []).Result;
 
         applied.State.Should().Be(TaskResultState.Valid);
         applied.RawScore.Should().Be(500m);
@@ -65,7 +65,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "safetyViolation",
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300) }.ToImmutableArray() }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)] }
         }.ToImmutableArray();
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
@@ -83,7 +83,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.Disqualify) }.ToImmutableArray() }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.Disqualify)] }
         }.ToImmutableArray();
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
@@ -104,7 +104,7 @@ public class PenaltyEngineTests
             {
                 InfractionType = "crossing",
                 Accrual = PenaltyAccrual.PerOccurrence,
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100) }.ToImmutableArray(),
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
             }
         }.ToImmutableArray();
 
@@ -130,14 +130,14 @@ public class PenaltyEngineTests
             new PenaltyDefinition
             {
                 InfractionType = "objectContact",
-                ExclusionGroups = new[] { "safetyGroup" }.ToImmutableArray(),
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100) }.ToImmutableArray(),
+                ExclusionGroups = ["safetyGroup"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
             },
             new PenaltyDefinition
             {
                 InfractionType = "personContact",
-                ExclusionGroups = new[] { "safetyGroup" }.ToImmutableArray(),
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300) }.ToImmutableArray(),
+                ExclusionGroups = ["safetyGroup"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
             },
         }.ToImmutableArray();
 
@@ -167,20 +167,20 @@ public class PenaltyEngineTests
             new PenaltyDefinition
             {
                 InfractionType = "a",
-                ExclusionGroups = new[] { "X" }.ToImmutableArray(),
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 500) }.ToImmutableArray(),
+                ExclusionGroups = ["X"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 500)],
             },
             new PenaltyDefinition
             {
                 InfractionType = "b",
-                ExclusionGroups = new[] { "X", "Y" }.ToImmutableArray(),
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300) }.ToImmutableArray(),
+                ExclusionGroups = ["X", "Y"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
             },
             new PenaltyDefinition
             {
                 InfractionType = "c",
-                ExclusionGroups = new[] { "Y" }.ToImmutableArray(),
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 400) }.ToImmutableArray(),
+                ExclusionGroups = ["Y"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 400)],
             },
         }.ToImmutableArray();
 
@@ -202,17 +202,17 @@ public class PenaltyEngineTests
             new PenaltyDefinition
             {
                 InfractionType = "nonConformingWinch",
-                Effects = new[]
-                {
+                Effects =
+                [
                     new PenaltyEffectSpec(PenaltyEffect.ZeroFlight),
                     new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 1000),
-                }.ToImmutableArray(),
+                ],
             }
         }.ToImmutableArray();
 
         // Raw stage
         var taskResult = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -235,7 +235,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "known",
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100) }.ToImmutableArray() }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)] }
         }.ToImmutableArray();
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
@@ -274,12 +274,12 @@ public class PenaltyEngineTests
             {
                 InfractionType = "lateLanding",
                 Accrual = PenaltyAccrual.PerOccurrence,
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100) }.ToImmutableArray(),
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
             }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -299,12 +299,12 @@ public class PenaltyEngineTests
             {
                 InfractionType = "x",
                 Accrual = PenaltyAccrual.OncePerAttempt,
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 50) }.ToImmutableArray(),
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 50)],
             }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -330,19 +330,19 @@ public class PenaltyEngineTests
             new PenaltyDefinition
             {
                 InfractionType = "objectContact",
-                ExclusionGroups = new[] { "safetyGroup" }.ToImmutableArray(),
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100) }.ToImmutableArray(),
+                ExclusionGroups = ["safetyGroup"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
             },
             new PenaltyDefinition
             {
                 InfractionType = "personContact",
-                ExclusionGroups = new[] { "safetyGroup" }.ToImmutableArray(),
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300) }.ToImmutableArray(),
+                ExclusionGroups = ["safetyGroup"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
             },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -362,16 +362,16 @@ public class PenaltyEngineTests
             new PenaltyDefinition
             {
                 InfractionType = "grossMisconduct",
-                Effects = new[]
-                {
+                Effects =
+                [
                     new PenaltyEffectSpec(PenaltyEffect.ZeroFlight),
                     new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 1000),
-                }.ToImmutableArray(),
+                ],
             }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -394,12 +394,12 @@ public class PenaltyEngineTests
             {
                 InfractionType = "crossing",
                 Accrual = PenaltyAccrual.PerOccurrence,
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300) }.ToImmutableArray(),
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
             }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -420,11 +420,11 @@ public class PenaltyEngineTests
             {
                 InfractionType = "lateLanding",
                 Accrual = PenaltyAccrual.PerOccurrence,
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100) }.ToImmutableArray(),
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
             }
         }.ToImmutableArray();
 
-        var selection = new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+        var selection = new SelectedFlights([],
             new Dictionary<int, decimal?>());
         var result = new TaskResult(TaskResultState.Valid, selection, RawScore: 500m);
 
@@ -447,7 +447,7 @@ public class PenaltyEngineTests
             {
                 InfractionType = "lateLanding",
                 Accrual = PenaltyAccrual.PerOccurrence,
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100) }.ToImmutableArray(),
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
             }
         }.ToImmutableArray();
 
@@ -489,11 +489,11 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
-                Effects = new[] { new PenaltyEffectSpec(PenaltyEffect.Disqualify) }.ToImmutableArray() }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.Disqualify)] }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -517,15 +517,15 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "unsafeLaunch",
-                Effects = new[]
-                {
+                Effects =
+                [
                     new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 200),
                     new PenaltyEffectSpec(PenaltyEffect.Disqualify),
-                }.ToImmutableArray() }
+                ] }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 
@@ -548,15 +548,15 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
-                Effects = new[]
-                {
+                Effects =
+                [
                     new PenaltyEffectSpec(PenaltyEffect.ZeroFlight),
                     new PenaltyEffectSpec(PenaltyEffect.Disqualify),
-                }.ToImmutableArray() }
+                ] }
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights(ImmutableArray<InterpretedFlight>.Empty,
+            new SelectedFlights([],
                 new Dictionary<int, decimal?>()),
             RawScore: 500m);
 

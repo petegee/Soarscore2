@@ -59,10 +59,23 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
         new Dictionary<decimal, decimal>
         {
             [0m] = 0m,
-            [60m] = 10m, [65m] = 15m, [70m] = 20m, [75m] = 25m, [80m] = 30m,
-            [85m] = 35m, [90m] = 40m,
-            [91m] = 45m, [92m] = 45m, [93m] = 45m, [94m] = 45m, [95m] = 45m,
-            [96m] = 50m, [97m] = 50m, [98m] = 50m, [99m] = 50m, [100m] = 50m,
+            [60m] = 10m,
+            [65m] = 15m,
+            [70m] = 20m,
+            [75m] = 25m,
+            [80m] = 30m,
+            [85m] = 35m,
+            [90m] = 40m,
+            [91m] = 45m,
+            [92m] = 45m,
+            [93m] = 45m,
+            [94m] = 45m,
+            [95m] = 45m,
+            [96m] = 50m,
+            [97m] = 50m,
+            [98m] = 50m,
+            [99m] = 50m,
+            [100m] = 50m,
         };
 
     private static ReadingScale NzF3JSideScale() =>
@@ -112,8 +125,8 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
         var groups = new[]
         {
             new[] { 0m, 60m, 65m, 70m, 75m, 80m },
-            new[] { 85m, 90m, 91m, 92m, 93m, 94m },
-            new[] { 95m, 96m, 97m, 98m, 99m, 100m },
+            [85m, 90m, 91m, 92m, 93m, 94m],
+            [95m, 96m, 97m, 98m, 99m, 100m],
         };
 
         foreach (var readings in groups)

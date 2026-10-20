@@ -212,14 +212,14 @@ public class NzNdcSeedArithmeticTests
 
     private static Dictionary<string, MeasuredValue> X5jMetrics(
         decimal glideTime, decimal restartRun, bool restarted, bool airborneAtEnd, bool within75m, decimal landing) => new()
-    {
-        ["glideTime"] = MeasuredValue.Of(glideTime),
-        ["motorRestartRunTime"] = MeasuredValue.Of(restartRun),
-        ["motorRestarted"] = MeasuredValue.Of(restarted),
-        ["airborneAtRoundEnd"] = MeasuredValue.Of(airborneAtEnd),
-        ["landedWithin75m"] = MeasuredValue.Of(within75m),
-        ["landingDistance"] = MeasuredValue.Of(landing),
-    };
+        {
+            ["glideTime"] = MeasuredValue.Of(glideTime),
+            ["motorRestartRunTime"] = MeasuredValue.Of(restartRun),
+            ["motorRestarted"] = MeasuredValue.Of(restarted),
+            ["airborneAtRoundEnd"] = MeasuredValue.Of(airborneAtEnd),
+            ["landedWithin75m"] = MeasuredValue.Of(within75m),
+            ["landingDistance"] = MeasuredValue.Of(landing),
+        };
 
     private static ResolvedTask ResolveF5jNdcTaskD()
     {
@@ -229,12 +229,12 @@ public class NzNdcSeedArithmeticTests
 
     private static Dictionary<string, MeasuredValue> F5jNdcMetrics(
         decimal flightTime, decimal startHeight, decimal overfly, bool touched, bool within75m, decimal landing) => new()
-    {
-        ["flightTime"] = MeasuredValue.Of(flightTime),
-        ["startHeight"] = MeasuredValue.Of(startHeight),
-        ["landingDistance"] = MeasuredValue.Of(landing),
-        ["overflySeconds"] = MeasuredValue.Of(overfly),
-        ["touchedByCompetitor"] = MeasuredValue.Of(touched),
-        ["landedWithin75m"] = MeasuredValue.Of(within75m),
-    };
+        {
+            ["flightTime"] = MeasuredValue.Of(flightTime),
+            ["startHeight"] = MeasuredValue.Of(startHeight),
+            ["landingDistance"] = MeasuredValue.Of(landing),
+            ["overflySeconds"] = MeasuredValue.Of(overfly),
+            ["touchedByCompetitor"] = MeasuredValue.Of(touched),
+            ["landedWithin75m"] = MeasuredValue.Of(within75m),
+        };
 }

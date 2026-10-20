@@ -56,11 +56,10 @@ public static class PairwiseCoOccurrence
     /// response is stable across repeated calls against the same draw.
     /// </summary>
     public static ImmutableArray<PairwiseCoOccurrenceEntry> ComputeEntries(ImmutableArray<Round> rounds) =>
-        Compute(rounds)
+        [.. Compute(rounds)
             .Select(kvp => new PairwiseCoOccurrenceEntry(kvp.Key.Item1, kvp.Key.Item2, kvp.Value))
             .OrderBy(e => e.CompetitorA.Value)
-            .ThenBy(e => e.CompetitorB.Value)
-            .ToImmutableArray();
+            .ThenBy(e => e.CompetitorB.Value)];
 
     /// <summary>Unordered pair key — canonicalised by Guid comparison, mirroring PhaseDraw's own PairKey.</summary>
     private static (CompetitorId, CompetitorId) PairKey(CompetitorId a, CompetitorId b) =>

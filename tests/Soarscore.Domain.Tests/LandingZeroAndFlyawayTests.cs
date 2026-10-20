@@ -127,7 +127,7 @@ public class LandingZeroAndFlyawayTests
     /// </summary>
     private static (ResolvedTask Task, Func<decimal, Dictionary<string, MeasuredValue>> Metrics) LandingCase(string fileName)
     {
-        Dictionary<string, MeasuredValue> F5J(decimal landing) => new()
+        static Dictionary<string, MeasuredValue> F5J(decimal landing) => new()
         {
             ["flightTime"] = MeasuredValue.Of(500m),
             ["startHeight"] = MeasuredValue.Of(0m),
@@ -152,7 +152,7 @@ public class LandingZeroAndFlyawayTests
                 ParameterResolver.ResolveTask(
                     SeedF3J.Definition.Phases[0].Tasks[0],
                     new Dictionary<string, MeasuredValue>(), []),
-                (decimal landing) => new Dictionary<string, MeasuredValue>
+                landing => new Dictionary<string, MeasuredValue>
                 {
                     ["flightTime"] = MeasuredValue.Of(500m),
                     ["landingDistance"] = MeasuredValue.Of(landing),
@@ -164,7 +164,7 @@ public class LandingZeroAndFlyawayTests
                 ParameterResolver.ResolveTask(
                     SeedF3B.Definition.Phases[0].Tasks.Single(t => t.Code == "A"),
                     new Dictionary<string, MeasuredValue>(), []),
-                (decimal landing) => new Dictionary<string, MeasuredValue>
+                landing => new Dictionary<string, MeasuredValue>
                 {
                     ["flightTime"] = MeasuredValue.Of(540m),
                     ["landedInDefinedArea"] = MeasuredValue.Of(true),
@@ -177,7 +177,7 @@ public class LandingZeroAndFlyawayTests
                     SeedF5L.Definition.Phases[0].Tasks[0],
                     new Dictionary<string, MeasuredValue> { ["groupSize"] = MeasuredValue.Of(10m) },
                     SeedF5L.Definition.Parameters),
-                (decimal landing) => new Dictionary<string, MeasuredValue>
+                landing => new Dictionary<string, MeasuredValue>
                 {
                     ["flightTime"] = MeasuredValue.Of(300m),
                     ["landingDistance"] = MeasuredValue.Of(landing),
@@ -193,7 +193,7 @@ public class LandingZeroAndFlyawayTests
                 ParameterResolver.ResolveTask(
                     SeedNzMNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
                     new Dictionary<string, MeasuredValue>(), []),
-                (decimal landing) => new Dictionary<string, MeasuredValue>
+                landing => new Dictionary<string, MeasuredValue>
                 {
                     ["flightTime"] = MeasuredValue.Of(300m),
                     ["landingDistance"] = MeasuredValue.Of(landing),
@@ -216,7 +216,7 @@ public class LandingZeroAndFlyawayTests
                 ParameterResolver.ResolveTask(
                     SeedX5j.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
                     new Dictionary<string, MeasuredValue> { ["minNewGroup"] = MeasuredValue.Of(4m) }, []),
-                (decimal landing) => new Dictionary<string, MeasuredValue>
+                landing => new Dictionary<string, MeasuredValue>
                 {
                     ["glideTime"] = MeasuredValue.Of(300m),
                     ["motorRestartRunTime"] = MeasuredValue.Of(0m),
@@ -229,7 +229,7 @@ public class LandingZeroAndFlyawayTests
                 ParameterResolver.ResolveTask(
                     SeedNzHThermal2m.Definition.Phases[0].Tasks.Single(t => t.Code == "3"),
                     new Dictionary<string, MeasuredValue>(), []),
-                (decimal landing) => new Dictionary<string, MeasuredValue>
+                landing => new Dictionary<string, MeasuredValue>
                 {
                     ["flightTime"] = MeasuredValue.Of(100m),
                     ["landingDistance"] = MeasuredValue.Of(landing),

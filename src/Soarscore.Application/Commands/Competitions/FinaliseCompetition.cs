@@ -118,7 +118,7 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
     /// hold by construction rather than by hope.
     /// </summary>
     private static ImmutableArray<DeclaredResult> DeclaredResultsOf(CompetitionResult result) =>
-        result.Scores.Values
+        [.. result.Scores.Values
             .Select(s => new DeclaredResult
             {
                 CompetitorRef = CompetitorId.Parse(s.CompetitorRef, null),
@@ -133,8 +133,7 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
                 // Always false, per decision 2: promotion is phase-scope
                 // finalisation's job, and no second phase can be drawn yet.
                 Promoted = false,
-            })
-            .ToImmutableArray();
+            })];
 
     /// <summary>
     /// Maps the engine's standings into DeclaredTeamResult — the 1:1 mapping
@@ -146,7 +145,7 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
     /// invariant B hold for teams by construction rather than by hope.
     /// </summary>
     private static ImmutableArray<DeclaredTeamResult> DeclaredTeamResultsOf(TeamClassificationResult classification) =>
-        classification.Standings
+        [.. classification.Standings
             .Select(s => new DeclaredTeamResult
             {
                 TeamRef = s.TeamRef,
@@ -161,6 +160,5 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
                 })],
                 PlacingSum = s.PlacingSum,
                 BestIndividualPlacing = s.BestIndividualPlacing,
-            })
-            .ToImmutableArray();
+            })];
 }

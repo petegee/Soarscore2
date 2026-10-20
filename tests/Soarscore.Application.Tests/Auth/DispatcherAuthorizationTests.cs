@@ -78,7 +78,7 @@ public class DispatcherAuthorizationTests
         // returning the policy's failure. An authenticated competitor denies
         // OrganiserPolicy with auth.forbidden (an anonymous principal would
         // 401 first — that arm is pinned in the policy tests).
-        var (dispatcher, handler, store) = Build(Competitor, withPipeline: true, withHandler: false);
+        var (dispatcher, _, _) = Build(Competitor, withPipeline: true, withHandler: false);
 
         var result = await dispatcher.SendAsync(Command, TestContext.Current.CancellationToken);
 

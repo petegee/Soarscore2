@@ -63,7 +63,7 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
     {
         var read = await fixture.EventStore.ReadStreamAsync(streamId, 0, Ct);
         read.IsSuccess.Should().BeTrue();
-        return read.Value.Select(r => r.Event).ToList();
+        return [.. read.Value.Select(r => r.Event)];
     }
 
     private static Competition Fold(IReadOnlyList<IDomainEvent> stream) =>

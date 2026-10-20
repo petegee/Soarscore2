@@ -160,10 +160,9 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soa
         // global sequence (Position), exactly as the cross-stream read does —
         // FetchStreamAsync returns the same IEvent rows either way, so Sequence
         // is available and meaningful here too.
-        IReadOnlyList<RecordedEvent> result = events
+        IReadOnlyList<RecordedEvent> result = [.. events
             .Where(e => e.Data is IDomainEvent)
-            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))
-            .ToList();
+            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))];
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }
 

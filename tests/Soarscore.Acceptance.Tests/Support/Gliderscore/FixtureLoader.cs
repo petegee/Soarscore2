@@ -39,7 +39,7 @@ public static class FixtureLoader
 
         if (!CorpusReplayRegistry.RegistryGoverns)
         {
-            return index.Where(s => !s.Skipped).Select(s => s.Slug).ToList();
+            return [.. index.Where(s => !s.Skipped).Select(s => s.Slug)];
         }
 
         var manifest = CorpusReplayRegistry.ManifestEntries();
@@ -77,7 +77,7 @@ public static class FixtureLoader
             }
         }
 
-        return manifest.Where(e => e.Status == "active").Select(e => e.Slug).ToList();
+        return [.. manifest.Where(e => e.Status == "active").Select(e => e.Slug)];
     }
 
     private sealed record IndexRow(string Slug, bool Skipped);
@@ -106,15 +106,14 @@ public static class FixtureLoader
                 $"index.md under {corpus} carries no '## Competitions' section — the manifest contract needs it.");
         }
 
-        return competitions
+        return [.. competitions
             .Where(line => line.StartsWith("- ", StringComparison.Ordinal))
             .Select(line => line[2..].Split(' ')[0])
             .Where(slug => !string.IsNullOrWhiteSpace(slug))
             .Select(slug => new IndexRow(
                 slug,
                 competitions.First(line => line.StartsWith($"- {slug} ", StringComparison.Ordinal))
-                    .Contains("skipped", StringComparison.Ordinal)))
-            .ToList();
+                    .Contains("skipped", StringComparison.Ordinal)))];
     }
 
     public static GliderscoreFixture Load(string slug)

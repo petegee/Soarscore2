@@ -71,7 +71,7 @@ internal static class SeedF5jNdc
              .Rest(-3);
 
     private static ImmutableArray<LookupRow> LandingRows =>                    // 5.5.11.12 h
-        // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
+                                                                               // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
         Rows.UpTo(0, 0)
             .ThenUpTo(1, 50)
             .ThenUpTo(2, 45)
@@ -101,16 +101,16 @@ internal static class SeedF5jNdc
             MaxLaunches = 1,                                                   // 5.5.11.5 b — one attempt, enforced at capture
         },
         Group = new() { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should },  // 5.5.11.8.1 a) "should" carries per NZ.2.4(c) and governs the DRAW only — SHOULD-level minimum (cf. advisory 5.5.11.14.1 d)-e)): warn, don't refuse
-                                                                               //   its normalisation sentences (5.5.11.12 l/m) are
-                                                                               //   superseded by NZ.2.4(d)'s raw-sum total
-        // NO normalise (F25): NZ.2.4(d) "Disregard 5.5.11.12.m and score the sum
-        //   of the Raw Scores from the four rounds" — there is no normalisation
-        //   scale anywhere in this class.
-        // All three conditions zero THE FLIGHT, not one term (F17). Written as
-        // term wrappers they had to be repeated on all three score terms, and the
-        // start-height deduction below is negative — so a long overfly scored 0
-        // flight points, 0 landing bonus and a NEGATIVE height deduction, where
-        // 5.5.11.12 g says "a zero score will be recorded".
+                                                                                    //   its normalisation sentences (5.5.11.12 l/m) are
+                                                                                    //   superseded by NZ.2.4(d)'s raw-sum total
+                                                                                    // NO normalise (F25): NZ.2.4(d) "Disregard 5.5.11.12.m and score the sum
+                                                                                    //   of the Raw Scores from the four rounds" — there is no normalisation
+                                                                                    //   scale anywhere in this class.
+                                                                                    // All three conditions zero THE FLIGHT, not one term (F17). Written as
+                                                                                    // term wrappers they had to be repeated on all three score terms, and the
+                                                                                    // start-height deduction below is negative — so a long overfly scored 0
+                                                                                    // flight points, 0 landing bonus and a NEGATIVE height deduction, where
+                                                                                    // 5.5.11.12 g says "a zero score will be recorded".
         FlightValidWhen = Predicate.All(
             Predicate.LessThanOrEqual("overflySeconds", 60),                                        // 5.5.11.12 g "zero score … for overflying by more than one (1) minute"
             Predicate.IsRecorded("startHeight"),   // 5.5.11.7 e (carried by NZ.2.4(c))

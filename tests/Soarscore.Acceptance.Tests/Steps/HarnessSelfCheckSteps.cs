@@ -198,7 +198,7 @@ public sealed class HarnessSelfCheckSteps
             new FamilyRowsTable()),
         Entries: new EntriesFile(new CompPilotsTable([]), new PilotsTable([])),
         ScoresRaw: new ScoresRawFile([]),
-        ExpectedScores: new ExpectedScoresFile(new Dictionary<string, ExpectedCell>()),
+        ExpectedScores: new ExpectedScoresFile([]),
         ExpectedResult: new ExpectedResultFile([]),
         Divergences: divergences,
         Definition: null!); // never read by the BuildReport path

@@ -28,7 +28,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().Be("A");
         group.ValidCount.Should().Be(2);
@@ -50,7 +50,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().Be("A");
         group.ValidCount.Should().Be(2);
@@ -80,7 +80,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().Be("A");
         group.Results["A"].RawScore.Should().Be(1000m);
@@ -100,7 +100,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().BeNull();
         group.ValidCount.Should().Be(2);
@@ -122,7 +122,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().Be("A");
         group.ValidCount.Should().Be(2);
@@ -142,7 +142,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().BeNull();
         group.ValidCount.Should().Be(0);
@@ -171,7 +171,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         // B = 1000 × 333 / 400 = 832.5 → HalfUp to 0.1 = 832.5
         group.Results["B"].RawScore.Should().Be(832.5m);
@@ -201,7 +201,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.Results["A"].RawScore.Should().Be(1000m);
         group.Results["B"].RawScore.Should().Be(0m);
@@ -216,8 +216,7 @@ public class NormalisationEngineTests
     {
         var task = MakeNormalisedTask(HigherIsBetter(1000)) with
         {
-            ScoreNormalised = ImmutableArray.Create<ScoreTerm>(
-                new ConstantTerm { Value = 130m }),
+            ScoreNormalised = [new ConstantTerm { Value = 130m }],
         };
 
         var results = new Dictionary<string, TaskResult>
@@ -227,7 +226,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.Results["A"].RawScore.Should().Be(1130m);  // 1000 + 130
         group.Results["B"].RawScore.Should().Be(30m);    // −100 + 130, above the floor
@@ -254,7 +253,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.Results["B"].RawScore.Should().Be(0m);
         group.Results["B"].RawScore
@@ -277,7 +276,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.Results["A"].RawScore.Should().Be(600m);
         group.Results["B"].RawScore.Should().Be(-2026m);
@@ -301,7 +300,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.IsAnnulled.Should().BeTrue();
         group.ValidCount.Should().Be(2);
@@ -325,7 +324,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.PreNormalisationScores["A"].Should().Be(600m);
         group.PreNormalisationScores["B"].Should().Be(0m);
@@ -352,7 +351,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().Be("A");
         group.Results["A"].RawScore.Should().Be(1000m);
@@ -377,7 +376,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().Be("A");
         group.Results["C"].RawScore.Should().Be(0m);
@@ -399,7 +398,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().BeNull();
         group.Results["A"].RawScore.Should().Be(0m);
@@ -423,7 +422,7 @@ public class NormalisationEngineTests
         };
 
         var group = NormalisationEngine.Normalise(
-            "G1", results.ToImmutableDictionary(), task, EmptyBindings());
+            "G1", results.ToImmutableDictionary(), task);
 
         group.WinnerRef.Should().Be("A");
         group.Results["A"].RawScore.Should().Be(1000m);
@@ -438,7 +437,7 @@ public class NormalisationEngineTests
     private static TaskResult ValidResult(decimal rawScore) => new(
         TaskResultState.Valid,
         new SelectedFlights(
-            ImmutableArray<InterpretedFlight>.Empty,
+            [],
             new Dictionary<int, decimal?>()),
         rawScore);
 
@@ -447,12 +446,12 @@ public class NormalisationEngineTests
     private static TaskResult ValidResultWithFlight(decimal rawScore) => new(
         TaskResultState.Valid,
         new SelectedFlights(
-            ImmutableArray.Create(new InterpretedFlight(
+            [new InterpretedFlight(
                 new FlightResult(
                     FlightResultState.Valid,
                     new ResolvedMeasurements(new Dictionary<string, MeasuredValue>())),
                 Score: 0m,
-                TermContributions: new Dictionary<int, TermContribution>())),
+                TermContributions: new Dictionary<int, TermContribution>())],
             new Dictionary<int, decimal?>()),
         rawScore);
 
@@ -473,7 +472,7 @@ public class NormalisationEngineTests
 
     private static ResolvedTask MakeNormalisedTask(Normalisation norm) => new(
         Code: "T", Name: "Test",
-        Metrics: ImmutableArray<MetricDefinition>.Empty,
+        Metrics: [],
         Flights: new AllFlights(),
         Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
         Group: null,
@@ -482,13 +481,13 @@ public class NormalisationEngineTests
         FlightValidWhen: null,
         RawScore: null,
         Reflight: null,
-        Score: ImmutableArray<ScoreTerm>.Empty,
-        ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+        Score: [],
+        ScoreNormalised: []
     );
 
     private static ResolvedTask MakeUnnormalisedTask() => new(
         Code: "T", Name: "Test",
-        Metrics: ImmutableArray<MetricDefinition>.Empty,
+        Metrics: [],
         Flights: new AllFlights(),
         Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
         Group: null,
@@ -497,10 +496,10 @@ public class NormalisationEngineTests
         FlightValidWhen: null,
         RawScore: null,
         Reflight: null,
-        Score: ImmutableArray<ScoreTerm>.Empty,
-        ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
+        Score: [],
+        ScoreNormalised: []
     );
 
     private static Dictionary<string, MeasuredValue> EmptyBindings()
-        => new Dictionary<string, MeasuredValue>();
+        => [];
 }

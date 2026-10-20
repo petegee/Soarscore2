@@ -455,33 +455,33 @@ public class PhaseAggregatorTests
         },
         Validity = new ValidityRule { MinRounds = 1 },
         Drops = drops,
-        Tasks = ImmutableArray<TaskDefinition>.Empty,
+        Tasks = [],
     };
 
     private static DropPolicy ByRoundDrop(int count, int? completedAtLeast,
         DropTieBreak tieBreak = DropTieBreak.Latest) => new()
-    {
-        Dimension = DropDimension.ByRound,
-        DropCount = count,
-        ApplyWhenRoundsCompletedAtLeast = completedAtLeast,
-        TieBreak = tieBreak,
-    };
+        {
+            Dimension = DropDimension.ByRound,
+            DropCount = count,
+            ApplyWhenRoundsCompletedAtLeast = completedAtLeast,
+            TieBreak = tieBreak,
+        };
 
     private static DropPolicy ByTaskDrop(int count, int? completedAtLeast, int? resultsAtLeast,
         DropTieBreak tieBreak = DropTieBreak.Latest) => new()
-    {
-        Dimension = DropDimension.ByTask,
-        DropCount = count,
-        ApplyWhenRoundsCompletedAtLeast = completedAtLeast,
-        ApplyWhenResultsAtLeast = resultsAtLeast,
-        TieBreak = tieBreak,
-    };
+        {
+            Dimension = DropDimension.ByTask,
+            DropCount = count,
+            ApplyWhenRoundsCompletedAtLeast = completedAtLeast,
+            ApplyWhenResultsAtLeast = resultsAtLeast,
+            TieBreak = tieBreak,
+        };
 
     private static ImmutableArray<RoundData> MakeRounds(int count, string taskCode)
     {
-        return Enumerable.Range(1, count).Select(i =>
+        return [.. Enumerable.Range(1, count).Select(i =>
             MakeRound(i, [new TaskRoundData(1, taskCode, TaskRoundState.Complete)])
-        ).ToImmutableArray();
+        )];
     }
 
     private static RoundData MakeRound(int ordinal, ImmutableArray<TaskRoundData> taskRounds) => new(ordinal, taskRounds);

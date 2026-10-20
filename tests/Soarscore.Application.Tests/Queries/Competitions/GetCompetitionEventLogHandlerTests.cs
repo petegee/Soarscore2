@@ -142,10 +142,10 @@ public class GetCompetitionEventLogHandlerTests
         result.Value.Streams[1].Events[2].Summary.Should().Be("Flight 1: flightTime = 47.3 (on stopwatch)");
     }
 
-[Fact]
+    [Fact]
     public async Task A_competitor_absent_from_the_fold_degrades_in_the_label()
     {
-        var (store, entries, people, id, _, second) = ScenarioWithTwoEntries();
+        var (store, _, people, id, _, second) = ScenarioWithTwoEntries();
         var entryQuery = new EntryDoubles.FakeEntryQuery();
         entryQuery.Seed(second);
 
@@ -387,9 +387,9 @@ public class GetCompetitionEventLogHandlerTests
         return (store, new EntryDoubles.FakeEntryQuery(), people, id);
     }
 
-private static (EntryDoubles.FakeEventStore Store, EntryDoubles.FakeEntryQuery Entries,
-        PeopleDoubles.FakePeopleQuery People, CompetitionId Id, EntrySummary First, EntrySummary Second)
-        ScenarioWithTwoEntries()
+    private static (EntryDoubles.FakeEventStore Store, EntryDoubles.FakeEntryQuery Entries,
+            PeopleDoubles.FakePeopleQuery People, CompetitionId Id, EntrySummary First, EntrySummary Second)
+            ScenarioWithTwoEntries()
     {
         var (store, _, people, id) = Scenario();
         var competitorRef = store.Streams[id.Value].OfType<CompetitorRegistered>().Single().Competitor.Id;

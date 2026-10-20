@@ -182,7 +182,7 @@ public class FinaliseCompetitionPropertyTests
 
         // task.Group is null (whole-field, one group), so DrawPhase needs no
         // parameter binding — see Competition.DrawPhase's minPerGroup default.
-        var drawn = competition.DrawPhase(rounds, ImmutableArray<string>.Empty, Now);
+        var drawn = competition.DrawPhase(rounds, [], Now);
         drawn.IsSuccess.Should().BeTrue();
         competitionEvents.Add(drawn.Value);
         competition = competition.Apply(drawn.Value);

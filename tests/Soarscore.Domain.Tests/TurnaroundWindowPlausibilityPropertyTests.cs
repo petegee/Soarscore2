@@ -301,7 +301,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
                 sum = 0;
 
             var result = FlightSelector.SelectAndScore(
-                null, task, new Dictionary<string, MeasuredValue>(),
+                null, task,
                 InterpretCard(task, SplitSum(sum, n)));
 
             result.State.Should().Be(TaskResultState.Valid, $"{shape.Name} sum {sum}");
@@ -377,7 +377,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
         var task = Shapes[0].Resolve(); // F3K-D
 
         TaskResult Score(decimal a, decimal b) => FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(),
+            null, task,
             InterpretCard(task, [a, b]));
 
         WindowPlausibility.Check(task, Score(300m, 300m), "p", "g", "D")
@@ -390,7 +390,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
         // Single-flight selections never fire, however maximal.
         var singleTask = Shapes.First(s => s.Name == "F3K-N-single").Resolve();
         var single = FlightSelector.SelectAndScore(
-            null, singleTask, new Dictionary<string, MeasuredValue>(),
+            null, singleTask,
             InterpretCard(singleTask, [599m, 599m, 599m]));
         single.Selection!.Flights.Should().ContainSingle();
         WindowPlausibility.Check(singleTask, single, "p", "g", "N").Should().BeNull();
@@ -414,14 +414,14 @@ public class TurnaroundWindowPlausibilityPropertyTests
             0m,
             ImmutableDictionary<int, TermContribution>.Empty);
         var pendingOnly = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(), [pendingFlight]);
+            null, task, [pendingFlight]);
         pendingOnly.State.Should().Be(TaskResultState.NoResult);
         WindowPlausibility.Check(task, pendingOnly, "p", "g", "D").Should().BeNull();
 
         // Poker: flown time without a flightTime-consumed term.
         var poker = Shapes.First(s => s.Name == "F3K-E-poker").Resolve();
         var pokerResult = FlightSelector.SelectAndScore(
-            null, poker, new Dictionary<string, MeasuredValue>(),
+            null, poker,
             InterpretCard(poker, [300m, 300m, 300m]));
         WindowPlausibility.Check(poker, pokerResult, "p", "g", "E").Should().BeNull();
     }
@@ -431,7 +431,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
     {
         var task = Shapes.First(s => s.Name == "F5K-D").Resolve();
         var result = FlightSelector.SelectAndScore(
-            null, task, new Dictionary<string, MeasuredValue>(),
+            null, task,
             InterpretCard(task, [180m, 180m, 240m]));
 
         result.State.Should().Be(TaskResultState.Valid);

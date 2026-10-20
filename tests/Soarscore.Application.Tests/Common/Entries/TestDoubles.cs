@@ -70,10 +70,9 @@ internal sealed class FakeEventStore : IEventStore
     {
         var stream = _streams.GetValueOrDefault(streamId) ?? [];
         var actors = _actors.GetValueOrDefault(streamId) ?? [];
-        IReadOnlyList<RecordedEvent> slice = stream
+        IReadOnlyList<RecordedEvent> slice = [.. stream
             .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e))
-            .Skip((int)fromVersion)
-            .ToList();
+            .Skip((int)fromVersion)];
         return Task.FromResult(Result<IReadOnlyList<RecordedEvent>>.Success(slice));
     }
 
@@ -141,7 +140,7 @@ internal sealed class FakeEntryQuery : IEntryQuery
             query = query.Where(e => e.CompetitorRef == competitor);
         }
 
-        return Task.FromResult<IReadOnlyList<EntrySummary>>(query.ToList());
+        return Task.FromResult<IReadOnlyList<EntrySummary>>([.. query]);
     }
 }
 

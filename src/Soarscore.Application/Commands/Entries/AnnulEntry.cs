@@ -27,7 +27,7 @@ public sealed class AnnulEntryHandler(IEventStore eventStore, IClock clock, ICur
             return Result<EntryId>.Failure(loadedEntry.Code!, loadedEntry.Message!, loadedEntry.Defects);
         }
 
-        var (entry, version) = loadedEntry.Value;
+        var (_, version) = loadedEntry.Value;
 
         var decision = Entry.AnnulEntry(command.Reason, command.By, clock.UtcNow);
         if (decision.IsFailure)

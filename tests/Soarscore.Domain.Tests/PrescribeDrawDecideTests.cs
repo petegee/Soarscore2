@@ -60,7 +60,7 @@ public class PrescribeDrawDecideTests
         var groups = new List<IReadOnlyList<CompetitorId>>();
         for (var i = 0; i < field.Length; i += groupSize)
         {
-            groups.Add(field.Skip(i).Take(groupSize).ToArray());
+            groups.Add([.. field.Skip(i).Take(groupSize)]);
         }
 
         return groups;
@@ -153,7 +153,7 @@ public class PrescribeDrawDecideTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(null, Partition(field, 6).ToArray())], "CD", Now);
+            [MakeRound(null, [.. Partition(field, 6)])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.alreadyDrawn");
@@ -218,8 +218,8 @@ public class PrescribeDrawDecideTests
         // 6+6, B (minimum 3) as 3+3+3+3, C (minimum 8) as one group of 12.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition).ToArray();
-        IReadOnlyList<PrescribedGroup> aGroups = [new PrescribedGroup(field.Take(6).ToArray()), new PrescribedGroup(field.Skip(6).ToArray())];
-        IReadOnlyList<PrescribedGroup> bGroups = [.. Partition(field.ToImmutableArray(), 3).Select(g => new PrescribedGroup(g))];
+        IReadOnlyList<PrescribedGroup> aGroups = [new PrescribedGroup([.. field.Take(6)]), new PrescribedGroup([.. field.Skip(6)])];
+        IReadOnlyList<PrescribedGroup> bGroups = [.. Partition([.. field], 3).Select(g => new PrescribedGroup(g))];
         IReadOnlyList<PrescribedGroup> cGroups = [new PrescribedGroup(field)];
 
         var round = new PrescribedRound(null, [], [new PrescribedTaskRound(aGroups), new PrescribedTaskRound(bGroups), new PrescribedTaskRound(cGroups)]);
@@ -294,9 +294,9 @@ public class PrescribeDrawDecideTests
         // C's 7+5 breaches its own minimum, not A's, and the message names it.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition).ToArray();
-        var a = new PrescribedTaskRound([new PrescribedGroup(field.Take(6).ToArray()), new PrescribedGroup(field.Skip(6).ToArray())]);
-        var b = new PrescribedTaskRound([.. Partition(field.ToImmutableArray(), 3).Select(g => new PrescribedGroup(g))]);
-        var c = new PrescribedTaskRound([new PrescribedGroup(field.Take(7).ToArray()), new PrescribedGroup(field.Skip(7).ToArray())]);
+        var a = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(6)]), new PrescribedGroup([.. field.Skip(6)])]);
+        var b = new PrescribedTaskRound([.. Partition([.. field], 3).Select(g => new PrescribedGroup(g))]);
+        var c = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(7)]), new PrescribedGroup([.. field.Skip(7)])]);
 
         var result = competition.PrescribeDraw([new PrescribedRound(null, [], [a, b, c])], "CD", Now);
 
@@ -310,9 +310,9 @@ public class PrescribeDrawDecideTests
     {
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition).ToArray();
-        var a = new PrescribedTaskRound([new PrescribedGroup(field.Take(6).ToArray()), new PrescribedGroup(field.Skip(6).ToArray())]);
-        var b = new PrescribedTaskRound([.. Partition(field.ToImmutableArray(), 3).Select(g => new PrescribedGroup(g))]);
-        var c = new PrescribedTaskRound([new PrescribedGroup(field.Take(11).ToArray())]);
+        var a = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(6)]), new PrescribedGroup([.. field.Skip(6)])]);
+        var b = new PrescribedTaskRound([.. Partition([.. field], 3).Select(g => new PrescribedGroup(g))]);
+        var c = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(11)])]);
 
         var result = competition.PrescribeDraw([new PrescribedRound(null, [], [a, b, c])], "CD", Now);
 
@@ -485,7 +485,7 @@ public class PrescribeDrawDecideTests
         var stranger = CompetitorId.New();
 
         var result = competition.PrescribeDraw(
-            [MakeRound(null, field.Take(6).Append(stranger).ToArray(), field.Skip(6).Take(5).ToArray())],
+            [MakeRound(null, [.. field.Take(6).Append(stranger)], [.. field.Skip(6).Take(5)])],
             "CD", Now);
 
         result.IsFailure.Should().BeTrue();
@@ -506,7 +506,7 @@ public class PrescribeDrawDecideTests
         var originalTwelve = competition.Competitors.Select(c => c.Id).ToArray();
 
         var result = competition.PrescribeDraw(
-            [MakeRound(null, originalTwelve.Take(6).ToArray(), originalTwelve.Skip(6).Take(6).ToArray())],
+            [MakeRound(null, [.. originalTwelve.Take(6)], [.. originalTwelve.Skip(6).Take(6)])],
             "CD", Now);
 
         result.IsFailure.Should().BeTrue();
@@ -521,7 +521,7 @@ public class PrescribeDrawDecideTests
 
         var result = competition.PrescribeDraw(
             [
-                MakeRound(null, field.Take(6).ToArray(), field.Take(1).Concat(field.Skip(6).Take(5)).ToArray()),
+                MakeRound(null,[..  field.Take(6)],[..  field.Take(1).Concat(field.Skip(6).Take(5))]),
             ],
             "CD", Now);
 
@@ -537,7 +537,7 @@ public class PrescribeDrawDecideTests
 
         // Eleven placed once each — the twelfth eligible pilot is in no group.
         var result = competition.PrescribeDraw(
-            [MakeRound(null, field.Take(6).ToArray(), field.Skip(6).Take(5).ToArray())],
+            [MakeRound(null, [.. field.Take(6)], [.. field.Skip(6).Take(5)])],
             "CD", Now);
 
         result.IsFailure.Should().BeTrue();
@@ -551,7 +551,7 @@ public class PrescribeDrawDecideTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound(null, field.Take(1).ToArray(), field.Skip(1).Take(11).ToArray())],
+            [MakeRound(null, [.. field.Take(1)], [.. field.Skip(1).Take(11)])],
             "CD", Now);
 
         result.IsFailure.Should().BeTrue();
@@ -568,7 +568,7 @@ public class PrescribeDrawDecideTests
         var field = EligibleField(competition);
 
         var result = competition.PrescribeDraw(
-            [MakeRound("A", field.Take(6).ToArray(), field.Skip(6).Take(4).ToArray())],
+            [MakeRound("A", [.. field.Take(6)], [.. field.Skip(6).Take(4)])],
             "CD", Now);
 
         result.IsFailure.Should().BeTrue();
@@ -587,9 +587,9 @@ public class PrescribeDrawDecideTests
         var result = competition.PrescribeDraw(
             [MakeRound(
                 null,
-                field.Take(4).ToArray(),
-                field.Skip(4).Take(4).ToArray(),
-                field.Skip(8).Take(3).ToArray())],
+                [.. field.Take(4)],
+                [.. field.Skip(4).Take(4)],
+                [.. field.Skip(8).Take(3)])],
             "CD", Now);
 
         result.IsSuccess.Should().BeTrue();
@@ -611,7 +611,7 @@ public class PrescribeDrawDecideTests
 
         var field = EligibleField(competition);
         var result = competition.PrescribeDraw(
-            [MakeRound(null, field.Take(6).ToArray(), field.Skip(6).Take(6).ToArray())], "CD", Now);
+            [MakeRound(null, [.. field.Take(6)], [.. field.Skip(6).Take(6)])], "CD", Now);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "re-prescription succeeded");
         result.Value.PhaseOrdinal.Should().Be(0);

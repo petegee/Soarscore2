@@ -59,7 +59,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     public async Task WhenTheCDDrawsThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
+        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/draw-phase", new DrawPhase(_competitionId, _namedTaskRefs.Count, _namedTaskRefs));
     }
@@ -68,7 +68,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     public async Task WhenTheCDAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
+        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         _drawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/draw-phase", new DrawPhase(_competitionId, _namedTaskRefs.Count, _namedTaskRefs));
     }

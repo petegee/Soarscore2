@@ -59,23 +59,23 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
 
     private static ClassDefinition WithWhenNotRecorded(ClassDefinition definition) => definition with
     {
-        Phases = definition.Phases
+        Phases = [.. definition.Phases
             .Select(p => p with
             {
-                Tasks = p.Tasks
+                Tasks = [.. p.Tasks
                     .Select(t => t with
                     {
-                        Metrics = t.Metrics
+                        Metrics = [.. t.Metrics
                             .Select((m, i) => i == 0
-                                ? m with { WhenNotRecorded = m.Kind == MeasuredKind.Flag
+                                ? m with
+                                {
+                                    WhenNotRecorded = m.Kind == MeasuredKind.Flag
                                     ? MeasuredValue.Of(true)
-                                    : MeasuredValue.Of(0m) }
-                                : m)
-                            .ToImmutableArray()
-                    })
-                    .ToImmutableArray()
-            })
-            .ToImmutableArray()
+                                    : MeasuredValue.Of(0m)
+                                }
+                                : m)]
+                    })]
+            })]
     };
 
     [Fact]

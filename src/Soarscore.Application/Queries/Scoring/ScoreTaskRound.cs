@@ -152,7 +152,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         var groups = taskRound.Groups;
         if (query.GroupRef is { } groupRef)
         {
-            groups = groups.Where(g => g.Id == groupRef).ToImmutableArray();
+            groups = [.. groups.Where(g => g.Id == groupRef)];
             if (groups.IsEmpty)
             {
                 return Result<IReadOnlyList<GroupScoreView>>.Failure(
@@ -265,7 +265,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         // harness, metric-absence-semantics.md#WI-3).
         static ImmutableArray<PendingFlightDiagnostic> BoundaryEmpty(
             ImmutableArray<PendingFlightDiagnostic> awaiting) =>
-            awaiting.IsDefaultOrEmpty ? ImmutableArray<PendingFlightDiagnostic>.Empty : awaiting;
+            awaiting.IsDefaultOrEmpty ? [] : awaiting;
 
         var results = result.Results
             .Select(kv => new CompetitorTaskResultView(
@@ -304,9 +304,9 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         string key)
     {
         if (warningsByKey is null)
-            return ImmutableArray<ScoreWarningView>.Empty;
+            return [];
         if (!warningsByKey.TryGetValue(key, out var warnings) || warnings.IsDefaultOrEmpty)
-            return ImmutableArray<ScoreWarningView>.Empty;
+            return [];
         return [.. warnings.Select(w => new ScoreWarningView(w.Code, w.Message))];
     }
 
@@ -324,7 +324,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         ImmutableArray<ScoreTerm> scoreTerms)
     {
         if (selection is null)
-            return ImmutableArray<FlightScoreView>.Empty;
+            return [];
 
         var builder = ImmutableArray.CreateBuilder<FlightScoreView>(selection.Flights.Length);
         for (var i = 0; i < selection.Flights.Length; i++)
@@ -342,7 +342,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         ImmutableArray<ScoreTerm> scoreTerms)
     {
         if (flight.TermContributions.Count == 0)
-            return ImmutableArray<ScoreTermView>.Empty;
+            return [];
 
         var builder = ImmutableArray.CreateBuilder<ScoreTermView>(flight.TermContributions.Count);
         foreach (var (termIndex, contribution) in flight.TermContributions)

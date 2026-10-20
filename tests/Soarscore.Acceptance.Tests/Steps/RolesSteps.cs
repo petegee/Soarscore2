@@ -17,7 +17,7 @@ namespace Soarscore.Acceptance.Tests.Steps;
 [Binding]
 public sealed class RolesSteps
 {
-    private readonly Dictionary<AuthPersona, PersonId> _personIds = new();
+    private readonly Dictionary<AuthPersona, PersonId> _personIds = [];
     private HttpResponseMessage? _response;
 
     private async Task<PersonId> PersonIdOfAsync(AuthPersona persona)

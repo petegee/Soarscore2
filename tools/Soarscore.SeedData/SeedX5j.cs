@@ -50,7 +50,7 @@ internal static class SeedX5j
                                                                                //   the 4 flights are the 4 rounds (NZ.7.6(c)(i))
             MaxLaunches = 1,
         },
-                                                                               // no preparationTime: NZ.7.6 states none
+        // no preparationTime: NZ.7.6 states none
 
         // no group: NZ.7.6 states no groups, so nothing in this task reads the
         //   group — an absent Group says the class does not group-score.

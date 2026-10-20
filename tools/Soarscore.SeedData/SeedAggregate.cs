@@ -49,7 +49,7 @@ internal static class SeedAggregate
         // NO normalise (F25): the score is raw seconds; nothing is scaled (NZFF.4.3 j)
 
         FlightValidWhen = Predicate.GreaterThanOrEqual("flightTime", 20),  // NZFF.4.3 d "flights of less than 20 seconds are not recorded";
-                                                   //   the same threshold the general no-flight rule states (NZFF.1.4.1 a)
+                                                                           //   the same threshold the general no-flight rule states (NZFF.1.4.1 a)
         Score =
         [
             // PerFlight scope is the default: 4.3 e caps EACH flight. At 1 pt/s the
@@ -82,8 +82,8 @@ internal static class SeedAggregate
             EntitledScores = ReflightSelection.NotPermitted,  // NZFF.4.3 defines no attempt to re-fly: a flight under the
             OthersScore = ReflightSelection.NotPermitted,     //   threshold is simply "not recorded" (4.3 d) and the
                                                               //   competitor relaunches within the window
-            // no minNewGroup: no re-flight is ever granted, so no new group is ever
-            //   formed and the field is INAPPLICABLE, not unstated (F26)
+                                                              // no minNewGroup: no re-flight is ever granted, so no new group is ever
+                                                              //   formed and the field is INAPPLICABLE, not unstated (F26)
         },
 
         // no penalty definitions — every consequence in NZFF.4.3 is derived from

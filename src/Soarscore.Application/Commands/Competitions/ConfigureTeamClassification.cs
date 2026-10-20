@@ -28,7 +28,7 @@ public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, I
             return Result<CompetitionId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
         }
 
-        var (competition, version) = loaded.Value;
+        var (_, version) = loaded.Value;
         var decision = Competition.ConfigureTeamClassification(command.Enabled, command.By, clock.UtcNow);
         if (decision.IsFailure)
         {

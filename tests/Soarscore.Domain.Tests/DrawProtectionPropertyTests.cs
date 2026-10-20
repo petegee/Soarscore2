@@ -20,7 +20,7 @@ namespace Soarscore.Domain.Tests;
 public class DrawProtectionPropertyTests
 {
     private static ImmutableArray<CompetitorId> Field(int size) =>
-        Enumerable.Range(0, size).Select(_ => CompetitorId.New()).ToImmutableArray();
+        [.. Enumerable.Range(0, size).Select(_ => CompetitorId.New())];
 
     private static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);
 
@@ -107,12 +107,12 @@ public class DrawProtectionPropertyTests
             var first = t.Perm.Take(2).ToArray();
             var second = t.BigSecond && groupCount >= 3
                 ? t.Perm.Skip(2).Take(3).ToArray()
-                : t.Perm.Skip(2).Take(2).ToArray();
+                : [.. t.Perm.Skip(2).Take(2)];
             var pairs = ProtectionPairs(field, first, second);
             var protectedSet = PairSet(pairs);
 
             var rounds = PhaseDraw.BuildGroups(
-                field, Enumerable.Repeat(t.MinPerGroup, t.Rounds).ToImmutableArray(), pairs);
+                field, [.. Enumerable.Repeat(t.MinPerGroup, t.Rounds)], pairs);
 
             foreach (var groups in rounds)
             {
@@ -141,7 +141,7 @@ public class DrawProtectionPropertyTests
                 .ToImmutableArray();
 
             var rounds = PhaseDraw.BuildGroups(
-                field, Enumerable.Repeat(t.MinPerGroup, t.Rounds).ToImmutableArray(), pairs);
+                field, [.. Enumerable.Repeat(t.MinPerGroup, t.Rounds)], pairs);
 
             AssertEveryCompetitorExactlyOncePerRound(rounds, field, t.Rounds);
         });
@@ -162,13 +162,13 @@ public class DrawProtectionPropertyTests
             var protectedSet = PairSet(pairs);
 
             var actualRounds = PhaseDraw.BuildGroups(
-                field, Enumerable.Repeat(t.MinPerGroup, t.Rounds).ToImmutableArray(), pairs);
+                field, [.. Enumerable.Repeat(t.MinPerGroup, t.Rounds)], pairs);
             var actual = DrawMetrics(actualRounds, protectedSet);
 
-            var optimum = JointOptimum(field, t.MinPerGroup, t.Rounds, protectedSet, actual);
+            var (MaxRoundViolations, MaxPairwise) = JointOptimum(field, t.MinPerGroup, t.Rounds, protectedSet, actual);
 
-            actual.MaxRoundViolations.Should().Be(optimum.MaxRoundViolations);
-            actual.MaxPairwise.Should().Be(optimum.MaxPairwise);
+            actual.MaxRoundViolations.Should().Be(MaxRoundViolations);
+            actual.MaxPairwise.Should().Be(MaxPairwise);
         }, iter: 50);
     }
 
@@ -193,7 +193,7 @@ public class DrawProtectionPropertyTests
             var protectedSet = PairSet(pairs);
 
             var rounds = PhaseDraw.BuildGroups(
-                field, Enumerable.Repeat(minPerGroup, t.Rounds).ToImmutableArray(), pairs);
+                field, [.. Enumerable.Repeat(minPerGroup, t.Rounds)], pairs);
 
             rounds.Length.Should().Be(t.Rounds);
             foreach (var groups in rounds)
@@ -385,7 +385,7 @@ public class DrawProtectionPropertyTests
     }
 
     private static HashSet<(CompetitorId, CompetitorId)> PairSet(ImmutableArray<ProtectedPair> pairs) =>
-        pairs.Select(p => PairKey(p.A, p.B)).ToHashSet();
+        [.. pairs.Select(p => PairKey(p.A, p.B))];
 
     /// <summary>Protected pairs co-grouped within ONE round's groups.</summary>
     private static int RoundViolations(

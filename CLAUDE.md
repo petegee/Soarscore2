@@ -66,6 +66,9 @@ and no existing real data that needs to be preserved, or migrated.
   support is one that passes this whole suite, and the BDD suite, unchanged.
 - `kanban/` — the work board. Stories live in one of four lane folders and their
   plans are cited from code as `WI-n`. See "Working the board" below.
+- `build/AssemblyAttributes.cs` — the one assembly-level decision every project
+  shares (CA1014: the assemblies are explicitly not CLS-compliant). Compiled
+  into every project by `Directory.Build.props`.
 - `docs/ladr/` — architecture decision records binding the choices above
   (`ladr-0001-event-store.md`, `ladr-0003-library-choices.md`,
   `ladr-0004-authentication.md`).

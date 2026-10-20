@@ -26,7 +26,7 @@ public sealed class ChangePersonClubAffiliationHandler(IEventStore eventStore, I
             return Result<PersonId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
         }
 
-        var (person, version) = loaded.Value;
+        var (_, version) = loaded.Value;
         var decision = Person.ChangeClubAffiliation(command.Club, clock.UtcNow);
         if (decision.IsFailure)
         {

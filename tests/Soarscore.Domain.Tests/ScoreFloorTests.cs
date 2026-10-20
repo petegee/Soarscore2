@@ -63,16 +63,16 @@ public class ScoreFloorTests
 
     private static ClassDefinition MakeClassDefinition(
         TaskDefinition task, ImmutableArray<PenaltyDefinition> penalties = default) => new()
-    {
-        Name = "Synthetic",
-        Version = "1.0",
-        Reflight = new ReflightRule
         {
-            EntitledScores = ReflightSelection.Replacement,
-            OthersScore = ReflightSelection.BetterOf,
-        },
-        Penalties = penalties.IsDefault ? [] : penalties,
-        Phases =
+            Name = "Synthetic",
+            Version = "1.0",
+            Reflight = new ReflightRule
+            {
+                EntitledScores = ReflightSelection.Replacement,
+                OthersScore = ReflightSelection.BetterOf,
+            },
+            Penalties = penalties.IsDefault ? [] : penalties,
+            Phases =
         [
             new PhaseDefinition
             {
@@ -82,7 +82,7 @@ public class ScoreFloorTests
                 Tasks = [task],
             },
         ],
-    };
+        };
 
     private static Entry EntryWithValue(GroupId groupRef, CompetitorId competitorRef, decimal value)
     {
@@ -396,7 +396,7 @@ public class ScoreFloorTests
                     TieBreak = DropTieBreak.Latest,
                 },
             ],
-            Tasks = ImmutableArray<TaskDefinition>.Empty,
+            Tasks = [],
         };
         var rounds = Enumerable.Range(1, 3).Select(i => new RoundData(i,
             [new TaskRoundData(1, "T", Soarscore.Domain.Scoring.TaskRoundState.Complete)])).ToImmutableArray();
@@ -427,17 +427,17 @@ public class ScoreFloorTests
         bool? floorTotal,
         ImmutableArray<PenaltyDefinition> penalties = default,
         ImmutableArray<DropPolicy> drops = default) => new()
-    {
-        Name = "Synthetic",
-        Version = "1.0",
-        Reflight = new ReflightRule
         {
-            EntitledScores = ReflightSelection.Replacement,
-            OthersScore = ReflightSelection.BetterOf,
-        },
-        Penalties = penalties.IsDefault ? [] : penalties,
-        FloorTotalAtZero = floorTotal,
-        Phases =
+            Name = "Synthetic",
+            Version = "1.0",
+            Reflight = new ReflightRule
+            {
+                EntitledScores = ReflightSelection.Replacement,
+                OthersScore = ReflightSelection.BetterOf,
+            },
+            Penalties = penalties.IsDefault ? [] : penalties,
+            FloorTotalAtZero = floorTotal,
+            Phases =
         [
             new PhaseDefinition
             {
@@ -448,16 +448,16 @@ public class ScoreFloorTests
                 Tasks = [task],
             },
         ],
-    };
+        };
 
     private static PenaltyDefinition AggregateDeductDef(
         string infractionType, decimal points,
         PenaltyAccrual accrual = PenaltyAccrual.OncePerAttempt) => new()
-    {
-        InfractionType = infractionType,
-        Accrual = accrual,
-        Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, points)],
-    };
+        {
+            InfractionType = infractionType,
+            Accrual = accrual,
+            Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, points)],
+        };
 
     /// <summary>
     /// Two competitors, one round per element of <paramref name="subjectRounds"/>

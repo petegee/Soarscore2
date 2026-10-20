@@ -38,16 +38,23 @@ using Comparator = Soarscore.Acceptance.Tests.Support.Gliderscore.Comparator;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class RecordingAGliderscoreFixtureSteps
+public sealed partial class RecordingAGliderscoreFixtureSteps
 {
     private const string CdName = "Gliderscore literal record";
 
-    private static readonly Regex MmssPattern = new(@"^(\d+):(\d{1,2})$", RegexOptions.Compiled);
+    [GeneratedRegex(@"^(\d+):(\d{1,2})$")]
+    private static partial Regex MmssPattern();
 
     // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — the citation
     // discipline ReplaySteps.enforces over the committed ledger (D6).
-    private static readonly Regex TriageCitationPattern =
-        new(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b", RegexOptions.Compiled);
+    [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b")]
+    private static partial Regex TriageCitationPattern();
+
+    [GeneratedRegex(@"\bT1\b", RegexOptions.IgnoreCase)]
+    private static partial Regex T1CitationPattern();
+
+    [GeneratedRegex(@"\bR1\b", RegexOptions.IgnoreCase)]
+    private static partial Regex R1CitationPattern();
 
     // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the slot
     // family's two zero-row markers (story decisions 1 and 2).
@@ -67,14 +74,14 @@ public sealed class RecordingAGliderscoreFixtureSteps
     private int _phaseOrdinal;
     private string _runSlug = "";
     private string _contentHash = "";
-    private Dictionary<(int RoundNo, int GroupNo), GroupId> _groupIdByRoundAndGroup = [];
-    private Dictionary<(int RoundNo, int GroupNo, long PilotNo), EntryId> _entryIdBySlot = [];
-    private Dictionary<long, CompetitorId> _competitorByPilotNo = [];
+    private readonly Dictionary<(int RoundNo, int GroupNo), GroupId> _groupIdByRoundAndGroup = [];
+    private readonly Dictionary<(int RoundNo, int GroupNo, long PilotNo), EntryId> _entryIdBySlot = [];
+    private readonly Dictionary<long, CompetitorId> _competitorByPilotNo = [];
     private Dictionary<long, string> _pilotNameByNo = [];          // from entries.json
-    private Dictionary<int, string> _taskCodeByRoundNo = [];
+    private readonly Dictionary<int, string> _taskCodeByRoundNo = [];
     private Dictionary<int, int> _roundOrdinalByRoundNo = [];
-    private List<EnteredRow> _enteredRows = [];                    // tables as entered
-    private HashSet<string> _enteredTableColumns = [];             // union of the tables' headers
+    private readonly List<EnteredRow> _enteredRows = [];                    // tables as entered
+    private readonly HashSet<string> _enteredTableColumns = [];             // union of the tables' headers
 
     // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — set by the
     // slot entry arm; the self-check's slot arm (WI-3) branches on it.
@@ -169,7 +176,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
         var roundNos = rows.Select(r => r.RoundNo).Distinct().OrderBy(n => n).ToList();
         roundNos.Should().HaveCount(roundCount,
             $"the feature text prescribes {roundCount} rounds");
-        roundNos.Should().Equal(Enumerable.Range(1, roundCount).ToList(),
+        roundNos.Should().Equal([.. Enumerable.Range(1, roundCount)],
             "the fixture's RoundNo is contiguous from 1, so it doubles as the engine's round ordinal");
 
         foreach (var roundNo in roundNos)
@@ -220,7 +227,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
                 Groups:
                 [
                     new PrescribedGroup(
-                        flyingOrderByRound[roundNo].Select(p => _competitorByPilotNo[p]).ToList()),
+                        [.. flyingOrderByRound[roundNo].Select(p => _competitorByPilotNo[p])]),
                 ]))
             .ToList();
 
@@ -314,7 +321,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
             var roundNo = int.Parse(row["Round"], CultureInfo.InvariantCulture);
 
             var timeCell = row["Time"];
-            var timeMatch = MmssPattern.Match(timeCell);
+            var timeMatch = MmssPattern().Match(timeCell);
             var isMarker = timeCell == "no flight";
 
             (isMarker || timeMatch.Success).Should().BeTrue(
@@ -422,7 +429,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
                     continue;
                 }
 
-                var mmss = MmssPattern.Match(cell);
+                var mmss = MmssPattern().Match(cell);
 
                 if (mmss.Success)
                 {
@@ -684,7 +691,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
                 .FirstOrDefault(p => p.cell is MarkerNoFlight or MarkerZeroUnrecorded);
 
             var fixtureFlown = decodedSlots.Any(value => value != 0m);
-            var enteredFlown = entered.SlotCells.Any(cell => cell is not null && MmssPattern.IsMatch(cell));
+            var enteredFlown = entered.SlotCells.Any(cell => cell is not null && MmssPattern().IsMatch(cell));
 
             // Flown ⇔ marker, slot edition: a fixture row is unflown iff ALL its
             // task's slots decode to 0 (X rows always are) — a discrepancy is
@@ -693,7 +700,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
             {
                 mismatches.Add(fixtureFlown
                     ? $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered {(marker.cell is null ? "no flight values" : $"'{marker.cell}'")} but fixture says task '{taskCode}' slots decode non-zero ({string.Join(", ", decodedSlots.Select(FormatMmss))}) (a flight)"
-                    : $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered flight values ({string.Join(", ", entered.SlotCells.Where(cell => cell is not null && MmssPattern.IsMatch(cell)))}) but fixture says task '{taskCode}' slots all decode zero (no flight)");
+                    : $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered flight values ({string.Join(", ", entered.SlotCells.Where(cell => cell is not null && MmssPattern().IsMatch(cell)))}) but fixture says task '{taskCode}' slots all decode zero (no flight)");
                 continue;
             }
 
@@ -740,7 +747,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
                         continue;
                     }
 
-                    var mmss = MmssPattern.Match(cell);
+                    var mmss = MmssPattern().Match(cell);
 
                     if (!mmss.Success)
                     {
@@ -1124,13 +1131,13 @@ public sealed class RecordingAGliderscoreFixtureSteps
             }
             else
             {
-                if (!TriageCitationPattern.IsMatch(entry.Reason))
+                if (!TriageCitationPattern().IsMatch(entry.Reason))
                 {
                     violations.Add(
                         $"{named}: expected the reason to cite a triage decision (D1..D6 / trap 3 / R1 / T1), found '{entry.Reason}'");
                 }
 
-                var t1Cited = Regex.IsMatch(entry.Reason, @"\bT1\b", RegexOptions.IgnoreCase);
+                var t1Cited = T1CitationPattern().IsMatch(entry.Reason);
 
                 if (t1Cited && kind is not null && kind is not "unsupportedComparison")
                 {
@@ -1140,7 +1147,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
                         + $"found '{kind}'");
                 }
 
-                var r1Cited = Regex.IsMatch(entry.Reason, @"\bR1\b", RegexOptions.IgnoreCase);
+                var r1Cited = R1CitationPattern().IsMatch(entry.Reason);
 
                 if (r1Cited && kind is not null && kind is not "numeric")
                 {
@@ -1205,7 +1212,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
         {
             var t1Count = committed
                 .Count(entry => entry.Reason is { } citedReason
-                    && Regex.IsMatch(citedReason, @"\bT1\b", RegexOptions.IgnoreCase));
+                    && T1CitationPattern().IsMatch(citedReason));
 
             if (t1Count != 1)
             {
@@ -1229,7 +1236,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
             foreach (var entry in committed)
             {
                 if (entry.Reason is { } citedReason
-                    && Regex.IsMatch(citedReason, @"\bT1\b", RegexOptions.IgnoreCase))
+                    && T1CitationPattern().IsMatch(citedReason))
                 {
                     continue;
                 }
@@ -1274,7 +1281,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
 
     private static decimal ParseMmss(string cell)
     {
-        var match = MmssPattern.Match(cell);
+        var match = MmssPattern().Match(cell);
 
         return decimal.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) * 60m
                + decimal.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);

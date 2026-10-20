@@ -45,7 +45,7 @@ public sealed record TapeView(
         new()
         {
             Unit = Unit,
-            Marks = Marks.Select(m => new ScaleMark(m.UpTo, m.Reading)).ToImmutableArray(),
+            Marks = [.. Marks.Select(m => new ScaleMark(m.UpTo, m.Reading))],
             OffScaleReading = OffTapeReading,
         };
 }
