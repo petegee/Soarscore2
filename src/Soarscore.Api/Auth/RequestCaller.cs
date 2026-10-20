@@ -17,7 +17,7 @@ using Soarscore.Application.Auth;
 
 namespace Soarscore.Api.Auth;
 
-public sealed class RequestCaller
+internal sealed class RequestCaller
 {
     public ICurrentUser User { get; set; } = new AnonymousCurrentUser();
 }

@@ -3,10 +3,8 @@
 // as OpenFlightHandlerTests.cs, with a flight already opened on the fixture
 // Entry so a measurement has somewhere to land.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
-using Soarscore.Application;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -16,7 +14,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.Entries;
+using Soarscore.Application.Tests.Common.Entries;
 
 namespace Soarscore.Application.Tests.Commands.Entries;
 

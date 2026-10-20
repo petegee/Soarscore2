@@ -12,7 +12,7 @@
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
-using Soarscore.Application.Shared.PilotGroups;
+using Soarscore.Application.Common.PilotGroups;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;

@@ -43,7 +43,7 @@ public class CapturePolicyDecideTests
         var competition = SampleCompetition();
         var policy = new CapturePolicy(CapturePolicyMode.OrganisersOnly, []);
 
-        var result = competition.ConfigureCapturePolicy(policy, At);
+        var result = Competition.ConfigureCapturePolicy(policy, At);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
         result.Value.Policy.Should().BeSameAs(policy);
@@ -58,7 +58,7 @@ public class CapturePolicyDecideTests
     {
         var competition = SampleCompetition();
 
-        var result = competition.ConfigureCapturePolicy(
+        var result = Competition.ConfigureCapturePolicy(
             new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []), At);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
@@ -76,7 +76,7 @@ public class CapturePolicyDecideTests
         var capturers = new[] { PersonId.New(), PersonId.New() };
         var policy = new CapturePolicy(CapturePolicyMode.AllowList, capturers);
 
-        var result = competition.ConfigureCapturePolicy(policy, At);
+        var result = Competition.ConfigureCapturePolicy(policy, At);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
         result.Value.Policy.Capturers.Should().Equal(capturers);
@@ -88,9 +88,7 @@ public class CapturePolicyDecideTests
     [Fact]
     public void ConfigureCapturePolicy_allow_list_with_an_empty_list_fails_with_a_stable_code()
     {
-        var competition = SampleCompetition();
-
-        var result = competition.ConfigureCapturePolicy(
+        var result = Competition.ConfigureCapturePolicy(
             new CapturePolicy(CapturePolicyMode.AllowList, []), At);
 
         result.IsFailure.Should().BeTrue();
@@ -104,7 +102,7 @@ public class CapturePolicyDecideTests
     {
         var competition = SampleCompetition();
 
-        var result = competition.ConfigureCapturePolicy(
+        var result = Competition.ConfigureCapturePolicy(
             new CapturePolicy(mode, []), At);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
@@ -122,9 +120,7 @@ public class CapturePolicyDecideTests
     [InlineData(CapturePolicyMode.OwnEntryOnly)]
     public void ConfigureCapturePolicy_non_allow_list_mode_with_a_list_fails_with_a_stable_code(CapturePolicyMode mode)
     {
-        var competition = SampleCompetition();
-
-        var result = competition.ConfigureCapturePolicy(
+        var result = Competition.ConfigureCapturePolicy(
             new CapturePolicy(mode, [PersonId.New()]), At);
 
         result.IsFailure.Should().BeTrue();
@@ -136,12 +132,12 @@ public class CapturePolicyDecideTests
     {
         var competition = SampleCompetition();
 
-        var first = competition.ConfigureCapturePolicy(
+        var first = Competition.ConfigureCapturePolicy(
             new CapturePolicy(CapturePolicyMode.OrganisersOnly, []), At);
         first.IsSuccess.Should().BeTrue();
         competition = competition.Apply(first.Value);
 
-        var second = competition.ConfigureCapturePolicy(
+        var second = Competition.ConfigureCapturePolicy(
             new CapturePolicy(CapturePolicyMode.AllowList, [PersonId.New()]), At.AddMinutes(1));
 
         second.IsSuccess.Should().BeTrue(second.Code ?? "reconfiguration succeeded");

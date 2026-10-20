@@ -56,6 +56,7 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
     /// </summary>
     public async Task<IReadOnlyList<PersonSummary>> FindByIdsAsync(IReadOnlyList<PersonId> ids, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(ids);
         if (ids.Count == 0)
         {
             return [];

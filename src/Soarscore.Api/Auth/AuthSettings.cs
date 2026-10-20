@@ -25,7 +25,6 @@
 // exercise it through Build's args.
 
 using System.Diagnostics;
-using Microsoft.Extensions.Configuration;
 using Soarscore.Domain.People;
 
 namespace Soarscore.Api.Auth;
@@ -177,7 +176,9 @@ internal sealed record AuthSettings
 
     // D11's persona block. Every persona is validated here (name, email, known
     // roles, unique slug) so a config typo fails at boot rather than mid-seed.
-    private static IReadOnlyList<MockPersona> ParsePersonas(IConfiguration configuration)
+    // CA1859: the concrete List avoids interface dispatch; the only caller
+    // feeds it straight into MockAuthOptions (IReadOnlyList target).
+    private static List<MockPersona> ParsePersonas(IConfiguration configuration)
     {
         var section = configuration.GetSection("Soarscore:Auth:Mock:Personas");
         var personas = new List<MockPersona>();

@@ -14,7 +14,6 @@
 // 2, 4 and 1 groups per task-round respectively: max(1, 12 / min).
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
@@ -26,7 +25,6 @@ using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -92,7 +90,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         return fetched.Value.Competition;
     }
 
-    private static IReadOnlyList<Round> OrderedRounds(Competition competition) =>
+    private static List<Round> OrderedRounds(Competition competition) =>
         competition.Phases.Single().Rounds.OrderBy(r => r.Ordinal).ToList();
 
     private static IReadOnlyList<TaskRound> OrderedTaskRounds(Round round) =>
@@ -134,7 +132,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     // Sizes and counts only, for comparing two different fields (generated vs
     // prescribed) without comparing their member identities.
-    private static IReadOnlyList<string> GroupSizeShape(Competition competition) =>
+    private static List<string> GroupSizeShape(Competition competition) =>
         OrderedRounds(competition)
             .SelectMany(OrderedTaskRounds)
             .Select(t => string.Join(",", t.Groups.Select(g => g.CompetitorRefs.Length)))
@@ -362,7 +360,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         GroupSizeShape(prescribedCompetition).Should().Equal(GroupSizeShape(generatedCompetition));
     }
 
-    private static List<CompetitorId> Rotate(IReadOnlyList<CompetitorId> source, int by) =>
+    private static List<CompetitorId> Rotate(List<CompetitorId> source, int by) =>
         source.Skip(by % source.Count).Concat(source.Take(by % source.Count)).ToList();
 }
 

@@ -9,8 +9,8 @@
 // recorded, enforced on nobody's role.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -33,6 +33,7 @@ public sealed class AmendMeasurementHandler(IEventStore eventStore, IClock clock
 {
     public async Task<Result<EntryId>> HandleAsync(AmendMeasurement command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loadedEntry = await EntryLoader.LoadAsync(eventStore, command.EntryRef, cancellationToken);
         if (loadedEntry.IsFailure)
         {

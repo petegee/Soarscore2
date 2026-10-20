@@ -11,12 +11,9 @@ using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
-using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Shared.Competitions;
-using FakeEventStore = Soarscore.Application.Tests.Shared.Competitions.FakeEventStore;
+using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 

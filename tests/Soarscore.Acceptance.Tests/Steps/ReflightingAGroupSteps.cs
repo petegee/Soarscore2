@@ -37,7 +37,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -276,7 +275,7 @@ public sealed class ReflightingAGroupSteps
     {
         // The protest shape is now real (entry-completeness-indicator.md's fourth
         // reason): a task-round the CD has closed can still gain a reflight group.
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRound = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single();
 
         taskRound.State.Should().Be(Soarscore.Domain.Competitions.TaskRoundState.Complete);
@@ -287,12 +286,12 @@ public sealed class ReflightingAGroupSteps
 
     private async Task<Group> ResolveOriginalGroupAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         return view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups.Single(g => g.Ordinal == 1);
     }
 
     private async Task<CompetitionScoreView> LeaderboardAsync() =>
-        await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     /// <summary>Opens an Entry, opens its one flight, and captures every metric F3K's task A references (raw == flightTime below the 300 s cap).</summary>
     private async Task<EntryId> CaptureFlightAsync(

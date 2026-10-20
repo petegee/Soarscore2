@@ -4,6 +4,7 @@
 // oracle is A [6,6], B [3,3,3,3], C [12] throughout.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Competitions;
@@ -264,7 +265,7 @@ public class PerTaskGroupSizesDecideTests
             var competition = CompetitionAdopting(SeedF3B.Definition, t.Field);
             var drawn = competition.DrawPhase(t.Rounds, [], Now, targetGroupSizes: [.. sizes]);
 
-            drawn.IsSuccess.Should().BeTrue($"{drawn.Code} (sizes [{string.Join(",", sizes.Select(s => s?.ToString() ?? "null"))}])");
+            drawn.IsSuccess.Should().BeTrue($"{drawn.Code} (sizes [{string.Join(",", sizes.Select(s => s?.ToString(CultureInfo.InvariantCulture) ?? "null"))}])");
             drawn.Value.Rounds.Length.Should().Be(t.Rounds);
 
             for (var k = 0; k < sizes.Length; k++)

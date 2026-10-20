@@ -48,7 +48,7 @@ public class AnnulEntryDecideTests
     [Fact]
     public void AnnulEntry_with_a_blank_reason_fails_with_a_stable_code()
     {
-        var result = SampleEntry().AnnulEntry("   ", "the jury", DateTimeOffset.UtcNow);
+        var result = Entry.AnnulEntry("   ", "the jury", DateTimeOffset.UtcNow);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("annulEntry.reasonRequired");
@@ -57,7 +57,7 @@ public class AnnulEntryDecideTests
     [Fact]
     public void AnnulEntry_with_a_blank_by_fails_with_a_stable_code()
     {
-        var result = SampleEntry().AnnulEntry("outside the re-flight window", "  ", DateTimeOffset.UtcNow);
+        var result = Entry.AnnulEntry("outside the re-flight window", "  ", DateTimeOffset.UtcNow);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("annulEntry.byRequired");
@@ -70,7 +70,7 @@ public class AnnulEntryDecideTests
     {
         var at = new DateTimeOffset(2026, 1, 10, 9, 5, 30, TimeSpan.Zero);
 
-        var result = SampleEntry().AnnulEntry("the competitor re-flew under protest", "the jury", at);
+        var result = Entry.AnnulEntry("the competitor re-flew under protest", "the jury", at);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Annulment.Reason.Should().Be("the competitor re-flew under protest");
@@ -82,10 +82,10 @@ public class AnnulEntryDecideTests
     [Fact]
     public void Re_annulling_an_annulled_entry_succeeds_with_the_latest_ruling_standing()
     {
-        var first = SampleEntry().AnnulEntry("first ruling", "jury", DateTimeOffset.UtcNow).Value;
+        var first = Entry.AnnulEntry("first ruling", "jury", DateTimeOffset.UtcNow).Value;
         var entry = SampleEntry().Apply(first);
 
-        var second = entry.AnnulEntry("ruling revised", "the same jury", DateTimeOffset.UtcNow.AddMinutes(1));
+        var second = Entry.AnnulEntry("ruling revised", "the same jury", DateTimeOffset.UtcNow.AddMinutes(1));
 
         second.IsSuccess.Should().BeTrue();
         var folded = entry.Apply(second.Value);
@@ -117,7 +117,7 @@ public class AnnulEntryDecideTests
 
             foreach (var annulment in annulments)
             {
-                var decision = entry.AnnulEntry(annulment.Reason, annulment.By, annulment.At);
+                var decision = Entry.AnnulEntry(annulment.Reason, annulment.By, annulment.At);
                 decision.IsSuccess.Should().BeTrue();
                 entry = entry.Apply(decision.Value);
             }
@@ -182,7 +182,7 @@ public class AnnulEntryDecideTests
                     .State.Should().Be(TaskResultState.Valid);
             }
 
-            var annulled = entry.Apply(entry.AnnulEntry("protest", "jury", Base).Value);
+            var annulled = entry.Apply(Entry.AnnulEntry("protest", "jury", Base).Value);
             var result = FlightSelector.SelectAndScore(annulled, MinimalTask, bindings, interpreted);
 
             result.State.Should().Be(TaskResultState.NoResult);

@@ -24,7 +24,6 @@ using System.Text.Json;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
-using Soarscore.Application.Shared.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -111,7 +110,7 @@ public sealed class GetCompetitionEventLogHandler(
         // Entry streams, in contest order — the entry_index is the one place
         // "which entry streams exist" is answerable (LADR-0001 §3); the
         // competition fold supplies the competitor numbers FindAsync cannot.
-        var entries = await entryQuery.FindAsync(query.Id, null, null, null, null, null, cancellationToken);
+        var entries = await entryQuery.FindAsync(query.Id, null, null, null, null, null, cancellationToken: cancellationToken);
         var orderedEntries = entries
             .OrderBy(e => e.PhaseOrdinal)
             .ThenBy(e => e.RoundOrdinal)
@@ -140,7 +139,7 @@ public sealed class GetCompetitionEventLogHandler(
             new CompetitionEventLogView(query.Id, competition.Name, streams.ToImmutable()));
     }
 
-    private EventLogStreamView StreamView(
+    private static EventLogStreamView StreamView(
         Guid streamId,
         string kind,
         string? label,

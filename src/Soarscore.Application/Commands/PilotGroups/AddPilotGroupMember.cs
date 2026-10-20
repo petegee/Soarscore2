@@ -6,8 +6,8 @@
 // one group, delete-vs-edit included. No retry loop (no other handler has one).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.People;
-using Soarscore.Application.Shared.PilotGroups;
+using Soarscore.Application.Common.People;
+using Soarscore.Application.Common.PilotGroups;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
@@ -21,6 +21,7 @@ public sealed class AddPilotGroupMemberHandler(IEventStore eventStore, ICurrentU
 {
     public async Task<Result<PilotGroupId>> HandleAsync(AddPilotGroupMember command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await PilotGroupLoader.LoadAsync(eventStore, command.Id, cancellationToken);
         if (loaded.IsFailure)
         {

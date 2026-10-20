@@ -43,6 +43,15 @@ namespace Soarscore.Domain.Tests;
 public class TapeLandingScaleProofTests
 {
     private static readonly DateTimeOffset Now = new(2026, 9, 8, 9, 0, 0, TimeSpan.Zero);
+    private static readonly decimal[] LandingOverflySeconds = [0m, 1m, 30m, 60m, 61m, 90m];
+    private static readonly decimal[] ValidityOverflySeconds = [0m, 60m, 61m, 120m];
+    private static readonly string[] FlightFlagNames =
+    [
+        "touchedByCompetitor", "restedWithin75m", "landedInDefinedArea",
+        "landedInLandingArea", "amrtPresetsCorrect", "timingDeviationInFavour",
+        "atRestBy12Min", "lostPart", "touchedBeforeMeasuring",
+        "damagedAndNotSafelyFlyable", "motorRestarted", "airborneAtRoundEnd",
+    ];
 
     // ------------------------------------------------------------ helpers
 
@@ -397,7 +406,7 @@ public class TapeLandingScaleProofTests
         var nzN = LandingTables().First(t => t.FileName == "83-nz-n-ales123").Lookup.Rows;
 
         var composed = TapeComposition.Compose(scale, "m", f5j);
-        composed.IsSuccess.Should().BeTrue("F5J's boundaries {1..10} lie within the 10 m marks");
+        composed.IsSuccess.Should().BeTrue("F5J's boundaries {{1..10}} lie within the 10 m marks");
         composed.Value.Awards.Should().HaveCount(10, "no terminal row without an off-scale reading");
         composed.Value.Resolve(10m).Value.Should().Be(5m);
 
@@ -841,21 +850,14 @@ public class TapeLandingScaleProofTests
         tables.Should().NotBeEmpty();
 
         (from cents in Gen.Int[0, 3000]
-         from overfly in Gen.Int[0, 4].Select(i => new decimal[] { 0m, 1m, 30m, 60m, 61m, 90m }[i])
+         from overfly in Gen.Int[0, 4].Select(i => LandingOverflySeconds[i])
          from flags in Gen.Int[0, 4095]
          select (d: cents / 100m, overfly, flags)).Sample(t =>
          {
              var metrics = BaseMetrics(t.d);
              metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);
-             var flagNames = new[]
-             {
-                 "touchedByCompetitor", "restedWithin75m", "landedInDefinedArea",
-                 "landedInLandingArea", "amrtPresetsCorrect", "timingDeviationInFavour",
-                 "atRestBy12Min", "lostPart", "touchedBeforeMeasuring",
-                 "damagedAndNotSafelyFlyable", "motorRestarted", "airborneAtRoundEnd",
-             };
-             for (var i = 0; i < flagNames.Length; i++)
-                 metrics[flagNames[i]] = MeasuredValue.Of((t.flags & (1 << i)) != 0);
+             for (var i = 0; i < FlightFlagNames.Length; i++)
+                 metrics[FlightFlagNames[i]] = MeasuredValue.Of((t.flags & (1 << i)) != 0);
 
              foreach (var table in tables)
              {
@@ -879,7 +881,7 @@ public class TapeLandingScaleProofTests
         f5jValidWhen.Should().NotBeNull();
 
         (from cents in Gen.Int[0, 2500]
-         from overfly in Gen.Int[0, 3].Select(i => new decimal[] { 0m, 60m, 61m, 120m }[i])
+         from overfly in Gen.Int[0, 3].Select(i => ValidityOverflySeconds[i])
          from rested in Gen.Bool
          select (d: cents / 100m, overfly, rested)).Sample(t =>
          {

@@ -9,8 +9,8 @@
 // them here") is this handler's concern, not PersonLoader's.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.People;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.People;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
@@ -23,6 +23,7 @@ public sealed class RegisterCompetitorHandler(IEventStore eventStore, IClock clo
 {
     public async Task<Result<CompetitorId>> HandleAsync(RegisterCompetitor command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionId, cancellationToken);
         if (loaded.IsFailure)
         {

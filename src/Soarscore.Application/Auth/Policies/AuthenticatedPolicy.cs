@@ -9,8 +9,11 @@ namespace Soarscore.Application.Auth.Policies;
 
 public sealed class AuthenticatedPolicy : ICommandPolicy
 {
-    public Task<AuthzOutcome> AuthorizeAsync(object command, ICurrentUser user, IServiceProvider services, CancellationToken ct) =>
-        Task.FromResult(user.IsAuthenticated
+    public Task<AuthzOutcome> AuthorizeAsync(object command, ICurrentUser user, IServiceProvider services, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        return Task.FromResult(user.IsAuthenticated
             ? AuthzOutcome.Allow()
             : AuthzOutcome.Deny("auth.notAuthenticated", "An authenticated principal is required."));
+    }
 }

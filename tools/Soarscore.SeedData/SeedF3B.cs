@@ -6,12 +6,11 @@
 // precision rather than the class or the round: every one of those differs
 // between A, B and C inside this one definition.
 
-using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedF3B
+internal static class SeedF3B
 {
     // ---- A, Duration -------------------------------------------------------
 

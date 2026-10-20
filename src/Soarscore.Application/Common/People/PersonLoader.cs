@@ -6,7 +6,7 @@
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
-namespace Soarscore.Application.Shared.People;
+namespace Soarscore.Application.Common.People;
 
 internal static class PersonLoader
 {

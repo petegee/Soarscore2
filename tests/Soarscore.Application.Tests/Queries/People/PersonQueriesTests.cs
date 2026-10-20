@@ -3,7 +3,7 @@ using Soarscore.Application.Queries.People;
 using Soarscore.Domain.People;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.People;
+using Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Queries.People;
 
@@ -12,7 +12,7 @@ public class PersonQueriesTests
     private static readonly PersonSummary Alex = new(PersonId.New(), "Alex Pilot", "alex@example.com", null, "Auckland", null, []);
     private static readonly PersonSummary Alexandra = new(PersonId.New(), "Alexandra Novice", "alexandra@example.com", null, "Wellington", null, []);
 
-    private static IDispatcher BuildDispatcher(FakePeopleQuery peopleQuery)
+    private static Dispatcher BuildDispatcher(FakePeopleQuery peopleQuery)
     {
         var services = new Dictionary<Type, object>
         {

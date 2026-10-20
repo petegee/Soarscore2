@@ -41,7 +41,6 @@ using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -251,44 +250,44 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         entryC.IsSuccess.Should().BeTrue();
 
         // CompetitionId only — every entry opened under this competition.
-        var all = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, TestContext.Current.CancellationToken);
+        var all = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         all.Select(e => e.Id).Should().BeEquivalentTo([entryA.Value, entryB.Value, entryC.Value]);
 
         // + phaseOrdinal — every entry is in phase 0, so still all three.
-        var byPhase = await fixture.EntryQuery.FindAsync(competitionId, 0, null, null, null, null, TestContext.Current.CancellationToken);
+        var byPhase = await fixture.EntryQuery.FindAsync(competitionId, 0, null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         byPhase.Select(e => e.Id).Should().BeEquivalentTo([entryA.Value, entryB.Value, entryC.Value]);
 
         // + roundOrdinal — narrows to round 1's two entries.
-        var byRound = await fixture.EntryQuery.FindAsync(competitionId, 0, 1, null, null, null, TestContext.Current.CancellationToken);
+        var byRound = await fixture.EntryQuery.FindAsync(competitionId, 0, 1, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         byRound.Select(e => e.Id).Should().BeEquivalentTo([entryA.Value, entryB.Value]);
 
         // + taskRoundOrdinal on top of phase/round — same two, proves the filter is honoured.
-        var byTaskRound = await fixture.EntryQuery.FindAsync(competitionId, 0, 1, 1, null, null, TestContext.Current.CancellationToken);
+        var byTaskRound = await fixture.EntryQuery.FindAsync(competitionId, 0, 1, 1, null, null, cancellationToken: TestContext.Current.CancellationToken);
         byTaskRound.Select(e => e.Id).Should().BeEquivalentTo([entryA.Value, entryB.Value]);
 
         // roundOrdinal alone (no phase) — round 2's single entry.
-        var byRoundOnly = await fixture.EntryQuery.FindAsync(competitionId, null, 2, null, null, null, TestContext.Current.CancellationToken);
+        var byRoundOnly = await fixture.EntryQuery.FindAsync(competitionId, null, 2, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         byRoundOnly.Select(e => e.Id).Should().BeEquivalentTo([entryC.Value]);
 
         // + groupRef, fully coordinate-qualified — exactly entry A.
         var byGroup = await fixture.EntryQuery.FindAsync(
-            competitionId, 0, 1, 1, round1Group1.Id, null, TestContext.Current.CancellationToken);
+            competitionId, 0, 1, 1, round1Group1.Id, null, cancellationToken: TestContext.Current.CancellationToken);
         byGroup.Select(e => e.Id).Should().BeEquivalentTo([entryA.Value]);
 
         // groupRef alone (no phase/round/taskRound) — still exactly entry B.
         var byGroupOnly = await fixture.EntryQuery.FindAsync(
-            competitionId, null, null, null, round1Group2.Id, null, TestContext.Current.CancellationToken);
+            competitionId, null, null, null, round1Group2.Id, null, cancellationToken: TestContext.Current.CancellationToken);
         byGroupOnly.Select(e => e.Id).Should().BeEquivalentTo([entryB.Value]);
 
         // + competitorRef alone — exactly the entry opened for that competitor.
         var byCompetitor = await fixture.EntryQuery.FindAsync(
-            competitionId, null, null, null, null, entryCCompetitor, TestContext.Current.CancellationToken);
+            competitionId, null, null, null, null, entryCCompetitor, cancellationToken: TestContext.Current.CancellationToken);
         byCompetitor.Select(e => e.Id).Should().BeEquivalentTo([entryC.Value]);
 
         // Every filter set at once — the shape OpenEntryHandler's own
         // openEntry.alreadyOpen check uses.
         var fullyQualified = await fixture.EntryQuery.FindAsync(
-            competitionId, 0, 1, 1, round1Group1.Id, entryACompetitor, TestContext.Current.CancellationToken);
+            competitionId, 0, 1, 1, round1Group1.Id, entryACompetitor, cancellationToken: TestContext.Current.CancellationToken);
         fullyQualified.Select(e => e.Id).Should().BeEquivalentTo([entryA.Value]);
 
         // A competitor never opened returns nothing — deliberately excludes
@@ -299,7 +298,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             .Concat(round1Group2.CompetitorRefs)
             .First(c => !openedCompetitors.Contains(c));
         var none = await fixture.EntryQuery.FindAsync(
-            competitionId, null, null, null, null, neverOpenedCompetitor, TestContext.Current.CancellationToken);
+            competitionId, null, null, null, null, neverOpenedCompetitor, cancellationToken: TestContext.Current.CancellationToken);
         none.Should().BeEmpty();
     }
 
@@ -332,7 +331,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         var competitorIds = new List<CompetitorId>();
         for (var i = 0; i < 6; i++)
         {
-            competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-payoff-{competitionName.Replace(" ", "-")}-{i}@example.com"));
+            competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-payoff-{competitionName.Replace(" ", "-", StringComparison.Ordinal)}-{i}@example.com"));
         }
 
         var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
@@ -383,7 +382,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             entry.Flights[0].Measurements[0].Value.Should().Be(MeasuredValue.Of(412m));
 
             var indexed = await fixture.EntryQuery.FindAsync(
-                competitionId, 0, 1, 1, group1.Id, competitorRef, TestContext.Current.CancellationToken);
+                competitionId, 0, 1, 1, group1.Id, competitorRef, cancellationToken: TestContext.Current.CancellationToken);
             indexed.Should().ContainSingle(e => e.Id == entryId);
         }
     }
@@ -435,21 +434,21 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             openedIds.Add(opened.Value);
         }
 
-        var before = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, TestContext.Current.CancellationToken);
+        var before = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         before.Select(e => e.Id).Should().BeEquivalentTo(openedIds);
 
         // Drop the read model's data only — the event log, and therefore a
         // fresh fold of any Entry stream, is untouched (LADR-0001 §4.10).
         await fixture.DropDocumentsAsync<EntrySummary>(TestContext.Current.CancellationToken);
 
-        var afterDrop = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, TestContext.Current.CancellationToken);
+        var afterDrop = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         afterDrop.Should().BeEmpty();
 
         // Replay the whole log through the same Inline projection, on demand
         // — never the continuously-running async daemon (LADR-0001 §2).
         await fixture.RebuildProjectionAsync("EntryIndexProjection", TestContext.Current.CancellationToken);
 
-        var afterRebuild = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, TestContext.Current.CancellationToken);
+        var afterRebuild = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         afterRebuild.Should().BeEquivalentTo(before);
 
         // Each Entry's own stream, unaffected by the read-model drop, still

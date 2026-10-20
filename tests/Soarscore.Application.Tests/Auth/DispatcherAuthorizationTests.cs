@@ -9,11 +9,10 @@
 // service provider, the current user, the handler and the store.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.People;
-using Soarscore.Application.Tests.Shared.Competitions;
+using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Xunit;

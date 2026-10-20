@@ -8,7 +8,7 @@
 // competitor id so the view is deterministic for identical aggregate state.
 
 using System.Collections.Immutable;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 

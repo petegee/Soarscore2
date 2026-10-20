@@ -45,6 +45,9 @@ public static class NormalisationEngine
         IReadOnlyDictionary<string, MeasuredValue> parameterBindings,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(taskResults);
+        ArgumentNullException.ThrowIfNull(task);
+
         // 1. Count valid results.
         var validEntries = taskResults
             .Where(kv => kv.Value.State == TaskResultState.Valid)
@@ -207,7 +210,7 @@ public static class NormalisationEngine
     /// The declared unit per metric, for WI-1's unit-match check wherever a
     /// post-normalisation term is re-evaluated (tape-points-landing-seeds.md WI-4).
     /// </summary>
-    private static IReadOnlyDictionary<string, string?> UnitsOf(ResolvedTask task)
+    private static Dictionary<string, string?> UnitsOf(ResolvedTask task)
     {
         var units = new Dictionary<string, string?>(task.Metrics.Length, StringComparer.Ordinal);
         foreach (var metric in task.Metrics)

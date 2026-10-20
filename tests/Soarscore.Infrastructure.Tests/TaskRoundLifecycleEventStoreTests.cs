@@ -30,7 +30,6 @@
 // ScoringEventStoreTests.cs's header describes, so raw score == flightTime.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
@@ -43,7 +42,6 @@ using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -53,8 +51,6 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
     where TFixture : class, IStoreFixture
 {
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
-
-    private static readonly DateTimeOffset LaunchAt = new(2026, 1, 10, 9, 3, 12, TimeSpan.Zero);
 
     /// <summary>F5J's Validity.MinRounds for the qualification phase (5.5.11.5 a).</summary>
     private const int F5JMinRounds = 4;

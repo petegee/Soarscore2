@@ -38,7 +38,7 @@ public static class ClassDefinitionHashing
     {
         var canonical = JsonSerializer.Serialize(definition, HashableOptions);
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(canonical));
-        return Convert.ToHexString(hash).ToLowerInvariant();
+        return Convert.ToHexStringLower(hash);
     }
 
     private static JsonSerializerOptions Build()

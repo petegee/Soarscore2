@@ -47,6 +47,8 @@ public static class FlightInterpreter
         IReadOnlyDictionary<string, string>? instruments = null,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(task);
+
         // 1. Build metric dictionary: resolved metrics + flight.sequence intrinsic
         var metrics = new Dictionary<string, MeasuredValue>(resolvedMetrics)
         {

@@ -31,11 +31,10 @@
 // f5j-nz-south-island scheme 11 is this side composed with 5.5.11.12 h.
 
 using System.Collections.Immutable;
-using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedTapeNzF3JSide
+internal static class SeedTapeNzF3JSide
 {
     // NZ.4.12 read backwards — cf. SeedF3J.LandingRows (F3J.10.5), the same
     // twenty-three boundaries. One rulebook table, one scale: had this been

@@ -13,9 +13,9 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.SeedData;
 
 /// <param name="FileName">The definition's file-name stem.</param>
-public sealed record SeedClass(string FileName, ClassDefinition Definition);
+internal sealed record SeedClass(string FileName, ClassDefinition Definition);
 
-public static class Corpus
+internal static class Corpus
 {
     /// <summary>
     /// The pinned class count (tape-points-landing-seeds.md WI-2: the tape

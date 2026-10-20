@@ -21,6 +21,7 @@ public sealed class CreatePilotGroupHandler(
 {
     public async Task<Result<PilotGroupId>> HandleAsync(CreatePilotGroup command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         // Blank short-circuits before any store contact — no pre-read is
         // spent on a request the decide refuses unconditionally. As does a
         // null owner: unattributable in every composition (the pipeline

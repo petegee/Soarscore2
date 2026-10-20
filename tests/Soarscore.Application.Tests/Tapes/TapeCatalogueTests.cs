@@ -8,7 +8,6 @@
 // count (never the tools TapeCorpus.ExpectedCount) and asserts the class
 // corpus shows no delta.
 
-using System.Collections.Immutable;
 using System.Text.Json;
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Tapes;

@@ -69,6 +69,7 @@ public static class ClassCorpusSeeder
     public static async Task<ClassCorpusSeedReport> SeedAsync(
         IDispatcher dispatcher, string directory, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(dispatcher);
         if (!Directory.Exists(directory))
         {
             throw new DirectoryNotFoundException(

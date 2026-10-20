@@ -24,7 +24,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedAggregate
+internal static class SeedAggregate
 {
     private static TaskDefinition TaskA => new()
     {

@@ -47,6 +47,7 @@ public sealed class AuthorizationPipeline(ICurrentUser currentUser, IServiceProv
 {
     public async Task<AuthzOutcome> AuthorizeAsync(object message, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(message);
         if (!CommandPolicyTable.Table.TryGetValue(message.GetType(), out var policy))
         {
             return AuthzOutcome.Deny(

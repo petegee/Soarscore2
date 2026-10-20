@@ -10,7 +10,7 @@
 using Soarscore.Domain;
 using Soarscore.Domain.Entries;
 
-namespace Soarscore.Application.Shared.Entries;
+namespace Soarscore.Application.Common.Entries;
 
 internal static class EntryLoader
 {

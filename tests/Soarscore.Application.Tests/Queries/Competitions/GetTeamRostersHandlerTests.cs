@@ -7,17 +7,14 @@
 // correction sequences replay to accurate views.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.Competitions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
-using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.Competitions;
+using Soarscore.Application.Tests.Common.Competitions;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 

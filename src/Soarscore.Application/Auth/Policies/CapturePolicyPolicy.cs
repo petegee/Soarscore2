@@ -31,7 +31,6 @@
 // wiring bug and denies with auth.policyMissing rather than guessing.
 
 using Soarscore.Domain.Competitions;
-using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Queries.Competitions;
@@ -43,6 +42,10 @@ public sealed class CapturePolicyPolicy : ICommandPolicy
 {
     public async Task<AuthzOutcome> AuthorizeAsync(object command, ICurrentUser user, IServiceProvider services, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(services);
+
         // D10 step 1 — not authenticated (401).
         if (!user.IsAuthenticated)
         {

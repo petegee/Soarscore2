@@ -439,13 +439,13 @@ public sealed class ReflightingForAMissedRoundSteps
 
     private async Task<IReadOnlyList<Group>> ResolveGroupsAsync(int roundOrdinal)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal);
         return round.TaskRounds.Single().Groups.OrderBy(g => g.Ordinal).ToList();
     }
 
     private async Task<CompetitionScoreView> LeaderboardAsync() =>
-        await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     /// <summary>
     /// Opens an Entry (carrying the make-up datum when present), opens its one

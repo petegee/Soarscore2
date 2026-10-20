@@ -62,6 +62,7 @@ public static class ClassDefinitionIngestion
     /// </summary>
     public static IReadOnlyList<Defect> CheckLimits(ClassDefinition definition)
     {
+        ArgumentNullException.ThrowIfNull(definition);
         var defects = new List<Defect>();
 
         CheckCount(definition.Parameters.Length, MaxParametersPerDefinition, "$.parameters", "parameters", defects);

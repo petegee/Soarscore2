@@ -12,7 +12,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedF5K
+internal static class SeedF5K
 {
     // ---- metricSet f5kFlight -----------------------------------------------
 

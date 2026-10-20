@@ -28,7 +28,7 @@ using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Tests.Shared.Entries;
+using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;

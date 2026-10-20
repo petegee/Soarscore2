@@ -23,7 +23,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedNzF3kNdc
+internal static class SeedNzF3kNdc
 {
     // ---- metricSet f3kFlight -----------------------------------------------
     // Same as SeedF3K, with the NZ.2.3(a) timing citation alongside F3K.7 —

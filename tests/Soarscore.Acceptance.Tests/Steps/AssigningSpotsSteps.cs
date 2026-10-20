@@ -37,7 +37,6 @@ using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -70,20 +69,27 @@ public sealed class AssigningSpotsSteps
     // ----------------------------------------------------------------- When
 
     [When(@"^the contest director assigns the group's field spots ([0-9, ]+)$")]
-    public async Task WhenTheContestDirectorAssignsTheGroupsFieldSpots(string csvSpots) =>
+    public async Task WhenTheContestDirectorAssignsTheGroupsFieldSpots(string csvSpots)
+    {
+        ArgumentNullException.ThrowIfNull(csvSpots);
         await AssignAsync(Parse(csvSpots));
+    }
 
     // Whole-replacement semantics (D3) — same command, second mapping wins.
     // A separate wording keeps the feature's "Re-assigning" scenario readable.
     [When(@"^the contest director re-assigns the group's field spots ([0-9, ]+)$")]
-    public async Task WhenTheContestDirectorReAssignsTheGroupsFieldSpots(string csvSpots) =>
+    public async Task WhenTheContestDirectorReAssignsTheGroupsFieldSpots(string csvSpots)
+    {
+        ArgumentNullException.ThrowIfNull(csvSpots);
         await AssignAsync(Parse(csvSpots));
+    }
 
     // The refusal variant: the raw response is held for its Then to inspect,
     // mirroring the "tries to reject" pair in AcceptingTheDrawSteps.
     [When(@"^the contest director tries to assign the group's field spots ([0-9, ]+)$")]
     public async Task WhenTheContestDirectorTriesToAssignTheGroupsFieldSpots(string csvSpots)
     {
+        ArgumentNullException.ThrowIfNull(csvSpots);
         var (groupId, spots) = await BuildAssignmentAsync(Parse(csvSpots));
         _rawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/assign-group-spots", new AssignGroupSpots(_state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, spots));
@@ -117,6 +123,8 @@ public sealed class AssigningSpotsSteps
     [Then(@"^the recording view shows the group's field spots ([0-9, ]+) held by competitors ([0-9, ]+) in spot order$")]
     public async Task ThenTheRecordingViewShowsTheFieldSpotsInSpotOrder(string csvSpots, string csvCompetitors)
     {
+        ArgumentNullException.ThrowIfNull(csvSpots);
+        ArgumentNullException.ThrowIfNull(csvCompetitors);
         var spots = Parse(csvSpots);
         var competitors = Parse(csvCompetitors);
 
@@ -208,7 +216,7 @@ public sealed class AssigningSpotsSteps
 
     private CompetitorId Competitor(int ordinal) => _state.Competitors[ordinal - 1];
 
-    private static IReadOnlyList<int> Parse(string csv) =>
+    private static List<int> Parse(string csv) =>
 
         // Reqnroll's default binding culture is en-US, but the parse is
         // explicit so the step text's list never depends on host culture.
@@ -218,7 +226,7 @@ public sealed class AssigningSpotsSteps
 
     private async Task<GroupId> ResolveGroupIdAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_state.CompetitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
 
         return view.Competition.Phases.Single()
             .Rounds.Single(r => r.Ordinal == RoundOrdinal)
@@ -230,7 +238,7 @@ public sealed class AssigningSpotsSteps
     {
         var recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
             Client,
-            $"/task-round-recording?competitionRef={_state.CompetitionId.Value}&phaseOrdinal={PhaseOrdinal}&roundOrdinal={RoundOrdinal}&taskRoundOrdinal={TaskRoundOrdinal}");
+            new Uri($"/task-round-recording?competitionRef={_state.CompetitionId.Value}&phaseOrdinal={PhaseOrdinal}&roundOrdinal={RoundOrdinal}&taskRoundOrdinal={TaskRoundOrdinal}", UriKind.RelativeOrAbsolute));
 
         return recording.Groups.Should().ContainSingle().Subject;
     }

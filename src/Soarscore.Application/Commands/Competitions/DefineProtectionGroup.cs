@@ -5,7 +5,7 @@
 // draw exists is the normal sequence.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -18,6 +18,7 @@ public sealed class DefineProtectionGroupHandler(IEventStore eventStore, IClock 
 {
     public async Task<Result<ProtectionGroupId>> HandleAsync(DefineProtectionGroup command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {

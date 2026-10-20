@@ -28,7 +28,7 @@
 
 using Soarscore.Domain.PublishedClassDefinition;
 
-namespace Soarscore.Application.Shared.CompetitionClasses;
+namespace Soarscore.Application.Common.CompetitionClasses;
 
 public static class ClassDefinitionStreamId
 {
@@ -41,5 +41,9 @@ public static class ClassDefinitionStreamId
         return new Guid(bytes[..16]);
     }
 
-    public static Guid From(ClassDefinitionPublished @event) => From(@event.ContentHash);
+    public static Guid From(ClassDefinitionPublished @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return From(@event.ContentHash);
+    }
 }

@@ -703,7 +703,7 @@ public sealed class ExactDivergenceContractTests
 
     private static ComparisonReport Build(
         IReadOnlyList<DivergenceEntry> divergences,
-        IReadOnlyList<GrainMismatch> computed,
+        List<GrainMismatch> computed,
         bool useTeams = false,
         int? nbrForTeamScore = null,
         int teamsCompared = 0)

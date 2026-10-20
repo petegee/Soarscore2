@@ -2,12 +2,11 @@
 // People/PersonQueriesTests.cs's found/not-found style for GetPersonHandler.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.Competitions;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.Competitions;
+using Soarscore.Application.Tests.Common.Competitions;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 
@@ -56,7 +55,7 @@ public class GetCompetitionHandlerTests
     private static AdoptedRules BuildAdoptedRules() =>
         new()
         {
-            Definition = Soarscore.Application.Tests.Shared.CompetitionClasses.ClassDefinitionFixtures.Minimal(),
+            Definition = Soarscore.Application.Tests.Common.CompetitionClasses.ClassDefinitionFixtures.Minimal(),
             SourceClassId = "test-hash",
             SourceVersion = "v1",
             AdoptedAt = Now,

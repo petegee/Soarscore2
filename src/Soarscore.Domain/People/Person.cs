@@ -98,32 +98,57 @@ public sealed record Person
     public ImmutableArray<IdentityLink> Identities { get; init; } = ImmutableArray<IdentityLink>.Empty;
 
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
-    public static Person Create(PersonRegistered @event) => new()
+    public static Person Create(PersonRegistered @event)
     {
-        Id = @event.Id,
-        Name = @event.Name,
-        Contact = @event.Contact,
-        Club = @event.Club,
-    };
+        ArgumentNullException.ThrowIfNull(@event);
+        return new()
+        {
+            Id = @event.Id,
+            Name = @event.Name,
+            Contact = @event.Contact,
+            Club = @event.Club,
+        };
+    }
 
     // One overload per non-creation event — both the domain's own fold-by-type
     // API *and* exactly what Marten's conventional-method discovery on a
     // self-aggregating snapshot type matches on (docs/plans/domain-fold-refactor-plan.md,
     // WI-0 finding).
-    public Person Apply(ContactDetailsChanged @event) => this with { Contact = @event.Contact };
+    public Person Apply(ContactDetailsChanged @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { Contact = @event.Contact };
+    }
 
-    public Person Apply(ClubAffiliationChanged @event) => this with { Club = @event.Club };
+    public Person Apply(ClubAffiliationChanged @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { Club = @event.Club };
+    }
 
-    public Person Apply(PersonRenamed @event) => this with { Name = @event.Name };
+    public Person Apply(PersonRenamed @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { Name = @event.Name };
+    }
 
-    public Person Apply(RoleGranted @event) => this with { Roles = Roles.Add(@event.Role) };
+    public Person Apply(RoleGranted @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { Roles = Roles.Add(@event.Role) };
+    }
 
-    public Person Apply(RoleRevoked @event) => this with { Roles = Roles.Remove(@event.Role) };
+    public Person Apply(RoleRevoked @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { Roles = Roles.Remove(@event.Role) };
+    }
 
     // Fold tolerance for a duplicated event (WI-3): an IdentityLinked replay
     // folds to no change instead of a second, identical link.
     public Person Apply(IdentityLinked @event)
     {
+        ArgumentNullException.ThrowIfNull(@event);
         var link = new IdentityLink(@event.Provider, @event.Subject);
         return Identities.Contains(link) ? this : this with { Identities = Identities.Add(link) };
     }
@@ -166,7 +191,7 @@ public sealed record Person
             : Result<PersonRegistered>.Success(new PersonRegistered(id, name, contact, club, at));
     }
 
-    public Result<PersonRenamed> Rename(string name, DateTimeOffset at)
+    public static Result<PersonRenamed> Rename(string name, DateTimeOffset at)
     {
         var defect = ValidateName(name);
         return defect is not null
@@ -174,7 +199,7 @@ public sealed record Person
             : Result<PersonRenamed>.Success(new PersonRenamed(name, at));
     }
 
-    public Result<ContactDetailsChanged> ChangeContactDetails(ContactDetails contact, DateTimeOffset at)
+    public static Result<ContactDetailsChanged> ChangeContactDetails(ContactDetails contact, DateTimeOffset at)
     {
         var defect = ValidateContact(contact);
         return defect is not null
@@ -182,7 +207,7 @@ public sealed record Person
             : Result<ContactDetailsChanged>.Success(new ContactDetailsChanged(contact, at));
     }
 
-    public Result<ClubAffiliationChanged> ChangeClubAffiliation(ClubAffiliation? club, DateTimeOffset at) =>
+    public static Result<ClubAffiliationChanged> ChangeClubAffiliation(ClubAffiliation? club, DateTimeOffset at) =>
         Result<ClubAffiliationChanged>.Success(new ClubAffiliationChanged(club, at));
 
     // Roles and identity links — WI-3 (kanban/completed/authentication-and-authorisation.md).
@@ -252,7 +277,7 @@ public sealed record Person
         var parts = email.Split('@');
         return parts.Length == 2
             && parts[0].Length > 0
-            && parts[1].Contains('.')
+            && parts[1].Contains('.', StringComparison.Ordinal)
             && !parts[1].StartsWith('.')
             && !parts[1].EndsWith('.');
     }

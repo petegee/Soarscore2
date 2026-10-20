@@ -58,6 +58,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     [When(@"^the CD draws the preliminary phase naming these tasks$")]
     public async Task WhenTheCDDrawsThePreliminaryPhaseNamingTheseTasks(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/draw-phase", new DrawPhase(_competitionId, _namedTaskRefs.Count, _namedTaskRefs));
@@ -66,6 +67,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     [When(@"^the CD attempts to draw the preliminary phase naming these tasks$")]
     public async Task WhenTheCDAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
         _drawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/draw-phase", new DrawPhase(_competitionId, _namedTaskRefs.Count, _namedTaskRefs));
@@ -74,7 +76,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     [Then(@"^each round is scheduled with its named task$")]
     public async Task ThenEachRoundIsScheduledWithItsNamedTask()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var rounds = view.Competition.Phases.Single().Rounds.OrderBy(r => r.Ordinal).ToList();
 
         rounds.Should().HaveCount(_namedTaskRefs.Count);

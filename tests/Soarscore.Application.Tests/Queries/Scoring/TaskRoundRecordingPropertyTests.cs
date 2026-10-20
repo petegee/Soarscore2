@@ -37,7 +37,6 @@ using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -51,6 +50,9 @@ namespace Soarscore.Application.Tests.Queries.Scoring;
 public class TaskRoundRecordingPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 24, 9, 0, 0, TimeSpan.Zero);
+    private static readonly string[] MissingMetricsOrder =
+        ["startHeight", "landingDistance", "overflySeconds", "touchedByCompetitor", "landedWithin75m"];
+    private static readonly string[] AwaitingCaptureOrder = ["landingDistance"];
 
     private const int PhaseOrdinal = 0;
     private const int RoundOrdinal = 1;
@@ -412,9 +414,9 @@ public class TaskRoundRecordingPropertyTests
 
         gaps.Sequence.Should().Be(1);
         gaps.MissingMetrics.Should().Equal(
-            new[] { "startHeight", "landingDistance", "overflySeconds", "touchedByCompetitor", "landedWithin75m" },
+            MissingMetricsOrder,
             "MissingMetrics is the pure recorded fact, in declared order — the startHeight column stays demanded");
-        gaps.AwaitingCapture.Should().Equal(new[] { "landingDistance" },
+        gaps.AwaitingCapture.Should().Equal(AwaitingCaptureOrder,
             "startHeight's absence is the gate's false (5.5.11.7 e) — a fact, never an await; landingDistance is the ordinary awaited metric, untouched");
     }
 

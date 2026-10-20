@@ -39,6 +39,9 @@ public static class WindowPlausibility
         string groupName,
         string taskCode)
     {
+        ArgumentNullException.ThrowIfNull(resolvedTask);
+        ArgumentNullException.ThrowIfNull(taskResult);
+
         // Not Valid (or NoResult) → skip. Selection null (or empty) → skip.
         if (taskResult.State != TaskResultState.Valid)
             return null;

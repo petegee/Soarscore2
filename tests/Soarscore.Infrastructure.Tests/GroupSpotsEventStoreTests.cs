@@ -24,6 +24,7 @@
 // /task-round-recording read path), as in every other store-level test file;
 // only the write cycles go through the dispatcher.
 
+using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Soarscore.Application;
@@ -36,7 +37,6 @@ using Soarscore.Application.Queries.Scoring;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -55,7 +55,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
     // fixture's real store exactly as Composition.cs registers them — the
     // Dispatcher resolves each command's handler reflectively, so what runs is
     // production's dispatch path, not a hand-wired handler call.
-    private static IDispatcher CreateDispatcher(IStoreFixture fixture)
+    private static Dispatcher CreateDispatcher(IStoreFixture fixture)
     {
         var clock = new SystemClock();
         var services = new ServiceCollection();
@@ -73,7 +73,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
 
     // ----------------------------------------------------------------- setup
 
-    private static async Task<CompetitionId> CreateCompetitionAsync(IDispatcher dispatcher, string name)
+    private static async Task<CompetitionId> CreateCompetitionAsync(Dispatcher dispatcher, string name)
     {
         var published = await dispatcher.SendAsync(new PublishClassDefinition(F5JDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
@@ -86,8 +86,10 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         return created.Value;
     }
 
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Test-data seeding only: lowercases the e-mail addresses of the people this test freshly registers; the values flow solely into the dispatcher, handlers and store created within this same test run, and no security or casing-sensitive decision reads them.")]
     private static async Task<List<CompetitorId>> RegisterCompetitorsAsync(
-        IDispatcher dispatcher, CompetitionId competitionId, int count, string emailStem)
+        Dispatcher dispatcher, CompetitionId competitionId, int count, string emailStem)
     {
         var list = new List<CompetitorId>();
         for (var i = 0; i < count; i++)
@@ -108,20 +110,20 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         return list;
     }
 
-    private static async Task DrawAsync(IDispatcher dispatcher, CompetitionId competitionId)
+    private static async Task DrawAsync(Dispatcher dispatcher, CompetitionId competitionId)
     {
         var drawn = await dispatcher.SendAsync(new DrawPhase(competitionId, 1), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
     }
 
-    private static async Task AcceptAsync(IDispatcher dispatcher, CompetitionId competitionId)
+    private static async Task AcceptAsync(Dispatcher dispatcher, CompetitionId competitionId)
     {
         var accepted = await dispatcher.SendAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
     }
 
     private static async Task AssignAsync(
-        IDispatcher dispatcher, CompetitionId competitionId, GroupId groupRef, IReadOnlyList<GroupSpot> spots)
+        Dispatcher dispatcher, CompetitionId competitionId, GroupId groupRef, IReadOnlyList<GroupSpot> spots)
     {
         var assigned = await dispatcher.SendAsync(
             new AssignGroupSpots(competitionId, 0, 1, 1, groupRef, spots), Ct);

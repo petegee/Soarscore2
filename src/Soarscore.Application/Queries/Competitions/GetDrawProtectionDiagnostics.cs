@@ -17,7 +17,7 @@
 // identical to the one the draw was built from.
 
 using System.Collections.Immutable;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 

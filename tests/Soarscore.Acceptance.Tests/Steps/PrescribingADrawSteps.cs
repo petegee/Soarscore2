@@ -17,7 +17,6 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.SeedData;
@@ -91,18 +90,23 @@ public sealed class PrescribingADrawSteps
     [When(@"^the contest director prescribes the preliminary phase naming these tasks and groups$")]
     public async Task WhenTheContestDirectorPrescribesNamingTasksAndGroups(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
         await PrescribeAsync(table);
     }
 
     [When(@"^the contest director tries to prescribe the preliminary phase setting these groups$")]
-    public async Task WhenTheContestDirectorTriesToPrescribeThePreliminaryPhase(Table table) =>
+    public async Task WhenTheContestDirectorTriesToPrescribeThePreliminaryPhase(Table table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
         _rawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/prescribe-draw", new PrescribeDraw(_competitionId, BuildRounds(table), CdName));
+    }
 
     [When(@"^the contest director tries to prescribe the preliminary phase naming these tasks and groups$")]
     public async Task WhenTheContestDirectorTriesToPrescribeNamingTasksAndGroups(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         _namedTaskRefs = table.Rows.Select(row => row["task"]).ToList();
         _rawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/prescribe-draw", new PrescribeDraw(_competitionId, BuildRounds(table), CdName));
@@ -129,8 +133,9 @@ public sealed class PrescribingADrawSteps
     [Then(@"^the competition reads these groups in these flying orders$")]
     public async Task ThenTheCompetitionReadsTheseGroupsInTheseFlyingOrders(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var expected = table.Rows
-            .Select(row => (Ordinal: int.Parse(row["group"]), Members: FlyingOrderOrdinals(row["flying order"])))
+            .Select(row => (Ordinal: int.Parse(row["group"], System.Globalization.CultureInfo.InvariantCulture), Members: FlyingOrderOrdinals(row["flying order"])))
             .OrderBy(g => g.Ordinal)
             .ToList();
 
@@ -169,7 +174,7 @@ public sealed class PrescribingADrawSteps
         using var document = System.Text.Json.JsonDocument.Parse(
             await _rawResponse.Content.ReadAsStringAsync());
         document.RootElement.TryGetProperty("warnings", out _).Should().BeTrue(
-            "a SHOULD breach returns the {value, warnings} envelope, not the bare value");
+            "a SHOULD breach returns the {{value, warnings}} envelope, not the bare value");
         var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(
             document.RootElement.GetProperty("warnings").GetRawText(), ApiClient.Options)!;
         var warning = warnings.Should().ContainSingle().Subject;
@@ -246,7 +251,7 @@ public sealed class PrescribingADrawSteps
         // Read model: the summary's State moved with acceptance, exactly as it
         // does on the generated path (AcceptingTheDrawSteps' D8 check).
         var summaries = await ApiClient.GetAsync<IReadOnlyList<CompetitionSummary>>(
-            Client, $"/competitions?classContentHash={_classContentHash}");
+            Client, new Uri($"/competitions?classContentHash={_classContentHash}", UriKind.RelativeOrAbsolute));
         summaries.Single(s => s.Id == _competitionId).State.Should().Be("accepted");
     }
 
@@ -261,7 +266,7 @@ public sealed class PrescribingADrawSteps
     // TaskRef null) while a catalogue phase names its task per round. Rows
     // carry no ordinals into the payload — group and round ordinals are
     // assigned by position.
-    private IReadOnlyList<PrescribedRound> BuildRounds(Table table)
+    private List<PrescribedRound> BuildRounds(Table table)
     {
         var hasRound = table.Header.Any(header => header == "round");
         var hasTask = table.Header.Any(header => header == "task");
@@ -269,9 +274,9 @@ public sealed class PrescribingADrawSteps
 
         return table.Rows
             .Select((row, index) => (
-                Round: hasRound ? int.Parse(row["round"]) : 1,
+                Round: hasRound ? int.Parse(row["round"], System.Globalization.CultureInfo.InvariantCulture) : 1,
                 TaskRef: hasTask ? row["task"] : null,
-                Group: hasGroup ? int.Parse(row["group"]) : index + 1,
+                Group: hasGroup ? int.Parse(row["group"], System.Globalization.CultureInfo.InvariantCulture) : index + 1,
                 Members: ParseFlyingOrder(row["flying order"])))
             .GroupBy(r => r.Round)
             .OrderBy(g => g.Key)
@@ -288,7 +293,7 @@ public sealed class PrescribingADrawSteps
     // ("pilot 6"), the same convention every other feature uses; the comma
     // list IS the flying order sent.
     private static IEnumerable<int> FlyingOrderOrdinals(string csv) =>
-        csv.Split(',').Select(s => int.Parse(s.Trim()));
+        csv.Split(',').Select(s => int.Parse(s.Trim(), System.Globalization.CultureInfo.InvariantCulture));
 
     private async Task<Phase> CompetitionPhaseAsync()
     {
@@ -297,7 +302,7 @@ public sealed class PrescribingADrawSteps
     }
 
     private async Task<CompetitionView> CompetitionViewAsync() =>
-        await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)
     {

@@ -47,8 +47,8 @@
 // handler already had to load.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -76,6 +76,7 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
 {
     public async Task<Result<EntryId>> HandleAsync(OpenEntry command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {
@@ -90,8 +91,7 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
             command.RoundOrdinal,
             command.TaskRoundOrdinal,
             groupRef: null,
-            command.CompetitorRef,
-            cancellationToken);
+            command.CompetitorRef, cancellationToken: cancellationToken);
 
         // The reflight-aware guard (kanban/completed/reflight-groups.md
         // WI-5), made destination-aware by reflight-aggregate-destination.md
@@ -177,8 +177,7 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
                     destinationRound,
                     destinationTaskRound.Ordinal,
                     groupRef: null,
-                    command.CompetitorRef,
-                    cancellationToken);
+                    command.CompetitorRef, cancellationToken: cancellationToken);
 
                 foreach (var destinationEntry in destinationEntries)
                 {

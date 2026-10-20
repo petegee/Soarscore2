@@ -78,10 +78,10 @@ public class RankingEngineOutcomePropertyTests
             HaltKind(haltKind));
 
     private static ImmutableArray<Entry> Build(
-        IList<(decimal Score, decimal[] Cells, int Position, bool Disq, int OrderKey, bool Cut)> raw)
+        (decimal Score, decimal[] Cells, int Position, bool Disq, int OrderKey, bool Cut)[] raw)
     {
-        var builder = ImmutableArray.CreateBuilder<Entry>(raw.Count);
-        for (var i = 0; i < raw.Count; i++)
+        var builder = ImmutableArray.CreateBuilder<Entry>(raw.Length);
+        for (var i = 0; i < raw.Length; i++)
         {
             var e = raw[i];
             builder.Add(new Entry(

@@ -9,7 +9,7 @@
 // projecting scores, and at this project's stated scale — ≤20 pilots × ≤8
 // rounds — the worst case is ~160 short streams.
 
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -30,8 +30,7 @@ internal static class EntryCollector
             roundOrdinal: null,
             taskRoundOrdinal: null,
             groupRef: null,
-            competitorRef: null,
-            cancellationToken);
+            competitorRef: null, cancellationToken: cancellationToken);
 
         var entries = new Dictionary<EntryId, Entry>(summaries.Count);
 

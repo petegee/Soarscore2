@@ -53,6 +53,7 @@ public static class ClassDefinitionValidation
 
     public static IReadOnlyList<Defect> Validate(ClassDefinition definition)
     {
+        ArgumentNullException.ThrowIfNull(definition);
         var defects = new List<Defect>();
 
         CheckMetricReferencesResolve(definition, defects);
@@ -736,7 +737,7 @@ public static class ClassDefinitionValidation
         }
     }
 
-    private static void CheckUnit(NumberOrParam? value, string expectedUnit, string path, IReadOnlyDictionary<string, Parameter> declared, List<Defect> defects)
+    private static void CheckUnit(NumberOrParam? value, string expectedUnit, string path, Dictionary<string, Parameter> declared, List<Defect> defects)
     {
         if (value is NumberOrParam.Ref r && declared.TryGetValue(r.ParameterName, out var parameter) && parameter.Unit != expectedUnit)
         {

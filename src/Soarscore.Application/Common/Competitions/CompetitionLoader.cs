@@ -9,7 +9,7 @@
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
-namespace Soarscore.Application.Shared.Competitions;
+namespace Soarscore.Application.Common.Competitions;
 
 internal static class CompetitionLoader
 {

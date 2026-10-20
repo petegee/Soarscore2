@@ -5,7 +5,7 @@
 // Binding classes is ambiguous to Reqnroll), F3B from the seed corpus
 // (20-f3b), one thin scenario.
 
-using System.Linq;
+using System.Globalization;
 using AwesomeAssertions;
 using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
@@ -52,8 +52,11 @@ public sealed class PerTaskGroupSizesSteps
     [When(@"^the CD draws the preliminary phase with these per-task group sizes$")]
     public async Task WhenTheCDDrawsThePreliminaryPhaseWithThesePerTaskGroupSizes(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var sizes = table.Rows.Select(row =>
-            string.IsNullOrWhiteSpace(row["size"]) ? (int?)null : int.Parse(row["size"])).ToList();
+            string.IsNullOrWhiteSpace(row["size"])
+                ? (int?)null
+                : int.Parse(row["size"], CultureInfo.InvariantCulture)).ToList();
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/draw-phase", new DrawPhase(_competitionId, 1, null, null, sizes));
     }
@@ -61,7 +64,7 @@ public sealed class PerTaskGroupSizesSteps
     [Then(@"^task A is drawn in two groups of six, task B in groups of three and task C as one group$")]
     public async Task ThenEachTaskRoundIsShapedFromItsOwnSize()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRounds = view.Competition.Phases.Single().Rounds.Single().TaskRounds;
 
         taskRounds.Select(tr => tr.TaskRef).Should().Equal("A", "B", "C");

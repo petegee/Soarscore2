@@ -26,7 +26,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedF5jNdc
+internal static class SeedF5jNdc
 {
     // ---- metricSet f5jFlight -----------------------------------------------
     // SeedF5J's flight metrics verbatim, plus landedWithin75m (NZ.2.4(h)).

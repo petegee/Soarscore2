@@ -34,7 +34,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -139,7 +138,8 @@ public sealed class RecordingAReflightRulingSteps
     [When(@"^the leaderboard is requested$")]
     public async Task WhenTheLeaderboardIsRequested()
     {
-        _leaderboardResponse = await Client.GetAsync($"/competition-result?competitionRef={_competitionId.Value}");
+        _leaderboardResponse = await Client.GetAsync(
+            new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
     }
 
     [When(@"^the CD rules the winner's re-flight counts outright and the filler takes the better of their two attempts$")]
@@ -206,7 +206,8 @@ public sealed class RecordingAReflightRulingSteps
     {
         // A fresh request, not the stored one: the point is that scoring now
         // computes where, before the ruling, it refused.
-        var response = await Client.GetAsync($"/competition-result?competitionRef={_competitionId.Value}");
+        var response = await Client.GetAsync(
+            new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
@@ -214,7 +215,7 @@ public sealed class RecordingAReflightRulingSteps
     public async Task ThenTheNamedCompetitorScoresExactly(string who, int expected)
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         var competitor = who switch
         {
@@ -267,7 +268,7 @@ public sealed class RecordingAReflightRulingSteps
 
     private async Task<Group> ResolveOriginalGroupAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         return view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups.Single(g => g.Ordinal == 1);
     }
 

@@ -38,7 +38,6 @@ using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -138,7 +137,7 @@ public class GroupSpotsPropertyTests
     /// the live members and distinct positive integers. Extracted so the
     /// non-vacuity test can prove the oracle can fail.
     /// </summary>
-    private static bool IsBijection(IReadOnlyList<GroupSpot> spots, IReadOnlyCollection<CompetitorId> live) =>
+    private static bool IsBijection(IReadOnlyList<GroupSpot> spots, List<CompetitorId> live) =>
         spots.Count == live.Count
         && spots.Select(s => s.CompetitorRef).Distinct().Count() == spots.Count
         && spots.All(s => s.Spot >= 1)

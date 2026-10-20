@@ -4,7 +4,6 @@
 // organiser half. The command in each case is a real S-mapped command.
 
 using AwesomeAssertions;
-using Soarscore.Application.Auth;
 using Soarscore.Application.Auth.Policies;
 using Soarscore.Application.Commands.People;
 using Soarscore.Domain.People;

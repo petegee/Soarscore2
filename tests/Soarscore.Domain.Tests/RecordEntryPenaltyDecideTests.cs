@@ -56,7 +56,7 @@ public class RecordEntryPenaltyDecideTests
     [Fact]
     public void RecordPenalty_against_an_annulled_entry_fails_with_a_stable_code()
     {
-        var entry = SampleEntry().Apply(SampleEntry().AnnulEntry("protest", "jury", DateTimeOffset.UtcNow).Value);
+        var entry = SampleEntry().Apply(Entry.AnnulEntry("protest", "jury", DateTimeOffset.UtcNow).Value);
 
         var result = entry.RecordPenalty(FlightPenalty(), SamplePenaltyDefinitions);
 
@@ -200,7 +200,7 @@ public class RecordEntryPenaltyDecideTests
     {
         var gen =
             from scope in Gen.OneOfConst(PenaltyScope.Flight, PenaltyScope.Entry)
-            from permitted in Gen.OneOfConst<PenaltyScope[]?>(
+            from permitted in Gen.OneOfConst<ImmutableArray<PenaltyScope>?>(
                 null,
                 [PenaltyScope.Flight],
                 [PenaltyScope.Entry],
@@ -221,7 +221,7 @@ public class RecordEntryPenaltyDecideTests
             var result = SampleEntry().RecordPenalty(
                 new Penalty { InfractionType = "motorRestartInFlight", Scope = scope }, definitions);
 
-            var shouldSucceed = permitted is null || permitted.Contains(scope);
+            var shouldSucceed = permitted is null || permitted.Value.Contains(scope);
             result.IsSuccess.Should().Be(shouldSucceed);
             if (!shouldSucceed)
             {

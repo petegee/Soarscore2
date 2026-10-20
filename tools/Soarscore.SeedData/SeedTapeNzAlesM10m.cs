@@ -48,7 +48,7 @@ using System.Collections.Immutable;
 
 namespace Soarscore.SeedData;
 
-public static class SeedTapeNzAlesM10m
+internal static class SeedTapeNzAlesM10m
 {
     private static ImmutableArray<TapeMark> Marks =>
         TapeMarks

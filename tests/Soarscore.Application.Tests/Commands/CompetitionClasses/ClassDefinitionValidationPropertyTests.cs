@@ -25,7 +25,7 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-using static Soarscore.Application.Tests.Shared.CompetitionClasses.ClassDefinitionFixtures;
+using static Soarscore.Application.Tests.Common.CompetitionClasses.ClassDefinitionFixtures;
 
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 

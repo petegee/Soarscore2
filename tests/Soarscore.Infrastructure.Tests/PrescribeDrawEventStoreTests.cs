@@ -37,7 +37,6 @@ using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -59,7 +58,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
     // Dispatcher resolves each command's handler reflectively, so what runs is
     // production's dispatch path, not a hand-wired handler call. DrawPhase is
     // here only for the generated-draw contrast leg of the provenance test.
-    private static IDispatcher CreateDispatcher(IStoreFixture fixture)
+    private static Dispatcher CreateDispatcher(IStoreFixture fixture)
     {
         var clock = new SystemClock();
         var services = new ServiceCollection();
@@ -77,7 +76,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     // ----------------------------------------------------------------- setup
 
-    private static async Task<CompetitionId> CreateCompetitionAsync(IDispatcher dispatcher, string name)
+    private static async Task<CompetitionId> CreateCompetitionAsync(Dispatcher dispatcher, string name)
     {
         var published = await dispatcher.SendAsync(new PublishClassDefinition(F5JDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
@@ -118,7 +117,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
     // order — TaskRef null because F5J's phase is FixedSequence. Returns the
     // prescribed flying order for the caller to assert against the fold.
     private static async Task<IReadOnlyList<CompetitorId>> PrescribeWholeFieldAsync(
-        IDispatcher dispatcher, CompetitionId competitionId, IReadOnlyList<CompetitorId> flyingOrder)
+        Dispatcher dispatcher, CompetitionId competitionId, IReadOnlyList<CompetitorId> flyingOrder)
     {
         var prescribed = await dispatcher.SendAsync(
             new PrescribeDraw(competitionId, [new PrescribedRound(null, [new PrescribedGroup(flyingOrder)])], CdName),
@@ -128,7 +127,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         return flyingOrder;
     }
 
-    private static async Task AcceptAsync(IDispatcher dispatcher, CompetitionId competitionId)
+    private static async Task AcceptAsync(Dispatcher dispatcher, CompetitionId competitionId)
     {
         var accepted = await dispatcher.SendAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");

@@ -13,12 +13,11 @@
 
 using AwesomeAssertions;
 using CsCheck;
-using Soarscore.Application;
 using Soarscore.Application.Commands.PilotGroups;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Application.Tests.Auth;
-using Soarscore.Application.Tests.Shared.People;
+using Soarscore.Application.Tests.Common.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
@@ -31,6 +30,7 @@ public class PilotGroupPropertyTests
     private static readonly DateTimeOffset Now = new(2026, 10, 17, 9, 0, 0, TimeSpan.Zero);
 
     private static readonly Gen<int> PoolSize = Gen.Int[1, 8];
+    private static readonly int[] OwnerIndexes = [0, 1];
 
     // A member pick: either a real seeded PersonId (by pool index) or a
     // freshly-minted bogus one — the mix exercises both the containment
@@ -272,7 +272,7 @@ public class PilotGroupPropertyTests
                 readModel.SeedPilotGroup(new PilotGroupSummary(groupId, folded.Owner, folded.Name, folded.Members));
             }
 
-            foreach (var ownerIndex in new[] { 0, 1 })
+            foreach (var ownerIndex in OwnerIndexes)
             {
                 var listed = readModel
                     .FindPilotGroupsByOwnerAsync(owners[ownerIndex], CancellationToken.None)

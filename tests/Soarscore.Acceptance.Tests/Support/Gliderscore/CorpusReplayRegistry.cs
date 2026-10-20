@@ -16,6 +16,7 @@
 // Class arithmetic stays in class-definition.json; expected values stay in
 // expected-*.json — the registry holds references and replay scope only.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
@@ -87,14 +88,27 @@ public static class CorpusReplayRegistry
         new HashSet<string> { "f3j-international" };
 
     // ---------------------------------------------------------------- shapes
+    // CA1812 (each shape below): these records are constructed only by
+    // System.Text.Json's reflection-based deserialisation of
+    // corpus-registry.json (JsonSerializer.Deserialize<RegistryDocument>), a
+    // path the never-instantiated check cannot see — RegistryReplay is the
+    // one shape also 'new'-ed directly (Load), which is why only the others
+    // are flagged.
+
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryDocument(int SchemaVersion, List<RegistryEntry> Entries);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryEntry(
         string Slug,
         string Status,
         List<RegistryMode>? Modes,
         RegistryReplay? Replay);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryMode(string Mode, string? Seed);
 
     private sealed record RegistryReplay(
@@ -102,23 +116,37 @@ public static class CorpusReplayRegistry
         RegistrySyntheticSlots? SyntheticSlots = null,
         RegistryParallelRun? ParallelRun = null);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryRoundBind(string Parameter, int RoundNo, decimal Value);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistrySyntheticSlots(
         List<RegistrySlot>? PrescriptionOnly = null,
         List<RegistrySlot>? FlightLess = null);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistrySlot(int RoundNo, int GroupNo, long PilotNo);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryParallelRun(
         RegistryScoredWindow? ScoredWindowAssertion = null,
         RegistryLandingInstrument? LandingInstrument = null,
         RegistrySkipBinds? SkipParityRoundBinds = null);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryScoredWindow(int Rounds);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryLandingInstrument(string Instrument, string TapeFile);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistrySkipBinds(bool Value);
 
     private sealed record ResolvedTables(
@@ -153,7 +181,7 @@ public static class CorpusReplayRegistry
     private static readonly Lazy<IReadOnlyList<CorpusManifestEntry>> Manifest = new(
         LoadManifest, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
 
-    private static IReadOnlyList<CorpusManifestEntry> LoadManifest()
+    private static List<CorpusManifestEntry> LoadManifest()
     {
         var path = FixtureLoader.CorpusRegistryPath();
 

@@ -32,8 +32,7 @@ public sealed class FindEntriesHandler(IEntryQuery entryQuery) : IQueryHandler<F
             query.RoundOrdinal,
             query.TaskRoundOrdinal,
             query.GroupRef,
-            query.CompetitorRef,
-            cancellationToken);
+            query.CompetitorRef, cancellationToken: cancellationToken);
 
         return Result<IReadOnlyList<EntrySummary>>.Success(matches);
     }

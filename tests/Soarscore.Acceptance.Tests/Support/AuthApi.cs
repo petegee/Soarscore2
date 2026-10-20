@@ -15,6 +15,7 @@ public static class AuthApi
 {
     public static async Task<HttpResponseMessage> PostAsync(string bearer, string path, object command)
     {
+        ArgumentNullException.ThrowIfNull(command);
         await AuthAcceptanceFixture.EnsureInitializedAsync();
         var json = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(command, command.GetType(), ApiClient.Options);
         using var request = new HttpRequestMessage(HttpMethod.Post, path)
@@ -34,6 +35,14 @@ public static class AuthApi
 
     public static async Task<HttpResponseMessage> GetAsync(string bearer, string url)
     {
+        return await GetAsync(bearer, new Uri(url, UriKind.RelativeOrAbsolute));
+    }
+
+    // CA1054's Uri twin of the string overload above — same read, Uri-typed;
+    // the string form delegates here, so exactly one overload sends the request.
+    public static async Task<HttpResponseMessage> GetAsync(string bearer, Uri url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
         await AuthAcceptanceFixture.EnsureInitializedAsync();
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new("Bearer", bearer);
@@ -69,12 +78,16 @@ public static class AuthApi
     /// the body as a string first — ReadAsStringAsync caches, so a response a
     /// step already inspected can be read again by its Then.
     /// </summary>
-    public static async Task<T> ReadAsync<T>(HttpResponseMessage response) =>
-        System.Text.Json.JsonSerializer.Deserialize<T>(await response.Content.ReadAsStringAsync(), ApiClient.Options)!;
+    public static async Task<T> ReadAsync<T>(HttpResponseMessage response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        return System.Text.Json.JsonSerializer.Deserialize<T>(await response.Content.ReadAsStringAsync(), ApiClient.Options)!;
+    }
 
     /// <summary>The ProblemDetails title — where the refusal code surfaces (the house pattern).</summary>
     public static async Task<string> ProblemTitleAsync(HttpResponseMessage response)
     {
+        ArgumentNullException.ThrowIfNull(response);
         using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement.GetProperty("title").GetString()!;
     }
@@ -86,7 +99,8 @@ public static class AuthApi
     /// </summary>
     public static async Task<GroupId> ResolveGroupIdAsync(string bearer, Guid competitionId, int roundOrdinal, int groupOrdinal)
     {
-        var view = await ReadAsync<CompetitionView>(await GetAsync(bearer, $"/competition?id={competitionId}"));
+        var view = await ReadAsync<CompetitionView>(await GetAsync(
+            bearer, new Uri($"/competition?id={competitionId}", UriKind.RelativeOrAbsolute)));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         return round.TaskRounds.Single().Groups.Single(g => g.Ordinal == groupOrdinal).Id;

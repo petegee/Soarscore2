@@ -20,7 +20,7 @@
 //      propagates as Result.Failure.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -32,6 +32,7 @@ public sealed class PublishClassDefinitionHandler(IEventStore eventStore, IClock
 {
     public async Task<Result<string>> HandleAsync(PublishClassDefinition command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var limitDefects = ClassDefinitionIngestion.CheckLimits(command.Definition);
         if (limitDefects.Count > 0)
         {

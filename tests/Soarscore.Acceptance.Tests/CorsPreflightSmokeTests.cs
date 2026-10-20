@@ -12,6 +12,12 @@
 //      (default-off, byte-identical to the pre-CORS behaviour);
 //   4. the SOARSCORE_CORS_ORIGINS flat env alias resolves, comma-separated.
 
+// The Api and SeedData entry assemblies both contribute an internal,
+// global-namespace `Program` to this project (both IVT this test project), so
+// a bare `Program` is ambiguous (CS0433). The csproj aliases the Api
+// reference as ApiAsm; the alias-qualified type below names the composition
+// root's Program.
+extern alias ApiAsm;
 using System.Net;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Hosting;
@@ -32,7 +38,8 @@ public sealed class CorsPreflightSmokeTests
         {
             var client = factory.CreateClient();
 
-            var response = await client.SendAsync(Preflight("/class-definitions"), TestContext.Current.CancellationToken);
+            using var request = Preflight("/class-definitions");
+            var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
             response.Headers.GetValues("Access-Control-Allow-Origin").Should().ContainSingle()
@@ -40,7 +47,7 @@ public sealed class CorsPreflightSmokeTests
         }
         finally
         {
-            factory.Dispose();
+            await factory.DisposeAsync();
             DeleteDatabase(dbPath);
         }
     }
@@ -53,7 +60,7 @@ public sealed class CorsPreflightSmokeTests
         {
             var client = factory.CreateClient();
 
-            var request = new HttpRequestMessage(HttpMethod.Get, "/class-definitions");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/class-definitions");
             request.Headers.Add("Origin", SpaOrigin);
             var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
@@ -63,7 +70,7 @@ public sealed class CorsPreflightSmokeTests
         }
         finally
         {
-            factory.Dispose();
+            await factory.DisposeAsync();
             DeleteDatabase(dbPath);
         }
     }
@@ -80,7 +87,7 @@ public sealed class CorsPreflightSmokeTests
         {
             var client = factory.CreateClient();
 
-            var request = new HttpRequestMessage(HttpMethod.Get, "/class-definitions");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/class-definitions");
             request.Headers.Add("Origin", SpaOrigin);
             var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
@@ -89,7 +96,7 @@ public sealed class CorsPreflightSmokeTests
         }
         finally
         {
-            factory.Dispose();
+            await factory.DisposeAsync();
             DeleteDatabase(dbPath);
         }
     }
@@ -103,8 +110,10 @@ public sealed class CorsPreflightSmokeTests
         {
             var client = factory.CreateClient();
 
-            var allowed = await client.SendAsync(Preflight("/class-definitions", otherOrigin), TestContext.Current.CancellationToken);
-            var disallowed = await client.SendAsync(Preflight("/class-definitions", "https://stranger.example"), TestContext.Current.CancellationToken);
+            using var allowedRequest = Preflight("/class-definitions", otherOrigin);
+            var allowed = await client.SendAsync(allowedRequest, TestContext.Current.CancellationToken);
+            using var disallowedRequest = Preflight("/class-definitions", "https://stranger.example");
+            var disallowed = await client.SendAsync(disallowedRequest, TestContext.Current.CancellationToken);
 
             allowed.Headers.GetValues("Access-Control-Allow-Origin").Should().ContainSingle()
                 .Which.Should().Be(otherOrigin);
@@ -112,7 +121,7 @@ public sealed class CorsPreflightSmokeTests
         }
         finally
         {
-            factory.Dispose();
+            await factory.DisposeAsync();
             DeleteDatabase(dbPath);
         }
     }
@@ -141,7 +150,7 @@ public sealed class CorsPreflightSmokeTests
     /// unstated is empty (appsettings.json ships Origins: []). Your local
     /// Development file stays exactly as it is.
     /// </summary>
-    private static (WebApplicationFactory<Program> Factory, string DbPath) Factory(
+    private static (WebApplicationFactory<ApiAsm::Program> Factory, string DbPath) Factory(
         params (string Key, string Value)[] settings)
     {
         var dbPath = Path.Combine(
@@ -160,7 +169,23 @@ public sealed class CorsPreflightSmokeTests
                 Environment.SetEnvironmentVariable(key, null);
         }
 
-        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        return (new CorsSmokeFactory(dbPath, settings), dbPath);
+    }
+
+    /// <summary>
+    /// The standalone factory itself, configured through ConfigureWebHost —
+    /// the same configuration point WithWebHostBuilder's lambda lands on (the
+    /// base constructor wires its _configuration delegate to this virtual) —
+    /// minus the throwaway seed instance the
+    /// new WebApplicationFactory().WithWebHostBuilder(...) shape leaves
+    /// undisposed (CA2000). The seed cannot be disposed separately: .NET 10's
+    /// parent DisposeAsync recursively disposes the derived factory it
+    /// returned, so the fact's factory would die with it.
+    /// </summary>
+    private sealed class CorsSmokeFactory(string dbPath, (string Key, string Value)[] settings)
+        : WebApplicationFactory<ApiAsm::Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("Soarscore:Store", "sqlite");
@@ -169,8 +194,7 @@ public sealed class CorsPreflightSmokeTests
             {
                 builder.UseSetting(key, value);
             }
-        });
-        return (factory, dbPath);
+        }
     }
 
     private static void DeleteDatabase(string dbPath)

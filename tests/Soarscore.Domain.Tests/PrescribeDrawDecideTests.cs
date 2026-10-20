@@ -55,7 +55,7 @@ public class PrescribeDrawDecideTests
     private static PrescribedRound MakeRound(string? taskRef, params IReadOnlyList<CompetitorId>[] groups) =>
         new(taskRef, [.. groups.Select(g => new PrescribedGroup(g))]);
 
-    private static IReadOnlyList<IReadOnlyList<CompetitorId>> Partition(ImmutableArray<CompetitorId> field, int groupSize)
+    private static List<IReadOnlyList<CompetitorId>> Partition(ImmutableArray<CompetitorId> field, int groupSize)
     {
         var groups = new List<IReadOnlyList<CompetitorId>>();
         for (var i = 0; i < field.Length; i += groupSize)
@@ -690,7 +690,7 @@ public class PrescribeDrawDecideTests
         return competition;
     }
 
-    private static Dictionary<EntryId, Entry> FlyEveryGroup(Competition competition, IReadOnlyDictionary<CompetitorId, decimal> timeFor)
+    private static Dictionary<EntryId, Entry> FlyEveryGroup(Competition competition, Dictionary<CompetitorId, decimal> timeFor)
     {
         var entries = new Dictionary<EntryId, Entry>();
 

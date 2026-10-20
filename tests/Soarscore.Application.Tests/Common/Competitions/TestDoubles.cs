@@ -14,7 +14,7 @@ using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 
-namespace Soarscore.Application.Tests.Shared.Competitions;
+namespace Soarscore.Application.Tests.Common.Competitions;
 
 internal sealed class FakeClock(DateTimeOffset now) : IClock
 {

@@ -11,10 +11,12 @@ using Microsoft.OpenApi;
 
 namespace Soarscore.Api.Auth;
 
-public sealed class BearerSecurityScheme : IOpenApiDocumentTransformer
+internal sealed class BearerSecurityScheme : IOpenApiDocumentTransformer
 {
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(document);
+
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
         document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme

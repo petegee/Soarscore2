@@ -12,12 +12,10 @@
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Shared.Competitions;
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
-using Soarscore.Application.Tests.Shared.Entries;
+using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -26,9 +24,9 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Xunit;
 
-using FakeClock = Soarscore.Application.Tests.Shared.Competitions.FakeClock;
-using FakeEventStore = Soarscore.Application.Tests.Shared.Competitions.FakeEventStore;
-using FakeEntryQuery = Soarscore.Application.Tests.Shared.Entries.FakeEntryQuery;
+using FakeClock = Soarscore.Application.Tests.Common.Competitions.FakeClock;
+using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
+using FakeEntryQuery = Soarscore.Application.Tests.Common.Entries.FakeEntryQuery;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 
@@ -105,7 +103,7 @@ public class FinaliseCompetitionTeamCaptureTests
 
         if (classificationEnabled)
         {
-            var configured = competition.ConfigureTeamClassification(enabled: true, by: "CD", Now);
+            var configured = Competition.ConfigureTeamClassification(enabled: true, by: "CD", Now);
             configured.IsSuccess.Should().BeTrue();
             competitionEvents.Add(configured.Value);
             competition = competition.Apply(configured.Value);

@@ -5,7 +5,7 @@ using AwesomeAssertions;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 
 namespace Soarscore.Application.Tests.Queries.CompetitionClasses;
 
@@ -14,7 +14,7 @@ public class FindClassDefinitionsTests
     private static readonly ClassDefinitionSummary Active = new(Guid.NewGuid(), "hash-1", "F3K", "F3K", "v1", DateTimeOffset.UtcNow, null);
     private static readonly ClassDefinitionSummary Retired = new(Guid.NewGuid(), "hash-2", "F3K Legacy", "F3K", "v0", DateTimeOffset.UtcNow.AddYears(-1), DateTimeOffset.UtcNow);
 
-    private static IDispatcher BuildDispatcher(FakeClassLibraryQuery classLibraryQuery)
+    private static Dispatcher BuildDispatcher(FakeClassLibraryQuery classLibraryQuery)
     {
         var services = new Dictionary<Type, object>
         {

@@ -159,7 +159,7 @@ public sealed class PilotGroupsSteps
     public async Task ThenThePickerListsExactlyOneGroupWithTwoMembers()
     {
         var groups = await AuthApi.ReadAsync<List<PilotGroupSummary>>(
-            await AuthApi.GetAsync(PeteToken, "/pilot-groups"));
+            await AuthApi.GetAsync(PeteToken, new Uri("/pilot-groups", UriKind.RelativeOrAbsolute)));
 
         // Scoped to this scenario's slug: xunit does not promise scenario
         // order, so another scenario's group (the "second persona" scenario
@@ -183,7 +183,7 @@ public sealed class PilotGroupsSteps
     public async Task ThenTheGroupReadsBackWithItsNewNameAndTwoMembers()
     {
         var view = await AuthApi.ReadAsync<PilotGroupView>(
-            await AuthApi.GetAsync(PeteToken, $"/pilot-group?id={_groupId.Value}"));
+            await AuthApi.GetAsync(PeteToken, new Uri($"/pilot-group?id={_groupId.Value}", UriKind.RelativeOrAbsolute)));
 
         view.Id.Should().Be(_groupId);
         view.Name.Should().Be($"Canterbury pilots {_slug}");
@@ -195,7 +195,7 @@ public sealed class PilotGroupsSteps
     public async Task ThenTheCompetitionFieldHoldsExactlyThoseTwoPersonsNumbered()
     {
         var view = await AuthApi.ReadAsync<CompetitionView>(
-            await AuthApi.GetAsync(PeteToken, $"/competition?id={_competitionId.Value}"));
+            await AuthApi.GetAsync(PeteToken, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute)));
 
         view.Competition.Competitors.Select(c => c.PersonRef).Should().Equal([_pilots[0], _pilots[1]]);
         view.Competition.Competitors.Select(c => c.CompetitorNumber).Should().Equal([1, 2]);
@@ -204,7 +204,7 @@ public sealed class PilotGroupsSteps
     [Then(@"^the competition payload contains no group reference$")]
     public async Task ThenTheCompetitionPayloadContainsNoGroupReference()
     {
-        var body = await (await AuthApi.GetAsync(PeteToken, $"/competition?id={_competitionId.Value}"))
+        var body = await (await AuthApi.GetAsync(PeteToken, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute)))
             .Content.ReadAsStringAsync();
 
         // The engine-agnostic pin (WI-8): the created competition records
@@ -218,7 +218,7 @@ public sealed class PilotGroupsSteps
     [Then(@"^the group reads back as pilotGroup\.notFound$")]
     public async Task ThenTheGroupReadsBackAsNotFound()
     {
-        var response = await AuthApi.GetAsync(PeteToken, $"/pilot-group?id={_groupId.Value}");
+        var response = await AuthApi.GetAsync(PeteToken, new Uri($"/pilot-group?id={_groupId.Value}", UriKind.RelativeOrAbsolute));
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await AuthApi.ProblemTitleAsync(response)).Should().Be("pilotGroup.notFound");
@@ -241,7 +241,7 @@ public sealed class PilotGroupsSteps
     public async Task ThenTamasPickerListsNoneOfPetesGroups()
     {
         var groups = await AuthApi.ReadAsync<List<PilotGroupSummary>>(
-            await AuthApi.GetAsync(TamaToken, "/pilot-groups"));
+            await AuthApi.GetAsync(TamaToken, new Uri("/pilot-groups", UriKind.RelativeOrAbsolute)));
 
         groups.Should().NotContain(g => g.Id == _groupId);
     }

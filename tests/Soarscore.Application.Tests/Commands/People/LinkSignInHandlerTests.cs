@@ -18,7 +18,7 @@ using Soarscore.Domain.People;
 using Xunit;
 
 using Soarscore.Application.Tests.Auth;
-using Soarscore.Application.Tests.Shared.People;
+using Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Commands.People;
 
@@ -31,7 +31,7 @@ public class LinkSignInHandlerTests
         IEventStore store, IPeopleQuery people, FakeCurrentUser user, AuthBootstrap? bootstrap = null) =>
         new(store, people, user, new FakeClock(Now), bootstrap ?? new AuthBootstrap([]));
 
-    private static IReadOnlyList<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
+    private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
         store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
 
     private static PersonId SeedPerson(FakeEventStore store, string email, params PersonEvent[] afterRegistration)

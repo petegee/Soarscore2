@@ -82,7 +82,7 @@ public sealed class SeeingWhatIsRecordedSteps
         // D4: this scenario records flights, which requires an accepted draw.
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRound = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single();
         _groupRef = taskRound.Groups.Single().Id;
     }
@@ -136,7 +136,7 @@ public sealed class SeeingWhatIsRecordedSteps
     public async Task WhenTheContestDirectorAsksWhatIsRecorded(int roundOrdinal) =>
         _recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
             Client,
-            $"/task-round-recording?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1");
+            new Uri($"/task-round-recording?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
 
     // ----------------------------------------------------------------- Then
 

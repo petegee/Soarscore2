@@ -33,6 +33,10 @@ public sealed class ContactDetailsPolicy : ICommandPolicy
 {
     public async Task<AuthzOutcome> AuthorizeAsync(object command, ICurrentUser user, IServiceProvider services, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(services);
+
         if (!user.IsAuthenticated)
         {
             return AuthzOutcome.Deny("auth.notAuthenticated", "An authenticated principal is required.");

@@ -1,5 +1,4 @@
 using AwesomeAssertions;
-using Soarscore.Domain;
 using Xunit;
 
 namespace Soarscore.Domain.Tests;

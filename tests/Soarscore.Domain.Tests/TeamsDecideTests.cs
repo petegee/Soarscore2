@@ -507,7 +507,7 @@ public class TeamsDecideTests
     {
         var (competition, _) = UndrawnF3J();
 
-        var result = competition.ConfigureTeamClassification(enabled: true, "CD", At);
+        var result = Competition.ConfigureTeamClassification(enabled: true, "CD", At);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
         result.Value.Configuration.Enabled.Should().BeTrue();
@@ -526,11 +526,11 @@ public class TeamsDecideTests
     {
         var (competition, _) = UndrawnF3J();
 
-        var first = competition.ConfigureTeamClassification(enabled: true, "CD", At);
+        var first = Competition.ConfigureTeamClassification(enabled: true, "CD", At);
         first.IsSuccess.Should().BeTrue();
         competition = competition.Apply(first.Value);
 
-        var second = competition.ConfigureTeamClassification(enabled: false, "CD", At);
+        var second = Competition.ConfigureTeamClassification(enabled: false, "CD", At);
 
         second.IsSuccess.Should().BeTrue(second.Code ?? "reconfiguration succeeded");
         var updated = competition.Apply(second.Value);
@@ -543,9 +543,7 @@ public class TeamsDecideTests
     [InlineData("   ")]
     public void ConfigureTeamClassification_with_a_blank_by_fails_with_a_stable_code(string blankBy)
     {
-        var (competition, _) = UndrawnF3J();
-
-        var result = competition.ConfigureTeamClassification(enabled: true, blankBy, At);
+        var result = Competition.ConfigureTeamClassification(enabled: true, blankBy, At);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("configureTeamClassification.byBlank");

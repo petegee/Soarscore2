@@ -91,13 +91,13 @@ public static class FixtureLoader
     /// file (skip rules, diversity notes) are prose, never manifest entries —
     /// scoping to the Competitions section keeps them out of the corpus.
     /// </summary>
-    private static IReadOnlyList<IndexRow> IndexSlugs(string corpus)
+    private static List<IndexRow> IndexSlugs(string corpus)
     {
         var lines = File.ReadAllLines(Path.Combine(corpus, "index.md"));
         var competitions = lines
             .SkipWhile(line => line.Trim() != "## Competitions")
             .Skip(1)
-            .TakeWhile(line => !line.StartsWith("## "))
+            .TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
             .ToList();
 
         if (competitions.Count == 0)
@@ -107,12 +107,13 @@ public static class FixtureLoader
         }
 
         return competitions
-            .Where(line => line.StartsWith("- "))
+            .Where(line => line.StartsWith("- ", StringComparison.Ordinal))
             .Select(line => line[2..].Split(' ')[0])
             .Where(slug => !string.IsNullOrWhiteSpace(slug))
             .Select(slug => new IndexRow(
                 slug,
-                competitions.First(line => line.StartsWith($"- {slug} ")).Contains("skipped")))
+                competitions.First(line => line.StartsWith($"- {slug} ", StringComparison.Ordinal))
+                    .Contains("skipped", StringComparison.Ordinal)))
             .ToList();
     }
 

@@ -15,7 +15,6 @@
 // pilot numbers and places below, which exercise the set logic rather than
 // fixed examples.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Xunit;
 using Soarscore.Application.Queries.Scoring;

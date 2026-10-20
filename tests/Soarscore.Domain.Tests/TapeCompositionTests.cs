@@ -8,7 +8,6 @@
 // anchors beside it are the story's owner-supplied screenshot values, cited,
 // not a table.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;

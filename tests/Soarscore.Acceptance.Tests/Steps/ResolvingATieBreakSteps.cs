@@ -155,7 +155,7 @@ public sealed class ResolvingATieBreakSteps
     public async Task WhenThePendingTieBreaksAreRequested()
     {
         _pending = await ApiClient.GetAsync<PendingTieBreaksView>(
-            Client, $"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
     }
 
     [When(@"^the CD records the fly-off ordering with the first tied competitor ahead$")]
@@ -265,7 +265,7 @@ public sealed class ResolvingATieBreakSteps
     public async Task ThenTheLeaderboardPlacesTheTiedPairFirstAndSecondInTheRecordedOrder()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         var first = view.Scores.Single(s => s.CompetitorRef == _recordedFirst);
         var second = view.Scores.Single(s => s.CompetitorRef == _tiedPair.Single(c => c != _recordedFirst));
@@ -288,7 +288,7 @@ public sealed class ResolvingATieBreakSteps
     public async Task ThenNoTiePendsAnyLonger()
     {
         var pending = await ApiClient.GetAsync<PendingTieBreaksView>(
-            Client, $"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         pending.Ties.Should().BeEmpty();
     }
 
@@ -296,7 +296,7 @@ public sealed class ResolvingATieBreakSteps
     public async Task ThenEveryOutsiderKeepsTheirPlace()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         foreach (var (competitor, placing) in _outsiderPlacings)
         {
@@ -319,7 +319,7 @@ public sealed class ResolvingATieBreakSteps
     public async Task ThenTheLeaderboardIsUnchangedAndTheTieStillPends()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         view.Scores.Should().HaveCount(_baseline.Count);
         foreach (var score in view.Scores)
@@ -330,7 +330,7 @@ public sealed class ResolvingATieBreakSteps
         }
 
         var pending = await ApiClient.GetAsync<PendingTieBreaksView>(
-            Client, $"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         pending.Ties.Should().ContainSingle();
         pending.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(_tiedPair);
     }
@@ -338,7 +338,8 @@ public sealed class ResolvingATieBreakSteps
     [Then(@"^the tie-break leaderboard computes$")]
     public async Task ThenTheTieBreakLeaderboardComputes()
     {
-        var response = await Client.GetAsync($"/competition-result?competitionRef={_competitionId.Value}");
+        var response = await Client.GetAsync(
+            new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
@@ -346,7 +347,7 @@ public sealed class ResolvingATieBreakSteps
     public async Task ThenTheTieStillPendsOverTheSamePair()
     {
         var pending = await ApiClient.GetAsync<PendingTieBreaksView>(
-            Client, $"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-pending-tie-breaks?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         pending.Ties.Should().ContainSingle();
         pending.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(_tiedPair);
     }
@@ -356,13 +357,13 @@ public sealed class ResolvingATieBreakSteps
     {
         // Finalisation declares what the engine derived — the shared places,
         // exactly as derived (D5): no pending-tie check gates it.
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var finalisation = view.Competition.Finalisations.Should().ContainSingle().Subject;
 
         finalisation.By.Should().Be("CD Jane");
 
         var leaderboard = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         foreach (var declared in finalisation.DeclaredResults)
         {
@@ -477,7 +478,7 @@ public sealed class ResolvingATieBreakSteps
     private async Task SnapshotOutsidersAsync()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         _outsiderPlacings.Clear();
         foreach (var score in view.Scores.Where(s => !_tiedPair.Contains(s.CompetitorRef)))
@@ -489,7 +490,7 @@ public sealed class ResolvingATieBreakSteps
     private async Task SnapshotLeaderboardAsync()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         _baseline.Clear();
         foreach (var score in view.Scores)
@@ -500,7 +501,7 @@ public sealed class ResolvingATieBreakSteps
 
     private async Task<Group> ResolveGroupAsync(int roundOrdinal)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal);
         return round.TaskRounds.Single().Groups.Single();
     }

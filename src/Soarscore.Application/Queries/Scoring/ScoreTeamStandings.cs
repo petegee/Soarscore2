@@ -20,7 +20,7 @@
 
 using System.Collections.Immutable;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Scoring;

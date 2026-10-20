@@ -153,6 +153,8 @@ public static class TeamClassificationEngine
         ImmutableArray<ScoringTeamMembership> memberships,
         TeamClassificationConfiguration? config)
     {
+        ArgumentNullException.ThrowIfNull(individual);
+
         // Disabled or never configured: empty standings are a state, not an
         // error — and the unknown-method guard belongs to the running
         // classification, so it is not raised here (WI-6's standings query

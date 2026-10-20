@@ -76,6 +76,7 @@ public class PilotGroupProjectionTests
     [InlineData(typeof(PilotGroupDeleted))]
     public void Change_against_nothing_throws_the_Require_rule(Type eventType)
     {
+        ArgumentNullException.ThrowIfNull(eventType);
         PilotGroupEvent @event = eventType.Name switch
         {
             nameof(PilotGroupRenamed) => new PilotGroupRenamed("Late", Now),

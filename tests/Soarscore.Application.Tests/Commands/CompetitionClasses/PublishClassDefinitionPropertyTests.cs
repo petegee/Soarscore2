@@ -10,9 +10,9 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 
 public class PublishClassDefinitionPropertyTests

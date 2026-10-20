@@ -16,6 +16,7 @@ public static class EntryReader
 {
     public static async Task<Entry> LoadAsync(IEventStore eventStore, EntryId id, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(eventStore);
         var read = await eventStore.ReadStreamAsync(id.Value, 0, cancellationToken);
         if (read.IsFailure)
         {

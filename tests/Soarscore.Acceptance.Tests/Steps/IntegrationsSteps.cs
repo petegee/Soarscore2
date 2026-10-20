@@ -14,7 +14,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using HttpStatusCode = System.Net.HttpStatusCode;
 
 namespace Soarscore.Acceptance.Tests.Steps;
 
@@ -36,7 +35,7 @@ public sealed class IntegrationsSteps
         // is the UNLINKED shape (D4: an authenticated principal with no
         // person). sub without | still exercises the D12 rule.
         _machineClientId = $"clock-rig-{Guid.NewGuid():N}";
-        _state.LastResponse = await AuthApi.GetAsync(TestJwt.ForMachine(_machineClientId), "/who-am-i");
+        _state.LastResponse = await AuthApi.GetAsync(TestJwt.ForMachine(_machineClientId), new Uri("/who-am-i", UriKind.RelativeOrAbsolute));
     }
 
     [When(@"^the field-clock-rig client captures flightTime of (\d+) seconds on the entry$")]
@@ -53,7 +52,7 @@ public sealed class IntegrationsSteps
         // unique (the (Provider, Subject) index — the D5 arbiter), so a later
         // scenario must adopt the person an earlier one bound, not rebind.
         // The machine's own /who-am-i is the idempotent way to find out.
-        var whoAmI = await AuthApi.GetAsync(TestJwt.ForMachine(), "/who-am-i");
+        var whoAmI = await AuthApi.GetAsync(TestJwt.ForMachine(), new Uri("/who-am-i", UriKind.RelativeOrAbsolute));
         whoAmI.EnsureSuccessStatusCode();
         var view = await AuthApi.ReadAsync<WhoAmIView>(whoAmI);
         if (view.PersonId is { } alreadyBound)

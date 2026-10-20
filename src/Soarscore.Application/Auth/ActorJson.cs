@@ -8,6 +8,7 @@
 // which must not touch this value. The dedicated options below are the whole
 // contract: camelCase keys, null fields omitted.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Soarscore.Domain.People;
@@ -29,8 +30,11 @@ public static class ActorJson
     /// (lowercase), <c>personId</c> (a Guid "D" string), <c>provider</c>,
     /// <c>subject</c>, with null fields omitted.
     /// </summary>
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "The kind field is a lowercase wire contract stored in existing rows (WI-2 actor-header convention); uppercasing would change stored data. Invariant, ASCII enum names only — no round-trip hazard, and no security decision rests on the casing.")]
     public static string Serialize(Actor actor)
     {
+        ArgumentNullException.ThrowIfNull(actor);
         var wire = new WireActor(
             actor.Kind.ToString().ToLowerInvariant(),
             actor.PersonId?.Value.ToString("D"),

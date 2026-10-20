@@ -24,7 +24,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedNzNAles123
+internal static class SeedNzNAles123
 {
     private static TaskDefinition TaskD => new()
     {

@@ -24,7 +24,6 @@
 // Unchanged parity numbers and the inert-for-ales widenings are pinned by the
 // full suite staying green, not by a fact here.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
@@ -32,7 +31,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -239,14 +237,14 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     private sealed record FlownReading(decimal Reading, EntryId Entry, CompetitorId Competitor);
 
     private static async Task<(IReadOnlyList<FlownReading> Readings, GroupScoreView View)> FlyReadingsAsync(
-        IReadOnlyList<decimal> readings)
+        decimal[] readings)
     {
         var competitionId = await NewTapeCompetitionAsync("30-f5j.json");
-        var group = await DrawSingleGroupAsync(competitionId, readings.Count);
+        var group = await DrawSingleGroupAsync(competitionId, readings.Length);
 
         var flown = new List<FlownReading>();
 
-        for (var i = 0; i < readings.Count; i++)
+        for (var i = 0; i < readings.Length; i++)
         {
             var flownReading = await FlyReadingAsync(competitionId, group, i, readings[i], touched: false);
             flown.Add(new FlownReading(readings[i], flownReading.Entry, flownReading.Competitor));
@@ -308,7 +306,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(competitionId, 1));
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(competitionId));
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={competitionId.Value}", UriKind.RelativeOrAbsolute));
         var groups = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1)
             .TaskRounds.Single().Groups;
         groups.Should().ContainSingle("F5J's MinPerGroup 6 draws one group for six pilots");
@@ -355,7 +353,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     private static async Task<GroupScoreView> FetchGroupViewAsync(CompetitionId competitionId)
     {
         var views = await ApiClient.GetAsync<List<GroupScoreView>>(
-            Client, $"/task-round-result?competitionRef={competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1");
+            Client, new Uri($"/task-round-result?competitionRef={competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
         return views.Should().ContainSingle().Subject;
     }
 

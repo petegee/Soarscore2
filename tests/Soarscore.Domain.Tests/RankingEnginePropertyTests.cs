@@ -69,10 +69,10 @@ public class RankingEnginePropertyTests
         from directives in DirectiveGen.Array[1, 4]
         select stated ? directives.ToImmutableArray() : ImmutableArray<TieBreakDirective>.Empty;
 
-    private static ImmutableArray<Entry> Build(IList<(decimal Score, decimal[] Cells, int Position, bool Disq)> raw)
+    private static ImmutableArray<Entry> Build((decimal Score, decimal[] Cells, int Position, bool Disq)[] raw)
     {
-        var builder = ImmutableArray.CreateBuilder<Entry>(raw.Count);
-        for (var i = 0; i < raw.Count; i++)
+        var builder = ImmutableArray.CreateBuilder<Entry>(raw.Length);
+        for (var i = 0; i < raw.Length; i++)
         {
             var e = raw[i];
             builder.Add(new Entry(
@@ -138,7 +138,7 @@ public class RankingEnginePropertyTests
     }
 
     /// <summary>Maximal same-ladder runs of size &gt; 1, in expected order.</summary>
-    private static IReadOnlyList<IReadOnlyList<Entry>> ExpectedTieGroups(
+    private static List<IReadOnlyList<Entry>> ExpectedTieGroups(
         ImmutableArray<Entry> entries, ImmutableArray<TieBreakDirective> policy)
     {
         var active = entries.Where(e => !e.Disqualified)

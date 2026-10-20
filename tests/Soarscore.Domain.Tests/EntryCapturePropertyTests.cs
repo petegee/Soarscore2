@@ -156,8 +156,9 @@ public class EntryCapturePropertyTests
     /// </summary>
     private static int NextUnused(int start, IEnumerable<int> taken)
     {
+        var seen = taken.ToHashSet();
         var sequence = start;
-        while (taken.Contains(sequence))
+        while (seen.Contains(sequence))
         {
             sequence = (sequence % GeneratedSequenceRange) + 1;
         }

@@ -22,8 +22,8 @@ using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
 
-using EntryDoubles = Soarscore.Application.Tests.Shared.Entries;
-using PeopleDoubles = Soarscore.Application.Tests.Shared.People;
+using EntryDoubles = Soarscore.Application.Tests.Common.Entries;
+using PeopleDoubles = Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 
@@ -32,12 +32,12 @@ namespace Soarscore.Application.Tests.Queries.Competitions;
 // unknown to the summariser, proving the graceful-degradation rule.
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
 [JsonDerivedType(typeof(FutureEvent), "futureEvent")]
-public abstract record FutureEventBase : IDomainEvent
+internal abstract record FutureEventBase : IDomainEvent
 {
     private protected FutureEventBase() { }
 }
 
-public sealed record FutureEvent : FutureEventBase;
+internal sealed record FutureEvent : FutureEventBase;
 
 public class GetCompetitionEventLogHandlerTests
 {
@@ -360,7 +360,7 @@ public class GetCompetitionEventLogHandlerTests
     private static AdoptedRules BuildAdoptedRules() =>
         new()
         {
-            Definition = Soarscore.Application.Tests.Shared.CompetitionClasses.ClassDefinitionFixtures.Minimal(),
+            Definition = Soarscore.Application.Tests.Common.CompetitionClasses.ClassDefinitionFixtures.Minimal(),
             SourceClassId = "test-hash",
             SourceVersion = "v1",
             AdoptedAt = Now,

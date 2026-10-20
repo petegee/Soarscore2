@@ -25,28 +25,26 @@
 // as the architecture test that pins the table against the routes. A message
 // type the builder cannot construct fails loudly rather than being skipped.
 
+using System.Globalization;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Tests.Shared.Competitions;
-using Soarscore.Application.Tests.Shared.Entries;
-using Soarscore.Domain;
+using Soarscore.Application.Tests.Common.Competitions;
+using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
-using FakeServiceProvider = Soarscore.Application.Tests.Shared.Competitions.FakeServiceProvider;
+using FakeServiceProvider = Soarscore.Application.Tests.Common.Competitions.FakeServiceProvider;
 
 namespace Soarscore.Application.Tests.Auth;
 
 public class AuthorizationPipelinePropertyTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 9, 16, 9, 0, 0, TimeSpan.Zero);
-
     private static readonly CompetitionId Competition = CompetitionId.New();
     private static readonly PersonId ListOwner = PersonId.New();
 
@@ -379,7 +377,7 @@ internal static class Dummy
 
         if (type == typeof(int) || type == typeof(long) || type == typeof(short) || type == typeof(byte))
         {
-            return Convert.ChangeType(1, type);
+            return Convert.ChangeType(1, type, CultureInfo.InvariantCulture);
         }
 
         if (type == typeof(decimal))

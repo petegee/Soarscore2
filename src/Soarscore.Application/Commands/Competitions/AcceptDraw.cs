@@ -4,7 +4,7 @@
 // beyond IEventStore/IClock.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -16,6 +16,7 @@ public sealed class AcceptDrawHandler(IEventStore eventStore, IClock clock, ICur
 {
     public async Task<Result<CompetitionId>> HandleAsync(AcceptDraw command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionId, cancellationToken);
         if (loaded.IsFailure)
         {

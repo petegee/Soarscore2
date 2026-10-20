@@ -23,9 +23,9 @@ using System.Collections.Immutable;
 namespace Soarscore.SeedData;
 
 /// <param name="FileName">The tape's file-name stem.</param>
-public sealed record SeedTape(string FileName, TapeDefinition Tape);
+internal sealed record SeedTape(string FileName, TapeDefinition Tape);
 
-public static class TapeCorpus
+internal static class TapeCorpus
 {
     /// <summary>
     /// The pinned tape count (WI-2). A new instrument bumps this literal in the

@@ -97,7 +97,7 @@ public sealed class RolesSteps
 
     [When(@"^Tama reads /people$")]
     public async Task WhenTamaReadsPeople() =>
-        _response = await AuthApi.GetAsync(TestJwt.ForPerson(AuthActors.Competitor), "/people");
+        _response = await AuthApi.GetAsync(TestJwt.ForPerson(AuthActors.Competitor), new Uri("/people", UriKind.RelativeOrAbsolute));
 
     [When(@"^FieldRig renames herself$")]
     public async Task WhenFieldRigRenamesHerself() => await RenameRigAsync();
@@ -140,11 +140,11 @@ public sealed class RolesSteps
     }
 
     [Then(@"^/who-am-i shows (Tama|FieldRig) holding (the Competitor role|no roles)$")]
-    public async Task ThenWhoAmIShowsThePersonaHolding(string persona, string holding)
+    public static async Task ThenWhoAmIShowsThePersonaHolding(string persona, string holding)
     {
         var actor = persona == "Tama" ? AuthActors.Competitor : AuthActors.Unlinked;
         var view = await AuthApi.ReadAsync<WhoAmIView>(
-            await AuthApi.GetAsync(TestJwt.ForPerson(actor), "/who-am-i"));
+            await AuthApi.GetAsync(TestJwt.ForPerson(actor), new Uri("/who-am-i", UriKind.RelativeOrAbsolute)));
 
         if (holding == "the Competitor role")
         {

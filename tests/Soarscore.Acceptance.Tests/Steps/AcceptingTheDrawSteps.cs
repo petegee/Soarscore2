@@ -22,13 +22,11 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
-using Xunit;
 
 namespace Soarscore.Acceptance.Tests.Steps;
 
@@ -171,7 +169,7 @@ public sealed class AcceptingTheDrawSteps
 
         // Read model: the summary's State moved with acceptance (D8).
         var summaries = await ApiClient.GetAsync<IReadOnlyList<CompetitionSummary>>(
-            Client, $"/competitions?classContentHash={_classContentHash}");
+            Client, new Uri($"/competitions?classContentHash={_classContentHash}", UriKind.RelativeOrAbsolute));
         summaries.Single(s => s.Id == _competitionId).State.Should().Be("accepted");
     }
 
@@ -212,7 +210,7 @@ public sealed class AcceptingTheDrawSteps
         var groupId = await ResolveGroupIdAsync(roundOrdinal, groupOrdinal);
         var url = $"/entries?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1&groupRef={groupId.Value}";
 
-        var matches = await ApiClient.GetAsync<IReadOnlyList<EntrySummary>>(Client, url);
+        var matches = await ApiClient.GetAsync<IReadOnlyList<EntrySummary>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
 
         matches.Should().ContainSingle(e => e.Id == _entryId);
     }
@@ -255,7 +253,7 @@ public sealed class AcceptingTheDrawSteps
     }
 
     private async Task<CompetitionView> CompetitionViewAsync() =>
-        await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)
     {

@@ -23,7 +23,12 @@
 // runs first builds the factory, gated by a semaphore; plain facts and later
 // steps reuse it.
 
-using System.Net;
+// The Api and SeedData entry assemblies both contribute an internal,
+// global-namespace `Program` to this project (both IVT this test project), so
+// a bare `Program` is ambiguous (CS0433). The csproj aliases the Api
+// reference as ApiAsm; the alias-qualified type below names the composition
+// root's Program.
+extern alias ApiAsm;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -40,7 +45,7 @@ public static class AuthAcceptanceFixture
 {
     private static PostgreSqlContainer? _container;
     private static string? _sqlitePath;
-    private static WebApplicationFactory<Program>? _factory;
+    private static WebApplicationFactory<ApiAsm::Program>? _factory;
     private static ServiceProvider? _storeProvider;
 
     public static HttpClient Client { get; private set; } = null!;
@@ -60,10 +65,7 @@ public static class AuthAcceptanceFixture
 
         try
         {
-            if (Client is null)
-            {
-                await InitialiseAsync();
-            }
+            await InitialiseAsync();
         }
         finally
         {
@@ -73,6 +75,15 @@ public static class AuthAcceptanceFixture
 
     private static async Task InitialiseAsync()
     {
+        // Idempotent under EnsureInitializedAsync's gate, mirroring
+        // AcceptanceFixture.BeforeTestRunAsync's own guard: a plain [Fact]
+        // may have built the fixture first — rebuilding would orphan it on a
+        // second store (a second sqlite file) and leak a container.
+        if (Client is not null)
+        {
+            return;
+        }
+
         var storeName = Environment.GetEnvironmentVariable("SOARSCORE_TEST_STORE") ?? "postgres";
         var store = storeName.ToLowerInvariant() switch
         {
@@ -141,10 +152,11 @@ public static class AuthAcceptanceFixture
             // caller no seeder has ever turned into a person.
             //
             // Testing-environment hermeticity (CorsPreflightSmokeTests'
-            // precedent): WithWebHostBuilder's UseEnvironment is the one
-            // WithWebHostBuilder seam that reaches host creation in time for a
-            // WebApplication.CreateBuilder app, and it pins file selection to
-            // the checked-in appsettings.json — a machine-local gitignored
+            // precedent): the ConfigureWebHost override — the same seam
+            // WithWebHostBuilder's UseEnvironment lands on — reaches host
+            // creation in time for a WebApplication.CreateBuilder app, and it
+            // pins file selection to the checked-in appsettings.json — a
+            // machine-local gitignored
             // appsettings.Development.json (extra dev personas) would
             // otherwise merge a longer persona array into these
             // index-addressed overrides by position, re-introducing a second
@@ -166,8 +178,7 @@ public static class AuthAcceptanceFixture
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Personas__3__Name", "Nova");
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Personas__3__Email", AuthActors.Bootstrap.Email);
 
-            _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-                builder.UseEnvironment("Testing"));
+            _factory = new TestingFactory();
             Client = _factory.CreateClient();
         }
         finally
@@ -267,4 +278,20 @@ public static class AuthAcceptanceFixture
 
     private static bool IsRepositoryRoot(string path) =>
         Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"));
+
+    /// <summary>
+    /// The auth-mode factory, configured through ConfigureWebHost — the same
+    /// configuration point WithWebHostBuilder's UseEnvironment lambda lands on
+    /// (the base constructor wires its _configuration delegate to this
+    /// virtual) — minus the throwaway seed instance the
+    /// new WebApplicationFactory().WithWebHostBuilder(...) shape leaves
+    /// undisposed (CA2000). The seed cannot be disposed separately: .NET 10's
+    /// parent DisposeAsync recursively disposes the derived factory it
+    /// returned, so the suite's factory would die with it.
+    /// </summary>
+    private sealed class TestingFactory : WebApplicationFactory<ApiAsm::Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+            builder.UseEnvironment("Testing");
+    }
 }

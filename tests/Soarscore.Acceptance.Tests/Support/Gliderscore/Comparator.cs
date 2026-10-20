@@ -301,6 +301,11 @@ public static class Comparator
     public static async Task<ComparisonReport> CompareAsync(
         GliderscoreFixture fixture, ReplayOutcome outcome, IEventStore eventStore, HttpClient client)
     {
+        ArgumentNullException.ThrowIfNull(fixture);
+        ArgumentNullException.ThrowIfNull(outcome);
+        ArgumentNullException.ThrowIfNull(eventStore);
+        ArgumentNullException.ThrowIfNull(client);
+
         // Single-task scope guard (story scope guard v1): the oracle key embeds
         // GS's TaskNo, so the fixture must carry exactly one.
         var taskNos = fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().ToList();
@@ -427,6 +432,8 @@ public static class Comparator
         int teamsCompared = 0,
         int ladderStandingsCompared = 0)
     {
+        ArgumentNullException.ThrowIfNull(fixture);
+
         var rawRemainder = SubtractLedger(fixture, rawMismatches).ToList();
         var normalisedRemainder = SubtractLedger(fixture, normalisedMismatches).ToList();
         var rankingRemainder = SubtractLedger(fixture, rankingMismatches).ToList();
@@ -897,7 +904,7 @@ public static class Comparator
 
         foreach (var rank in fixture.ExpectedResult.Ranks)
         {
-            var place = int.Parse(rank.Rank.TrimStart('='));
+            var place = int.Parse(rank.Rank.TrimStart('='), System.Globalization.CultureInfo.InvariantCulture);
 
             if (!oraclePilotsAtPlace.TryGetValue(place, out var pilots))
             {
@@ -1562,7 +1569,7 @@ public static class Comparator
                             CompetitionTaskRoundState.Drawn or CompetitionTaskRoundState.InProgress =>
                                 ScoringTaskRoundState.Complete,
                             _ => throw new ArgumentOutOfRangeException(
-                                nameof(competition), tr.State, "Unknown TaskRoundState."),
+                                nameof(outcome), tr.State, "Unknown TaskRoundState."),
                         }))
                     .ToImmutableArray()))
             .Where(round => round.TaskRounds.Length > 0)
@@ -1836,8 +1843,8 @@ public static class Comparator
             if (standing.BestIndividualPlacing != expectedBest)
             {
                 mismatches.Add(new TeamMismatch(team.Name,
-                    $"best individual placing {standing.BestIndividualPlacing?.ToString() ?? "(none)"} but the "
-                    + $"contributors' best is {expectedBest?.ToString() ?? "(none)"}."));
+                    $"best individual placing {standing.BestIndividualPlacing?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "(none)"} but the "
+                    + $"contributors' best is {expectedBest?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "(none)"}."));
             }
 
             // Every member's contribution state, mirrored from the contract's
@@ -1979,7 +1986,7 @@ public static class Comparator
 
         foreach (var team in competition.ScoringTeams)
         {
-            if (team.Name.StartsWith("Team ") && int.TryParse(team.Name["Team ".Length..], out var number))
+            if (team.Name.StartsWith("Team ", StringComparison.Ordinal) && int.TryParse(team.Name["Team ".Length..], out var number))
             {
                 teamRefByNumber[number] = team.Id;
                 numberByTeamRef[team.Id] = number;
@@ -2014,7 +2021,7 @@ public static class Comparator
                     $"total {standing.Total} but the GS ladder says {oracleStanding.TeamScore}."));
             }
 
-            var place = int.Parse(oracleStanding.Rank.TrimStart('='));
+            var place = int.Parse(oracleStanding.Rank.TrimStart('='), System.Globalization.CultureInfo.InvariantCulture);
 
             if (standing.Placing != place)
             {
@@ -2060,7 +2067,7 @@ public static class Comparator
         // ranking grain's tie-group check (story checkpoint 3: the two
         // shared-place conventions agree, so places compare directly).
         var oracleTeamsAtPlace = oracle.Standings
-            .GroupBy(s => int.Parse(s.Rank.TrimStart('=')))
+            .GroupBy(s => int.Parse(s.Rank.TrimStart('='), System.Globalization.CultureInfo.InvariantCulture))
             .ToDictionary(g => g.Key, g => g.Select(s => s.Team).ToHashSet());
 
         var ourTeamsAtPlace = new Dictionary<int, HashSet<int>>();
@@ -2204,7 +2211,9 @@ public static class Comparator
             {
                 var parts = key.Split('/');
                 mismatches.Add(new GrainMismatch(
-                    grain, long.Parse(parts[4]), int.Parse(parts[1]), int.Parse(parts[2]), null, null,
+                    grain, long.Parse(parts[4], System.Globalization.CultureInfo.InvariantCulture),
+                    int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture),
+                    int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), null, null,
                     $"oracle cell {key} was never compared — replay produced no slot for it."));
             }
         }
@@ -2284,7 +2293,7 @@ public static class Comparator
 
     internal static async Task<T> GetAsync<T>(HttpClient client, string url)
     {
-        using var response = await client.GetAsync(url);
+        using var response = await client.GetAsync(new Uri(url, UriKind.RelativeOrAbsolute));
         var body = await response.Content.ReadAsStringAsync();
 
         if (!response.IsSuccessStatusCode)

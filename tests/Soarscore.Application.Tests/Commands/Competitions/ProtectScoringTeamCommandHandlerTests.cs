@@ -4,17 +4,14 @@
 // load→decide→append unchanged.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.Competitions;
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
-using Soarscore.Application.Tests.Shared.Competitions;
-using FakeEventStore = Soarscore.Application.Tests.Shared.Competitions.FakeEventStore;
-using FakeClock = Soarscore.Application.Tests.Shared.Competitions.FakeClock;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
+using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
+using FakeClock = Soarscore.Application.Tests.Common.Competitions.FakeClock;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
-using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;

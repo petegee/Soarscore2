@@ -62,8 +62,20 @@ public static class ApiClient
 
     public static async Task<TResult> GetAsync<TResult>(HttpClient client, string url)
     {
+        ArgumentNullException.ThrowIfNull(client);
+        return await GetAsync<TResult>(client, new Uri(url, UriKind.RelativeOrAbsolute));
+    }
+
+    // CA1054's Uri twin of the string overload above — same read, Uri-typed.
+    // The string form stays the shape every caller passes (interpolated
+    // relative paths against the client's base address) and delegates here, so
+    // exactly one overload issues the HttpClient call.
+    public static async Task<TResult> GetAsync<TResult>(HttpClient client, Uri url)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(url);
         var response = await client.GetAsync(url);
-        await EnsureSuccessAsync(response, url);
+        await EnsureSuccessAsync(response, url.ToString());
         return (await response.Content.ReadFromJsonAsync<TResult>(Options))!;
     }
 

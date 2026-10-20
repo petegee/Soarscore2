@@ -129,8 +129,8 @@
 // loudly. Entries, realised draw and flights are unchanged — the parity
 // path (no ParallelRunMode) behaves exactly as before.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http.Json;
-using System.Collections.Immutable;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
@@ -332,7 +332,7 @@ public sealed class ReplayDriver(HttpClient client)
     ///              every F5KData row carries RefHeight 60 (TaskByRound guard).
     ///   carryPenalties binds nothing — the standing KNOWN-UNEXERCISED SKIP.
     /// </summary>
-    private static IReadOnlyList<(string Parameter, decimal Value)> DeriveParallelRunBindings(
+    private static List<(string Parameter, decimal Value)> DeriveParallelRunBindings(
         GliderscoreFixture fixture, ClassDefinition seed, IReadOnlyList<ScoresRow> drawnRows)
     {
         // The comp's actual shape, over the rows the realised draw keeps —
@@ -429,8 +429,12 @@ public sealed class ReplayDriver(HttpClient client)
         return binds;
     }
 
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Test-data seeding only: lowercases the e-mail addresses this replay freshly mints for the fixture's pilots (\"gliderscore-<slug>-pilot-<n>@example.com\"); the value flows solely into the register-person command of this same replay run, is never compared or round-tripped case-sensitively, and no security decision reads it.")]
     public async Task<ReplayOutcome> ReplayAsync(GliderscoreFixture fixture, ParallelRunMode? parallelRun = null)
     {
+        ArgumentNullException.ThrowIfNull(fixture);
+
         // ------------------------------------------------------------ publish
         // Fails loudly here if the authored definition does not pass adoption
         // validation — which is how WI-1 proves it does.
@@ -716,7 +720,7 @@ public sealed class ReplayDriver(HttpClient client)
         // first phase — while Round/TaskRound/Group ordinals are 1-based. Read
         // them back rather than assume, and key everything the comparator needs
         // by FIXTURE coordinates (RoundNo/GroupNo/PilotNo), not engine ordinals.
-        var view = await ApiClient.GetAsync<CompetitionView>(client, $"/competition?id={competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(client, new Uri($"/competition?id={competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var roundsAscending = phase.Rounds.OrderBy(r => r.Ordinal).ToList();
 
@@ -963,7 +967,7 @@ public sealed class ReplayDriver(HttpClient client)
     private async Task MapGliderscoreTeamsAsync(
         GliderscoreFixture fixture,
         CompetitionId competitionId,
-        IReadOnlyDictionary<long, CompetitorId> competitorByPilotNo)
+        Dictionary<long, CompetitorId> competitorByPilotNo)
     {
         var triage = fixture.Competition.Triage;
 
@@ -1697,7 +1701,7 @@ public sealed class ReplayDriver(HttpClient client)
     private static List<SlotCapture> CaptureF5BLastFlight(
         GliderscoreFixture fixture,
         ScoresRow row,
-        List<IReadOnlyDictionary<string, string>> flights)
+        List<Dictionary<string, string>> flights)
     {
         if (flights.Count != 1)
         {
@@ -1759,13 +1763,15 @@ public sealed class ReplayDriver(HttpClient client)
     /// FltNbr → fno); empty values ("NOF=", "MID=") are dropped so the
     /// readers' defaults apply; GS's trailing separator is tolerated.
     /// </summary>
-    private static IReadOnlyDictionary<string, string> DecodeF5KFlightString(string flight)
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Format decoding: lowercases each F5K flight-string key so the server's two key layouts (FNO/fno, FltNbr→fno) collapse onto one case-insensitive token that this decode's own lowercase reader keys match; the tokens come from GliderScore's exported flight strings, the comparison is invariant by construction, and no security or casing-sensitive decision consumes the decoded keys.")]
+    private static Dictionary<string, string> DecodeF5KFlightString(string flight)
     {
         var fields = new Dictionary<string, string>();
 
         foreach (var pair in flight.Split('&', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var separator = pair.IndexOf('=');
+            var separator = pair.IndexOf('=', StringComparison.Ordinal);
 
             if (separator <= 0)
             {

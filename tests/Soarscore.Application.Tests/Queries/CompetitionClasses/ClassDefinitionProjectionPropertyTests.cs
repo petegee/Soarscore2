@@ -10,7 +10,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 namespace Soarscore.Application.Tests.Queries.CompetitionClasses;
 
 public class ClassDefinitionProjectionPropertyTests
@@ -20,7 +20,7 @@ public class ClassDefinitionProjectionPropertyTests
 
     /// <summary>A syntactically hash-shaped string (64 hex chars) — ClassDefinitionStreamId.From needs at least 16 bytes to derive a Guid from.</summary>
     private static readonly Gen<string> AnyHash =
-        Gen.Byte.Array[32].Select(bytes => Convert.ToHexString(bytes).ToLowerInvariant());
+        Gen.Byte.Array[32].Select(bytes => Convert.ToHexStringLower(bytes));
 
     private static readonly Gen<DateTimeOffset> AnyInstant =
         Gen.Int[0, 3650].Select(days => new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero).AddDays(days));

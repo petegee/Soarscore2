@@ -13,9 +13,16 @@
 // cannot interleave with this one's (the AuthAcceptanceFixture header records
 // why env is the only seam that reaches Composition.Build).
 
+// The Api and SeedData entry assemblies both contribute an internal,
+// global-namespace `Program` to this project (both IVT this test project), so
+// a bare `Program` is ambiguous (CS0433). The csproj aliases the Api
+// reference as ApiAsm; the alias-qualified type below names the composition
+// root's Program.
+extern alias ApiAsm;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using AwesomeAssertions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,7 +41,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
     private const string Domain = "oidc-pinned-test.example.com";
     private const string Audience = "soarscore-oidc-pinned";
 
-    private WebApplicationFactory<Program>? _factory;
+    private WebApplicationFactory<ApiAsm::Program>? _factory;
     private HttpClient? _client;
     private string? _sqlitePath;
     private readonly StubUserInfo _userInfo = new();
@@ -44,6 +51,23 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
         public Func<Task<UserInfoResult?>> Next { get; set; } = () => Task.FromResult<UserInfoResult?>(null);
 
         public Task<UserInfoResult?> LookupAsync(CancellationToken cancellationToken) => Next();
+    }
+
+    /// <summary>
+    /// The per-fact factory, configured through ConfigureWebHost — the same
+    /// configuration point WithWebHostBuilder's ConfigureTestServices lambda
+    /// lands on (the base constructor wires its _configuration delegate to
+    /// this virtual) — minus the throwaway seed instance the
+    /// new WebApplicationFactory().WithWebHostBuilder(...) shape leaves
+    /// undisposed (CA2000). The seed cannot be disposed separately: .NET 10's
+    /// parent DisposeAsync recursively disposes the derived factory it
+    /// returned, so the fact's factory would die with it.
+    /// </summary>
+    private sealed class OidcFactory(StubUserInfo userInfo) : WebApplicationFactory<ApiAsm::Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+            builder.ConfigureTestServices(services =>
+                services.AddScoped<IUserInfoProvider>(_ => userInfo));
     }
 
     public async ValueTask InitializeAsync()
@@ -76,9 +100,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
             Environment.SetEnvironmentVariable("Soarscore__Auth__Audience", Audience);
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__SigningKey", TestJwt.SigningKeyBase64);
 
-            _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-                builder.ConfigureTestServices(services =>
-                    services.AddScoped<IUserInfoProvider>(_ => _userInfo)));
+            _factory = new OidcFactory(_userInfo);
             _client = _factory.CreateClient();
         }
         finally

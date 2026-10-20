@@ -1,10 +1,8 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
 using Xunit;
 

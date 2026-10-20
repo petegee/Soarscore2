@@ -7,7 +7,6 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using AwesomeAssertions;
 using CsCheck;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;

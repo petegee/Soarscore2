@@ -2,7 +2,6 @@
 // decide. Fixtures are shared with TeamsDecideTests (promoted to internal for
 // this file) so both suites drive the same real F3J corpus and decide path.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Domain.Competitions;
 using Soarscore.SeedData;

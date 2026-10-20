@@ -20,6 +20,7 @@
 // the middleware and cached here for the request's lifetime — so a role grant
 // takes effect on the caller's next request with no token-refresh dance.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
@@ -27,7 +28,7 @@ using Soarscore.Domain.People;
 
 namespace Soarscore.Api.Auth;
 
-public sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
+internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
 {
     // D12: machine tokens carry sub without the '|' separator.
     private const string ClientCredentialsProvider = "client-credentials";
@@ -44,8 +45,17 @@ public sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
     /// before the endpoint — everything downstream (policies, handlers)
     /// reads the cached values.
     /// </summary>
+    // CA1308 is deliberate: the provider part of a sub is normalized to
+    // lowercase because identity links are stored and resolved as exact
+    // lowercase strings on BOTH sides (the seeder writes "mock|<slug>", IdP
+    // providers are compared the same way). Uppercasing would break matching
+    // against stored identities; no security decision rests on casing.
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching against stored identities. No security decision rests on casing.")]
     public async Task BindAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(principal);
+
         this.principal = principal;
 
         if (principal.Identity?.IsAuthenticated != true)
@@ -59,7 +69,7 @@ public sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
             return;
         }
 
-        var separator = sub.IndexOf('|');
+        var separator = sub.IndexOf('|', StringComparison.Ordinal);
         if (separator < 0)
         {
             // D12: no '|' ⇒ the sub is a client id — the client is the actor.
@@ -77,6 +87,12 @@ public sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
                 return;
             }
 
+            // CA1308 is deliberate here: the provider part of a sub is
+            // normalized to lowercase because identity links are stored and
+            // resolved as exact lowercase strings on BOTH sides (the seeder
+            // writes "mock|<slug>", IdP providers are compared the same way).
+            // Uppercasing would break matching against stored identities;
+            // no security decision rests on casing.
             provider = parsedProvider.ToLowerInvariant();
             subject = parsedSubject;
         }

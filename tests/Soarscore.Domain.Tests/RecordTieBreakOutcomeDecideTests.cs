@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -153,6 +152,7 @@ public class RecordTieBreakOutcomeDecideTests
     public void RecordTieBreakOutcome_with_malformed_numbering_fails_with_a_stable_code(
         int[] places)
     {
+        ArgumentNullException.ThrowIfNull(places);
         var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
         var refs = places.Length == 1
             ? ImmutableArray.Create(competitors[0])

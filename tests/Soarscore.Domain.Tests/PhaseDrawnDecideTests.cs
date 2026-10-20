@@ -1,4 +1,3 @@
-using System.Linq;
 using AwesomeAssertions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;

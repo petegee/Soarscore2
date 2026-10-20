@@ -13,7 +13,7 @@ using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -24,14 +24,20 @@ using Xunit;
 
 // Shared/Competitions has a FakeEventStore of its own (BindParameterHandler
 // Tests.cs's precedent) — alias the Entries copy this file seeds with.
-using Soarscore.Application.Tests.Shared.Entries;
-using FakeEventStore = Soarscore.Application.Tests.Shared.Entries.FakeEventStore;
+using Soarscore.Application.Tests.Common.Entries;
+using FakeEventStore = Soarscore.Application.Tests.Common.Entries.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
 
 public class ScoreTaskRoundHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 27, 9, 0, 0, TimeSpan.Zero);
+
+    // camelCase — the Api's response shape; cached so repeated serialisations reuse one options instance.
+    private static readonly System.Text.Json.JsonSerializerOptions CamelCaseOptions = new()
+    {
+        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+    };
 
     private const int PhaseOrdinal = 0;
     private const int RoundOrdinal = 1;
@@ -348,10 +354,7 @@ public class ScoreTaskRoundHandlerTests
 
         // The actual failure mode was serialisation, not the view itself —
         // camelCase, the Api's response shape.
-        var camelCase = new System.Text.Json.JsonSerializerOptions
-        {
-            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-        };
+        var camelCase = CamelCaseOptions;
         System.Text.Json.JsonSerializer.Serialize(views, camelCase)
             .Should().Contain("\"awaitingCapture\":[]");
     }
@@ -717,10 +720,7 @@ public class ScoreTaskRoundHandlerTests
 
         // The wire stays additive and serialisable: the NoResult row renders
         // an empty flights array, never null.
-        var camelCase = new System.Text.Json.JsonSerializerOptions
-        {
-            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-        };
+        var camelCase = CamelCaseOptions;
         System.Text.Json.JsonSerializer.Serialize(views, camelCase)
             .Should().Contain("\"flights\":[]");
     }
@@ -798,10 +798,7 @@ public class ScoreTaskRoundHandlerTests
         windowWarning.Message.Should().NotBeNullOrWhiteSpace();
 
         // Clean groups serialise warnings: [] — never null, never absent.
-        var camelCase = new System.Text.Json.JsonSerializerOptions
-        {
-            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-        };
+        var camelCase = CamelCaseOptions;
         var json = System.Text.Json.JsonSerializer.Serialize(views, camelCase);
         json.Should().Contain("\"warnings\":[]");
         json.Should().Contain("\"code\":\"score.turnaroundCapExceeded\"");

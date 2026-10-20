@@ -6,7 +6,7 @@
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
 
-namespace Soarscore.Application.Tests.Shared.CompetitionClasses;
+namespace Soarscore.Application.Tests.Common.CompetitionClasses;
 
 internal static class ClassDefinitionFixtures
 {

@@ -19,7 +19,6 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -35,12 +34,12 @@ public sealed class ProtectScoringTeamSteps
 
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
 
-    private CompetitionId _competitionId = default;
+    private CompetitionId _competitionId;
     private readonly List<CompetitorId> _competitors = [];
     private readonly Dictionary<CompetitorId, int> _ordinals = [];
     private readonly Dictionary<string, ScoringTeamId> _teamRefs = [];
 
-    private ProtectionGroupId _groupRef = default;
+    private ProtectionGroupId _groupRef;
     private IReadOnlyList<Advisory> _advisories = [];
 
     // Every press, with the competition stream length before and after it: a
@@ -80,6 +79,7 @@ public sealed class ProtectScoringTeamSteps
     [Given(@"^the scoring team ([A-Za-z]+) holds competitors (.+)$")]
     public async Task GivenTheScoringTeamHoldsCompetitors(string team, string ordinals)
     {
+        ArgumentNullException.ThrowIfNull(ordinals);
         var teamRef = await DefineTeamAsync(team);
         foreach (var ordinal in ParseOrdinals(ordinals))
         {
@@ -146,6 +146,7 @@ public sealed class ProtectScoringTeamSteps
     [Then(@"^the protection group holds competitors (.+)$")]
     public async Task ThenTheProtectionGroupHoldsCompetitors(string ordinals)
     {
+        ArgumentNullException.ThrowIfNull(ordinals);
         var expected = ParseOrdinals(ordinals).Select(Competitor).ToArray();
         var view = await RostersAsync();
 
@@ -158,7 +159,7 @@ public sealed class ProtectScoringTeamSteps
     [Then(@"^the competition read carries the link to the scoring team$")]
     public async Task ThenTheCompetitionReadCarriesTheLinkToTheScoringTeam()
     {
-        var response = await Client.GetAsync($"/competition?id={_competitionId.Value}");
+        var response = await Client.GetAsync(new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         response.IsSuccessStatusCode.Should().BeTrue();
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
@@ -213,7 +214,7 @@ public sealed class ProtectScoringTeamSteps
     public async Task ThenNoGroupHoldsTwoMembersOfTheScoringTeam()
     {
         var matrix = await ApiClient.GetAsync<DrawMatrixView>(
-            Client, $"/draw-matrix?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/draw-matrix?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var team = _teamRefs["Kahu"];
         var members = (await RostersAsync()).ScoringTeams.Single(t => t.TeamRef == team)
             .Members.Select(m => m.CompetitorRef)
@@ -231,7 +232,7 @@ public sealed class ProtectScoringTeamSteps
     public async Task ThenTheDrawDiagnosticsReportNoSeparationViolations()
     {
         var diagnostics = await ApiClient.GetAsync<DrawProtectionDiagnosticsView>(
-            Client, $"/draw-diagnostics?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/draw-diagnostics?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         diagnostics.Violations.Should().BeEmpty();
     }
@@ -250,9 +251,9 @@ public sealed class ProtectScoringTeamSteps
     }
 
     [Then(@"^the openapi document publishes the protect-scoring-team command$")]
-    public async Task ThenTheOpenApiDocumentPublishesTheProtectScoringTeamCommand()
+    public static async Task ThenTheOpenApiDocumentPublishesTheProtectScoringTeamCommand()
     {
-        var response = await Client.GetAsync("/openapi/v1.json");
+        var response = await Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute));
         response.IsSuccessStatusCode.Should().BeTrue("the in-box OpenAPI document must serve");
         var document = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
@@ -300,12 +301,12 @@ public sealed class ProtectScoringTeamSteps
 
     private async Task<TeamRostersView> RostersAsync() =>
         await ApiClient.GetAsync<TeamRostersView>(
-            Client, $"/competition-teams?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-teams?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private async Task<int> CompetitionEventCountAsync()
     {
         var log = await ApiClient.GetAsync<CompetitionEventLogView>(
-            Client, $"/competition-event-log?id={_competitionId.Value}");
+            Client, new Uri($"/competition-event-log?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         return log.Streams.Single(s => s.Kind == "competition").Events.Length;
     }
 

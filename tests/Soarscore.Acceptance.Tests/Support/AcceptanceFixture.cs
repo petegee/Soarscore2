@@ -39,6 +39,12 @@
 // IClassFixture gives it a per-class seam that Reqnroll step definitions do not
 // have.
 
+// The Api and SeedData entry assemblies both contribute an internal,
+// global-namespace `Program` to this project (both IVT this test project), so
+// a bare `Program` is ambiguous (CS0433). The csproj aliases the Api
+// reference as ApiAsm; the alias-qualified type below names the composition
+// root's Program.
+extern alias ApiAsm;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -56,7 +62,7 @@ public static class AcceptanceFixture
 {
     private static PostgreSqlContainer? _container;
     private static string? _sqlitePath;
-    private static WebApplicationFactory<Program>? _factory;
+    private static WebApplicationFactory<ApiAsm::Program>? _factory;
     private static ServiceProvider? _storeProvider;
 
     public static HttpClient Client { get; private set; } = null!;
@@ -88,10 +94,9 @@ public static class AcceptanceFixture
 
         try
         {
-            if (Client is null)
-            {
-                await BeforeTestRunAsync();
-            }
+            // BeforeTestRunAsync re-checks Client under this gate, so no
+            // second check is needed here.
+            await BeforeTestRunAsync();
         }
         finally
         {
@@ -174,8 +179,7 @@ public static class AcceptanceFixture
         // refuses the duplicate slug at boot — and even without the clash,
         // un-overridden Roles entries would leak dev roles into seeded
         // personas. Under Testing only the checked-in appsettings.json loads.
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseEnvironment("Testing"));
+        _factory = new TestingFactory();
         Client = _factory.CreateClient();
 
         // Same AddSoarscoreInfrastructure wiring the Infrastructure fixtures
@@ -262,4 +266,20 @@ public static class AcceptanceFixture
 
     private static bool IsRepositoryRoot(string path) =>
         Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"));
+
+    /// <summary>
+    /// The run-wide factory, configured through ConfigureWebHost — the same
+    /// configuration point WithWebHostBuilder's UseEnvironment lambda lands on
+    /// (the base constructor wires its _configuration delegate to this
+    /// virtual) — minus the throwaway seed instance the
+    /// new WebApplicationFactory().WithWebHostBuilder(...) shape leaves
+    /// undisposed (CA2000). The seed cannot be disposed separately: .NET 10's
+    /// parent DisposeAsync recursively disposes the derived factory it
+    /// returned, so the suite's factory would die with it.
+    /// </summary>
+    private sealed class TestingFactory : WebApplicationFactory<ApiAsm::Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+            builder.UseEnvironment("Testing");
+    }
 }

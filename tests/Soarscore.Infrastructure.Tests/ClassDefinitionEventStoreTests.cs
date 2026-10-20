@@ -15,9 +15,8 @@ using AwesomeAssertions;
 using System.Collections.Immutable;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Queries.CompetitionClasses;
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 

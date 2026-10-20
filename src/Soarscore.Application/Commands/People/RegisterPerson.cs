@@ -20,6 +20,7 @@ public sealed class RegisterPersonHandler(IEventStore eventStore, IClock clock, 
 {
     public async Task<Result<PersonId>> HandleAsync(RegisterPerson command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var id = PersonId.New();
 
         var decision = Person.Register(id, command.Name, command.Contact, command.Club, clock.UtcNow);

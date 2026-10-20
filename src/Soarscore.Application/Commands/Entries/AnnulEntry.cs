@@ -7,7 +7,7 @@
 // MeasurementDigest's latest-by-At ordering can be trusted.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Entries;
 
@@ -20,6 +20,7 @@ public sealed class AnnulEntryHandler(IEventStore eventStore, IClock clock, ICur
 {
     public async Task<Result<EntryId>> HandleAsync(AnnulEntry command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loadedEntry = await EntryLoader.LoadAsync(eventStore, command.EntryRef, cancellationToken);
         if (loadedEntry.IsFailure)
         {
@@ -28,7 +29,7 @@ public sealed class AnnulEntryHandler(IEventStore eventStore, IClock clock, ICur
 
         var (entry, version) = loadedEntry.Value;
 
-        var decision = entry.AnnulEntry(command.Reason, command.By, clock.UtcNow);
+        var decision = Entry.AnnulEntry(command.Reason, command.By, clock.UtcNow);
         if (decision.IsFailure)
         {
             return Result<EntryId>.Failure(decision.Code!, decision.Message!, decision.Defects);

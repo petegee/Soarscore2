@@ -3,6 +3,11 @@
   <PropertyGroup>
     <TargetFramework>$(SoarscoreTargetFramework)</TargetFramework>
     <RootNamespace>Soarscore.Infrastructure</RootNamespace>
+    <!-- CA2007 (ConfigureAwait): application persistence layer, not a library.
+         Per the CA2007 docs, ASP.NET Core has no SynchronizationContext, so
+         ConfigureAwait would not change behavior here; the rule is meant for
+         libraries. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
 
   <!-- LADR-0001 §4.1-3: this is the one project allowed to reference an event

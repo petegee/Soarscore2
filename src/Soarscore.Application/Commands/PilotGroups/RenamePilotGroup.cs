@@ -7,7 +7,7 @@
 // and unlinked callers fail the same lifted comparison.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.PilotGroups;
+using Soarscore.Application.Common.PilotGroups;
 using Soarscore.Domain;
 using Soarscore.Domain.PilotGroups;
 
@@ -20,6 +20,7 @@ public sealed class RenamePilotGroupHandler(IEventStore eventStore, ICurrentUser
 {
     public async Task<Result<PilotGroupId>> HandleAsync(RenamePilotGroup command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await PilotGroupLoader.LoadAsync(eventStore, command.Id, cancellationToken);
         if (loaded.IsFailure)
         {

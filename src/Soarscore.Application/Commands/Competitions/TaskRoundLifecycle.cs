@@ -10,7 +10,7 @@
 // decide function owns it (Competition.AnnulTaskRound's doc comment).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -45,31 +45,43 @@ public sealed record ReopenTaskRound(
 public sealed class CompleteTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<CompleteTaskRound, CompetitionId>
 {
-    public Task<Result<CompetitionId>> HandleAsync(CompleteTaskRound command, CancellationToken cancellationToken) =>
-        TaskRoundLifecycle.AppendAsync(
-            eventStore, currentUser.Actor, command.CompetitionRef, cancellationToken,
+    public Task<Result<CompetitionId>> HandleAsync(CompleteTaskRound command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return TaskRoundLifecycle.AppendAsync(
+            eventStore, currentUser.Actor, command.CompetitionRef,
             competition => competition.CompleteTaskRound(
-                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, clock.UtcNow));
+                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, clock.UtcNow),
+            cancellationToken);
+    }
 }
 
 public sealed class AnnulTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<AnnulTaskRound, CompetitionId>
 {
-    public Task<Result<CompetitionId>> HandleAsync(AnnulTaskRound command, CancellationToken cancellationToken) =>
-        TaskRoundLifecycle.AppendAsync(
-            eventStore, currentUser.Actor, command.CompetitionRef, cancellationToken,
+    public Task<Result<CompetitionId>> HandleAsync(AnnulTaskRound command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return TaskRoundLifecycle.AppendAsync(
+            eventStore, currentUser.Actor, command.CompetitionRef,
             competition => competition.AnnulTaskRound(
-                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow));
+                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow),
+            cancellationToken);
+    }
 }
 
 public sealed class ReopenTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<ReopenTaskRound, CompetitionId>
 {
-    public Task<Result<CompetitionId>> HandleAsync(ReopenTaskRound command, CancellationToken cancellationToken) =>
-        TaskRoundLifecycle.AppendAsync(
-            eventStore, currentUser.Actor, command.CompetitionRef, cancellationToken,
+    public Task<Result<CompetitionId>> HandleAsync(ReopenTaskRound command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return TaskRoundLifecycle.AppendAsync(
+            eventStore, currentUser.Actor, command.CompetitionRef,
             competition => competition.ReopenTaskRound(
-                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow));
+                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow),
+            cancellationToken);
+    }
 }
 
 /// <summary>
@@ -83,8 +95,8 @@ internal static class TaskRoundLifecycle
         IEventStore eventStore,
         Actor actor,
         CompetitionId competitionRef,
-        CancellationToken cancellationToken,
-        Func<Competition, Result<TEvent>> decide)
+        Func<Competition, Result<TEvent>> decide,
+        CancellationToken cancellationToken)
         where TEvent : CompetitionEvent
     {
         var loaded = await CompetitionLoader.LoadAsync(eventStore, competitionRef, cancellationToken);

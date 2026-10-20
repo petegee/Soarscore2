@@ -235,7 +235,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
         // by fixture coordinates (RoundNo/GroupNo/PilotNo), not engine
         // ordinals — exactly as ReplayDriver.cs:568-588 does.
         var view = await ApiClient.GetAsync<CompetitionView>(
-            AcceptanceFixture.Client, $"/competition?id={_competitionId.Value}");
+            AcceptanceFixture.Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         _phaseOrdinal = phase.Ordinal;
         var roundsAscending = phase.Rounds.OrderBy(r => r.Ordinal).ToList();
@@ -273,6 +273,7 @@ public sealed class RecordingAGliderscoreFixtureSteps
     [When(@"^(.+) enters his scores$")]
     public async Task WhenEntersHisScores(string pilotName, Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var matches = _pilotNameByNo.Where(kv => kv.Value == pilotName).ToList();
         matches.Should().HaveCount(1,
             $"unknown pilot name '{pilotName}' — the fixture's pilots are [{string.Join(", ", _pilotNameByNo.Values.Order())}]");
@@ -909,8 +910,9 @@ public sealed class RecordingAGliderscoreFixtureSteps
     [Then(@"^the final placings are$")]
     public async Task ThenTheFinalPlacingsAre(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var finalScores = await ApiClient.GetAsync<CompetitionScoreView>(
-            AcceptanceFixture.Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            AcceptanceFixture.Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         var conservationRows = await Comparator.ConservationByCompetitor(
             _outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);

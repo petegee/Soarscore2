@@ -236,6 +236,7 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soa
     /// </summary>
     protected static Actor? ActorOf(IEvent e)
     {
+        ArgumentNullException.ThrowIfNull(e);
         var header = e.GetHeader(ActorJson.HeaderKey);
 
         var value = header switch

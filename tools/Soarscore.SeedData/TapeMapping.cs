@@ -13,10 +13,12 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class TapeMapping
+internal static class TapeMapping
 {
-    public static ReadingScale ToReadingScale(this TapeDefinition tape) =>
-        new()
+    public static ReadingScale ToReadingScale(this TapeDefinition tape)
+    {
+        ArgumentNullException.ThrowIfNull(tape);
+        return new()
         {
             Unit = tape.Unit,
             Marks = [.. tape.Marks.Select(m => new ScaleMark(
@@ -25,4 +27,5 @@ public static class TapeMapping
                 m.Reading))],
             OffScaleReading = tape.OffTapeReading,
         };
+    }
 }

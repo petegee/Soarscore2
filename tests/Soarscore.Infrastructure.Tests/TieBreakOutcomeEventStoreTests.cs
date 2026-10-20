@@ -19,9 +19,7 @@
 // bound here to 2, so a two-pilot field draws to exactly one round with one
 // task-round and one group of two.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
@@ -31,7 +29,6 @@ using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 

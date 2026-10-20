@@ -1,17 +1,16 @@
-// Hand-written fakes (LADR-0003 "Doubles") for the WI-6/WI-7 handler tests —
-// a real DI container and a real store are Infrastructure/Api's composition
-// concerns (WI-9), not something a handler test needs. Local to this
-// namespace rather than reused from People/TestDoubles.cs or
-// Competitions/TestDoubles.cs, following the same precedent
-// Competitions/TestDoubles.cs's header records for not sharing People's copy.
+// Hand-written fakes (LADR-0003 "Doubles") for the WI-4 handler tests — a real
+// DI container and a real store are Infrastructure/Api's composition concerns
+// (WI-5/WI-9), not something a handler test needs. Not People/TestDoubles.cs's
+// FakeEventStore: that double's NoStream-collision code
+// ("eventStore.streamExists") does not match MartenEventStore.cs's real one
+// ("eventStore.streamAlreadyExists"), which PublishClassDefinitionHandler
+// matches on by exact string — this local double keeps that string honest.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Queries.Entries;
+using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Domain;
-using Soarscore.Domain.Competitions;
-using Soarscore.Domain.Entries;
 
-namespace Soarscore.Application.Tests.Shared.Entries;
+namespace Soarscore.Application.Tests.Common.CompetitionClasses;
 
 internal sealed class FakeClock(DateTimeOffset now) : IClock
 {
@@ -21,23 +20,12 @@ internal sealed class FakeClock(DateTimeOffset now) : IClock
 internal sealed class FakeEventStore : IEventStore
 {
     private readonly Dictionary<Guid, List<IDomainEvent>> _streams = [];
-    private readonly Dictionary<Guid, List<Actor?>> _actors = [];
+    private readonly Dictionary<Guid, List<Actor>> _actors = [];
 
     public IReadOnlyDictionary<Guid, List<IDomainEvent>> Streams => _streams;
 
     public Task<Result<long>> AppendAsync(
         Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
-        => AppendCoreAsync(streamId, expected, actor, events);
-
-    // WI-5: append with no actor header — the shape of a pre-existing row (or
-    // an absent header). The port always stamps (WI-3), so the endpoint's
-    // null-actor rendering needs a fake-only way to write a headerless row.
-    public Task<Result<long>> AppendWithoutActorAsync(
-        Guid streamId, ExpectedVersion expected, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
-        => AppendCoreAsync(streamId, expected, null, events);
-
-    private Task<Result<long>> AppendCoreAsync(
-        Guid streamId, ExpectedVersion expected, Actor? actor, IReadOnlyList<IDomainEvent> events)
     {
         var stream = _streams.GetValueOrDefault(streamId) ?? [];
 
@@ -91,56 +79,30 @@ internal sealed class FakeEventStore : IEventStore
     }
 }
 
-/// <summary>In-memory stand-in for the Marten-backed `entry_index` read model (WI-9).</summary>
-internal sealed class FakeEntryQuery : IEntryQuery
+/// <summary>In-memory stand-in for the Marten-backed `class_library` read model (WI-5).</summary>
+internal sealed class FakeClassLibraryQuery : IClassLibraryQuery
 {
-    private readonly List<EntrySummary> _entries = [];
+    private readonly List<ClassDefinitionSummary> _summaries = [];
 
-    public void Seed(EntrySummary summary) => _entries.Add(summary);
+    public void Seed(ClassDefinitionSummary summary) => _summaries.Add(summary);
 
-    public Task<IReadOnlyList<EntrySummary>> FindAsync(
-        CompetitionId competitionRef,
-        int? phaseOrdinal,
-        int? roundOrdinal,
-        int? taskRoundOrdinal,
-        GroupId? groupRef,
-        CompetitorId? competitorRef,
-        CancellationToken cancellationToken = default,
-        EntryId? entryRef = null)
+    public Task<ClassDefinitionSummary?> FindByHashAsync(string contentHash, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_summaries.FirstOrDefault(s => s.ContentHash == contentHash));
+
+    public Task<IReadOnlyList<ClassDefinitionSummary>> SearchAsync(string? name, bool activeOnly, CancellationToken cancellationToken = default)
     {
-        // entryRef (authentication-and-authorisation.md WI-5) is a complete
-        // key on its own — mirrored from IEntryQuery.cs/DocumentEntryQuery.cs
-        // so the fake and the adapter cannot drift.
-        IEnumerable<EntrySummary> query = entryRef is { } singleEntry
-            ? _entries.Where(e => e.Id == singleEntry)
-            : _entries.Where(e => e.CompetitionRef == competitionRef);
-
-        if (entryRef is null && phaseOrdinal is { } phase)
+        IEnumerable<ClassDefinitionSummary> query = _summaries;
+        if (!string.IsNullOrWhiteSpace(name))
         {
-            query = query.Where(e => e.PhaseOrdinal == phase);
+            query = query.Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
         }
 
-        if (entryRef is null && roundOrdinal is { } round)
+        if (activeOnly)
         {
-            query = query.Where(e => e.RoundOrdinal == round);
+            query = query.Where(s => s.RetiredAt is null);
         }
 
-        if (entryRef is null && taskRoundOrdinal is { } taskRound)
-        {
-            query = query.Where(e => e.TaskRoundOrdinal == taskRound);
-        }
-
-        if (entryRef is null && groupRef is { } group)
-        {
-            query = query.Where(e => e.GroupRef == group);
-        }
-
-        if (entryRef is null && competitorRef is { } competitor)
-        {
-            query = query.Where(e => e.CompetitorRef == competitor);
-        }
-
-        return Task.FromResult<IReadOnlyList<EntrySummary>>(query.ToList());
+        return Task.FromResult<IReadOnlyList<ClassDefinitionSummary>>(query.ToList());
     }
 }
 

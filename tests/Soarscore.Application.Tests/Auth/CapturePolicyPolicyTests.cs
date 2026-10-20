@@ -13,9 +13,8 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Tests.Shared.Competitions;
-using Soarscore.Application.Tests.Shared.Entries;
-using Soarscore.Domain;
+using Soarscore.Application.Tests.Common.Competitions;
+using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -25,7 +24,7 @@ using Xunit;
 // The two Shared folders each carry their own internal FakeServiceProvider —
 // same shape, duplicate by design (their headers record why) — so this file
 // names one explicitly.
-using FakeServiceProvider = Soarscore.Application.Tests.Shared.Competitions.FakeServiceProvider;
+using FakeServiceProvider = Soarscore.Application.Tests.Common.Competitions.FakeServiceProvider;
 
 namespace Soarscore.Application.Tests.Auth;
 

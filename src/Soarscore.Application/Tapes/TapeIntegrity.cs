@@ -14,6 +14,7 @@ public static class TapeIntegrity
 {
     public static string[] Check(string fileName, TapeDocument tape)
     {
+        ArgumentNullException.ThrowIfNull(tape);
         var defects = new List<string>();
         if (string.IsNullOrWhiteSpace(tape.Name))
             defects.Add($"{fileName}: tape has no name.");

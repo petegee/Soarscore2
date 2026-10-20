@@ -55,6 +55,9 @@ public static class PhaseAggregator
         ImmutableArray<RoundData> rounds,
         IReadOnlyDictionary<string, TaskRoundScore> allScores)
     {
+        ArgumentNullException.ThrowIfNull(phase);
+        ArgumentNullException.ThrowIfNull(allScores);
+
         // 1. Build ordered list of task-round scores, matching by round/task-ordinal.
         var scores = new List<TaskRoundScore>();
         var roundScores = new Dictionary<int, decimal>();  // roundOrdinal → sum of task-round scores

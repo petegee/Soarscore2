@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text.Json;
 using AwesomeAssertions;
 using Soarscore.Domain.Competitions;
@@ -646,7 +645,7 @@ public class CompetitionEventJsonTests
         var json = JsonSerializer.Serialize(drawn, SoarscoreEventJson.Options);
 
         json.Should().Contain("\"spots\":[]");
-        var legacyJson = json.Replace(",\"spots\":[]", string.Empty);
+        var legacyJson = json.Replace(",\"spots\":[]", string.Empty, StringComparison.Ordinal);
         legacyJson.Should().NotContain("spots");
 
         var reread = (PhaseDrawn)JsonSerializer.Deserialize<CompetitionEvent>(legacyJson, SoarscoreEventJson.Options)!;

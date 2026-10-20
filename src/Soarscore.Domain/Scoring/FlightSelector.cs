@@ -46,6 +46,8 @@ public static class FlightSelector
         ImmutableArray<InterpretedFlight> interpretedFlights,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(task);
+
         // 0. Annulled → no result, regardless of what was captured.
         if (entry?.Annulment is not null)
             return new TaskResult(TaskResultState.NoResult, null, 0m);
@@ -293,7 +295,7 @@ public static class FlightSelector
     /// The declared unit per metric, for WI-1's unit-match check wherever a
     /// re-score re-evaluates terms (tape-points-landing-seeds.md WI-4).
     /// </summary>
-    private static IReadOnlyDictionary<string, string?> UnitsOf(ResolvedTask task)
+    private static Dictionary<string, string?> UnitsOf(ResolvedTask task)
     {
         var units = new Dictionary<string, string?>(task.Metrics.Length, StringComparer.Ordinal);
         foreach (var metric in task.Metrics)
@@ -440,7 +442,7 @@ public static class FlightSelector
 
     // --------------------------------------------------------- helpers
 
-    private static IReadOnlyDictionary<int, decimal?> BuildTargetAssignments(
+    private static Dictionary<int, decimal?> BuildTargetAssignments(
         ImmutableArray<InterpretedFlight> flights,
         FlightSelection selection)
     {

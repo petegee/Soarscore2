@@ -39,8 +39,10 @@ public static class EventName
     /// union's [JsonDerivedType] list: that is a definition-time defect and
     /// naming it as one is correct.
     /// </summary>
-    public static string Of(IDomainEvent @event) =>
-        Cache.GetOrAdd(@event.GetType(), type =>
+    public static string Of(IDomainEvent @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return Cache.GetOrAdd(@event.GetType(), type =>
         {
             for (var baseType = type.BaseType; baseType is not null; baseType = baseType.BaseType)
             {
@@ -54,6 +56,7 @@ public static class EventName
 
             throw new ArgumentException($"Event type {type.Name} carries no [JsonDerivedType] discriminator on any union base.");
         });
+    }
 }
 
 /// <summary>
@@ -75,8 +78,11 @@ public static class EventLogSummariser
     /// nothing beyond the event name. Unknown event kinds summarise to null —
     /// name-only, the graceful-degradation rule.
     /// </summary>
-    public static string? Summarise(IDomainEvent @event, EventLogNames names) => @event switch
+    public static string? Summarise(IDomainEvent @event, EventLogNames names)
     {
+        ArgumentNullException.ThrowIfNull(names);
+        return @event switch
+        {
         // Competition stream — setup.
         CompetitionCreated e => $"Created \"{e.Name}\" at {e.Location}, {e.StartDate:yyyy-MM-dd} to {e.EndDate:yyyy-MM-dd}",
         CompetitorRegistered e => $"{names.Competitor(e.Competitor.Id)} registered into the field",
@@ -130,7 +136,8 @@ public static class EventLogSummariser
 
         // Unknown kinds summarise to nothing — name-only, never an error.
         _ => null,
-    };
+        };
+    }
 
     private static string Value(MeasuredValue value) => value.Kind switch
     {

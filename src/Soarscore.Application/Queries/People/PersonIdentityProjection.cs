@@ -52,8 +52,10 @@ public static class PersonIdentityProjection
     /// the change-event rule holds unchanged: it requires a current row, and
     /// none is the same ArgumentException PeopleProjection's Require throws.
     /// </summary>
-    public static PersonIdentityRow? Apply(PersonIdentityRow? current, PersonEvent @event, PersonId personId) =>
-        @event switch
+    public static PersonIdentityRow? Apply(PersonIdentityRow? current, PersonEvent @event, PersonId personId)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return @event switch
         {
             IdentityLinked e => new PersonIdentityRow(e.Provider, e.Subject, personId),
             PersonRegistered => current,
@@ -61,6 +63,7 @@ public static class PersonIdentityProjection
                 => Require(current, @event),
             _ => throw new ArgumentException($"Unknown PersonEvent subtype: {@event.GetType().Name}"),
         };
+    }
 
     private static PersonIdentityRow Require(PersonIdentityRow? current, PersonEvent @event) =>
         current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current identity row — a change event can never be first in the stream.");

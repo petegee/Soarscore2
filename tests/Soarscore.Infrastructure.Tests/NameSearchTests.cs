@@ -8,7 +8,7 @@
 // either, and "the two stores agree today" is not a property you can rely on
 // when neither promises it. A pilot-name search is exactly where a user expects
 // case-insensitivity, and the Application layer's own test doubles
-// (tests/Soarscore.Application.Tests/Shared/People/TestDoubles.cs) had been
+// (tests/Soarscore.Application.Tests/Common/People/TestDoubles.cs) had been
 // written OrdinalIgnoreCase all along — so the fakes and the real adapters
 // disagreed, and every handler test was passing against the wrong one.
 //

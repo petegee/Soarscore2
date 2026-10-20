@@ -12,8 +12,7 @@ using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-using static Soarscore.Application.Tests.Shared.CompetitionClasses.ClassDefinitionFixtures;
-using Predicate = Soarscore.Domain.PublishedClassDefinition.Predicate;
+using static Soarscore.Application.Tests.Common.CompetitionClasses.ClassDefinitionFixtures;
 
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 

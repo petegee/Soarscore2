@@ -8,7 +8,6 @@
 using System.Text.Json;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
-using Soarscore.Domain.Competitions;
 using Xunit;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;

@@ -594,8 +594,11 @@ public sealed record Competition
     public bool AllowBackToBacks { get; init; }
 
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
-    public static Competition Create(CompetitionCreated @event) =>
-        new()
+    public static Competition Create(CompetitionCreated @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return new()
         {
             Id = @event.Id,
             Name = @event.Name,
@@ -621,13 +624,18 @@ public sealed record Competition
             CapturePolicy = null,
             AllowBackToBacks = false,
         };
+    }
 
     // One overload per non-creation event — both the domain's own fold-by-type
     // API *and*, unchanged from today's Infrastructure shim, exactly what
     // Marten's conventional-method discovery on SingleStreamProjection<TDoc,TId>
     // matches on.
-    public Competition Apply(CompetitorRegistered @event) =>
-        this with { Competitors = Competitors.Add(@event.Competitor) };
+    public Competition Apply(CompetitorRegistered @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { Competitors = Competitors.Add(@event.Competitor) };
+    }
 
     public Competition Apply(CompetitorWithdrawn @event)
     {
@@ -640,6 +648,8 @@ public sealed record Competition
 
     public Competition Apply(PhaseDrawn @event)
     {
+        ArgumentNullException.ThrowIfNull(@event);
+
         var phase = new Phase
         {
             Type = @event.Type,
@@ -654,33 +664,49 @@ public sealed record Competition
         return this with { Phases = Phases.Add(phase) };
     }
 
-    public Competition Apply(ReflightGroupAppended @event) =>
-        ReplaceTaskRound(
+    public Competition Apply(ReflightGroupAppended @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return ReplaceTaskRound(
             @event.PhaseOrdinal,
             @event.RoundOrdinal,
             @event.TaskRoundOrdinal,
             taskRound => taskRound with { Groups = taskRound.Groups.Add(@event.Group) });
+    }
 
-    public Competition Apply(TaskRoundCompleted @event) =>
-        ReplaceTaskRound(
+    public Competition Apply(TaskRoundCompleted @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return ReplaceTaskRound(
             @event.PhaseOrdinal,
             @event.RoundOrdinal,
             @event.TaskRoundOrdinal,
             taskRound => taskRound with { State = TaskRoundState.Complete });
+    }
 
-    public Competition Apply(TaskRoundAnnulled @event) =>
-        ReplaceTaskRound(
+    public Competition Apply(TaskRoundAnnulled @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return ReplaceTaskRound(
             @event.PhaseOrdinal,
             @event.RoundOrdinal,
             @event.TaskRoundOrdinal,
             taskRound => taskRound with { State = TaskRoundState.Annulled });
+    }
 
-    public Competition Apply(TaskRoundReopened @event) =>
-        ReplaceTaskRound(
+    public Competition Apply(TaskRoundReopened @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return ReplaceTaskRound(
             @event.PhaseOrdinal,
             @event.RoundOrdinal,
             @event.TaskRoundOrdinal,
             taskRound => taskRound with { State = TaskRoundState.Drawn });
+    }
 
     public Competition Apply(DrawAccepted @event)
     {
@@ -703,21 +729,36 @@ public sealed record Competition
     public Competition Apply(DrawRejected @event) =>
         this with { Phases = Phases.Where(p => p.Ordinal != @event.PhaseOrdinal).ToImmutableArray() };
 
-    public Competition Apply(RulesAmended @event) =>
-        this with { RulesAmendments = RulesAmendments.Add(@event.Amendment) };
+    public Competition Apply(RulesAmended @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
 
-    public Competition Apply(ParameterBound @event) =>
-        this with { ParameterBindings = ParameterBindings.Add(@event.Binding) };
+        return this with { RulesAmendments = RulesAmendments.Add(@event.Amendment) };
+    }
+
+    public Competition Apply(ParameterBound @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { ParameterBindings = ParameterBindings.Add(@event.Binding) };
+    }
 
     // Whole-replacement semantics: the payload is the complete set and
     // replaces whatever was there (TeamClassificationConfigured's precedent —
     // the log is the audit trail). A correction is therefore visible as the
     // difference between two declarations, never as an edit.
-    public Competition Apply(InstrumentsDeclared @event) =>
-        this with { DeclaredInstruments = @event.Declaration };
+    public Competition Apply(InstrumentsDeclared @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
 
-    public Competition Apply(InstrumentDeclarationCorrected @event) =>
-        this with
+        return this with { DeclaredInstruments = @event.Declaration };
+    }
+
+    public Competition Apply(InstrumentDeclarationCorrected @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with
         {
             DeclaredInstruments = new InstrumentDeclaration
             {
@@ -726,29 +767,49 @@ public sealed record Competition
                 At = @event.Correction.At,
             },
         };
+    }
 
-    public Competition Apply(Finalised @event) =>
-        this with { Finalisations = Finalisations.Add(@event.Finalisation) };
+    public Competition Apply(Finalised @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
 
-    public Competition Apply(PenaltyRecorded @event) =>
-        this with { Penalties = Penalties.Add(@event.Penalty) };
+        return this with { Finalisations = Finalisations.Add(@event.Finalisation) };
+    }
+
+    public Competition Apply(PenaltyRecorded @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { Penalties = Penalties.Add(@event.Penalty) };
+    }
 
     // Accumulate, never replace: the log keeps every ruling (RR3's fold half).
-    public Competition Apply(ReflightRulingRecorded @event) =>
-        this with { Rulings = Rulings.Add(@event.Ruling) };
+    public Competition Apply(ReflightRulingRecorded @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { Rulings = Rulings.Add(@event.Ruling) };
+    }
 
     // Accumulate, never replace: the log keeps every outcome (D4's fold half —
     // last-wins happens at lookup, never here).
-    public Competition Apply(TieBreakOutcomeRecorded @event) =>
-        this with { TieBreakOutcomes = TieBreakOutcomes.Add(@event.Outcome) };
+    public Competition Apply(TieBreakOutcomeRecorded @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { TieBreakOutcomes = TieBreakOutcomes.Add(@event.Outcome) };
+    }
 
     // Whole-replacement semantics: the payload is the complete mapping and
     // replaces whatever was there (decision D3,
     // kanban/completed/lane-assignment.md) — a group not named by the event
     // is untouched, and a rejection of the draw discards the whole phase with
     // every assignment on it.
-    public Competition Apply(GroupSpotsAssigned @event) =>
-        ReplaceTaskRound(
+    public Competition Apply(GroupSpotsAssigned @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return ReplaceTaskRound(
             @event.PhaseOrdinal, @event.RoundOrdinal, @event.TaskRoundOrdinal,
             taskRound => taskRound with
             {
@@ -756,6 +817,7 @@ public sealed record Competition
                     .Select(g => g.Id == @event.GroupRef ? g with { Spots = @event.Spots } : g)
                     .ToImmutableArray(),
             });
+    }
 
     // Team folds — teams-mvp.md WI-3. ScoringTeamMembershipAssigned REPLACES
     // any existing record for that competitor (at most one scoring-team
@@ -766,16 +828,24 @@ public sealed record Competition
     // matching pair; TeamClassificationConfigured replaces last-wins — the log
     // is the audit trail, the ParameterBindings precedent.
 
-    public Competition Apply(ScoringTeamDefined @event) =>
-        this with { ScoringTeams = ScoringTeams.Add(@event.Team) };
+    public Competition Apply(ScoringTeamDefined @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
 
-    public Competition Apply(ScoringTeamMembershipAssigned @event) =>
-        this with
+        return this with { ScoringTeams = ScoringTeams.Add(@event.Team) };
+    }
+
+    public Competition Apply(ScoringTeamMembershipAssigned @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with
         {
             ScoringTeamMemberships = ScoringTeamMemberships
                 .RemoveAll(m => m.CompetitorRef == @event.Membership.CompetitorRef)
                 .Add(@event.Membership),
         };
+    }
 
     public Competition Apply(ScoringTeamMembershipCleared @event) =>
         this with
@@ -784,11 +854,19 @@ public sealed record Competition
                 .RemoveAll(m => m.CompetitorRef == @event.CompetitorRef),
         };
 
-    public Competition Apply(ProtectionGroupDefined @event) =>
-        this with { ProtectionGroups = ProtectionGroups.Add(@event.Group) };
+    public Competition Apply(ProtectionGroupDefined @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
 
-    public Competition Apply(ProtectionGroupMemberAdded @event) =>
-        this with { ProtectionGroupMemberships = ProtectionGroupMemberships.Add(@event.Membership) };
+        return this with { ProtectionGroups = ProtectionGroups.Add(@event.Group) };
+    }
+
+    public Competition Apply(ProtectionGroupMemberAdded @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { ProtectionGroupMemberships = ProtectionGroupMemberships.Add(@event.Membership) };
+    }
 
     public Competition Apply(ProtectionGroupMemberRemoved @event) =>
         this with
@@ -797,22 +875,34 @@ public sealed record Competition
                 .RemoveAll(m => m.CompetitorRef == @event.CompetitorRef && m.GroupRef == @event.GroupRef),
         };
 
-    public Competition Apply(TeamClassificationConfigured @event) =>
-        this with { TeamClassification = @event.Configuration };
+    public Competition Apply(TeamClassificationConfigured @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { TeamClassification = @event.Configuration };
+    }
 
     // Capture policy — authentication-and-authorisation.md WI-4. Latest-wins
     // whole replacement (the TeamClassificationConfigured precedent above):
     // reconfiguration is allowed at any time, including mid-contest (D10),
     // and the log keeps every configuration.
-    public Competition Apply(CapturePolicyConfigured @event) =>
-        this with { CapturePolicy = @event.Policy };
+    public Competition Apply(CapturePolicyConfigured @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { CapturePolicy = @event.Policy };
+    }
 
     // Back-to-back policy — latest-wins whole replacement (the
     // TeamClassificationConfigured precedent above): reconfiguration is
     // allowed at any time before the draw, and the log keeps every
     // configuration.
-    public Competition Apply(BackToBackPolicyConfigured @event) =>
-        this with { AllowBackToBacks = @event.AllowBackToBacks };
+    public Competition Apply(BackToBackPolicyConfigured @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { AllowBackToBacks = @event.AllowBackToBacks };
+    }
 
     /// <summary>
     /// Shared navigation for ReflightGroupAppended, TaskRoundCompleted,
@@ -1061,6 +1151,8 @@ public sealed record Competition
         string parameterName, MeasuredValue value, string by, DateTimeOffset at,
         int? phaseOrdinal = null, int? roundOrdinal = null, bool roundHasEntries = false)
     {
+        ArgumentNullException.ThrowIfNull(value);
+
         var defect = ValidateParameterDeclared(parameterName)
             ?? ValidateParameterKind(parameterName, value)
             ?? ValidateParameterValueAllowed(parameterName, value)
@@ -1448,6 +1540,8 @@ public sealed record Competition
     /// </summary>
     public Result<PhaseDrawn> PrescribeDraw(IReadOnlyList<PrescribedRound> rounds, string by, DateTimeOffset at)
     {
+        ArgumentNullException.ThrowIfNull(rounds);
+
         var resolved = ResolveSchedule(
             rounds.Count,
             [.. rounds.Where(r => r.TaskRef is not null).Select(r => r.TaskRef!)],
@@ -1584,7 +1678,7 @@ public sealed record Competition
         int minPerGroup,
         MinEnforcement enforcement,
         bool hasGroup,
-        ICollection<Advisory> warnings)
+        ImmutableArray<Advisory>.Builder warnings)
     {
         var placed = new HashSet<CompetitorId>();
 
@@ -2453,6 +2547,8 @@ public sealed record Competition
         IReadOnlyList<GroupSpot> spots,
         DateTimeOffset at)
     {
+        ArgumentNullException.ThrowIfNull(spots);
+
         var taskRound = FindTaskRound(phaseOrdinal, roundOrdinal, taskRoundOrdinal);
         if (taskRound is null)
         {
@@ -2738,6 +2834,8 @@ public sealed record Competition
     // accumulated score still deducts).
     public Result<PenaltyRecorded> RecordPenalty(Penalty penalty)
     {
+        ArgumentNullException.ThrowIfNull(penalty);
+
         var defect = ValidatePenaltyScope(penalty)
             ?? ValidateCompetitorSubject(penalty)
             ?? ValidateCompetitorExists(penalty.CompetitorRef!.Value)
@@ -2870,6 +2968,8 @@ public sealed record Competition
     //     and scoring ignores it by RR1.
     public Result<ReflightRulingRecorded> RecordReflightRuling(ReflightRuling ruling)
     {
+        ArgumentNullException.ThrowIfNull(ruling);
+
         var taskRound = FindTaskRound(
             ruling.TaskRound.PhaseOrdinal, ruling.TaskRound.RoundOrdinal, ruling.TaskRound.TaskRoundOrdinal);
 
@@ -2893,7 +2993,7 @@ public sealed record Competition
                 $"A ruling must decide: Replacement or BetterOf. '{selection}' asserts what the " +
                 "rulebook forbids or where it is silent — neither is a decision.");
 
-    private Defect? ValidateTaskRoundNotAnnulled(TaskRound? taskRound) =>
+    private static Defect? ValidateTaskRoundNotAnnulled(TaskRound? taskRound) =>
         taskRound is { State: TaskRoundState.Annulled }
             ? new Defect("recordReflightRuling.taskRoundAnnulled", "$.taskRound",
                 "This task-round is annulled; nothing scores there, so there is nothing to rule on.")
@@ -2946,6 +3046,8 @@ public sealed record Competition
     //     and the log keeps every decision.
     public Result<TieBreakOutcomeRecorded> RecordTieBreakOutcome(TieBreakOutcome outcome)
     {
+        ArgumentNullException.ThrowIfNull(outcome);
+
         var defect = ValidateTieBreakPhaseDrawn(outcome.PhaseOrdinal)
             ?? ValidateDirectiveIsAResolution(outcome.Directive)
             ?? ValidateDirectiveStated(outcome.PhaseOrdinal, outcome.Directive)
@@ -3441,7 +3543,7 @@ public sealed record Competition
     /// teamClassification.unknownMethod, the forward-compat guard. No gates:
     /// classification-only metadata (paper design principle 3).
     /// </summary>
-    public Result<TeamClassificationConfigured> ConfigureTeamClassification(bool enabled, string by, DateTimeOffset at)
+    public static Result<TeamClassificationConfigured> ConfigureTeamClassification(bool enabled, string by, DateTimeOffset at)
     {
         var defect = ByNotBlank(by);
 
@@ -3453,7 +3555,7 @@ public sealed record Competition
                     at));
     }
 
-    // Instance decide function — authentication-and-authorisation.md WI-4
+    // Static decide function — authentication-and-authorisation.md WI-4
     // (D10). Competition-level configuration, never class data (CLAUDE.md's
     // core architectural law). Strict shape checks — the client says what it
     // means: an AllowList names at least one capturer, and only an AllowList
@@ -3463,8 +3565,10 @@ public sealed record Competition
     // in the fold while the log keeps every configuration. Person existence is
     // NOT checked here — Competition cannot read people; that is the handler's
     // cross-aggregate read (WI-7, the CreateCompetition precedent).
-    public Result<CapturePolicyConfigured> ConfigureCapturePolicy(CapturePolicy policy, DateTimeOffset at)
+    public static Result<CapturePolicyConfigured> ConfigureCapturePolicy(CapturePolicy policy, DateTimeOffset at)
     {
+        ArgumentNullException.ThrowIfNull(policy);
+
         // Null-tolerant on Capturers — nullable annotations are compile-time
         // only, and a client that omits "capturers" from the request JSON
         // binds one straight through to null (ValidateContact's reasoning):
@@ -3492,7 +3596,7 @@ public sealed record Competition
     /// next generated draw, never what has already been drawn — and a
     /// prescribed draw reproduces its imported schedule verbatim either way.
     /// </summary>
-    public Result<BackToBackPolicyConfigured> ConfigureBackToBackPolicy(bool allowBackToBacks, string by, DateTimeOffset at)
+    public static Result<BackToBackPolicyConfigured> ConfigureBackToBackPolicy(bool allowBackToBacks, string by, DateTimeOffset at)
     {
         if (string.IsNullOrWhiteSpace(by))
         {

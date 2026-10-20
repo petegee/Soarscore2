@@ -273,7 +273,7 @@ public class FlightSelectorTests
     public void Selection_is_capture_order_independent_for_every_positional_kind()
     {
         (from caseIndex in Gen.Int[0, PositionalTaskCases.Count - 1]
-         from order in Gen.Shuffle(new[] { 1, 2, 3 })
+         from order in Gen.Shuffle(LaunchOrder)
          select (caseIndex, order))
         .Sample(t =>
         {
@@ -305,6 +305,7 @@ public class FlightSelectorTests
     // Distinct per-launch times whose best flight is NOT the last one, so a
     // positional misread of an unsorted flight list cannot pass by accident.
     private static readonly decimal[] FlightTimes = [100.5m, 300.75m, 250.25m];
+    private static readonly int[] LaunchOrder = [1, 2, 3];
 
     private static TaskResult ScoreThroughPipeline(
         TaskDefinition task,
@@ -466,7 +467,7 @@ public class FlightSelectorTests
         );
     }
 
-    private ImmutableArray<InterpretedFlight> CreateFlights(ResolvedTask task, decimal[] flightTimes)
+    private static ImmutableArray<InterpretedFlight> CreateFlights(ResolvedTask task, decimal[] flightTimes)
     {
         return flightTimes.Select((ft, i) =>
             InterpretFlightSimple(task, i + 1, ft)

@@ -6,10 +6,8 @@
 // O-mapped command.
 
 using AwesomeAssertions;
-using Soarscore.Application.Auth;
 using Soarscore.Application.Auth.Policies;
 using Soarscore.Application.Commands.People;
-using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Xunit;
 

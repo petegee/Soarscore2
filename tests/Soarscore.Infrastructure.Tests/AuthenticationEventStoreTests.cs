@@ -27,7 +27,6 @@ using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -324,19 +323,19 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // does not yet know the entry's competition, so it passes default and
         // entryRef alone resolves the row.
         var found = await fixture.EntryQuery.FindAsync(
-            default, null, null, null, null, null, TestContext.Current.CancellationToken, entryRef: entryA);
+            default, null, null, null, null, null, entryRef: entryA, cancellationToken: TestContext.Current.CancellationToken);
         found.Select(e => e.Id).Should().BeEquivalentTo([entryA]);
         found.Single().CompetitionRef.Should().Be(competitionA);
 
         // entryRef IS the complete key — a non-matching competitionRef is not
         // applied when it is supplied.
         var overriding = await fixture.EntryQuery.FindAsync(
-            competitionB, null, null, null, null, null, TestContext.Current.CancellationToken, entryRef: entryA);
+            competitionB, null, null, null, null, null, entryRef: entryA, cancellationToken: TestContext.Current.CancellationToken);
         overriding.Select(e => e.Id).Should().BeEquivalentTo([entryA]);
 
         // An unknown EntryId — an entry that was never opened — finds nothing.
         var missing = await fixture.EntryQuery.FindAsync(
-            default, null, null, null, null, null, TestContext.Current.CancellationToken, entryRef: EntryId.New());
+            default, null, null, null, null, null, entryRef: EntryId.New(), cancellationToken: TestContext.Current.CancellationToken);
         missing.Should().BeEmpty();
     }
 }

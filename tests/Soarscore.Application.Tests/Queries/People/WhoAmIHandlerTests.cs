@@ -11,14 +11,12 @@ using Soarscore.Domain.People;
 using Xunit;
 
 using Soarscore.Application.Tests.Auth;
-using Soarscore.Application.Tests.Shared.People;
+using Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Queries.People;
 
 public class WhoAmIHandlerTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 9, 15, 10, 0, 0, TimeSpan.Zero);
-
     [Fact]
     public async Task An_unauthenticated_caller_gets_the_unauthenticated_shape()
     {

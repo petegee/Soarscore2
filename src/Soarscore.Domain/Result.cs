@@ -14,6 +14,7 @@
 
 namespace Soarscore.Domain;
 
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Domain.Competitions;
 
 /// <summary>
@@ -38,7 +39,7 @@ public sealed record Defect(string Code, string Path, string Message);
 /// minimum prescribed through, not refused). Empty (never null) on failure
 /// and on every pre-existing success path; the outcome stays binary.
 /// </summary>
-public readonly struct Result<T>
+public readonly struct Result<T> : IEquatable<Result<T>>
 {
     private readonly T? _value;
 
@@ -73,12 +74,43 @@ public readonly struct Result<T>
         ? _value!
         : throw new InvalidOperationException($"Result is a failure ({Code}): {Message}");
 
+    [SuppressMessage("Design", "CA1000:Do not declare static members on generic types",
+        Justification = "Typed-factory idiom on the Result<T> discriminated result type: Success/Failure construct the union itself, so a non-generic factory class would move them away from the type they construct.")]
     public static Result<T> Success(T value, IReadOnlyList<Advisory>? advisories = null) =>
         new(true, value, null, null, [], advisories ?? []);
 
+    [SuppressMessage("Design", "CA1000:Do not declare static members on generic types",
+        Justification = "Typed-factory idiom on the Result<T> discriminated result type: Success/Failure construct the union itself, so a non-generic factory class would move them away from the type they construct.")]
     public static Result<T> Failure(string code, string message, IReadOnlyList<Defect>? defects = null) =>
         new(false, default, code, message, defects ?? [], []);
 
-    public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<Result<T>, TResult> onFailure) =>
-        IsSuccess ? onSuccess(_value!) : onFailure(this);
+    public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<Result<T>, TResult> onFailure)
+    {
+        ArgumentNullException.ThrowIfNull(onSuccess);
+        ArgumentNullException.ThrowIfNull(onFailure);
+
+        return IsSuccess ? onSuccess(_value!) : onFailure(this);
+    }
+
+    public bool Equals(Result<T> other) =>
+        IsSuccess == other.IsSuccess
+        && EqualityComparer<T?>.Default.Equals(_value, other._value)
+        && Code == other.Code
+        && Message == other.Message
+        && (Defects ?? []).SequenceEqual(other.Defects ?? [])
+        && (Advisories ?? []).SequenceEqual(other.Advisories ?? []);
+
+    public override bool Equals(object? obj) => obj is Result<T> other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        var hash = HashCode.Combine(IsSuccess, _value, Code, Message);
+        foreach (var defect in Defects ?? []) hash = HashCode.Combine(hash, defect);
+        foreach (var advisory in Advisories ?? []) hash = HashCode.Combine(hash, advisory);
+        return hash;
+    }
+
+    public static bool operator ==(Result<T> left, Result<T> right) => left.Equals(right);
+
+    public static bool operator !=(Result<T> left, Result<T> right) => !left.Equals(right);
 }

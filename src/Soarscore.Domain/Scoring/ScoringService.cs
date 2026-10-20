@@ -113,6 +113,10 @@ public static class ScoringService
         ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>? taskRoundPenalties = null,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(task);
+        ArgumentNullException.ThrowIfNull(classDef);
+        ArgumentNullException.ThrowIfNull(entries);
+
         // 1. Resolve task parameters.
         var resolvedTask = ParameterResolver.ResolveTask(task, parameterBindings, classDef.Parameters);
 
@@ -236,6 +240,9 @@ public static class ScoringService
         IReadOnlyDictionary<EntryId, Entry> entries,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(entries);
+
         var classDef = competition.AdoptedRules.Definition;
 
         // competitorRef (string) → running total across every phase they score in.
@@ -815,6 +822,8 @@ public static class ScoringService
         ClassDefinition classDef,
         TaskRoundCoordinate coordinate)
     {
+        ArgumentNullException.ThrowIfNull(classDef);
+
         // First-match-wins, same lookup discipline PenaltyEngine builds for both
         // of its stages.
         var defLookup = new Dictionary<string, PenaltyDefinition>();

@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
-using Soarscore.SeedData;
 using Xunit;
 using ScoreTerm = Soarscore.Domain.PublishedClassDefinition.ScoreTerm;
 
@@ -502,6 +501,6 @@ public class NormalisationEngineTests
         ScoreNormalised: ImmutableArray<ScoreTerm>.Empty
     );
 
-    private static IReadOnlyDictionary<string, MeasuredValue> EmptyBindings()
+    private static Dictionary<string, MeasuredValue> EmptyBindings()
         => new Dictionary<string, MeasuredValue>();
 }

@@ -24,7 +24,7 @@ using Soarscore.Application.Tapes;
 
 namespace Soarscore.Api.Seeding;
 
-public sealed class TapeCatalogueHost(
+internal sealed partial class TapeCatalogueHost(
     IConfiguration configuration,
     IServiceScopeFactory scopeFactory,
     ILogger<TapeCatalogueHost> logger) : IHostedService
@@ -33,8 +33,7 @@ public sealed class TapeCatalogueHost(
     {
         if (!configuration.GetValue("Soarscore:SeedTapes", true))
         {
-            logger.LogInformation(
-                "Tape catalogue loading disabled (Soarscore:SeedTapes) — the catalogue will stay empty.");
+            LogLoadingDisabled(logger);
             return;
         }
 
@@ -45,10 +44,7 @@ public sealed class TapeCatalogueHost(
 
         if (!Directory.Exists(directory))
         {
-            logger.LogWarning(
-                "Tape catalogue loading enabled but no tapes found at {Directory} — starting with an empty tape catalogue."
-                + " Ship the tapes (the Docker image copies tools/Soarscore.SeedData/json/tapes to /app/seed/tapes) or set Soarscore:SeedTapesDirectory.",
-                directory);
+            LogTapesMissing(logger, directory);
             return;
         }
 
@@ -58,8 +54,8 @@ public sealed class TapeCatalogueHost(
         var tapes = await TapeCatalogueLoader.LoadAsync(directory, cancellationToken);
         catalogue.ReplaceAll(tapes);
 
-        logger.LogInformation(
-            "Tape catalogue loaded: {Count} tape(s) from {Directory}{Details}",
+        LogLoaded(
+            logger,
             tapes.Count,
             directory,
             tapes.Count == 0
@@ -68,4 +64,17 @@ public sealed class TapeCatalogueHost(
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // CA1848/CA1873: source-generated logging — the templates and their
+    // placeholders are byte-identical to the LoggerExtensions calls they
+    // replace; the arguments (the details string above) now evaluate only
+    // when the level is enabled.
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Tape catalogue loading disabled (Soarscore:SeedTapes) — the catalogue will stay empty.")]
+    private static partial void LogLoadingDisabled(ILogger logger);
+
+    [LoggerMessage(EventId = 2, Level = LogLevel.Warning, Message = "Tape catalogue loading enabled but no tapes found at {Directory} — starting with an empty tape catalogue. Ship the tapes (the Docker image copies tools/Soarscore.SeedData/json/tapes to /app/seed/tapes) or set Soarscore:SeedTapesDirectory.")]
+    private static partial void LogTapesMissing(ILogger logger, string directory);
+
+    [LoggerMessage(EventId = 3, Level = LogLevel.Information, Message = "Tape catalogue loaded: {Count} tape(s) from {Directory}{Details}")]
+    private static partial void LogLoaded(ILogger logger, int Count, string Directory, string Details);
 }

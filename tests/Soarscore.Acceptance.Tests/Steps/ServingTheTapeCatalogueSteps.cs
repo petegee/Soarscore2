@@ -41,7 +41,7 @@ public sealed class ServingTheTapeCatalogueSteps
     public async Task WhenTheTapeCatalogueIsQueried()
     {
         _catalogue = await ApiClient.GetAsync<IReadOnlyList<TapeView>>(
-            AcceptanceFixture.Client, "/tapes");
+            AcceptanceFixture.Client, new Uri("/tapes", UriKind.RelativeOrAbsolute));
     }
 
     [Then(@"^the four pinned tape stems are listed$")]
@@ -55,9 +55,9 @@ public sealed class ServingTheTapeCatalogueSteps
     }
 
     [Then(@"^the openapi document describes the tape routes$")]
-    public async Task ThenTheOpenApiDocumentDescribesTheTapeRoutes()
+    public static async Task ThenTheOpenApiDocumentDescribesTheTapeRoutes()
     {
-        var response = await AcceptanceFixture.Client.GetAsync("/openapi/v1.json");
+        var response = await AcceptanceFixture.Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute));
         response.IsSuccessStatusCode.Should().BeTrue("the in-box OpenAPI document must serve");
         var document = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
@@ -71,7 +71,7 @@ public sealed class ServingTheTapeCatalogueSteps
     public async Task WhenTheF3JSideTapeIsFetched()
     {
         _tape = await ApiClient.GetAsync<TapeView>(
-            AcceptanceFixture.Client, "/tape?key=tape-nz-f3j-side");
+            AcceptanceFixture.Client, new Uri("/tape?key=tape-nz-f3j-side", UriKind.RelativeOrAbsolute));
     }
 
     [Then(@"^it transcribes to its reading scale field-for-field$")]

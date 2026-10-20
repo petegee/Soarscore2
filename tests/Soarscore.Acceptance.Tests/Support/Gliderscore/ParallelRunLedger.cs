@@ -40,8 +40,9 @@
 // no anonymous wildcards: set-equality against the comparator's computed set
 // is the whole verification, and only the declared difference set satisfies it.
 
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
@@ -233,6 +234,8 @@ public sealed record ParallelRunDifferenceEntry(
     /// <summary>True for a permanent-by-design entry (never fails strict mode);
     /// throws on any token other than pending/permanent — a typo must not
     /// silently demote an entry to pending.</summary>
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Ledger parsing: lowercases the ledger JSON's authored 'disposition' token so the exhaustive switch matches the two legal spellings (\"pending\"/\"permanent\") regardless of the author's casing; the lowercase form is compared only against those two literals inside this accessor and is never displayed, persisted or matched case-sensitively elsewhere, and the disposition is a triage label read from this repo's own ledger file, not a security decision.")]
     public bool Permanent => (Disposition ?? "pending").ToLowerInvariant() switch
     {
         "pending" => false,
@@ -253,17 +256,21 @@ public sealed record ParallelRunDifferenceEntry(
     /// compare time, so this predicate never faces them.
     /// </para>
     /// </summary>
-    public bool Covers(GrainMismatch mismatch) =>
-        Grain.Equals(mismatch.Grain, StringComparison.OrdinalIgnoreCase)
-        && (Cells ?? []).Any(cell =>
-            (Round is null || Round == cell.Round)
-            && (Group is null || Group == cell.Group)
-            && PilotCovers(cell.PilotNo)
-            && cell.Round == mismatch.RoundNo
-            && cell.Group == mismatch.GroupNo
-            && cell.PilotNo == mismatch.PilotNo
-            && cell.Gs == mismatch.Expected
-            && cell.Seed == mismatch.Ours);
+    public bool Covers(GrainMismatch mismatch)
+    {
+        ArgumentNullException.ThrowIfNull(mismatch);
+
+        return Grain.Equals(mismatch.Grain, StringComparison.OrdinalIgnoreCase)
+            && (Cells ?? []).Any(cell =>
+                (Round is null || Round == cell.Round)
+                && (Group is null || Group == cell.Group)
+                && PilotCovers(cell.PilotNo)
+                && cell.Round == mismatch.RoundNo
+                && cell.Group == mismatch.GroupNo
+                && cell.PilotNo == mismatch.PilotNo
+                && cell.Gs == mismatch.Expected
+                && cell.Seed == mismatch.Ours);
+    }
 
     /// <summary>True when the entry's scalar pilot scope contains the given pilot.</summary>
     private bool PilotCovers(long pilotNo) => PilotNo is not { } pilot
@@ -289,7 +296,7 @@ public sealed record ParallelRunDifferenceEntry(
         if (Cells is not { Count: > 0 })
         {
             throw new InvalidOperationException(
-                $"Parallel-run ledger entry ({Grain} r{Round?.ToString() ?? "*"}/g{Group?.ToString() ?? "*"}) "
+                $"Parallel-run ledger entry ({Grain} r{Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}/g{Group?.ToString(CultureInfo.InvariantCulture) ?? "*"}) "
                 + "declares no expected cells — every triaged difference must declare its exact witnessed "
                 + "difference set (cell identities with pinned GS and seed-run values).");
         }
@@ -301,7 +308,7 @@ public sealed record ParallelRunDifferenceEntry(
                 || !PilotCovers(cell.PilotNo))
             {
                 throw new InvalidOperationException(
-                    $"Parallel-run ledger entry ({Grain} r{Round?.ToString() ?? "*"}/g{Group?.ToString() ?? "*"} "
+                    $"Parallel-run ledger entry ({Grain} r{Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}/g{Group?.ToString(CultureInfo.InvariantCulture) ?? "*"} "
                     + $"p{PilotToken()}) declares cell r{cell.Round}/g{cell.Group} p{cell.PilotNo} outside its own "
                     + "scope — a declared cell outside its entry's scope is a typo; widen the entry's scope "
                     + "or move the cell.");

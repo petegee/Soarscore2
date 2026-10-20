@@ -10,7 +10,7 @@
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -23,6 +23,7 @@ public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopl
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureCapturePolicy command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         // Only an AllowList names capturers, so only an AllowList has people
         // to confirm (the decide refuses capturers on every other mode —
         // competition.capturePolicy.capturersIgnored). A null list binds
@@ -47,7 +48,7 @@ public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopl
         }
 
         var (competition, version) = loaded.Value;
-        var decision = competition.ConfigureCapturePolicy(command.Policy, clock.UtcNow);
+        var decision = Competition.ConfigureCapturePolicy(command.Policy, clock.UtcNow);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

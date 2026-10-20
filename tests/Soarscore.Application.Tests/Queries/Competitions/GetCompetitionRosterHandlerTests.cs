@@ -8,19 +8,17 @@
 // (CompetitionRosterAcceptanceTests asserts the raw body), because the
 // handler's view type structurally cannot carry them.
 
+using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.People;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
-using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using CompetitionDoubles = Soarscore.Application.Tests.Shared.Competitions;
-using PeopleDoubles = Soarscore.Application.Tests.Shared.People;
+using CompetitionDoubles = Soarscore.Application.Tests.Common.Competitions;
+using PeopleDoubles = Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 
@@ -76,6 +74,8 @@ public class GetCompetitionRosterHandlerTests
             [new CompetitorWithdrawn(competitorRef, Now)]).GetAwaiter().GetResult();
     }
 
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "The lowercased local part is the intended shape of freshly seeded fake data — nothing persists across runs and the assertions read the seeded values back as-given.")]
     private static void SeedPerson(Wired wired, PersonId id, string name) =>
         wired.People.Seed(new PersonSummary(
             id, name, $"{name.ToLowerInvariant().Replace(' ', '.')}@example.com", null, null, "Auckland Club", []));

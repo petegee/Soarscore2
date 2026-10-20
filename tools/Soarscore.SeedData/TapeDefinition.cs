@@ -50,7 +50,7 @@ namespace Soarscore.SeedData;
 /// reads <see cref="Reading"/>. UpTo is always populated — the terminal band
 /// belongs to <see cref="TapeDefinition.OffTapeReading"/>, never to a mark.
 /// </summary>
-public sealed record TapeMark(decimal? UpTo, decimal Reading);
+internal sealed record TapeMark(decimal? UpTo, decimal Reading);
 
 /// <summary>
 /// One side of the club's landing tape (double-sidedness is equipment, not
@@ -59,7 +59,7 @@ public sealed record TapeMark(decimal? UpTo, decimal Reading);
 /// metric's declared unit wherever the tape is declared (checked at
 /// declaration time, WI-3 — never here).
 /// </summary>
-public sealed record TapeDefinition
+internal sealed record TapeDefinition
 {
     public required string Name { get; init; }
 
@@ -79,7 +79,7 @@ public sealed record TapeDefinition
 /// The notation's scale block for tapes. Marks ascend; the close names the
 /// beyond-the-tape reading or states there is none. Mirrors <see cref="Rows"/>.
 /// </summary>
-public sealed class TapeMarks
+internal sealed class TapeMarks
 {
     private readonly ImmutableArray<TapeMark>.Builder _marks = ImmutableArray.CreateBuilder<TapeMark>();
 
@@ -124,10 +124,11 @@ public sealed class TapeMarks
 }
 
 /// <summary>Emission-time verification for one tape — the adoption-check half.</summary>
-public static class TapeIntegrity
+internal static class TapeIntegrity
 {
     public static string[] Check(string fileName, TapeDefinition tape)
     {
+        ArgumentNullException.ThrowIfNull(tape);
         var defects = new List<string>();
         if (string.IsNullOrWhiteSpace(tape.Name))
             defects.Add($"{fileName}: tape has no name.");

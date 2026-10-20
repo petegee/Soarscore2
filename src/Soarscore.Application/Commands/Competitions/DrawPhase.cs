@@ -5,7 +5,7 @@
 
 using System.Collections.Immutable;
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -44,6 +44,7 @@ public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock, ICurr
 {
     public async Task<Result<CompetitionId>> HandleAsync(DrawPhase command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionId, cancellationToken);
         if (loaded.IsFailure)
         {

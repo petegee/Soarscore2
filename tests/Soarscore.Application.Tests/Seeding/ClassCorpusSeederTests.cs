@@ -6,14 +6,13 @@
 
 using System.Text.Json;
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Seeding;
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 
 namespace Soarscore.Application.Tests.Seeding;
 

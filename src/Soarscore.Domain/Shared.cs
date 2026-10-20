@@ -13,6 +13,7 @@
 // `Guid.CreateVersion7()`.
 
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -26,6 +27,8 @@ namespace Soarscore.Domain;
 /// port's generic surface over "one of our event types", and touches none of
 /// the `[JsonPolymorphic]`/`$kind` machinery those five bases already carry.
 /// </summary>
+[SuppressMessage("Design", "CA1040:Avoid empty interfaces",
+    Justification = "Deliberate compile-time marker (WI-3): constrains IEventStore<TEvent> to our five event-union bases. A generic type constraint requires an interface or class — the attribute alternative CA1040 suggests is structurally unavailable here.")]
 public interface IDomainEvent;
 
 /// <summary>

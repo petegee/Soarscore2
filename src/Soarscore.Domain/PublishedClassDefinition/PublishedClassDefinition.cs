@@ -2,6 +2,8 @@
 
 namespace Soarscore.Domain.PublishedClassDefinition;
 
+using System.Diagnostics.CodeAnalysis;
+
 /// <summary>
 /// The published, library-tracked state of one <see cref="ClassDefinition"/>:
 /// its content hash, when it was published, and (if applicable) retired.
@@ -10,6 +12,8 @@ namespace Soarscore.Domain.PublishedClassDefinition;
 /// wrapped <see cref="Definition"/> carries neither, deliberately (Shared.cs:
 /// "there is no ClassDefinitionId to mint").
 /// </summary>
+[SuppressMessage("Naming", "CA1724:Type names should not match namespaces",
+    Justification = "The type intentionally shares its name with its folder-structure namespace (LADR-0002 §5); the aggregate is the only externally visible type in the namespace, so the collision the rule guards against cannot arise in our own consuming code.")]
 public sealed record PublishedClassDefinition
 {
     /// <summary>
@@ -39,15 +43,23 @@ public sealed record PublishedClassDefinition
     public DateTimeOffset? RetiredAt { get; init; }
 
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
-    public static PublishedClassDefinition Create(ClassDefinitionPublished @event) => new()
+    public static PublishedClassDefinition Create(ClassDefinitionPublished @event)
     {
-        ContentHash = @event.ContentHash,
-        Definition = @event.Definition,
-        PublishedAt = @event.At,
-    };
+        ArgumentNullException.ThrowIfNull(@event);
+        return new()
+        {
+            ContentHash = @event.ContentHash,
+            Definition = @event.Definition,
+            PublishedAt = @event.At,
+        };
+    }
 
     /// <summary>Null current folds to null — the ingestion pipeline never retires an unpublished hash.</summary>
-    public PublishedClassDefinition? Apply(ClassDefinitionRetired @event) => this with { RetiredAt = @event.At };
+    public PublishedClassDefinition? Apply(ClassDefinitionRetired @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { RetiredAt = @event.At };
+    }
 
     /// <summary>
     /// Generic replay entry point — same signature <c>ClassDefinitionProjection.Apply</c>

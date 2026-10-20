@@ -69,6 +69,8 @@ public static class PenaltyEngine
         ImmutableArray<RecordedPenalty> penalties,
         ImmutableArray<PenaltyDefinition> definitions)
     {
+        ArgumentNullException.ThrowIfNull(result);
+
         // NoResult input stays untouched: penalties have nothing valid left to act on.
         if (result.State is not TaskResultState.Valid)
             return new RawPenaltyApplication(result, Disqualified: false);

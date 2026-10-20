@@ -85,7 +85,7 @@ foreach (var (fileName, definition) in Corpus.All)
         failures.Add($"{fileName}: nesting depth {depth} reaches the ingestion limit of {SoarscoreJson.IngestionMaxDepth}.");
 
     var hashable = JsonSerializer.Serialize(definition, SoarscoreJson.Hashable);
-    var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(hashable)))[..16].ToLowerInvariant();
+    var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(hashable)))[..16];
 
     var tasks = definition.Phases.Sum(p => p.Tasks.Length);
     var terms = definition.Phases.Sum(p => p.Tasks.Sum(t => t.Score.Sum(Count) + t.ScoreNormalised.Sum(Count)));
@@ -143,7 +143,7 @@ foreach (var (fileName, tape) in TapeCorpus.All)
         failures.Add($"{fileName}: nesting depth {depth} reaches the ingestion limit of {SoarscoreJson.IngestionMaxDepth}.");
 
     var hashable = JsonSerializer.Serialize(tape, SoarscoreJson.Hashable);
-    var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(hashable)))[..16].ToLowerInvariant();
+    var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(hashable)))[..16];
 
     Console.WriteLine($"{fileName,-18} {tape.Marks.Length,5} {depth,5} {hashable.Length,8}  {hash}");
 }

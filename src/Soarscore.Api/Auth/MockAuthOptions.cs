@@ -3,6 +3,7 @@
 // registered as a singleton for the persona seeder host. Production never
 // sees one (D8 refuses mock before this type could exist).
 
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Domain.People;
 
 namespace Soarscore.Api.Auth;
@@ -21,6 +22,12 @@ internal sealed record MockPersona(string Name, string Email, IReadOnlyList<Pers
     // Stable across boots, which is what makes re-running the seeder find
     // the personas it seeded last time. Duplicated slugs are refused by
     // AuthSettings at boot.
+    // CA1308 is deliberate: the slug is a URL-safe aesthetic derivation for
+    // mock persona tokens (dev-only); it is compared exactly against the same
+    // derivation on both the minting and the resolution side, so casing never
+    // affects a security decision.
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "URL-slug aesthetic for dev-only mock persona tokens; the slug is derived deterministically and matched exactly on both minting and resolution sides, so no security decision rests on casing.")]
     public string Slug { get; } = Name.ToLowerInvariant().Replace(' ', '-');
 }
 

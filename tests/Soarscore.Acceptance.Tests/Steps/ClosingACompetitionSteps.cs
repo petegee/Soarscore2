@@ -51,7 +51,6 @@ public sealed class ClosingACompetitionSteps
     private static HttpClient Client => AcceptanceFixture.Client;
 
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
-    private static readonly DateTimeOffset LaunchAt = new(2026, 1, 10, 9, 3, 12, TimeSpan.Zero);
 
     private CompetitionId _competitionId;
 
@@ -214,7 +213,7 @@ public sealed class ClosingACompetitionSteps
     public async Task ThenEveryScoreIsAcceptedAndBothRoundsCount()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         view.Scores.Should().HaveCount(_flightTimeByCompetitor.Count);
 
@@ -246,7 +245,7 @@ public sealed class ClosingACompetitionSteps
     public async Task ThenTheLateScoreIsAcceptedAndCounts()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         view.Scores.Should().HaveCount(_flightTimeByCompetitor.Count);
 
@@ -268,7 +267,7 @@ public sealed class ClosingACompetitionSteps
     public async Task ThenTheLeaderboardScoresEveryCompetitorOnRoundAlone(int roundOrdinal)
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         view.Scores.Should().HaveCount(_flightTimeByCompetitor.Count);
 
@@ -303,7 +302,7 @@ public sealed class ClosingACompetitionSteps
     [Then(@"^the declared results match the leaderboard, competitor for competitor$")]
     public async Task ThenTheDeclaredResultsMatchTheLeaderboard()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var finalisation = view.Competition.Finalisations.Should().ContainSingle().Subject;
 
         finalisation.By.Should().Be("CD Jane");
@@ -311,7 +310,7 @@ public sealed class ClosingACompetitionSteps
         finalisation.DeclaredResults.Should().HaveCount(_flightTimeByCompetitor.Count);
 
         var leaderboard = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         foreach (var declared in finalisation.DeclaredResults)
         {
@@ -330,7 +329,7 @@ public sealed class ClosingACompetitionSteps
     [Then(@"^the competition is listed as finalised$")]
     public async Task ThenTheCompetitionIsListedAsFinalised()
     {
-        var rows = await ApiClient.GetAsync<List<CompetitionSummary>>(Client, "/competitions");
+        var rows = await ApiClient.GetAsync<List<CompetitionSummary>>(Client, new Uri("/competitions", UriKind.RelativeOrAbsolute));
         rows.Single(c => c.Id == _competitionId).State.Should().Be("finalised");
     }
 
@@ -339,7 +338,7 @@ public sealed class ClosingACompetitionSteps
     /// <summary>The one group drawn into the round's one task-round — see this file's header.</summary>
     private async Task<Group> ResolveGroupAsync(int roundOrdinal)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal);
         return round.TaskRounds.Single().Groups.Single();
     }

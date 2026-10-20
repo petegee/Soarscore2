@@ -9,7 +9,7 @@
 
 using System.Collections.Immutable;
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -25,6 +25,7 @@ public sealed class DeclareInstrumentsHandler(IEventStore eventStore, IClock clo
 {
     public async Task<Result<CompetitionId>> HandleAsync(DeclareInstruments command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {

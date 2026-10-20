@@ -19,6 +19,7 @@
 // re-granted. A seeding failure is a bug or a config error — StartAsync
 // propagates and the host fails fast (the ClassCorpusSeederHost precedent).
 
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Application.Auth;
 using Soarscore.Application;
 using Soarscore.Application.Commands.People;
@@ -28,12 +29,24 @@ using Soarscore.Domain.People;
 
 namespace Soarscore.Api.Auth;
 
-internal sealed class MockPersonaSeederHost(
+// CA1812: this host is never `new`-ed in code — DI activates it as an
+// IHostedService (AddHostedService<MockPersonaSeederHost>() in Composition.cs,
+// mock mode only), which the analyzer cannot see.
+[SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Activated via DI as an IHostedService (AddHostedService<MockPersonaSeederHost>() in Composition.cs, mock mode only); never directly instantiated.")]
+internal sealed partial class MockPersonaSeederHost(
     MockAuthOptions options,
     IServiceScopeFactory scopeFactory,
     IClock clock,
     ILogger<MockPersonaSeederHost> logger) : IHostedService
 {
+    // CA1873: the minted token IS the payload of this log line — StartAsync
+    // runs once per boot, one line per persona, so eager evaluation of the
+    // token is the intended behaviour, not waste. (With [LoggerMessage] the
+    // level check is already inside the generated method; an IsEnabled guard
+    // here would only duplicate it.)
+    [SuppressMessage("Performance", "CA1873:Evaluation of this argument may be expensive and unnecessary if logging is disabled",
+        Justification = "Runs once at startup, one line per persona: the minted token is the message payload itself, so evaluating it eagerly is the intended behaviour.")]
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopeFactory.CreateAsyncScope();
@@ -56,19 +69,27 @@ internal sealed class MockPersonaSeederHost(
             // Authorize button or a curl header. No mock-token endpoint, no UI
             // (NFR-3 headless); picking a persona for a run = choosing the
             // config set before start, then picking the printed token.
-            logger.LogInformation(
-                "Mock persona \"{Name}\" <{Email}> — Authorization: Bearer {Token}",
+            LogPersonaToken(
+                logger,
                 persona.Name,
                 persona.Email,
                 MockTokens.Mint(options, persona, clock.UtcNow));
         }
 
-        logger.LogInformation(
-            "Mock personas seeded: {Count} configured — sign in with POST /link-sign-in, resolve with GET /who-am-i.",
-            options.Personas.Count);
+        LogSeeded(logger, options.Personas.Count);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // CA1848/CA1873: source-generated logging — the templates and their
+    // placeholders are byte-identical to the LoggerExtensions calls they
+    // replace; the token mint (an expensive arg) now evaluates only when the
+    // level is enabled.
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Mock persona \"{Name}\" <{Email}> — Authorization: Bearer {Token}")]
+    private static partial void LogPersonaToken(ILogger logger, string Name, string Email, string Token);
+
+    [LoggerMessage(EventId = 2, Level = LogLevel.Information, Message = "Mock personas seeded: {Count} configured — sign in with POST /link-sign-in, resolve with GET /who-am-i.")]
+    private static partial void LogSeeded(ILogger logger, int Count);
 
     // Identity link first (D5's ordering — the unique (provider, subject)
     // index is the arbiter), then the persona's email (the person may already

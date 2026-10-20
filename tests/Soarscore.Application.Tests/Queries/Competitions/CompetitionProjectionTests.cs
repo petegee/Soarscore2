@@ -8,7 +8,6 @@
 // header comment for why).
 
 using Soarscore.Application.Queries.Competitions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;

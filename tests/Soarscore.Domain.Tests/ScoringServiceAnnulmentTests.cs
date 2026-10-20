@@ -115,7 +115,7 @@ public class ScoringServiceAnnulmentTests
 
         // The competitor's first attempt scores 100 raw (1x), then is annulled.
         var firstAttempt = CaptureEntry(competition, group, competitors[0], multiplier: 1);
-        firstAttempt = firstAttempt.Apply(firstAttempt.AnnulEntry("re-flew under protest", "jury", Now).Value);
+        firstAttempt = firstAttempt.Apply(Entry.AnnulEntry("re-flew under protest", "jury", Now).Value);
 
         // The replacement scores 400 raw (4x). The other competitor scores 100.
         var replacement = CaptureEntry(competition, group, competitors[0], multiplier: 4);

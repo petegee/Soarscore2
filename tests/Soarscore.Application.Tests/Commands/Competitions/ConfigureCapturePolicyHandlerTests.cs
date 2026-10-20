@@ -12,12 +12,11 @@ using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
-using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.Competitions;
-using FakePeopleQuery = Soarscore.Application.Tests.Shared.People.FakePeopleQuery;
+using Soarscore.Application.Tests.Common.Competitions;
+using FakePeopleQuery = Soarscore.Application.Tests.Common.People.FakePeopleQuery;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 
@@ -48,7 +47,7 @@ public class ConfigureCapturePolicyHandlerTests
     private static PersonSummary KnownPerson() =>
         new(PersonId.New(), "Tama Pilot", "tama@example.org", null, null, null, []);
 
-    private static IReadOnlyList<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
+    private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
         store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
 
     private static ConfigureCapturePolicyHandler Handler(FakeEventStore store, FakePeopleQuery people) =>

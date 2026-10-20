@@ -4,7 +4,7 @@
 // People/PersonLoader.cs; no next-append version is needed here since
 // RetireClassDefinition (the only mutation) is out of scope this thread.
 
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
 

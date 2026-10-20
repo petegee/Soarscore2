@@ -4,7 +4,7 @@
 // structural — no live phase means no accepted draw, so entries cannot exist.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -32,6 +32,7 @@ public sealed class PrescribeDrawHandler(IEventStore eventStore, IClock clock, I
 {
     public async Task<Result<CompetitionId>> HandleAsync(PrescribeDraw command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionId, cancellationToken);
         if (loaded.IsFailure)
         {

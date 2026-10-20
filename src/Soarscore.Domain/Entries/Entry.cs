@@ -26,6 +26,7 @@
 // write path never has to scan the Competition to find its own task.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
@@ -233,26 +234,33 @@ public sealed record Entry
     public ImmutableArray<Penalty> Penalties { get; init; } = [];
 
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
-    public static Entry Create(EntryOpened @event) => new()
+    public static Entry Create(EntryOpened @event)
     {
-        Id = @event.Id,
-        CompetitionRef = @event.CompetitionRef,
-        PhaseOrdinal = @event.PhaseOrdinal,
-        RoundOrdinal = @event.RoundOrdinal,
-        TaskRoundOrdinal = @event.TaskRoundOrdinal,
-        GroupRef = @event.GroupRef,
-        CompetitorRef = @event.CompetitorRef,
-        Role = @event.Role,
-        CountsForRoundOrdinal = @event.CountsForRoundOrdinal,
-        Reason = @event.Reason,
-        Annulment = null,
-        Flights = [],
-        Penalties = [],
-    };
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return new()
+        {
+            Id = @event.Id,
+            CompetitionRef = @event.CompetitionRef,
+            PhaseOrdinal = @event.PhaseOrdinal,
+            RoundOrdinal = @event.RoundOrdinal,
+            TaskRoundOrdinal = @event.TaskRoundOrdinal,
+            GroupRef = @event.GroupRef,
+            CompetitorRef = @event.CompetitorRef,
+            Role = @event.Role,
+            CountsForRoundOrdinal = @event.CountsForRoundOrdinal,
+            Reason = @event.Reason,
+            Annulment = null,
+            Flights = [],
+            Penalties = [],
+        };
+    }
 
     /// <summary>Inserts a new, initially empty Flight at the event's sequence.</summary>
     public Entry Apply(FlightOpened @event)
     {
+        ArgumentNullException.ThrowIfNull(@event);
+
         var flight = new Flight
         {
             Sequence = @event.Sequence,
@@ -274,18 +282,25 @@ public sealed record Entry
     }
 
     /// <summary>Appends a raw Measurement to the Flight matching <see cref="MeasurementCaptured.FlightSequence"/>.</summary>
-    public Entry Apply(MeasurementCaptured @event) =>
-        this with
+    public Entry Apply(MeasurementCaptured @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with
         {
             Flights = ReplaceFlight(
                 Flights,
                 @event.FlightSequence,
                 flight => flight with { Measurements = flight.Measurements.Add(@event.Measurement) }),
         };
+    }
 
     /// <summary>Appends an Amendment to the Measurement matching <see cref="MeasurementAmended.Metric"/> within the matching Flight.</summary>
-    public Entry Apply(MeasurementAmended @event) =>
-        this with
+    public Entry Apply(MeasurementAmended @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with
         {
             Flights = ReplaceFlight(
                 Flights,
@@ -298,12 +313,23 @@ public sealed record Entry
                         measurement => measurement with { Amendments = measurement.Amendments.Add(@event.Amendment) }),
                 }),
         };
+    }
 
     /// <summary>Records a ruling that this Entry does not count.</summary>
-    public Entry Apply(EntryAnnulled @event) => this with { Annulment = @event.Annulment };
+    public Entry Apply(EntryAnnulled @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { Annulment = @event.Annulment };
+    }
 
     /// <summary>Appends a Flight/Entry-scoped Penalty.</summary>
-    public Entry Apply(PenaltyRecorded @event) => this with { Penalties = Penalties.Add(@event.Penalty) };
+    public Entry Apply(PenaltyRecorded @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        return this with { Penalties = Penalties.Add(@event.Penalty) };
+    }
 
     // Instance decide function — WI-3 (kanban/completed/capture-a-score-steel-thread-plan.md).
     // maxLaunches arrives already resolved from the task's MaxLaunches, not
@@ -385,6 +411,8 @@ public sealed record Entry
         string? instrument = null,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(value);
+
         if (Annulment is not null)
         {
             return Result<MeasurementCaptured>.Failure(
@@ -442,7 +470,7 @@ public sealed record Entry
             {
                 return Result<MeasurementCaptured>.Failure(
                     "captureMeasurement.readingNotOnScale",
-                    $"'{value.Number?.ToString() ?? "no reading"}' is not a mark on instrument '{instrument}' — " +
+                    $"'{value.Number?.ToString(CultureInfo.InvariantCulture) ?? "no reading"}' is not a mark on instrument '{instrument}' — " +
                     "a reading is an exact member of the named tape's reading set.");
             }
 
@@ -499,6 +527,8 @@ public sealed record Entry
         string? instrument = null,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(newValue);
+
         if (Annulment is not null)
         {
             return Result<MeasurementAmended>.Failure(
@@ -565,7 +595,7 @@ public sealed record Entry
             {
                 return Result<MeasurementAmended>.Failure(
                     "amendMeasurement.readingNotOnScale",
-                    $"'{newValue.Number?.ToString() ?? "no reading"}' is not a mark on instrument '{instrument}' — " +
+                    $"'{newValue.Number?.ToString(CultureInfo.InvariantCulture) ?? "no reading"}' is not a mark on instrument '{instrument}' — " +
                     "a reading is an exact member of the named tape's reading set.");
             }
 
@@ -631,7 +661,7 @@ public sealed record Entry
         return null;
     }
 
-    // Instance decide function — WI-2 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
+    // Static decide function — WI-2 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
     // A ruling, not an infraction with a modelled cost: there is nothing to
     // validate against the class definition, and deliberately no gate on
     // task-round state (an annulment is a ruling *about* recorded data, and the
@@ -640,7 +670,7 @@ public sealed record Entry
     // semantics for a jury revising a ruling (P2 holds it true). Reason and By
     // are validated here, not in the handler, exactly as AmendMeasurement does:
     // a ruling's justification is a substantive record, not an audit breadcrumb.
-    public Result<EntryAnnulled> AnnulEntry(string reason, string by, DateTimeOffset at)
+    public static Result<EntryAnnulled> AnnulEntry(string reason, string by, DateTimeOffset at)
     {
         if (string.IsNullOrWhiteSpace(reason))
         {
@@ -675,6 +705,8 @@ public sealed record Entry
     public Result<PenaltyRecorded> RecordPenalty(
         Penalty penalty, ImmutableArray<PenaltyDefinition> penaltyDefinitions)
     {
+        ArgumentNullException.ThrowIfNull(penalty);
+
         if (Annulment is not null)
         {
             return Result<PenaltyRecorded>.Failure(

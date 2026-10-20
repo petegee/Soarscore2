@@ -9,7 +9,7 @@
 // Api boundary where the rest of the API uses ids.
 
 using System.Collections.Immutable;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -254,7 +254,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
     private static GroupScoreView MapGroupResult(
         GroupId groupRef,
         GroupResult result,
-        IReadOnlyDictionary<string, Entry> entriesByKey,
+        ImmutableDictionary<string, Entry> entriesByKey,
         ImmutableArray<ScoreTerm> scoreTerms)
     {
         // The engine's uninitialised AwaitingCapture (a default ImmutableArray —
@@ -282,9 +282,10 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         return new GroupScoreView(
             GroupRef: groupRef,
             Results: results,
-            WinnerRef: result.WinnerRef is { } winner && entriesByKey.ContainsKey(winner)
-                ? entriesByKey[winner].CompetitorRef
-                : null,
+            WinnerRef: result.WinnerRef is { } winner
+                && entriesByKey.TryGetValue(winner, out var winnerEntry)
+                    ? winnerEntry.CompetitorRef
+                    : null,
             ValidCount: result.ValidCount,
             IsAnnulled: result.IsAnnulled);
     }

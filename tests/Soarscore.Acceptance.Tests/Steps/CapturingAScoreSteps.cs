@@ -110,6 +110,7 @@ public sealed class CapturingAScoreSteps
     [Given(@"^a drawn preliminary phase with these tasks$")]
     public async Task GivenADrawnPreliminaryPhaseWithTheseTasks(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var taskRefs = table.Rows.Select(row => row["task"]).ToList();
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/draw-phase", new DrawPhase(_competitionId, taskRefs.Count, taskRefs));
@@ -262,7 +263,7 @@ public sealed class CapturingAScoreSteps
         var groupId = await ResolveGroupIdAsync(roundOrdinal, groupOrdinal);
         var url = $"/entries?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1&groupRef={groupId.Value}";
 
-        var matches = await ApiClient.GetAsync<List<EntrySummary>>(Client, url);
+        var matches = await ApiClient.GetAsync<List<EntrySummary>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
 
         matches.Should().ContainSingle(e => e.Id == _entryId);
     }
@@ -278,7 +279,7 @@ public sealed class CapturingAScoreSteps
         // observed). The truth now lives where the rule does — the adopted
         // class definition: the timing kind leaves the working time open, and
         // the model encodes that as genuine absence, a null, not a default.
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var competition = view.Competition;
 
         // The same ordinals the When step opened the entry against — phase 0,
@@ -457,7 +458,7 @@ public sealed class CapturingAScoreSteps
 
     private async Task<List<GroupScoreView>> TaskRoundResultAsync() =>
         await ApiClient.GetAsync<List<GroupScoreView>>(Client,
-            $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1");
+            new Uri($"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
 
     private async Task<GroupId> ResolveGroupIdAsync(int roundOrdinal, int groupOrdinal)
     {
@@ -467,7 +468,7 @@ public sealed class CapturingAScoreSteps
             return cached;
         }
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         var group = round.TaskRounds.Single().Groups.Single(g => g.Ordinal == groupOrdinal);

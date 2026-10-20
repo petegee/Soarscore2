@@ -1,0 +1,22 @@
+<Project>
+
+  <!-- Keep the root settings (Nullable, TreatWarningsAsErrors, AnalysisMode)
+       flowing into the test projects: a Directory.Build.props stops the walk
+       up the tree, so the parent must be imported explicitly. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+  <!-- Test-only relaxations. Each is sanctioned by the rule's own docs:
+       - CA1707: test method names use the xUnit underscore convention
+         (Method_When_Scenario); the CA1707 docs state it "is safe to suppress
+         this warning for test code".
+       - CA2007: test code is application code, not a library; per the CA2007
+         docs ASP.NET Core has no SynchronizationContext and the rule targets
+         library code.
+       - CA1515: xunit.analyzers xUnit1000 requires public test classes, and
+         xunit instantiates fixtures via reflection — test assemblies are never
+         referenced externally, so "internal" would fight the test framework. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1707;CA2007;CA1515</NoWarn>
+  </PropertyGroup>
+
+</Project>

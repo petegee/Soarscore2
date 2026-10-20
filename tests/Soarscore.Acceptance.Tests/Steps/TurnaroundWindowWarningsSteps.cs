@@ -23,7 +23,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -81,6 +80,7 @@ public sealed class TurnaroundWindowWarningsSteps
     [Given(@"^the preliminary phase is drawn with these tasks$")]
     public async Task GivenThePreliminaryPhaseIsDrawnWithTheseTasks(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var taskRefs = table.Rows.Select(row => row["task"]).ToList();
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/draw-phase", new DrawPhase(_competitionId, taskRefs.Count, taskRefs));
@@ -120,7 +120,7 @@ public sealed class TurnaroundWindowWarningsSteps
         // GET /task-round-result 200 — the field readout itself. ApiClient
         // throws below 200/above 299, so reaching the assertion IS the 200.
         _views = await ApiClient.GetAsync<List<GroupScoreView>>(Client,
-            $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1");
+            new Uri($"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
         _views.Should().ContainSingle();
         _views[0].ValidCount.Should().Be(6);
         _views[0].IsAnnulled.Should().BeFalse();
@@ -148,6 +148,7 @@ public sealed class TurnaroundWindowWarningsSteps
     [Then(@"^the group's pre-normalisation scores are$")]
     public void ThenTheGroupsPreNormalisationScoresAre(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         foreach (var row in table.Rows)
         {
             var ordinal = int.Parse(row["competitor"], CultureInfo.InvariantCulture);
@@ -159,6 +160,7 @@ public sealed class TurnaroundWindowWarningsSteps
     [Then(@"^the group's normalised scores are$")]
     public void ThenTheGroupsNormalisedScoresAre(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         // Warn-through: the winner-takes-1000 ratio is computed over the
         // recorded raws exactly as without the story — a silent clamp or
         // refusal would move every row here.
@@ -183,7 +185,7 @@ public sealed class TurnaroundWindowWarningsSteps
         if (_groupIds.TryGetValue(key, out var cached))
             return cached;
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         var group = round.TaskRounds.Single().Groups.Single(g => g.Ordinal == groupOrdinal);

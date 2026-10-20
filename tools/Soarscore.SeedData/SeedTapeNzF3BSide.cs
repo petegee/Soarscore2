@@ -41,7 +41,7 @@ using System.Collections.Immutable;
 
 namespace Soarscore.SeedData;
 
-public static class SeedTapeNzF3BSide
+internal static class SeedTapeNzF3BSide
 {
     // F3B.2.3 d read backwards — cf. SeedF3B.LandingRows, the same fifteen
     // boundaries. One rulebook table, one scale: transcribing the fused

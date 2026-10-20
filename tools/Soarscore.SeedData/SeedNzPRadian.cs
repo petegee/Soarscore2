@@ -19,7 +19,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedNzPRadian
+internal static class SeedNzPRadian
 {
     private static TaskDefinition TaskD => new()
     {

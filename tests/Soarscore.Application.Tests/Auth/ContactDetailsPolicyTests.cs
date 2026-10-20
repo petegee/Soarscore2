@@ -7,15 +7,12 @@
 // is the real ChangePersonContactDetails.
 
 using AwesomeAssertions;
-using Soarscore.Application.Auth;
 using Soarscore.Application.Auth.Policies;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.People;
 using Soarscore.Domain.People;
 using Xunit;
-
-using Soarscore.Application.Tests.Auth;
-using Soarscore.Application.Tests.Shared.People;
+using Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Auth;
 
@@ -31,7 +28,7 @@ public class ContactDetailsPolicyTests
     private static ChangePersonContactDetails Command(string? email) =>
         new(SomePerson, email is null ? null! : new ContactDetails { Email = email, Phone = "021 555" });
 
-    private static IServiceProvider Services(FakePeopleQuery? people) =>
+    private static FakeServiceProvider Services(FakePeopleQuery? people) =>
         people is null
             ? new FakeServiceProvider(new Dictionary<Type, object>())
             : new FakeServiceProvider(new Dictionary<Type, object> { [typeof(IPeopleQuery)] = people });

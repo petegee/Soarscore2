@@ -5,6 +5,13 @@
     <TargetFramework>$(SoarscoreTargetFramework)</TargetFramework>
     <RootNamespace>Soarscore.SeedData</RootNamespace>
     <IsPackable>false</IsPackable>
+    <!-- CA2007 (ConfigureAwait): standalone CLI authoring tool, not a library;
+         per the CA2007 docs the rule targets library code. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+    <!-- CA1303 (literals as localized parameters): dev-only authoring tool whose
+         console output is not localized and not exposed to end users — the
+         CA1303 docs' own suppression criteria. -->
+    <NoWarn>$(NoWarn);CA1303</NoWarn>
   </PropertyGroup>
 
   <!-- ADR-0002 §2: the seed classes are authored as C# records that emit the
@@ -16,6 +23,16 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Soarscore.Domain/Soarscore.Domain.csproj" />
+  </ItemGroup>
+
+  <!-- CA1515 makes the seed authoring surface internal to this tool, but the
+       test assemblies seed corpora and tapes through these types directly, so
+       grant them friend access. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Soarscore.Acceptance.Tests" />
+    <InternalsVisibleTo Include="Soarscore.Application.Tests" />
+    <InternalsVisibleTo Include="Soarscore.Domain.Tests" />
+    <InternalsVisibleTo Include="Soarscore.Infrastructure.Tests" />
   </ItemGroup>
 
 </Project>

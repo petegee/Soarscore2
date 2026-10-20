@@ -3,7 +3,6 @@ using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
-using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 

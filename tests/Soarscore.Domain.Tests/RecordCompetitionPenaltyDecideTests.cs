@@ -298,7 +298,7 @@ public class RecordCompetitionPenaltyDecideTests
     /// <summary>A minimal one-penalty definition (ReflightScoringTests' fixture shape)
     /// carrying <paramref name="permittedScopes"/> and optional Zero effect.</summary>
     private static ClassDefinition MakeDefinition(
-        PenaltyScope[]? permittedScopes, bool withZeroEffect = false) =>
+        ImmutableArray<PenaltyScope>? permittedScopes, bool withZeroEffect = false) =>
         new()
         {
             Name = "Synthetic",
@@ -391,7 +391,7 @@ public class RecordCompetitionPenaltyDecideTests
     {
         var gen =
             from scope in Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition)
-            from permitted in Gen.OneOfConst<PenaltyScope[]?>(
+            from permitted in Gen.OneOfConst<ImmutableArray<PenaltyScope>?>(
                 null,
                 [PenaltyScope.TaskRound],
                 [PenaltyScope.Competition],
@@ -406,7 +406,7 @@ public class RecordCompetitionPenaltyDecideTests
 
             var result = candidate.RecordPenalty(ScopedPenalty(competitorRef, scope));
 
-            var shouldSucceed = permitted is null || permitted.Contains(scope);
+            var shouldSucceed = permitted is null || permitted.Value.Contains(scope);
             result.IsSuccess.Should().Be(shouldSucceed);
             if (shouldSucceed)
             {

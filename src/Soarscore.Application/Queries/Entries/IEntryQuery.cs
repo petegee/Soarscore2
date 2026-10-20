@@ -17,9 +17,9 @@
 // globally unique (a version-7 Guid minted per stream), so when entryRef is
 // supplied it IS the complete key and competitionRef is NOT applied — the
 // pipeline, which does not yet know the entry's competition, passes default
-// and reads CompetitionRef off the returned row. The parameter sits after the
-// CancellationToken so every existing call site (positional ct included)
-// keeps compiling — the additive-only stance; callers using it pass it named.
+// and reads CompetitionRef off the returned row. entryRef sits before the
+// CancellationToken (CA1068 keeps the token last); call sites that do not
+// need it simply omit it or pass it named.
 
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -35,6 +35,6 @@ public interface IEntryQuery
         int? taskRoundOrdinal,
         GroupId? groupRef,
         CompetitorId? competitorRef,
-        CancellationToken cancellationToken = default,
-        EntryId? entryRef = null);
+        EntryId? entryRef = null,
+        CancellationToken cancellationToken = default);
 }

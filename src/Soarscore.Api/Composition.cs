@@ -36,7 +36,7 @@ using Soarscore.Infrastructure.Auth;
 
 namespace Soarscore.Api;
 
-public static class Composition
+internal static class Composition
 {
     public static WebApplication Build(string[] args)
     {
@@ -495,7 +495,10 @@ public static class Composition
     /// configuration as environment variables, not JSON. Empty is the normal
     /// case: same-origin callers need nothing, so nothing is enabled.
     /// </summary>
-    private static string[] CorsOrigins(IConfiguration configuration)
+    // CA1859: the only caller passes builder.Configuration, which is statically
+    // a ConfigurationManager — the concrete type avoids interface dispatch on
+    // every key lookup.
+    private static string[] CorsOrigins(ConfigurationManager configuration)
     {
         var origins = configuration.GetSection("Soarscore:Cors:Origins").Get<string[]>();
         if (origins is { Length: > 0 })

@@ -5,7 +5,6 @@
 // case is a real A-mapped query.
 
 using AwesomeAssertions;
-using Soarscore.Application.Auth;
 using Soarscore.Application.Auth.Policies;
 using Soarscore.Application.Queries.People;
 using Soarscore.Domain.People;

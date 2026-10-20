@@ -18,10 +18,8 @@ using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.Competitions;
-using Soarscore.Application.Shared.CompetitionClasses;
-using Soarscore.Domain.Competitions;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 

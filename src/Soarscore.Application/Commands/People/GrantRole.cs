@@ -7,7 +7,7 @@
 // stay silent.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.People;
+using Soarscore.Application.Common.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
@@ -19,6 +19,7 @@ public sealed class GrantRoleHandler(IEventStore eventStore, IClock clock, ICurr
 {
     public async Task<Result<PersonId>> HandleAsync(GrantRole command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await PersonLoader.LoadAsync(eventStore, command.PersonRef, cancellationToken);
         if (loaded.IsFailure)
         {

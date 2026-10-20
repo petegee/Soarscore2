@@ -10,7 +10,7 @@ using Soarscore.Domain;
 
 namespace Soarscore.Api.Routing;
 
-public static class EndpointRouteBuilderExtensions
+internal static class EndpointRouteBuilderExtensions
 {
     /// <summary>POST — a Command. Binds <typeparamref name="TCommand"/> from the JSON body (never the query string).</summary>
     /// <remarks>

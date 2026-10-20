@@ -61,7 +61,7 @@ using System.Collections.Immutable;
 
 namespace Soarscore.SeedData;
 
-public static class SeedTapeMeasure
+internal static class SeedTapeMeasure
 {
     // The off-scale reading is a single literal: the builder's OffTape() and
     // the stored OffTapeReading below must agree, so both name this const.

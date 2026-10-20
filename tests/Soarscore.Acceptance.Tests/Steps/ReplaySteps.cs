@@ -26,7 +26,7 @@ public sealed class ReplaySteps
     // ----------------------------------------------------------------- Given
 
     [Given(@"^the fixture corpus manifest$")]
-    public void GivenTheFixtureCorpusManifest()
+    public static void GivenTheFixtureCorpusManifest()
     {
         // Proves the loader can find tests/GliderscoreFixtures and read the
         // index.md tokenisation contract (a slug whose line contains "skipped"
@@ -107,6 +107,8 @@ public sealed class ReplaySteps
     [Then(@"^the final snapshot totals match the round-6 oracle exactly$")]
     public void ThenTheFinalSnapshotTotalsMatchExactly(Table expectedTotals)
     {
+        ArgumentNullException.ThrowIfNull(expectedTotals);
+
         // gs_01_f5k-snapshot-result-parity.md — the real F5K snapshot pin: the
         // scenario names every round-6 total, so expected-result.json cannot
         // drift silently. A placeholder-zero discard publishes different
@@ -285,6 +287,8 @@ public sealed class ReplaySteps
     [Then(@"^the GS team ladder is reproduced exactly$")]
     public void ThenTheGSTeamLadderIsReproducedExactly(Table expectedLadder)
     {
+        ArgumentNullException.ThrowIfNull(expectedLadder);
+
         // grow-corpus-team-parity-fixtures.md WI-1E — the f3j-international
         // scenario pins the GS team-ladder oracle verbatim (GS team number,
         // rank string, exact-decimal teamScore, counted pilots) so

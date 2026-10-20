@@ -12,18 +12,13 @@
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
-using Soarscore.Domain;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
-using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
-
-using Soarscore.Application.Tests.Shared.Competitions;
-using FakeClock = Soarscore.Application.Tests.Shared.Competitions.FakeClock;
-using FakeEventStore = Soarscore.Application.Tests.Shared.Competitions.FakeEventStore;
+using FakeClock = Soarscore.Application.Tests.Common.Competitions.FakeClock;
+using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 

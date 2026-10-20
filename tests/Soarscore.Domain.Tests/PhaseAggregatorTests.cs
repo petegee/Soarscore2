@@ -20,7 +20,7 @@ public class PhaseAggregatorTests
     {
         var phase = MakePhase(drops: []);
         var rounds = MakeRounds(5, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 200m, 300m, 400m, 500m });
+        var allScores = MakeScores(rounds, FiveAscendingScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -36,7 +36,7 @@ public class PhaseAggregatorTests
     {
         var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 4)]);
         var rounds = MakeRounds(5, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 200m, 300m, 400m, 500m });
+        var allScores = MakeScores(rounds, FiveAscendingScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -50,7 +50,7 @@ public class PhaseAggregatorTests
     {
         var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 6)]);
         var rounds = MakeRounds(3, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 200m, 300m });
+        var allScores = MakeScores(rounds, ThreeAscendingScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -135,7 +135,7 @@ public class PhaseAggregatorTests
     {
         var phase = MakePhase(drops: []);
         var rounds = MakeRounds(5, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 200m, 300m, 400m, 500m });
+        var allScores = MakeScores(rounds, FiveAscendingScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -175,7 +175,7 @@ public class PhaseAggregatorTests
     {
         var phase = MakePhase(drops: [ByTaskDrop(count: 1, completedAtLeast: 0, resultsAtLeast: 0)]);
         var rounds = MakeRounds(5, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 300m, 500m, 0m, 0m });
+        var allScores = MakeScores(rounds, TaskTieScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -190,7 +190,7 @@ public class PhaseAggregatorTests
         var phase = MakePhase(drops: [ByTaskDrop(count: 1, completedAtLeast: 0, resultsAtLeast: 0,
             tieBreak: DropTieBreak.Earliest)]);
         var rounds = MakeRounds(5, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 300m, 500m, 0m, 0m });
+        var allScores = MakeScores(rounds, TaskTieScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -223,7 +223,7 @@ public class PhaseAggregatorTests
     {
         var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 0)]);
         var rounds = MakeRounds(4, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 200m, 0m, 0m });
+        var allScores = MakeScores(rounds, RoundTieScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -238,7 +238,7 @@ public class PhaseAggregatorTests
         var phase = MakePhase(drops: [ByRoundDrop(count: 1, completedAtLeast: 0,
             tieBreak: DropTieBreak.Earliest)]);
         var rounds = MakeRounds(4, taskCode: "A");
-        var allScores = MakeScores(rounds, new[] { 100m, 200m, 0m, 0m });
+        var allScores = MakeScores(rounds, RoundTieScores);
 
         var result = PhaseAggregator.Aggregate("C1", phase, rounds, allScores);
 
@@ -435,6 +435,13 @@ public class PhaseAggregatorTests
         result.Aggregate.Should().Be(1600m); // A: 300. B: 600 + 700.
     }
 
+    // ------------------------------------------------------ helper data
+
+    private static readonly decimal[] FiveAscendingScores = [100m, 200m, 300m, 400m, 500m];
+    private static readonly decimal[] ThreeAscendingScores = [100m, 200m, 300m];
+    private static readonly decimal[] TaskTieScores = [100m, 300m, 500m, 0m, 0m];
+    private static readonly decimal[] RoundTieScores = [100m, 200m, 0m, 0m];
+
     // ------------------------------------------------------ helpers
 
     private static PhaseDefinition MakePhase(ImmutableArray<DropPolicy> drops, int tasksPerRound = 1) => new()
@@ -479,7 +486,7 @@ public class PhaseAggregatorTests
 
     private static RoundData MakeRound(int ordinal, ImmutableArray<TaskRoundData> taskRounds) => new(ordinal, taskRounds);
 
-    private static IReadOnlyDictionary<string, TaskRoundScore> MakeScores(
+    private static Dictionary<string, TaskRoundScore> MakeScores(
         ImmutableArray<RoundData> rounds, decimal[] scores)
     {
         var dict = new Dictionary<string, TaskRoundScore>();

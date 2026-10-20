@@ -21,6 +21,8 @@ public static class PredicateEvaluator
         Predicate predicate,
         IReadOnlyDictionary<string, MeasuredValue> measurements)
     {
+        ArgumentNullException.ThrowIfNull(measurements);
+
         return predicate switch
         {
             Comparison c => EvaluateComparison(c, measurements),

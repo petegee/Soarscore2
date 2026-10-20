@@ -14,7 +14,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedX5j
+internal static class SeedX5j
 {
     private static TaskDefinition TaskD => new()
     {

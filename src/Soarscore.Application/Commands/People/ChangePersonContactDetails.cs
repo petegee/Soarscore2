@@ -2,7 +2,7 @@
 // RenamePerson.cs — see that file for the rationale.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.People;
+using Soarscore.Application.Common.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
@@ -19,6 +19,7 @@ public sealed class ChangePersonContactDetailsHandler(IEventStore eventStore, IC
 {
     public async Task<Result<PersonId>> HandleAsync(ChangePersonContactDetails command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await PersonLoader.LoadAsync(eventStore, command.Id, cancellationToken);
         if (loaded.IsFailure)
         {
@@ -26,7 +27,7 @@ public sealed class ChangePersonContactDetailsHandler(IEventStore eventStore, IC
         }
 
         var (person, version) = loaded.Value;
-        var decision = person.ChangeContactDetails(command.Contact, clock.UtcNow);
+        var decision = Person.ChangeContactDetails(command.Contact, clock.UtcNow);
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

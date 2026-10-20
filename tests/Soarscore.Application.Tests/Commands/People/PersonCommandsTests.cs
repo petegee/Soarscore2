@@ -3,7 +3,7 @@ using Soarscore.Application.Commands.People;
 using Soarscore.Domain.People;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.People;
+using Soarscore.Application.Tests.Common.People;
 
 using Soarscore.Application.Queries.People;
 namespace Soarscore.Application.Tests.Commands.People;
@@ -12,7 +12,7 @@ public class PersonCommandsTests
 {
     private static readonly ContactDetails SampleContact = new() { Email = "pilot@example.com", HomeCity = "Auckland" };
 
-    private static IDispatcher BuildDispatcher(FakeEventStore eventStore, FakeClock clock)
+    private static Dispatcher BuildDispatcher(FakeEventStore eventStore, FakeClock clock)
     {
         var services = new Dictionary<Type, object>
         {

@@ -31,7 +31,6 @@ using Soarscore.Application.Commands.PilotGroups;
 using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
-using Soarscore.Infrastructure;
 using Soarscore.Infrastructure.People;
 using Xunit;
 

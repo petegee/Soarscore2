@@ -10,7 +10,7 @@
 using Soarscore.Domain;
 using Soarscore.Domain.PilotGroups;
 
-namespace Soarscore.Application.Shared.PilotGroups;
+namespace Soarscore.Application.Common.PilotGroups;
 
 internal static class PilotGroupLoader
 {

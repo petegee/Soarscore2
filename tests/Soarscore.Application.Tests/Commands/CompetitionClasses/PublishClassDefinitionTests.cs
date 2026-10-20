@@ -9,9 +9,9 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Application.Queries.CompetitionClasses;
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 
@@ -19,7 +19,7 @@ public class PublishClassDefinitionTests
 {
     private static readonly ClassDefinition ValidDefinition = Corpus.All[0].Definition;
 
-    private static IDispatcher BuildDispatcher(FakeEventStore eventStore, FakeClock clock)
+    private static Dispatcher BuildDispatcher(FakeEventStore eventStore, FakeClock clock)
     {
         var services = new Dictionary<Type, object>
         {

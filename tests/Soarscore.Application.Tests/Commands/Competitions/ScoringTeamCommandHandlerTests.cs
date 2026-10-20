@@ -11,9 +11,7 @@
 // against.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -21,7 +19,7 @@ using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.Competitions;
+using Soarscore.Application.Tests.Common.Competitions;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 

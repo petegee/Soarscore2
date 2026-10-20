@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Entries;

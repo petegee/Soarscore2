@@ -7,8 +7,8 @@
 // penalties are task-agnostic, and no IClock — Penalty carries no At (decision 2).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Entries;
 
@@ -22,6 +22,7 @@ public sealed class RecordEntryPenaltyHandler(IEventStore eventStore, ICurrentUs
 {
     public async Task<Result<EntryId>> HandleAsync(RecordEntryPenalty command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loadedEntry = await EntryLoader.LoadAsync(eventStore, command.EntryRef, cancellationToken);
         if (loadedEntry.IsFailure)
         {

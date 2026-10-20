@@ -9,6 +9,7 @@
 // refused asserts only that no events were produced.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Competitions;
@@ -333,7 +334,7 @@ public class ProtectScoringTeamPropertyTests
             {
                 var suffix = name[(baseName.Length + 1)..];
                 suffix.Should().MatchRegex("^[0-9]+$");
-                var n = int.Parse(suffix);
+                var n = int.Parse(suffix, CultureInfo.InvariantCulture);
                 n.Should().BeGreaterThanOrEqualTo(2);
 
                 // The base was taken (case-insensitively) and every smaller

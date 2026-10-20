@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Linq;
 using AwesomeAssertions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
@@ -332,7 +331,7 @@ public class FinaliseDecideTests
 
     private static Competition WithTeamClassification(Competition competition, bool enabled)
     {
-        var configured = competition.ConfigureTeamClassification(enabled, "CD Jane", At);
+        var configured = Competition.ConfigureTeamClassification(enabled, "CD Jane", At);
         configured.IsSuccess.Should().BeTrue(configured.Code ?? "classification configured");
         return competition.Apply(configured.Value);
     }

@@ -14,12 +14,15 @@
 // Ledger visibility only: per-scenario outcomes live in the TRX, and a red
 // run claims no coverage from this file.
 
+using System.Diagnostics.CodeAnalysis;
 using Reqnroll;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
 public static class CorpusDivergenceReport
 {
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Report rendering: emits the ledger-mode enum in its documented lowercase spelling — the same 'strict'/'ledgered' tokens the SOARSCORE_GS_LEDGER_MODE values and gs-ledger-modes.md use — into the generated TestResults report; the text is display-only, never compared, parsed or persisted case-sensitively, and no security decision reads it.")]
     public static string Write()
     {
         var corpus = FixtureLoader.ResolveCorpusDirectory();
@@ -133,7 +136,7 @@ public static class CorpusDivergenceReport
                     .OrderBy(e => e.Grain, StringComparer.Ordinal)
                     .ThenBy(e => e.Round).ThenBy(e => e.Group).ThenBy(e => e.PilotToken()))
                 {
-                    lines.Add($"{e.TriageKind,4} | {e.Grain,-11} | r{e.Round?.ToString() ?? "*"}/g{e.Group?.ToString() ?? "*"} "
+                    lines.Add($"{e.TriageKind,4} | {e.Grain,-11} | r{e.Round?.ToString(invariant) ?? "*"}/g{e.Group?.ToString(invariant) ?? "*"} "
                         + $"p{e.PilotToken(),-3} | {(e.Cells?.Count ?? 0),5} | {e.Disposition ?? "(pending)",-11} | {e.Difference} | {e.Citation}");
 
                     // gs_03 — the declared exact set beside the prose: every
@@ -301,6 +304,8 @@ public static class CorpusDivergenceReport
 [Binding]
 public sealed class CorpusDivergenceReportHook
 {
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Boundary catch in a Reqnroll AfterTestRun hook: the divergence report is visibility, never a gate, and Write() can fail in unrelated ways (file IO, a read-only CI volume, path policy, a registry-load throw) that must not fail the run it summarises; enumerating specific exception types would leave an unlisted one crashing the whole acceptance run, so the hook reports the failure's message to stderr and lets the run continue.")]
     [AfterTestRun]
     public static void AfterTestRun()
     {

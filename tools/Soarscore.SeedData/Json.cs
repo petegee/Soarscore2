@@ -26,7 +26,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SoarscoreJson
+internal static class SoarscoreJson
 {
     /// <summary>ADR-0002 §4: the input is untrusted, so nesting depth is bounded.</summary>
     public const int IngestionMaxDepth = 24;
@@ -103,4 +103,4 @@ public static class SoarscoreJson
 [JsonSerializable(typeof(UndefinedRequiresRuling))]
 [JsonSerializable(typeof(NumberOrParam))]
 [JsonSerializable(typeof(FlagOrParam))]
-public sealed partial class ClassDefinitionContext : JsonSerializerContext;
+internal sealed partial class ClassDefinitionContext : JsonSerializerContext;

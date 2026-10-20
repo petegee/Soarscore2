@@ -3,6 +3,10 @@
   <PropertyGroup>
     <TargetFramework>$(SoarscoreTargetFramework)</TargetFramework>
     <RootNamespace>Soarscore.Application</RootNamespace>
+    <!-- CA2007 (ConfigureAwait): application code, not a library. Per the CA2007
+         docs, ASP.NET Core has no SynchronizationContext, so ConfigureAwait
+         would not change behavior here; the rule is meant for libraries. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
 
   <!-- HLA "Hexagonal architecture": Application exposes ports, contains domain

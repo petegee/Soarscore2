@@ -7,7 +7,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 namespace Soarscore.Application.Tests.Queries.CompetitionClasses;
 
 public class ClassDefinitionProjectionTests

@@ -41,4 +41,15 @@ public interface IUserInfoProvider
 /// caller decides the failure code.
 /// </summary>
 public sealed class UserInfoLookupException(string message, Exception? inner = null)
-    : Exception(message, inner);
+    : Exception(message, inner)
+{
+    public UserInfoLookupException()
+        : this(string.Empty)
+    {
+    }
+
+    public UserInfoLookupException(string message)
+        : this(message, inner: null)
+    {
+    }
+}

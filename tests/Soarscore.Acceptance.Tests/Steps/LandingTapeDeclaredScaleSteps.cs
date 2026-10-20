@@ -27,7 +27,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -115,7 +114,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             Client, "/declare-instruments",
             new DeclareInstruments(_competitionId, DeclaredSet(), "cd"));
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var declared = view.Competition.DeclaredInstruments;
         declared.Should().NotBeNull();
         declared!.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
@@ -126,6 +125,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     [When(@"^each pilot flies with a 500 second flight time and these landing distances$")]
     public async Task WhenEachPilotFliesWithA500SecondFlightTimeAndTheseLandingDistances(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var group = await ResolveGroupAsync();
         group.CompetitorRefs.Should().HaveCount(6, "F3J's MinPerGroup 6 draws one group for six pilots");
 
@@ -147,6 +147,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     [When(@"^three pilots read their landings off the declared tape and two tape-measure theirs$")]
     public async Task WhenThreePilotsReadTheirLandingsOffTheDeclaredTapeAndTwoTapeMeasureTheirs(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         var group = await ResolveGroupAsync();
         group.CompetitorRefs.Should().HaveCount(6, "F5J's MinPerGroup 6 draws one group for six pilots");
 
@@ -244,7 +245,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             Client, "/correct-instrument-declaration",
             new CorrectInstrumentDeclaration(_competitionId, DeclaredSet(), "tape swapped for identical spare", "cd2"));
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var declared = view.Competition.DeclaredInstruments;
         declared.Should().NotBeNull();
         declared!.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
@@ -292,7 +293,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     public async Task ThenTheLandingRecordingReportsNoGaps()
     {
         var recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
-            Client, $"/task-round-recording?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1");
+            Client, new Uri($"/task-round-recording?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
         var group = recording.Groups.Should().ContainSingle().Subject;
         group.MetricGaps.Should().BeEmpty("a valid reading or a valid distance satisfies the landing input");
     }
@@ -303,7 +304,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         // One round, and F3J drops only from eight rounds — totals are the
         // normalised group scores.
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, $"/competition-result?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         view.Scores.Should().HaveCount(6);
         var group = await FetchGroupViewAsync();
         foreach (var score in view.Scores)
@@ -446,7 +447,7 @@ public sealed class LandingTapeDeclaredScaleSteps
 
     private async Task<Group> ResolveGroupAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         return view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1)
             .TaskRounds.Single().Groups.Should().ContainSingle().Subject;
     }
@@ -454,7 +455,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     private async Task<GroupScoreView> FetchGroupViewAsync()
     {
         var views = await ApiClient.GetAsync<List<GroupScoreView>>(
-            Client, $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1");
+            Client, new Uri($"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
         return views.Should().ContainSingle().Subject;
     }
 

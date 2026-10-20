@@ -6,6 +6,17 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <OutputType>Exe</OutputType>
+    <!-- CA1308: the steps and fixtures seed freshly-minted lowercase test data
+         (e-mail addresses, ledger/disposition tokens parsed from this repo's
+         own fixture files) every run; the values are never compared or
+         persisted case-sensitively and no security decision reads them — the
+         CA1308 docs' own suppression criteria. Uppercasing instead would
+         change what Gliderscore-fixture assertions expect. -->
+    <!-- CA1812: the LinkSignInView/WhoAmIView-style nested records are
+         System.Text.Json deserialisation targets constructed reflectively
+         from HTTP responses (the same shape the CA1812 docs describe); they
+         are never `new`-ed directly. -->
+    <NoWarn>$(NoWarn);CA1308;CA1812</NoWarn>
   </PropertyGroup>
 
   <!-- docs/plans/capture-a-score-steel-thread-plan.md WI-13: the repo's first
@@ -41,9 +52,15 @@
     <ProjectReference Include="..\..\src\Soarscore.Application\Soarscore.Application.csproj" />
     <ProjectReference Include="..\..\src\Soarscore.Infrastructure\Soarscore.Infrastructure.csproj" />
     <!-- The composition root: WebApplicationFactory<Program> hosts THIS project
-         in-process, and Program.cs's `public partial class Program` marker
+         in-process, and Program.cs's `internal partial class Program` marker
          lives here. -->
-    <ProjectReference Include="..\..\src\Soarscore.Api\Soarscore.Api.csproj" />
+    <!-- CA1515 made both entry assemblies' Program internal, and both grant
+         this project friend access, so both contribute a global-namespace
+         `Program` and a bare reference is ambiguous (CS0433). The alias keeps
+         normal global visibility for every other Api type while letting the
+         WebApplicationFactory files name the composition root's Program as
+         ApiAsm::Program. -->
+    <ProjectReference Include="..\..\src\Soarscore.Api\Soarscore.Api.csproj" Aliases="global,ApiAsm" />
     <!-- F5J and NZ Class M ALES 200 are the real corpus definitions the feature
          file's scenarios 1 and 2 publish and adopt, same choice
          EntryCaptureEventStoreTests.cs (WI-12) makes and for the same reason

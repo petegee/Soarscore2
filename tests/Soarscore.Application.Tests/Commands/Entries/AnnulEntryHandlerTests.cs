@@ -7,14 +7,13 @@
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
-using Soarscore.Application;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.Entries;
+using Soarscore.Application.Tests.Common.Entries;
 
 namespace Soarscore.Application.Tests.Commands.Entries;
 

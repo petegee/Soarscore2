@@ -39,7 +39,7 @@
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
-using Soarscore.Application.Shared.People;
+using Soarscore.Application.Common.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 

@@ -100,7 +100,7 @@ public class BackToBackWarnTests
     {
         var competition = CompetitionAdopting(SeedF5J.Definition, 12);
 
-        var result = competition.ConfigureBackToBackPolicy(allowBackToBacks: true, "CD", Now);
+        var result = Competition.ConfigureBackToBackPolicy(allowBackToBacks: true, "CD", Now);
 
         result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
         result.Value.AllowBackToBacks.Should().BeTrue();
@@ -114,11 +114,11 @@ public class BackToBackWarnTests
     {
         var competition = CompetitionAdopting(SeedF5J.Definition, 12);
 
-        var first = competition.ConfigureBackToBackPolicy(allowBackToBacks: true, "CD", Now);
+        var first = Competition.ConfigureBackToBackPolicy(allowBackToBacks: true, "CD", Now);
         first.IsSuccess.Should().BeTrue();
         competition = competition.Apply(first.Value);
 
-        var second = competition.ConfigureBackToBackPolicy(allowBackToBacks: false, "CD", Now);
+        var second = Competition.ConfigureBackToBackPolicy(allowBackToBacks: false, "CD", Now);
 
         second.IsSuccess.Should().BeTrue(second.Code ?? "reconfiguration succeeded");
         var updated = competition.Apply(second.Value);
@@ -130,9 +130,7 @@ public class BackToBackWarnTests
     [InlineData("   ")]
     public void ConfigureBackToBackPolicy_with_a_blank_by_fails_with_a_stable_code(string blankBy)
     {
-        var competition = CompetitionAdopting(SeedF5J.Definition, 12);
-
-        var result = competition.ConfigureBackToBackPolicy(allowBackToBacks: true, blankBy, Now);
+        var result = Competition.ConfigureBackToBackPolicy(allowBackToBacks: true, blankBy, Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("configureBackToBackPolicy.byBlank");
@@ -184,7 +182,7 @@ public class BackToBackWarnTests
     public void DrawPhase_with_allowed_back_to_backs_never_warns_for_them()
     {
         var competition = CompetitionAdopting(SingleTaskShouldDefinition(), 5);
-        var configured = competition.ConfigureBackToBackPolicy(allowBackToBacks: true, "CD", Now);
+        var configured = Competition.ConfigureBackToBackPolicy(allowBackToBacks: true, "CD", Now);
         configured.IsSuccess.Should().BeTrue();
         competition = competition.Apply(configured.Value);
 

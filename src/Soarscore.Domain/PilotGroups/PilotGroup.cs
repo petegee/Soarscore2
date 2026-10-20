@@ -77,28 +77,46 @@ public sealed record PilotGroup
     public DateTimeOffset? DeletedAt { get; init; }
 
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
-    public static PilotGroup Create(PilotGroupCreated @event) => new()
+    public static PilotGroup Create(PilotGroupCreated @event)
     {
-        Id = @event.Id,
-        Owner = @event.Owner,
-        Name = @event.Name,
-        Members = [.. @event.Members],
-    };
+        ArgumentNullException.ThrowIfNull(@event);
+        return new()
+        {
+            Id = @event.Id,
+            Owner = @event.Owner,
+            Name = @event.Name,
+            Members = [.. @event.Members],
+        };
+    }
 
     // One overload per non-creation event — both the domain's own fold-by-type
     // API *and* exactly what a conventional-method-discovery projection matches
     // on (Person.cs's precedent). Duplicate-add folds to no change (fold
     // tolerance under replay, the PeopleProjection Grant/Revoke precedent);
     // the *decide* still refuses it.
-    public PilotGroup Apply(PilotGroupRenamed @event) => this with { Name = @event.Name };
+    public PilotGroup Apply(PilotGroupRenamed @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { Name = @event.Name };
+    }
 
-    public PilotGroup Apply(PilotGroupMemberAdded @event) =>
-        Members.Contains(@event.PersonRef) ? this : this with { Members = Members.Add(@event.PersonRef) };
+    public PilotGroup Apply(PilotGroupMemberAdded @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return Members.Contains(@event.PersonRef) ? this : this with { Members = Members.Add(@event.PersonRef) };
+    }
 
-    public PilotGroup Apply(PilotGroupMemberRemoved @event) =>
-        this with { Members = Members.Remove(@event.PersonRef) };
+    public PilotGroup Apply(PilotGroupMemberRemoved @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { Members = Members.Remove(@event.PersonRef) };
+    }
 
-    public PilotGroup Apply(PilotGroupDeleted @event) => this with { DeletedAt = @event.At };
+    public PilotGroup Apply(PilotGroupDeleted @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return this with { DeletedAt = @event.At };
+    }
 
     /// <summary>
     /// Generic replay entry point for code that only has the closed union type,

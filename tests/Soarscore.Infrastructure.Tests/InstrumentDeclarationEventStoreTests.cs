@@ -6,19 +6,16 @@
 // handlers, raw-stream reads folded with the public Apply, no dispatcher.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
-using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -154,7 +151,7 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
         competition.DeclaredInstruments!.Instruments.Should().ContainSingle();
 
         var indexed = await fixture.EntryQuery.FindAsync(
-            competitionId, 0, 1, 1, null, null, ct);
+            competitionId, 0, 1, 1, null, null, cancellationToken: ct);
         indexed.Should().ContainSingle(e => e.Id == entryId, "the read models are untouched by instruments");
     }
 

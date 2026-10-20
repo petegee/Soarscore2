@@ -45,7 +45,6 @@ public sealed class ScoringACompetitionSteps
     private static HttpClient Client => AcceptanceFixture.Client;
 
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
-    private static readonly DateTimeOffset LaunchAt = new(2026, 1, 10, 9, 3, 12, TimeSpan.Zero);
 
     // WI-4 (kanban/completed/entry-scoped-deduct-points-penalties-inert.md):
     // no seed class declares an entry-scoped PerOccurrence deduct-points penalty
@@ -288,7 +287,7 @@ public sealed class ScoringACompetitionSteps
     [Given(@"^round (\d+) is drawn as a single group holding all (\d+) competitors$")]
     public async Task GivenRoundIsDrawnAsASingleGroupHoldingAllCompetitors(int roundOrdinal, int count)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal);
 
         round.TaskRounds.Should().ContainSingle();
@@ -637,7 +636,7 @@ public sealed class ScoringACompetitionSteps
     {
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         var url = $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={group.Id.Value}";
-        var views = await ApiClient.GetAsync<List<GroupScoreView>>(Client, url);
+        var views = await ApiClient.GetAsync<List<GroupScoreView>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
 
         views.Should().ContainSingle();
         var view = views[0];
@@ -659,7 +658,7 @@ public sealed class ScoringACompetitionSteps
     {
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         var url = $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={group.Id.Value}";
-        var views = await ApiClient.GetAsync<List<GroupScoreView>>(Client, url);
+        var views = await ApiClient.GetAsync<List<GroupScoreView>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
         var view = views.Single();
 
         var winner = _scenario1FlightTimes.MaxBy(kv => kv.Value).Key;
@@ -734,7 +733,7 @@ public sealed class ScoringACompetitionSteps
     [Then(@"^the competition leaderboard excludes competitor 1's round 3 score from their final aggregate$")]
     public async Task ThenTheCompetitionLeaderboardExcludesCompetitor1sRound3ScoreFromTheirFinalAggregate()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var score = view.Scores.Single(s => s.CompetitorRef == _competitor1);
 
         score.Disqualified.Should().BeFalse();
@@ -745,7 +744,7 @@ public sealed class ScoringACompetitionSteps
     [Then(@"^the competition leaderboard scores every competitor as the sum of rounds 1 and 2 only$")]
     public async Task ThenTheCompetitionLeaderboardScoresEveryCompetitorAsTheSumOfRounds1And2Only()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         view.Scores.Should().HaveCount(6);
 
         foreach (var score in view.Scores)
@@ -785,7 +784,7 @@ public sealed class ScoringACompetitionSteps
     [Then(@"^competitor 1's leaderboard score is 300 lower, and every other competitor's is unchanged$")]
     public async Task ThenCompetitor1sLeaderboardScoreIs300LowerAndEveryOtherCompetitorsIsUnchanged()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         foreach (var score in view.Scores)
         {
@@ -874,7 +873,7 @@ public sealed class ScoringACompetitionSteps
     [Then(@"^competitor 1's final total is still reduced by the definition's point deduction$")]
     public async Task ThenCompetitor1sFinalTotalIsStillReducedByTheDefinitionsPointDeduction()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var score = view.Scores.Single(s => s.CompetitorRef == _taskRoundZeroCompetitor);
 
         // The definition's two halves act once each (D-A4): the ZeroFlight
@@ -888,7 +887,7 @@ public sealed class ScoringACompetitionSteps
     [Then(@"^competitor 1's score is unchanged but they hold no placing$")]
     public async Task ThenCompetitor1sScoreIsUnchangedButTheyHoldNoPlacing()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         var score = view.Scores.Single(s => s.CompetitorRef == _entryDisqualifyCompetitor);
 
@@ -919,7 +918,7 @@ public sealed class ScoringACompetitionSteps
     /// <summary>Every group drawn into the round's one task-round, in draw order.</summary>
     private async Task<IReadOnlyList<Group>> ResolveGroupsAsync(int roundOrdinal)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         return round.TaskRounds.Single().Groups;
@@ -934,7 +933,7 @@ public sealed class ScoringACompetitionSteps
     private async Task<List<GroupScoreView>> FetchAllGroupViewsAsync(int roundOrdinal)
     {
         var url = $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1";
-        return await ApiClient.GetAsync<List<GroupScoreView>>(Client, url);
+        return await ApiClient.GetAsync<List<GroupScoreView>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
     }
 
     /// <summary>

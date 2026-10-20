@@ -34,6 +34,7 @@ public sealed class NumberOrParamConverter : JsonConverter<NumberOrParam>
 
     public override void Write(Utf8JsonWriter writer, NumberOrParam value, JsonSerializerOptions options)
     {
+        ArgumentNullException.ThrowIfNull(writer);
         switch (value)
         {
             case NumberOrParam.Literal literal:
@@ -80,6 +81,7 @@ public sealed class FlagOrParamConverter : JsonConverter<FlagOrParam>
 
     public override void Write(Utf8JsonWriter writer, FlagOrParam value, JsonSerializerOptions options)
     {
+        ArgumentNullException.ThrowIfNull(writer);
         switch (value)
         {
             case FlagOrParam.Literal literal:

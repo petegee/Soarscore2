@@ -17,7 +17,6 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -55,7 +54,7 @@ public sealed class CapturePolicySteps
     // ---------------------------------------------------------------- Given
 
     [Given(@"^Pete has signed in$")]
-    public void GivenPeteHasSignedIn()
+    public static void GivenPeteHasSignedIn()
     {
         // Nothing to record: the organiser's authority rides the token (D2),
         // and Pete's PersonId is only ever a target, never a guess — the

@@ -14,7 +14,6 @@
 using AwesomeAssertions;
 using Soarscore.Application;
 using Soarscore.Application.Queries.Competitions;
-using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -28,8 +27,6 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    private static readonly DateTimeOffset Now = new(2026, 9, 11, 9, 0, 0, TimeSpan.Zero);
-
     // 10-f3k — the same retirement-candidate choice CompetitionEventStoreTests
     // makes: shared container, so a definition no other test in the suite
     // expects to stay unretired.

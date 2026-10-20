@@ -54,8 +54,8 @@ public sealed class DocumentEntryQuery(IDocumentSessionFactory sessions) : IEntr
         int? taskRoundOrdinal,
         GroupId? groupRef,
         CompetitorId? competitorRef,
-        CancellationToken cancellationToken = default,
-        EntryId? entryRef = null)
+        EntryId? entryRef = null,
+        CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();
 

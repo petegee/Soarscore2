@@ -47,6 +47,7 @@ public class PilotGroupEventJsonTests
     [InlineData(typeof(PilotGroupDeleted), "pilotGroupDeleted")]
     public void Each_event_carries_its_kind_discriminator(Type eventType, string kind)
     {
+        ArgumentNullException.ThrowIfNull(eventType);
         PilotGroupEvent @event = eventType.Name switch
         {
             nameof(PilotGroupCreated) => new PilotGroupCreated(PilotGroupId.New(), PersonId.New(), "NZ Pilots", [], Now),

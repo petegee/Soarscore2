@@ -68,11 +68,17 @@ public static class FlightMetricResolution
         return refs;
     }
 
-    public static IReadOnlySet<string> ReferencedMetrics(ResolvedTask task) =>
-        ReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    public static IReadOnlySet<string> ReferencedMetrics(ResolvedTask task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        return ReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    }
 
-    public static IReadOnlySet<string> ReferencedMetrics(TaskDefinition task) =>
-        ReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    public static IReadOnlySet<string> ReferencedMetrics(TaskDefinition task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        return ReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    }
 
     /// <summary>
     /// The set of metric names referenced by any IsRecorded predicate — the
@@ -96,11 +102,17 @@ public static class FlightMetricResolution
         return refs;
     }
 
-    public static IReadOnlySet<string> IsRecordedReferencedMetrics(ResolvedTask task) =>
-        IsRecordedReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    public static IReadOnlySet<string> IsRecordedReferencedMetrics(ResolvedTask task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        return IsRecordedReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    }
 
-    public static IReadOnlySet<string> IsRecordedReferencedMetrics(TaskDefinition task) =>
-        IsRecordedReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    public static IReadOnlySet<string> IsRecordedReferencedMetrics(TaskDefinition task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        return IsRecordedReferencedMetrics(task.Score, task.ScoreNormalised, task.ValidWhen, task.FlightValidWhen);
+    }
 
     /// <summary>
     /// Resolve, apply absence semantics and interpret every flight of an
@@ -118,6 +130,9 @@ public static class FlightMetricResolution
         ResolvedTask task,
         ImmutableArray<DeclaredInstrument> declaredInstruments = default)
     {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(task);
+
         var referenced = ReferencedMetrics(task);
         var isRecordedReferenced = IsRecordedReferencedMetrics(task);
         var declaredByName = new Dictionary<string, MetricDefinition>(task.Metrics.Length, StringComparer.Ordinal);
@@ -143,7 +158,7 @@ public static class FlightMetricResolution
         Flight flight,
         IReadOnlySet<string> referenced,
         IReadOnlySet<string> isRecordedReferenced,
-        IReadOnlyDictionary<string, MetricDefinition> declaredByName,
+        Dictionary<string, MetricDefinition> declaredByName,
         ImmutableArray<DeclaredInstrument> declaredInstruments)
     {
         var resolved = MeasurementDigest.Resolve(flight);

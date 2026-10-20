@@ -6,7 +6,7 @@
 // engine's string CompetitorRef (finding 3) back to CompetitorId.
 
 using System.Collections.Immutable;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;

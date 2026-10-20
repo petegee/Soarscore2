@@ -57,11 +57,11 @@ public sealed class CompetitionRosterTests
 
         // Tama is a Competitor-role persona, not an organiser — /people refuses
         // them (the D4 narrowing); the roster must not.
-        var peopleResponse = await AuthApi.GetAsync(Tama, "/people");
+        var peopleResponse = await AuthApi.GetAsync(Tama, new Uri("/people", UriKind.RelativeOrAbsolute));
         peopleResponse.StatusCode.Should().Be(System.Net.HttpStatusCode.Forbidden);
         (await AuthApi.ProblemTitleAsync(peopleResponse)).Should().Be("auth.forbidden");
 
-        var rosterResponse = await AuthApi.GetAsync(Tama, $"/competition-roster?competitionRef={competitionId.Value}");
+        var rosterResponse = await AuthApi.GetAsync(Tama, new Uri($"/competition-roster?competitionRef={competitionId.Value}", UriKind.RelativeOrAbsolute));
         rosterResponse.EnsureSuccessStatusCode();
 
         var raw = await rosterResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
@@ -107,7 +107,7 @@ public sealed class CompetitionRosterTests
         (await AuthApi.PostAsync(Pete, "/withdraw-competitor", new WithdrawCompetitor(competitionId, competitorId)))
             .EnsureSuccessStatusCode();
 
-        var rosterResponse = await AuthApi.GetAsync(Tama, $"/competition-roster?competitionRef={competitionId.Value}");
+        var rosterResponse = await AuthApi.GetAsync(Tama, new Uri($"/competition-roster?competitionRef={competitionId.Value}", UriKind.RelativeOrAbsolute));
         rosterResponse.EnsureSuccessStatusCode();
         var view = await AuthApi.ReadAsync<CompetitionRosterView>(rosterResponse);
         view.Entries.Should().ContainSingle()
@@ -116,7 +116,8 @@ public sealed class CompetitionRosterTests
         // AuthenticatedPolicy: no token, no roster.
         await AuthAcceptanceFixture.EnsureInitializedAsync();
         var anonymous = await AuthAcceptanceFixture.Client.GetAsync(
-            $"/competition-roster?competitionRef={competitionId.Value}", TestContext.Current.CancellationToken);
+            new Uri($"/competition-roster?competitionRef={competitionId.Value}", UriKind.RelativeOrAbsolute),
+            TestContext.Current.CancellationToken);
         anonymous.StatusCode.Should().Be(System.Net.HttpStatusCode.Unauthorized);
         (await AuthApi.ProblemTitleAsync(anonymous)).Should().Be("auth.notAuthenticated");
     }

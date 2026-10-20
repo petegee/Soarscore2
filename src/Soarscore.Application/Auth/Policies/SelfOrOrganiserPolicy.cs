@@ -15,6 +15,7 @@ public sealed class SelfOrOrganiserPolicy : ICommandPolicy
 {
     public Task<AuthzOutcome> AuthorizeAsync(object command, ICurrentUser user, IServiceProvider services, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(user);
         if (!user.IsAuthenticated)
         {
             return Task.FromResult(AuthzOutcome.Deny("auth.notAuthenticated", "An authenticated principal is required."));

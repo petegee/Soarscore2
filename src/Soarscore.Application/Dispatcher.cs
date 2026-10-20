@@ -17,13 +17,18 @@
 // owner-decided enforcement point, and it is inspectable by reading the
 // pipeline class (AuthorizationPipeline.cs), not a library's source.
 
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Application.Auth;
 using Soarscore.Domain;
 
 namespace Soarscore.Application;
 
+[SuppressMessage("Design", "CA1040:Avoid empty interfaces",
+    Justification = "Deliberate compile-time marker (WI-3): constrains ICommandHandler<TCommand, TResult> to command records. A generic type constraint requires an interface or class — the attribute alternative CA1040 suggests is structurally unavailable here.")]
 public interface ICommand<TResult>;
 
+[SuppressMessage("Design", "CA1040:Avoid empty interfaces",
+    Justification = "Deliberate compile-time marker (WI-3): constrains IQueryHandler<TQuery, TResult> to query records. A generic type constraint requires an interface or class — the attribute alternative CA1040 suggests is structurally unavailable here.")]
 public interface IQuery<TResult>;
 
 public interface ICommandHandler<in TCommand, TResult>
@@ -47,11 +52,17 @@ public interface IDispatcher
 
 public sealed class Dispatcher(IServiceProvider services) : IDispatcher
 {
-    public Task<Result<TResult>> SendAsync<TResult>(ICommand<TResult> command, CancellationToken cancellationToken = default) =>
-        Invoke<TResult>(typeof(ICommandHandler<,>), command, cancellationToken);
+    public Task<Result<TResult>> SendAsync<TResult>(ICommand<TResult> command, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return Invoke<TResult>(typeof(ICommandHandler<,>), command, cancellationToken);
+    }
 
-    public Task<Result<TResult>> QueryAsync<TResult>(IQuery<TResult> query, CancellationToken cancellationToken = default) =>
-        Invoke<TResult>(typeof(IQueryHandler<,>), query, cancellationToken);
+    public Task<Result<TResult>> QueryAsync<TResult>(IQuery<TResult> query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return Invoke<TResult>(typeof(IQueryHandler<,>), query, cancellationToken);
+    }
 
     private async Task<Result<TResult>> Invoke<TResult>(Type openHandlerType, object message, CancellationToken cancellationToken)
     {

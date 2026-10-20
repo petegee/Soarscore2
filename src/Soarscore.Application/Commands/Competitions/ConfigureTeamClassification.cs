@@ -7,7 +7,7 @@
 // (ParameterBindings precedent).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -21,6 +21,7 @@ public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, I
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureTeamClassification command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {
@@ -28,7 +29,7 @@ public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, I
         }
 
         var (competition, version) = loaded.Value;
-        var decision = competition.ConfigureTeamClassification(command.Enabled, command.By, clock.UtcNow);
+        var decision = Competition.ConfigureTeamClassification(command.Enabled, command.By, clock.UtcNow);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

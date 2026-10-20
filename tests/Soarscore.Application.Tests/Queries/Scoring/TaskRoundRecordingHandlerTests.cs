@@ -12,7 +12,7 @@ using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Application.Tests.Shared.CompetitionClasses;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -22,8 +22,8 @@ using Xunit;
 
 // Shared/Competitions has a FakeEventStore of its own (BindParameterHandler
 // Tests.cs's precedent) — alias the Entries copy this file seeds with.
-using Soarscore.Application.Tests.Shared.Entries;
-using FakeEventStore = Soarscore.Application.Tests.Shared.Entries.FakeEventStore;
+using Soarscore.Application.Tests.Common.Entries;
+using FakeEventStore = Soarscore.Application.Tests.Common.Entries.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
 

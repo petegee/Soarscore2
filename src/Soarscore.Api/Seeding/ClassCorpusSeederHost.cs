@@ -27,7 +27,7 @@ using Soarscore.Application.Seeding;
 
 namespace Soarscore.Api.Seeding;
 
-public sealed class ClassCorpusSeederHost(
+internal sealed partial class ClassCorpusSeederHost(
     IConfiguration configuration,
     IServiceScopeFactory scopeFactory,
     ILogger<ClassCorpusSeederHost> logger) : IHostedService
@@ -36,8 +36,7 @@ public sealed class ClassCorpusSeederHost(
     {
         if (!configuration.GetValue("Soarscore:SeedCorpus", true))
         {
-            logger.LogInformation(
-                "Class corpus seeding disabled (Soarscore:SeedCorpus) — the catalogue will only contain what is published through the API.");
+            LogSeedingDisabled(logger);
             return;
         }
 
@@ -46,10 +45,7 @@ public sealed class ClassCorpusSeederHost(
 
         if (!Directory.Exists(directory))
         {
-            logger.LogWarning(
-                "Class corpus seeding enabled but no corpus found at {Directory} — starting with an empty class catalogue."
-                + " Ship the corpus (the Docker image copies tools/Soarscore.SeedData/json to /app/seed) or set Soarscore:SeedCorpusDirectory.",
-                directory);
+            LogCorpusMissing(logger, directory);
             return;
         }
 
@@ -69,8 +65,8 @@ public sealed class ClassCorpusSeederHost(
 
         var report = await ClassCorpusSeeder.SeedAsync(dispatcher, directory, cancellationToken);
 
-        logger.LogInformation(
-            "Class corpus seeded: {Count} definition(s) from {Directory}{Details}",
+        LogSeeded(
+            logger,
             report.Count,
             directory,
             report.Count == 0
@@ -79,4 +75,17 @@ public sealed class ClassCorpusSeederHost(
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // CA1848/CA1873: source-generated logging — the templates and their
+    // placeholders are byte-identical to the LoggerExtensions calls they
+    // replace; the arguments (the seeded-details string above) now evaluate
+    // only when the level is enabled.
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Class corpus seeding disabled (Soarscore:SeedCorpus) — the catalogue will only contain what is published through the API.")]
+    private static partial void LogSeedingDisabled(ILogger logger);
+
+    [LoggerMessage(EventId = 2, Level = LogLevel.Warning, Message = "Class corpus seeding enabled but no corpus found at {Directory} — starting with an empty class catalogue. Ship the corpus (the Docker image copies tools/Soarscore.SeedData/json to /app/seed) or set Soarscore:SeedCorpusDirectory.")]
+    private static partial void LogCorpusMissing(ILogger logger, string directory);
+
+    [LoggerMessage(EventId = 3, Level = LogLevel.Information, Message = "Class corpus seeded: {Count} definition(s) from {Directory}{Details}")]
+    private static partial void LogSeeded(ILogger logger, int Count, string Directory, string Details);
 }

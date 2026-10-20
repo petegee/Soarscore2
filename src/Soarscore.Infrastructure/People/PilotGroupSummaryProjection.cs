@@ -54,6 +54,7 @@ using JasperFx.Events.Projections;
 using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Soarscore.Infrastructure.People;
 
@@ -66,14 +67,23 @@ namespace Soarscore.Infrastructure.People;
 /// Marten). Public so the WI-6 store-backed tests can name it in
 /// DropDocumentsAsync (an operator's action, IStoreFixture's contract).
 /// </summary>
+// CA1002: the member collection stays a List<Guid> — System.Text.Json (Marten's
+// serializer) cannot deserialize a ReadOnlyCollection<Guid> (no parameterless or
+// singular parameterized constructor; verified by round-trip repro), so the
+// persisted document shape requires the List.
+[SuppressMessage("Design", "CA1002:Do not expose generic lists",
+    Justification = "Marten-persisted document; List<Guid> is required for round-trip")]
 public sealed record PilotGroupSummaryDocument(Guid Id, Guid OwnerId, string Name, List<Guid> MemberIds)
 {
     /// <summary>The key is the group's stream id, plain Guid — the same
     /// stream-id-as-id derivation every summary projection's LoadCurrentAsync
     /// uses, without the strong-typed-id seam (a Guid key needs none: the
     /// shared contract's Guid identity overload addresses it directly).</summary>
-    public static PilotGroupSummaryDocument From(PilotGroupSummary row) =>
-        new(row.Id.Value, row.Owner.Value, row.Name, row.Members.Select(m => m.Value).ToList());
+    public static PilotGroupSummaryDocument From(PilotGroupSummary row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return new(row.Id.Value, row.Owner.Value, row.Name, row.Members.Select(m => m.Value).ToList());
+    }
 
     public PilotGroupSummary ToSummary() =>
         new(new PilotGroupId(Id), new PersonId(OwnerId), Name, MemberIds.Select(g => new PersonId(g)).ToList());

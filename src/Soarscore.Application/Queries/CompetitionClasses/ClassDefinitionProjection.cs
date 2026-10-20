@@ -4,7 +4,7 @@
 // population, which no single stream can answer for itself — mirrors
 // People/PeopleProjection.cs exactly.
 
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Application.Queries.CompetitionClasses;

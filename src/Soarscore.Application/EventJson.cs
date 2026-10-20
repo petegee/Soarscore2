@@ -71,6 +71,9 @@ public sealed class DecimalAsStringConverter : JsonConverter<decimal>
             ? decimal.Parse(reader.GetString()!, CultureInfo.InvariantCulture)
             : reader.GetDecimal();
 
-    public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToString(CultureInfo.InvariantCulture));
+    }
 }

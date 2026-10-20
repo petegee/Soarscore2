@@ -15,8 +15,8 @@
 // the flight zeroes (5.5.11.7 e), it does not pend
 // (add-recorded-predicate.md WI-3).
 
+using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
@@ -28,7 +28,6 @@ using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -48,6 +47,8 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
 
     // ---------------------------------------------------------------- setup
 
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Test-data seeding only: lowercases the e-mail addresses of the people this test freshly registers; the values flow solely into the handlers and store created within this same test run, and no security or casing-sensitive decision reads them.")]
     private static async Task<(CompetitionId CompetitionId, List<CompetitorId> Competitors)> SetUpAsync(
         IStoreFixture fixture, string name, int competitors, int rounds)
     {

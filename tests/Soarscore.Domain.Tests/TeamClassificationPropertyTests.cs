@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Competitions;
@@ -149,6 +150,8 @@ public class TeamClassificationPropertyTests
             .Be(expected.Count == 0 ? null : expected.Min(c => c.Placing));
     }
 
+    [SuppressMessage("Security", "CA5394:Do not use insecure randomness",
+        Justification = "Seeded, deterministic Random for reproducible property tests; randomness is not used for any security decision.")]
     private static ImmutableArray<T> Shuffled<T>(IEnumerable<T> items, Random rnd) =>
         items.OrderBy(_ => rnd.Next()).ToImmutableArray();
 

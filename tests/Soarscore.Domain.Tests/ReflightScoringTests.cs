@@ -156,7 +156,7 @@ public class ReflightScoringTests
         var (competition, competitors, group) = BuildCompetition(definition);
 
         var original = OpenEntry(competition, group, competitors[0], ReflightRole.Original, 100m);
-        original = original.Apply(original.AnnulEntry("withdrawn ruling", "jury", Now).Value);
+        original = original.Apply(Entry.AnnulEntry("withdrawn ruling", "jury", Now).Value);
         var entitled = OpenEntry(competition, group, competitors[0], ReflightRole.Entitled, 250m);
 
         var result = ScoringService.ScoreCompetition(competition, Entries(original, entitled));

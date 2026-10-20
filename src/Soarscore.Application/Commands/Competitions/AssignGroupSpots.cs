@@ -16,7 +16,7 @@
 // (AppendReflightGroup, ICommand<GroupId>).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -43,6 +43,7 @@ public sealed class AssignGroupSpotsHandler(IEventStore eventStore, IClock clock
     public async Task<Result<GroupId>> HandleAsync(
         AssignGroupSpots command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {

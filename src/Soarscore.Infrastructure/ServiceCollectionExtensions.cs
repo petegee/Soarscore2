@@ -50,6 +50,7 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddSoarscoreInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(configuration);
         var store = configuration["Soarscore:Store"] ?? configuration["SOARSCORE_STORE"];
         var selected = store switch
         {
@@ -72,6 +73,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddSoarscoreInfrastructure(
         this IServiceCollection services, IConfiguration configuration, SoarscoreStore store)
     {
+        ArgumentNullException.ThrowIfNull(configuration);
         var connectionString = configuration.GetConnectionString("Soarscore")
             ?? configuration["SOARSCORE_CONNECTION_STRING"]
             ?? throw new InvalidOperationException(

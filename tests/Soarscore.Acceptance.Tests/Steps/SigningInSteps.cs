@@ -181,7 +181,7 @@ public sealed class SigningInSteps
         // The 409 linked nothing: the refused identity still resolves to an
         // authenticated-but-unlinked caller — nobody's person, no roles.
         var view = await AuthApi.ReadAsync<WhoAmIView>(
-            await AuthApi.GetAsync(TestJwt.ForIdentity(_secondProviderSub, _newcomerEmail, "Aroha"), "/who-am-i"));
+            await AuthApi.GetAsync(TestJwt.ForIdentity(_secondProviderSub, _newcomerEmail, "Aroha"), new Uri("/who-am-i", UriKind.RelativeOrAbsolute)));
 
         view.IsAuthenticated.Should().BeTrue();
         view.PersonId.Should().BeNull();
@@ -192,7 +192,7 @@ public sealed class SigningInSteps
     public async Task ThenWhoAmIResolvesTheNewcomerToThatPersonHoldingNoRoles()
     {
         var view = await AuthApi.ReadAsync<WhoAmIView>(
-            await AuthApi.GetAsync(TestJwt.ForIdentity(_newcomerSub, _newcomerEmail, "Aroha"), "/who-am-i"));
+            await AuthApi.GetAsync(TestJwt.ForIdentity(_newcomerSub, _newcomerEmail, "Aroha"), new Uri("/who-am-i", UriKind.RelativeOrAbsolute)));
 
         view.IsAuthenticated.Should().BeTrue();
         view.PersonId.Should().Be(_newcomerPersonId);
@@ -200,10 +200,10 @@ public sealed class SigningInSteps
     }
 
     [Then(@"^/who-am-i shows Nova holding the Organiser role$")]
-    public async Task ThenWhoAmIShowsNovaHoldingTheOrganiserRole()
+    public static async Task ThenWhoAmIShowsNovaHoldingTheOrganiserRole()
     {
         var view = await AuthApi.ReadAsync<WhoAmIView>(
-            await AuthApi.GetAsync(TestJwt.ForPerson(AuthActors.Bootstrap), "/who-am-i"));
+            await AuthApi.GetAsync(TestJwt.ForPerson(AuthActors.Bootstrap), new Uri("/who-am-i", UriKind.RelativeOrAbsolute)));
 
         view.IsAuthenticated.Should().BeTrue();
         view.PersonId.Should().NotBeNull();

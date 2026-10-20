@@ -11,7 +11,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-public static class SeedF3F
+internal static class SeedF3F
 {
     // ---- Task S, Speed -----------------------------------------------------
     // The inverted task, as F3B Task C is. A raw zero is the FASTEST time in the

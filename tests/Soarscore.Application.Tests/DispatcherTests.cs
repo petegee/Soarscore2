@@ -1,5 +1,4 @@
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Domain;
 using Xunit;
 
@@ -33,7 +32,7 @@ public class DispatcherTests
     public async Task SendAsync_resolves_and_invokes_the_registered_command_handler()
     {
         var services = new Dictionary<Type, object> { [typeof(ICommandHandler<Echo, string>)] = new EchoHandler() };
-        IDispatcher dispatcher = new Dispatcher(new FakeServiceProvider(services));
+        Dispatcher dispatcher = new Dispatcher(new FakeServiceProvider(services));
 
         var result = await dispatcher.SendAsync(new Echo("hello"), TestContext.Current.CancellationToken);
 
@@ -45,7 +44,7 @@ public class DispatcherTests
     public async Task QueryAsync_resolves_and_invokes_the_registered_query_handler()
     {
         var services = new Dictionary<Type, object> { [typeof(IQueryHandler<CountLetters, int>)] = new CountLettersHandler() };
-        IDispatcher dispatcher = new Dispatcher(new FakeServiceProvider(services));
+        Dispatcher dispatcher = new Dispatcher(new FakeServiceProvider(services));
 
         var result = await dispatcher.QueryAsync(new CountLetters("glider"), TestContext.Current.CancellationToken);
 
@@ -56,7 +55,7 @@ public class DispatcherTests
     [Fact]
     public async Task SendAsync_with_no_registered_handler_throws()
     {
-        IDispatcher dispatcher = new Dispatcher(new FakeServiceProvider(new Dictionary<Type, object>()));
+        Dispatcher dispatcher = new Dispatcher(new FakeServiceProvider(new Dictionary<Type, object>()));
 
         await FluentActions.Awaiting(() => dispatcher.SendAsync(new Echo("hello")))
             .Should().ThrowAsync<InvalidOperationException>();

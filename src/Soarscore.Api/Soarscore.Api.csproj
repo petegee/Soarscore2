@@ -3,6 +3,11 @@
   <PropertyGroup>
     <TargetFramework>$(SoarscoreTargetFramework)</TargetFramework>
     <RootNamespace>Soarscore.Api</RootNamespace>
+    <!-- CA2007 (ConfigureAwait): the ASP.NET Core host itself — application
+         code, not a library. Per the CA2007 docs, ASP.NET Core has no
+         SynchronizationContext, so ConfigureAwait would not change behavior
+         here; the rule is meant for libraries. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
 
   <!-- LADR-0003 "Web / API host": ASP.NET Core Minimal APIs, MapCommand/MapQuery
@@ -33,6 +38,17 @@
 
   <ItemGroup>
     <None Include="appsettings.Development.json" />
+  </ItemGroup>
+
+  <!-- CA1515: the host assembly's public surface went internal — the host is
+       not a library. The acceptance suite names the internal Program marker
+       (WebApplicationFactory<Program>) and drives Composition.Build and
+       TapeCatalogueHost directly, and the architecture tests build the app
+       through Composition.Build too — these two friendships keep that legal
+       (the same mechanism Soarscore.Application/Soarscore.Domain use). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Soarscore.Acceptance.Tests" />
+    <InternalsVisibleTo Include="Soarscore.Architecture.Tests" />
   </ItemGroup>
 
 </Project>

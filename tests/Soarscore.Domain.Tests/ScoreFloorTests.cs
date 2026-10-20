@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;

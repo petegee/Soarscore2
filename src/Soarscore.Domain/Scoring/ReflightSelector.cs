@@ -16,7 +16,6 @@
 // if worse (`Entitled` → EntitledScores), every other pilot takes the better
 // of their two attempts (`Filler` → OthersScore).
 
-using Soarscore.Domain;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -35,8 +34,11 @@ public static class ReflightSelector
     /// defined here so both call sites (ScoreCompetition, ScoreTaskRound) use
     /// the identical format (WI-6b, WI-7).
     /// </summary>
-    public static string EntryKey(Entry entry) =>
-        $"{entry.CompetitorRef}|{entry.Id}";
+    public static string EntryKey(Entry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return $"{entry.CompetitorRef}|{entry.Id}";
+    }
 
     /// <summary>
     /// Is this shape of live roles for one competitor legal? Either a single
@@ -44,11 +46,14 @@ public static class ReflightSelector
     /// reflight-role entry — the two shapes the reflight rules describe.
     /// Anything else (two same-role entries, three or more) is a corruption.
     /// </summary>
-    public static bool ShapePermits(IReadOnlyList<ReflightRole> roles) =>
-        roles.Count == 1
-        || (roles.Count == 2
-            && roles.Count(r => r == ReflightRole.Original) == 1
-            && roles.Count(r => r != ReflightRole.Original) == 1);
+    public static bool ShapePermits(IReadOnlyList<ReflightRole> roles)
+    {
+        ArgumentNullException.ThrowIfNull(roles);
+        return roles.Count == 1
+            || (roles.Count == 2
+                && roles.Count(r => r == ReflightRole.Original) == 1
+                && roles.Count(r => r != ReflightRole.Original) == 1);
+    }
 
     /// <summary>
     /// The destination-aware shape law (reflight-aggregate-destination.md WI-1,
@@ -76,6 +81,8 @@ public static class ReflightSelector
     /// </summary>
     public static bool ShapePermits(int roundOrdinal, IReadOnlyList<(ReflightRole Role, int? CountsFor)> liveEntries)
     {
+        ArgumentNullException.ThrowIfNull(liveEntries);
+
         foreach (var (role, countsFor) in liveEntries)
         {
             if (countsFor is not { } destination)
@@ -119,6 +126,9 @@ public static class ReflightSelector
         ReflightRule rule,
         ReflightSelection? ruledSelection = null)
     {
+        ArgumentNullException.ThrowIfNull(candidates);
+        ArgumentNullException.ThrowIfNull(rule);
+
         if (candidates.Count == 1)
         {
             return Result<decimal>.Success(candidates[0].Score);
@@ -158,7 +168,7 @@ public static class ReflightSelector
                 "This class is silent on which of a competitor's attempts counts when a re-flight "
                 + "is flown; a CD ruling is required, and none has been recorded."),
             _ => throw new ArgumentOutOfRangeException(
-                nameof(selection), selection, "Unknown ReflightSelection."),
+                nameof(rule), selection, "Unknown ReflightSelection."),
         };
     }
 }

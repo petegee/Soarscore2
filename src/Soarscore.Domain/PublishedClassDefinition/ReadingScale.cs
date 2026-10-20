@@ -14,6 +14,7 @@
 // inclusive-upper-bound reading the award table itself uses.
 
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace Soarscore.Domain.PublishedClassDefinition;
 
@@ -133,6 +134,8 @@ public static class TapeComposition
         string? metricUnit,
         ImmutableArray<LookupRow> awardRows)
     {
+        ArgumentNullException.ThrowIfNull(tape);
+
         if (tape.Marks.IsDefaultOrEmpty)
         {
             return Result<ComposedReadingScale>.Failure(
@@ -225,8 +228,12 @@ public static class TapeComposition
     public static Result<ComposedReadingScale> Compose(
         ReadingScale tape,
         MetricDefinition metric,
-        LookupTerm awardTable) =>
-        Compose(tape, metric.Unit, awardTable.Rows);
+        LookupTerm awardTable)
+    {
+        ArgumentNullException.ThrowIfNull(metric);
+        ArgumentNullException.ThrowIfNull(awardTable);
+        return Compose(tape, metric.Unit, awardTable.Rows);
+    }
 
     /// <summary>
     /// Resolve one reading through the pairing. Composes first, so a
@@ -248,8 +255,12 @@ public static class TapeComposition
         ReadingScale tape,
         MetricDefinition metric,
         LookupTerm awardTable,
-        decimal reading) =>
-        Resolve(tape, metric.Unit, awardTable.Rows, reading);
+        decimal reading)
+    {
+        ArgumentNullException.ThrowIfNull(metric);
+        ArgumentNullException.ThrowIfNull(awardTable);
+        return Resolve(tape, metric.Unit, awardTable.Rows, reading);
+    }
 
     // ------------------------------------------------------------ private
 
@@ -284,7 +295,7 @@ public static class TapeComposition
 
         var below = owner >= 0 ? awardRows[owner].Points : awardRows[^1].Points;
         var above = owner >= 0 && owner + 1 < awardRows.Length
-            ? awardRows[owner + 1].Points.ToString()
+            ? awardRows[owner + 1].Points.ToString(CultureInfo.InvariantCulture)
             : "no award — beyond the award table";
         return Result<ReadingAward>.Failure(
             "tapeComposition.straddledBand",
@@ -332,7 +343,7 @@ public static class TapeComposition
 
             var below = owner >= 0 ? awardRows[owner].Points : awardRows[^1].Points;
             var above = owner >= 0 && owner + 1 < awardRows.Length
-                ? awardRows[owner + 1].Points.ToString()
+                ? awardRows[owner + 1].Points.ToString(CultureInfo.InvariantCulture)
                 : "no award — beyond the award table";
             return Result<ReadingAward>.Failure(
                 "tapeComposition.straddledBand",

@@ -11,7 +11,7 @@ using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.People;
+using Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Commands.People;
 
@@ -33,7 +33,7 @@ public class RoleCommandsHandlerTests
         return (store, id, new FakePeopleQuery());
     }
 
-    private static IReadOnlyList<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
+    private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
         store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event).ToList();
 
     // ---- GrantRole ----------------------------------------------------------

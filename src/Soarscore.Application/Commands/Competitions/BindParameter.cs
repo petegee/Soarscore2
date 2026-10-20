@@ -10,7 +10,7 @@
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -30,6 +30,7 @@ public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery ent
 {
     public async Task<Result<CompetitionId>> HandleAsync(BindParameter command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {
@@ -53,7 +54,7 @@ public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery ent
         if (command.PhaseOrdinal is { } phaseOrdinal && command.RoundOrdinal is { } roundOrdinal)
         {
             var entries = await entryQuery.FindAsync(
-                command.CompetitionRef, phaseOrdinal, roundOrdinal, null, null, null, cancellationToken);
+                command.CompetitionRef, phaseOrdinal, roundOrdinal, null, null, null, cancellationToken: cancellationToken);
             roundHasEntries = entries.Count > 0;
         }
 

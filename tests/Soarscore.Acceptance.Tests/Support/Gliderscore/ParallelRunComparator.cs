@@ -94,9 +94,7 @@
 
 using Soarscore.Application;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
-using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
@@ -246,6 +244,12 @@ public static class ParallelRunComparator
         IEventStore eventStore,
         HttpClient client)
     {
+        ArgumentNullException.ThrowIfNull(fixture);
+        ArgumentNullException.ThrowIfNull(ledger);
+        ArgumentNullException.ThrowIfNull(outcome);
+        ArgumentNullException.ThrowIfNull(eventStore);
+        ArgumentNullException.ThrowIfNull(client);
+
         // Single-task scope guard, same as the parity compare: the oracle key
         // embeds GS's TaskNo, so the fixture must carry exactly one.
         var taskNos = fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().ToList();

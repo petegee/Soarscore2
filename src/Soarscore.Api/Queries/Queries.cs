@@ -7,13 +7,15 @@ using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Application.Queries.Tapes;
 using Soarscore.Application.Tapes;
-using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Api.Queries;
 
-public static class Queries
+// CA1724: the type was named `Queries`, clashing with its own containing
+// namespace Soarscore.Api.Queries; the verb-named extension method
+// (MapQueries) is the actual surface, so the type now names its role.
+internal static class QueryEndpoints
 {
     // Verbs, never nouns (high-level-architecture.md "intent-based").
     public static WebApplication MapQueries(this WebApplication app)

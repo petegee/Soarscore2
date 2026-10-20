@@ -30,7 +30,7 @@ namespace Soarscore.SeedData;
 /// The notation's band block. Bands are cumulative and adjacent bands must meet;
 /// this list carries the join, so no writer states a lower bound at all.
 /// </summary>
-public sealed class Bands
+internal sealed class Bands
 {
     private readonly ImmutableArray<Band>.Builder _bands = ImmutableArray.CreateBuilder<Band>();
     private NumberOrParam? _cursor;
@@ -67,7 +67,7 @@ public sealed class Bands
 // ------------------------------------------------------------------- row lists
 
 /// <summary>The notation's lookup block. Rows ascend; only the last may be unbounded.</summary>
-public sealed class Rows
+internal sealed class Rows
 {
     private readonly ImmutableArray<LookupRow>.Builder _rows = ImmutableArray.CreateBuilder<LookupRow>();
 
@@ -106,7 +106,7 @@ public sealed class Rows
 /// beside the metric and always kind-matched by construction: a Number metric
 /// can only assume a decimal, a Flag metric a bool.
 /// </summary>
-public static class Metric
+internal static class Metric
 {
     public static MetricDefinition Number(
         string name, string unit, RoundingMode mode, decimal precision, bool declaredBeforeLaunch = false,
@@ -131,7 +131,7 @@ public static class Metric
 // ------------------------------------------------------------------ parameters
 
 /// <summary>One <c>param</c> line of notation §3, one call. A null default is `no default` (F12).</summary>
-public static class Params
+internal static class Params
 {
     public static Parameter Number(
         string name,
@@ -172,7 +172,7 @@ public static class Params
 // ------------------------------------------------------------------ predicates
 
 /// <summary>The notation's predicate grammar: a comparison, or <c>all(…)</c>.</summary>
-public static class Predicate
+internal static class Predicate
 {
     public static Comparison LessThan(string metric, decimal value) => Cmp(metric, Comparator.LessThan, value);
 
@@ -218,7 +218,7 @@ public static class Predicate
 // ----------------------------------------------------------------- score terms
 
 /// <summary>The notation's five score terms, one call each.</summary>
-public static class ScoreTerm
+internal static class ScoreTerm
 {
     public static RateTerm Rate(
         string metric, decimal rate, NumberOrParam? cap = null, CapScope capScope = CapScope.PerFlight) =>
@@ -240,7 +240,7 @@ public static class ScoreTerm
 
 // ------------------------------------------------------------------ intrinsics
 
-public static class Intrinsic
+internal static class Intrinsic
 {
     /// <summary>
     /// The one intrinsic flight fact (F6): which launch this flight was, 1-based.

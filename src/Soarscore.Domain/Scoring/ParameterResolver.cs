@@ -27,6 +27,17 @@ public sealed class UnresolvedParameterException : Exception
     {
         ParameterName = parameterName;
     }
+
+    public UnresolvedParameterException()
+        : this(string.Empty)
+    {
+    }
+
+    public UnresolvedParameterException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+        ParameterName = string.Empty;
+    }
 }
 
 /// <summary>
@@ -110,6 +121,8 @@ public static class ParameterResolver
         IReadOnlyDictionary<string, MeasuredValue> bindings,
         ImmutableArray<Parameter> declaredParameters)
     {
+        ArgumentNullException.ThrowIfNull(task);
+
         return new ResolvedTask(
             Code: task.Code,
             Name: task.Name,
@@ -140,6 +153,8 @@ public static class ParameterResolver
     /// </summary>
     public static bool TaskReferencesParameter(TaskDefinition task, string parameterName)
     {
+        ArgumentNullException.ThrowIfNull(task);
+
         if (References(task.Timing.WorkingTime, parameterName)) return true;
         if (References(task.Timing.PreparationTime, parameterName)) return true;
         if (References(task.Timing.MaxLaunches, parameterName)) return true;
@@ -266,6 +281,8 @@ public static class ParameterResolver
         IReadOnlyDictionary<string, MeasuredValue> bindings,
         ImmutableArray<Parameter> declaredParameters)
     {
+        ArgumentNullException.ThrowIfNull(group);
+
         return new ResolvedGroupConstraint(
             MinPerGroup: Resolve(group.MinPerGroup, bindings, declaredParameters),
             MinValidResults: group.MinValidResults,

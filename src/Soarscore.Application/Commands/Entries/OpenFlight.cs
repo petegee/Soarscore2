@@ -20,8 +20,8 @@
 // about launch timing declare a metric instead. The only timestamp is IClock's.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Entries;
 
@@ -37,6 +37,7 @@ public sealed class OpenFlightHandler(IEventStore eventStore, IClock clock, ICur
 {
     public async Task<Result<EntryId>> HandleAsync(OpenFlight command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loadedEntry = await EntryLoader.LoadAsync(eventStore, command.EntryRef, cancellationToken);
         if (loadedEntry.IsFailure)
         {

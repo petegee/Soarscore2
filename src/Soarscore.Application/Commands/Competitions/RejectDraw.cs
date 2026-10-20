@@ -7,7 +7,7 @@
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -20,6 +20,7 @@ public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQ
 {
     public async Task<Result<CompetitionId>> HandleAsync(RejectDraw command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {
@@ -36,7 +37,7 @@ public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQ
         {
             var liveOrdinal = competition.Phases.Single().Ordinal;
             var entries = await entryQuery.FindAsync(
-                command.CompetitionRef, liveOrdinal, null, null, null, null, cancellationToken);
+                command.CompetitionRef, liveOrdinal, null, null, null, null, cancellationToken: cancellationToken);
             phaseHasEntries = entries.Count > 0;
         }
 

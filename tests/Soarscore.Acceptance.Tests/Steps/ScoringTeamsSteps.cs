@@ -36,6 +36,7 @@
 // placing sum, best individual placing, and every member's contribution
 // state — after every single capture, not just at the checkpoints.
 
+using System.Globalization;
 using AwesomeAssertions;
 using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
@@ -45,7 +46,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -90,7 +90,7 @@ public sealed class ScoringTeamsSteps
     private static readonly (int Round, int Competitor)[] LastNine =
         [(4, 6), (3, 4), (1, 5), (4, 2), (3, 1), (3, 3), (4, 5), (3, 6), (4, 4)];
 
-    private CompetitionId _competitionId = default;
+    private CompetitionId _competitionId;
     private int _rounds;
 
     private readonly List<CompetitorId> _competitors = [];
@@ -159,6 +159,7 @@ public sealed class ScoringTeamsSteps
     [Given(@"^the scoring teams are defined with these memberships$")]
     public async Task GivenTheScoringTeamsAreDefinedWithTheseMemberships(Table table)
     {
+        ArgumentNullException.ThrowIfNull(table);
         foreach (var row in table.Rows)
         {
             var name = row["team"];
@@ -170,7 +171,7 @@ public sealed class ScoringTeamsSteps
                 _teams.Add((name, []));
             }
 
-            var competitorRef = Competitor(int.Parse(row["competitor"]));
+            var competitorRef = Competitor(int.Parse(row["competitor"], CultureInfo.InvariantCulture));
             var contributes = row["contributes"] == "yes";
 
             await ApiClient.PostCommandAsync<CompetitionId>(
@@ -263,7 +264,7 @@ public sealed class ScoringTeamsSteps
     public async Task ThenTheProtectionDiagnosticsNameThePairedCompetitorsInAllRounds(int rounds)
     {
         var view = await ApiClient.GetAsync<DrawProtectionDiagnosticsView>(
-            Client, $"/draw-diagnostics?competitionRef={_competitionId.Value}");
+            Client, new Uri($"/draw-diagnostics?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         view.Violations.Should().HaveCount(rounds);
         view.Violations.Select(v => v.RoundOrdinal).Should().Equal(Enumerable.Range(1, rounds));
@@ -470,10 +471,10 @@ public sealed class ScoringTeamsSteps
     private CompetitorId Competitor(int ordinal) => _competitors[ordinal - 1];
 
     private async Task<CompetitionScoreView> LeaderboardAsync() =>
-        await ApiClient.GetAsync<CompetitionScoreView>(Client, $"/competition-result?competitionRef={_competitionId.Value}");
+        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private async Task<TeamStandingsView> StandingsAsync() =>
-        await ApiClient.GetAsync<TeamStandingsView>(Client, $"/competition-team-result?competitionRef={_competitionId.Value}");
+        await ApiClient.GetAsync<TeamStandingsView>(Client, new Uri($"/competition-team-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private async Task<GroupId> ResolveGroupIdAsync(int roundOrdinal)
     {
@@ -483,7 +484,7 @@ public sealed class ScoringTeamsSteps
             return cached;
         }
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, $"/competition?id={_competitionId.Value}");
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         var group = round.TaskRounds.Single().Groups.Single();
@@ -661,7 +662,7 @@ public sealed class ScoringTeamsSteps
     }
 
     private static TeamContributionState StateOf(
-        IReadOnlyDictionary<CompetitorId, CompetitorFinalScoreView> rows,
+        Dictionary<CompetitorId, CompetitorFinalScoreView> rows,
         (CompetitorId Ref, bool Contributes) member,
         HashSet<CompetitorId> chosen)
     {

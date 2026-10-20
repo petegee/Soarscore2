@@ -12,7 +12,7 @@
 // Annulment is the full ruling or null; penalties are out of scope.
 
 using System.Collections.Immutable;
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;

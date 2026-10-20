@@ -75,6 +75,8 @@ public static class RankingEngine
         PromotionRule? promotion,
         TieBreakContext tieBreaks)
     {
+        ArgumentNullException.ThrowIfNull(tieBreaks);
+
         // 1. Remove disqualified competitors.
         var active = scores
             .Where(s => !s.Disqualified)

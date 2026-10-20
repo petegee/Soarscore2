@@ -12,7 +12,6 @@
 // phase and naming who was promoted is not the competition being over, and this
 // property is what pins that distinction.
 
-using System.Collections.Immutable;
 using CsCheck;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain;

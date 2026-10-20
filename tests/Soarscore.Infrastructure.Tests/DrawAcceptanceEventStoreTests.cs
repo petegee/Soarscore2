@@ -32,7 +32,6 @@ using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Infrastructure;
 using Soarscore.SeedData;
 using Xunit;
 
@@ -51,7 +50,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
     // fixture's real store exactly as Composition.cs registers them — the
     // Dispatcher resolves each command's handler reflectively, so what runs is
     // production's dispatch path, not a hand-wired handler call.
-    private static IDispatcher CreateDispatcher(IStoreFixture fixture)
+    private static Dispatcher CreateDispatcher(IStoreFixture fixture)
     {
         var clock = new SystemClock();
         var services = new ServiceCollection();
@@ -71,7 +70,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
 
     // ----------------------------------------------------------------- setup
 
-    private static async Task<CompetitionId> CreateCompetitionAsync(IDispatcher dispatcher, string name)
+    private static async Task<CompetitionId> CreateCompetitionAsync(Dispatcher dispatcher, string name)
     {
         var published = await dispatcher.SendAsync(new PublishClassDefinition(F5JDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
@@ -84,7 +83,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         return created.Value;
     }
 
-    private static async Task<PersonId> RegisterPersonAsync(IDispatcher dispatcher, string email)
+    private static async Task<PersonId> RegisterPersonAsync(Dispatcher dispatcher, string email)
     {
         var registered = await dispatcher.SendAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
@@ -94,7 +93,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         return registered.Value;
     }
 
-    private static async Task<CompetitorId> RegisterCompetitorAsync(IDispatcher dispatcher, CompetitionId competitionId, string email)
+    private static async Task<CompetitorId> RegisterCompetitorAsync(Dispatcher dispatcher, CompetitionId competitionId, string email)
     {
         var personId = await RegisterPersonAsync(dispatcher, email);
         var registered = await dispatcher.SendAsync(new RegisterCompetitor(competitionId, personId), Ct);
@@ -103,13 +102,13 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         return registered.Value;
     }
 
-    private static async Task DrawAsync(IDispatcher dispatcher, CompetitionId competitionId)
+    private static async Task DrawAsync(Dispatcher dispatcher, CompetitionId competitionId)
     {
         var drawn = await dispatcher.SendAsync(new DrawPhase(competitionId, 1), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
     }
 
-    private static async Task AcceptAsync(IDispatcher dispatcher, CompetitionId competitionId)
+    private static async Task AcceptAsync(Dispatcher dispatcher, CompetitionId competitionId)
     {
         var accepted = await dispatcher.SendAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");

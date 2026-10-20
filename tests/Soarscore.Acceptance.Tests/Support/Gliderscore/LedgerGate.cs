@@ -5,6 +5,8 @@
 // pending entries); this file only renders the evidence. Everything here is
 // corpus-side: no store, no HTTP.
 
+using System.Globalization;
+
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
 public static class LedgerGate
@@ -26,6 +28,10 @@ public static class LedgerGate
     public static string FixtureDivergenceExplanation(
         GliderscoreFixture fixture, IReadOnlyList<DivergenceEntry> pending, ComparisonReport report)
     {
+        ArgumentNullException.ThrowIfNull(fixture);
+        ArgumentNullException.ThrowIfNull(pending);
+        ArgumentNullException.ThrowIfNull(report);
+
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
 
         var lines = new List<string>
@@ -80,6 +86,9 @@ public static class LedgerGate
     public static string UnwitnessedExplanation(
         GliderscoreFixture fixture, IReadOnlyList<DivergenceEntry> unwitnessed)
     {
+        ArgumentNullException.ThrowIfNull(fixture);
+        ArgumentNullException.ThrowIfNull(unwitnessed);
+
         var lines = new List<string>
         {
             $"STALE LEDGER on '{fixture.Slug}' — {unwitnessed.Count} pending ledgered divergence(s) cover NO "
@@ -88,7 +97,7 @@ public static class LedgerGate
         };
 
         lines.AddRange(unwitnessed.Select(d =>
-            $"  {d.Grain} r{d.Round?.ToString() ?? "*"}/g{d.Group?.ToString() ?? "*"} p{d.PilotToken()} "
+            $"  {d.Grain} r{d.Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}/g{d.Group?.ToString(CultureInfo.InvariantCulture) ?? "*"} p{d.PilotToken()} "
             + $"[{SafeKind(d)}; expects {Expectation(d)}]: "
             + FirstSentence(d.Reason)));
 
@@ -101,6 +110,9 @@ public static class LedgerGate
     public static string ScopeBreakExplanation(
         GliderscoreFixture fixture, IReadOnlyList<string> breaks)
     {
+        ArgumentNullException.ThrowIfNull(fixture);
+        ArgumentNullException.ThrowIfNull(breaks);
+
         var lines = new List<string>
         {
             $"STALE DOCUMENTARY LEDGER on '{fixture.Slug}' — {breaks.Count} unsupported-comparison entr(ies) "
@@ -127,6 +139,8 @@ public static class LedgerGate
     /// </summary>
     public static string PairDivergenceExplanation(IReadOnlyList<ParallelRunDifferenceEntry> pending)
     {
+        ArgumentNullException.ThrowIfNull(pending);
+
         var lines = new List<string>
         {
             $"PARALLEL RUN DIVERGES FROM GLIDERSCORE — {pending.Count} pending triaged difference(s) in strict "
@@ -139,7 +153,7 @@ public static class LedgerGate
         lines.AddRange(pending
             .OrderBy(e => e.Grain, StringComparer.Ordinal)
             .ThenBy(e => e.Round).ThenBy(e => e.Group).ThenBy(e => e.PilotToken())
-            .Select(e => $"{e.TriageKind,4} | {e.Grain,-11} | r{e.Round?.ToString() ?? "*"}/g{e.Group?.ToString() ?? "*"} "
+            .Select(e => $"{e.TriageKind,4} | {e.Grain,-11} | r{e.Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}/g{e.Group?.ToString(CultureInfo.InvariantCulture) ?? "*"} "
                 + $"p{e.PilotToken(),-3} | {(e.Cells?.Count ?? 0),5} | {e.Disposition ?? "(pending)",-11} | {FirstSentence(e.Difference)} | "
                 + FirstSentence(e.Citation)));
 

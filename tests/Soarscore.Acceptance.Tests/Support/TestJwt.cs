@@ -48,7 +48,12 @@ public static class TestJwt
     public static readonly string SigningKeyBase64 =
         Convert.ToBase64String(Enumerable.Range(1, 64).Select(i => (byte)i).ToArray());
 
-    public static string ForPerson(AuthPersona persona) => Mint($"mock|{persona.Slug}", persona.Email, persona.Name);
+    public static string ForPerson(AuthPersona persona)
+    {
+        ArgumentNullException.ThrowIfNull(persona);
+
+        return Mint($"mock|{persona.Slug}", persona.Email, persona.Name);
+    }
 
     /// <summary>
     /// A token for an ad-hoc identity the seeder has never seen — the
@@ -59,8 +64,12 @@ public static class TestJwt
     public static string ForIdentity(string sub, string? email, string? name) => Mint(sub, email, name);
 
     /// <summary>A second IdP's token for the same human: different provider/subject, same email (D5's email-match arm).</summary>
-    public static string ForSecondProvider(AuthPersona persona) =>
-        Mint($"google-oauth2|{persona.Slug}-alt", persona.Email, persona.Name);
+    public static string ForSecondProvider(AuthPersona persona)
+    {
+        ArgumentNullException.ThrowIfNull(persona);
+
+        return Mint($"google-oauth2|{persona.Slug}-alt", persona.Email, persona.Name);
+    }
 
     /// <summary>
     /// A token whose email claim is present but NOT verified (security review

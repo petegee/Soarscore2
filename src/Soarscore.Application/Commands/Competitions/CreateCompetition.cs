@@ -17,7 +17,7 @@
 // by grep) — EvaluatorVersion below is a simple stable literal for this
 // thread; choosing its real long-term source is a separate decision.
 
-using Soarscore.Application.Shared.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -38,6 +38,7 @@ public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock cloc
 
     public async Task<Result<CompetitionId>> HandleAsync(CreateCompetition command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var classStreamId = ClassDefinitionStreamId.From(command.ClassContentHash);
         var read = await eventStore.ReadStreamAsync(classStreamId, 0, cancellationToken);
         if (read.IsFailure)

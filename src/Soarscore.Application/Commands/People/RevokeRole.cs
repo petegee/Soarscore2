@@ -19,7 +19,7 @@
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
-using Soarscore.Application.Shared.People;
+using Soarscore.Application.Common.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
@@ -32,6 +32,7 @@ public sealed class RevokeRoleHandler(IEventStore eventStore, IPeopleQuery peopl
 {
     public async Task<Result<PersonId>> HandleAsync(RevokeRole command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await PersonLoader.LoadAsync(eventStore, command.PersonRef, cancellationToken);
         if (loaded.IsFailure)
         {

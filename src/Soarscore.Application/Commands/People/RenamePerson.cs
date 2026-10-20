@@ -3,7 +3,7 @@
 // decide → append with ExpectedVersion.Exact(version).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.People;
+using Soarscore.Application.Common.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
@@ -22,6 +22,7 @@ public sealed class RenamePersonHandler(IEventStore eventStore, IClock clock, IC
 {
     public async Task<Result<PersonId>> HandleAsync(RenamePerson command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await PersonLoader.LoadAsync(eventStore, command.Id, cancellationToken);
         if (loaded.IsFailure)
         {
@@ -29,7 +30,7 @@ public sealed class RenamePersonHandler(IEventStore eventStore, IClock clock, IC
         }
 
         var (person, version) = loaded.Value;
-        var decision = person.Rename(command.Name, clock.UtcNow);
+        var decision = Person.Rename(command.Name, clock.UtcNow);
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

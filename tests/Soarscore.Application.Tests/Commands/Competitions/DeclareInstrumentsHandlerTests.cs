@@ -7,15 +7,13 @@
 // that a refusal appends nothing.
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Commands.Competitions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 
-using Soarscore.Application.Tests.Shared.Competitions;
+using Soarscore.Application.Tests.Common.Competitions;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 

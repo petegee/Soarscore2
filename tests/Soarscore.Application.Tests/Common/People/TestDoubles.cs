@@ -8,7 +8,7 @@ using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 
-namespace Soarscore.Application.Tests.Shared.People;
+namespace Soarscore.Application.Tests.Common.People;
 
 internal sealed class FakeClock(DateTimeOffset now) : IClock
 {

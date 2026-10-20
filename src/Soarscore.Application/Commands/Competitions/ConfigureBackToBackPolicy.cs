@@ -4,7 +4,7 @@
 // last-wins, the log is the audit trail.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Shared.Competitions;
+using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -18,6 +18,7 @@ public sealed class ConfigureBackToBackPolicyHandler(IEventStore eventStore, ICl
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureBackToBackPolicy command, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(command);
         var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
         if (loaded.IsFailure)
         {
@@ -25,7 +26,7 @@ public sealed class ConfigureBackToBackPolicyHandler(IEventStore eventStore, ICl
         }
 
         var (competition, version) = loaded.Value;
-        var decision = competition.ConfigureBackToBackPolicy(command.AllowBackToBacks, command.By, clock.UtcNow);
+        var decision = Competition.ConfigureBackToBackPolicy(command.AllowBackToBacks, command.By, clock.UtcNow);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

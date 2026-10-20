@@ -29,6 +29,8 @@ public static class MeasurementDigest
     /// </summary>
     public static ResolvedMeasurements Resolve(Flight flight)
     {
+        ArgumentNullException.ThrowIfNull(flight);
+
         var metrics = new Dictionary<string, MeasuredValue>();
         Dictionary<string, string>? instruments = null;
 

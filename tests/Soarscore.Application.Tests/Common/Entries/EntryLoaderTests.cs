@@ -5,13 +5,12 @@
 // exercised indirectly through GetPerson/GetCompetition today.
 
 using AwesomeAssertions;
-using Soarscore.Application.Shared.Entries;
-using Soarscore.Domain;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Xunit;
 
-namespace Soarscore.Application.Tests.Shared.Entries;
+namespace Soarscore.Application.Tests.Common.Entries;
 
 public class EntryLoaderTests
 {

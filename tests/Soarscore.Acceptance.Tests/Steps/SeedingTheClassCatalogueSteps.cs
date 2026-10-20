@@ -37,7 +37,7 @@ public sealed class SeedingTheClassCatalogueSteps
     public async Task WhenTheClassCatalogueIsQueried()
     {
         _catalogue = await ApiClient.GetAsync<IReadOnlyList<ClassDefinitionSummary>>(
-            AcceptanceFixture.Client, "/class-definitions");
+            AcceptanceFixture.Client, new Uri("/class-definitions", UriKind.RelativeOrAbsolute));
     }
 
     [Then(@"^every seed class is listed under its content hash$")]

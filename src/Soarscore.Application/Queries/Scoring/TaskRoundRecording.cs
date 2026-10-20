@@ -41,8 +41,8 @@
 
 using System.Collections.Immutable;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Shared.Competitions;
-using Soarscore.Application.Shared.Entries;
+using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -204,8 +204,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
             roundOrdinal: query.RoundOrdinal,
             taskRoundOrdinal: query.TaskRoundOrdinal,
             groupRef: query.GroupRef,
-            competitorRef: null,
-            cancellationToken);
+            competitorRef: null, cancellationToken: cancellationToken);
 
         var entries = new Dictionary<EntryId, Entry>(summaries.Count);
         foreach (var summary in summaries)

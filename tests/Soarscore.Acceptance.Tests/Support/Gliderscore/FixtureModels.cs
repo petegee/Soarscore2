@@ -16,8 +16,9 @@
 // ARE used — FixtureLoader deserialises it with those, so what gets posted to
 // /publish-class-definition is exactly what the Api would bind.
 
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
@@ -64,12 +65,12 @@ public sealed record ScheduleTablesTable(
     F3KTaskByRoundTable? F3KTaskByRound = null,
     F5KTaskAndRefHeightByRoundTable? F5KTaskAndRefHeightByRound = null);
 
-public sealed record F3KTaskByRoundTable(F3KTaskRow[] Rows);
+public sealed record F3KTaskByRoundTable(IReadOnlyList<F3KTaskRow> Rows);
 
 /// <summary>One F3KTaskByRound row: round → GS task code ("G", "A(1)", …).</summary>
 public sealed record F3KTaskRow(int RoundNo, string Task);
 
-public sealed record F5KTaskAndRefHeightByRoundTable(F5KTaskAndRefHeightRow[] Rows);
+public sealed record F5KTaskAndRefHeightByRoundTable(IReadOnlyList<F5KTaskAndRefHeightRow> Rows);
 
 /// <summary>
 /// One F5KTaskandRefHeightByRound row: round → GS task code ("A"–"E") and that
@@ -105,11 +106,18 @@ public sealed record DurFamilyRow(
     int DurFlightPenalty)
 {
     /// <summary>Convenience accessor — competition.json nests family rows under "familyRows". Null when absent (F3K fixtures carry no Dur row).</summary>
-    public static DurFamilyRow? Of(CompetitionFile competition) => competition.FamilyRows.Dur;
+    public static DurFamilyRow? Of(CompetitionFile competition)
+    {
+        ArgumentNullException.ThrowIfNull(competition);
+
+        return competition.FamilyRows.Dur;
+    }
 }
 
 public sealed record EntriesFile(CompPilotsTable CompPilots, PilotsTable Pilots);
 
+[SuppressMessage("Performance", "CA1819:Properties should not return arrays",
+    Justification = "Test-support data carrier: the deserialised CompPilots rows array is consumed with array syntax (.Rows.Length) by RecordingAGliderscoreFixtureSteps — a file outside this change's scope — so widening the property to IReadOnlyList<CompPilotRow> would break that caller; the array is deserialised once by System.Text.Json and never mutated or reassigned.")]
 public sealed record CompPilotsTable(CompPilotRow[] Rows);
 
 /// <summary>
@@ -122,10 +130,12 @@ public sealed record CompPilotsTable(CompPilotRow[] Rows);
 /// </summary>
 public sealed record CompPilotRow(int PilotNo, int? Team, bool? OmitFromTeamScore);
 
-public sealed record PilotsTable(PilotRow[] Rows);
+public sealed record PilotsTable(IReadOnlyList<PilotRow> Rows);
 
 public sealed record PilotRow(int PilotNo, string FirstName, string LastName);
 
+[SuppressMessage("Performance", "CA1819:Properties should not return arrays",
+    Justification = "Test-support data carrier: the deserialised Scores rows array flows into an array-typed helper outside this change's scope (SlotArmSelfCheck(ScoresRow[]) in RecordingAGliderscoreFixtureSteps) as well as sequence consumers, so widening the property to IReadOnlyList<ScoresRow> would break that caller; the array is deserialised once by System.Text.Json and never mutated or reassigned.")]
 public sealed record ScoresRawFile(ScoresRow[] Rows);
 
 /// <summary>
@@ -176,6 +186,8 @@ public sealed record ExpectedScoresFile(Dictionary<string, ExpectedCell> Scores)
 /// <summary>Keyed "{TaskNo}/{RoundNo}/{GroupNo}/{ReFlightNo}/{PilotNo}" per keyFormat.</summary>
 public sealed record ExpectedCell(decimal RawScore, decimal NormalisedScore);
 
+[SuppressMessage("Performance", "CA1819:Properties should not return arrays",
+    Justification = "Test-support data carrier: the deserialised Ranks array is read with array syntax (.Ranks.Length) by Comparator and ParallelRunComparator — files outside this change's scope — so widening the property to IReadOnlyList<ExpectedRank> would break those callers; the array is deserialised once by System.Text.Json and never mutated or reassigned.")]
 public sealed record ExpectedResultFile(
     ExpectedRank[] Ranks,
     // gs_01_f5k-snapshot-result-parity.md — the snapshot/result-oracle contract.
@@ -342,6 +354,8 @@ public sealed record DivergenceEntry(
     /// alternative. Throws on any other token: a typo must not silently
     /// change what the entry claims.
     /// </summary>
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Ledger-token parsing: lowercases the divergences.json-authored 'kind' token so the exhaustive switch matches the four legal spellings (numeric, excludedOracleCell, syntheticSlot, unsupportedComparison) regardless of the fixture author's casing; the invariant-cased form is compared only against those literals in this accessor, an unknown token throws naming the entry, and nothing case-sensitive or security-relevant consumes it.")]
     public string KindNormalized => (Kind ?? "numeric").ToLowerInvariant() switch
     {
         "numeric" => "numeric",
@@ -371,7 +385,7 @@ public sealed record DivergenceEntry(
         if (Ours is null || Expected is null)
         {
             throw new InvalidOperationException(
-                $"Ledger entry ({Grain} r{Round?.ToString() ?? "*"}/g{Group?.ToString() ?? "*"} "
+                $"Ledger entry ({Grain} r{Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}/g{Group?.ToString(CultureInfo.InvariantCulture) ?? "*"} "
                 + $"p{PilotToken()}) claims kind 'numeric' but pins no values — a numeric difference "
                 + "must pin both SoarScore (ours) and GliderScore (expected) exact-decimal values.");
         }
@@ -402,6 +416,8 @@ public sealed record DivergenceEntry(
     /// </summary>
     public bool CoversMismatch(GrainMismatch mismatch)
     {
+        ArgumentNullException.ThrowIfNull(mismatch);
+
         if (KindNormalized is not "numeric")
         {
             return false;
@@ -423,6 +439,8 @@ public sealed record DivergenceEntry(
     /// <summary>True for a permanent-by-design entry (never fails strict mode);
     /// throws on any token other than pending/permanent — a typo must not
     /// silently demote an entry to pending.</summary>
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Ledger-token parsing: lowercases the divergences.json-authored 'disposition' token so the exhaustive switch matches the two legal spellings (\"pending\"/\"permanent\") regardless of the fixture author's casing; the invariant-cased form is compared only against those literals in this accessor, an unknown token throws naming the entry, and the disposition is a triage label, never a security decision.")]
     public bool Permanent => (Disposition ?? "pending").ToLowerInvariant() switch
     {
         "pending" => false,

@@ -113,8 +113,13 @@ public sealed record PenaltyDefinition
     /// adoption pipeline rejects an empty list (check 20) because it could never
     /// be recorded. Read generically, never branched per class (NFR-1).
     /// kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-1.
+    ///
+    /// ImmutableArray rather than PenaltyScope[] (CA1819: properties should not
+    /// return arrays). The canonical JSON form is unchanged: null is omitted
+    /// (WhenWritingNull), a populated value is written as a JSON array of scope
+    /// names in the same order.
     /// </summary>
-    public PenaltyScope[]? PermittedScopes { get; init; }
+    public ImmutableArray<PenaltyScope>? PermittedScopes { get; init; }
 }
 
 public sealed record RoundComposition

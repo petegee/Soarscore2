@@ -21,6 +21,8 @@
 
 namespace Soarscore.Domain.PublishedClassDefinition;
 
+using System.Diagnostics.CodeAnalysis;
+
 // NOTE (LADR-0003, spike finding 1). Neither union carries [JsonPolymorphic],
 // and neither can: System.Text.Json throws NotSupportedException at
 // configuration time the moment a type declares polymorphism metadata AND a
@@ -29,6 +31,8 @@ namespace Soarscore.Domain.PublishedClassDefinition;
 // 9-19% of the artefact and rather more of its readability.
 
 /// <summary>A number, or a reference to a declared <see cref="Parameter"/>.</summary>
+[SuppressMessage("Design", "CA1034:Nested types should not be visible",
+    Justification = "Deliberate discriminated-union shape (LADR-0003, ADR-0002): the nested Literal/Ref records have private protected constructors, so the union base is the sole point of instantiation; un-nesting would collide Literal/Ref across the two unions.")]
 public abstract record NumberOrParam
 {
     private protected NumberOrParam() { }
@@ -50,6 +54,8 @@ public abstract record NumberOrParam
 }
 
 /// <summary>A flag, or a reference to a declared <see cref="Parameter"/>.</summary>
+[SuppressMessage("Design", "CA1034:Nested types should not be visible",
+    Justification = "Deliberate discriminated-union shape (LADR-0003, ADR-0002): the nested Literal/Ref records have private protected constructors, so the union base is the sole point of instantiation; un-nesting would collide Literal/Ref across the two unions.")]
 public abstract record FlagOrParam
 {
     private protected FlagOrParam() { }
