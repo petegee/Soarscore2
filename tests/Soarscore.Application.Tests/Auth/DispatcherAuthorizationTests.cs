@@ -11,6 +11,8 @@
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.People;
+using Soarscore.Application.Queries.CompetitionClasses;
+using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.People;
 using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain;
@@ -168,5 +170,40 @@ public class DispatcherAuthorizationTests
 
         result.IsSuccess.Should().BeTrue();
         handler.Invoked.Should().BeTrue();
+    }
+
+    // widen-audit-endpoint-to-person-and-class-streams.md: the audit reads are
+    // gated, not Authenticated. The empty store makes "past the gate" visible as
+    // the handler's notFound rather than auth.forbidden.
+    private static Dispatcher AuditDispatcher(ICurrentUser user)
+    {
+        var services = new Dictionary<Type, object>();
+        var provider = new FakeServiceProvider(services);
+        var store = new Soarscore.Application.Tests.Common.Entries.FakeEventStore();
+        services[typeof(IAuthorizationPipeline)] = new AuthorizationPipeline(user, provider);
+        services[typeof(IQueryHandler<GetPersonEventLog, EventLogStreamView>)] = new GetPersonEventLogHandler(store);
+        services[typeof(IQueryHandler<GetClassDefinitionEventLog, EventLogStreamView>)] = new GetClassDefinitionEventLogHandler(store);
+        return new Dispatcher(provider);
+    }
+
+    [Fact]
+    public async Task The_person_audit_log_is_self_or_organiser()
+    {
+        var self = new FakeCurrentUser(IsAuthenticated: true, PersonId: PersonId.New(), HeldRoles: [PersonRole.Competitor]);
+        var ct = TestContext.Current.CancellationToken;
+
+        (await AuditDispatcher(self).QueryAsync(new GetPersonEventLog(self.PersonId!.Value), ct)).Code.Should().Be("person.notFound");
+        (await AuditDispatcher(self).QueryAsync(new GetPersonEventLog(PersonId.New()), ct)).Code.Should().Be("auth.forbidden");
+        (await AuditDispatcher(Organiser).QueryAsync(new GetPersonEventLog(PersonId.New()), ct)).Code.Should().Be("person.notFound");
+    }
+
+    [Fact]
+    public async Task The_class_definition_audit_log_is_organiser_only()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var query = new GetClassDefinitionEventLog("0000000000000000000000000000000000000000000000000000000000000000");
+
+        (await AuditDispatcher(Competitor).QueryAsync(query, ct)).Code.Should().Be("auth.forbidden");
+        (await AuditDispatcher(Organiser).QueryAsync(query, ct)).Code.Should().Be("classDefinition.notFound");
     }
 }

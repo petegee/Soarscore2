@@ -390,3 +390,8 @@ See CLAUDE.md house-keeping rule 5.
   Line numbers drift: re-list with the command in the `.editorconfig` header after
   flipping `MA0051` to `warning` locally. Each split is a refactor with no behaviour
   change — the existing test suites are the safety net.
+
+- [ ] Person/class audit-log coverage gaps. `/person-event-log` and `/class-definition-event-log`
+  (widen-audit-endpoint-to-person-and-class-streams) have no route-level/acceptance test of the
+  `includePayload` query-string binding, no unit test of the summariser branches beyond
+  `RoleGranted`/`ClassDefinitionRetired`, and `wwwroot/integrators-guide.html` does not mention them.

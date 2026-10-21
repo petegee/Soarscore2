@@ -19,6 +19,11 @@ to `SelfOrOrganiserPolicy` (`CommandPolicyTable.cs:123-129`), so a bound client
 can no longer read the whole people read model. The remaining over-grant is the
 `Authenticated` competition/roster/event-log surface, still unscoped.)
 
+(2026-10-21: the person and class-definition audit logs
+(`GetPersonEventLog`, `GetClassDefinitionEventLog`) are gated by
+`SelfOrOrganiserPolicy` / `OrganiserPolicy` from the start, so they are not
+part of the remaining `Authenticated` over-grant.)
+
 ## Why it matters
 
 A scoring-rig client is properly narrowed by the capture policy (AllowList on

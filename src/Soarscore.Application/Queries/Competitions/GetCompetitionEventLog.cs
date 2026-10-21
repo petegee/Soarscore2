@@ -5,8 +5,10 @@
 // events are invisible to that fold) are answerable here.
 //
 // Scope (owner decisions, 2026-09-11): the competition stream plus every entry
-// stream. People and class-definition streams stay out; person names are
-// resolved through IPeopleQuery only to label events. ReadAllAsync is
+// stream. People and class-definition streams stay out of *this* query — they
+// are read by the sibling GetPersonEventLog / GetClassDefinitionEventLog
+// (kanban/completed/widen-audit-endpoint-to-person-and-class-streams.md);
+// person names are resolved through IPeopleQuery only to label events. ReadAllAsync is
 // deliberately not used — the log is assembled per stream, ordered by stream
 // version within each, competition stream first. Every event carries its
 // store append time (RecordedAt), so a cross-stream timeline is
@@ -37,8 +39,8 @@ public sealed record CompetitionEventLogView(
     ImmutableArray<EventLogStreamView> Streams);
 
 /// <summary>
-/// One stream's events. <see cref="Kind"/> is <c>competition</c> or
-/// <c>entry</c>; <see cref="Label"/> names the entry stream (competitor and
+/// One stream's events. <see cref="Kind"/> is <c>competition</c>,
+/// <c>entry</c>, <c>person</c> or <c>classDefinition</c>; <see cref="Label"/> names the entry stream (competitor and
 /// task-round) and is null for the competition stream. Events are in stream
 /// version order; each carries its own <c>RecordedAt</c>, but the response does
 /// not interleave the streams into one timeline.
@@ -144,7 +146,7 @@ public sealed class GetCompetitionEventLogHandler(
             new CompetitionEventLogView(query.Id, competition.Name, streams.ToImmutable()));
     }
 
-    private static EventLogStreamView StreamView(
+    internal static EventLogStreamView StreamView(
         Guid streamId,
         string kind,
         string? label,

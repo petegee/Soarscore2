@@ -40,6 +40,8 @@ internal static class QueryEndpoints
         app.MapQuery<FindCompetitions, IReadOnlyList<CompetitionSummary>>("/competitions");
         app.MapQuery<GetCompetition, CompetitionView>("/competition");
         app.MapQuery<GetCompetitionEventLog, CompetitionEventLogView>("/competition-event-log");
+        app.MapQuery<GetPersonEventLog, EventLogStreamView>("/person-event-log");
+        app.MapQuery<GetClassDefinitionEventLog, EventLogStreamView>("/class-definition-event-log");
         app.MapQuery<GetCompetitionRoster, CompetitionRosterView>("/competition-roster");
 
         app.MapQuery<FindEntries, IReadOnlyList<EntrySummary>>("/entries");

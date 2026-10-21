@@ -24,6 +24,7 @@ using System.Text.Json.Serialization;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
+using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Application.Queries.Competitions;
@@ -133,6 +134,20 @@ public static class EventLogSummariser
             MeasurementAmended e => $"Flight {e.FlightSequence}: {e.Metric} amended to {Value(e.Amendment.NewValue)} — {e.Amendment.Reason}",
             EntryAnnulled e => $"Entry annulled by {e.Annulment.By}: {e.Annulment.Reason}",
             Soarscore.Domain.Entries.PenaltyRecorded e => $"Penalty recorded ({e.Penalty.Scope}): {e.Penalty.InfractionType}",
+
+            // Person stream — authority and identity changes. Deliberately no
+            // contact values or identity subjects in the summary line.
+            PersonRegistered e => $"Person \"{e.Name}\" registered",
+            PersonRenamed e => $"Renamed to \"{e.Name}\"",
+            ContactDetailsChanged => "Contact details changed",
+            ClubAffiliationChanged e => e.Club is null ? "Club affiliation cleared" : "Club affiliation changed",
+            RoleGranted e => $"Role {e.Role} granted",
+            RoleRevoked e => $"Role {e.Role} revoked",
+            IdentityLinked e => $"Identity linked via {e.Provider}",
+
+            // Class-definition stream.
+            ClassDefinitionPublished e => $"Class definition \"{e.Definition.Name}\" published",
+            ClassDefinitionRetired e => $"Class definition retired: {e.Reason}",
 
             // Unknown kinds summarise to nothing — name-only, never an error.
             _ => null,

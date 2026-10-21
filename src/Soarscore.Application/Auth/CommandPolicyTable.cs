@@ -112,6 +112,11 @@ public static class CommandPolicyTable
         [typeof(FindCompetitions)] = new AuthenticatedPolicy(),
         [typeof(GetCompetition)] = new AuthenticatedPolicy(),
         [typeof(GetCompetitionEventLog)] = new AuthenticatedPolicy(),
+        // widen-audit-endpoint-to-person-and-class-streams.md: the audit reads
+        // outside a competition. Person: GetPerson's gate (the stream holds
+        // identity/contact data). Class: organiser-only (actor audit data).
+        [typeof(GetPersonEventLog)] = new SelfOrOrganiserPolicy(),
+        [typeof(GetClassDefinitionEventLog)] = new OrganiserPolicy(),
         // ui_competition-roster-read.md: the D4 default (any authenticated
         // caller) — names for non-organisers. The view carries display names
         // only: no contact details, no club, no identity links.

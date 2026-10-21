@@ -1,6 +1,6 @@
 # Story — Widen the audit endpoint to person and class streams
 
-**Status:** Backlog · **Raised:** 2026-10-19 (follow-up of
+**Status:** Completed 2026-10-21 · **Raised:** 2026-10-19 (follow-up of
 `kanban/completed/event-actor-attribution.md`, Decision 6; house rule 6)
 
 ## What
@@ -62,3 +62,29 @@ as likely to ask about.
   and NFRs do not contradict a wider audit read, and that no new read model is
   invented for stream enumeration (LADR-0001 §3 — read models are an index, and
   the existing four are the inventory).
+
+## Outcome (2026-10-21)
+
+Owner decisions: **sibling queries** (the existing `GET /competition-event-log`
+is unchanged); **no stream enumeration** — the caller supplies the id and the
+stream is read raw (`ReadStreamAsync`), so no new read model and no
+`ReadAllAsync`; policies **`SelfOrOrganiserPolicy`** for the person log
+(`GetPerson`'s gate, via `ISelfPersonCommand`) and **`OrganiserPolicy`** for the
+class log (the latter was the agent's default, not an explicit owner choice).
+
+Premise correction: the policy-table row for the competition log is
+`CommandPolicyTable.cs:114`, not 113.
+
+Delivered:
+
+- WI-1 `GET /person-event-log?id=` (`GetPersonEventLog`) and
+  `GET /class-definition-event-log?contentHash=` (`GetClassDefinitionEventLog`),
+  both returning the existing `EventLogStreamView` (kinds `person`,
+  `classDefinition`); `person.notFound` / `classDefinition.notFound` on empty
+  streams. `GetCompetitionEventLogHandler.StreamView` is shared (internal).
+- WI-2 `EventLogSummariser` branches for the seven person and two class event
+  kinds; summaries deliberately carry no contact values or identity subjects.
+- WI-3 policy-table rows, routes and handler registrations.
+- WI-4 tests: `WidenedEventLogHandlerTests` (handlers) and two
+  `DispatcherAuthorizationTests` cases (self allowed / other refused /
+  organiser allowed; class organiser-only).
