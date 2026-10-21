@@ -6,8 +6,8 @@
 // boundary holds; only the handler ever calls RejectDraw.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 

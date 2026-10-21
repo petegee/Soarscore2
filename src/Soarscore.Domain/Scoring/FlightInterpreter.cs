@@ -72,28 +72,25 @@ public static class FlightInterpreter
         }
 
         // 2. Evaluate flightValidWhen
-        if (task.FlightValidWhen is not null)
+        if (task.FlightValidWhen is not null && !PredicateEvaluator.Evaluate(task.FlightValidWhen, metrics))
         {
-            if (!PredicateEvaluator.Evaluate(task.FlightValidWhen, metrics))
-            {
-                // Flight is zeroed, still counted (State = Valid).
-                // All TermContributions are zeroed.
-                return new InterpretedFlight(
-                    Result: new FlightResult(
-                        State: FlightResultState.Valid,
-                        Measurements: new ResolvedMeasurements(metrics, instruments)
-                    ),
-                    Score: 0m,
-                    TermContributions: new Dictionary<int, TermContribution>()
-                );
-            }
+            // Flight is zeroed, still counted (State = Valid).
+            // All TermContributions are zeroed.
+            return new InterpretedFlight(
+                Result: new FlightResult(
+                    State: FlightResultState.Valid,
+                    Measurements: new ResolvedMeasurements(metrics, instruments)
+                ),
+                Score: 0m,
+                TermContributions: new Dictionary<int, TermContribution>()
+            );
         }
 
         // 3. Evaluate raw score terms
         var contributions = new Dictionary<int, TermContribution>();
-        decimal totalScore = 0m;
+        var totalScore = 0m;
 
-        for (int i = 0; i < task.Score.Length; i++)
+        for (var i = 0; i < task.Score.Length; i++)
         {
             var contribution = EvaluateTerm(task.Score[i], metrics, instruments, declaredInstruments, metricUnits);
             contributions[i] = contribution;
@@ -128,7 +125,7 @@ public static class FlightInterpreter
             LookupTerm t => EvaluateLookup(t, metrics, instruments, declaredInstruments, metricUnits),
             PiecewiseTerm t => EvaluatePiecewise(t, metrics),
             ConditionalTerm t => EvaluateConditional(t, metrics, instruments, declaredInstruments, metricUnits),
-            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}")
+            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term))
         };
     }
 
@@ -147,11 +144,11 @@ public static class FlightInterpreter
         decimal? capValue = term.Cap is NumberOrParam.Literal l ? l.Value : null;
 
         // PerFlight: clamp the metric. PerTask: leave uncapped — WI-4 corrects.
-        decimal effectiveMetric = rawMetric;
+        var effectiveMetric = rawMetric;
         if (capValue.HasValue && term.CapScope == CapScope.PerFlight)
             effectiveMetric = Math.Min(rawMetric, capValue.Value);
 
-        decimal points = effectiveMetric * term.Rate;
+        var points = effectiveMetric * term.Rate;
 
         return new TermContribution(
             MetricConsumed: rawMetric,  // always the uncapped raw value
@@ -222,11 +219,11 @@ public static class FlightInterpreter
         if (binding is null)
             throw new ArgumentException(
                 $"Measurement '{term.MetricRef}' names instrument '{instrument}', which this competition " +
-                "declares nothing for — a reading names a declared instrument or none, never an arbitrary one.");
+                "declares nothing for — a reading names a declared instrument or none, never an arbitrary one.", nameof(term));
 
         if (binding.Metric != term.MetricRef)
             throw new ArgumentException(
-                $"Instrument '{instrument}' is declared for metric '{binding.Metric}', not '{term.MetricRef}'.");
+                $"Instrument '{instrument}' is declared for metric '{binding.Metric}', not '{term.MetricRef}'.", nameof(term));
 
         string? unit = null;
         metricUnits?.TryGetValue(term.MetricRef, out unit);
@@ -234,13 +231,13 @@ public static class FlightInterpreter
         if (composed.IsFailure)
             throw new ArgumentException(
                 $"Instrument '{instrument}' cannot score metric '{term.MetricRef}': " +
-                $"that side of the tape cannot score this class [{composed.Code}]: {composed.Message}");
+                $"that side of the tape cannot score this class [{composed.Code}]: {composed.Message}", nameof(term));
 
         var reading = GetNumberMetric(term.MetricRef, metrics);
         var award = composed.Value.Resolve(reading);
         if (award.IsFailure)
             throw new ArgumentException(
-                $"Reading {reading} is not on instrument '{instrument}'s reading set [{award.Code}].");
+                $"Reading {reading} is not on instrument '{instrument}'s reading set [{award.Code}].", nameof(term));
 
         return new TermContribution(MetricConsumed: reading, Points: award.Value);
     }
@@ -260,35 +257,35 @@ public static class FlightInterpreter
         var metricValue = GetNumberMetric(term.MetricRef, metrics);
 
         // Resolve origin: after ResolveTask, Origin is either null or a Literal
-        decimal origin = term.Origin is NumberOrParam.Literal l ? l.Value : 0m;
-        decimal adjusted = metricValue - origin;
+        var origin = term.Origin is NumberOrParam.Literal l ? l.Value : 0m;
+        var adjusted = metricValue - origin;
 
         // The signed walk spans from 0 to adjusted; the direction of travel is
         // the sign of adjusted (0 contributes nothing — no band is traversed).
-        decimal direction = adjusted < 0m ? -1m : 1m;
-        decimal valueStart = Math.Min(0m, adjusted);
-        decimal valueEnd = Math.Max(0m, adjusted);
+        var direction = adjusted < 0m ? -1m : 1m;
+        var valueStart = Math.Min(0m, adjusted);
+        var valueEnd = Math.Max(0m, adjusted);
 
-        decimal total = 0m;
+        var total = 0m;
 
         foreach (var band in term.Bands)
         {
             // Resolve band bounds: after ResolveTask, From/To are Literal or null
-            decimal bandStart = band.From is NumberOrParam.Literal fl
+            var bandStart = band.From is NumberOrParam.Literal fl
                 ? fl.Value
                 : decimal.MinValue;  // null → unbounded below
 
-            decimal bandEnd = band.To is NumberOrParam.Literal tl
+            var bandEnd = band.To is NumberOrParam.Literal tl
                 ? tl.Value
                 : decimal.MaxValue;  // null → unbounded above
 
             // Find the overlap between [bandStart, bandEnd] and [valueStart, valueEnd]
-            decimal overlapStart = Math.Max(bandStart, valueStart);
-            decimal overlapEnd = Math.Min(bandEnd, valueEnd);
+            var overlapStart = Math.Max(bandStart, valueStart);
+            var overlapEnd = Math.Min(bandEnd, valueEnd);
 
             if (overlapEnd > overlapStart)
             {
-                decimal width = overlapEnd - overlapStart;
+                var width = overlapEnd - overlapStart;
                 total += width * band.RatePerUnit;
             }
         }
@@ -329,14 +326,14 @@ public static class FlightInterpreter
     {
         if (!metrics.TryGetValue(metricRef, out var value))
             throw new ArgumentException(
-                $"Metric '{metricRef}' referenced by a score term is not in the measurements dictionary.");
+                $"Metric '{metricRef}' referenced by a score term is not in the measurements dictionary.", nameof(metrics));
 
         if (value.Kind != MeasuredKind.Number)
             throw new ArgumentException(
-                $"Metric '{metricRef}' is a {value.Kind}, but a Number metric was expected.");
+                $"Metric '{metricRef}' is a {value.Kind}, but a Number metric was expected.", nameof(metrics));
 
         return value.Number ?? throw new ArgumentException(
-            $"Metric '{metricRef}' has no Number value.");
+            $"Metric '{metricRef}' has no Number value.", nameof(metrics));
     }
 
     /// <summary>

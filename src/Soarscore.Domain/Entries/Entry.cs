@@ -789,10 +789,10 @@ public sealed record Entry
             MeasurementAmended e => Require(current, e).Apply(e),
             EntryAnnulled e => Require(current, e).Apply(e),
             PenaltyRecorded e => Require(current, e).Apply(e),
-            _ => throw new ArgumentException($"Unknown EntryEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown EntryEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 
     private static Entry Require(Entry? current, EntryEvent @event) =>
         current ?? throw new ArgumentException(
-            $"{@event.GetType().Name} folded with no current Entry — every stream must begin with EntryOpened.");
+            $"{@event.GetType().Name} folded with no current Entry — every stream must begin with EntryOpened.", nameof(@event));
 }

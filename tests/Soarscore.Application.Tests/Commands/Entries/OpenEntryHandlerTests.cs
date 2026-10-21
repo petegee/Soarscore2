@@ -16,16 +16,14 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Entries;
+using Soarscore.Application.Queries.Entries;
+using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.Entries;
-
-using Soarscore.Application.Queries.Entries;
 namespace Soarscore.Application.Tests.Commands.Entries;
 
 public class OpenEntryHandlerTests

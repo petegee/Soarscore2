@@ -39,18 +39,18 @@ public sealed class TurnaroundWindowWarningsSteps
 
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
-    private string? _classContentHash;
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
-    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = [];
-    private List<GroupScoreView>? _views;
+    private string? classContentHash;
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
+    private readonly Dictionary<(int Round, int Group), GroupId> groupIds = [];
+    private List<GroupScoreView>? views;
 
     // ---------------------------------------------------------------- Given
 
     [Given(@"^the F3K class is published$")]
     public async Task GivenTheF3KClassIsPublished()
     {
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3KDefinition));
     }
 
@@ -58,10 +58,10 @@ public sealed class TurnaroundWindowWarningsSteps
     public async Task GivenACompetitionAdoptingTheF3KClassIsCreated(int count)
     {
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
-            new CreateCompetition($"Turnaround Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), _classContentHash!));
+            new CreateCompetition($"Turnaround Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
         for (var i = 0; i < count; i++)
         {
@@ -69,8 +69,8 @@ public sealed class TurnaroundWindowWarningsSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
     }
 
@@ -83,9 +83,9 @@ public sealed class TurnaroundWindowWarningsSteps
         ArgumentNullException.ThrowIfNull(table);
         var taskRefs = table.Rows.Select(row => row["task"]).ToList();
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/draw-phase", new DrawPhase(_competitionId, taskRefs.Count, taskRefs));
+            Client, "/draw-phase", new DrawPhase(this.competitionId, taskRefs.Count, taskRefs));
         // D4: flying starts at acceptance, not at the draw.
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
     // ----------------------------------------------------------------- When
@@ -96,10 +96,10 @@ public sealed class TurnaroundWindowWarningsSteps
         var firstSeconds = decimal.Parse(first, CultureInfo.InvariantCulture);
         var secondSeconds = decimal.Parse(second, CultureInfo.InvariantCulture);
         var groupId = await ResolveGroupIdAsync(roundOrdinal, groupOrdinal);
-        var competitorId = _competitors[competitorOrdinal - 1];
+        var competitorId = this.competitors[competitorOrdinal - 1];
 
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, roundOrdinal, 1, groupId, competitorId));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupId, competitorId));
 
         var sequences = new[] { 1, 2 };
         var times = new[] { firstSeconds, secondSeconds };
@@ -119,11 +119,11 @@ public sealed class TurnaroundWindowWarningsSteps
     {
         // GET /task-round-result 200 — the field readout itself. ApiClient
         // throws below 200/above 299, so reaching the assertion IS the 200.
-        _views = await ApiClient.GetAsync<List<GroupScoreView>>(Client,
-            new Uri($"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
-        _views.Should().ContainSingle();
-        _views[0].ValidCount.Should().Be(6);
-        _views[0].IsAnnulled.Should().BeFalse();
+        this.views = await ApiClient.GetAsync<List<GroupScoreView>>(Client,
+            new Uri($"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
+        this.views.Should().ContainSingle();
+        this.views[0].ValidCount.Should().Be(6);
+        this.views[0].IsAnnulled.Should().BeFalse();
     }
 
     [Then(@"^competitor (\d+)'s row carries (score\.\w+)$")]
@@ -141,8 +141,8 @@ public sealed class TurnaroundWindowWarningsSteps
     [Then(@"^every other row carries no warnings$")]
     public void ThenEveryOtherRowCarriesNoWarnings()
     {
-        var flagged = _views![0].Results.Single(r => !r.Warnings.IsEmpty);
-        _views[0].Results.Where(r => r != flagged).Should().OnlyContain(r => r.Warnings.IsEmpty);
+        var flagged = this.views![0].Results.Single(r => !r.Warnings.IsEmpty);
+        this.views[0].Results.Where(r => r != flagged).Should().OnlyContain(r => r.Warnings.IsEmpty);
     }
 
     [Then(@"^the group's pre-normalisation scores are$")]
@@ -164,8 +164,8 @@ public sealed class TurnaroundWindowWarningsSteps
         // Warn-through: the winner-takes-1000 ratio is computed over the
         // recorded raws exactly as without the story — a silent clamp or
         // refusal would move every row here.
-        _views![0].WinnerRef.Should().Be(_competitors[0]);
-        _views[0].Results.Single(r => r.CompetitorRef == _competitors[0]).RawScore.Should().Be(1000m);
+        this.views![0].WinnerRef.Should().Be(this.competitors[0]);
+        this.views[0].Results.Single(r => r.CompetitorRef == this.competitors[0]).RawScore.Should().Be(1000m);
         foreach (var row in table.Rows)
         {
             var ordinal = int.Parse(row["competitor"], CultureInfo.InvariantCulture);
@@ -177,20 +177,20 @@ public sealed class TurnaroundWindowWarningsSteps
     // --------------------------------------------------------------- helpers
 
     private CompetitorTaskResultView RowFor(int competitorOrdinal) =>
-        _views![0].Results.Single(r => r.CompetitorRef == _competitors[competitorOrdinal - 1]);
+        this.views![0].Results.Single(r => r.CompetitorRef == this.competitors[competitorOrdinal - 1]);
 
     private async Task<GroupId> ResolveGroupIdAsync(int roundOrdinal, int groupOrdinal)
     {
         var key = (roundOrdinal, groupOrdinal);
-        if (_groupIds.TryGetValue(key, out var cached))
+        if (this.groupIds.TryGetValue(key, out var cached))
             return cached;
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         var group = round.TaskRounds.Single().Groups.Single(g => g.Ordinal == groupOrdinal);
 
-        _groupIds[key] = group.Id;
+        this.groupIds[key] = group.Id;
         return group.Id;
     }
 }

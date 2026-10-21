@@ -16,11 +16,11 @@
 // fixed examples.
 
 using AwesomeAssertions;
-using Xunit;
+using Soarscore.Acceptance.Tests.Support.Gliderscore;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
-using Soarscore.Acceptance.Tests.Support.Gliderscore;
+using Xunit;
 
 namespace Soarscore.Acceptance.Tests;
 
@@ -233,7 +233,7 @@ public sealed class SnapshotResultParityTests
             new FamilyRowsTable()),
         Entries: new EntriesFile(new CompPilotsTable([]), new PilotsTable([])),
         ScoresRaw: new ScoresRawFile([]),
-        ExpectedScores: new ExpectedScoresFile([]),
+        ExpectedScores: new ExpectedScoresFile(new Dictionary<string, ExpectedCell>()),
         ExpectedResult: new ExpectedResultFile(
             ranks,
             totals,

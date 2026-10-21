@@ -49,17 +49,17 @@ public sealed class RecordingAReflightRulingSteps
 
     private static readonly ClassDefinition NzMAles200Definition = Corpus.All.Single(c => c.FileName == "80-nz-m-ales200").Definition;
 
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
 
     /// <summary>The round winner (first member) and the filler (second), in that order.</summary>
-    private List<CompetitorId> _reflightMembers = [];
+    private List<CompetitorId> reflightMembers = [];
 
     // Populated by the pre-ruling leaderboard request, read by its refusal Then.
-    private HttpResponseMessage? _leaderboardResponse;
+    private HttpResponseMessage? leaderboardResponse;
 
     // Populated by each refusing When step, read by its Then.
-    private HttpResponseMessage? _refusedRuling;
+    private HttpResponseMessage? refusedRuling;
 
     // ---------------------------------------------------------------- Given
 
@@ -70,7 +70,7 @@ public sealed class RecordingAReflightRulingSteps
             Client, "/publish-class-definition", new PublishClassDefinition(NzMAles200Definition));
 
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"Reflight Ruling {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
@@ -81,8 +81,8 @@ public sealed class RecordingAReflightRulingSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
 
         // NZ Class M leaves groupSize and minNewGroup to the CD: both must be
@@ -90,14 +90,14 @@ public sealed class RecordingAReflightRulingSteps
         // groupSize; AppendReflightGroup resolves its minimum from minNewGroup).
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/bind-parameter",
-            new BindParameter(_competitionId, "groupSize", MeasuredValue.Of(4m), "The contest director"));
+            new BindParameter(this.competitionId, "groupSize", MeasuredValue.Of(4m), "The contest director"));
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/bind-parameter",
-            new BindParameter(_competitionId, "minNewGroup", MeasuredValue.Of(2m), "The contest director"));
+            new BindParameter(this.competitionId, "minNewGroup", MeasuredValue.Of(2m), "The contest director"));
 
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, 1));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, 1));
         // D4: flights require an accepted draw.
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
     [Given(@"^every competitor flies the original group at their seeded pace$")]
@@ -111,7 +111,7 @@ public sealed class RecordingAReflightRulingSteps
         var originalGroup = await ResolveOriginalGroupAsync();
         for (var i = 0; i < originalGroup.CompetitorRefs.Length; i++)
         {
-            await CaptureFlightAsync(originalGroup.Id, _competitors[i], times[i], ReflightRole.Original);
+            await CaptureFlightAsync(originalGroup.Id, this.competitors[i], times[i], ReflightRole.Original);
         }
     }
 
@@ -138,65 +138,59 @@ public sealed class RecordingAReflightRulingSteps
     [When(@"^the leaderboard is requested$")]
     public async Task WhenTheLeaderboardIsRequested()
     {
-        _leaderboardResponse = await Client.GetAsync(
-            new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        this.leaderboardResponse = await Client.GetAsync(
+            new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
     }
 
     [When(@"^the CD rules the winner's re-flight counts outright and the filler takes the better of their two attempts$")]
+    [When(@"^the CD rules both re-flights by role: Replacement for the winner, BetterOf for the filler$")]
     public async Task WhenTheCdRulesReplacementForWinnerAndBetterOfForFiller()
     {
-        await RecordRulingAsync(_reflightMembers[0], ReflightSelection.Replacement);
-        await RecordRulingAsync(_reflightMembers[1], ReflightSelection.BetterOf);
-    }
-
-    [When(@"^the CD rules both re-flights by role: Replacement for the winner, BetterOf for the filler$")]
-    public async Task WhenTheCdRulesBothReflightsByRole()
-    {
-        await RecordRulingAsync(_reflightMembers[0], ReflightSelection.Replacement);
-        await RecordRulingAsync(_reflightMembers[1], ReflightSelection.BetterOf);
+        await RecordRulingAsync(this.reflightMembers[0], ReflightSelection.Replacement);
+        await RecordRulingAsync(this.reflightMembers[1], ReflightSelection.BetterOf);
     }
 
     [When(@"^the CD records a BetterOf ruling for the round winner and the filler$")]
     public async Task WhenTheCdRecordsABetterOfRulingForWinnerAndFiller()
     {
-        await RecordRulingAsync(_reflightMembers[0], ReflightSelection.BetterOf);
-        await RecordRulingAsync(_reflightMembers[1], ReflightSelection.BetterOf);
+        await RecordRulingAsync(this.reflightMembers[0], ReflightSelection.BetterOf);
+        await RecordRulingAsync(this.reflightMembers[1], ReflightSelection.BetterOf);
     }
 
     [When(@"^the CD supersedes the winner's ruling with Replacement$")]
     public async Task WhenTheCdSupersedesTheWinnersRulingWithReplacement() =>
-        await RecordRulingAsync(_reflightMembers[0], ReflightSelection.Replacement);
+        await RecordRulingAsync(this.reflightMembers[0], ReflightSelection.Replacement);
 
     [When(@"^the CD attempts to record a NotPermitted selection as a ruling$")]
     public async Task WhenTheCdAttemptsToRecordANotPermittedSelectionAsARuling() =>
-        _refusedRuling = await PostRulingRawAsync(_competitors[0], ReflightSelection.NotPermitted, "No re-flight was ever permitted here");
+        this.refusedRuling = await PostRulingRawAsync(this.competitors[0], ReflightSelection.NotPermitted, "No re-flight was ever permitted here");
 
     [When(@"^the CD attempts to record a ruling for an unregistered competitor$")]
     public async Task WhenTheCdAttemptsToRecordARulingForAnUnregisteredCompetitor() =>
-        _refusedRuling = await PostRulingRawAsync(CompetitorId.New(), ReflightSelection.Replacement, "Typo protection probe");
+        this.refusedRuling = await PostRulingRawAsync(CompetitorId.New(), ReflightSelection.Replacement, "Typo protection probe");
 
     [When(@"^the CD attempts to record a ruling with a blank reason$")]
     public async Task WhenTheCdAttemptsToRecordARulingWithABlankReason() =>
-        _refusedRuling = await PostRulingRawAsync(_competitors[0], ReflightSelection.Replacement, "   ");
+        this.refusedRuling = await PostRulingRawAsync(this.competitors[0], ReflightSelection.Replacement, "   ");
 
     // ----------------------------------------------------------------- Then
 
     [Then(@"^the leaderboard request is refused with (.+)$")]
     public async Task ThenTheLeaderboardRequestIsRefusedWith(string code)
     {
-        _leaderboardResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        this.leaderboardResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        using var document = System.Text.Json.JsonDocument.Parse(await _leaderboardResponse.Content.ReadAsStringAsync());
+        using var document = System.Text.Json.JsonDocument.Parse(await this.leaderboardResponse.Content.ReadAsStringAsync());
         document.RootElement.GetProperty("title").GetString().Should().Be(code);
     }
 
     [Then(@"^the ruling is refused with (.+)$")]
     public async Task ThenTheRulingIsRefusedWith(string code)
     {
-        _refusedRuling.Should().NotBeNull();
-        _refusedRuling!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        this.refusedRuling.Should().NotBeNull();
+        this.refusedRuling!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await _refusedRuling.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.refusedRuling.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
         problem!.Title.Should().Be(code);
     }
@@ -207,7 +201,7 @@ public sealed class RecordingAReflightRulingSteps
         // A fresh request, not the stored one: the point is that scoring now
         // computes where, before the ruling, it refused.
         var response = await Client.GetAsync(
-            new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
@@ -215,13 +209,13 @@ public sealed class RecordingAReflightRulingSteps
     public async Task ThenTheNamedCompetitorScoresExactly(string who, int expected)
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         var competitor = who switch
         {
-            "round winner" => _reflightMembers[0],
-            "filler" => _reflightMembers[1],
-            _ => throw new ArgumentException($"Unknown role '{who}'."),
+            "round winner" => this.reflightMembers[0],
+            "filler" => this.reflightMembers[1],
+            _ => throw new ArgumentException($"Unknown role '{who}'.", nameof(who)),
         };
 
         var score = view.Scores.Single(s => s.CompetitorRef == competitor);
@@ -239,17 +233,17 @@ public sealed class RecordingAReflightRulingSteps
     {
         _ = await ResolveOriginalGroupAsync();
 
-        _reflightMembers = [_competitors[0], _competitors[1]];
+        this.reflightMembers = [this.competitors[0], this.competitors[1]];
         var reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(
             Client,
             "/append-reflight-group",
-            new AppendReflightGroup(_competitionId, 0, 1, 1, _reflightMembers, "Mid-air collision"));
+            new AppendReflightGroup(this.competitionId, 0, 1, 1, this.reflightMembers, "Mid-air collision"));
 
         // Both entries are opened against the REFLIGHT group — normalisation is
         // per group, so the pair's scores come from the re-flight group's own
         // winner (this file's header numbers).
-        await CaptureFlightAsync(reflightGroupId, _reflightMembers[0], winnerTime, ReflightRole.Entitled);
-        await CaptureFlightAsync(reflightGroupId, _reflightMembers[1], fillerTime, ReflightRole.Filler);
+        await CaptureFlightAsync(reflightGroupId, this.reflightMembers[0], winnerTime, ReflightRole.Entitled);
+        await CaptureFlightAsync(reflightGroupId, this.reflightMembers[1], fillerTime, ReflightRole.Filler);
     }
 
     private async Task RecordRulingAsync(CompetitorId competitor, ReflightSelection selection)
@@ -264,11 +258,11 @@ public sealed class RecordingAReflightRulingSteps
         ApiClient.PostCommandRawAsync(
             Client,
             "/record-reflight-ruling",
-            new RecordReflightRuling(_competitionId, 0, 1, 1, competitor, selection, reason, "the contest director"));
+            new RecordReflightRuling(this.competitionId, 0, 1, 1, competitor, selection, reason, "the contest director"));
 
     private async Task<Group> ResolveOriginalGroupAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         return view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups.Single(g => g.Ordinal == 1);
     }
 
@@ -280,7 +274,7 @@ public sealed class RecordingAReflightRulingSteps
     private async Task<EntryId> CaptureFlightAsync(GroupId groupRef, CompetitorId competitorRef, decimal flightTime, ReflightRole role)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, 1, 1, groupRef, competitorRef, role));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, groupRef, competitorRef, role));
 
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
 

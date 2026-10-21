@@ -2,12 +2,11 @@
 // tests, no store needed — mirrors PeopleProjectionTests.cs's shape.
 
 using AwesomeAssertions;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Common.CompetitionClasses;
 namespace Soarscore.Application.Tests.Queries.CompetitionClasses;
 
 public class ClassDefinitionProjectionTests

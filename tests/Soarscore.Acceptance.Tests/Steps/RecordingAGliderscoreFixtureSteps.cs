@@ -69,25 +69,25 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         "Laps", "Time1Mins", "Time1Secs", "Time2Mins", "Time2Secs", "Landing", "FlightScoreDeduction",
     ];
 
-    private GliderscoreFixture _fixture = null!;
-    private CompetitionId _competitionId;
-    private int _phaseOrdinal;
-    private string _runSlug = "";
-    private string _contentHash = "";
-    private readonly Dictionary<(int RoundNo, int GroupNo), GroupId> _groupIdByRoundAndGroup = [];
-    private readonly Dictionary<(int RoundNo, int GroupNo, long PilotNo), EntryId> _entryIdBySlot = [];
-    private readonly Dictionary<long, CompetitorId> _competitorByPilotNo = [];
-    private Dictionary<long, string> _pilotNameByNo = [];          // from entries.json
-    private readonly Dictionary<int, string> _taskCodeByRoundNo = [];
-    private Dictionary<int, int> _roundOrdinalByRoundNo = [];
-    private readonly List<EnteredRow> _enteredRows = [];                    // tables as entered
-    private readonly HashSet<string> _enteredTableColumns = [];             // union of the tables' headers
+    private GliderscoreFixture fixture = null!;
+    private CompetitionId competitionId;
+    private int phaseOrdinal;
+    private string runSlug = "";
+    private string contentHash = "";
+    private readonly Dictionary<(int RoundNo, int GroupNo), GroupId> groupIdByRoundAndGroup = [];
+    private readonly Dictionary<(int RoundNo, int GroupNo, long PilotNo), EntryId> entryIdBySlot = [];
+    private readonly Dictionary<long, CompetitorId> competitorByPilotNo = [];
+    private Dictionary<long, string> pilotNameByNo = [];          // from entries.json
+    private readonly Dictionary<int, string> taskCodeByRoundNo = [];
+    private Dictionary<int, int> roundOrdinalByRoundNo = [];
+    private readonly List<EnteredRow> enteredRows = [];                    // tables as entered
+    private readonly HashSet<string> enteredTableColumns = [];             // union of the tables' headers
 
     // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — set by the
     // slot entry arm; the self-check's slot arm (WI-3) branches on it.
-    private bool _slotFamilyTables;
-    private int _commandsIssued;                                   // honesty only, unasserted
-    private ReplayOutcome _outcome = null!;
+    private bool slotFamilyTables;
+    private int commandsIssued;                                   // honesty only, unasserted
+    private ReplayOutcome outcome = null!;
 
     // One authored entry-block row, exactly as the feature table carries it.
     // Time is null when the row is the explicit "no flight" marker; the
@@ -103,62 +103,62 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [Given(@"^the GliderScore fixture ""(.+)"" is loaded for literal recording$")]
     public void GivenTheGliderScoreFixtureIsLoadedForLiteralRecording(string slug)
     {
-        _fixture = FixtureLoader.Load(slug);
+        this.fixture = FixtureLoader.Load(slug);
 
         FixtureLoader.ActiveSlugs().Should().Contain(slug,
             $"the literal record covers active corpus fixtures only, and '{slug}' must be one of them");
 
-        _pilotNameByNo = _fixture.Entries.Pilots.Rows
+        this.pilotNameByNo = this.fixture.Entries.Pilots.Rows
             .ToDictionary(p => (long)p.PilotNo, p => $"{p.FirstName} {p.LastName}");
 
-        _pilotNameByNo.Values.Should().OnlyHaveUniqueItems(
+        this.pilotNameByNo.Values.Should().OnlyHaveUniqueItems(
             "the name-keyed entry and placings steps require unique pilot names");
     }
 
     [Given(@"^its class definition is published and a competition created$")]
     public async Task GivenItsClassDefinitionIsPublishedAndACompetitionCreated()
     {
-        _contentHash = await PostAsync<string>(
-            "/publish-class-definition", new PublishClassDefinition(_fixture.Definition));
+        this.contentHash = await PostAsync<string>(
+            "/publish-class-definition", new PublishClassDefinition(this.fixture.Definition));
 
-        _contentHash.Should().NotBeEmpty(
+        this.contentHash.Should().NotBeEmpty(
             "the content hash is the adoption anchor /create-competition copies the definition from");
 
-        _runSlug = Guid.NewGuid().ToString("N");
-        var compDate = string.IsNullOrWhiteSpace(_fixture.Competition.Identity.CompDate)
+        this.runSlug = Guid.NewGuid().ToString("N");
+        var compDate = string.IsNullOrWhiteSpace(this.fixture.Competition.Identity.CompDate)
             ? new DateOnly(2000, 1, 1)
-            : DateOnly.Parse(_fixture.Competition.Identity.CompDate.Split(' ')[0], CultureInfo.InvariantCulture);
+            : DateOnly.Parse(this.fixture.Competition.Identity.CompDate.Split(' ')[0], CultureInfo.InvariantCulture);
 
-        _competitionId = await PostAsync<CompetitionId>(
+        this.competitionId = await PostAsync<CompetitionId>(
             "/create-competition",
             new CreateCompetition(
-                $"{_fixture.Competition.Identity.CompName} (literal {_runSlug})",
+                $"{this.fixture.Competition.Identity.CompName} (literal {this.runSlug})",
                 CdName,
                 compDate,
                 compDate,
-                _contentHash));
+                this.contentHash));
     }
 
     [Given(@"^its (\d+) pilots are registered under their fixture names$")]
     public async Task GivenItsPilotsAreRegisteredUnderTheirFixtureNames(int pilotCount)
     {
-        _fixture.Entries.CompPilots.Rows.Length.Should().Be(pilotCount,
-            $"the feature file pins '{_fixture.Slug}' at {pilotCount} registered pilots — a different count must force a feature-file revisit, not a silent pass");
+        this.fixture.Entries.CompPilots.Rows.Length.Should().Be(pilotCount,
+            $"the feature file pins '{this.fixture.Slug}' at {pilotCount} registered pilots — a different count must force a feature-file revisit, not a silent pass");
 
-        foreach (var row in _fixture.Entries.CompPilots.Rows)
+        foreach (var row in this.fixture.Entries.CompPilots.Rows)
         {
             var personId = await PostAsync<PersonId>(
                 "/register-person",
                 new RegisterPerson(
-                    _pilotNameByNo[row.PilotNo],
+                    this.pilotNameByNo[row.PilotNo],
                     new ContactDetails
                     {
-                        Email = $"gliderscore-literal-{_runSlug}-pilot-{row.PilotNo}@example.com".ToLowerInvariant()
+                        Email = $"gliderscore-literal-{this.runSlug}-pilot-{row.PilotNo}@example.com".ToLowerInvariant()
                     },
                     null));
 
-            _competitorByPilotNo[row.PilotNo] = await PostAsync<CompetitorId>(
-                "/register-competitor", new RegisterCompetitor(_competitionId, personId));
+            this.competitorByPilotNo[row.PilotNo] = await PostAsync<CompetitorId>(
+                "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
         }
     }
 
@@ -168,7 +168,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // The shape the feature text claims, asserted loudly — constraint (c)'s
         // guard: a fixture whose realised draw varies needs literal draw tables
         // authored first, never a silent mis-prescription.
-        var rows = _fixture.ScoresRaw.Rows;
+        var rows = this.fixture.ScoresRaw.Rows;
 
         rows.Where(r => r.ReFlightNo != 0 || r.OriginalRoundNo != r.RoundNo).Should().BeEmpty(
             "a re-flight row is the draw-table widening gate (story 'Before starting' (c)) — literal draw tables must be authored first");
@@ -203,14 +203,14 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // The fixture's per-round task schedule, derived exactly as the driver
         // does (literal-record-f3k-sample-comp.md §4 Given 4) — empty for the
         // duration family, one row per prescribed round for a schedule-bearing one.
-        var schedule = ReplayDriver.TaskByRound(_fixture);
+        var schedule = ReplayDriver.TaskByRound(this.fixture);
 
         if (schedule.Count > 0)
         {
             schedule.Keys.Should().BeEquivalentTo(roundNos,
                 "every prescribed round must have a task-schedule row, and vice versa");
 
-            var declaredCodes = _fixture.Definition.Phases.Single()
+            var declaredCodes = this.fixture.Definition.Phases.Single()
                 .Tasks.Select(t => t.Code)
                 .ToHashSet();
             var unknownCodes = schedule.Values.Distinct().Where(code => !declaredCodes.Contains(code)).ToList();
@@ -227,14 +227,14 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 Groups:
                 [
                     new PrescribedGroup(
-                        [.. flyingOrderByRound[roundNo].Select(p => _competitorByPilotNo[p])]),
+                        [.. flyingOrderByRound[roundNo].Select(p => this.competitorByPilotNo[p])]),
                 ]))
             .ToList();
 
-        await PostAsync<CompetitionId>("/prescribe-draw", new PrescribeDraw(_competitionId, prescribedRounds, CdName));
-        await PostAsync<CompetitionId>("/accept-draw", new AcceptDraw(_competitionId));
+        await PostAsync<CompetitionId>("/prescribe-draw", new PrescribeDraw(this.competitionId, prescribedRounds, CdName));
+        await PostAsync<CompetitionId>("/accept-draw", new AcceptDraw(this.competitionId));
 
-        _roundOrdinalByRoundNo = roundNos
+        this.roundOrdinalByRoundNo = roundNos
             .Select((roundNo, index) => (roundNo, ordinal: index + 1))
             .ToDictionary(pair => pair.roundNo, pair => pair.ordinal);
 
@@ -242,9 +242,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // by fixture coordinates (RoundNo/GroupNo/PilotNo), not engine
         // ordinals — exactly as ReplayDriver.cs:568-588 does.
         var view = await ApiClient.GetAsync<CompetitionView>(
-            AcceptanceFixture.Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            AcceptanceFixture.Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
-        _phaseOrdinal = phase.Ordinal;
+        this.phaseOrdinal = phase.Ordinal;
         var roundsAscending = phase.Rounds.OrderBy(r => r.Ordinal).ToList();
 
         roundsAscending.Should().HaveCount(roundCount,
@@ -252,19 +252,19 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
         foreach (var roundNo in roundNos)
         {
-            var taskRound = roundsAscending[_roundOrdinalByRoundNo[roundNo] - 1].TaskRounds.Single();
-            _taskCodeByRoundNo[roundNo] = taskRound.TaskRef;
-            _groupIdByRoundAndGroup[(roundNo, 1)] = taskRound.Groups.OrderBy(g => g.Ordinal).Single().Id;
+            var taskRound = roundsAscending[this.roundOrdinalByRoundNo[roundNo] - 1].TaskRounds.Single();
+            this.taskCodeByRoundNo[roundNo] = taskRound.TaskRef;
+            this.groupIdByRoundAndGroup[(roundNo, 1)] = taskRound.Groups.OrderBy(g => g.Ordinal).Single().Id;
         }
 
         if (schedule.Count > 0)
         {
             var taskMismatches = schedule
-                .Where(kv => _taskCodeByRoundNo.GetValueOrDefault(kv.Key) != kv.Value)
+                .Where(kv => this.taskCodeByRoundNo.GetValueOrDefault(kv.Key) != kv.Value)
                 .Select(kv =>
-                    $"round {kv.Key}: drawn '{_taskCodeByRoundNo.GetValueOrDefault(kv.Key) ?? "<none>"}' vs prescribed '{kv.Value}'")
-                .Concat(_taskCodeByRoundNo.Keys.Except(schedule.Keys)
-                    .Select(roundNo => $"round {roundNo}: drawn '{_taskCodeByRoundNo[roundNo]}' but no task prescribed"))
+                    $"round {kv.Key}: drawn '{this.taskCodeByRoundNo.GetValueOrDefault(kv.Key) ?? "<none>"}' vs prescribed '{kv.Value}'")
+                .Concat(this.taskCodeByRoundNo.Keys.Except(schedule.Keys)
+                    .Select(roundNo => $"round {roundNo}: drawn '{this.taskCodeByRoundNo[roundNo]}' but no task prescribed"))
                 .ToList();
 
             taskMismatches.Should().BeEmpty(
@@ -281,9 +281,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     public async Task WhenEntersHisScores(string pilotName, Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        var matches = _pilotNameByNo.Where(kv => kv.Value == pilotName).ToList();
+        var matches = this.pilotNameByNo.Where(kv => kv.Value == pilotName).ToList();
         matches.Should().HaveCount(1,
-            $"unknown pilot name '{pilotName}' — the fixture's pilots are [{string.Join(", ", _pilotNameByNo.Values.Order())}]");
+            $"unknown pilot name '{pilotName}' — the fixture's pilots are [{string.Join(", ", this.pilotNameByNo.Values.Order())}]");
         var pilotNo = matches.Single().Key;
 
         // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the
@@ -314,7 +314,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         unknownColumns.Should().BeEmpty(
             $"unknown column(s) [{string.Join(", ", unknownColumns)}] — the union column set is [{string.Join(", ", unionColumns)}]");
 
-        _enteredTableColumns.UnionWith(table.Header);
+        this.enteredTableColumns.UnionWith(table.Header);
 
         foreach (var row in table.Rows)
         {
@@ -344,14 +344,14 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     .BeTrue($"round {roundNo}, {pilotName}: Landing cell '{landing}' must be an invariant decimal");
             }
 
-            var groupId = _groupIdByRoundAndGroup[(roundNo, 1)];
+            var groupId = this.groupIdByRoundAndGroup[(roundNo, 1)];
             var entryId = await PostAsync<EntryId>(
                 "/open-entry",
                 new OpenEntry(
-                    _competitionId, _phaseOrdinal, _roundOrdinalByRoundNo[roundNo], 1,
-                    groupId, _competitorByPilotNo[pilotNo]));
+                    this.competitionId, this.phaseOrdinal, this.roundOrdinalByRoundNo[roundNo], 1,
+                    groupId, this.competitorByPilotNo[pilotNo]));
 
-            _entryIdBySlot[(roundNo, 1, pilotNo)] = entryId;
+            this.entryIdBySlot[(roundNo, 1, pilotNo)] = entryId;
 
             if (flightSeconds is { } seconds)
             {
@@ -364,7 +364,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(landingValue)));
             }
 
-            _enteredRows.Add(new EnteredRow(
+            this.enteredRows.Add(new EnteredRow(
                 pilotNo, pilotName, roundNo,
                 Time: isMarker ? null : timeCell,
                 Landing: landing,
@@ -396,8 +396,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         table.Header.Should().Contain("Task",
             "the Task column is live for slot tables — the per-round task schedule prescribes what each round reads");
 
-        _enteredTableColumns.UnionWith(table.Header);
-        _slotFamilyTables = true;
+        this.enteredTableColumns.UnionWith(table.Header);
+        this.slotFamilyTables = true;
 
         string? SlotCell(DataTableRow row, int i) =>
             table.Header.Contains($"Slot {i + 1}") ? row[$"Slot {i + 1}"] : null;
@@ -406,13 +406,13 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         {
             var roundNo = int.Parse(row["Round"], CultureInfo.InvariantCulture);
 
-            _taskCodeByRoundNo.TryGetValue(roundNo, out var taskCode).Should().BeTrue(
+            this.taskCodeByRoundNo.TryGetValue(roundNo, out var taskCode).Should().BeTrue(
                 $"round {roundNo} has no drawn task round — a slot table can only enter prescribed rounds");
 
             if (!ReplayDriver.F3KSlotMap.TryGetValue(taskCode!, out var slots))
             {
                 throw new NotSupportedException(
-                    $"Fixture '{_fixture.Slug}': round {roundNo} names GS task '{taskCode}', which is not in "
+                    $"Fixture '{this.fixture.Slug}': round {roundNo} names GS task '{taskCode}', which is not in "
                     + "the F3K slot-column capture map — widen F3KSlotMap with its CalcRawScoreF3K semantics first.");
             }
 
@@ -455,14 +455,14 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     $"round {roundNo}, {pilotName}: a '{MarkerNoFlight}'/'{MarkerZeroUnrecorded}' row must carry no flight slot values");
             }
 
-            var groupId = _groupIdByRoundAndGroup[(roundNo, 1)];
+            var groupId = this.groupIdByRoundAndGroup[(roundNo, 1)];
             var entryId = await PostAsync<EntryId>(
                 "/open-entry",
                 new OpenEntry(
-                    _competitionId, _phaseOrdinal, _roundOrdinalByRoundNo[roundNo], 1,
-                    groupId, _competitorByPilotNo[pilotNo]));
+                    this.competitionId, this.phaseOrdinal, this.roundOrdinalByRoundNo[roundNo], 1,
+                    groupId, this.competitorByPilotNo[pilotNo]));
 
-            _entryIdBySlot[(roundNo, 1, pilotNo)] = entryId;
+            this.entryIdBySlot[(roundNo, 1, pilotNo)] = entryId;
 
             // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the
             // penalty arm: one POST per occurrence row (pilot 56's two rows →
@@ -481,8 +481,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 await PostAsync<CompetitionId>(
                     "/record-competition-penalty",
                     new RecordCompetitionPenalty(
-                        _competitionId, ReplayDriver.CompetitionPenaltyInfractionType, PenaltyScope.Competition,
-                        _competitorByPilotNo[pilotNo], TaskRound: null, By: CdName));
+                        this.competitionId, ReplayDriver.CompetitionPenaltyInfractionType, PenaltyScope.Competition,
+                        this.competitorByPilotNo[pilotNo], TaskRound: null, By: CdName));
             }
 
             for (var i = 0; i < captures.Count; i++)
@@ -493,7 +493,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     new CaptureMeasurement(entryId, i + 1, "flightTime", MeasuredValue.Of(captures[i])));
             }
 
-            _enteredRows.Add(new EnteredRow(
+            this.enteredRows.Add(new EnteredRow(
                 pilotNo, pilotName, roundNo,
                 Time: null,
                 Landing: table.Header.Contains("Landing") ? row["Landing"] : null,
@@ -515,12 +515,12 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // is collected (never first-only) with the cell named — an authoring
         // error must surface here, never disguised as a comparator failure.
         var mismatches = new List<string>();
-        var rows = _fixture.ScoresRaw.Rows;
+        var rows = this.fixture.ScoresRaw.Rows;
 
-        var enteredKeys = _enteredRows.Select(r => (r.RoundNo, r.PilotNo)).ToHashSet();
+        var enteredKeys = this.enteredRows.Select(r => (r.RoundNo, r.PilotNo)).ToHashSet();
         var fixtureKeys = rows.Select(r => (r.RoundNo, r.PilotNo)).ToHashSet();
 
-        foreach (var entered in _enteredRows.Where(e => !fixtureKeys.Contains((e.RoundNo, e.PilotNo))))
+        foreach (var entered in this.enteredRows.Where(e => !fixtureKeys.Contains((e.RoundNo, e.PilotNo))))
         {
             mismatches.Add(
                 $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered a row but the fixture has none");
@@ -532,7 +532,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 $"scores-raw mismatch — round {fixtureRow.RoundNo}, {PilotName(fixtureRow.PilotNo)}: no row entered but the fixture has one");
         }
 
-        if (_slotFamilyTables)
+        if (this.slotFamilyTables)
         {
             // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — the
             // slot family's arm. The duration checks below must NOT run here:
@@ -543,7 +543,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         }
         else
         {
-            foreach (var entered in _enteredRows.Where(e => fixtureKeys.Contains((e.RoundNo, e.PilotNo))))
+            foreach (var entered in this.enteredRows.Where(e => fixtureKeys.Contains((e.RoundNo, e.PilotNo))))
             {
                 var fixtureRow = rows.Single(f => f.RoundNo == entered.RoundNo && f.PilotNo == entered.PilotNo);
 
@@ -612,17 +612,17 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     }
                 }
 
-                if (!_enteredTableColumns.Contains("Laps"))
+                if (!this.enteredTableColumns.Contains("Laps"))
                 {
                     Neutral(fixtureRow.Laps, "Laps");
                 }
 
-                if (!_enteredTableColumns.Contains("Height"))
+                if (!this.enteredTableColumns.Contains("Height"))
                 {
                     Neutral(fixtureRow.FlightScoreDeduction, "FlightScoreDeduction");
                 }
 
-                if (!_enteredTableColumns.Contains("Penalty"))
+                if (!this.enteredTableColumns.Contains("Penalty"))
                 {
                     Neutral(fixtureRow.Penalty, "Penalty");
                 }
@@ -647,9 +647,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     // without a marker is honest only when every slot cell is '—'.
     private void SlotArmSelfCheck(ScoresRow[] rows, List<string> mismatches)
     {
-        var schedule = ReplayDriver.TaskByRound(_fixture);
+        var schedule = ReplayDriver.TaskByRound(this.fixture);
 
-        foreach (var entered in _enteredRows.Where(e => rows.Any(f => f.RoundNo == e.RoundNo && f.PilotNo == e.PilotNo)))
+        foreach (var entered in this.enteredRows.Where(e => rows.Any(f => f.RoundNo == e.RoundNo && f.PilotNo == e.PilotNo)))
         {
             var fixtureRow = rows.Single(f => f.RoundNo == entered.RoundNo && f.PilotNo == entered.PilotNo);
 
@@ -698,8 +698,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             // named both ways.
             if (fixtureFlown != enteredFlown)
             {
+                var enteredDescription = marker.cell is null ? "no flight values" : $"'{marker.cell}'";
                 mismatches.Add(fixtureFlown
-                    ? $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered {(marker.cell is null ? "no flight values" : $"'{marker.cell}'")} but fixture says task '{taskCode}' slots decode non-zero ({string.Join(", ", decodedSlots.Select(FormatMmss))}) (a flight)"
+                    ? $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered {enteredDescription} but fixture says task '{taskCode}' slots decode non-zero ({string.Join(", ", decodedSlots.Select(FormatMmss))}) (a flight)"
                     : $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered flight values ({string.Join(", ", entered.SlotCells.Where(cell => cell is not null && MmssPattern().IsMatch(cell)))}) but fixture says task '{taskCode}' slots all decode zero (no flight)");
                 continue;
             }
@@ -868,35 +869,35 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [Then(@"^round (\d+) is completed and scored$")]
     public async Task ThenRoundIsCompletedAndScored(int roundNo)
     {
-        roundNo.Should().BeLessThanOrEqualTo(_roundOrdinalByRoundNo.Count,
+        roundNo.Should().BeLessThanOrEqualTo(this.roundOrdinalByRoundNo.Count,
             "only a prescribed round can be completed");
 
         // "Scored" is narrative — scoring is a read model; nothing to POST.
         await PostAsync<CompetitionId>(
             "/complete-task-round",
-            new CompleteTaskRound(_competitionId, _phaseOrdinal, RoundOrdinal: roundNo, 1));
+            new CompleteTaskRound(this.competitionId, this.phaseOrdinal, RoundOrdinal: roundNo, 1));
     }
 
     [Then(@"^the competition is finalised$")]
     public async Task ThenTheCompetitionIsFinalised()
     {
-        await PostAsync<CompetitionId>("/finalise-competition", new FinaliseCompetition(_competitionId, CdName));
+        await PostAsync<CompetitionId>("/finalise-competition", new FinaliseCompetition(this.competitionId, CdName));
 
         // The referee's ReplayOutcome — the same fields, keyed by the same
         // fixture coordinates, accumulated exactly as ReplayDriver's is — kept
         // for the three-grain comparison step.
-        _outcome = new ReplayOutcome(
-            CompetitionId: _competitionId,
-            PhaseOrdinal: _phaseOrdinal,
-            TaskCodeByRoundNo: _taskCodeByRoundNo,
-            RoundOrdinalByRoundNo: _roundOrdinalByRoundNo,
-            GroupIdByRoundAndGroup: _groupIdByRoundAndGroup,
-            EntryIdBySlot: _entryIdBySlot,
-            CompetitorByPilotNo: _competitorByPilotNo,
-            CommandsIssued: _commandsIssued,
-            DefinitionContentHash: _contentHash);
+        this.outcome = new ReplayOutcome(
+            CompetitionId: this.competitionId,
+            PhaseOrdinal: this.phaseOrdinal,
+            TaskCodeByRoundNo: this.taskCodeByRoundNo,
+            RoundOrdinalByRoundNo: this.roundOrdinalByRoundNo,
+            GroupIdByRoundAndGroup: this.groupIdByRoundAndGroup,
+            EntryIdBySlot: this.entryIdBySlot,
+            CompetitorByPilotNo: this.competitorByPilotNo,
+            CommandsIssued: this.commandsIssued,
+            DefinitionContentHash: this.contentHash);
 
-        _outcome.CompetitionId.Should().Be(_competitionId,
+        this.outcome.CompetitionId.Should().Be(this.competitionId,
             "the referee's outcome must name the competition this scenario just finalised");
     }
 
@@ -919,17 +920,17 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     {
         ArgumentNullException.ThrowIfNull(table);
         var finalScores = await ApiClient.GetAsync<CompetitionScoreView>(
-            AcceptanceFixture.Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            AcceptanceFixture.Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         var conservationRows = await Comparator.ConservationByCompetitor(
-            _outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
+            this.outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
         var conservationByCompetitor = conservationRows.ToDictionary(r => r.Competitor);
 
         // Name → PilotNo → CompetitorId. The full universe must be covered so
         // the tie-group checks below are complete.
-        var competitorByName = _pilotNameByNo.ToDictionary(kv => kv.Value, kv => _competitorByPilotNo[kv.Key]);
+        var competitorByName = this.pilotNameByNo.ToDictionary(kv => kv.Value, kv => this.competitorByPilotNo[kv.Key]);
 
-        table.Rows.Should().HaveCount(_competitorByPilotNo.Count,
+        table.Rows.Should().HaveCount(this.competitorByPilotNo.Count,
             "the literal placings table must cover the full competitor universe, or the tie-group checks are incomplete");
 
         var names = table.Rows.Select(r => r["Name"]).ToList();
@@ -968,7 +969,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         }
 
         var scoreByCompetitor = finalScores.Scores.ToDictionary(s => s.CompetitorRef);
-        var pilotNoByCompetitor = _competitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
+        var pilotNoByCompetitor = this.competitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
         var hasPenaltyColumn = table.Header.Contains("Penalty");
 
         string CompetitorName(CompetitorId competitorId) =>
@@ -997,7 +998,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 $"{row["Name"]}: the engine's aggregate-penalty deduction must match the literal Penalty cell");
 
             penalty.Should().Be(
-                _fixture.ScoresRaw.Rows.Where(r => r.PilotNo == pilotNoByCompetitor[competitorId]).Sum(r => r.Penalty),
+                this.fixture.ScoresRaw.Rows.Where(r => r.PilotNo == pilotNoByCompetitor[competitorId]).Sum(r => r.Penalty),
                 $"{row["Name"]}: the literal Penalty cell must equal the fixture's Σ Penalty for the pilot");
         }
 
@@ -1024,7 +1025,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // exactly (Comparator.CheckConservation asserts the same identity
         // independently); the ales nothing-dropped, no-penalty tables reduce
         // it to the original Σ cells == Score.
-        foreach (var competitorId in _competitorByPilotNo.Values)
+        foreach (var competitorId in this.competitorByPilotNo.Values)
         {
             var name = CompetitorName(competitorId);
             var conservationRow = conservationByCompetitor.GetValueOrDefault(competitorId);
@@ -1046,7 +1047,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // three-grain exact comparison the ReplayingAGliderscoreFixture
         // scenarios run, over the competition this scenario drove by hand.
         var report = await Comparator.CompareAsync(
-            _fixture, _outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
+            this.fixture, this.outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 
         report.AllGrainsExact.Should().BeTrue(
             "the literal record must reproduce the same competition the JSON harness proves exact"
@@ -1068,8 +1069,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // excuses its documentary non-run instead. For ales the ledger is
         // empty and every arm runs over nothing — the old empty-ledger
         // behaviour.
-        var committed = _fixture.Divergences;
-        var triage = _fixture.Competition.Triage;
+        var committed = this.fixture.Divergences;
+        var triage = this.fixture.Competition.Triage;
         var violations = new List<string>();
 
         for (var i = 0; i < committed.Count; i++)
@@ -1225,9 +1226,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
         if (committed.Count > 0)
         {
-            var unledgeredFixture = _fixture with { Divergences = [] };
+            var unledgeredFixture = this.fixture with { Divergences = [] };
             var unledgeredReport = await Comparator.CompareAsync(
-                unledgeredFixture, _outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
+                unledgeredFixture, this.outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
             var unledgeredMismatches = unledgeredReport.RawMismatches
                 .Concat(unledgeredReport.NormalisedMismatches)
                 .Concat(unledgeredReport.RankingMismatches)
@@ -1267,17 +1268,25 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
     // ----------------------------------------------------------------- helpers
 
-    private string PilotName(long pilotNo) => _pilotNameByNo.GetValueOrDefault(pilotNo, $"pilot {pilotNo}");
+    private string PilotName(long pilotNo) => this.pilotNameByNo.GetValueOrDefault(pilotNo, $"pilot {pilotNo}");
 
     // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — a committed
     // ledger entry's SubtractLedger identity, rendered for the excused-set
     // comparison (pilot as Covers sees it: number or "*").
-    private static string IdentityPilotNo(DivergenceEntry entry) =>
-        entry.PilotNo is not { } pilot ? "any"
-        : pilot.ValueKind == JsonValueKind.Number && pilot.TryGetInt64(out var number)
-            ? number.ToString(CultureInfo.InvariantCulture)
-        : pilot.ValueKind == JsonValueKind.String ? pilot.GetString() ?? "any"
-        : pilot.GetRawText();
+    private static string IdentityPilotNo(DivergenceEntry entry)
+    {
+        if (entry.PilotNo is not { } pilot)
+        {
+            return "any";
+        }
+
+        if (pilot.ValueKind == JsonValueKind.Number && pilot.TryGetInt64(out var number))
+        {
+            return number.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return pilot.ValueKind == JsonValueKind.String ? pilot.GetString() ?? "any" : pilot.GetRawText();
+    }
 
     private static decimal ParseMmss(string cell)
     {
@@ -1296,7 +1305,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
     private async Task<T> PostAsync<T>(string path, object command)
     {
-        _commandsIssued++;
+        this.commandsIssued++;
 
         return await ApiClient.PostCommandAsync<T>(AcceptanceFixture.Client, path, command);
     }

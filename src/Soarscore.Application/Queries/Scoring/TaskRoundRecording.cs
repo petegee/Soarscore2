@@ -40,9 +40,9 @@
 // TaskRoundRecordingPropertyTests can drive it with no store at all.
 
 using System.Collections.Immutable;
-using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Common.Entries;
+using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -207,16 +207,16 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
             competitorRef: null, cancellationToken: cancellationToken);
 
         var entries = new Dictionary<EntryId, Entry>(summaries.Count);
-        foreach (var summary in summaries)
+        foreach (var summaryId in summaries.Select(summary => summary.Id))
         {
-            var loadedEntry = await EntryLoader.LoadAsync(eventStore, summary.Id, cancellationToken);
+            var loadedEntry = await EntryLoader.LoadAsync(eventStore, summaryId, cancellationToken);
             if (loadedEntry.IsFailure)
             {
                 return Result<TaskRoundRecordingView>.Failure(
                     loadedEntry.Code!, loadedEntry.Message!, loadedEntry.Defects);
             }
 
-            entries[summary.Id] = loadedEntry.Value.Entry;
+            entries[summaryId] = loadedEntry.Value.Entry;
         }
 
         // The referenced set is the Domain's structural walk

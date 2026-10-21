@@ -58,7 +58,7 @@ public class PersonIdentityProjectionTests
         FluentActions.Invoking(() =>
             PersonIdentityProjection.Apply(null, new RoleGranted(PersonRole.Organiser, DateTimeOffset.UtcNow), Person))
             .Should().Throw<ArgumentException>()
-            .WithMessage("RoleGranted projected with no current identity row — a change event can never be first in the stream.");
+            .WithMessage("RoleGranted projected with no current identity row — a change event can never be first in the stream.*");
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class PersonIdentityProjectionTests
         FluentActions.Invoking(() =>
             PersonIdentityProjection.Apply(null, new RoleRevoked(PersonRole.Competitor, DateTimeOffset.UtcNow), Person))
             .Should().Throw<ArgumentException>()
-            .WithMessage("RoleRevoked projected with no current identity row — a change event can never be first in the stream.");
+            .WithMessage("RoleRevoked projected with no current identity row — a change event can never be first in the stream.*");
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class PersonIdentityProjectionTests
         FluentActions.Invoking(() =>
             PersonIdentityProjection.Apply(null, new PersonRenamed("Alexandra Pilot", DateTimeOffset.UtcNow), Person))
             .Should().Throw<ArgumentException>()
-            .WithMessage("*a change event can never be first in the stream.");
+            .WithMessage("*a change event can never be first in the stream.*");
     }
 
     [Fact]

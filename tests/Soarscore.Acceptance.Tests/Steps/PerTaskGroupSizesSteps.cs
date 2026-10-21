@@ -24,7 +24,7 @@ public sealed class PerTaskGroupSizesSteps
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
-    private CompetitionId _competitionId;
+    private CompetitionId competitionId;
 
     [Given(@"^the F3B class is published and adopted by a competition with (\d+) registered competitors$")]
     public async Task GivenTheF3BClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count)
@@ -34,7 +34,7 @@ public sealed class PerTaskGroupSizesSteps
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
 
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"Per-task Draw {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
@@ -45,7 +45,7 @@ public sealed class PerTaskGroupSizesSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
         }
     }
 
@@ -58,13 +58,13 @@ public sealed class PerTaskGroupSizesSteps
                 ? (int?)null
                 : int.Parse(row["size"], CultureInfo.InvariantCulture)).ToList();
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/draw-phase", new DrawPhase(_competitionId, 1, null, null, sizes));
+            Client, "/draw-phase", new DrawPhase(this.competitionId, 1, null, null, sizes));
     }
 
     [Then(@"^task A is drawn in two groups of six, task B in groups of three and task C as one group$")]
     public async Task ThenEachTaskRoundIsShapedFromItsOwnSize()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRounds = view.Competition.Phases.Single().Rounds.Single().TaskRounds;
 
         taskRounds.Select(tr => tr.TaskRef).Should().Equal("A", "B", "C");

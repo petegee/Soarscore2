@@ -30,11 +30,11 @@
 // implementing neither scope marker, or a missing read-model port, is a
 // wiring bug and denies with auth.policyMissing rather than guessing.
 
-using Soarscore.Domain.Competitions;
-using Soarscore.Domain.People;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
+using Soarscore.Domain.Competitions;
+using Soarscore.Domain.People;
 
 namespace Soarscore.Application.Auth.Policies;
 

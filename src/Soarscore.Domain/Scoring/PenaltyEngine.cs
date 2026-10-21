@@ -97,26 +97,22 @@ public static class PenaltyEngine
         // Zero-dominance (D3), checked across ALL contributed definitions,
         // suppressed or not: Zero*-carrying definitions cannot join exclusion
         // groups (adoption check), so suppression cannot touch them.
-        foreach (var def in contributions.Keys)
+        var zeroing = contributions.Keys.SelectMany(def => def.Effects).Any(effect =>
+            effect.Effect is PenaltyEffect.ZeroFlight
+                          or PenaltyEffect.ZeroRound
+                          or PenaltyEffect.ZeroTask);
+        if (zeroing)
         {
-            foreach (var effect in def.Effects)
+            // Zeroed by a raw penalty → NoResult so the competitor
+            // is excluded from normalisation's winner finding. The
+            // Disqualify flag rides along (D-B3) — the flag does not
+            // zero (D-B2).
+            return new RawPenaltyApplication(result with
             {
-                if (effect.Effect is PenaltyEffect.ZeroFlight
-                                 or PenaltyEffect.ZeroRound
-                                 or PenaltyEffect.ZeroTask)
-                {
-                    // Zeroed by a raw penalty → NoResult so the competitor
-                    // is excluded from normalisation's winner finding. The
-                    // Disqualify flag rides along (D-B3) — the flag does not
-                    // zero (D-B2).
-                    return new RawPenaltyApplication(result with
-                    {
-                        State = TaskResultState.NoResult,
-                        Selection = null,
-                        RawScore = 0m
-                    }, anyDisqualify);
-                }
-            }
+                State = TaskResultState.NoResult,
+                Selection = null,
+                RawScore = 0m
+            }, anyDisqualify);
         }
 
         // Disqualify (D-B1/D-B2): the accrued flag (HasDisqualify, possibly
@@ -126,7 +122,7 @@ public static class PenaltyEngine
         // flagging: exclusion groups admit only all-DeductPoints definitions
         // (adoption check 16, D-B4).
 
-        decimal totalDeduction = 0m;
+        var totalDeduction = 0m;
         foreach (var (def, info) in contributions)
         {
             if (!surviving.Contains(def))
@@ -172,8 +168,8 @@ public static class PenaltyEngine
         var surviving = ResolveExclusion(contributions);
 
         // Sum deductions from surviving DeductPoints effects.
-        decimal totalDeduction = 0m;
-        bool disqualified = false;
+        var totalDeduction = 0m;
+        var disqualified = false;
 
         foreach (var (def, info) in contributions)
         {
@@ -222,7 +218,7 @@ public static class PenaltyEngine
             {
                 if (effect.Effect == PenaltyEffect.DeductPoints && effect.Points.HasValue)
                 {
-                    decimal contribution = def.Accrual == PenaltyAccrual.PerOccurrence
+                    var contribution = def.Accrual == PenaltyAccrual.PerOccurrence
                         ? effect.Points.Value * penalty.OccurrenceCount
                         : effect.Points.Value;  // OncePerAttempt
 
@@ -287,7 +283,7 @@ public static class PenaltyEngine
         {
             foreach (var groupName in def.ExclusionGroups)
             {
-                decimal max = groupMax[groupName];
+                var max = groupMax[groupName];
                 if (info.TotalDeduction < max)
                 {
                     // This definition is NOT the max in this group → suppressed.
@@ -317,8 +313,7 @@ public static class PenaltyEngine
         var lookup = new Dictionary<string, PenaltyDefinition>();
         foreach (var def in definitions)
         {
-            if (!lookup.ContainsKey(def.InfractionType))
-                lookup[def.InfractionType] = def;
+            lookup.TryAdd(def.InfractionType, def);
         }
         return lookup;
     }

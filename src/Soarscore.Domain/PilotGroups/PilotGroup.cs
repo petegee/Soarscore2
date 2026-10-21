@@ -76,19 +76,6 @@ public sealed record PilotGroup
 
     public DateTimeOffset? DeletedAt { get; init; }
 
-    /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
-    public static PilotGroup Create(PilotGroupCreated @event)
-    {
-        ArgumentNullException.ThrowIfNull(@event);
-        return new()
-        {
-            Id = @event.Id,
-            Owner = @event.Owner,
-            Name = @event.Name,
-            Members = [.. @event.Members],
-        };
-    }
-
     // One overload per non-creation event — both the domain's own fold-by-type
     // API *and* exactly what a conventional-method-discovery projection matches
     // on (Person.cs's precedent). Duplicate-add folds to no change (fold
@@ -131,11 +118,24 @@ public sealed record PilotGroup
             PilotGroupMemberAdded e => Require(current, e).Apply(e),
             PilotGroupMemberRemoved e => Require(current, e).Apply(e),
             PilotGroupDeleted e => Require(current, e).Apply(e),
-            _ => throw new ArgumentException($"Unknown PilotGroupEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown PilotGroupEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 
     private static PilotGroup Require(PilotGroup? current, PilotGroupEvent @event) =>
-        current ?? throw new ArgumentException($"{@event.GetType().Name} folded with no current projection — a change event can never be first in the stream.");
+        current ?? throw new ArgumentException($"{@event.GetType().Name} folded with no current projection — a change event can never be first in the stream.", nameof(@event));
+
+    /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
+    public static PilotGroup Create(PilotGroupCreated @event)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        return new()
+        {
+            Id = @event.Id,
+            Owner = @event.Owner,
+            Name = @event.Name,
+            Members = [.. @event.Members],
+        };
+    }
 
     // Decide functions — single event or failure (Person.Register's
     // discipline). They return the event to append; they never mutate this

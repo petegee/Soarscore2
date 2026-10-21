@@ -33,11 +33,11 @@ public sealed class PrescribingADrawSteps
     // log unable to tell a prescribed draw from a generated one.
     private const string CdName = "Test CD";
 
-    private string? _classContentHash;
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
-    private List<string> _namedTaskRefs = [];
-    private HttpResponseMessage? _rawResponse;
+    private string? classContentHash;
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
+    private List<string> namedTaskRefs = [];
+    private HttpResponseMessage? rawResponse;
 
     // ---------------------------------------------------------------- Given
 
@@ -48,10 +48,10 @@ public sealed class PrescribingADrawSteps
         {
             "F3K" => "10-f3k",
             "F5J" => "30-f5j",
-            _ => throw new ArgumentException($"No corpus file mapped for {faiDesignation}."),
+            _ => throw new ArgumentException($"No corpus file mapped for {faiDesignation}.", nameof(faiDesignation)),
         };
         var definition = Corpus.All.Single(c => c.FileName == fileName).Definition;
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
     }
 
@@ -59,12 +59,12 @@ public sealed class PrescribingADrawSteps
     public async Task GivenAPrescribedDrawCompetitionWithRegisteredCompetitors(int count)
     {
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition(
                 $"Prescribed Draw {slug}", "Taupo",
-                new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), _classContentHash!));
+                new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
         for (var i = 0; i < count; i++)
         {
@@ -72,8 +72,8 @@ public sealed class PrescribingADrawSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
     }
 
@@ -91,7 +91,7 @@ public sealed class PrescribingADrawSteps
     public async Task WhenTheContestDirectorPrescribesNamingTasksAndGroups(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
+        this.namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         await PrescribeAsync(table);
     }
 
@@ -99,30 +99,30 @@ public sealed class PrescribingADrawSteps
     public async Task WhenTheContestDirectorTriesToPrescribeThePreliminaryPhase(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _rawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/prescribe-draw", new PrescribeDraw(_competitionId, BuildRounds(table), CdName));
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, BuildRounds(table), CdName));
     }
 
     [When(@"^the contest director tries to prescribe the preliminary phase naming these tasks and groups$")]
     public async Task WhenTheContestDirectorTriesToPrescribeNamingTasksAndGroups(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
-        _rawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/prescribe-draw", new PrescribeDraw(_competitionId, BuildRounds(table), CdName));
+        this.namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, BuildRounds(table), CdName));
     }
 
     [When(@"^the contest director rejects the prescribed draw because ""(.+)""$")]
     public async Task WhenTheContestDirectorRejectsThePrescribedDrawBecause(string reason)
     {
-        _rawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/reject-draw", new RejectDraw(_competitionId, reason));
-        _rawResponse.EnsureSuccessStatusCode();
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/reject-draw", new RejectDraw(this.competitionId, reason));
+        this.rawResponse.EnsureSuccessStatusCode();
     }
 
     [When(@"^the contest director accepts the prescribed draw$")]
     public async Task WhenTheContestDirectorAcceptsThePrescribedDraw() =>
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
     // ----------------------------------------------------------------- Then
 
@@ -148,7 +148,7 @@ public sealed class PrescribingADrawSteps
         for (var i = 0; i < expected.Count; i++)
         {
             groups[i].CompetitorRefs
-                .Select(c => _competitors.IndexOf(c) + 1)
+                .Select(c => this.competitors.IndexOf(c) + 1)
                 .Should().Equal(expected[i].Members);
         }
     }
@@ -160,8 +160,8 @@ public sealed class PrescribingADrawSteps
         // says an eligible competitor appears in no group), so like
         // DrawingACatalogueChoiceSteps this asserts the stable failure code;
         // the ordinal stays in the step text where a reader can see it.
-        _rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadProblemTitleAsync(_rawResponse)).Should().Be("prescribeDraw.competitorMissing");
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("prescribeDraw.competitorMissing");
     }
 
     // should-level-minima-warn-dont-refuse.md WI-4 — the R5 shape: a 5-group
@@ -170,9 +170,9 @@ public sealed class PrescribingADrawSteps
     [Then(@"^the prescription succeeds with a warning naming group (\d+)$")]
     public async Task ThenThePrescriptionSucceedsWithAWarningNamingGroup(int groupOrdinal)
     {
-        _rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK);
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = System.Text.Json.JsonDocument.Parse(
-            await _rawResponse.Content.ReadAsStringAsync());
+            await this.rawResponse.Content.ReadAsStringAsync());
         document.RootElement.TryGetProperty("warnings", out _).Should().BeTrue(
             "a SHOULD breach returns the {{value, warnings}} envelope, not the bare value");
         var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(
@@ -212,8 +212,8 @@ public sealed class PrescribingADrawSteps
     [Then(@"^the prescription is refused as below the class minimum$")]
     public async Task ThenThePrescriptionIsRefusedAsBelowTheClassMinimum()
     {
-        _rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadProblemTitleAsync(_rawResponse)).Should().Be("prescribeDraw.groupBelowClassMinimum");
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("prescribeDraw.groupBelowClassMinimum");
     }
 
     [Then(@"^the competition reads as having nothing drawn$")]
@@ -231,13 +231,13 @@ public sealed class PrescribingADrawSteps
         var phase = await CompetitionPhaseAsync();
         var rounds = phase.Rounds.OrderBy(r => r.Ordinal).ToList();
 
-        rounds.Select(r => r.TaskRounds.Single().TaskRef).Should().Equal(_namedTaskRefs);
+        rounds.Select(r => r.TaskRounds.Single().TaskRef).Should().Equal(this.namedTaskRefs);
 
         foreach (var round in rounds)
         {
             var placed = round.TaskRounds.Single().Groups.Single().CompetitorRefs;
-            placed.Should().BeEquivalentTo(_competitors);
-            placed.Distinct().Count().Should().Be(_competitors.Count);
+            placed.Should().BeEquivalentTo(this.competitors);
+            placed.Distinct().Count().Should().Be(this.competitors.Count);
         }
     }
 
@@ -251,15 +251,15 @@ public sealed class PrescribingADrawSteps
         // Read model: the summary's State moved with acceptance, exactly as it
         // does on the generated path (AcceptingTheDrawSteps' D8 check).
         var summaries = await ApiClient.GetAsync<IReadOnlyList<CompetitionSummary>>(
-            Client, new Uri($"/competitions?classContentHash={_classContentHash}", UriKind.RelativeOrAbsolute));
-        summaries.Single(s => s.Id == _competitionId).State.Should().Be("accepted");
+            Client, new Uri($"/competitions?classContentHash={this.classContentHash}", UriKind.RelativeOrAbsolute));
+        summaries.Single(s => s.Id == this.competitionId).State.Should().Be("accepted");
     }
 
     // ------------------------------------------------------------ Helpers
 
     private async Task PrescribeAsync(Table table) =>
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/prescribe-draw", new PrescribeDraw(_competitionId, BuildRounds(table), CdName));
+            Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, BuildRounds(table), CdName));
 
     // One row per group; the round, task and group columns are all optional so
     // a FixedSequence round needs none of task/group (a single unnamed group,
@@ -286,7 +286,7 @@ public sealed class PrescribingADrawSteps
     }
 
     private List<CompetitorId> ParseFlyingOrder(string csv) =>
-        [.. FlyingOrderOrdinals(csv).Select(ordinal => _competitors[ordinal - 1])];
+        [.. FlyingOrderOrdinals(csv).Select(ordinal => this.competitors[ordinal - 1])];
 
     // Competitors appear in the feature tables by their registration ordinal
     // ("pilot 6"), the same convention every other feature uses; the comma
@@ -301,7 +301,7 @@ public sealed class PrescribingADrawSteps
     }
 
     private async Task<CompetitionView> CompetitionViewAsync() =>
-        await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)
     {

@@ -490,7 +490,7 @@ public class PhaseAggregatorTests
         ImmutableArray<RoundData> rounds, decimal[] scores)
     {
         var dict = new Dictionary<string, TaskRoundScore>();
-        for (int i = 0; i < Math.Min(rounds.Length, scores.Length); i++)
+        for (var i = 0; i < Math.Min(rounds.Length, scores.Length); i++)
         {
             var r = rounds[i].TaskRounds[0];
             dict[$"r{rounds[i].RoundOrdinal}"] = new TaskRoundScore(

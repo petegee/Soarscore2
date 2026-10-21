@@ -49,7 +49,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
-    private readonly DrawAcceptanceState _state = state;
+    private readonly DrawAcceptanceState state = state;
 
     // The spot coordinates are fixed by the shared Givens' composition: one
     // drawn round, F5J's single task per round, one group of six.
@@ -57,26 +57,20 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     private const int RoundOrdinal = 1; // rounds and task-rounds are 1-based
     private const int TaskRoundOrdinal = 1;
 
-    private EntryId _entryId;
-    private HttpResponseMessage? _rawResponse;
+    private EntryId entryId;
+    private HttpResponseMessage? rawResponse;
 
     // Set by every successful assignment, read by the fresh-group Then: the
     // redraw must mint a new GroupId, not resurrect the assigned one.
-    private GroupId? _lastAssignedGroupId;
+    private GroupId? lastAssignedGroupId;
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the contest director assigns the group's field spots ([0-9, ]+)$")]
-    public async Task WhenTheContestDirectorAssignsTheGroupsFieldSpots(string csvSpots)
-    {
-        ArgumentNullException.ThrowIfNull(csvSpots);
-        await AssignAsync(Parse(csvSpots));
-    }
-
     // Whole-replacement semantics (D3) — same command, second mapping wins.
     // A separate wording keeps the feature's "Re-assigning" scenario readable.
+    [When(@"^the contest director assigns the group's field spots ([0-9, ]+)$")]
     [When(@"^the contest director re-assigns the group's field spots ([0-9, ]+)$")]
-    public async Task WhenTheContestDirectorReAssignsTheGroupsFieldSpots(string csvSpots)
+    public async Task WhenTheContestDirectorAssignsTheGroupsFieldSpots(string csvSpots)
     {
         ArgumentNullException.ThrowIfNull(csvSpots);
         await AssignAsync(Parse(csvSpots));
@@ -89,28 +83,28 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     {
         ArgumentNullException.ThrowIfNull(csvSpots);
         var (groupId, spots) = await BuildAssignmentAsync(Parse(csvSpots));
-        _rawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/assign-group-spots", new AssignGroupSpots(_state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, spots));
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/assign-group-spots", new AssignGroupSpots(this.state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, spots));
     }
 
     [When(@"^the scorer opens an entry for competitor (\d+) in the drawn group$")]
     public async Task WhenTheScorerOpensAnEntryForCompetitorInTheDrawnGroup(int competitorOrdinal)
     {
         var groupId = await ResolveGroupIdAsync();
-        _entryId = await ApiClient.PostCommandAsync<EntryId>(
+        this.entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry",
-            new OpenEntry(_state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, Competitor(competitorOrdinal)));
+            new OpenEntry(this.state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, Competitor(competitorOrdinal)));
     }
 
     [When(@"^the scorer opens the entry's flight$")]
     public async Task WhenTheScorerOpensTheEntrysFlight() =>
-        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(_entryId));
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(this.entryId));
 
     [When(@"^the scorer captures a flight time of (\d+) seconds$")]
     public async Task WhenTheScorerCapturesAFlightTimeOfSeconds(int seconds) =>
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/capture-measurement",
-            new CaptureMeasurement(_entryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
 
     // ----------------------------------------------------------------- Then
 
@@ -148,18 +142,18 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     [Then(@"^the recording view shows a fresh, unassigned group where the assignment was$")]
     public async Task ThenTheRecordingViewShowsAFreshUnassignedGroupWhereTheAssignmentWas()
     {
-        _lastAssignedGroupId.HasValue.Should().BeTrue("a spot assignment must have been made earlier in the scenario");
+        this.lastAssignedGroupId.HasValue.Should().BeTrue("a spot assignment must have been made earlier in the scenario");
 
         var group = await RecordingGroupAsync();
 
-        group.GroupRef.Should().NotBe(_lastAssignedGroupId!.Value);
+        group.GroupRef.Should().NotBe(this.lastAssignedGroupId!.Value);
     }
 
     [Then(@"^the assignment is refused because a withdrawn competitor is not a live member of the group$")]
     public async Task ThenTheAssignmentIsRefusedBecauseAWithdrawnCompetitorIsNotALiveMemberOfTheGroup()
     {
-        _rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
-        (await ReadProblemTitleAsync(_rawResponse)).Should().Be("assignSpots.competitorNotInGroup");
+        this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+        (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("assignSpots.competitorNotInGroup");
     }
 
     // Scenario 5's NFR-4 guard, first half: the EXISTING capture path stored
@@ -167,7 +161,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     [Then(@"^the captured flight reads back with a flight time of (\d+) seconds$")]
     public async Task ThenTheCapturedFlightReadsBackWithAFlightTimeOfSeconds(int seconds)
     {
-        var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, _entryId, TestContext.Current.CancellationToken);
+        var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryId, TestContext.Current.CancellationToken);
 
         entry.Flights.Should().ContainSingle();
         entry.Flights[0].Measurements.Should().ContainSingle(m => m.Metric == "flightTime");
@@ -193,11 +187,11 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 
         var assigned = await ApiClient.PostCommandAsync<GroupId>(
             Client, "/assign-group-spots",
-            new AssignGroupSpots(_state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, payload));
+            new AssignGroupSpots(this.state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, payload));
 
         assigned.Should().Be(groupId); // ICommand<GroupId>: names the group it assigned
 
-        _lastAssignedGroupId = groupId;
+        this.lastAssignedGroupId = groupId;
     }
 
     // One command assigns the COMPLETE mapping for the group (D4): the i-th
@@ -208,11 +202,11 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     private async Task<(GroupId GroupId, IReadOnlyList<GroupSpot> Spots)> BuildAssignmentAsync(IReadOnlyList<int> spots)
     {
         var groupId = await ResolveGroupIdAsync();
-        var payload = spots.Select((spot, i) => new GroupSpot(_state.Competitors[i], spot)).ToList();
+        var payload = spots.Select((spot, i) => new GroupSpot(this.state.Competitors[i], spot)).ToList();
         return (groupId, payload);
     }
 
-    private CompetitorId Competitor(int ordinal) => _state.Competitors[ordinal - 1];
+    private CompetitorId Competitor(int ordinal) => this.state.Competitors[ordinal - 1];
 
     private static List<int> Parse(string csv) =>
 
@@ -222,7 +216,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 
     private async Task<GroupId> ResolveGroupIdAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
 
         return view.Competition.Phases.Single()
             .Rounds.Single(r => r.Ordinal == RoundOrdinal)
@@ -234,7 +228,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     {
         var recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
             Client,
-            new Uri($"/task-round-recording?competitionRef={_state.CompetitionId.Value}&phaseOrdinal={PhaseOrdinal}&roundOrdinal={RoundOrdinal}&taskRoundOrdinal={TaskRoundOrdinal}", UriKind.RelativeOrAbsolute));
+            new Uri($"/task-round-recording?competitionRef={this.state.CompetitionId.Value}&phaseOrdinal={PhaseOrdinal}&roundOrdinal={RoundOrdinal}&taskRoundOrdinal={TaskRoundOrdinal}", UriKind.RelativeOrAbsolute));
 
         return recording.Groups.Should().ContainSingle().Subject;
     }

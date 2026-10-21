@@ -37,7 +37,7 @@ public static class CorpusDivergenceReport
             $"Generated {DateTime.UtcNow:yyyy-MM-dd HH:mm}UTC by the @gliderscore acceptance run — "
             + $"SOARSCORE_TEST_STORE={store}, {GsLedgerModeReader.EnvironmentVariableName}={mode.ToString().ToLowerInvariant()}.",
             "",
-            SnapshotIdentityLine(corpus),
+            SnapshotIdentityLine(),
             "",
             "Ledger visibility only: this file lists committed ledger entries, never the run's verdict. "
             + "Which assertions ran, passed, failed or skipped lives in the test results (one TRX per backend "
@@ -217,7 +217,7 @@ public static class CorpusDivergenceReport
     /// line cannot drift from the summaries `corpus.py regen --check` gates.
     /// Best-effort like the rest of the report: the hook swallows failures.
     /// </summary>
-    private static string SnapshotIdentityLine(string corpus)
+    private static string SnapshotIdentityLine()
     {
         var sha = Environment.GetEnvironmentVariable("GITHUB_SHA");
         var commit = string.IsNullOrWhiteSpace(sha)

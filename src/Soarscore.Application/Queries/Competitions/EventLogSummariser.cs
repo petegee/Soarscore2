@@ -54,7 +54,7 @@ public static class EventName
                 }
             }
 
-            throw new ArgumentException($"Event type {type.Name} carries no [JsonDerivedType] discriminator on any union base.");
+            throw new ArgumentException($"Event type {type.Name} carries no [JsonDerivedType] discriminator on any union base.", nameof(type));
         });
     }
 }

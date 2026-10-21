@@ -63,7 +63,7 @@ public static class ParameterResolver
         {
             NumberOrParam.Literal l => l.Value,
             NumberOrParam.Ref r => ResolveBinding(r.ParameterName, bindings, declaredParameters),
-            _ => throw new ArgumentException($"Unknown NumberOrParam subtype: {value.GetType().Name}")
+            _ => throw new ArgumentException($"Unknown NumberOrParam subtype: {value.GetType().Name}", nameof(value))
         };
     }
 
@@ -93,7 +93,7 @@ public static class ParameterResolver
         {
             FlagOrParam.Literal l => l.Value,
             FlagOrParam.Ref r => ResolveFlagBinding(r.ParameterName, bindings, declaredParameters),
-            _ => throw new ArgumentException($"Unknown FlagOrParam subtype: {value.GetType().Name}")
+            _ => throw new ArgumentException($"Unknown FlagOrParam subtype: {value.GetType().Name}", nameof(value))
         };
     }
 
@@ -155,13 +155,20 @@ public static class ParameterResolver
     {
         ArgumentNullException.ThrowIfNull(task);
 
-        if (References(task.Timing.WorkingTime, parameterName)) return true;
-        if (References(task.Timing.PreparationTime, parameterName)) return true;
-        if (References(task.Timing.MaxLaunches, parameterName)) return true;
-        if (task.Group is not null && References(task.Group.MinPerGroup, parameterName)) return true;
-        if (task.Reflight?.MinNewGroupSize is not null && References(task.Reflight.MinNewGroupSize, parameterName)) return true;
-        if (task.Score.Any(t => ScoreTermReferences(t, parameterName))) return true;
-        if (task.ScoreNormalised.Any(t => ScoreTermReferences(t, parameterName))) return true;
+        if (References(task.Timing.WorkingTime, parameterName))
+            return true;
+        if (References(task.Timing.PreparationTime, parameterName))
+            return true;
+        if (References(task.Timing.MaxLaunches, parameterName))
+            return true;
+        if (task.Group is not null && References(task.Group.MinPerGroup, parameterName))
+            return true;
+        if (task.Reflight?.MinNewGroupSize is not null && References(task.Reflight.MinNewGroupSize, parameterName))
+            return true;
+        if (task.Score.Any(t => ScoreTermReferences(t, parameterName)))
+            return true;
+        if (task.ScoreNormalised.Any(t => ScoreTermReferences(t, parameterName)))
+            return true;
 
         return false;
     }
@@ -182,7 +189,7 @@ public static class ParameterResolver
 
             LookupTerm or ConstantTerm => false,
 
-            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}")
+            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term))
         };
 
     // --------------------------------------------------------- private
@@ -341,7 +348,7 @@ public static class ParameterResolver
                 Else = t.Else is not null ? ResolveScoreTerm(t.Else, bindings, declaredParameters) : null
             },
 
-            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}")
+            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term))
         };
     }
 

@@ -198,13 +198,16 @@ public class RecordEntryPenaltyDecideTests
     [Fact]
     public void P_ScopeGate_success_iff_permitted_scopes_is_null_or_contains_the_recorded_scope()
     {
+        ImmutableArray<PenaltyScope>?[] permittedScopes =
+        [
+            null,
+            [PenaltyScope.Flight],
+            [PenaltyScope.Entry],
+            [PenaltyScope.Flight, PenaltyScope.Entry],
+        ];
         var gen =
             from scope in Gen.OneOfConst(PenaltyScope.Flight, PenaltyScope.Entry)
-            from permitted in Gen.OneOfConst<ImmutableArray<PenaltyScope>?>(
-                null,
-                [PenaltyScope.Flight],
-                [PenaltyScope.Entry],
-                [PenaltyScope.Flight, PenaltyScope.Entry])
+            from permitted in Gen.OneOfConst(permittedScopes)
             select (scope, permitted);
 
         gen.Sample(tuple =>

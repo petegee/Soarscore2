@@ -22,8 +22,8 @@
 // Docker. The SQLite subclass carries no trait: it is a temp file, and belongs
 // in the fast loop.
 
-using AwesomeAssertions;
 using System.Text.Json;
+using AwesomeAssertions;
 using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;

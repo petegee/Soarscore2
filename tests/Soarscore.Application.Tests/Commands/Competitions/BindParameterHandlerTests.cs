@@ -11,14 +11,13 @@ using AwesomeAssertions;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.Entries;
+using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.Competitions;
 // Only the entry double: WI-9 gave BindParameterHandler an IEntryQuery, so
 // its "has this round started flying" lookup has something to ask. Aliased
 // rather than a plain using — Shared/Entries has a FakeEventStore of its own.

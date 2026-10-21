@@ -189,12 +189,12 @@ internal sealed record AuthSettings
             var email = RequireValue(persona["Email"], $"Soarscore:Auth:Mock:Personas[{persona.Key}].Email is missing.");
 
             var roles = new List<PersonRole>();
-            foreach (var role in persona.GetSection("Roles").GetChildren())
+            foreach (var roleValue in persona.GetSection("Roles").GetChildren().Select(role => role.Value))
             {
-                if (!Enum.TryParse(role.Value, ignoreCase: true, out PersonRole parsed))
+                if (!Enum.TryParse(roleValue, ignoreCase: true, out PersonRole parsed))
                 {
                     throw new InvalidOperationException(
-                        $"Soarscore:Auth:Mock:Personas[{persona.Key}].Roles has '{role.Value}' — not a PersonRole "
+                        $"Soarscore:Auth:Mock:Personas[{persona.Key}].Roles has '{roleValue}' — not a PersonRole "
                         + "(Competitor | Organiser).");
                 }
 

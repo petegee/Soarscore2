@@ -61,10 +61,10 @@ public static class PersonIdentityProjection
             PersonRegistered => current,
             RoleGranted or RoleRevoked or PersonRenamed or ContactDetailsChanged or ClubAffiliationChanged
                 => Require(current, @event),
-            _ => throw new ArgumentException($"Unknown PersonEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown PersonEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
     }
 
     private static PersonIdentityRow Require(PersonIdentityRow? current, PersonEvent @event) =>
-        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current identity row — a change event can never be first in the stream.");
+        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current identity row — a change event can never be first in the stream.", nameof(@event));
 }

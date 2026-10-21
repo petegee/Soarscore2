@@ -98,7 +98,7 @@ public class TeamsFoldTests
 
         competition = competition.Apply(new ScoringTeamMembershipCleared(competitorA, At));
 
-        competition.ScoringTeamMemberships.Select(m => m.CompetitorRef).Should().Equal([competitorB]);
+        competition.ScoringTeamMemberships.Select(m => m.CompetitorRef).Should().Equal(competitorB);
     }
 
     [Fact]

@@ -29,8 +29,8 @@ namespace Soarscore.Acceptance.Tests.Steps;
 [Binding]
 public sealed class ParallelRunSteps
 {
-    private ParallelRunLedger? _ledger;
-    private ParallelRunReport _report = null!;
+    private ParallelRunLedger? ledger;
+    private ParallelRunReport report = null!;
 
     // ------------------------------------------------------------------ When
 
@@ -38,15 +38,15 @@ public sealed class ParallelRunSteps
     public async Task WhenTheHarnessParallelRunsTheGliderScoreFixtureUnderTheSeedClass(
         string fixtureSlug, string seedSlug)
     {
-        _ledger = ParallelRunLedgerLoader.Load(fixtureSlug, seedSlug);
+        this.ledger = ParallelRunLedgerLoader.Load(fixtureSlug, seedSlug);
 
         // The ledger's pair block must agree with the pair actually run — the
         // file's own identity, not just its path (the comparator verifies the
         // seed-class name/version against the ADOPTED definition; the pair
         // block is the loader's contract here).
-        _ledger.Pair.Fixture.Should().Be(fixtureSlug,
+        this.ledger.Pair.Fixture.Should().Be(fixtureSlug,
             "the pair's ledger must describe the fixture actually parallel-run.");
-        _ledger.Pair.Seed.Should().Be(seedSlug,
+        this.ledger.Pair.Seed.Should().Be(seedSlug,
             "the pair's ledger must describe the seed class actually parallel-run.");
 
         // SeedDefinitionLoader keys by JSON FILE name, the ledger loader by
@@ -58,8 +58,8 @@ public sealed class ParallelRunSteps
         var outcome = await new ReplayDriver(AcceptanceFixture.Client)
             .ReplayAsync(fixture, new ParallelRunMode(seed));
 
-        _report = await ParallelRunComparator.CompareAsync(
-            fixture, _ledger, outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
+        this.report = await ParallelRunComparator.CompareAsync(
+            fixture, this.ledger, outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 
         // gs-ledger-modes.md WI-3 — the ledger gate at the When tail: strict
         // (the default) fails any PENDING triaged difference after the full
@@ -68,11 +68,11 @@ public sealed class ParallelRunSteps
         // pairs; permanent entries are reported (corpus report), never failed.
         if (GsLedgerModeReader.FromEnvironment() == GsLedgerMode.Strict)
         {
-            var pending = _ledger.TriagedDifferences.Where(e => !e.Permanent).ToList();
+            var pending = this.ledger.TriagedDifferences.Where(e => !e.Permanent).ToList();
 
             pending.Should().BeEmpty(
                 LedgerGate.PairDivergenceExplanation(pending)
-                + $"{Environment.NewLine}{_report.Render()}");
+                + $"{Environment.NewLine}{this.report.Render()}");
         }
     }
 
@@ -396,10 +396,10 @@ public sealed class ParallelRunSteps
     // -------------------------------------------------------------- plumbing
 
     private ParallelRunReport Report() =>
-        _report ?? throw new InvalidOperationException(
+        this.report ?? throw new InvalidOperationException(
             "No parallel-run comparison has run yet — the parallel-run When step must precede the comparison Then steps.");
 
     private ParallelRunLedger Ledger() =>
-        _ledger ?? throw new InvalidOperationException(
+        this.ledger ?? throw new InvalidOperationException(
             "No ledger loaded yet — the parallel-run When step must precede the comparison Then steps.");
 }

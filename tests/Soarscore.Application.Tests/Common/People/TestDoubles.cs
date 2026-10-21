@@ -24,13 +24,13 @@ internal sealed class FakeClock(DateTimeOffset now) : IClock
 /// </summary>
 internal sealed class FakeEventStore : IEventStore
 {
-    private readonly Dictionary<Guid, List<IDomainEvent>> _streams = [];
-    private readonly Dictionary<Guid, List<Actor>> _actors = [];
+    private readonly Dictionary<Guid, List<IDomainEvent>> streams = [];
+    private readonly Dictionary<Guid, List<Actor>> actors = [];
 
     public Task<Result<long>> AppendAsync(
         Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
     {
-        var stream = _streams.GetValueOrDefault(streamId) ?? [];
+        var stream = this.streams.GetValueOrDefault(streamId) ?? [];
 
         if (expected.IsNoStream && stream.Count != 0)
         {
@@ -44,13 +44,13 @@ internal sealed class FakeEventStore : IEventStore
 
         var updated = new List<IDomainEvent>(stream);
         updated.AddRange(events);
-        _streams[streamId] = updated;
+        this.streams[streamId] = updated;
 
         // WI-4: record the actor per appended event so the fake round-trips it
         // through RecordedEvent like a real store does.
-        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
         actors.AddRange(events.Select(_ => actor));
-        _actors[streamId] = actors;
+        this.actors[streamId] = actors;
 
         return Task.FromResult(Result<long>.Success((long)updated.Count));
     }
@@ -58,8 +58,8 @@ internal sealed class FakeEventStore : IEventStore
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
     {
-        var stream = _streams.GetValueOrDefault(streamId) ?? [];
-        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        var stream = this.streams.GetValueOrDefault(streamId) ?? [];
+        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
         IReadOnlyList<RecordedEvent> slice = [.. stream
             .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e))
             .Skip((int)fromVersion)];
@@ -69,10 +69,10 @@ internal sealed class FakeEventStore : IEventStore
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition, int batchSize, CancellationToken cancellationToken = default)
     {
-        var all = _streams
+        var all = this.streams
             .SelectMany(stream => stream.Value.Select((e, index) => new RecordedEvent(
                 stream.Key, index + 1, index + 1,
-                _actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e)))
+                this.actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e)))
             .Skip((int)fromPosition)
             .Take(batchSize)
             .ToList();
@@ -84,19 +84,19 @@ internal sealed class FakeEventStore : IEventStore
 /// <summary>In-memory stand-in for the Marten-backed `people` read model (WI-7), folded with the real PeopleProjection.</summary>
 internal sealed class FakePeopleQuery : IPeopleQuery
 {
-    private readonly List<PersonSummary> _people = [];
+    private readonly List<PersonSummary> people = [];
 
-    public void Seed(PersonSummary summary) => _people.Add(summary);
+    public void Seed(PersonSummary summary) => this.people.Add(summary);
 
     public Task<PersonSummary?> FindByEmailAsync(string email, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_people.FirstOrDefault(p => p.Email == email));
+        Task.FromResult(this.people.FirstOrDefault(p => p.Email == email));
 
     public Task<IReadOnlyList<PersonSummary>> SearchByNameAsync(string name, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PersonSummary>>(
-            [.. _people.Where(p => p.Name.Contains(name, StringComparison.OrdinalIgnoreCase))]);
+            [.. this.people.Where(p => p.Name.Contains(name, StringComparison.OrdinalIgnoreCase))]);
 
     public Task<IReadOnlyList<PersonSummary>> FindByIdsAsync(IReadOnlyList<PersonId> ids, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<PersonSummary>>([.. _people.Where(p => ids.Contains(p.Id))]);
+        Task.FromResult<IReadOnlyList<PersonSummary>>([.. this.people.Where(p => ids.Contains(p.Id))]);
 
     // WI-5 port additions (authentication-and-authorisation.md). Seeded
     // dictionaries rather than folds of IdentityLinked/RoleGranted events:
@@ -106,29 +106,29 @@ internal sealed class FakePeopleQuery : IPeopleQuery
     // LinkSignIn); CountByRoleAsync by the last-organiser guard. The port
     // returns PersonIdentityMatch — WI-8's adapter swap retired the interim
     // IdentityMatch shape (the two records were structurally identical).
-    private readonly Dictionary<(string Provider, string Subject), PersonIdentityMatch> _identities = [];
+    private readonly Dictionary<(string Provider, string Subject), PersonIdentityMatch> identities = [];
 
     public void SeedIdentity(string provider, string subject, PersonId personId, params PersonRole[] roles) =>
-        _identities[(provider, subject)] = new PersonIdentityMatch(personId, roles);
+        this.identities[(provider, subject)] = new PersonIdentityMatch(personId, roles);
 
     public Task<PersonIdentityMatch?> FindIdentityAsync(string provider, string subject, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_identities.GetValueOrDefault((provider, subject)));
+        Task.FromResult(this.identities.GetValueOrDefault((provider, subject)));
 
-    private readonly Dictionary<PersonRole, int> _roleCounts = [];
+    private readonly Dictionary<PersonRole, int> roleCounts = [];
 
-    public void SeedRoleCount(PersonRole role, int count) => _roleCounts[role] = count;
+    public void SeedRoleCount(PersonRole role, int count) => this.roleCounts[role] = count;
 
     public Task<int> CountByRoleAsync(PersonRole role, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_roleCounts.GetValueOrDefault(role, 0));
+        Task.FromResult(this.roleCounts.GetValueOrDefault(role, 0));
 
     // pilot-groups.md WI-4 — the port's first owner-scoped listing. Seeded
     // rows, filtered in memory like every other id-typed read on this fake.
-    private readonly List<PilotGroupSummary> _pilotGroups = [];
+    private readonly List<PilotGroupSummary> pilotGroups = [];
 
-    public void SeedPilotGroup(PilotGroupSummary summary) => _pilotGroups.Add(summary);
+    public void SeedPilotGroup(PilotGroupSummary summary) => this.pilotGroups.Add(summary);
 
     public Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<PilotGroupSummary>>([.. _pilotGroups.Where(g => g.Owner == owner)]);
+        Task.FromResult<IReadOnlyList<PilotGroupSummary>>([.. this.pilotGroups.Where(g => g.Owner == owner)]);
 }
 
 /// <summary>

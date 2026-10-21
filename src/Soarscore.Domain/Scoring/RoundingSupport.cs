@@ -22,19 +22,19 @@ internal static class RoundingSupport
 
     private static decimal Truncate(decimal value, decimal precision)
     {
-        decimal factor = 1m / precision;
+        var factor = 1m / precision;
         return Math.Truncate(value * factor) / factor;
     }
 
     private static decimal HalfUp(decimal value, decimal precision)
     {
-        decimal factor = 1m / precision;
+        var factor = 1m / precision;
         return Math.Round(value * factor, MidpointRounding.AwayFromZero) / factor;
     }
 
     private static decimal Ceiling(decimal value, decimal precision)
     {
-        decimal factor = 1m / precision;
+        var factor = 1m / precision;
         return Math.Ceiling(value * factor) / factor;
     }
 }

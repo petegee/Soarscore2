@@ -23,8 +23,8 @@ public sealed partial class ReplaySteps
 {
     [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b", RegexOptions.IgnoreCase)]
     private static partial Regex TriageCitationPattern();
-    private GliderscoreFixture? _fixture;
-    private ComparisonReport _report = null!;
+    private GliderscoreFixture? fixture;
+    private ComparisonReport report = null!;
 
     // ----------------------------------------------------------------- Given
 
@@ -42,12 +42,12 @@ public sealed partial class ReplaySteps
     [When(@"^the harness replays the GliderScore fixture ""(.+)""$")]
     public async Task WhenTheHarnessReplaysTheGliderScoreFixture(string slug)
     {
-        _fixture = FixtureLoader.Load(slug);
+        this.fixture = FixtureLoader.Load(slug);
 
-        var outcome = await new ReplayDriver(AcceptanceFixture.Client).ReplayAsync(_fixture);
+        var outcome = await new ReplayDriver(AcceptanceFixture.Client).ReplayAsync(this.fixture);
 
-        _report = await Comparator.CompareAsync(
-            _fixture, outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
+        this.report = await Comparator.CompareAsync(
+            this.fixture, outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 
         // gs-ledger-modes.md WI-3 — the ledger gate, at the When tail so a red
         // run has already run the FULL comparison (strict keeps reporting
@@ -56,20 +56,20 @@ public sealed partial class ReplaySteps
         // mode fails a pending entry whose divergence no longer fires.
         if (GsLedgerModeReader.FromEnvironment() == GsLedgerMode.Strict)
         {
-            var pending = _fixture.Divergences.Where(d => !d.Permanent).ToList();
+            var pending = this.fixture.Divergences.Where(d => !d.Permanent).ToList();
 
             pending.Should().BeEmpty(
-                LedgerGate.FixtureDivergenceExplanation(_fixture, pending, _report));
+                LedgerGate.FixtureDivergenceExplanation(this.fixture, pending, this.report));
         }
 
-        _report.UnwitnessedLedgerEntries.Should().BeEmpty(
-            LedgerGate.UnwitnessedExplanation(_fixture, _report.UnwitnessedLedgerEntries));
+        this.report.UnwitnessedLedgerEntries.Should().BeEmpty(
+            LedgerGate.UnwitnessedExplanation(this.fixture, this.report.UnwitnessedLedgerEntries));
 
         // gs_03 — documentary scope breaks fail in every mode, like
         // unwitnessed entries: a stale unsupported-comparison claim is a
         // discharged divergence, never a silent carry.
-        _report.LedgerScopeBreaks.Should().BeEmpty(
-            LedgerGate.ScopeBreakExplanation(_fixture, _report.LedgerScopeBreaks));
+        this.report.LedgerScopeBreaks.Should().BeEmpty(
+            LedgerGate.ScopeBreakExplanation(this.fixture, this.report.LedgerScopeBreaks));
     }
 
     // ------------------------------------------------------------------ Then
@@ -453,10 +453,10 @@ public sealed partial class ReplaySteps
 
         foreach (var cell in scored)
         {
-            double exact = (double)cell.NormalisedScore;
-            float f = (float)exact;
+            var exact = (double)cell.NormalisedScore;
+            var f = (float)exact;
 
-            if ((double)f != exact)
+            if (!((double)f).Equals(exact))
             {
                 residue.Add(cell.NormalisedScore);
             }
@@ -489,10 +489,10 @@ public sealed partial class ReplaySteps
     }
 
     private ComparisonReport Report() =>
-        _report ?? throw new InvalidOperationException(
+        this.report ?? throw new InvalidOperationException(
             "No comparison has run yet — the replay When step must precede the comparison Then steps.");
 
     private GliderscoreFixture Fixture =>
-        _fixture ?? throw new InvalidOperationException(
+        this.fixture ?? throw new InvalidOperationException(
             "No fixture loaded yet — the replay When step must precede the comparison Then steps.");
 }

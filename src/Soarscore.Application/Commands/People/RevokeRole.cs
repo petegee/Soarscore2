@@ -18,8 +18,8 @@
 // means exactly "revoking Organiser from a holder, and they are the only one".
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Queries.People;
 using Soarscore.Application.Common.People;
+using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 

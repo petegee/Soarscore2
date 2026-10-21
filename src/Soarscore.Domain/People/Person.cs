@@ -169,11 +169,11 @@ public sealed record Person
             RoleGranted e => Require(current, e).Apply(e),
             RoleRevoked e => Require(current, e).Apply(e),
             IdentityLinked e => Require(current, e).Apply(e),
-            _ => throw new ArgumentException($"Unknown PersonEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown PersonEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 
     private static Person Require(Person? current, PersonEvent @event) =>
-        current ?? throw new ArgumentException($"{@event.GetType().Name} folded with no current projection — a change event can never be first in the stream.");
+        current ?? throw new ArgumentException($"{@event.GetType().Name} folded with no current projection — a change event can never be first in the stream.", nameof(@event));
 
     // Decide functions — WI-4 (kanban/completed/command-side-steel-thread-plan.md).
     // They return the event to append; they never mutate this instance and
@@ -229,12 +229,15 @@ public sealed record Person
     public Result<IdentityLinked> LinkIdentity(string provider, string subject, DateTimeOffset at)
     {
         var defect = ValidateIdentityLink(provider, subject);
-        return defect is not null
-            ? Result<IdentityLinked>.Failure(defect.Code, defect.Message)
-            : Identities.Contains(new IdentityLink(provider, subject))
-                ? Result<IdentityLinked>.Failure(
-                    "person.identityAlreadyLinked", "This identity is already linked to this person.")
-                : Result<IdentityLinked>.Success(new IdentityLinked(provider, subject, at));
+        if (defect is not null)
+        {
+            return Result<IdentityLinked>.Failure(defect.Code, defect.Message);
+        }
+
+        return Identities.Contains(new IdentityLink(provider, subject))
+            ? Result<IdentityLinked>.Failure(
+                "person.identityAlreadyLinked", "This identity is already linked to this person.")
+            : Result<IdentityLinked>.Success(new IdentityLinked(provider, subject, at));
     }
 
     private static Defect? ValidateName(string name) =>
@@ -245,12 +248,17 @@ public sealed record Person
     // Accepts null despite the non-nullable parameter type on Register/ChangeContactDetails:
     // nullable reference annotations are compile-time only, and a client that omits "contact"
     // from the request JSON binds one straight through to null here.
-    private static Defect? ValidateContact(ContactDetails? contact) =>
-        contact is null
-            ? new Defect("person.contact.missing", "$.contact", "Contact details are required.")
-            : IsPlausibleEmail(contact.Email)
-                ? null
-                : new Defect("person.email.invalid", "$.contact.email", "Email must be non-blank and structurally plausible.");
+    private static Defect? ValidateContact(ContactDetails? contact)
+    {
+        if (contact is null)
+        {
+            return new Defect("person.contact.missing", "$.contact", "Contact details are required.");
+        }
+
+        return IsPlausibleEmail(contact.Email)
+            ? null
+            : new Defect("person.email.invalid", "$.contact.email", "Email must be non-blank and structurally plausible.");
+    }
 
     // Accepts null despite the non-nullable parameter types — ValidateContact's
     // reasoning: a client that omits "provider"/"subject" from the request

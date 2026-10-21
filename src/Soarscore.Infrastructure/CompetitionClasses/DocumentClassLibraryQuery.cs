@@ -22,7 +22,7 @@ public sealed class DocumentClassLibraryQuery(IDocumentSessionFactory sessions) 
     public async Task<IReadOnlyList<ClassDefinitionSummary>> SearchAsync(string? name, bool activeOnly, CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();
-        IQueryable<ClassDefinitionSummary> query = session.Query<ClassDefinitionSummary>();
+        var query = session.Query<ClassDefinitionSummary>();
 
         if (!string.IsNullOrWhiteSpace(name))
         {

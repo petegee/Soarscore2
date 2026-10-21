@@ -983,11 +983,11 @@ public sealed record Competition
             TeamClassificationConfigured e => Require(current, e).Apply(e),
             CapturePolicyConfigured e => Require(current, e).Apply(e),
             BackToBackPolicyConfigured e => Require(current, e).Apply(e),
-            _ => throw new ArgumentException($"Unknown CompetitionEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown CompetitionEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 
     private static Competition Require(Competition? current, CompetitionEvent @event) =>
-        current ?? throw new ArgumentException($"{@event.GetType().Name} folded with no current projection — a Competition must begin with CompetitionCreated.");
+        current ?? throw new ArgumentException($"{@event.GetType().Name} folded with no current projection — a Competition must begin with CompetitionCreated.", nameof(@event));
 
     // Decide functions — WI-2 (kanban/completed/create-competition-steel-thread-plan.md).
     // Named Decide, not Create, because Create is already taken by the fold
@@ -3570,15 +3570,19 @@ public sealed record Competition
         // a null allow-list is an empty one.
         var capturers = policy.Capturers ?? [];
 
-        var defect = policy.Mode == CapturePolicyMode.AllowList && capturers.Count == 0
-            ? new Defect(
+        Defect? defect = null;
+        if (policy.Mode == CapturePolicyMode.AllowList && capturers.Count == 0)
+        {
+            defect = new Defect(
                 "competition.capturePolicy.emptyAllowList", "$.policy.capturers",
-                "An AllowList policy must name at least one capturer — an empty one denies everyone but the organisers; configure OrganisersOnly instead.")
-            : policy.Mode != CapturePolicyMode.AllowList && capturers.Count > 0
-                ? new Defect(
-                    "competition.capturePolicy.capturersIgnored", "$.policy.capturers",
-                    $"Only an AllowList policy reads a capturer list; {policy.Mode} ignores it — send the list only with AllowList.")
-                : null;
+                "An AllowList policy must name at least one capturer — an empty one denies everyone but the organisers; configure OrganisersOnly instead.");
+        }
+        else if (policy.Mode != CapturePolicyMode.AllowList && capturers.Count > 0)
+        {
+            defect = new Defect(
+                "competition.capturePolicy.capturersIgnored", "$.policy.capturers",
+                $"Only an AllowList policy reads a capturer list; {policy.Mode} ignores it — send the list only with AllowList.");
+        }
 
         return defect is not null
             ? Result<CapturePolicyConfigured>.Failure(defect.Code, defect.Message)
@@ -3667,13 +3671,16 @@ public sealed record Competition
             return baseName;
         }
 
-        for (var n = 2; ; n++)
+        var n = 2;
+        while (true)
         {
             var candidate = $"{baseName} {n}";
             if (!ProtectionGroupNameExists(candidate))
             {
                 return candidate;
             }
+
+            n++;
         }
     }
 

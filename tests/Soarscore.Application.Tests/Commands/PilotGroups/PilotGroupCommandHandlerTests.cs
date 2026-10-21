@@ -121,7 +121,7 @@ public class PilotGroupCommandHandlerTests
         created.Id.Should().Be(result.Value);
         created.Owner.Should().Be(f.Owner);
         created.Name.Should().Be("NZ Pilots");
-        created.Members.Should().Equal([alice, bob]);
+        created.Members.Should().Equal(alice, bob);
         created.At.Should().Be(Now);
     }
 

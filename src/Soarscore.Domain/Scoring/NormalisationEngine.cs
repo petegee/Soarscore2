@@ -51,14 +51,15 @@ public static class NormalisationEngine
             .Where(kv => kv.Value.State == TaskResultState.Valid)
             .ToList();
 
-        int validCount = validEntries.Count;
+        var validCount = validEntries.Count;
 
         // 2. Check group annulment (Issue #5).
-        bool isAnnulled = false;
-        if (task.Group is not null && task.Group.MinValidResults.HasValue)
+        var isAnnulled = false;
+        if (task.Group is not null
+            && task.Group.MinValidResults.HasValue
+            && validCount < task.Group.MinValidResults.Value)
         {
-            if (validCount < task.Group.MinValidResults.Value)
-                isAnnulled = true;
+            isAnnulled = true;
         }
 
         // 3. No normalisation? Raw scores pass through.
@@ -89,7 +90,7 @@ public static class NormalisationEngine
 
         // Find winner among valid entries.
         string? winnerRef = null;
-        decimal winnerRaw = 0m;
+        var winnerRaw = 0m;
 
         if (validEntries.Count > 0)
         {
@@ -128,7 +129,7 @@ public static class NormalisationEngine
                 continue;
             }
 
-            decimal raw = taskResult.RawScore;
+            var raw = taskResult.RawScore;
 
             // A LowerIsBetter raw score of exactly zero has no finite
             // normalised value — the division below is undefined, not just

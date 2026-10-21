@@ -13,16 +13,15 @@ using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
+// Shared/Competitions has a FakeEventStore of its own (BindParameterHandler
+// Tests.cs's precedent) — alias the Entries copy this file seeds with.
+using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
-
-// Shared/Competitions has a FakeEventStore of its own (BindParameterHandler
-// Tests.cs's precedent) — alias the Entries copy this file seeds with.
-using Soarscore.Application.Tests.Common.Entries;
 using FakeEventStore = Soarscore.Application.Tests.Common.Entries.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
@@ -152,13 +151,13 @@ public class TaskRoundRecordingHandlerTests
 
         var view = AskAsync(store, entryQuery, competitionId);
 
-        view.Metrics.Select(m => m.Name).Should().Equal(["flightTime", "landedOut"]);
+        view.Metrics.Select(m => m.Name).Should().Equal("flightTime", "landedOut");
         view.Metrics[0].WhenNotRecorded.Should().BeNull();
         view.Metrics[1].WhenNotRecorded.Should().Be(MeasuredValue.Of(false));
 
         var flightGaps = TheGroup(view).MetricGaps.Should().ContainSingle().Subject
             .Flights.Should().ContainSingle().Subject;
-        flightGaps.MissingMetrics.Should().Equal(["landedOut"]);
+        flightGaps.MissingMetrics.Should().Equal("landedOut");
         flightGaps.AwaitingCapture.Should().BeEmpty();
     }
 
@@ -177,7 +176,7 @@ public class TaskRoundRecordingHandlerTests
         var flightGaps = TheGroup(view).MetricGaps.Should().ContainSingle().Subject
             .Flights.Should().ContainSingle().Subject;
         flightGaps.Sequence.Should().Be(1);
-        flightGaps.MissingMetrics.Should().Equal(["flightTime"]);
-        flightGaps.AwaitingCapture.Should().Equal(["flightTime"]);
+        flightGaps.MissingMetrics.Should().Equal("flightTime");
+        flightGaps.AwaitingCapture.Should().Equal("flightTime");
     }
 }

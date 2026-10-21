@@ -414,24 +414,20 @@ public class IsRecordedPredicatePropertyTests
     /// </summary>
     private static readonly Gen<ImmutableArray<Measurement>> HeightGen =
         Gen.OneOf(
-        [
             Gen.Const<ImmutableArray<Measurement>>([]),
             MetricAbsenceFixtures.Number(0, 650).Select(h => One("startHeight", h)),
             Gen.Bool.Select(flag => One("startHeight", MeasuredValue.Of(flag))),
             from h in MetricAbsenceFixtures.Number(0, 650)
             from h2 in MetricAbsenceFixtures.Number(0, 650)
-            select One("startHeight", h, h2),
-        ]);
+            select One("startHeight", h, h2));
 
     private static readonly Gen<ImmutableArray<Measurement>> TimeGen =
         Gen.OneOf(
-        [
             Gen.Const<ImmutableArray<Measurement>>([]),
             MetricAbsenceFixtures.Number(1, 600).Select(v => One("flightTime", v)),
             from t in MetricAbsenceFixtures.Number(1, 600)
             from t2 in MetricAbsenceFixtures.Number(1, 600)
-            select One("flightTime", t, t2),
-        ]);
+            select One("flightTime", t, t2));
 
     /// <summary>
     /// The shape's three exception metrics, always recorded at their compliant
@@ -583,7 +579,8 @@ internal static class RecordednessFixtures
     {
         var flight = Math.Min(flightTime, 600m);
         var height = startHeight <= 200m ? -0.5m * startHeight : -100m - 3m * (startHeight - 200m);
-        var landing = landingDistance <= 5m ? 50m : landingDistance <= 10m ? 25m : 0m;
+        var outerLanding = landingDistance <= 10m ? 25m : 0m;
+        var landing = landingDistance <= 5m ? 50m : outerLanding;
         return flight + height + landing;
     }
 }

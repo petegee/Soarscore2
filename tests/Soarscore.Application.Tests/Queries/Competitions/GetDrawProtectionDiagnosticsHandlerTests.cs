@@ -9,11 +9,11 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Xunit;
-using Soarscore.Application.Tests.Common.CompetitionClasses;
 using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
@@ -141,7 +141,7 @@ public class GetDrawProtectionDiagnosticsHandlerTests
     [Fact]
     public async Task Removing_the_protection_membership_before_the_draw_clears_the_diagnostics()
     {
-        var (store, competitionId, a, b) = SeedCompetitionWithProtectedPair();
+        var (store, competitionId, _, b) = SeedCompetitionWithProtectedPair();
         Append(store, competitionId, competition => competition.RemoveProtectionGroupMember(
             b, competition.ProtectionGroups[0].Id, Now));
         Append(store, competitionId, competition => competition.DrawPhase(

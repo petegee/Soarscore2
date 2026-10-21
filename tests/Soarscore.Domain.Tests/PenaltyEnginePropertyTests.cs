@@ -174,8 +174,6 @@ public class PenaltyEnginePropertyTests
          select (penalties, permutedA, permutedB))
         .Sample(t =>
         {
-            var (penalties, permutedA, permutedB) = t;
-
             var input = ValidResult(OrderProbeRawScore);
             var original = PenaltyEngine.ApplyRawPenalties(input, t.penalties, PureDeductDefinitions).Result;
             var reorderedA = PenaltyEngine.ApplyRawPenalties(input, [.. t.permutedA], PureDeductDefinitions).Result;

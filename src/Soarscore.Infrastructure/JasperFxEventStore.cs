@@ -106,7 +106,6 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
         // itself — the stack is never unwound and rethrown here, which is what
         // the single-class version of this method did with `catch (Exception)
         // when (...)`.
-        Result<long>? translated = null;
 
         try
         {
@@ -123,11 +122,11 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
                 "eventStore.concurrencyConflict",
                 $"Stream {streamId} was modified since it was last read.");
         }
-        catch (Exception ex) when ((translated = TranslateAppendException(ex, streamId)) is not null)
+        catch (Exception ex) when (TryTranslateAppendException(ex, streamId, out var translated))
         {
             // Anything the backend recognises, it translates; anything it does
             // not is not ours to turn into a made-up failure code.
-            return translated.Value;
+            return translated!.Value;
         }
 
         // IEventStoreOperations derives from IQueryEventStore, so the write
@@ -215,6 +214,12 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
     /// <see cref="AppendAsync"/> then leaves to propagate untouched.
     /// </summary>
     protected abstract Result<long>? TranslateAppendException(Exception exception, Guid streamId);
+
+    private bool TryTranslateAppendException(Exception exception, Guid streamId, out Result<long>? translated)
+    {
+        translated = TranslateAppendException(exception, streamId);
+        return translated is not null;
+    }
 
     /// <summary>
     /// See MartenEventStore.cs's Guid.Empty note. No store is trusted to treat

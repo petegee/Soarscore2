@@ -48,13 +48,13 @@
 // itself (not a skipped Store, and not a delete by scalar id). A batch whose
 // fold is null with no row loaded deletes nothing.
 
+using System.Diagnostics.CodeAnalysis;
 using JasperFx.Events;
 using JasperFx.Events.Documents;
 using JasperFx.Events.Projections;
 using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Soarscore.Infrastructure.People;
 
@@ -72,6 +72,8 @@ namespace Soarscore.Infrastructure.People;
 // singular parameterized constructor; verified by round-trip repro), so the
 // persisted document shape requires the List.
 [SuppressMessage("Design", "CA1002:Do not expose generic lists",
+    Justification = "Marten-persisted document; List<Guid> is required for round-trip")]
+[SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation",
     Justification = "Marten-persisted document; List<Guid> is required for round-trip")]
 public sealed record PilotGroupSummaryDocument(Guid Id, Guid OwnerId, string Name, List<Guid> MemberIds)
 {

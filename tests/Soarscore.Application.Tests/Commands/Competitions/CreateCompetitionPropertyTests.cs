@@ -10,12 +10,11 @@ using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Common.CompetitionClasses;
+using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.Competitions;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 

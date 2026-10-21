@@ -54,9 +54,9 @@ public static class ClassDefinitionProjection
             ClassDefinitionPublished e => new ClassDefinitionSummary(
                 ClassDefinitionStreamId.From(e.ContentHash), e.ContentHash, e.Definition.Name, e.Definition.FaiDesignation, e.Definition.Version, e.At, RetiredAt: null),
             ClassDefinitionRetired e => Require(current, e) with { RetiredAt = e.At },
-            _ => throw new ArgumentException($"Unknown ClassDefinitionEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown ClassDefinitionEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 
     private static ClassDefinitionSummary Require(ClassDefinitionSummary? current, ClassDefinitionEvent @event) =>
-        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current summary — a change event can never be first in the stream.");
+        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current summary — a change event can never be first in the stream.", nameof(@event));
 }

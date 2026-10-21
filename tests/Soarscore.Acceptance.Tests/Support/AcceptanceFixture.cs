@@ -60,10 +60,10 @@ namespace Soarscore.Acceptance.Tests.Support;
 [Binding]
 public static class AcceptanceFixture
 {
-    private static PostgreSqlContainer? _container;
-    private static string? _sqlitePath;
-    private static WebApplicationFactory<ApiAsm::Program>? _factory;
-    private static ServiceProvider? _storeProvider;
+    private static PostgreSqlContainer? Container;
+    private static string? SqlitePath;
+    private static WebApplicationFactory<ApiAsm::Program>? Factory;
+    private static ServiceProvider? StoreProvider;
 
     public static HttpClient Client { get; private set; } = null!;
 
@@ -128,9 +128,9 @@ public static class AcceptanceFixture
         string connectionString;
         if (store == SoarscoreStore.Postgres)
         {
-            _container = new PostgreSqlBuilder("postgres:16-alpine").Build();
-            await _container.StartAsync();
-            connectionString = _container.GetConnectionString();
+            Container = new PostgreSqlBuilder("postgres:16-alpine").Build();
+            await Container.StartAsync();
+            connectionString = Container.GetConnectionString();
         }
         else
         {
@@ -139,8 +139,8 @@ public static class AcceptanceFixture
             // TWO independent stores against one database (see below). The file
             // is what makes them see each other, which is the whole point of
             // the second surface.
-            _sqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-{Guid.NewGuid():N}.db");
-            connectionString = $"Data Source={_sqlitePath}";
+            SqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-{Guid.NewGuid():N}.db");
+            connectionString = $"Data Source={SqlitePath}";
         }
 
         // Composition.Build(args) runs via top-level statements (Program.cs),
@@ -179,8 +179,8 @@ public static class AcceptanceFixture
         // refuses the duplicate slug at boot — and even without the clash,
         // un-overridden Roles entries would leak dev roles into seeded
         // personas. Under Testing only the checked-in appsettings.json loads.
-        _factory = new TestingFactory();
-        Client = _factory.CreateClient();
+        Factory = new TestingFactory();
+        Client = Factory.CreateClient();
 
         // Same AddSoarscoreInfrastructure wiring the Infrastructure fixtures
         // use, pointed at the same database — a second, independent connection
@@ -197,10 +197,10 @@ public static class AcceptanceFixture
             })
             .Build();
         services.AddSoarscoreInfrastructure(configuration, store);
-        _storeProvider = services.BuildServiceProvider();
+        StoreProvider = services.BuildServiceProvider();
 
-        EventStore = _storeProvider.GetRequiredService<IEventStore>();
-        EntryQuery = _storeProvider.GetRequiredService<IEntryQuery>();
+        EventStore = StoreProvider.GetRequiredService<IEventStore>();
+        EntryQuery = StoreProvider.GetRequiredService<IEntryQuery>();
     }
 
     [AfterTestRun]
@@ -209,32 +209,32 @@ public static class AcceptanceFixture
         Client?.Dispose();
         Client = null!;
 
-        if (_factory is not null)
+        if (Factory is not null)
         {
-            await _factory.DisposeAsync();
-            _factory = null;
+            await Factory.DisposeAsync();
+            Factory = null;
         }
 
-        if (_storeProvider is not null)
+        if (StoreProvider is not null)
         {
-            await _storeProvider.DisposeAsync();
-            _storeProvider = null;
+            await StoreProvider.DisposeAsync();
+            StoreProvider = null;
         }
 
         EventStore = null!;
         EntryQuery = null!;
 
-        if (_container is not null)
+        if (Container is not null)
         {
-            await _container.DisposeAsync();
-            _container = null;
+            await Container.DisposeAsync();
+            Container = null;
         }
 
-        if (_sqlitePath is not null)
+        if (SqlitePath is not null)
         {
             // -wal and -shm are SQLite's write-ahead-log sidecars; deleting the
             // main file alone leaves litter in the temp directory every run.
-            foreach (var file in new[] { _sqlitePath, _sqlitePath + "-wal", _sqlitePath + "-shm" })
+            foreach (var file in new[] { SqlitePath, SqlitePath + "-wal", SqlitePath + "-shm" })
             {
                 if (File.Exists(file))
                 {
@@ -242,7 +242,7 @@ public static class AcceptanceFixture
                 }
             }
 
-            _sqlitePath = null;
+            SqlitePath = null;
         }
     }
 

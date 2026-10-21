@@ -177,8 +177,6 @@ public class AnnulEntryDecideTests
                     ["flight.sequence"] = MeasuredValue.Of(f.Sequence),
                 })).ToImmutableArray();
 
-            var bindings = new Dictionary<string, MeasuredValue>();
-
             if (t.flightCount > 0)
             {
                 FlightSelector.SelectAndScore(entry, MinimalTask, interpreted)

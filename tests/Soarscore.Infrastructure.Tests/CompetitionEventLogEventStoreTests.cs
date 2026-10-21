@@ -35,7 +35,7 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
     [Fact]
     public async Task The_merged_log_returns_the_competition_stream_then_entry_streams_in_contest_order()
     {
-        var (competitionId, alice, bob, entryOne, entryTwo) = await AppendScenarioAsync();
+        var (competitionId, _, _, entryOne, entryTwo) = await AppendScenarioAsync();
 
         var handler = new GetCompetitionEventLogHandler(fixture.EventStore, fixture.EntryQuery, fixture.PeopleQuery);
         var view = await handler.HandleAsync(new GetCompetitionEventLog(competitionId), TestContext.Current.CancellationToken);
@@ -44,13 +44,11 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         view.Value.Name.Should().Be("Nationals");
         view.Value.Streams.Length.Should().Be(3);
         view.Value.Streams[0].Kind.Should().Be("competition");
-        view.Value.Streams[0].Events.Select(e => e.Name).Should().Equal(
-            ["competitionCreated", "competitorRegistered", "competitorRegistered", "phaseDrawn", "drawAccepted", "taskRoundCompleted"]);
-        view.Value.Streams.Skip(1).Select(s => s.StreamId).Should().Equal([entryOne.Value, entryTwo.Value]);
+        view.Value.Streams[0].Events.Select(e => e.Name).Should().Equal("competitionCreated", "competitorRegistered", "competitorRegistered", "phaseDrawn", "drawAccepted", "taskRoundCompleted");
+        view.Value.Streams.Skip(1).Select(s => s.StreamId).Should().Equal(entryOne.Value, entryTwo.Value);
         view.Value.Streams[1].Label.Should().Be($"Alice Atkins (#1) — task-round 0.1.1");
         view.Value.Streams[2].Label.Should().Be($"Bob Brown (#2) — task-round 0.1.2");
-        view.Value.Streams[1].Events.Select(e => e.Name).Should().Equal(
-            ["entryOpened", "flightOpened", "measurementCaptured"]);
+        view.Value.Streams[1].Events.Select(e => e.Name).Should().Equal("entryOpened", "flightOpened", "measurementCaptured");
         view.Value.Streams[1].Events[0].Summary.Should().Be("Alice Atkins (#1) entered task-round 0.1.1");
         view.Value.Streams[1].Events[2].Summary.Should().Be("Flight 1: flightTime = 47.3 (on stopwatch)");
     }

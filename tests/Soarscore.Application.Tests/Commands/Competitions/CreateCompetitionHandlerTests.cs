@@ -122,8 +122,10 @@ public class CreateCompetitionHandlerTests
         var (store, hash, _) = SeedPublishedClassDefinition();
         var handler = new CreateCompetitionHandler(store, new FakeClock(Now), new SystemCurrentUser());
 
+#pragma warning disable S2234 // deliberately swapped: the start date after the end date is the case under test
         var result = await handler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", EndDate, StartDate, hash), TestContext.Current.CancellationToken);
+#pragma warning restore S2234
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("competition.dates.invalid");

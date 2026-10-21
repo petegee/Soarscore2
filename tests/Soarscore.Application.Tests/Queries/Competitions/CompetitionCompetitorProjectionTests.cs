@@ -6,11 +6,11 @@
 // because a real competition stream carries dozens of event types they do
 // not fold.
 
+using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Xunit;
-using AwesomeAssertions;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 

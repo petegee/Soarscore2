@@ -128,9 +128,12 @@ public class TermBreakdownPropertyTests
             // The gated-out branch contributes its else-branch value (0, no
             // Else) while keeping the branch metric's identity.
             var landing = interpreted.TermContributions[1];
-            return t.overfly == 0m
-                ? landing.Points == (t.landing <= 5m ? 50m : 0m)
-                : landing.Points == 0m && landing.MetricConsumed == 0m;
+            if (t.overfly != 0m)
+            {
+                return landing.Points == 0m && landing.MetricConsumed == 0m;
+            }
+
+            return landing.Points == (t.landing <= 5m ? 50m : 0m);
         });
     }
 

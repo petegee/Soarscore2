@@ -20,8 +20,8 @@ namespace Soarscore.Acceptance.Tests.Steps;
 [Binding]
 public sealed class IntegrationsSteps(CapturePolicyState state)
 {
-    private readonly CapturePolicyState _state = state;
-    private string _machineClientId = AuthActors.MachineClientId;
+    private readonly CapturePolicyState state = state;
+    private string machineClientId = AuthActors.MachineClientId;
 
     // ----------------------------------------------------------------- When
 
@@ -32,15 +32,15 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
         // bound the fixed field-clock-rig identity, and this scenario's point
         // is the UNLINKED shape (D4: an authenticated principal with no
         // person). sub without | still exercises the D12 rule.
-        _machineClientId = $"clock-rig-{Guid.NewGuid():N}";
-        _state.LastResponse = await AuthApi.GetAsync(TestJwt.ForMachine(_machineClientId), new Uri("/who-am-i", UriKind.RelativeOrAbsolute));
+        this.machineClientId = $"clock-rig-{Guid.NewGuid():N}";
+        this.state.LastResponse = await AuthApi.GetAsync(TestJwt.ForMachine(this.machineClientId), new Uri("/who-am-i", UriKind.RelativeOrAbsolute));
     }
 
     [When(@"^the field-clock-rig client captures flightTime of (\d+) seconds on the entry$")]
     public async Task WhenTheMachineClientCapturesFlightTimeOnTheEntry(int seconds)
     {
-        _state.LastResponse = await AuthApi.PostAsync(TestJwt.ForMachine(), "/capture-measurement",
-            new CaptureMeasurement(_state.EntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+        this.state.LastResponse = await AuthApi.PostAsync(TestJwt.ForMachine(), "/capture-measurement",
+            new CaptureMeasurement(this.state.EntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
     }
 
     [When(@"^Pete registers a person named (.+) and binds the machine identity to it$")]
@@ -55,7 +55,7 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
         var view = await AuthApi.ReadAsync<WhoAmIView>(whoAmI);
         if (view.PersonId is { } alreadyBound)
         {
-            _state.MachinePersonId = alreadyBound;
+            this.state.MachinePersonId = alreadyBound;
             return;
         }
 
@@ -68,7 +68,7 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
                 new BindIdentity(personId, "client-credentials", AuthActors.MachineClientId)))
             .EnsureSuccessStatusCode();
 
-        _state.MachinePersonId = personId;
+        this.state.MachinePersonId = personId;
     }
 
     // ----------------------------------------------------------------- Then
@@ -76,13 +76,13 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
     [Then(@"^the machine is authenticated but linked to nobody and holds no roles$")]
     public async Task ThenTheMachineIsAuthenticatedButLinkedToNobody()
     {
-        _state.LastResponse!.EnsureSuccessStatusCode();
-        var view = await AuthApi.ReadAsync<WhoAmIView>(_state.LastResponse);
+        this.state.LastResponse!.EnsureSuccessStatusCode();
+        var view = await AuthApi.ReadAsync<WhoAmIView>(this.state.LastResponse);
 
         view.IsAuthenticated.Should().BeTrue("a machine token is an authenticated principal (D12)");
         view.PersonId.Should().BeNull("the machine is nobody until an organiser binds it");
         view.Roles.Should().BeEmpty();
-        view.Name.Should().Be(_machineClientId);
+        view.Name.Should().Be(this.machineClientId);
     }
 
     private sealed record WhoAmIView(bool IsAuthenticated, PersonId? PersonId, IReadOnlyList<PersonRole> Roles, string? Name);

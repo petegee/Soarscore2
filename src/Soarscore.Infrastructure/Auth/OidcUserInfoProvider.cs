@@ -55,10 +55,6 @@ public sealed class OidcUserInfoProvider(
 
             return Parse(await response.Content.ReadAsStringAsync(cancellationToken));
         }
-        catch (UserInfoLookupException)
-        {
-            throw;
-        }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
             throw new UserInfoLookupException(

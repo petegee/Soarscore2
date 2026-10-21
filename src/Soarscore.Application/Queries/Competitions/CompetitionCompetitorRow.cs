@@ -21,7 +21,7 @@ namespace Soarscore.Application.Queries.Competitions;
 /// The stored form of one competitor registration: keyed by
 /// <see cref="CompetitorId"/> (minted fresh per registration in
 /// RegisterCompetitorHandler, so globally unique), carrying the competition
-///// and person it links plus the withdrawal marker the policy denies on.
+/// and person it links plus the withdrawal marker the policy denies on.
 /// </summary>
 public sealed record CompetitionCompetitorRow(
     CompetitorId Id,

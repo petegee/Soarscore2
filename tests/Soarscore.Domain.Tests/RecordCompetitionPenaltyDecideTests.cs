@@ -34,6 +34,15 @@ public class RecordCompetitionPenaltyDecideTests
             AdoptedAt = Now,
         };
 
+    private static AdoptedRules SampleAdoptedRules(ClassDefinition definition) =>
+        new()
+        {
+            Definition = definition,
+            SourceClassId = "content-hash-abc123",
+            SourceVersion = definition.Version,
+            AdoptedAt = Now,
+        };
+
     /// <summary>CompetitionCreated → CompetitorRegistered → PhaseDrawn, one competitor in one group.</summary>
     private static (Competition Competition, CompetitorId Competitor) SeedCompetition()
     {
@@ -89,15 +98,6 @@ public class RecordCompetitionPenaltyDecideTests
 
         return (competition, competitor.Id);
     }
-
-    private static AdoptedRules SampleAdoptedRules(ClassDefinition definition) =>
-        new()
-        {
-            Definition = definition,
-            SourceClassId = "content-hash-abc123",
-            SourceVersion = definition.Version,
-            AdoptedAt = Now,
-        };
 
     // ------------------------------------------------- WI-3, D-A3 (write side)
     // Zero*-anchoring: every zeroing clause in the rule corpus names its round
@@ -389,13 +389,16 @@ public class RecordCompetitionPenaltyDecideTests
     [Fact]
     public void P_ScopeGate_success_iff_permitted_scopes_is_null_or_contains_the_recorded_scope()
     {
+        ImmutableArray<PenaltyScope>?[] permittedScopes =
+        [
+            null,
+            [PenaltyScope.TaskRound],
+            [PenaltyScope.Competition],
+            [PenaltyScope.TaskRound, PenaltyScope.Competition],
+        ];
         var gen =
             from scope in Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition)
-            from permitted in Gen.OneOfConst<ImmutableArray<PenaltyScope>?>(
-                null,
-                [PenaltyScope.TaskRound],
-                [PenaltyScope.Competition],
-                [PenaltyScope.TaskRound, PenaltyScope.Competition])
+            from permitted in Gen.OneOfConst(permittedScopes)
             select (scope, permitted);
 
         gen.Sample(tuple =>

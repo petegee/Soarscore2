@@ -33,11 +33,11 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
     // D12: machine tokens carry sub without the '|' separator.
     private const string ClientCredentialsProvider = "client-credentials";
 
-    private ClaimsPrincipal? _principal;
-    private string? _provider;
-    private string? _subject;
-    private PersonId? _personId;
-    private IReadOnlyList<PersonRole> _roles = [];
+    private ClaimsPrincipal? principal;
+    private string? provider;
+    private string? subject;
+    private PersonId? personId;
+    private IReadOnlyList<PersonRole> roles = [];
 
     /// <summary>
     /// Binds the validated principal and resolves the identity (one indexed
@@ -56,7 +56,7 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
     {
         ArgumentNullException.ThrowIfNull(principal);
 
-        _principal = principal;
+        this.principal = principal;
 
         if (principal.Identity?.IsAuthenticated != true)
         {
@@ -73,8 +73,8 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
         if (separator < 0)
         {
             // D12: no '|' ⇒ the sub is a client id — the client is the actor.
-            _provider = ClientCredentialsProvider;
-            _subject = sub;
+            this.provider = ClientCredentialsProvider;
+            this.subject = sub;
         }
         else
         {
@@ -93,51 +93,60 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
             // writes "mock|<slug>", IdP providers are compared the same way).
             // Uppercasing would break matching against stored identities;
             // no security decision rests on casing.
-            _provider = parsedProvider.ToLowerInvariant();
-            _subject = parsedSubject;
+            this.provider = parsedProvider.ToLowerInvariant();
+            this.subject = parsedSubject;
         }
 
-        if (await peopleQuery.FindIdentityAsync(_provider, _subject, cancellationToken) is { } match)
+        if (await peopleQuery.FindIdentityAsync(this.provider, this.subject, cancellationToken) is { } match)
         {
-            _personId = match.PersonId;
-            _roles = match.Roles;
+            this.personId = match.PersonId;
+            this.roles = match.Roles;
         }
     }
 
     // Authenticated means: a validated principal whose sub parsed into a
     // (provider, subject) pair. An unlinked identity is still authenticated
     // (nobody yet — PersonId null); a missing or malformed sub is not.
-    public bool IsAuthenticated => _subject is not null;
+    public bool IsAuthenticated => this.subject is not null;
 
-    public string? Provider => _provider;
+    public string? Provider => this.provider;
 
-    public string? Subject => _subject;
+    public string? Subject => this.subject;
 
-    public string? Email => _principal?.FindFirstValue("email");
+    public string? Email => this.principal?.FindFirstValue("email");
 
     // MapInboundClaims is false, so the wire claim name is "email_verified".
     // JwtBearer surfaces claim values as strings and an IdP boolean may
     // arrive as "True"/"true" — bool.TryParse handles both; a missing or
     // unparseable claim reads as unverified (fail closed, security review
     // 2026-09-16).
-    public bool EmailVerified => bool.TryParse(_principal?.FindFirstValue("email_verified"), out var verified) && verified;
+    public bool EmailVerified => bool.TryParse(this.principal?.FindFirstValue("email_verified"), out var verified) && verified;
 
-    public string? Name => _principal?.FindFirstValue("name");
+    public string? Name => this.principal?.FindFirstValue("name");
 
-    public PersonId? PersonId => _personId;
+    public PersonId? PersonId => this.personId;
 
-    public IReadOnlyList<PersonRole> Roles => _roles;
+    public IReadOnlyList<PersonRole> Roles => this.roles;
 
-    public bool HasRole(PersonRole role) => _roles.Contains(role);
+    public bool HasRole(PersonRole role) => this.roles.Contains(role);
 
     // The actor this request appends under (LADR-0001 §9). Before bind, or for
     // a principal whose sub never parsed, nobody is acting (subject is null ⇒
     // Anonymous). A client-credentials token (D12: sub without '|') is the
     // machine whose client id is the subject; every other parsed sub is the
     // person, linked or not (PersonId null while authenticated-but-unlinked).
-    public Actor Actor => _subject is null
-        ? Actor.Anonymous
-        : _provider == ClientCredentialsProvider
-            ? Actor.Machine(_subject)
-            : Actor.ForPerson(_personId, _provider!, _subject);
+    public Actor Actor
+    {
+        get
+        {
+            if (this.subject is null)
+            {
+                return Actor.Anonymous;
+            }
+
+            return this.provider == ClientCredentialsProvider
+                ? Actor.Machine(this.subject)
+                : Actor.ForPerson(this.personId, this.provider!, this.subject);
+        }
+    }
 }

@@ -114,80 +114,80 @@ public sealed class ScoringACompetitionSteps
         Penalties = [.. F5JDefinition.Penalties, ProhibitedTelemetryDisqualify],
     };
 
-    private string? _classContentHash;
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
+    private string? classContentHash;
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
 
     // Populated by scenario 1's When step, read by its Then steps.
-    private readonly Dictionary<CompetitorId, decimal> _scenario1FlightTimes = [];
+    private readonly Dictionary<CompetitorId, decimal> scenario1FlightTimes = [];
 
     // Populated by scenario 2's When step, read by its Then step.
-    private CompetitorId _competitor1;
-    private decimal _expectedWithDrop;
-    private decimal _expectedWithoutDrop;
+    private CompetitorId competitor1;
+    private decimal expectedWithDrop;
+    private decimal expectedWithoutDrop;
 
     // Populated by scenario 3's When step, read by its Then step.
-    private readonly Dictionary<CompetitorId, decimal> _scenario3ExpectedTotals = [];
+    private readonly Dictionary<CompetitorId, decimal> scenario3ExpectedTotals = [];
 
     // Populated by the two-group scenario's When step, read by its Then steps:
     // groupRef → (competitorRef → flight time), so each group's own winner is
     // recoverable without reference to the other group's.
-    private readonly Dictionary<GroupId, Dictionary<CompetitorId, decimal>> _flightTimesByGroup = [];
+    private readonly Dictionary<GroupId, Dictionary<CompetitorId, decimal>> flightTimesByGroup = [];
 
     // Populated by the penalty/annulment scenarios' When steps, read by their
     // Then steps (kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-10).
-    private CompetitorId _annulReplacementCompetitor;
-    private CompetitorId _flightPenaltyCompetitor;
-    private CompetitorId _flightPenaltyWinner;
-    private CompetitorId _aggregatePenaltyCompetitor;
-    private readonly Dictionary<CompetitorId, decimal> _aggregateScenarioTimes = [];
+    private CompetitorId annulReplacementCompetitor;
+    private CompetitorId flightPenaltyCompetitor;
+    private CompetitorId flightPenaltyWinner;
+    private CompetitorId aggregatePenaltyCompetitor;
+    private readonly Dictionary<CompetitorId, decimal> aggregateScenarioTimes = [];
 
     // Populated by the entry-scoped deduction scenario's When step, read by its
     // Then steps (kanban/completed/entry-scoped-deduct-points-penalties-inert.md WI-4).
-    private CompetitorId _entryDeductionCompetitor;
-    private CompetitorId _entryDeductionCleanWinner;
+    private CompetitorId entryDeductionCompetitor;
+    private CompetitorId entryDeductionCleanWinner;
     // Every competitor's expected normalised score, computed in the When step
     // from the deducted-ratio arithmetic the Then steps assert.
-    private readonly Dictionary<CompetitorId, decimal> _entryDeductionExpectedScores = [];
+    private readonly Dictionary<CompetitorId, decimal> entryDeductionExpectedScores = [];
 
     // Populated by the task-round-scoped zero scenario's Given, read by its
     // Then steps (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-4).
-    private CompetitorId _taskRoundZeroCompetitor;
-    private CompetitorId _taskRoundZeroCleanWinner;
+    private CompetitorId taskRoundZeroCompetitor;
+    private CompetitorId taskRoundZeroCleanWinner;
 
     // Populated by the entry-scoped disqualification scenario's Given, read by
     // its When/Then steps (same story, #wi-4).
-    private CompetitorId _entryDisqualifyCompetitor;
-    private CompetitorId _entryDisqualifyCleanBest;
-    private EntryId _entryDisqualifyEntryId;
+    private CompetitorId entryDisqualifyCompetitor;
+    private CompetitorId entryDisqualifyCleanBest;
+    private EntryId entryDisqualifyEntryId;
 
     // ---------------------------------------------------------------- Given
 
     [Given(@"^the F5J class is published$")]
     public async Task GivenTheF5JClassIsPublished()
     {
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
     }
 
     [Given(@"^a published class declaring a PerOccurrence entry-scoped deduct-points penalty$")]
     public async Task GivenAPublishedClassDeclaringAPerOccurrenceEntryScopedDeductPointsPenalty()
     {
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JWithEntryScopedDeduction));
     }
 
     [Given(@"^a published class declaring a Zero-carrying penalty like F3B's nonConformingWinch$")]
     public async Task GivenAPublishedClassDeclaringAZeroCarryingPenaltyLikeF3BsNonConformingWinch()
     {
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JWithNonConformingWinchZero));
     }
 
     [Given(@"^a published class declaring a Disqualify-carrying penalty$")]
     public async Task GivenAPublishedClassDeclaringADisqualifyCarryingPenalty()
     {
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JWithProhibitedTelemetryDisqualify));
     }
 
@@ -197,10 +197,10 @@ public sealed class ScoringACompetitionSteps
         // Person.IsPlausibleEmail rejects whitespace (Person.cs), same
         // discipline CapturingAScoreSteps.cs's own slug uses.
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
-            new CreateCompetition($"Scoring Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), _classContentHash!));
+            new CreateCompetition($"Scoring Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
         for (var i = 0; i < count; i++)
         {
@@ -208,17 +208,17 @@ public sealed class ScoringACompetitionSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
     }
 
     [Given(@"^the preliminary phase is drawn for (\d+) rounds?$")]
     public async Task GivenThePreliminaryPhaseIsDrawnForRounds(int rounds)
     {
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, rounds));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
         // D4: scoring scenarios fly flights — the draw must be accepted first.
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
     // WI-4 — the story's Given text states the flying as already-done setup,
@@ -245,8 +245,8 @@ public sealed class ScoringACompetitionSteps
             await CaptureFlightAsync(1, group.Id, competitorRef, times[i]);
         }
 
-        _taskRoundZeroCompetitor = group.CompetitorRefs[0];
-        _taskRoundZeroCleanWinner = group.CompetitorRefs[5]; // the best clean flight, 500
+        this.taskRoundZeroCompetitor = group.CompetitorRefs[0];
+        this.taskRoundZeroCleanWinner = group.CompetitorRefs[5]; // the best clean flight, 500
     }
 
     [Given(@"^a competition adopting it, drawn, with competitor 1 having flown$")]
@@ -271,9 +271,9 @@ public sealed class ScoringACompetitionSteps
             }
         }
 
-        _entryDisqualifyCompetitor = group.CompetitorRefs[0];
-        _entryDisqualifyCleanBest = group.CompetitorRefs[5]; // the best clean flight, 500
-        _entryDisqualifyEntryId = competitor1EntryId;
+        this.entryDisqualifyCompetitor = group.CompetitorRefs[0];
+        this.entryDisqualifyCleanBest = group.CompetitorRefs[5]; // the best clean flight, 500
+        this.entryDisqualifyEntryId = competitor1EntryId;
     }
 
     /// <summary>
@@ -287,7 +287,7 @@ public sealed class ScoringACompetitionSteps
     [Given(@"^round (\d+) is drawn as a single group holding all (\d+) competitors$")]
     public async Task GivenRoundIsDrawnAsASingleGroupHoldingAllCompetitors(int roundOrdinal, int count)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal);
 
         round.TaskRounds.Should().ContainSingle();
@@ -328,7 +328,7 @@ public sealed class ScoringACompetitionSteps
         for (var i = 0; i < group.CompetitorRefs.Length; i++)
         {
             var flightTime = 300m + i * 50m; // 300, 350, 400, 450, 500, 550
-            _scenario1FlightTimes[group.CompetitorRefs[i]] = flightTime;
+            this.scenario1FlightTimes[group.CompetitorRefs[i]] = flightTime;
             await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], flightTime);
         }
     }
@@ -368,7 +368,7 @@ public sealed class ScoringACompetitionSteps
                 await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
             }
 
-            _flightTimesByGroup[group.Id] = byCompetitor;
+            this.flightTimesByGroup[group.Id] = byCompetitor;
         }
     }
 
@@ -388,7 +388,7 @@ public sealed class ScoringACompetitionSteps
             .Select((c, i) => (c, skill: 250m + i * 50m)) // 250, 300, 350, 400, 450, 500
             .ToDictionary(x => x.c, x => x.skill);
 
-        _competitor1 = group.CompetitorRefs[0];
+        this.competitor1 = group.CompetitorRefs[0];
         const decimal shortFlightTime = 100m;
 
         for (var roundOrdinal = 1; roundOrdinal <= 5; roundOrdinal++)
@@ -397,7 +397,7 @@ public sealed class ScoringACompetitionSteps
 
             foreach (var competitorRef in roundGroup.CompetitorRefs)
             {
-                var flightTime = (roundOrdinal == 3 && competitorRef == _competitor1)
+                var flightTime = (roundOrdinal == 3 && competitorRef == this.competitor1)
                     ? shortFlightTime
                     : skillByCompetitor[competitorRef];
 
@@ -410,8 +410,8 @@ public sealed class ScoringACompetitionSteps
         // drop (F5J: ByRound, DropCount 1, ApplyWhenRoundsCompletedAtLeast 5
         // — SeedF5J.cs — exactly met by 5 flown rounds): the lowest round
         // (round 3's 200) is removed.
-        _expectedWithoutDrop = (4 * (2m * skillByCompetitor[_competitor1])) + (2m * shortFlightTime);
-        _expectedWithDrop = 4 * (2m * skillByCompetitor[_competitor1]);
+        this.expectedWithoutDrop = (4 * (2m * skillByCompetitor[this.competitor1])) + (2m * shortFlightTime);
+        this.expectedWithDrop = 4 * (2m * skillByCompetitor[this.competitor1]);
     }
 
     [When(@"^every competitor flies rounds 1 and 2, and nobody flies round 3$")]
@@ -443,7 +443,7 @@ public sealed class ScoringACompetitionSteps
         {
             // Two rounds flown, each normalised to 2 * skill, no drop (only
             // 2 completed rounds — F5J's drop gate needs at least 5).
-            _scenario3ExpectedTotals[competitorRef] = 2 * (2m * skill);
+            this.scenario3ExpectedTotals[competitorRef] = 2 * (2m * skill);
         }
     }
 
@@ -466,7 +466,7 @@ public sealed class ScoringACompetitionSteps
         // A second open before the annulment is refused — the bookkeeping half
         // of the re-flight rule, exercised over real HTTP (WI-6).
         var refused = await ApiClient.PostCommandRawAsync(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, 1, 1, group.Id, competitor));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, group.Id, competitor));
         refused.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
         (await ReadProblemTitleAsync(refused)).Should().Be("openEntry.alreadyOpen");
 
@@ -486,7 +486,7 @@ public sealed class ScoringACompetitionSteps
             await CaptureFlightAsync(1, group.Id, others[i], times[i]);
         }
 
-        _annulReplacementCompetitor = competitor;
+        this.annulReplacementCompetitor = competitor;
     }
 
     [When(@"^every competitor flies, competitor 1 committing a launch-outside-corridor infraction$")]
@@ -513,8 +513,8 @@ public sealed class ScoringACompetitionSteps
             Client, "/record-entry-penalty",
             new RecordEntryPenalty(penalisedEntryId, "launchOutsideCorridor", PenaltyScope.Flight, "the scorer"));
 
-        _flightPenaltyCompetitor = penalised;
-        _flightPenaltyWinner = group.CompetitorRefs[5];
+        this.flightPenaltyCompetitor = penalised;
+        this.flightPenaltyWinner = group.CompetitorRefs[5];
     }
 
     [When(@"^every competitor flies and a 300-point safety penalty is recorded against competitor 1$")]
@@ -531,16 +531,16 @@ public sealed class ScoringACompetitionSteps
         foreach (var (competitorRef, skill) in times)
         {
             await CaptureFlightAsync(1, group.Id, competitorRef, skill);
-            _aggregateScenarioTimes[competitorRef] = 2m * skill;
+            this.aggregateScenarioTimes[competitorRef] = 2m * skill;
         }
 
         // The 300-point safety penalty, Competition-scoped, against competitor 1.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/record-competition-penalty",
-            new RecordCompetitionPenalty(_competitionId, "safetyAreaInfringement", PenaltyScope.Competition,
+            new RecordCompetitionPenalty(this.competitionId, "safetyAreaInfringement", PenaltyScope.Competition,
                 penalised, new TaskRoundCoordinate(0, 1, 1), "the contest director"));
 
-        _aggregatePenaltyCompetitor = penalised;
+        this.aggregatePenaltyCompetitor = penalised;
     }
 
     /// <summary>
@@ -590,18 +590,18 @@ public sealed class ScoringACompetitionSteps
         // the clean best raw outranks the deducted one (so the "if any clean
         // flight outscores their deducted raw" clause of the scenario holds),
         // and every normalised score divides exactly under that anchor.
-        decimal deductedRaw = times[0] - perOccurrencePoints * committedOccurrences; // 390
-        decimal cleanBestRaw = times.Skip(1).Max();                                  // 500
+        var deductedRaw = times[0] - perOccurrencePoints * committedOccurrences; // 390
+        var cleanBestRaw = times.Skip(1).Max();                                  // 500
         deductedRaw.Should().BeLessThan(cleanBestRaw);
 
         foreach (var (competitorRef, i) in group.CompetitorRefs.Select((r, i) => (r, i)))
         {
             var effectiveRaw = i == 0 ? deductedRaw : times[i];
-            _entryDeductionExpectedScores[competitorRef] = 1000m * effectiveRaw / cleanBestRaw;
+            this.entryDeductionExpectedScores[competitorRef] = 1000m * effectiveRaw / cleanBestRaw;
         }
 
-        _entryDeductionCompetitor = penalised;
-        _entryDeductionCleanWinner = group.CompetitorRefs[5]; // index 5 flies the clean best, 500
+        this.entryDeductionCompetitor = penalised;
+        this.entryDeductionCleanWinner = group.CompetitorRefs[5]; // index 5 flies the clean best, 500
     }
 
     [When(@"^the CD records that infraction against competitor 1 scoped to round 1's task-round$")]
@@ -614,8 +614,8 @@ public sealed class ScoringACompetitionSteps
         // Zero*-carrying record without one (D-A3).
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/record-competition-penalty",
-            new RecordCompetitionPenalty(_competitionId, "nonConformingWinch", PenaltyScope.TaskRound,
-                _taskRoundZeroCompetitor, new TaskRoundCoordinate(0, 1, 1), "the contest director"));
+            new RecordCompetitionPenalty(this.competitionId, "nonConformingWinch", PenaltyScope.TaskRound,
+                this.taskRoundZeroCompetitor, new TaskRoundCoordinate(0, 1, 1), "the contest director"));
     }
 
     [When(@"^the CD records that infraction against competitor 1's entry$")]
@@ -626,7 +626,7 @@ public sealed class ScoringACompetitionSteps
         // capture: scoring happens only at read time.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/record-entry-penalty",
-            new RecordEntryPenalty(_entryDisqualifyEntryId, "prohibitedTelemetry", PenaltyScope.Entry, "the scorer"));
+            new RecordEntryPenalty(this.entryDisqualifyEntryId, "prohibitedTelemetry", PenaltyScope.Entry, "the scorer"));
     }
 
     // ----------------------------------------------------------------- Then
@@ -635,7 +635,7 @@ public sealed class ScoringACompetitionSteps
     public async Task ThenTheGroupsResultHoldsANormalisedScoreForEachOfIts6Competitors()
     {
         var group = await ResolveGroupAsync(roundOrdinal: 1);
-        var url = $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={group.Id.Value}";
+        var url = $"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={group.Id.Value}";
         var views = await ApiClient.GetAsync<List<GroupScoreView>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
 
         views.Should().ContainSingle();
@@ -645,10 +645,10 @@ public sealed class ScoringACompetitionSteps
         view.IsAnnulled.Should().BeFalse();
         view.Results.Should().HaveCount(6);
 
-        var winnerFlightTime = _scenario1FlightTimes.Values.Max();
+        var winnerFlightTime = this.scenario1FlightTimes.Values.Max();
         foreach (var result in view.Results)
         {
-            var expected = 1000m * _scenario1FlightTimes[result.CompetitorRef] / winnerFlightTime;
+            var expected = 1000m * this.scenario1FlightTimes[result.CompetitorRef] / winnerFlightTime;
             result.RawScore.Should().Be(expected);
         }
     }
@@ -657,11 +657,11 @@ public sealed class ScoringACompetitionSteps
     public async Task ThenTheCompetitorWithTheLongestFlightTimeInTheGroupIsThatGroupsWinner()
     {
         var group = await ResolveGroupAsync(roundOrdinal: 1);
-        var url = $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={group.Id.Value}";
+        var url = $"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={group.Id.Value}";
         var views = await ApiClient.GetAsync<List<GroupScoreView>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
         var view = views.Single();
 
-        var winner = _scenario1FlightTimes.MaxBy(kv => kv.Value).Key;
+        var winner = this.scenario1FlightTimes.MaxBy(kv => kv.Value).Key;
         view.WinnerRef.Should().Be(winner);
         view.Results.Count(r => r.RawScore == 1000m).Should().Be(1);
         view.Results.Single(r => r.CompetitorRef == winner).RawScore.Should().Be(1000m);
@@ -675,7 +675,7 @@ public sealed class ScoringACompetitionSteps
 
         foreach (var view in views)
         {
-            var times = _flightTimesByGroup[view.GroupRef];
+            var times = this.flightTimesByGroup[view.GroupRef];
             var groupWinnerTime = times.Values.Max();
 
             view.ValidCount.Should().Be(6);
@@ -717,14 +717,14 @@ public sealed class ScoringACompetitionSteps
     {
         var views = await FetchAllGroupViewsAsync(roundOrdinal: 1);
 
-        var roundBestTime = _flightTimesByGroup.Values.SelectMany(t => t.Values).Max();
+        var roundBestTime = this.flightTimesByGroup.Values.SelectMany(t => t.Values).Max();
 
-        var slowerGroup = views.Single(v => _flightTimesByGroup[v.GroupRef].Values.Max() != roundBestTime);
+        var slowerGroup = views.Single(v => this.flightTimesByGroup[v.GroupRef].Values.Max() != roundBestTime);
 
         foreach (var result in slowerGroup.Results)
         {
             var ifNormalisedAcrossTheRound =
-                1000m * _flightTimesByGroup[slowerGroup.GroupRef][result.CompetitorRef] / roundBestTime;
+                1000m * this.flightTimesByGroup[slowerGroup.GroupRef][result.CompetitorRef] / roundBestTime;
 
             result.RawScore.Should().NotBe(ifNormalisedAcrossTheRound);
         }
@@ -733,24 +733,24 @@ public sealed class ScoringACompetitionSteps
     [Then(@"^the competition leaderboard excludes competitor 1's round 3 score from their final aggregate$")]
     public async Task ThenTheCompetitionLeaderboardExcludesCompetitor1SRound3ScoreFromTheirFinalAggregate()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
-        var score = view.Scores.Single(s => s.CompetitorRef == _competitor1);
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var score = view.Scores.Single(s => s.CompetitorRef == this.competitor1);
 
         score.Disqualified.Should().BeFalse();
-        score.Score.Should().Be(_expectedWithDrop);
-        score.Score.Should().NotBe(_expectedWithoutDrop);
+        score.Score.Should().Be(this.expectedWithDrop);
+        score.Score.Should().NotBe(this.expectedWithoutDrop);
     }
 
     [Then(@"^the competition leaderboard scores every competitor as the sum of rounds 1 and 2 only$")]
     public async Task ThenTheCompetitionLeaderboardScoresEveryCompetitorAsTheSumOfRounds1And2Only()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         view.Scores.Should().HaveCount(6);
 
         foreach (var score in view.Scores)
         {
             score.Disqualified.Should().BeFalse();
-            score.Score.Should().Be(_scenario3ExpectedTotals[score.CompetitorRef]);
+            score.Score.Should().Be(this.scenario3ExpectedTotals[score.CompetitorRef]);
         }
     }
 
@@ -761,10 +761,10 @@ public sealed class ScoringACompetitionSteps
 
         // The replacement (500 s) is the group's best flight → 1000; the
         // annulled 400 s contributed nothing.
-        var result = view.Results.Single(r => r.CompetitorRef == _annulReplacementCompetitor);
+        var result = view.Results.Single(r => r.CompetitorRef == this.annulReplacementCompetitor);
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(1000m);
-        view.WinnerRef.Should().Be(_annulReplacementCompetitor);
+        view.WinnerRef.Should().Be(this.annulReplacementCompetitor);
     }
 
     [Then(@"^competitor 1's group result is no result, and the group's winner still scores 1000$")]
@@ -772,31 +772,31 @@ public sealed class ScoringACompetitionSteps
     {
         var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
 
-        var penalised = view.Results.Single(r => r.CompetitorRef == _flightPenaltyCompetitor);
+        var penalised = view.Results.Single(r => r.CompetitorRef == this.flightPenaltyCompetitor);
         penalised.State.Should().Be(TaskResultState.NoResult);
         penalised.RawScore.Should().Be(0m);
 
-        var winner = view.Results.Single(r => r.CompetitorRef == _flightPenaltyWinner);
+        var winner = view.Results.Single(r => r.CompetitorRef == this.flightPenaltyWinner);
         winner.RawScore.Should().Be(1000m);
-        view.WinnerRef.Should().Be(_flightPenaltyWinner);
+        view.WinnerRef.Should().Be(this.flightPenaltyWinner);
     }
 
     [Then(@"^competitor 1's leaderboard score is 300 lower, and every other competitor's is unchanged$")]
     public async Task ThenCompetitor1SLeaderboardScoreIs300LowerAndEveryOtherCompetitorsIsUnchanged()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         foreach (var score in view.Scores)
         {
             score.Disqualified.Should().BeFalse();
 
-            if (score.CompetitorRef == _aggregatePenaltyCompetitor)
+            if (score.CompetitorRef == this.aggregatePenaltyCompetitor)
             {
-                score.Score.Should().Be(_aggregateScenarioTimes[score.CompetitorRef] - 300m);
+                score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef] - 300m);
             }
             else
             {
-                score.Score.Should().Be(_aggregateScenarioTimes[score.CompetitorRef]);
+                score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
             }
         }
     }
@@ -828,7 +828,7 @@ public sealed class ScoringACompetitionSteps
         foreach (var result in view.Results)
         {
             result.State.Should().Be(TaskResultState.Valid);
-            result.RawScore.Should().Be(_entryDeductionExpectedScores[result.CompetitorRef]);
+            result.RawScore.Should().Be(this.entryDeductionExpectedScores[result.CompetitorRef]);
         }
     }
 
@@ -844,9 +844,9 @@ public sealed class ScoringACompetitionSteps
         // pipeline scoring the penalised flight from its unpenalised anchor
         // position fails here first.
         view.WinnerRef.Should().NotBeNull();
-        view.WinnerRef.Should().NotBe(_entryDeductionCompetitor);
-        view.WinnerRef.Should().Be(_entryDeductionCleanWinner);
-        view.Results.Single(r => r.CompetitorRef == _entryDeductionCleanWinner)
+        view.WinnerRef.Should().NotBe(this.entryDeductionCompetitor);
+        view.WinnerRef.Should().Be(this.entryDeductionCleanWinner);
+        view.Results.Single(r => r.CompetitorRef == this.entryDeductionCleanWinner)
             .RawScore.Should().Be(1000m);
     }
 
@@ -855,7 +855,7 @@ public sealed class ScoringACompetitionSteps
     {
         var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
 
-        var zeroed = view.Results.Single(r => r.CompetitorRef == _taskRoundZeroCompetitor);
+        var zeroed = view.Results.Single(r => r.CompetitorRef == this.taskRoundZeroCompetitor);
         zeroed.State.Should().Be(TaskResultState.NoResult);
         zeroed.RawScore.Should().Be(0m);
 
@@ -864,17 +864,17 @@ public sealed class ScoringACompetitionSteps
         // flew the group's longest time, so a pipeline that failed to zero them
         // would keep them the 1000 anchor and this would fail loudly.
         view.WinnerRef.Should().NotBeNull();
-        view.WinnerRef.Should().NotBe(_taskRoundZeroCompetitor);
-        view.WinnerRef.Should().Be(_taskRoundZeroCleanWinner);
-        view.Results.Single(r => r.CompetitorRef == _taskRoundZeroCleanWinner)
+        view.WinnerRef.Should().NotBe(this.taskRoundZeroCompetitor);
+        view.WinnerRef.Should().Be(this.taskRoundZeroCleanWinner);
+        view.Results.Single(r => r.CompetitorRef == this.taskRoundZeroCleanWinner)
             .RawScore.Should().Be(1000m);
     }
 
     [Then(@"^competitor 1's final total is still reduced by the definition's point deduction$")]
     public async Task ThenCompetitor1SFinalTotalIsStillReducedByTheDefinitionsPointDeduction()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
-        var score = view.Scores.Single(s => s.CompetitorRef == _taskRoundZeroCompetitor);
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var score = view.Scores.Single(s => s.CompetitorRef == this.taskRoundZeroCompetitor);
 
         // The definition's two halves act once each (D-A4): the ZeroFlight
         // half zeroed the task-round result, so 0 feeds the aggregate, and the
@@ -887,9 +887,9 @@ public sealed class ScoringACompetitionSteps
     [Then(@"^competitor 1's score is unchanged but they hold no placing$")]
     public async Task ThenCompetitor1SScoreIsUnchangedButTheyHoldNoPlacing()
     {
-        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
-        var score = view.Scores.Single(s => s.CompetitorRef == _entryDisqualifyCompetitor);
+        var score = view.Scores.Single(s => s.CompetitorRef == this.entryDisqualifyCompetitor);
 
         // Flag-only (D-B2): competitor 1 flew the 1000 anchor and keeps the
         // score unchanged — but RankingEngine excludes flagged competitors
@@ -900,7 +900,7 @@ public sealed class ScoringACompetitionSteps
         score.Score.Should().Be(1000m);
         score.Placing.Should().BeNull();
 
-        view.Scores.Single(s => s.CompetitorRef == _entryDisqualifyCleanBest)
+        view.Scores.Single(s => s.CompetitorRef == this.entryDisqualifyCleanBest)
             .Placing.Should().Be(1);
     }
 
@@ -918,7 +918,7 @@ public sealed class ScoringACompetitionSteps
     /// <summary>Every group drawn into the round's one task-round, in draw order.</summary>
     private async Task<IReadOnlyList<Group>> ResolveGroupsAsync(int roundOrdinal)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         return round.TaskRounds.Single().Groups;
@@ -932,7 +932,7 @@ public sealed class ScoringACompetitionSteps
     /// </summary>
     private async Task<List<GroupScoreView>> FetchAllGroupViewsAsync(int roundOrdinal)
     {
-        var url = $"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1";
+        var url = $"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1";
         return await ApiClient.GetAsync<List<GroupScoreView>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
     }
 
@@ -945,7 +945,7 @@ public sealed class ScoringACompetitionSteps
     private async Task<EntryId> CaptureFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, roundOrdinal, 1, groupRef, competitorRef));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef));
 
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
 

@@ -42,7 +42,7 @@ public class PilotGroupQueryHandlerTests
         var result = await handler.HandleAsync(new FindMyPilotGroups(), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().Equal([mine]);
+        result.Value.Should().Equal(mine);
     }
 
     [Fact]

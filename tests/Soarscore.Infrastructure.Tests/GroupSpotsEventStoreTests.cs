@@ -176,7 +176,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         var stored = await SingleGroupOfRound1Async(fixture, competitionId);
         stored.Spots.Should().HaveCount(6);
         stored.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs); // as given
-        stored.Spots.Select(s => s.Spot).Should().Equal([6, 5, 4, 3, 2, 1]);
+        stored.Spots.Select(s => s.Spot).Should().Equal(6, 5, 4, 3, 2, 1);
 
         // The capture-time read (GET /task-round-recording, WI-5) states the
         // same assignment, spot-ordered: spot 1 first — the drawn order,
@@ -184,7 +184,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         var view = await AskRecordingAsync(fixture, competitionId);
         var g = view.Groups.Should().ContainSingle().Subject;
         g.GroupRef.Should().Be(group.Id);
-        g.Spots.Select(s => s.Spot).Should().Equal([1, 2, 3, 4, 5, 6]);
+        g.Spots.Select(s => s.Spot).Should().Equal(1, 2, 3, 4, 5, 6);
         g.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs.Reverse());
     }
 
@@ -214,10 +214,10 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         var stored = await SingleGroupOfRound1Async(fixture, competitionId);
         stored.Spots.Should().HaveCount(6);
         stored.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs); // as given: drawn order
-        stored.Spots.Select(s => s.Spot).Should().Equal([60, 50, 40, 30, 20, 10]);      // no trace of 1..6
+        stored.Spots.Select(s => s.Spot).Should().Equal(60, 50, 40, 30, 20, 10);      // no trace of 1..6
 
         var g = (await AskRecordingAsync(fixture, competitionId)).Groups.Should().ContainSingle().Subject;
-        g.Spots.Select(s => s.Spot).Should().Equal([10, 20, 30, 40, 50, 60]);           // read sorts
+        g.Spots.Select(s => s.Spot).Should().Equal(10, 20, 30, 40, 50, 60);           // read sorts
         g.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs.Reverse());
     }
 
@@ -284,7 +284,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
             .Rounds.Single().TaskRounds.Single().Groups;
         foreach (var group in after)
         {
-            group.Spots.Select(s => s.Spot).Should().Equal([10, 20, 30, 40, 50, 60]);
+            group.Spots.Select(s => s.Spot).Should().Equal(10, 20, 30, 40, 50, 60);
         }
 
         // The audit trail is the stream (D2's stated consequence): the fold
@@ -336,14 +336,14 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         var stored = await SingleGroupOfRound1Async(fixture, competitionId);
         stored.Spots.Should().HaveCount(6);
         stored.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs);
-        stored.Spots.Select(s => s.Spot).Should().Equal([1, 2, 3, 4, 5, 6]);
+        stored.Spots.Select(s => s.Spot).Should().Equal(1, 2, 3, 4, 5, 6);
 
         // The capture-time read states both facts: the recorded assignment
         // untouched (spot 4 now derivably vacant), and Expected — drawn minus
         // withdrawn — without them.
         var g = (await AskRecordingAsync(fixture, competitionId)).Groups.Should().ContainSingle().Subject;
         g.Spots.Should().HaveCount(6);
-        g.Spots.Select(s => s.Spot).Should().Equal([1, 2, 3, 4, 5, 6]);
+        g.Spots.Select(s => s.Spot).Should().Equal(1, 2, 3, 4, 5, 6);
         g.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs);
         g.ExpectedCompetitorRefs.Should().Equal(group.CompetitorRefs.Where(c => c != competitorIds[3]));
     }

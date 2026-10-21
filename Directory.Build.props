@@ -21,7 +21,7 @@
        explicitly not CLS-compliant (see build/AssemblyAttributes.cs for why).
        CA1014 asks each assembly for the mark; the attribute is per-assembly,
        so the file is shared rather than copied ten times. -->
-<!--  <ItemGroup>
+  <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)build/AssemblyAttributes.cs" />
     <PackageReference Include="Meziantou.Analyzer">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -39,6 +39,6 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-  </ItemGroup>-->
+  </ItemGroup>
   
 </Project>

@@ -22,6 +22,7 @@ using System.Collections.Immutable;
 
 namespace Soarscore.SeedData;
 
+/// <summary>One tape definition and the file-name stem it is emitted under.</summary>
 /// <param name="FileName">The tape's file-name stem.</param>
 internal sealed record SeedTape(string FileName, TapeDefinition Tape);
 

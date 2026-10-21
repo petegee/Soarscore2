@@ -51,7 +51,7 @@ public static class MeasurementDigest
 
         var latest = measurement.Amendments[0];
 
-        for (int i = 1; i < measurement.Amendments.Length; i++)
+        for (var i = 1; i < measurement.Amendments.Length; i++)
         {
             var candidate = measurement.Amendments[i];
             if (candidate.At >= latest.At)

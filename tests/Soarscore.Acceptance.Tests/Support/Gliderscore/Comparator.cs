@@ -92,6 +92,7 @@
 // The parity path itself is byte-identical in behaviour.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Application;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Domain;
@@ -102,7 +103,7 @@ using Soarscore.Domain.Scoring;
 
 // Both namespaces declare a TaskRoundState (the write-side aggregate's and the
 // scoring pipeline's) and both are imported above; alias them apart for
-// CheckConservation's state collapse.
+// the conservation check's state collapse.
 using CompetitionTaskRoundState = Soarscore.Domain.Competitions.TaskRoundState;
 using ScoringTaskRoundState = Soarscore.Domain.Scoring.TaskRoundState;
 
@@ -190,9 +191,9 @@ public sealed record ComparisonReport(
     // mismatch by design, so they fail here instead. Defaulted like above.
     IReadOnlyList<string>? LedgerScopeBreaks = null)
 {
-    private readonly IReadOnlyList<DivergenceEntry> _unwitnessedLedgerEntries =
+    private readonly IReadOnlyList<DivergenceEntry> unwitnessedLedgerEntries =
         UnwitnessedLedgerEntries ?? [];
-    private readonly IReadOnlyList<string> _ledgerScopeBreaks =
+    private readonly IReadOnlyList<string> ledgerScopeBreaks =
         LedgerScopeBreaks ?? [];
 
     /// <summary>gs-ledger-modes.md WI-2 — the pending entries whose divergence
@@ -206,12 +207,12 @@ public sealed record ComparisonReport(
     /// witness: they are validated as <see cref="LedgerScopeBreaks"/> instead.
     /// </para>
     /// </summary>
-    public IReadOnlyList<DivergenceEntry> UnwitnessedLedgerEntries => _unwitnessedLedgerEntries;
+    public IReadOnlyList<DivergenceEntry> UnwitnessedLedgerEntries => this.unwitnessedLedgerEntries;
 
     /// <summary>gs_03 — documentary scope breaks (see the record parameter).
     /// Fails in every mode: a stale documentary claim is a discharged
     /// divergence, never a silent carry.</summary>
-    public IReadOnlyList<string> LedgerScopeBreaks => _ledgerScopeBreaks;
+    public IReadOnlyList<string> LedgerScopeBreaks => this.ledgerScopeBreaks;
     public bool AllGrainsExact =>
         RawMismatches.Count == 0
         && NormalisedMismatches.Count == 0
@@ -374,7 +375,7 @@ public static class Comparator
         // uncompared — a declared scope, recorded in the oracle, never a
         // silent shrink. Source rows and persisted expected scores stay
         // intact; the window only scopes what this run claims to compare.
-        IEnumerable<string> oracleUniverse = fixture.ExpectedResult.ScoredWindow is { } scoredWindow
+        var oracleUniverse = fixture.ExpectedResult.ScoredWindow is { } scoredWindow
             ? fixture.ExpectedScores.Scores.Keys.Where(key => OracleRoundNo(key) <= scoredWindow.LastRound
                 && OracleRoundNo(key) >= scoredWindow.FirstRound)
             : fixture.ExpectedScores.Scores.Keys;
@@ -1055,7 +1056,7 @@ public static class Comparator
     /// gs_02 — one competitor's actual complete result, read from the public
     /// result paths (the /competition-result finals) and the conservation
     /// collapse (the engine's own cells, drops and aggregate penalties — the
-    /// same state <see cref="CheckConservation"/> referees). The EXPECTED
+    /// same state <see cref="BreaksOf"/> referees). The EXPECTED
     /// side of every comparison below always comes from the fixture oracle,
     /// never from here.
     /// </summary>
@@ -1090,7 +1091,6 @@ public static class Comparator
         IReadOnlyList<ConservationRow> conservationRows,
         List<GrainMismatch> mismatches)
     {
-        var oracle = fixture.ExpectedResult;
         var availability = RequireCompleteOracleContract(fixture);
 
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
@@ -1388,21 +1388,11 @@ public static class Comparator
     /// <see cref="ConservationByCompetitor"/>; this referee asserts it
     /// independently.
     /// </summary>
-    private static async Task<IReadOnlyList<ConservationBreak>> CheckConservation(
-        ReplayOutcome outcome,
-        IEventStore eventStore,
-        HttpClient client)
-    {
-        var rows = await ConservationByCompetitor(outcome, eventStore, client);
-
-        return BreaksOf(rows);
-    }
-
-    /// <summary>
+    /// <remarks>
     /// gs_02 — the pure conservation verdict over precomputed rows, shared by
-    /// <see cref="CheckConservation"/> and the compare tail (which reuses the
-    /// same rows as the complete-result grains' actual side).
-    /// </summary>
+    /// the self-check and the compare tail (which reuses the same rows as the
+    /// complete-result grains' actual side).
+    /// </remarks>
     internal static IReadOnlyList<ConservationBreak> BreaksOf(IReadOnlyList<ConservationRow> rows) =>
         [.. rows
             .Where(row => row.ExpectedFinal != row.FinalScore
@@ -1420,7 +1410,7 @@ public static class Comparator
 
     /// <summary>
     /// One competitor's conservation figures — the same state collapse
-    /// <see cref="CheckConservation"/> performs (competition loaded from the
+    /// <see cref="BreaksOf"/> referees (competition loaded from the
     /// event store, the /task-round-result rows arranged destination-aware
     /// into <see cref="TaskRoundScore"/>s exactly as ScoreCompetition
     /// arranges them, folded through ScoringService.Aggregate's PhaseScores),
@@ -1461,7 +1451,7 @@ public static class Comparator
 
     /// <summary>
     /// kanban/completed/literal-record-f3k-sample-comp.md WI-4 — the
-    /// per-competitor state collapse behind <see cref="CheckConservation"/>
+    /// per-competitor state collapse behind <see cref="BreaksOf"/>
     /// and the literal-record placings step: load the competition from the
     /// event store, arrange the /task-round-result rows into
     /// destination-keyed TaskRoundScores (the entry's CountsFor ?? own round,
@@ -1552,11 +1542,12 @@ public static class Comparator
         var rounds = phase.Rounds.OrderBy(r => r.Ordinal)
             .Select(round => new RoundData(
                 round.Ordinal,
-                [.. round.TaskRounds.OrderBy(tr => tr.Ordinal)
+                [.. round.TaskRounds
                     .Where(tr => entries.Values.Any(e =>
                         e.PhaseOrdinal == phase.Ordinal
                         && e.RoundOrdinal == round.Ordinal
                         && e.TaskRoundOrdinal == tr.Ordinal))
+                    .OrderBy(tr => tr.Ordinal)
                     .Select(tr => new TaskRoundData(
                         tr.Ordinal,
                         tr.TaskRef,
@@ -1568,7 +1559,7 @@ public static class Comparator
                             CompetitionTaskRoundState.Drawn or CompetitionTaskRoundState.InProgress =>
                                 ScoringTaskRoundState.Complete,
                             _ => throw new ArgumentOutOfRangeException(
-                                nameof(outcome), tr.State, "Unknown TaskRoundState."),
+                                nameof(tr), tr.State, "Unknown TaskRoundState."),
                         }))]))
             .Where(round => round.TaskRounds.Length > 0)
             .ToImmutableArray();
@@ -1984,7 +1975,7 @@ public static class Comparator
 
         foreach (var team in competition.ScoringTeams)
         {
-            if (team.Name.StartsWith("Team ", StringComparison.Ordinal) && int.TryParse(team.Name["Team ".Length..], out var number))
+            if (team.Name.StartsWith("Team ", StringComparison.Ordinal) && int.TryParse(team.Name["Team ".Length..], CultureInfo.InvariantCulture, out var number))
             {
                 teamRefByNumber[number] = team.Id;
                 numberByTeamRef[team.Id] = number;
@@ -2116,12 +2107,27 @@ public static class Comparator
 
     /// <summary>The harness-side mirror of the engine's member-state rules.</summary>
     private static TeamContributionState ExpectedMemberState(
-        CompetitorFinalScoreView? final, bool eligible, HashSet<CompetitorId> chosen) =>
-        final is null ? TeamContributionState.NoScoreYet
-        : final.Disqualified ? TeamContributionState.Disqualified
-        : !eligible ? TeamContributionState.Ineligible
-        : chosen.Contains(final.CompetitorRef) ? TeamContributionState.Contributor
-        : TeamContributionState.EligibleNotCounting;
+        CompetitorFinalScoreView? final, bool eligible, HashSet<CompetitorId> chosen)
+    {
+        if (final is null)
+        {
+            return TeamContributionState.NoScoreYet;
+        }
+
+        if (final.Disqualified)
+        {
+            return TeamContributionState.Disqualified;
+        }
+
+        if (!eligible)
+        {
+            return TeamContributionState.Ineligible;
+        }
+
+        return chosen.Contains(final.CompetitorRef)
+            ? TeamContributionState.Contributor
+            : TeamContributionState.EligibleNotCounting;
+    }
 
     private static int CompareRungs(TeamStanding a, TeamStanding b)
     {

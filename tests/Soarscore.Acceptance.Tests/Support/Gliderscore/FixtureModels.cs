@@ -181,7 +181,7 @@ public sealed record ScoresRow(
     string? Flight4 = null,
     string? Updated = null);
 
-public sealed record ExpectedScoresFile(Dictionary<string, ExpectedCell> Scores);
+public sealed record ExpectedScoresFile(IReadOnlyDictionary<string, ExpectedCell> Scores);
 
 /// <summary>Keyed "{TaskNo}/{RoundNo}/{GroupNo}/{ReFlightNo}/{PilotNo}" per keyFormat.</summary>
 public sealed record ExpectedCell(decimal RawScore, decimal NormalisedScore);
@@ -432,9 +432,15 @@ public sealed record DivergenceEntry(
     }
 
     /// <summary>The pilot token as written ("13" or "*"), for report lines.</summary>
-    public string PilotToken() => PilotNo is { } pilot && pilot.ValueKind == JsonValueKind.Number
-        ? pilot.TryGetInt64(out var n) ? n.ToString(CultureInfo.InvariantCulture) : pilot.GetRawText()
-        : PilotNo?.GetString() ?? "(none)";
+    public string PilotToken()
+    {
+        if (PilotNo is not { } pilot || pilot.ValueKind != JsonValueKind.Number)
+        {
+            return PilotNo?.GetString() ?? "(none)";
+        }
+
+        return pilot.TryGetInt64(out var n) ? n.ToString(CultureInfo.InvariantCulture) : pilot.GetRawText();
+    }
 
     /// <summary>True for a permanent-by-design entry (never fails strict mode);
     /// throws on any token other than pending/permanent — a typo must not

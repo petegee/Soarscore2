@@ -9,6 +9,11 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Domain.Scoring;
 
+/// <summary>One recorded resolution of a halted tie group: the directive and the places awarded.</summary>
+public sealed record ResolvedTieBreakOutcome(
+    TieBreakDirective Directive,
+    ImmutableDictionary<string, int> PlacesByCompetitor);
+
 /// <summary>
 /// The tie-break context the rank stage reads: one phase's ordered directives
 /// plus the figures the comparator rungs compare against. The only reachable
@@ -30,11 +35,6 @@ namespace Soarscore.Domain.Scoring;
 /// matching outcome wins at lookup. Empty (the default) is structurally
 /// today's path: every halted group surfaces as pending.
 /// </param>
-public sealed record ResolvedTieBreakOutcome(
-    TieBreakDirective Directive,
-    /// <summary>CompetitorRef (string, engine world) → recorded place in group.</summary>
-    ImmutableDictionary<string, int> PlacesByCompetitor);
-
 public sealed record TieBreakContext(
     ImmutableArray<TieBreakDirective> Directives,
     ImmutableDictionary<string, int> QualifyingPositions,
@@ -128,7 +128,8 @@ public static class RankingEngine
                         // Higher is better ("the best dropped score defines
                         // the ranking") — same logic as the pre-halt rung.
                         var c = b.BestDroppedScore.CompareTo(a.BestDroppedScore);
-                        if (c != 0) return c;
+                        if (c != 0)
+                            return c;
                         break;
                     case QualifyingPosition:
                         // A better prior placing is the LOWER number —
@@ -139,7 +140,8 @@ public static class RankingEngine
                         if (hasA && hasB)
                         {
                             c = posA.CompareTo(posB);
-                            if (c != 0) return c;
+                            if (c != 0)
+                                return c;
                         }
                         break;
                 }
@@ -152,7 +154,8 @@ public static class RankingEngine
         {
             // Rung 1, higher is better.
             var c = b.Score.CompareTo(a.Score);
-            if (c != 0) return c;
+            if (c != 0)
+                return c;
 
             foreach (var rung in keyRungs)
             {
@@ -162,7 +165,8 @@ public static class RankingEngine
                         // Higher is better ("the best dropped score defines
                         // the ranking").
                         c = b.BestDroppedScore.CompareTo(a.BestDroppedScore);
-                        if (c != 0) return c;
+                        if (c != 0)
+                            return c;
                         break;
                     case QualifyingPosition:
                         // A better prior placing is the LOWER number —
@@ -175,7 +179,8 @@ public static class RankingEngine
                         if (hasA && hasB)
                         {
                             c = posA.CompareTo(posB);
-                            if (c != 0) return c;
+                            if (c != 0)
+                                return c;
                         }
                         break;
                 }
@@ -191,7 +196,8 @@ public static class RankingEngine
             if (directives.IsEmpty)
             {
                 c = b.PreDropScore.CompareTo(a.PreDropScore);
-                if (c != 0) return c;
+                if (c != 0)
+                    return c;
             }
 
             return 0;
@@ -204,18 +210,18 @@ public static class RankingEngine
         // 3. Assign placings with ties — the same skip-ahead loop as always.
         var placings = new Dictionary<string, int>();
         var pending = ImmutableArray.CreateBuilder<PendingTieBreak>();
-        int currentPlace = 1;
-        int i = 0;
+        var currentPlace = 1;
+        var i = 0;
 
         while (i < ranked.Count)
         {
             // Find the end of the tie group: equal on every evaluated rung.
-            int j = i + 1;
+            var j = i + 1;
             while (j < ranked.Count && Compare(ranked[i], ranked[j]) == 0)
                 j++;
 
             // All competitors from i to j-1 share place `currentPlace`.
-            for (int k = i; k < j; k++)
+            for (var k = i; k < j; k++)
             {
                 placings[ranked[k].CompetitorRef] = currentPlace;
             }

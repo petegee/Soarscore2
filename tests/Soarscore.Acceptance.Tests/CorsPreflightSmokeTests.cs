@@ -201,7 +201,8 @@ public sealed class CorsPreflightSmokeTests
     {
         try
         {
-            if (File.Exists(dbPath)) File.Delete(dbPath);
+            if (File.Exists(dbPath))
+                File.Delete(dbPath);
         }
         catch (IOException)
         {

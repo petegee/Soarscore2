@@ -157,15 +157,14 @@ public static class TapeComposition
         }
 
         var readings = new HashSet<decimal>();
-        foreach (var mark in tape.Marks)
+        // HashSet.Add is the duplicate test: the first mark it rejects is the repeat.
+        var repeated = tape.Marks.FirstOrDefault(mark => !readings.Add(mark.Reading));
+        if (repeated is not null)
         {
-            if (!readings.Add(mark.Reading))
-            {
-                return Result<ComposedReadingScale>.Failure(
-                    "tapeComposition.repeatedReading",
-                    $"Reading {mark.Reading} appears on more than one mark: " +
-                    "inversion needs every reading to denote exactly one band.");
-            }
+            return Result<ComposedReadingScale>.Failure(
+                "tapeComposition.repeatedReading",
+                $"Reading {repeated.Reading} appears on more than one mark: " +
+                "inversion needs every reading to denote exactly one band.");
         }
 
         if (tape.OffScaleReading is { } offScale && !readings.Add(offScale))
@@ -320,10 +319,10 @@ public static class TapeComposition
         {
             if (row.UpTo is not { } boundary)
                 continue;
-            if (upper is { } u ? lower < boundary && boundary < u : lower < boundary)
+            if ((upper is { } u ? lower < boundary && boundary < u : lower < boundary)
+                && (straddler is null || boundary < straddler))
             {
-                if (straddler is null || boundary < straddler)
-                    straddler = boundary;
+                straddler = boundary;
             }
         }
 
@@ -381,8 +380,13 @@ public static class TapeComposition
         return null;
     }
 
-    private static string BandText(decimal lower, decimal? upper) =>
-        upper is { } u
-            ? lower == 0m ? $"[{lower}, {u}]" : $"({lower}, {u}]"
-            : $"({lower}, inf)";
+    private static string BandText(decimal lower, decimal? upper)
+    {
+        if (upper is not { } u)
+        {
+            return $"({lower}, inf)";
+        }
+
+        return lower == 0m ? $"[{lower}, {u}]" : $"({lower}, {u}]";
+    }
 }

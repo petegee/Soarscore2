@@ -469,7 +469,7 @@ public class PrescribeDrawDecideTests
     {
         var competition = CompetitionAdopting(SeedF3J.Definition, 0);
 
-        var result = competition.PrescribeDraw([MakeRound(null, [])], "CD", Now);
+        var result = competition.PrescribeDraw([MakeRound(null)], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.fieldEmpty");
@@ -499,8 +499,6 @@ public class PrescribeDrawDecideTests
         var withdrawn = competition.WithdrawCompetitor(competition.Competitors[11].Id, Now);
         withdrawn.IsSuccess.Should().BeTrue(withdrawn.Code ?? "withdrawal succeeded");
         competition = competition.Apply(withdrawn.Value);
-        var field = EligibleField(competition);
-
         // The prescription covers the ORIGINAL twelve — the withdrawn pilot's
         // presence is a malformed input, not a variation (story D2).
         var originalTwelve = competition.Competitors.Select(c => c.Id).ToArray();

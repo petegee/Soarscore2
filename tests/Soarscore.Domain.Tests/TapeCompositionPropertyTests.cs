@@ -41,7 +41,7 @@ public class TapeCompositionPropertyTests
     private static (ImmutableArray<LookupRow> Rows, ReadingScale Tape) GeneratedPair(int start, int[] gaps)
     {
         var bounds = new List<decimal>();
-        decimal running = 0m;
+        var running = 0m;
         foreach (var gap in gaps)
         {
             running += gap / 10m;

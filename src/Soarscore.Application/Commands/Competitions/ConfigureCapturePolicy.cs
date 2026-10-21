@@ -9,8 +9,8 @@
 // policy's shape (emptyAllowList / capturersIgnored).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Queries.People;
 using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
@@ -47,7 +47,7 @@ public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopl
             return Result<CompetitionId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
         }
 
-        var (competition, version) = loaded.Value;
+        var (_, version) = loaded.Value;
         var decision = Competition.ConfigureCapturePolicy(command.Policy, clock.UtcNow);
         if (decision.IsFailure)
         {

@@ -191,7 +191,7 @@ public sealed class ReplayDriver(HttpClient client)
 
     // WI-5 self-check 1 — the command counter behind ReplayOutcome.CommandsIssued.
     // One POST = one count, in ReplayAsync order; reads (GETs) are not commands.
-    private int _commandsIssued;
+    private int commandsIssued;
 
     // GS 04 Step 2 — round-scoped parameter bindings, keyed by fixture slug.
     // The DATA now lives in corpus-registry.json (replay.roundParameterBinds,
@@ -923,7 +923,7 @@ public sealed class ReplayDriver(HttpClient client)
             GroupIdByRoundAndGroup: groupIdByRoundAndGroup,
             EntryIdBySlot: entryIdBySlot,
             CompetitorByPilotNo: competitorByPilotNo,
-            CommandsIssued: _commandsIssued,
+            CommandsIssued: this.commandsIssued,
             DefinitionContentHash: contentHash,
             ParallelRunBindings: parallelRunBindings);
     }
@@ -1197,12 +1197,17 @@ public sealed class ReplayDriver(HttpClient client)
     /// witness.md WI-2, parallel-run only for the mapped fixture); null keeps
     /// the distance path.</summary>
     private static List<SlotCapture>? CaptureInputs(
-        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument = null) =>
-        fixture.Competition.Identity.GsCompClass == "F3K"
-            ? CaptureF3KInputs(fixture, row)
-            : IsF5KFamily(fixture)
-                ? CaptureF5KInputs(fixture, row)
-                : CaptureDurationInputs(fixture, captureGateDefinition, row, landingInstrument);
+        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument = null)
+    {
+        if (fixture.Competition.Identity.GsCompClass == "F3K")
+        {
+            return CaptureF3KInputs(fixture, row);
+        }
+
+        return IsF5KFamily(fixture)
+            ? CaptureF5KInputs(fixture, row)
+            : CaptureDurationInputs(fixture, captureGateDefinition, row, landingInstrument);
+    }
 
     /// <summary>
     /// The F5K family — GsCompClass "F5K" plus the server-path CompType spellings
@@ -1328,12 +1333,9 @@ public sealed class ReplayDriver(HttpClient client)
         // driver branching: the F5J seed declares startHeight, the fixture's
         // own GS-mirrored definition declares launchHeight — never both — so
         // parity stays numerically unchanged.
-        if (declared.Contains("startHeight"))
+        if (declared.Contains("startHeight") && row.FlightScoreDeduction > 0m)
         {
-            if (row.FlightScoreDeduction > 0m)
-            {
-                captures.Add(new SlotCapture("startHeight", row.FlightScoreDeduction, Flight: 1));
-            }
+            captures.Add(new SlotCapture("startHeight", row.FlightScoreDeduction, Flight: 1));
         }
 
         return captures;
@@ -1786,9 +1788,15 @@ public sealed class ReplayDriver(HttpClient client)
     }
 
     /// <summary>First key present (current then legacy layout) read as a GS boolean; absent = false.</summary>
-    private static bool F5KFlag(IReadOnlyDictionary<string, string> flight, string key, string legacyKey) =>
-        (flight.TryGetValue(key, out var current) ? current : flight.TryGetValue(legacyKey, out var legacy) ? legacy : null)
-        ?.Equals("true", StringComparison.OrdinalIgnoreCase) == true;
+    private static bool F5KFlag(IReadOnlyDictionary<string, string> flight, string key, string legacyKey)
+    {
+        if (!flight.TryGetValue(key, out var value))
+        {
+            flight.TryGetValue(legacyKey, out value);
+        }
+
+        return value?.Equals("true", StringComparison.OrdinalIgnoreCase) == true;
+    }
 
     // ---------------------------------------------------------------- misc
 
@@ -1799,12 +1807,12 @@ public sealed class ReplayDriver(HttpClient client)
     // warnings on /prescribe-draw are retained in PrescribeWarnings (the
     // folded phase retains them too — the provenance the witness ledger
     // cites — but the harness keeps its own copy beside the command count).
-    internal IReadOnlyList<Advisory> PrescribeWarnings => _prescribeWarnings;
-    private readonly List<Advisory> _prescribeWarnings = [];
+    internal IReadOnlyList<Advisory> PrescribeWarnings => this.prescribeWarnings;
+    private readonly List<Advisory> prescribeWarnings = [];
 
     private async Task<T> PostAsync<T>(string path, object command)
     {
-        _commandsIssued++;
+        this.commandsIssued++;
 
         using var response = await client.PostAsJsonAsync(path, command, ApiClient.Options);
         var body = await response.Content.ReadAsStringAsync();
@@ -1823,7 +1831,7 @@ public sealed class ReplayDriver(HttpClient client)
                 warningsElement.GetRawText(), ApiClient.Options) ?? [];
             if (path == "/prescribe-draw" && warnings.Count > 0)
             {
-                _prescribeWarnings.AddRange(warnings);
+                this.prescribeWarnings.AddRange(warnings);
             }
 
             return System.Text.Json.JsonSerializer.Deserialize<T>(

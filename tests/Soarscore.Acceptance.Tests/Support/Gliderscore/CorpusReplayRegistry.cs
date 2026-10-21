@@ -111,6 +111,8 @@ public static class CorpusReplayRegistry
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryMode(string Mode, string? Seed);
 
+    [SuppressMessage("Major Bug", "S3218:Inner class members should not shadow outer class \"static\" or type members",
+        Justification = "JSON property names of corpus-registry.json; they intentionally mirror the public accessors they feed")]
     private sealed record RegistryReplay(
         List<RegistryRoundBind>? RoundParameterBinds = null,
         RegistrySyntheticSlots? SyntheticSlots = null,
@@ -132,6 +134,8 @@ public static class CorpusReplayRegistry
 
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
+    [SuppressMessage("Major Bug", "S3218:Inner class members should not shadow outer class \"static\" or type members",
+        Justification = "JSON property names of corpus-registry.json; they intentionally mirror the public accessors they feed")]
     private sealed record RegistryParallelRun(
         RegistryScoredWindow? ScoredWindowAssertion = null,
         RegistryLandingInstrument? LandingInstrument = null,
@@ -149,6 +153,8 @@ public static class CorpusReplayRegistry
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistrySkipBinds(bool Value);
 
+    [SuppressMessage("Major Bug", "S3218:Inner class members should not shadow outer class \"static\" or type members",
+        Justification = "The resolved tables intentionally mirror the public accessors that expose them")]
     private sealed record ResolvedTables(
         IReadOnlyDictionary<string, IReadOnlyList<(string Parameter, int RoundNo, decimal Value)>> RoundBinds,
         IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>> PrescriptionOnly,

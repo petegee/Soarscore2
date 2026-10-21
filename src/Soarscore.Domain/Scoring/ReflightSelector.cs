@@ -146,7 +146,7 @@ public static class ReflightSelector
         }
 
         var isEntitled = candidates.Any(c => c.Role == ReflightRole.Entitled);
-        var (role, score) = candidates.First(c => c.Role != ReflightRole.Original);
+        var (_, score) = candidates.First(c => c.Role != ReflightRole.Original);
         var original = candidates.First(c => c.Role == ReflightRole.Original);
         var selection = isEntitled ? rule.EntitledScores : rule.OthersScore;
 

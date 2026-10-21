@@ -101,7 +101,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         listed[0].Id.Should().Be(created.Value);
         listed[0].Owner.Should().Be(owner);
         listed[0].Name.Should().Be("NZ Pilots");
-        listed[0].Members.Should().Equal([alice, bob]);
+        listed[0].Members.Should().Equal(alice, bob);
 
         // Another owner lists nothing — owner isolation over the real adapter.
         var stranger = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(
@@ -113,7 +113,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var fetched = await getHandler.HandleAsync(new GetPilotGroup(created.Value), TestContext.Current.CancellationToken);
         fetched.IsSuccess.Should().BeTrue();
         fetched.Value.Name.Should().Be("NZ Pilots");
-        fetched.Value.Members.Select(m => m.Name).Should().Equal(["Test Pilot", "Test Pilot"]);
+        fetched.Value.Members.Select(m => m.Name).Should().Equal("Test Pilot", "Test Pilot");
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var listed = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(owner, TestContext.Current.CancellationToken);
         var row = listed.Single(g => g.Id == created.Value);
         row.Name.Should().Be("Canterbury");
-        row.Members.Should().Equal([bob]);
+        row.Members.Should().Equal(bob);
     }
 
     [Fact]

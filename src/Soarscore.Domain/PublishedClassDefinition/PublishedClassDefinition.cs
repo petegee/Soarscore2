@@ -1,8 +1,8 @@
 // The CompetitionClass aggregate root — docs/aggregate-roots.md §1, LADR-0002 §5.
 
-namespace Soarscore.Domain.PublishedClassDefinition;
-
 using System.Diagnostics.CodeAnalysis;
+
+namespace Soarscore.Domain.PublishedClassDefinition;
 
 /// <summary>
 /// The published, library-tracked state of one <see cref="ClassDefinition"/>:
@@ -70,6 +70,6 @@ public sealed record PublishedClassDefinition
         {
             ClassDefinitionPublished published => Create(published),
             ClassDefinitionRetired retired => current?.Apply(retired),
-            _ => throw new ArgumentException($"Unknown ClassDefinitionEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown ClassDefinitionEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 }

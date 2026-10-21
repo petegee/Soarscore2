@@ -57,7 +57,7 @@ foreach (var stale in Directory.GetFiles(outputDirectory, "*.json", SearchOption
 foreach (var (fileName, definition) in Corpus.All)
 {
     var canonical = JsonSerializer.Serialize(definition, SoarscoreJson.Canonical);
-    File.WriteAllText(Path.Combine(outputDirectory, fileName + ".json"), canonical + "\n");
+    await File.WriteAllTextAsync(Path.Combine(outputDirectory, fileName + ".json"), canonical + "\n");
 
     // 2. Round trip, read back through the INGESTION options — the ones a POSTed
     //    definition would meet — and re-emitted canonically.
@@ -116,7 +116,7 @@ foreach (var (fileName, tape) in TapeCorpus.All)
         failures.Add(defect);
 
     var canonical = JsonSerializer.Serialize(tape, SoarscoreJson.Canonical);
-    File.WriteAllText(Path.Combine(tapeDirectory, fileName + ".json"), canonical + "\n");
+    await File.WriteAllTextAsync(Path.Combine(tapeDirectory, fileName + ".json"), canonical + "\n");
 
     // 2. Round trip, read back through the INGESTION options.
     var reread = JsonSerializer.Deserialize<TapeDefinition>(canonical, SoarscoreJson.Ingestion)

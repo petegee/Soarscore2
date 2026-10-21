@@ -12,8 +12,8 @@
 
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
-using Xunit;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
+using Xunit;
 
 namespace Soarscore.Acceptance.Tests;
 

@@ -34,21 +34,21 @@ public sealed class ProtectScoringTeamSteps
 
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
 
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
-    private readonly Dictionary<CompetitorId, int> _ordinals = [];
-    private readonly Dictionary<string, ScoringTeamId> _teamRefs = [];
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
+    private readonly Dictionary<CompetitorId, int> ordinals = [];
+    private readonly Dictionary<string, ScoringTeamId> teamRefs = [];
 
-    private ProtectionGroupId _groupRef;
-    private IReadOnlyList<Advisory> _advisories = [];
+    private ProtectionGroupId groupRef;
+    private IReadOnlyList<Advisory> advisories = [];
 
     // Every press, with the competition stream length before and after it: a
     // no-op must show Before == After, a top-up Before + 1.
     private sealed record Press(ProtectionGroupId GroupRef, IReadOnlyList<Advisory> Advisories, int Before, int After);
 
-    private readonly List<Press> _presses = [];
+    private readonly List<Press> presses = [];
 
-    private HttpResponseMessage? _refusal;
+    private HttpResponseMessage? refusal;
 
     // ---------------------------------------------------------------- Given
 
@@ -59,7 +59,7 @@ public sealed class ProtectScoringTeamSteps
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
 
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"Protect Team Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
@@ -70,9 +70,9 @@ public sealed class ProtectScoringTeamSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
-            _ordinals[competitorId] = i + 1;
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
+            this.ordinals[competitorId] = i + 1;
         }
     }
 
@@ -103,7 +103,7 @@ public sealed class ProtectScoringTeamSteps
     public async Task GivenCompetitorWithdrawsBeforeTheDraw(int ordinal)
     {
         await ApiClient.PostCommandAsync<CompetitorId>(
-            Client, "/withdraw-competitor", new WithdrawCompetitor(_competitionId, Competitor(ordinal)));
+            Client, "/withdraw-competitor", new WithdrawCompetitor(this.competitionId, Competitor(ordinal)));
     }
 
     // ----------------------------------------------------------------- When
@@ -124,21 +124,21 @@ public sealed class ProtectScoringTeamSteps
     public async Task WhenAProtectionPhaseIsDrawnForRounds(int rounds)
     {
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/draw-phase", new DrawPhase(_competitionId, rounds));
+            Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
     }
 
     [When(@"^the protection draw is accepted$")]
     public async Task WhenTheProtectionDrawIsAccepted()
     {
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/accept-draw", new AcceptDraw(_competitionId));
+            Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
     [When(@"^the scoring team is protected once more$")]
     public async Task WhenTheScoringTeamIsProtectedOnceMore()
     {
-        _refusal = await ApiClient.PostCommandRawAsync(
-            Client, "/protect-scoring-team", new ProtectScoringTeam(_competitionId, _teamRefs["Kahu"]));
+        this.refusal = await ApiClient.PostCommandRawAsync(
+            Client, "/protect-scoring-team", new ProtectScoringTeam(this.competitionId, this.teamRefs["Kahu"]));
     }
 
     // ----------------------------------------------------------------- Then
@@ -150,33 +150,33 @@ public sealed class ProtectScoringTeamSteps
         var expected = ParseOrdinals(ordinals).Select(Competitor).ToArray();
         var view = await RostersAsync();
 
-        var group = view.ProtectionGroups.Single(g => g.GroupRef == _groupRef);
+        var group = view.ProtectionGroups.Single(g => g.GroupRef == this.groupRef);
         group.Name.Should().Be("Kahu (team)");
-        group.ScoringTeamRef.Should().Be(_teamRefs["Kahu"]);
+        group.ScoringTeamRef.Should().Be(this.teamRefs["Kahu"]);
         group.Members.Should().BeEquivalentTo(expected);
     }
 
     [Then(@"^the competition read carries the link to the scoring team$")]
     public async Task ThenTheCompetitionReadCarriesTheLinkToTheScoringTeam()
     {
-        var response = await Client.GetAsync(new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var response = await Client.GetAsync(new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         response.IsSuccessStatusCode.Should().BeTrue();
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         using var document = JsonDocument.Parse(body);
         var groups = document.RootElement.GetProperty("competition").GetProperty("protectionGroups");
         var group = groups.EnumerateArray()
-            .Single(g => g.GetProperty("id").GetProperty("value").GetGuid() == _groupRef.Value);
+            .Single(g => g.GetProperty("id").GetProperty("value").GetGuid() == this.groupRef.Value);
 
         group.GetProperty("scoringTeamRef").GetProperty("value").GetGuid()
-            .Should().Be(_teamRefs["Kahu"].Value);
+            .Should().Be(this.teamRefs["Kahu"].Value);
     }
 
     [Then(@"^the skipped withdrawal is reported as an advisory naming competitor (\d+)$")]
     public void ThenTheSkippedWithdrawalIsReportedAsAnAdvisoryNamingCompetitor(int ordinal)
     {
-        _advisories.Should().ContainSingle();
-        var advisory = _advisories[0];
+        this.advisories.Should().ContainSingle();
+        var advisory = this.advisories[0];
         advisory.Code.Should().Be("protectScoringTeam.memberSkippedWithdrawn");
         advisory.Subjects.Should().ContainSingle();
         advisory.Subjects![0].Kind.Should().Be("competitor");
@@ -186,25 +186,25 @@ public sealed class ProtectScoringTeamSteps
     [Then(@"^the same protection group comes back and the competition is unchanged$")]
     public async Task ThenTheSameProtectionGroupComesBackAndTheCompetitionIsUnchanged()
     {
-        _presses.Should().HaveCountGreaterThanOrEqualTo(2);
-        var press = _presses[^1];
+        this.presses.Should().HaveCountGreaterThanOrEqualTo(2);
+        var press = this.presses[^1];
 
-        press.GroupRef.Should().Be(_presses[0].GroupRef, "a second press must find the linked group, not make another");
+        press.GroupRef.Should().Be(this.presses[0].GroupRef, "a second press must find the linked group, not make another");
         press.After.Should().Be(press.Before, "a no-op press must not append anything");
 
         var view = await RostersAsync();
-        view.ProtectionGroups.Single(g => g.GroupRef == _groupRef).ScoringTeamRef.Should().Be(_teamRefs["Kahu"]);
+        view.ProtectionGroups.Single(g => g.GroupRef == this.groupRef).ScoringTeamRef.Should().Be(this.teamRefs["Kahu"]);
         (await CompetitionEventCountAsync()).Should().Be(press.After);
     }
 
     [Then(@"^only competitor (\d+) was added to the protection group$")]
     public async Task ThenOnlyOneCompetitorWasAddedToTheProtectionGroup(int ordinal)
     {
-        var press = _presses[^1];
+        var press = this.presses[^1];
         press.After.Should().Be(press.Before + 1, "a top-up press appends exactly the one missing member");
 
         var view = await RostersAsync();
-        var group = view.ProtectionGroups.Single(g => g.GroupRef == _groupRef);
+        var group = view.ProtectionGroups.Single(g => g.GroupRef == this.groupRef);
 
         group.Members.Should().Contain(Competitor(ordinal));
         group.Members.Should().HaveCount(3);
@@ -214,8 +214,8 @@ public sealed class ProtectScoringTeamSteps
     public async Task ThenNoGroupHoldsTwoMembersOfTheScoringTeam()
     {
         var matrix = await ApiClient.GetAsync<DrawMatrixView>(
-            Client, new Uri($"/draw-matrix?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
-        var team = _teamRefs["Kahu"];
+            Client, new Uri($"/draw-matrix?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var team = this.teamRefs["Kahu"];
         var members = (await RostersAsync()).ScoringTeams.Single(t => t.TeamRef == team)
             .Members.Select(m => m.CompetitorRef)
             .ToHashSet();
@@ -232,7 +232,7 @@ public sealed class ProtectScoringTeamSteps
     public async Task ThenTheDrawDiagnosticsReportNoSeparationViolations()
     {
         var diagnostics = await ApiClient.GetAsync<DrawProtectionDiagnosticsView>(
-            Client, new Uri($"/draw-diagnostics?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/draw-diagnostics?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         diagnostics.Violations.Should().BeEmpty();
     }
@@ -242,9 +242,9 @@ public sealed class ProtectScoringTeamSteps
     {
         var before = await CompetitionEventCountAsync();
 
-        _refusal.Should().NotBeNull("the refusal press must have been made");
-        _refusal!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
-        var body = await _refusal.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        this.refusal.Should().NotBeNull("the refusal press must have been made");
+        this.refusal!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+        var body = await this.refusal.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         body.Should().Contain("protectScoringTeam.drawExists");
 
         (await CompetitionEventCountAsync()).Should().Be(before);
@@ -267,14 +267,14 @@ public sealed class ProtectScoringTeamSteps
 
     private async Task<ScoringTeamId> DefineTeamAsync(string name)
     {
-        if (_teamRefs.TryGetValue(name, out var existing))
+        if (this.teamRefs.TryGetValue(name, out var existing))
         {
             return existing;
         }
 
         var teamRef = await ApiClient.PostCommandAsync<ScoringTeamId>(
-            Client, "/define-scoring-team", new DefineScoringTeam(_competitionId, name));
-        _teamRefs[name] = teamRef;
+            Client, "/define-scoring-team", new DefineScoringTeam(this.competitionId, name));
+        this.teamRefs[name] = teamRef;
         return teamRef;
     }
 
@@ -283,7 +283,7 @@ public sealed class ProtectScoringTeamSteps
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/assign-scoring-team-membership",
-            new AssignScoringTeamMembership(_competitionId, Competitor(ordinal), teamRef, true));
+            new AssignScoringTeamMembership(this.competitionId, Competitor(ordinal), teamRef, true));
     }
 
     private async Task ProtectAsync()
@@ -291,26 +291,26 @@ public sealed class ProtectScoringTeamSteps
         var before = await CompetitionEventCountAsync();
 
         var (value, warnings) = await ApiClient.PostCommandWithWarningsAsync<ProtectionGroupId>(
-            Client, "/protect-scoring-team", new ProtectScoringTeam(_competitionId, _teamRefs["Kahu"]));
+            Client, "/protect-scoring-team", new ProtectScoringTeam(this.competitionId, this.teamRefs["Kahu"]));
 
-        _groupRef = value;
-        _advisories = warnings;
+        this.groupRef = value;
+        this.advisories = warnings;
         var after = await CompetitionEventCountAsync();
-        _presses.Add(new Press(value, warnings, before, after));
+        this.presses.Add(new Press(value, warnings, before, after));
     }
 
     private async Task<TeamRostersView> RostersAsync() =>
         await ApiClient.GetAsync<TeamRostersView>(
-            Client, new Uri($"/competition-teams?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/competition-teams?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private async Task<int> CompetitionEventCountAsync()
     {
         var log = await ApiClient.GetAsync<CompetitionEventLogView>(
-            Client, new Uri($"/competition-event-log?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/competition-event-log?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         return log.Streams.Single(s => s.Kind == "competition").Events.Length;
     }
 
-    private CompetitorId Competitor(int ordinal) => _competitors[ordinal - 1];
+    private CompetitorId Competitor(int ordinal) => this.competitors[ordinal - 1];
 
     private static int[] ParseOrdinals(string ordinals) =>
         [.. ordinals.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse)];

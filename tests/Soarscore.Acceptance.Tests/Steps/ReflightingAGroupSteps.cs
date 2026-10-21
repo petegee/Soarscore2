@@ -52,21 +52,21 @@ public sealed class ReflightingAGroupSteps
 
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
 
     /// <summary>Flight time == raw score for the ORIGINAL group, per competitor.</summary>
-    private readonly Dictionary<CompetitorId, decimal> _originalTimeByCompetitor = [];
+    private readonly Dictionary<CompetitorId, decimal> originalTimeByCompetitor = [];
 
     /// <summary>The members of the appended reflight group, in order (entitled first).</summary>
-    private List<CompetitorId> _reflightMembers = [];
+    private List<CompetitorId> reflightMembers = [];
 
     /// <summary>Flight time == raw score for the REFLIGHT group, per member.</summary>
-    private readonly Dictionary<CompetitorId, decimal> _reflightTimeByCompetitor = [];
+    private readonly Dictionary<CompetitorId, decimal> reflightTimeByCompetitor = [];
 
-    private GroupId _reflightGroupId;
+    private GroupId reflightGroupId;
 
-    private HttpResponseMessage? _refusedAppend;
+    private HttpResponseMessage? refusedAppend;
 
     // ---------------------------------------------------------------- Given
 
@@ -77,7 +77,7 @@ public sealed class ReflightingAGroupSteps
             Client, "/publish-class-definition", new PublishClassDefinition(F3KDefinition));
 
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"Reflight Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
@@ -88,16 +88,16 @@ public sealed class ReflightingAGroupSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
 
         // F3K is a catalogue-choice phase: the CD names the task for the round
         // as part of the draw itself (DrawingACatalogueChoicePhase.feature).
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/draw-phase", new DrawPhase(_competitionId, 1, ["A"]));
+            Client, "/draw-phase", new DrawPhase(this.competitionId, 1, ["A"]));
         // D4: flights require an accepted draw.
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
     [Given(@"^every competitor flies the original group with a distinct flight time$")]
@@ -113,7 +113,7 @@ public sealed class ReflightingAGroupSteps
         for (var i = 0; i < group.CompetitorRefs.Length; i++)
         {
             var flightTime = times[i];
-            _originalTimeByCompetitor[group.CompetitorRefs[i]] = flightTime;
+            this.originalTimeByCompetitor[group.CompetitorRefs[i]] = flightTime;
             await CaptureFlightAsync(roundOrdinal: 1, groupRef: group.Id, competitorRef: group.CompetitorRefs[i], flightTime);
         }
     }
@@ -125,13 +125,13 @@ public sealed class ReflightingAGroupSteps
 
         // The entitled competitor is the group's winner and the first of the
         // field; the fillers are the next <fillerCount> pilots.
-        var entitled = group.CompetitorRefs.OrderByDescending(c => _originalTimeByCompetitor[c]).First();
-        _reflightMembers = [entitled, .. group.CompetitorRefs.Where(c => c != entitled).Take(fillerCount)];
+        var entitled = group.CompetitorRefs.OrderByDescending(c => this.originalTimeByCompetitor[c]).First();
+        this.reflightMembers = [entitled, .. group.CompetitorRefs.Where(c => c != entitled).Take(fillerCount)];
 
-        _reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(
+        this.reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(
             Client,
             "/append-reflight-group",
-            new AppendReflightGroup(_competitionId, 0, 1, 1, _reflightMembers, "Mid-air collision"));
+            new AppendReflightGroup(this.competitionId, 0, 1, 1, this.reflightMembers, "Mid-air collision"));
     }
 
     [Given(@"^the entitled competitor's re-flight is worse than their original, and the fillers fly again$")]
@@ -142,18 +142,18 @@ public sealed class ReflightingAGroupSteps
         // entitled competitor's 150 s re-flight is worse than their 300 s
         // original — the governing principle is that it still counts.
         var times = new decimal[] { 150m, 240m, 210m, 180m };
-        for (var i = 0; i < _reflightMembers.Count; i++)
+        for (var i = 0; i < this.reflightMembers.Count; i++)
         {
-            _reflightTimeByCompetitor[_reflightMembers[i]] = times[i];
+            this.reflightTimeByCompetitor[this.reflightMembers[i]] = times[i];
             var role = i == 0 ? ReflightRole.Entitled : ReflightRole.Filler;
-            await CaptureFlightAsync(1, _reflightGroupId, _reflightMembers[i], times[i], role);
+            await CaptureFlightAsync(1, this.reflightGroupId, this.reflightMembers[i], times[i], role);
         }
     }
 
     [Given(@"^the contest director completes the task-round$")]
     public async Task GivenTheContestDirectorCompletesTheTaskRound() =>
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/complete-task-round", new CompleteTaskRound(_competitionId, 0, 1, 1));
+            Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, 1, 1));
 
     // ----------------------------------------------------------------- When
 
@@ -165,33 +165,33 @@ public sealed class ReflightingAGroupSteps
         // 150 s it is worse than their 300 s original but, under F3K.9.6's
         // Replacement rule, is the official score.
         var group = await ResolveOriginalGroupAsync();
-        var entitled = group.CompetitorRefs.OrderByDescending(c => _originalTimeByCompetitor[c]).First();
+        var entitled = group.CompetitorRefs.OrderByDescending(c => this.originalTimeByCompetitor[c]).First();
 
         await CaptureFlightAsync(1, group.Id, entitled, 150m, ReflightRole.Entitled);
-        _reflightTimeByCompetitor[entitled] = 150m;
+        this.reflightTimeByCompetitor[entitled] = 150m;
     }
 
     [When(@"^the CD attempts to append a reflight group of only (\d+) members$")]
     public async Task WhenTheCDAttemptsToAppendAReflightGroupOfOnlyMembers(int memberCount)
     {
-        _refusedAppend = await ApiClient.PostCommandRawAsync(
+        this.refusedAppend = await ApiClient.PostCommandRawAsync(
             Client,
             "/append-reflight-group",
-            new AppendReflightGroup(_competitionId, 0, 1, 1, [.. _competitors.Take(memberCount)], "Mid-air collision"));
+            new AppendReflightGroup(this.competitionId, 0, 1, 1, [.. this.competitors.Take(memberCount)], "Mid-air collision"));
     }
 
     [When(@"^the contest director appends a reflight group of the entitled competitor and (\d+) fillers$")]
     public async Task WhenTheContestDirectorAppendsAReflightGroupOfTheEntitledCompetitorAndFillers(int fillerCount)
     {
         var group = await ResolveOriginalGroupAsync();
-        var entitled = group.CompetitorRefs.OrderByDescending(c => _originalTimeByCompetitor[c]).First();
+        var entitled = group.CompetitorRefs.OrderByDescending(c => this.originalTimeByCompetitor[c]).First();
         var members = new List<CompetitorId> { entitled };
         members.AddRange(group.CompetitorRefs.Where(c => c != entitled).Take(fillerCount));
 
-        _reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(
+        this.reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(
             Client,
             "/append-reflight-group",
-            new AppendReflightGroup(_competitionId, 0, 1, 1, members, "Mid-air collision"));
+            new AppendReflightGroup(this.competitionId, 0, 1, 1, members, "Mid-air collision"));
     }
 
     // ----------------------------------------------------------------- Then
@@ -200,7 +200,7 @@ public sealed class ReflightingAGroupSteps
     public async Task ThenTheEntitledCompetitorIsScoredOnTheirReflightNotTheirBetterOriginal()
     {
         var view = await LeaderboardAsync();
-        var entitled = _reflightMembers[0];
+        var entitled = this.reflightMembers[0];
 
         var score = view.Scores.Single(s => s.CompetitorRef == entitled);
         score.Disqualified.Should().BeFalse();
@@ -216,7 +216,7 @@ public sealed class ReflightingAGroupSteps
     public async Task ThenTheFillerIsScoredOnTheBetterOfTheirTwoNormalisedScores()
     {
         var view = await LeaderboardAsync();
-        var filler = _reflightMembers[1];
+        var filler = this.reflightMembers[1];
 
         var score = view.Scores.Single(s => s.CompetitorRef == filler);
         score.Disqualified.Should().BeFalse();
@@ -234,8 +234,8 @@ public sealed class ReflightingAGroupSteps
         // A competitor not in the reflight group (R3): their score is exactly
         // the original group's single normalisation of their flight time
         // (winner 300 → 1000 * raw / 300).
-        var untouched = _competitors.First(c => !_reflightMembers.Contains(c));
-        var expected = 1000m * _originalTimeByCompetitor[untouched] / 300m;
+        var untouched = this.competitors.First(c => !this.reflightMembers.Contains(c));
+        var expected = 1000m * this.originalTimeByCompetitor[untouched] / 300m;
 
         var score = view.Scores.Single(s => s.CompetitorRef == untouched);
         score.Disqualified.Should().BeFalse();
@@ -246,7 +246,7 @@ public sealed class ReflightingAGroupSteps
     public async Task ThenTheEntitledCompetitorsLeaderboardScoreEqualsTheirReflightsNormalisedScore()
     {
         var view = await LeaderboardAsync();
-        var entitled = _reflightTimeByCompetitor.Keys.Single(c => _originalTimeByCompetitor.ContainsKey(c) && _reflightTimeByCompetitor[c] == 150m);
+        var entitled = this.reflightTimeByCompetitor.Keys.Single(c => this.originalTimeByCompetitor.ContainsKey(c) && this.reflightTimeByCompetitor[c] == 150m);
 
         var score = view.Scores.Single(s => s.CompetitorRef == entitled);
         score.Disqualified.Should().BeFalse();
@@ -260,10 +260,10 @@ public sealed class ReflightingAGroupSteps
     [Then(@"^the append is refused because the group is below the class's minimum of (\d+)$")]
     public async Task ThenTheAppendIsRefusedBecauseTheGroupIsBelowTheClasssMinimum(int minimum)
     {
-        _refusedAppend.Should().NotBeNull();
-        _refusedAppend!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        this.refusedAppend.Should().NotBeNull();
+        this.refusedAppend!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await _refusedAppend.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.refusedAppend.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
         problem!.Title.Should().Be("appendReflightGroup.groupTooSmall");
         problem.Detail.Should().Contain($"at least {minimum} members");
@@ -274,23 +274,23 @@ public sealed class ReflightingAGroupSteps
     {
         // The protest shape is now real (entry-completeness-indicator.md's fourth
         // reason): a task-round the CD has closed can still gain a reflight group.
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRound = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single();
 
         taskRound.State.Should().Be(TaskRoundState.Complete);
-        taskRound.Groups.Should().Contain(g => g.Id == _reflightGroupId && g.Ordinal == 2);
+        taskRound.Groups.Should().Contain(g => g.Id == this.reflightGroupId && g.Ordinal == 2);
     }
 
     // --------------------------------------------------------------- helpers
 
     private async Task<Group> ResolveOriginalGroupAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         return view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups.Single(g => g.Ordinal == 1);
     }
 
     private async Task<CompetitionScoreView> LeaderboardAsync() =>
-        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     /// <summary>Opens an Entry, opens its one flight, and captures every metric F3K's task A references (raw == flightTime below the 300 s cap).</summary>
     private async Task<EntryId> CaptureFlightAsync(
@@ -298,7 +298,7 @@ public sealed class ReflightingAGroupSteps
         ReflightRole role = ReflightRole.Original)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, roundOrdinal, 1, groupRef, competitorRef, role));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef, role));
 
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
 

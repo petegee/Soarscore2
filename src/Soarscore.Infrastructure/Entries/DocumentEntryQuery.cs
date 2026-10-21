@@ -69,7 +69,7 @@ public sealed class DocumentEntryQuery(IDocumentSessionFactory sessions) : IEntr
         // supplied, competitionRef is not applied: the capture-policy policy
         // passes default here (it does not yet know the entry's competition)
         // and reads CompetitionRef off the returned row. See IEntryQuery.cs.
-        IEnumerable<EntrySummary> results = entryRef is { } singleEntry
+        var results = entryRef is { } singleEntry
             ? all.Where(s => s.Id == singleEntry)
             : all.Where(s => s.CompetitionRef == competitionRef);
 

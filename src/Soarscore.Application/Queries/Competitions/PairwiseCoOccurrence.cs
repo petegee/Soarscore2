@@ -31,9 +31,8 @@ public static class PairwiseCoOccurrence
         {
             foreach (var taskRound in round.TaskRounds)
             {
-                foreach (var group in taskRound.Groups)
+                foreach (var members in taskRound.Groups.Select(group => group.CompetitorRefs))
                 {
-                    var members = group.CompetitorRefs;
                     for (var i = 0; i < members.Length; i++)
                     {
                         for (var j = i + 1; j < members.Length; j++)

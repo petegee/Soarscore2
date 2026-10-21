@@ -1,11 +1,9 @@
 using AwesomeAssertions;
 using Soarscore.Application.Commands.People;
+using Soarscore.Application.Queries.People;
+using Soarscore.Application.Tests.Common.People;
 using Soarscore.Domain.People;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.People;
-
-using Soarscore.Application.Queries.People;
 namespace Soarscore.Application.Tests.Commands.People;
 
 public class PersonCommandsTests

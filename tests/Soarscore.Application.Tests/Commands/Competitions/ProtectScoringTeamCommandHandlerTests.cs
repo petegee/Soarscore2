@@ -7,12 +7,12 @@ using AwesomeAssertions;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
-using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
-using FakeClock = Soarscore.Application.Tests.Common.Competitions.FakeClock;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Xunit;
+using FakeClock = Soarscore.Application.Tests.Common.Competitions.FakeClock;
+using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 

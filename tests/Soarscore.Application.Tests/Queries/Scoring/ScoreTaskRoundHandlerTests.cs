@@ -14,6 +14,9 @@ using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
+// Shared/Competitions has a FakeEventStore of its own (BindParameterHandler
+// Tests.cs's precedent) — alias the Entries copy this file seeds with.
+using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -21,10 +24,6 @@ using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Xunit;
-
-// Shared/Competitions has a FakeEventStore of its own (BindParameterHandler
-// Tests.cs's precedent) — alias the Entries copy this file seeds with.
-using Soarscore.Application.Tests.Common.Entries;
 using FakeEventStore = Soarscore.Application.Tests.Common.Entries.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
@@ -76,7 +75,6 @@ public class ScoreTaskRoundHandlerTests
         ImmutableArray<CompetitorId> Competitors)
         SeedDrawnGroup(
             FakeEventStore store,
-            FakeEntryQuery entryQuery,
             ClassDefinition definition,
             int competitorCount)
     {
@@ -205,10 +203,10 @@ public class ScoreTaskRoundHandlerTests
             FakeEventStore store,
             FakeEntryQuery entryQuery,
             ClassDefinition definition,
-            params IReadOnlyList<(string Metric, MeasuredValue Value)>[] capturesPerCompetitor)
+            IReadOnlyList<IReadOnlyList<(string Metric, MeasuredValue Value)>> capturesPerCompetitor)
     {
         var (competition, competitionId, group, competitors) =
-            SeedDrawnGroup(store, entryQuery, definition, capturesPerCompetitor.Length);
+            SeedDrawnGroup(store, definition, capturesPerCompetitor.Count);
 
         for (var i = 0; i < competitors.Length; i++)
         {
@@ -301,8 +299,10 @@ public class ScoreTaskRoundHandlerTests
         // naming it (tier 2) and the row says so.
         var (_, competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, ClassDefinitionFixtures.AbsenceSemantics(),
-            [("flightTime", MeasuredValue.Of(600m))],
-            [("landedOut", MeasuredValue.Of(true))]);
+            [
+                [("flightTime", MeasuredValue.Of(600m))],
+                [("landedOut", MeasuredValue.Of(true))],
+            ]);
 
         var views = await ScoreSeededGroup(store, entryQuery, competitionId);
 
@@ -332,7 +332,7 @@ public class ScoreTaskRoundHandlerTests
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var (competition, competitionId, group, competitors) =
-            SeedDrawnGroup(store, entryQuery, ClassDefinitionFixtures.Minimal(), 1);
+            SeedDrawnGroup(store, ClassDefinitionFixtures.Minimal(), 1);
 
         var opened = competition.OpenEntry(
             EntryId.New(), PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,
@@ -483,7 +483,7 @@ public class ScoreTaskRoundHandlerTests
         var entryQuery = new FakeEntryQuery();
         var (_, competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, RatePlusLandingDefinition(),
-            [("flightTime", MeasuredValue.Of(300m)), ("landingDistance", MeasuredValue.Of(7m))]);
+            [[("flightTime", MeasuredValue.Of(300m)), ("landingDistance", MeasuredValue.Of(7m))]]);
 
         var views = await ScoreSeededGroup(store, entryQuery, competitionId);
 
@@ -523,7 +523,7 @@ public class ScoreTaskRoundHandlerTests
         var entryQuery = new FakeEntryQuery();
         var definition = RatePlusLandingDefinition();
         var (competition, competitionId, group, competitors) =
-            SeedDrawnGroup(store, entryQuery, definition, 1);
+            SeedDrawnGroup(store, definition, 1);
 
         var declared = new DeclaredInstrument
         {
@@ -605,8 +605,10 @@ public class ScoreTaskRoundHandlerTests
         var entryQuery = new FakeEntryQuery();
         var (_, competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, GatedLandingDefinition(),
-            [("flightTime", MeasuredValue.Of(300m)), ("overflySeconds", MeasuredValue.Of(0m)), ("landingDistance", MeasuredValue.Of(3m))],
-            [("flightTime", MeasuredValue.Of(300m)), ("overflySeconds", MeasuredValue.Of(5m)), ("landingDistance", MeasuredValue.Of(3m))]);
+            [
+                [("flightTime", MeasuredValue.Of(300m)), ("overflySeconds", MeasuredValue.Of(0m)), ("landingDistance", MeasuredValue.Of(3m))],
+                [("flightTime", MeasuredValue.Of(300m)), ("overflySeconds", MeasuredValue.Of(5m)), ("landingDistance", MeasuredValue.Of(3m))],
+            ]);
 
         var views = await ScoreSeededGroup(store, entryQuery, competitionId);
         var view = views.Should().ContainSingle().Subject;
@@ -650,7 +652,7 @@ public class ScoreTaskRoundHandlerTests
             });
 
         var (competition, competitionId, group, competitors) =
-            SeedDrawnGroup(store, entryQuery, definition, 1);
+            SeedDrawnGroup(store, definition, 1);
         OpenMultiFlightEntry(
             store, entryQuery, definition, competition, competitionId, group, competitors[0],
             [[("flightTime", MeasuredValue.Of(120m))], [("flightTime", MeasuredValue.Of(200m))]]);
@@ -681,7 +683,7 @@ public class ScoreTaskRoundHandlerTests
         var definition = ClassDefinitionFixtures.AbsenceSemantics();
 
         var (competition, competitionId, group, competitors) =
-            SeedDrawnGroup(store, entryQuery, definition, 3);
+            SeedDrawnGroup(store, definition, 3);
 
         // Competitor 0: the pending shape — the exception only, so flightTime
         // is awaited (tier 2) and the row is NoResult.
@@ -754,7 +756,7 @@ public class ScoreTaskRoundHandlerTests
         var entryQuery = new FakeEntryQuery();
         var definition = TaskDShapeDefinition();
         var (competition, competitionId, group, competitors) =
-            SeedDrawnGroup(store, entryQuery, definition, 3);
+            SeedDrawnGroup(store, definition, 3);
         OpenMultiFlightEntry(
             store, entryQuery, definition, competition, competitionId, group, competitors[0],
             [[("flightTime", MeasuredValue.Of(300m))], [("flightTime", MeasuredValue.Of(298m))]]);

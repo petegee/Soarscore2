@@ -24,74 +24,74 @@ public sealed class HarnessSelfCheckSteps
 {
     // ------------------------------------------------------------ check 1
 
-    private GliderscoreFixture? _fixture;
-    private ReplayOutcome _firstOutcome = null!;
-    private ReplayOutcome _secondOutcome = null!;
-    private ComparisonReport _firstReport = null!;
-    private ComparisonReport _secondReport = null!;
+    private GliderscoreFixture? fixture;
+    private ReplayOutcome firstOutcome = null!;
+    private ReplayOutcome secondOutcome = null!;
+    private ComparisonReport firstReport = null!;
+    private ComparisonReport secondReport = null!;
 
     [When(@"^the harness replays the GliderScore fixture ""(.+)"" twice within this scenario$")]
     public async Task WhenTheHarnessReplaysTheFixtureTwiceWithinThisScenario(string slug)
     {
-        _fixture = FixtureLoader.Load(slug);
+        this.fixture = FixtureLoader.Load(slug);
 
         var firstDriver = new ReplayDriver(AcceptanceFixture.Client);
-        _firstOutcome = await firstDriver.ReplayAsync(_fixture);
-        _firstReport = await Comparator.CompareAsync(
-            _fixture, _firstOutcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
+        this.firstOutcome = await firstDriver.ReplayAsync(this.fixture);
+        this.firstReport = await Comparator.CompareAsync(
+            this.fixture, this.firstOutcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 
         var secondDriver = new ReplayDriver(AcceptanceFixture.Client);
-        _secondOutcome = await secondDriver.ReplayAsync(_fixture);
-        _secondReport = await Comparator.CompareAsync(
-            _fixture, _secondOutcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
+        this.secondOutcome = await secondDriver.ReplayAsync(this.fixture);
+        this.secondReport = await Comparator.CompareAsync(
+            this.fixture, this.secondOutcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
     }
 
     [Then(@"^both replays ran against fresh competitions in the shared store$")]
     public void ThenBothReplaysRanAgainstFreshCompetitions() =>
-        _firstOutcome.CompetitionId.Should().NotBe(_secondOutcome.CompetitionId,
+        this.firstOutcome.CompetitionId.Should().NotBe(this.secondOutcome.CompetitionId,
             "the second replay must be a fresh competition in the same shared store, not a re-run of the first");
 
     [Then(@"^both replays issued identical command counts$")]
     public void ThenBothReplaysIssuedIdenticalCommandCounts()
     {
-        _firstOutcome.CommandsIssued.Should().BePositive(
+        this.firstOutcome.CommandsIssued.Should().BePositive(
             "a replay that issues no commands has not replayed anything");
 
-        _firstOutcome.CommandsIssued.Should().Be(
-            _secondOutcome.CommandsIssued,
-            $"two replays of {_fixture!.Slug} in one run must issue identical command sequences; "
+        this.firstOutcome.CommandsIssued.Should().Be(
+            this.secondOutcome.CommandsIssued,
+            $"two replays of {this.fixture!.Slug} in one run must issue identical command sequences; "
             + "a difference means state bled across replays through the shared store");
     }
 
     [Then(@"^both replays compare exact at all three grains modulo the fixture ledger$")]
     public void ThenBothReplaysCompareExactAtAllThreeGrains()
     {
-        _firstReport.AllGrainsExact.Should().BeTrue(
+        this.firstReport.AllGrainsExact.Should().BeTrue(
             $"the FIRST replay must compare exact at all three grains modulo the ledger."
-            + $"{Environment.NewLine}{_firstReport.DiffTable()}");
+            + $"{Environment.NewLine}{this.firstReport.DiffTable()}");
 
-        _secondReport.AllGrainsExact.Should().BeTrue(
+        this.secondReport.AllGrainsExact.Should().BeTrue(
             $"the SECOND replay must compare exact at all three grains modulo the ledger."
-            + $"{Environment.NewLine}{_secondReport.DiffTable()}");
+            + $"{Environment.NewLine}{this.secondReport.DiffTable()}");
     }
 
     // ------------------------------------------------------------ check 3
 
-    private long _pilotNo;
-    private int _roundNo;
-    private int _groupNo;
-    private GrainMismatch _seededMismatch = null!;
-    private IReadOnlyList<DivergenceEntry> _subtractedLedger = [];
-    private ComparisonReport _ledgerReport = null!;
+    private long pilotNo;
+    private int roundNo;
+    private int groupNo;
+    private GrainMismatch seededMismatch = null!;
+    private IReadOnlyList<DivergenceEntry> subtractedLedger = [];
+    private ComparisonReport ledgerReport = null!;
 
     [Given(@"^a synthetic comparison carrying one normalised-grain mismatch for pilot (\d+) in round (\d+) group (\d+), ours (.+) versus oracle (.+)$")]
     public void GivenASyntheticComparisonCarryingOneNormalisedGrainMismatch(
         long pilotNo, int roundNo, int groupNo, string ours, string expected)
     {
-        _pilotNo = pilotNo;
-        _roundNo = roundNo;
-        _groupNo = groupNo;
-        _seededMismatch = new GrainMismatch(
+        this.pilotNo = pilotNo;
+        this.roundNo = roundNo;
+        this.groupNo = groupNo;
+        this.seededMismatch = new GrainMismatch(
             "normalised", pilotNo, roundNo, groupNo,
             decimal.Parse(ours, System.Globalization.CultureInfo.InvariantCulture),
             decimal.Parse(expected, System.Globalization.CultureInfo.InvariantCulture),
@@ -104,11 +104,11 @@ public sealed class HarnessSelfCheckSteps
 
     [When(@"^the comparator subtracts a ledger entry covering exactly that cell$")]
     public void WhenTheComparatorSubtractsALedgerEntryCoveringExactlyThatCell() =>
-        BuildSyntheticReport([ExactCoverEntry(_pilotNo)]);
+        BuildSyntheticReport([ExactCoverEntry(this.pilotNo)]);
 
     [When(@"^the comparator subtracts a ledger entry naming a different pilot instead$")]
     public void WhenTheComparatorSubtractsALedgerEntryNamingADifferentPilotInstead() =>
-        BuildSyntheticReport([ExactCoverEntry(_pilotNo + 1)]);
+        BuildSyntheticReport([ExactCoverEntry(this.pilotNo + 1)]);
 
     [Then(@"^the report fails with a diff table naming the seeded mismatch$")]
     public void ThenTheReportFailsWithADiffTableNamingTheSeededMismatch()
@@ -121,15 +121,15 @@ public sealed class HarnessSelfCheckSteps
         table.Should().StartWith("GliderScore replay comparison failed — 1 unledgered mismatch(es):",
             "exactly the seeded mismatch survives subtraction");
         table.Should().Contain("normalised").And.Contain(
-            _seededMismatch.Ours!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))
-            .And.Contain(_seededMismatch.Expected!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))
-            .And.Contain(_seededMismatch.Delta);
+            this.seededMismatch.Ours!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .And.Contain(this.seededMismatch.Expected!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .And.Contain(this.seededMismatch.Delta);
 
         // gs-ledger-modes.md WI-6 — the witnessing arm's shadow: whatever the
         // ledger carried, the entries that witness nothing of the seeded
         // mismatch are exactly the ones reported unwitnessed.
         report.UnwitnessedLedgerEntries.Should().BeEquivalentTo(
-            _subtractedLedger.Where(d => !Comparator.LedgerWitnesses(d, _seededMismatch)).ToList(),
+            this.subtractedLedger.Where(d => !Comparator.LedgerWitnesses(d, this.seededMismatch)).ToList(),
             "unwitnessed = ledger entries whose divergence no longer fires");
     }
 
@@ -150,11 +150,11 @@ public sealed class HarnessSelfCheckSteps
 
     private void BuildSyntheticReport(IReadOnlyList<DivergenceEntry> divergences)
     {
-        _subtractedLedger = divergences;
-        _ledgerReport = Comparator.BuildReport(
+        this.subtractedLedger = divergences;
+        this.ledgerReport = Comparator.BuildReport(
             SyntheticFixture(divergences),
             [],
-            [_seededMismatch],
+            [this.seededMismatch],
             [],
             [],
             [],
@@ -165,7 +165,7 @@ public sealed class HarnessSelfCheckSteps
     }
 
     private ComparisonReport SyntheticReport() =>
-        _ledgerReport ?? throw new InvalidOperationException(
+        this.ledgerReport ?? throw new InvalidOperationException(
             "No synthetic report built yet — a When step must precede this Then step.");
 
     /// <summary>
@@ -176,14 +176,14 @@ public sealed class HarnessSelfCheckSteps
     /// </summary>
     private DivergenceEntry ExactCoverEntry(long pilotNo) => new(
         "normalised",
-        _roundNo,
-        _groupNo,
+        this.roundNo,
+        this.groupNo,
         JsonSerializer.SerializeToElement(pilotNo),
         "self-test: covers exactly the seeded synthetic mismatch",
         Disposition: "pending",
         Kind: "numeric",
-        Ours: _seededMismatch.Ours,
-        Expected: _seededMismatch.Expected);
+        Ours: this.seededMismatch.Ours,
+        Expected: this.seededMismatch.Expected);
 
     /// <summary>
     /// A minimal in-memory fixture — only its divergence ledger is read on the
@@ -198,7 +198,7 @@ public sealed class HarnessSelfCheckSteps
             new FamilyRowsTable()),
         Entries: new EntriesFile(new CompPilotsTable([]), new PilotsTable([])),
         ScoresRaw: new ScoresRawFile([]),
-        ExpectedScores: new ExpectedScoresFile([]),
+        ExpectedScores: new ExpectedScoresFile(new Dictionary<string, ExpectedCell>()),
         ExpectedResult: new ExpectedResultFile([]),
         Divergences: divergences,
         Definition: null!); // never read by the BuildReport path

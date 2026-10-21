@@ -29,15 +29,15 @@ public interface ITapeCatalogue
 /// <summary>The singleton the host fills at startup; queries read it thereafter.</summary>
 public sealed class TapeCatalogue : ITapeCatalogue
 {
-    private IReadOnlyList<TapeView> _tapes = [];
+    private IReadOnlyList<TapeView> tapes = [];
 
-    public IReadOnlyList<TapeView> All => _tapes;
+    public IReadOnlyList<TapeView> All => this.tapes;
 
     public TapeView? Find(string key) =>
-        _tapes.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal));
+        this.tapes.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal));
 
     /// <summary>Startup fill (and re-boot refill): wholesale replacement, no append.</summary>
-    public void ReplaceAll(IReadOnlyList<TapeView> tapes) => _tapes = tapes;
+    public void ReplaceAll(IReadOnlyList<TapeView> tapes) => this.tapes = tapes;
 }
 
 /// <summary>
@@ -48,6 +48,7 @@ public sealed class TapeCatalogue : ITapeCatalogue
 /// </summary>
 public static class TapeCatalogueLoader
 {
+    /// <summary>Loads every tape file in <paramref name="directory"/> into a view.</summary>
     /// <exception cref="DirectoryNotFoundException">
     /// <paramref name="directory"/> does not exist — the host decides skip-vs-load
     /// by checking first, so reaching here without a directory is a misconfiguration.

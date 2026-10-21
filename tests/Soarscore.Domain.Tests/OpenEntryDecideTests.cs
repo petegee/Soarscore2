@@ -18,9 +18,9 @@ namespace Soarscore.Domain.Tests;
 /// DrawPhase does not support every corpus composition (F3K is
 /// ChooseFromCatalogue) — so the Phase/Round/TaskRound/Group shape is
 /// hand-built directly, the same way CompetitionReplaceTaskRoundPropertyTests
-/// does for its own navigation tests.
-// The until-all-flights-complete success path and the two parameterised
-// working-time resolution tests moved to ResolvedWorkingTimeTests.cs (WI-4).
+/// does for its own navigation tests. The until-all-flights-complete success
+/// path and the two parameterised working-time resolution tests moved to
+/// ResolvedWorkingTimeTests.cs (WI-4).
 /// </summary>
 public class OpenEntryDecideTests
 {

@@ -7,11 +7,10 @@
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
-using Soarscore.Domain.People;
-using Xunit;
-
 using Soarscore.Application.Tests.Auth;
 using Soarscore.Application.Tests.Common.People;
+using Soarscore.Domain.People;
+using Xunit;
 
 namespace Soarscore.Application.Tests.Queries.People;
 

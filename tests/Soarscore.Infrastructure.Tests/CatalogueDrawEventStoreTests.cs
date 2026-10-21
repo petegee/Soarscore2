@@ -238,8 +238,6 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
         var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
         var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
 
-        var launchAt = new DateTimeOffset(2026, 1, 10, 9, 3, 0, TimeSpan.Zero);
-
         foreach (var round in rounds)
         {
             var taskRound = round.TaskRounds.Single();

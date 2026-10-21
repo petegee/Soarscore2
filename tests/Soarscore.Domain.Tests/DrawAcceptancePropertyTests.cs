@@ -199,9 +199,8 @@ public class DrawAcceptancePropertyTests
                             else
                             {
                                 result.IsFailure.Should().BeTrue();
-                                result.Code.Should().Be(model.LiveStatus is not null
-                                    ? "drawPhase.alreadyDrawn"
-                                    : model.Eligible == 0 ? "drawPhase.fieldEmpty" : "drawPhase.fieldTooSmall");
+                                var undrawnCode = model.Eligible == 0 ? "drawPhase.fieldEmpty" : "drawPhase.fieldTooSmall";
+                                result.Code.Should().Be(model.LiveStatus is not null ? "drawPhase.alreadyDrawn" : undrawnCode);
                             }
 
                             break;

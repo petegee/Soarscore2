@@ -34,16 +34,16 @@ internal static class EntryCollector
 
         var entries = new Dictionary<EntryId, Entry>(summaries.Count);
 
-        foreach (var summary in summaries)
+        foreach (var summaryId in summaries.Select(summary => summary.Id))
         {
-            var loaded = await EntryLoader.LoadAsync(eventStore, summary.Id, cancellationToken);
+            var loaded = await EntryLoader.LoadAsync(eventStore, summaryId, cancellationToken);
             if (loaded.IsFailure)
             {
                 return Result<IReadOnlyDictionary<EntryId, Entry>>.Failure(
                     loaded.Code!, loaded.Message!, loaded.Defects);
             }
 
-            entries[summary.Id] = loaded.Value.Entry;
+            entries[summaryId] = loaded.Value.Entry;
         }
 
         return Result<IReadOnlyDictionary<EntryId, Entry>>.Success(entries);

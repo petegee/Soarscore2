@@ -72,9 +72,8 @@ public class GetCompetitionEventLogHandlerTests
         competition.Kind.Should().Be("competition");
         competition.Label.Should().BeNull();
         competition.StreamId.Should().Be(id.Value);
-        competition.Events.Select(e => e.Version).Should().Equal([1L, 2L, 3L]);
-        competition.Events.Select(e => e.Name).Should().Equal(
-            ["competitionCreated", "competitorRegistered", "taskRoundCompleted"]);
+        competition.Events.Select(e => e.Version).Should().Equal(1L, 2L, 3L);
+        competition.Events.Select(e => e.Name).Should().Equal("competitionCreated", "competitorRegistered", "taskRoundCompleted");
         competition.Events.Should().OnlyContain(e => e.Payload == null);
         competition.Events[1].Summary.Should().Be("John Smith (#3) registered into the field");
         competition.Events[2].Summary.Should().Be("Task-round 0.1.1 completed");
@@ -135,10 +134,9 @@ public class GetCompetitionEventLogHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Streams.Should().HaveCount(3);
-        result.Value.Streams.Skip(1).Select(s => s.StreamId).Should().Equal([first.Id.Value, second.Id.Value]);
+        result.Value.Streams.Skip(1).Select(s => s.StreamId).Should().Equal(first.Id.Value, second.Id.Value);
         result.Value.Streams[1].Label.Should().Be("John Smith (#3) — task-round 0.1.1");
-        result.Value.Streams[1].Events.Select(e => e.Name).Should().Equal(
-            ["entryOpened", "flightOpened", "measurementCaptured"]);
+        result.Value.Streams[1].Events.Select(e => e.Name).Should().Equal("entryOpened", "flightOpened", "measurementCaptured");
         result.Value.Streams[1].Events[2].Summary.Should().Be("Flight 1: flightTime = 47.3 (on stopwatch)");
     }
 

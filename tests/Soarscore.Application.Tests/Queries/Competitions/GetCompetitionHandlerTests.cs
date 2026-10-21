@@ -3,10 +3,9 @@
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
+using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain.Competitions;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.Competitions;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 

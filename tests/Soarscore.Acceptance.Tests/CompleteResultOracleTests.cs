@@ -13,8 +13,8 @@
 // independently by the acceptance scenarios' conservation step.
 
 using AwesomeAssertions;
-using Xunit;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
+using Xunit;
 
 namespace Soarscore.Acceptance.Tests;
 
@@ -54,7 +54,7 @@ public sealed class CompleteResultOracleTests
             new FamilyRowsTable()),
         Entries: new EntriesFile(new CompPilotsTable([]), new PilotsTable([])),
         ScoresRaw: new ScoresRawFile([]),
-        ExpectedScores: new ExpectedScoresFile([]),
+        ExpectedScores: new ExpectedScoresFile(new Dictionary<string, ExpectedCell>()),
         ExpectedResult: new ExpectedResultFile(
             Ranks,
             Totals: [new(12, 3749m), new(28, 4609m), new(42, 2957m)],
@@ -254,7 +254,7 @@ public sealed class CompleteResultOracleTests
                 new FamilyRowsTable()),
             Entries: new EntriesFile(new CompPilotsTable([]), new PilotsTable([])),
             ScoresRaw: new ScoresRawFile([]),
-            ExpectedScores: new ExpectedScoresFile([]),
+            ExpectedScores: new ExpectedScoresFile(new Dictionary<string, ExpectedCell>()),
             ExpectedResult: new ExpectedResultFile(
                 ranks,
                 Totals: [new(12, 1000m), new(28, 900m)],

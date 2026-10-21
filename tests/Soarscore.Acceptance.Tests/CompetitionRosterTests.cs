@@ -29,8 +29,6 @@ public sealed class CompetitionRosterTests
 
     private static string Tama => TestJwt.ForPerson(AuthActors.Competitor);
 
-    private sealed record LinkSignInView(PersonId PersonId);
-
     [Fact]
     public async Task A_non_organiser_competitor_reads_every_display_name_in_one_read_with_no_contact_details()
     {

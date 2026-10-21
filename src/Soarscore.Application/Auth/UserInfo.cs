@@ -40,7 +40,7 @@ public interface IUserInfoProvider
 /// keeps emailRequired. Carries only a message (no status, no body): the
 /// caller decides the failure code.
 /// </summary>
-public sealed class UserInfoLookupException(string message, Exception? inner = null)
+public sealed class UserInfoLookupException(string message, Exception? inner)
     : Exception(message, inner)
 {
     public UserInfoLookupException()

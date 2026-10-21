@@ -6,6 +6,7 @@
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.Entries;
+using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -13,8 +14,6 @@ using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.Entries;
 
 namespace Soarscore.Application.Tests.Commands.Entries;
 

@@ -25,6 +25,9 @@ jobs:
       - name: Build
         run: dotnet build Soarscore.sln --configuration Release --no-restore
 
+      - name: Format and style drift guard
+        run: dotnet format Soarscore.sln --verify-no-changes --no-restore
+
       - name: Emit seed corpus JSON
         run: dotnet run --project tools/Soarscore.SeedData --configuration Release --no-build
 

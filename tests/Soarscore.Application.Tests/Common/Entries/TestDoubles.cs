@@ -5,12 +5,12 @@
 // Competitions/TestDoubles.cs, following the same precedent
 // Competitions/TestDoubles.cs's header records for not sharing People's copy.
 
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Soarscore.Application.Tests.Common.Entries;
 
@@ -21,10 +21,10 @@ internal sealed class FakeClock(DateTimeOffset now) : IClock
 
 internal sealed class FakeEventStore : IEventStore
 {
-    private readonly Dictionary<Guid, List<IDomainEvent>> _streams = [];
-    private readonly Dictionary<Guid, List<Actor?>> _actors = [];
+    private readonly Dictionary<Guid, List<IDomainEvent>> streams = [];
+    private readonly Dictionary<Guid, List<Actor?>> actors = [];
 
-    public IReadOnlyDictionary<Guid, List<IDomainEvent>> Streams => _streams;
+    public IReadOnlyDictionary<Guid, List<IDomainEvent>> Streams => this.streams;
 
     public Task<Result<long>> AppendAsync(
         Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
@@ -40,7 +40,7 @@ internal sealed class FakeEventStore : IEventStore
     private Task<Result<long>> AppendCoreAsync(
         Guid streamId, ExpectedVersion expected, Actor? actor, IReadOnlyList<IDomainEvent> events)
     {
-        var stream = _streams.GetValueOrDefault(streamId) ?? [];
+        var stream = this.streams.GetValueOrDefault(streamId) ?? [];
 
         if (expected.IsNoStream && stream.Count != 0)
         {
@@ -54,13 +54,13 @@ internal sealed class FakeEventStore : IEventStore
 
         var updated = new List<IDomainEvent>(stream);
         updated.AddRange(events);
-        _streams[streamId] = updated;
+        this.streams[streamId] = updated;
 
         // WI-4: record the actor per appended event so the fake round-trips it
         // through RecordedEvent like a real store does.
-        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
         actors.AddRange(events.Select(_ => actor));
-        _actors[streamId] = actors;
+        this.actors[streamId] = actors;
 
         return Task.FromResult(Result<long>.Success((long)updated.Count));
     }
@@ -68,8 +68,8 @@ internal sealed class FakeEventStore : IEventStore
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
     {
-        var stream = _streams.GetValueOrDefault(streamId) ?? [];
-        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        var stream = this.streams.GetValueOrDefault(streamId) ?? [];
+        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
         IReadOnlyList<RecordedEvent> slice = [.. stream
             .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e))
             .Skip((int)fromVersion)];
@@ -79,10 +79,10 @@ internal sealed class FakeEventStore : IEventStore
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition, int batchSize, CancellationToken cancellationToken = default)
     {
-        var all = _streams
+        var all = this.streams
             .SelectMany(stream => stream.Value.Select((e, index) => new RecordedEvent(
                 stream.Key, index + 1, index + 1,
-                _actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e)))
+                this.actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e)))
             .Skip((int)fromPosition)
             .Take(batchSize)
             .ToList();
@@ -94,9 +94,9 @@ internal sealed class FakeEventStore : IEventStore
 /// <summary>In-memory stand-in for the Marten-backed `entry_index` read model (WI-9).</summary>
 internal sealed class FakeEntryQuery : IEntryQuery
 {
-    private readonly List<EntrySummary> _entries = [];
+    private readonly List<EntrySummary> entries = [];
 
-    public void Seed(EntrySummary summary) => _entries.Add(summary);
+    public void Seed(EntrySummary summary) => this.entries.Add(summary);
 
     public Task<IReadOnlyList<EntrySummary>> FindAsync(
         CompetitionId competitionRef,
@@ -111,9 +111,9 @@ internal sealed class FakeEntryQuery : IEntryQuery
         // entryRef (authentication-and-authorisation.md WI-5) is a complete
         // key on its own — mirrored from IEntryQuery.cs/DocumentEntryQuery.cs
         // so the fake and the adapter cannot drift.
-        IEnumerable<EntrySummary> query = entryRef is { } singleEntry
-            ? _entries.Where(e => e.Id == singleEntry)
-            : _entries.Where(e => e.CompetitionRef == competitionRef);
+        var query = entryRef is { } singleEntry
+            ? this.entries.Where(e => e.Id == singleEntry)
+            : this.entries.Where(e => e.CompetitionRef == competitionRef);
 
         if (entryRef is null && phaseOrdinal is { } phase)
         {

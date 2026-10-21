@@ -12,6 +12,7 @@
 // GetCompetitionRoster shape (fold stream → batch names → project Name only,
 // never contact details or links).
 
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
 
@@ -51,11 +52,11 @@ public static class PilotGroupProjection
             PilotGroupMemberAdded e => Add(Require(current, e), e),
             PilotGroupMemberRemoved e => Remove(Require(current, e), e),
             PilotGroupDeleted e => Delete(Require(current, e)),
-            _ => throw new ArgumentException($"Unknown PilotGroupEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown PilotGroupEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 
     private static PilotGroupSummary Require(PilotGroupSummary? current, PilotGroupEvent @event) =>
-        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current summary — a change event can never be first in the stream.");
+        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current summary — a change event can never be first in the stream.", nameof(@event));
 
     private static PilotGroupSummary Add(PilotGroupSummary current, PilotGroupMemberAdded @event) =>
         current.Members.Contains(@event.PersonRef)
@@ -65,5 +66,7 @@ public static class PilotGroupProjection
     private static PilotGroupSummary Remove(PilotGroupSummary current, PilotGroupMemberRemoved @event) =>
         current with { Members = [.. current.Members.Where(m => m != @event.PersonRef)] };
 
+    [SuppressMessage("Major Code Smell", "S1172:Unused method parameters should be removed",
+        Justification = "Taking the required summary keeps Require() on the delete path: a delete can never be the first event")]
     private static PilotGroupSummary? Delete(PilotGroupSummary _) => null;
 }

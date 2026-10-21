@@ -31,8 +31,8 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Xunit;
 using FakeClock = Soarscore.Application.Tests.Common.Competitions.FakeClock;
-using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
 using FakeEntryQuery = Soarscore.Application.Tests.Common.Entries.FakeEntryQuery;
+using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
 

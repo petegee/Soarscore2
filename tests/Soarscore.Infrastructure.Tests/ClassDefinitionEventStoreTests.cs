@@ -11,11 +11,11 @@
 // backend at the foot of the file. Only the Postgres subclass keeps
 // Trait("Category", "Storage"); EventStoreTests.cs's header says why.
 
-using AwesomeAssertions;
 using System.Collections.Immutable;
+using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
-using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Application.Common.CompetitionClasses;
+using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
@@ -66,14 +66,20 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
                     .Select(t => t with
                     {
                         Metrics = [.. t.Metrics
-                            .Select((m, i) => i == 0
-                                ? m with
+                            .Select((m, i) =>
+                            {
+                                if (i != 0)
+                                {
+                                    return m;
+                                }
+
+                                return m with
                                 {
                                     WhenNotRecorded = m.Kind == MeasuredKind.Flag
-                                    ? MeasuredValue.Of(true)
-                                    : MeasuredValue.Of(0m)
-                                }
-                                : m)]
+                                        ? MeasuredValue.Of(true)
+                                        : MeasuredValue.Of(0m)
+                                };
+                            })]
                     })]
             })]
     };

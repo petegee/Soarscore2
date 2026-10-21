@@ -37,7 +37,7 @@ public sealed class CapturePolicyState
     public EntryId OwnEntryId { get; set; }
 
     /// <summary>Persona slug → PersonId, resolved by idempotent link-sign-in.</summary>
-    public Dictionary<string, PersonId> PersonIds { get; } = [];
+    public IDictionary<string, PersonId> PersonIds { get; } = new Dictionary<string, PersonId>();
 
     /// <summary>The machine actor's person, once Pete has bound it (D12).</summary>
     public PersonId? MachinePersonId { get; set; }

@@ -36,6 +36,23 @@ namespace Soarscore.Application.Queries.Scoring;
 /// the field readout distinguishes "awaiting capture" from a genuine
 /// no-result. Diagnostics are per TaskResult and rows are per Entry, so a
 /// competitor with two live entries sees each entry's on its own row.</param>
+public sealed record CompetitorTaskResultView(
+    CompetitorId CompetitorRef,
+    ReflightRole Role,
+    TaskResultState State,
+    decimal RawScore,
+    decimal PreNormalisationScore,
+    ImmutableArray<PendingFlightDiagnostic> AwaitingCapture,
+    /// <summary>The selected flights' per-term breakdowns, verbatim from
+    /// <c>TaskResult.Selection</c> (kanban/completed/per-term-score-breakdown.md#WI-1).
+    /// Empty (never null) for <c>NoResult</c> rows — absence, never zero.</summary>
+    ImmutableArray<FlightScoreView> Flights,
+    /// <summary>The row's plausibility warnings, verbatim from the engine's
+    /// per-entry warnings (kanban/completed/turn-around-window-score-validation.md#WI-2).
+    /// Empty (never null) for clean rows; NoResult rows carry empty. Scores are
+    /// never altered by warnings — warn-through only.</summary>
+    ImmutableArray<ScoreWarningView> Warnings);
+
 /// <summary>One score term's awarded contribution on one flight, projected
 /// verbatim from the engine's own <see cref="TermContribution"/>
 /// (kanban/completed/per-term-score-breakdown.md#WI-1). Key by
@@ -80,23 +97,6 @@ public sealed record FlightScoreView(
 /// <param name="Message">Human sentence naming group, competitor/entry, summed
 /// seconds, and thresholds at recorded precision.</param>
 public sealed record ScoreWarningView(string Code, string Message);
-
-public sealed record CompetitorTaskResultView(
-    CompetitorId CompetitorRef,
-    ReflightRole Role,
-    TaskResultState State,
-    decimal RawScore,
-    decimal PreNormalisationScore,
-    ImmutableArray<PendingFlightDiagnostic> AwaitingCapture,
-    /// <summary>The selected flights' per-term breakdowns, verbatim from
-    /// <c>TaskResult.Selection</c> (kanban/completed/per-term-score-breakdown.md#WI-1).
-    /// Empty (never null) for <c>NoResult</c> rows — absence, never zero.</summary>
-    ImmutableArray<FlightScoreView> Flights,
-    /// <summary>The row's plausibility warnings, verbatim from the engine's
-    /// per-entry warnings (kanban/completed/turn-around-window-score-validation.md#WI-2).
-    /// Empty (never null) for clean rows; NoResult rows carry empty. Scores are
-    /// never altered by warnings — warn-through only.</summary>
-    ImmutableArray<ScoreWarningView> Warnings);
 
 /// <summary>One group's scored result — the GET /task-round-result response shape.</summary>
 public sealed record GroupScoreView(
@@ -216,7 +216,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
                 "scoreTaskRound.parameterUnbound", ex.Message);
         }
 
-        foreach (var group in groups)
+        foreach (var groupId in groups.Select(group => group.Id))
         {
             // Keyed BY ENTRY (reflight-groups.md WI-7, finding 7): a competitor
             // may hold two live entries in one group (the reflight shape), so
@@ -228,7 +228,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
                 .Where(e => e.PhaseOrdinal == query.PhaseOrdinal
                          && e.RoundOrdinal == query.RoundOrdinal
                          && e.TaskRoundOrdinal == query.TaskRoundOrdinal
-                         && e.GroupRef == group.Id
+                         && e.GroupRef == groupId
                          && e.Annulment is null)
                 .ToImmutableDictionary(e => ReflightSelector.EntryKey(e), e => e);
 
@@ -238,14 +238,14 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
                 continue;
 
             var groupResult = ScoringService.ScoreGroup(
-                group.Id.ToString(), taskDefinition, classDef, groupEntries, bindings,
+                groupId.ToString(), taskDefinition, classDef, groupEntries, bindings,
                 taskRoundZeroPenalties.Value,
                 // WI-4 (tape-points-landing-seeds.md): readings compose with the
                 // class table at resolution; distances naming none take the
                 // existing path. No declaration here means distances only.
                 competition.DeclaredInstruments?.Instruments ?? []);
 
-            views.Add(MapGroupResult(group.Id, groupResult, groupEntries, scoreTerms));
+            views.Add(MapGroupResult(groupId, groupResult, groupEntries, scoreTerms));
         }
 
         return Result<IReadOnlyList<GroupScoreView>>.Success(views);

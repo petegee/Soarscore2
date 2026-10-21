@@ -23,8 +23,8 @@
 
 using System.Collections.Immutable;
 using Soarscore.Application.Auth;
-using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Scoring;

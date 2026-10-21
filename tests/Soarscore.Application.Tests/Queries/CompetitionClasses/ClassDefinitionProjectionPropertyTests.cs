@@ -5,12 +5,11 @@
 // track exactly the Retired event applied (or stay null if none was).
 
 using CsCheck;
+using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Common.CompetitionClasses;
 namespace Soarscore.Application.Tests.Queries.CompetitionClasses;
 
 public class ClassDefinitionProjectionPropertyTests

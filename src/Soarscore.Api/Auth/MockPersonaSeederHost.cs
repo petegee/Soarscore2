@@ -20,8 +20,8 @@
 // propagates and the host fails fast (the ClassCorpusSeederHost precedent).
 
 using System.Diagnostics.CodeAnalysis;
-using Soarscore.Application.Auth;
 using Soarscore.Application;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.People;
 using Soarscore.Domain;

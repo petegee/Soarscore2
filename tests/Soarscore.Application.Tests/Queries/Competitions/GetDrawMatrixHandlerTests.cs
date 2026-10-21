@@ -12,12 +12,12 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
-using Soarscore.Application.Tests.Common.CompetitionClasses;
 using FakeEventStore = Soarscore.Application.Tests.Common.Competitions.FakeEventStore;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
@@ -242,7 +242,7 @@ public class GetDrawMatrixHandlerTests
     public async Task Undrawn_competition_lists_pilots_with_empty_groups_and_all_zero_distribution()
     {
         var (store, competitionId) = SeedCompetition();
-        var ids = RegisterSix(store, competitionId);
+        RegisterSix(store, competitionId);
 
         var view = await QueryMatrix(store, competitionId);
 

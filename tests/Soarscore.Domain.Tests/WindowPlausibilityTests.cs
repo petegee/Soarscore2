@@ -74,7 +74,7 @@ public class WindowPlausibilityTests
         var entry = Entry.Create(new EntryOpened(
             EntryId.New(), CompetitionId.New(), 0, 1, 1,
             groupRef, competitorRef, ReflightRole.Original, Now));
-        for (int i = 0; i < values.Length; i++)
+        for (var i = 0; i < values.Length; i++)
         {
             entry = entry.Apply(new FlightOpened(i + 1, Now));
             var captured = entry.CaptureMeasurement(i + 1, metric, MeasuredValue.Of(values[i]), Now, FlightTimeDefs);

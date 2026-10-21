@@ -407,7 +407,7 @@ public static class ScoringService
                     // happens after the group loop (invariant R1′).
                     var candidatesByCompetitor = new Dictionary<string, List<(ReflightRole Role, int Destination, decimal Score, bool Disqualified)>>();
 
-                    foreach (var group in taskRound.Groups)
+                    foreach (var groupId in taskRound.Groups.Select(group => group.Id))
                     {
                         // Annulled entries are excluded from group scoring: they
                         // produce NoResult (FlightSelector step 0) and, more
@@ -419,7 +419,7 @@ public static class ScoringService
                         // key collides when a competitor holds two live entries
                         // in one group, which is the legal reflight shape.
                         var groupEntries = taskRoundEntries
-                            .Where(e => e.GroupRef == group.Id && e.Annulment is null)
+                            .Where(e => e.GroupRef == groupId && e.Annulment is null)
                             .ToImmutableDictionary(e => ReflightSelector.EntryKey(e), e => e);
 
                         // A competitor drawn into a group with no Entry
@@ -428,7 +428,7 @@ public static class ScoringService
                             continue;
 
                         var groupResult = ScoreGroup(
-                            group.Id.ToString(), taskDefinition, classDef, groupEntries, bindings,
+                            groupId.ToString(), taskDefinition, classDef, groupEntries, bindings,
                             taskRoundZeroPenalties.Value, declaredInstruments);
 
                         foreach (var (entryKey, taskResult) in groupResult.Results)
@@ -590,9 +590,10 @@ public static class ScoringService
                 }
             }
 
-            foreach (var conflict in emittedCells
+            var firstConflict = emittedCells
                 .GroupBy(c => (c.CompetitorRef, c.RoundOrdinal, c.TaskCode))
-                .Where(g => g.Count() > 1))
+                .FirstOrDefault(g => g.Count() > 1);
+            if (firstConflict is { } conflict)
             {
                 return Result<CompetitionResult>.Failure(
                     "score.reflightDestinationConflict",
@@ -648,13 +649,10 @@ public static class ScoringService
             // the clamp's −0.0 lesson
             // (kanban/completed/normalisation-lower-clamp.md D3).
             var net = totalScore - deduction;
-            var finalScore = classDef.FloorTotalAtZero == true
-                ? (net <= 0m ? 0m : net)
-                : net;
+            var floorAtZero = classDef.FloorTotalAtZero == true;
+            var finalScore = floorAtZero && net <= 0m ? 0m : net;
             var preNet = preDropTotals.GetValueOrDefault(competitorRef) - deduction;
-            var finalPreDropScore = classDef.FloorTotalAtZero == true
-                ? (preNet <= 0m ? 0m : preNet)
-                : preNet;
+            var finalPreDropScore = floorAtZero && preNet <= 0m ? 0m : preNet;
 
             finalScores.Add(new FinalCompetitorScore(
                 CompetitorRef: competitorRef,
@@ -747,7 +745,7 @@ public static class ScoringService
                 .ToImmutableArray();
 
             var chosen = roundScoped.IsEmpty
-                ? group.Where(b => b.RoundOrdinal is null).LastOrDefault()
+                ? group.LastOrDefault(b => b.RoundOrdinal is null)
                 : roundScoped[^1];
 
             if (chosen is not null)
@@ -826,8 +824,7 @@ public static class ScoringService
         var defLookup = new Dictionary<string, PenaltyDefinition>();
         foreach (var def in classDef.Penalties)
         {
-            if (!defLookup.ContainsKey(def.InfractionType))
-                defLookup[def.InfractionType] = def;
+            defLookup.TryAdd(def.InfractionType, def);
         }
 
         static bool CarriesZeroEffect(PenaltyDefinition def) =>

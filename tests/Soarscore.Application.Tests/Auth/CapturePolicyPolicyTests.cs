@@ -126,7 +126,7 @@ public class CapturePolicyPolicyTests
     {
         public Task<IReadOnlyList<CompetitionSummary>> SearchAsync(
             DateOnly? onOrAfter, string? classContentHash, CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            throw new NotSupportedException();
 
         public Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default) =>
             Task.FromResult<CapturePolicy?>(policy);

@@ -19,7 +19,6 @@ using System.Collections.Immutable;
 using System.Globalization;
 using AwesomeAssertions;
 using Reqnroll;
-using Xunit;
 using Soarscore.Acceptance.Tests.Support;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
@@ -33,6 +32,7 @@ using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
+using Xunit;
 
 namespace Soarscore.Acceptance.Tests.Steps;
 
@@ -44,10 +44,10 @@ public sealed class LandingTapeDeclaredScaleSteps
     private static readonly ClassDefinition F3JDefinition = Corpus.All.Single(c => c.FileName == "50-f3j").Definition;
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
 
-    private string? _classContentHash;
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
-    private readonly Dictionary<int, EntryId> _entryByPilot = [];
+    private string? classContentHash;
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
+    private readonly Dictionary<int, EntryId> entryByPilot = [];
 
     /// <summary>Catalogue-to-snapshot mapping, in-test (finding F-MAP-1).</summary>
     private static ReadingScale NzF3JSideScale()
@@ -69,14 +69,14 @@ public sealed class LandingTapeDeclaredScaleSteps
     [Given(@"^the canonical F3J class is published for the landing proof$")]
     public async Task GivenTheCanonicalF3JClassIsPublishedForTheLandingProof()
     {
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3JDefinition));
     }
 
     [Given(@"^the canonical F5J class is published for the landing proof$")]
     public async Task GivenTheCanonicalF5JClassIsPublishedForTheLandingProof()
     {
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
     }
 
@@ -84,10 +84,10 @@ public sealed class LandingTapeDeclaredScaleSteps
     public async Task GivenALandingProofCompetitionAdoptingItWithRegisteredCompetitors(int count)
     {
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
-            new CreateCompetition($"Landing Proof {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), _classContentHash!));
+            new CreateCompetition($"Landing Proof {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
         for (var i = 0; i < count; i++)
         {
@@ -95,16 +95,16 @@ public sealed class LandingTapeDeclaredScaleSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
     }
 
     [Given(@"^its preliminary phase is drawn for (\d+) rounds?$")]
     public async Task GivenItsPreliminaryPhaseIsDrawnForRounds(int rounds)
     {
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, rounds));
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
     [Given(@"^the CD declares the NZ F3J-side tape for landingDistance$")]
@@ -112,9 +112,9 @@ public sealed class LandingTapeDeclaredScaleSteps
     {
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/declare-instruments",
-            new DeclareInstruments(_competitionId, DeclaredSet(), "cd"));
+            new DeclareInstruments(this.competitionId, DeclaredSet(), "cd"));
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var declared = view.Competition.DeclaredInstruments;
         declared.Should().NotBeNull();
         declared!.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
@@ -134,7 +134,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             var pilot = int.Parse(row["pilot"], CultureInfo.InvariantCulture);
             var landing = decimal.Parse(row["landing"], CultureInfo.InvariantCulture);
             var entryId = await OpenFlightAsync(group.Id, group.CompetitorRefs[pilot - 1]);
-            _entryByPilot[pilot] = entryId;
+            this.entryByPilot[pilot] = entryId;
 
             await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(500m));
             await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(landing));
@@ -157,7 +157,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             var landing = decimal.Parse(row["landing"], CultureInfo.InvariantCulture);
             var instrument = row["form"] == "reading" ? "nz-f3j-side" : null;
             var entryId = await OpenFlightAsync(group.Id, group.CompetitorRefs[pilot - 1]);
-            _entryByPilot[pilot] = entryId;
+            this.entryByPilot[pilot] = entryId;
 
             await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(400m));
             await CaptureAsync(entryId, "startHeight", MeasuredValue.Of(0m));
@@ -178,13 +178,13 @@ public sealed class LandingTapeDeclaredScaleSteps
         // tape-measure When captures its real landing onto the same flight
         // (a refused capture appends no event, so it stays landing-free).
         var group = await ResolveGroupAsync();
-        _entryByPilot[6] = await OpenFlightAsync(group.Id, group.CompetitorRefs[5]);
+        this.entryByPilot[6] = await OpenFlightAsync(group.Id, group.CompetitorRefs[5]);
     }
 
     [When(@"^the sixth pilot tape-measures 12\.0 metres$")]
     public async Task WhenTheSixthPilotTapeMeasures120Metres()
     {
-        var entryId = _entryByPilot[6];
+        var entryId = this.entryByPilot[6];
 
         await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(400m));
         await CaptureAsync(entryId, "startHeight", MeasuredValue.Of(0m));
@@ -204,14 +204,14 @@ public sealed class LandingTapeDeclaredScaleSteps
         // composed award moves bands (50 -> 40).
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/amend-measurement",
-            new AmendMeasurement(_entryByPilot[1], 1, "landingDistance", MeasuredValue.Of(90m),
+            new AmendMeasurement(this.entryByPilot[1], 1, "landingDistance", MeasuredValue.Of(90m),
                 "misread the tape", "scorer"));
 
         // Pilot 4's distance 0.5 -> reading 98 naming the tape: the instrument
         // change is explicit.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/amend-measurement",
-            new AmendMeasurement(_entryByPilot[4], 1, "landingDistance", MeasuredValue.Of(98m),
+            new AmendMeasurement(this.entryByPilot[4], 1, "landingDistance", MeasuredValue.Of(98m),
                 "tape freed up", "scorer", "nz-f3j-side", true));
     }
 
@@ -222,15 +222,15 @@ public sealed class LandingTapeDeclaredScaleSteps
         // regains it when the flag is corrected — eligibility, corrected.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/amend-measurement",
-            new AmendMeasurement(_entryByPilot[5], 1, "touchedByCompetitor", MeasuredValue.Of(true),
+            new AmendMeasurement(this.entryByPilot[5], 1, "touchedByCompetitor", MeasuredValue.Of(true),
                 "touched on landing", "scorer"));
 
-        var touched = (await FetchGroupViewAsync()).Results.Single(r => r.CompetitorRef == _competitors[4]);
+        var touched = (await FetchGroupViewAsync()).Results.Single(r => r.CompetitorRef == this.competitors[4]);
         touched.PreNormalisationScore.Should().Be(400m, "touch forfeits the bonus");
 
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/amend-measurement",
-            new AmendMeasurement(_entryByPilot[5], 1, "touchedByCompetitor", MeasuredValue.Of(false),
+            new AmendMeasurement(this.entryByPilot[5], 1, "touchedByCompetitor", MeasuredValue.Of(false),
                 "no touch after all", "scorer"));
     }
 
@@ -243,9 +243,9 @@ public sealed class LandingTapeDeclaredScaleSteps
         // captured readings would fail loudly at resolution instead.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/correct-instrument-declaration",
-            new CorrectInstrumentDeclaration(_competitionId, DeclaredSet(), "tape swapped for identical spare", "cd2"));
+            new CorrectInstrumentDeclaration(this.competitionId, DeclaredSet(), "tape swapped for identical spare", "cd2"));
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var declared = view.Competition.DeclaredInstruments;
         declared.Should().NotBeNull();
         declared!.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
@@ -273,7 +273,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         var view = (await FetchGroupViewAsync());
         foreach (var (pilot, pre) in expected)
         {
-            var result = view.Results.Single(r => r.CompetitorRef == _competitors[pilot - 1]);
+            var result = view.Results.Single(r => r.CompetitorRef == this.competitors[pilot - 1]);
             result.State.Should().Be(TaskResultState.Valid);
             result.PreNormalisationScore.Should().Be(pre, $"pilot {pilot}");
             result.AwaitingCapture.Should().BeEmpty();
@@ -294,16 +294,16 @@ public sealed class LandingTapeDeclaredScaleSteps
             [6] = 836.1m,
         };
         var view = await FetchGroupViewAsync();
-        view.WinnerRef.Should().Be(_competitors[1]);
+        view.WinnerRef.Should().Be(this.competitors[1]);
         foreach (var (pilot, normalised) in expected)
-            view.Results.Single(r => r.CompetitorRef == _competitors[pilot - 1]).RawScore.Should().Be(normalised);
+            view.Results.Single(r => r.CompetitorRef == this.competitors[pilot - 1]).RawScore.Should().Be(normalised);
     }
 
     [Then(@"^the landing recording reports no gaps$")]
     public async Task ThenTheLandingRecordingReportsNoGaps()
     {
         var recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
-            Client, new Uri($"/task-round-recording?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/task-round-recording?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
         var group = recording.Groups.Should().ContainSingle().Subject;
         group.MetricGaps.Should().BeEmpty("a valid reading or a valid distance satisfies the landing input");
     }
@@ -314,7 +314,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         // One round, and F3J drops only from eight rounds — totals are the
         // normalised group scores.
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
-            Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         view.Scores.Should().HaveCount(6);
         var group = await FetchGroupViewAsync();
         foreach (var score in view.Scores)
@@ -328,7 +328,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     public async Task ThenAnOffScaleReadingIsRefusedAndAnUndeclaredInstrumentIsRefused()
     {
         // On pilot 6's still landing-free flight, with the two stable codes.
-        var entryId = _entryByPilot[6];
+        var entryId = this.entryByPilot[6];
 
         var offScale = await ApiClient.PostCommandRawAsync(
             Client, "/capture-measurement",
@@ -352,7 +352,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         var view = await FetchGroupViewAsync();
         foreach (var (pilot, pre) in expected)
         {
-            var result = view.Results.Single(r => r.CompetitorRef == _competitors[pilot - 1]);
+            var result = view.Results.Single(r => r.CompetitorRef == this.competitors[pilot - 1]);
             result.State.Should().Be(TaskResultState.Valid);
             result.PreNormalisationScore.Should().Be(pre, $"pilot {pilot}");
         }
@@ -370,10 +370,10 @@ public sealed class LandingTapeDeclaredScaleSteps
         var view = await FetchGroupViewAsync();
         foreach (var pilot in new[] { 1, 2, 3 })
         {
-            view.Results.Single(r => r.CompetitorRef == _competitors[pilot - 1]).PreNormalisationScore
+            view.Results.Single(r => r.CompetitorRef == this.competitors[pilot - 1]).PreNormalisationScore
                 .Should().Be(expectedPre[pilot], $"pilot {pilot}");
 
-            var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, _entryByPilot[pilot],
+            var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryByPilot[pilot],
                 TestContext.Current.CancellationToken);
             var measurement = entry.Flights.Should().ContainSingle().Subject.Measurements
                 .Single(m => m.Metric == "landingDistance");
@@ -389,8 +389,8 @@ public sealed class LandingTapeDeclaredScaleSteps
         // (0.4, 0.6] band and pilot 4 tape-measured 0.5 m inside it — the same
         // landing scores identically in both forms.
         var view = await FetchGroupViewAsync();
-        var reading = view.Results.Single(r => r.CompetitorRef == _competitors[0]);
-        var measured = view.Results.Single(r => r.CompetitorRef == _competitors[3]);
+        var reading = view.Results.Single(r => r.CompetitorRef == this.competitors[0]);
+        var measured = view.Results.Single(r => r.CompetitorRef == this.competitors[3]);
         reading.PreNormalisationScore.Should().Be(450m);
         measured.PreNormalisationScore.Should().Be(450m);
     }
@@ -404,13 +404,13 @@ public sealed class LandingTapeDeclaredScaleSteps
         // sole 450, is the group's winner on 1000.
         var view = await FetchGroupViewAsync();
         view.Results.Should().HaveCount(6);
-        view.Results.Single(r => r.CompetitorRef == _competitors[0]).PreNormalisationScore.Should().Be(440m);
-        view.Results.Single(r => r.CompetitorRef == _competitors[3]).PreNormalisationScore.Should().Be(450m);
-        view.Results.Single(r => r.CompetitorRef == _competitors[4]).PreNormalisationScore.Should().Be(440m);
-        view.WinnerRef.Should().Be(_competitors[3]);
-        view.Results.Single(r => r.CompetitorRef == _competitors[3]).RawScore.Should().Be(1000m);
+        view.Results.Single(r => r.CompetitorRef == this.competitors[0]).PreNormalisationScore.Should().Be(440m);
+        view.Results.Single(r => r.CompetitorRef == this.competitors[3]).PreNormalisationScore.Should().Be(450m);
+        view.Results.Single(r => r.CompetitorRef == this.competitors[4]).PreNormalisationScore.Should().Be(440m);
+        view.WinnerRef.Should().Be(this.competitors[3]);
+        view.Results.Single(r => r.CompetitorRef == this.competitors[3]).RawScore.Should().Be(1000m);
 
-        var pilot1 = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, _entryByPilot[1],
+        var pilot1 = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryByPilot[1],
             TestContext.Current.CancellationToken);
         var landing1 = pilot1.Flights[0].Measurements.Single(m => m.Metric == "landingDistance");
         landing1.Value.Number.Should().Be(98m, "the original reading survives — append-only");
@@ -419,7 +419,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         amendment1.Instrument.Should().Be("nz-f3j-side", "the instrument is retained when no change is named");
         amendment1.Reason.Should().Be("misread the tape");
 
-        var pilot4 = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, _entryByPilot[4],
+        var pilot4 = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryByPilot[4],
             TestContext.Current.CancellationToken);
         var landing4 = pilot4.Flights[0].Measurements.Single(m => m.Metric == "landingDistance");
         landing4.Value.Number.Should().Be(0.5m, "the original distance survives — append-only");
@@ -427,7 +427,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         amendment4.NewValue.Number.Should().Be(98m);
         amendment4.Instrument.Should().Be("nz-f3j-side");
 
-        var pilot5 = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, _entryByPilot[5],
+        var pilot5 = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryByPilot[5],
             TestContext.Current.CancellationToken);
         pilot5.Flights[0].Measurements.Single(m => m.Metric == "touchedByCompetitor").Amendments
             .Should().HaveCount(2, "touch on, then corrected off");
@@ -439,7 +439,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         // One flight, one landingDistance measurement per entry, and the
         // pre-normalisation score is exactly flight time plus the single
         // award it decides — no form contributes twice, including amended ones.
-        foreach (var (pilot, entryId) in _entryByPilot)
+        foreach (var (pilot, entryId) in this.entryByPilot)
         {
             var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, entryId,
                 TestContext.Current.CancellationToken);
@@ -448,16 +448,16 @@ public sealed class LandingTapeDeclaredScaleSteps
         }
 
         var view = await FetchGroupViewAsync();
-        view.Results.Single(r => r.CompetitorRef == _competitors[0]).PreNormalisationScore.Should().Be(440m);
-        view.Results.Single(r => r.CompetitorRef == _competitors[3]).PreNormalisationScore.Should().Be(450m);
-        view.Results.Single(r => r.CompetitorRef == _competitors[4]).PreNormalisationScore.Should().Be(440m);
+        view.Results.Single(r => r.CompetitorRef == this.competitors[0]).PreNormalisationScore.Should().Be(440m);
+        view.Results.Single(r => r.CompetitorRef == this.competitors[3]).PreNormalisationScore.Should().Be(450m);
+        view.Results.Single(r => r.CompetitorRef == this.competitors[4]).PreNormalisationScore.Should().Be(440m);
     }
 
     // ------------------------------------------------------------------ helpers
 
     private async Task<Group> ResolveGroupAsync()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         return view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1)
             .TaskRounds.Single().Groups.Should().ContainSingle().Subject;
     }
@@ -465,14 +465,14 @@ public sealed class LandingTapeDeclaredScaleSteps
     private async Task<GroupScoreView> FetchGroupViewAsync()
     {
         var views = await ApiClient.GetAsync<List<GroupScoreView>>(
-            Client, new Uri($"/task-round-result?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
         return views.Should().ContainSingle().Subject;
     }
 
     private async Task<EntryId> OpenFlightAsync(GroupId groupRef, CompetitorId competitorRef)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, 1, 1, groupRef, competitorRef));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, groupRef, competitorRef));
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
         return entryId;
     }

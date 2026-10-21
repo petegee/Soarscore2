@@ -75,19 +75,19 @@ public sealed class ReflightingForAMissedRoundSteps
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
 
     /// <summary>The competitor whose missed round the make-up fills.</summary>
-    private CompetitorId _makeUpPilot;
+    private CompetitorId makeUpPilot;
 
     /// <summary>Flight time == raw score, constant per competitor across rounds (this file's header).</summary>
-    private readonly Dictionary<CompetitorId, decimal> _flightTimeByCompetitor = [];
+    private readonly Dictionary<CompetitorId, decimal> flightTimeByCompetitor = [];
 
     /// <summary>Which metric set a captured flight needs — the two classes' tasks declare different ones.</summary>
-    private bool _isF3K;
+    private bool isF3K;
 
-    private HttpResponseMessage? _refusedResponse;
+    private HttpResponseMessage? refusedResponse;
 
     // ---------------------------------------------------------------- Given
 
@@ -123,7 +123,7 @@ public sealed class ReflightingForAMissedRoundSteps
         var group = await SingleGroupAsync(1);
         foreach (var competitorRef in group.CompetitorRefs)
         {
-            await CaptureFlightAsync(1, group.Id, competitorRef, _flightTimeByCompetitor[competitorRef], ReflightRole.Original, null, null);
+            await CaptureFlightAsync(1, group.Id, competitorRef, this.flightTimeByCompetitor[competitorRef], ReflightRole.Original, null, null);
         }
     }
 
@@ -147,10 +147,10 @@ public sealed class ReflightingForAMissedRoundSteps
         // candidate. 200 s -> 400 and 300 s -> 600 against the 500 s winner —
         // both below the winner's raw, so the group's basis is untouched.
         await CaptureFlightAsync(
-            hostingRoundOrdinal, group.Id, _makeUpPilot, 200m,
+            hostingRoundOrdinal, group.Id, this.makeUpPilot, 200m,
             ReflightRole.Entitled, firstDestination, $"Round {firstDestination} launch equipment fault");
         await CaptureFlightAsync(
-            hostingRoundOrdinal, group.Id, _makeUpPilot, 300m,
+            hostingRoundOrdinal, group.Id, this.makeUpPilot, 300m,
             ReflightRole.Entitled, secondDestination, $"Round {secondDestination} launch equipment fault");
     }
 
@@ -158,40 +158,40 @@ public sealed class ReflightingForAMissedRoundSteps
     public async Task WhenTheMakeUpPilotAttemptsAMakeUp(int hostingRoundOrdinal, int countsForRoundOrdinal)
     {
         var group = await SingleGroupAsync(hostingRoundOrdinal);
-        _refusedResponse = await ApiClient.PostCommandRawAsync(
+        this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client,
             "/open-entry",
-            new OpenEntry(_competitionId, 0, hostingRoundOrdinal, 1, group.Id, _makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, $"Round {countsForRoundOrdinal} launch equipment fault"));
+            new OpenEntry(this.competitionId, 0, hostingRoundOrdinal, 1, group.Id, this.makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, $"Round {countsForRoundOrdinal} launch equipment fault"));
     }
 
     [When(@"^the CD attempts to open an original entry in round (\d+) counting for round (\d+)$")]
     public async Task WhenTheCdAttemptsToOpenAnOriginalEntryCountingForRound(int roundOrdinal, int countsForRoundOrdinal)
     {
         var group = await SingleGroupAsync(roundOrdinal);
-        _refusedResponse = await ApiClient.PostCommandRawAsync(
+        this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client,
             "/open-entry",
-            new OpenEntry(_competitionId, 0, roundOrdinal, 1, group.Id, _makeUpPilot, ReflightRole.Original, countsForRoundOrdinal, "Round 1 launch equipment fault"));
+            new OpenEntry(this.competitionId, 0, roundOrdinal, 1, group.Id, this.makeUpPilot, ReflightRole.Original, countsForRoundOrdinal, "Round 1 launch equipment fault"));
     }
 
     [When(@"^the CD attempts to open a make-up in round (\d+) counting for round (\d+)$")]
     public async Task WhenTheCdAttemptsToOpenAMakeUpCountingForRound(int roundOrdinal, int countsForRoundOrdinal)
     {
         var group = await SingleGroupAsync(roundOrdinal);
-        _refusedResponse = await ApiClient.PostCommandRawAsync(
+        this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client,
             "/open-entry",
-            new OpenEntry(_competitionId, 0, roundOrdinal, 1, group.Id, _makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, $"Round {countsForRoundOrdinal} launch equipment fault"));
+            new OpenEntry(this.competitionId, 0, roundOrdinal, 1, group.Id, this.makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, $"Round {countsForRoundOrdinal} launch equipment fault"));
     }
 
     [When(@"^the CD attempts to open a make-up in round (\d+) counting for round (\d+) without a reason$")]
     public async Task WhenTheCdAttemptsToOpenAMakeUpWithoutReason(int roundOrdinal, int countsForRoundOrdinal)
     {
         var group = await SingleGroupAsync(roundOrdinal);
-        _refusedResponse = await ApiClient.PostCommandRawAsync(
+        this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client,
             "/open-entry",
-            new OpenEntry(_competitionId, 0, roundOrdinal, 1, group.Id, _makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, null));
+            new OpenEntry(this.competitionId, 0, roundOrdinal, 1, group.Id, this.makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, null));
     }
 
     [When(@"^the CD attempts to open an original entry for the drawn pilot into the other group$")]
@@ -204,17 +204,17 @@ public sealed class ReflightingForAMissedRoundSteps
         var groups = await ResolveGroupsAsync(1);
         groups.Should().HaveCount(2);
 
-        _refusedResponse = await ApiClient.PostCommandRawAsync(
+        this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client,
             "/open-entry",
-            new OpenEntry(_competitionId, 0, 1, 1, groups[1].Id, groups[0].CompetitorRefs[0]));
+            new OpenEntry(this.competitionId, 0, 1, 1, groups[1].Id, groups[0].CompetitorRefs[0]));
     }
 
     [When(@"^the group's winner re-flies with the same group, flying a shorter time$")]
     public async Task WhenTheGroupsWinnerRefliestWithTheSameGroup()
     {
         var group = await SingleGroupAsync(1);
-        var winner = _flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
+        var winner = this.flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
 
         // The ordinary reflight shape: role Entitled, NO counts-for, NO
         // reason — the destination datum is absent, so the entry counts for
@@ -228,7 +228,7 @@ public sealed class ReflightingForAMissedRoundSteps
     public async Task ThenTheMakeUpPilotsMissedRoundIsScoredAtTheirMakeUpsNormalisedScore()
     {
         var view = await LeaderboardAsync();
-        var score = view.Scores.Single(s => s.CompetitorRef == _makeUpPilot);
+        var score = view.Scores.Single(s => s.CompetitorRef == this.makeUpPilot);
         score.Disqualified.Should().BeFalse();
 
         // The make-up normalises within its HOSTING group (round 2's, against
@@ -237,7 +237,7 @@ public sealed class ReflightingForAMissedRoundSteps
         // the make-up cell silently dropped) would total 1000; the make-up
         // wrongly collapsing into its hosting round would total 1100. Only
         // the faithful 600 + 500 + 500 proves the destination slot filled.
-        var expected = 1000m * 300m / 500m + 2 * (2m * _flightTimeByCompetitor[_makeUpPilot]);
+        var expected = 1000m * 300m / 500m + 2 * (2m * this.flightTimeByCompetitor[this.makeUpPilot]);
         score.Score.Should().Be(expected);
         score.Score.Should().Be(1600m);
     }
@@ -246,14 +246,14 @@ public sealed class ReflightingForAMissedRoundSteps
     public async Task ThenACompetitorWhoFlewEveryRoundKeepsTheSumOfTheirThreeRoundScores()
     {
         var view = await LeaderboardAsync();
-        var control = _flightTimeByCompetitor.MaxBy(kv => kv.Value).Key; // the 500 s winner
+        var control = this.flightTimeByCompetitor.MaxBy(kv => kv.Value).Key; // the 500 s winner
 
         var score = view.Scores.Single(s => s.CompetitorRef == control);
         score.Disqualified.Should().BeFalse();
 
         // Three rounds at 2 * 500 = 1000 each, no drop (F5J's discard gate
         // needs 5 completed rounds) — untouched by the make-up's presence.
-        score.Score.Should().Be(3 * (2m * _flightTimeByCompetitor[control]));
+        score.Score.Should().Be(3 * (2m * this.flightTimeByCompetitor[control]));
         score.Score.Should().Be(3000m);
     }
 
@@ -261,7 +261,7 @@ public sealed class ReflightingForAMissedRoundSteps
     public async Task ThenTheMakeUpPilotsTwoMissedRoundsAreScoredAtTheirMakeUpsNormalisedScores()
     {
         var view = await LeaderboardAsync();
-        var score = view.Scores.Single(s => s.CompetitorRef == _makeUpPilot);
+        var score = view.Scores.Single(s => s.CompetitorRef == this.makeUpPilot);
         score.Disqualified.Should().BeFalse();
 
         // Round 3 hosts the pilot's Original and both make-ups, every entry
@@ -269,7 +269,7 @@ public sealed class ReflightingForAMissedRoundSteps
         // round 1's slot, 300 s -> 600 into round 2's slot, and the Original
         // 250 s -> 500 in round 3. Zeros in the missed slots would total 500;
         // only 400 + 600 + 500 proves both destination slots filled.
-        var expected = 1000m * 200m / 500m + 1000m * 300m / 500m + 2m * _flightTimeByCompetitor[_makeUpPilot];
+        var expected = 1000m * 200m / 500m + 1000m * 300m / 500m + 2m * this.flightTimeByCompetitor[this.makeUpPilot];
         score.Score.Should().Be(expected);
         score.Score.Should().Be(1500m);
     }
@@ -277,10 +277,10 @@ public sealed class ReflightingForAMissedRoundSteps
     [Then(@"^the attempt is refused with (.+)$")]
     public async Task ThenTheAttemptIsRefusedWith(string expectedCode)
     {
-        _refusedResponse.Should().NotBeNull();
-        _refusedResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        this.refusedResponse.Should().NotBeNull();
+        this.refusedResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await _refusedResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.refusedResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
         problem!.Title.Should().Be(expectedCode);
     }
@@ -292,7 +292,7 @@ public sealed class ReflightingForAMissedRoundSteps
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client,
             "/open-entry",
-            new OpenEntry(_competitionId, 0, 1, 1, groups[0].Id, groups[0].CompetitorRefs[0]));
+            new OpenEntry(this.competitionId, 0, 1, 1, groups[0].Id, groups[0].CompetitorRefs[0]));
 
         entryId.Value.Should().NotBe(Guid.Empty);
     }
@@ -301,7 +301,7 @@ public sealed class ReflightingForAMissedRoundSteps
     public async Task ThenTheReflyingCompetitorIsScoredOnTheirReflightsNormalisedScore()
     {
         var view = await LeaderboardAsync();
-        var winner = _flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
+        var winner = this.flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
 
         var score = view.Scores.Single(s => s.CompetitorRef == winner);
         score.Disqualified.Should().BeFalse();
@@ -318,15 +318,15 @@ public sealed class ReflightingForAMissedRoundSteps
     public async Task ThenACompetitorWhoDidNotReFlyKeepsTheirOriginalNormalisedScore()
     {
         var view = await LeaderboardAsync();
-        var winner = _flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
-        var control = _flightTimeByCompetitor.Where(kv => kv.Key != winner).MaxBy(kv => kv.Value).Key; // the 270 s pilot
+        var winner = this.flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
+        var control = this.flightTimeByCompetitor.Where(kv => kv.Key != winner).MaxBy(kv => kv.Value).Key; // the 270 s pilot
 
         var score = view.Scores.Single(s => s.CompetitorRef == control);
         score.Disqualified.Should().BeFalse();
 
         // One round, one normalisation: 1000 * 270 / 300 — the re-flight's
         // presence moved nobody outside the collapse.
-        score.Score.Should().Be(1000m * _flightTimeByCompetitor[control] / 300m);
+        score.Score.Should().Be(1000m * this.flightTimeByCompetitor[control] / 300m);
         score.Score.Should().Be(900m);
     }
 
@@ -342,7 +342,7 @@ public sealed class ReflightingForAMissedRoundSteps
         decimal firstTime,
         decimal step)
     {
-        _isF3K = isF3K;
+        this.isF3K = isF3K;
 
         var contentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
@@ -351,7 +351,7 @@ public sealed class ReflightingForAMissedRoundSteps
         // to keep scenarios sharing one database from colliding
         // (Person.IsPlausibleEmail rejects whitespace).
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"{label} Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
@@ -362,25 +362,25 @@ public sealed class ReflightingForAMissedRoundSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
 
         if (taskRefs is null)
         {
             // F5J is a fixed-sequence phase: the class names its one task, the
             // draw takes no task choice (ClosingACompetitionSteps.cs).
-            await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, rounds));
+            await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
         }
         else
         {
             // F3K is a catalogue-choice phase: the CD names each round's task
             // as part of the draw itself (DrawingACatalogueChoiceSteps.cs).
-            await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, rounds, taskRefs));
+            await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds, taskRefs));
         }
 
         // D4: flights require an accepted draw.
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
         // Constant flight time per competitor, assigned by group position. A
         // 6-competitor field draws exactly one group per round here (F5J's
@@ -394,11 +394,11 @@ public sealed class ReflightingForAMissedRoundSteps
         {
             for (var i = 0; i < group.CompetitorRefs.Length; i++)
             {
-                _flightTimeByCompetitor[group.CompetitorRefs[i]] = firstTime + step * i;
+                this.flightTimeByCompetitor[group.CompetitorRefs[i]] = firstTime + step * i;
             }
         }
 
-        _makeUpPilot = groups[0].CompetitorRefs[0];
+        this.makeUpPilot = groups[0].CompetitorRefs[0];
     }
 
     private async Task FlyRoundAsync(int roundOrdinal, bool skipTheMakeUpPilot)
@@ -407,12 +407,12 @@ public sealed class ReflightingForAMissedRoundSteps
 
         foreach (var competitorRef in group.CompetitorRefs)
         {
-            if (skipTheMakeUpPilot && competitorRef == _makeUpPilot)
+            if (skipTheMakeUpPilot && competitorRef == this.makeUpPilot)
             {
                 continue;
             }
 
-            await CaptureFlightAsync(roundOrdinal, group.Id, competitorRef, _flightTimeByCompetitor[competitorRef], ReflightRole.Original, null, null);
+            await CaptureFlightAsync(roundOrdinal, group.Id, competitorRef, this.flightTimeByCompetitor[competitorRef], ReflightRole.Original, null, null);
         }
     }
 
@@ -429,7 +429,7 @@ public sealed class ReflightingForAMissedRoundSteps
     {
         var group = await SingleGroupAsync(hostingRoundOrdinal);
         await CaptureFlightAsync(
-            hostingRoundOrdinal, group.Id, _makeUpPilot, 300m,
+            hostingRoundOrdinal, group.Id, this.makeUpPilot, 300m,
             ReflightRole.Entitled, countsForRoundOrdinal, $"Round {countsForRoundOrdinal} launch equipment fault");
     }
 
@@ -439,13 +439,13 @@ public sealed class ReflightingForAMissedRoundSteps
 
     private async Task<IReadOnlyList<Group>> ResolveGroupsAsync(int roundOrdinal)
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal);
         return [.. round.TaskRounds.Single().Groups.OrderBy(g => g.Ordinal)];
     }
 
     private async Task<CompetitionScoreView> LeaderboardAsync() =>
-        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     /// <summary>
     /// Opens an Entry (carrying the make-up datum when present), opens its one
@@ -459,11 +459,11 @@ public sealed class ReflightingForAMissedRoundSteps
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client,
             "/open-entry",
-            new OpenEntry(_competitionId, 0, roundOrdinal, 1, groupRef, competitorRef, role, countsForRoundOrdinal, reason));
+            new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef, role, countsForRoundOrdinal, reason));
 
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
 
-        if (_isF3K)
+        if (this.isF3K)
         {
             await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(flightTime));
             await CaptureAsync(entryId, "landedWithinWindow", MeasuredValue.Of(true));

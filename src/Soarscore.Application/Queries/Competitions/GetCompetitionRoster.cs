@@ -21,8 +21,8 @@
 // non-organisers use.
 
 using System.Collections.Immutable;
-using Soarscore.Application.Queries.People;
 using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 

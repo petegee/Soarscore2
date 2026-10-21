@@ -8,12 +8,11 @@
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
+using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.Competitions;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
 

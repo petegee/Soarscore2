@@ -167,7 +167,7 @@ public class FlightSelectorTests
         // Longest first: 240→240 target (110), 180→180 (180), 120→120 (120),
         // 55→60 (55); sum 595 stays under the 599 per-task cap. Score-ranked,
         // the long flight drops to third, takes the 120 target and lands on −10.
-        result.Selection!.Flights.Select(f => f.Score).Should().Equal([110m, 180m, 120m, 55m]);
+        result.Selection!.Flights.Select(f => f.Score).Should().Equal(110m, 180m, 120m, 55m);
         result.RawScore.Should().Be(465m);
     }
 
@@ -447,7 +447,7 @@ public class FlightSelectorTests
         var task = MakePerTaskCappedTask();
 
         var flights = new List<InterpretedFlight>();
-        for (int i = 1; i <= 4; i++)
+        for (var i = 1; i <= 4; i++)
         {
             flights.Add(InterpretFlightSimple(task, i, 150m));
         }

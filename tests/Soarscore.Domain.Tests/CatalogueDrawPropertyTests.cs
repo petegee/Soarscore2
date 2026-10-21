@@ -383,9 +383,8 @@ public class CatalogueDrawPropertyTests
         // regardless of which parameter its first phase's tasks resolve.
         foreach (var parameter in definition.Parameters.Where(p => p.DefaultValue is null))
         {
-            var value = parameter.AllowedValues.Length > 0
-                ? parameter.AllowedValues[0]
-                : parameter.Kind == MeasuredKind.Number ? MeasuredValue.Of(5m) : MeasuredValue.Of(false);
+            var fallback = parameter.Kind == MeasuredKind.Number ? MeasuredValue.Of(5m) : MeasuredValue.Of(false);
+            var value = parameter.AllowedValues.Length > 0 ? parameter.AllowedValues[0] : fallback;
 
             var bound = competition.BindParameter(parameter.Name, value, "cd", Now);
             bound.IsSuccess.Should().BeTrue($"{fileName}/{parameter.Name}: {bound.Code}");

@@ -29,21 +29,21 @@ namespace Soarscore.Infrastructure.Tests;
 
 public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16-alpine").Build();
-    private ServiceProvider? _provider;
+    private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:16-alpine").Build();
+    private ServiceProvider? provider;
 
-    public IEventStore EventStore => _provider!.GetRequiredService<IEventStore>();
+    public IEventStore EventStore => this.provider!.GetRequiredService<IEventStore>();
 
-    public IPeopleQuery PeopleQuery => _provider!.GetRequiredService<IPeopleQuery>();
+    public IPeopleQuery PeopleQuery => this.provider!.GetRequiredService<IPeopleQuery>();
 
-    public IClassLibraryQuery ClassLibraryQuery => _provider!.GetRequiredService<IClassLibraryQuery>();
+    public IClassLibraryQuery ClassLibraryQuery => this.provider!.GetRequiredService<IClassLibraryQuery>();
 
-    public ICompetitionsQuery CompetitionsQuery => _provider!.GetRequiredService<ICompetitionsQuery>();
+    public ICompetitionsQuery CompetitionsQuery => this.provider!.GetRequiredService<ICompetitionsQuery>();
 
     /// <summary>capture-a-score-steel-thread-plan.md WI-12 — the entry_index query port.</summary>
-    public IEntryQuery EntryQuery => _provider!.GetRequiredService<IEntryQuery>();
+    public IEntryQuery EntryQuery => this.provider!.GetRequiredService<IEntryQuery>();
 
-    private IDocumentStore DocumentStore => _provider!.GetRequiredService<IDocumentStore>();
+    private IDocumentStore DocumentStore => this.provider!.GetRequiredService<IDocumentStore>();
 
     public Task DropDocumentsAsync<TDocument>(CancellationToken cancellationToken)
         where TDocument : notnull =>
@@ -66,27 +66,27 @@ public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await _container.StartAsync();
+        await this.container.StartAsync();
 
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:Soarscore"] = _container.GetConnectionString(),
+                ["ConnectionStrings:Soarscore"] = this.container.GetConnectionString(),
             })
             .Build();
 
         var services = new ServiceCollection();
         services.AddSoarscoreInfrastructure(configuration, SoarscoreStore.Postgres);
-        _provider = services.BuildServiceProvider();
+        this.provider = services.BuildServiceProvider();
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (_provider is not null)
+        if (this.provider is not null)
         {
-            await _provider.DisposeAsync();
+            await this.provider.DisposeAsync();
         }
 
-        await _container.DisposeAsync();
+        await this.container.DisposeAsync();
     }
 }

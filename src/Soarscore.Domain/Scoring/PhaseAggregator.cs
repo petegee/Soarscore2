@@ -64,7 +64,7 @@ public static class PhaseAggregator
 
         foreach (var round in rounds)
         {
-            decimal roundTotal = 0m;
+            var roundTotal = 0m;
             foreach (var taskRound in round.TaskRounds)
             {
                 // Build a lookup key. We'll match by iterating allScores for ones
@@ -76,7 +76,7 @@ public static class PhaseAggregator
 
                 if (matching is not null)
                 {
-                    decimal contribution = taskRound.State == TaskRoundState.Annulled
+                    var contribution = taskRound.State == TaskRoundState.Annulled
                         ? 0m
                         : matching.Score;
 
@@ -103,8 +103,8 @@ public static class PhaseAggregator
         // against a partly-flown round: entry-absent task-rounds are omitted
         // from RoundData, so `All` over the present ones alone would call a
         // 1-of-3 round complete.
-        int declaredTaskRounds = Math.Max(1, phase.Rounds.TasksPerRound);
-        int completedRounds = rounds.Count(r =>
+        var declaredTaskRounds = Math.Max(1, phase.Rounds.TasksPerRound);
+        var completedRounds = rounds.Count(r =>
             r.TaskRounds.Length == declaredTaskRounds
             && r.TaskRounds.All(tr => tr.State == TaskRoundState.Complete));
 
@@ -143,7 +143,7 @@ public static class PhaseAggregator
         foreach (var policy in drops)
         {
             // Check rounds gate
-            bool roundsOk = !policy.ApplyWhenRoundsCompletedAtLeast.HasValue
+            var roundsOk = !policy.ApplyWhenRoundsCompletedAtLeast.HasValue
                          || completedRounds >= policy.ApplyWhenRoundsCompletedAtLeast.Value;
 
             if (!roundsOk)
@@ -153,11 +153,11 @@ public static class PhaseAggregator
             if (policy.Dimension == DropDimension.ByRound)
             {
                 // For ByRound: score each round, count how many have results.
-                int resultsCount = scores
+                var resultsCount = scores
                     .GroupBy(s => s.RoundOrdinal)
                     .Count(g => g.Sum(s => s.Score) != 0 || g.Any());  // rounds with any score
 
-                bool resultsOk = !policy.ApplyWhenResultsAtLeast.HasValue
+                var resultsOk = !policy.ApplyWhenResultsAtLeast.HasValue
                               || resultsCount >= policy.ApplyWhenResultsAtLeast.Value;
 
                 if (!resultsOk)
@@ -168,18 +168,10 @@ public static class PhaseAggregator
             }
             else // ByTask
             {
-                // Group scores by task code, check results gate per task code.
-                var byTask = scores.GroupBy(s => s.TaskCode).ToList();
-
-                // Each task code must meet the results gate independently.
-                // The rounds gate is phase-level (already checked).
-                bool resultsOk = !policy.ApplyWhenResultsAtLeast.HasValue
-                    || byTask.All(g => g.Count() >= policy.ApplyWhenResultsAtLeast.Value);
-
-                // Actually, re-reading Issue #8: the results gate is checked
-                // PER TASK CODE. But the drop applies per task code (some may
-                // apply, some may not). So we check per task code and drop
-                // only from those that meet the gate.
+                // The results gate is checked PER TASK CODE: the drop applies
+                // per task code (some may apply, some may not), so we check per
+                // task code and drop only from those that meet the gate. The
+                // rounds gate is phase-level (already checked).
                 if (policy.ApplyWhenResultsAtLeast.HasValue)
                 {
                     return ApplyByTaskDrop(scores, policy.DropCount,
@@ -194,7 +186,7 @@ public static class PhaseAggregator
         }
 
         // No policy matched — no drops.
-        decimal total = scores.Sum(s => s.Score);
+        var total = scores.Sum(s => s.Score);
         return (total, ImmutableArray<TaskRoundScore>.Empty);
     }
 
@@ -236,7 +228,7 @@ public static class PhaseAggregator
         var byTask = scores.GroupBy(s => s.TaskCode).ToList();
 
         var droppedList = ImmutableArray.CreateBuilder<TaskRoundScore>();
-        decimal remaining = 0m;
+        var remaining = 0m;
 
         foreach (var group in byTask)
         {

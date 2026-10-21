@@ -25,6 +25,8 @@
 // full suite staying green, not by a fact here.
 
 using AwesomeAssertions;
+using Soarscore.Acceptance.Tests.Support;
+using Soarscore.Acceptance.Tests.Support.Gliderscore;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
@@ -36,8 +38,6 @@ using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
-using Soarscore.Acceptance.Tests.Support;
-using Soarscore.Acceptance.Tests.Support.Gliderscore;
 using Xunit;
 
 namespace Soarscore.Acceptance.Tests;

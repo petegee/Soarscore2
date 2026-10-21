@@ -90,21 +90,21 @@ public sealed class ScoringTeamsSteps
     private static readonly (int Round, int Competitor)[] LastNine =
         [(4, 6), (3, 4), (1, 5), (4, 2), (3, 1), (3, 3), (4, 5), (3, 6), (4, 4)];
 
-    private CompetitionId _competitionId;
-    private int _rounds;
+    private CompetitionId competitionId;
+    private int rounds;
 
-    private readonly List<CompetitorId> _competitors = [];
-    private readonly Dictionary<CompetitorId, int> _ordinals = [];
+    private readonly List<CompetitorId> competitors = [];
+    private readonly Dictionary<CompetitorId, int> ordinals = [];
 
     // The classification input the verification oracle re-derives from: teams
     // in definition order, each member with their contribution eligibility —
     // exactly what the table Given posts and what the engine reads.
-    private readonly List<(string Name, List<(CompetitorId Ref, bool Contributes)> Members)> _teams = [];
-    private readonly Dictionary<string, ScoringTeamId> _teamRefs = [];
+    private readonly List<(string Name, List<(CompetitorId Ref, bool Contributes)> Members)> teams = [];
+    private readonly Dictionary<string, ScoringTeamId> teamRefs = [];
 
-    private (CompetitorId A, CompetitorId B) _protectedPair;
+    private (CompetitorId A, CompetitorId B) protectedPair;
 
-    private readonly Dictionary<(int Round, int Group), GroupId> _groupIds = [];
+    private readonly Dictionary<(int Round, int Group), GroupId> groupIds = [];
 
     // One standings-plus-leaderboard read per capture, recorded by the When
     // steps and verified by the Then steps — "available and correct after each
@@ -116,11 +116,11 @@ public sealed class ScoringTeamsSteps
         CompetitionScoreView Leaderboard,
         TeamStandingsView Standings);
 
-    private readonly List<StandingsSnapshot> _snapshots = [];
+    private readonly List<StandingsSnapshot> snapshots = [];
 
     // The derived section as it stood when the field completed — the frozen
     // half's mirror for the declared-vs-derived comparison after finalisation.
-    private TeamClassificationResult? _finishedStandings;
+    private TeamClassificationResult? finishedStandings;
 
     // ---------------------------------------------------------------- Given
 
@@ -134,7 +134,7 @@ public sealed class ScoringTeamsSteps
         // hyphen-free per-scenario slug the other Steps classes use to keep
         // scenarios sharing one database from colliding.
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"Teams Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
@@ -145,9 +145,9 @@ public sealed class ScoringTeamsSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
-            _ordinals[competitorId] = i + 1;
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
+            this.ordinals[competitorId] = i + 1;
         }
     }
 
@@ -163,12 +163,12 @@ public sealed class ScoringTeamsSteps
         foreach (var row in table.Rows)
         {
             var name = row["team"];
-            if (!_teamRefs.TryGetValue(name, out var teamRef))
+            if (!this.teamRefs.TryGetValue(name, out var teamRef))
             {
                 teamRef = await ApiClient.PostCommandAsync<ScoringTeamId>(
-                    Client, "/define-scoring-team", new DefineScoringTeam(_competitionId, name));
-                _teamRefs[name] = teamRef;
-                _teams.Add((name, []));
+                    Client, "/define-scoring-team", new DefineScoringTeam(this.competitionId, name));
+                this.teamRefs[name] = teamRef;
+                this.teams.Add((name, []));
             }
 
             var competitorRef = Competitor(int.Parse(row["competitor"], CultureInfo.InvariantCulture));
@@ -176,9 +176,9 @@ public sealed class ScoringTeamsSteps
 
             await ApiClient.PostCommandAsync<CompetitionId>(
                 Client, "/assign-scoring-team-membership",
-                new AssignScoringTeamMembership(_competitionId, competitorRef, teamRef, contributes));
+                new AssignScoringTeamMembership(this.competitionId, competitorRef, teamRef, contributes));
 
-            _teams.Single(t => t.Name == name).Members.Add((competitorRef, contributes));
+            this.teams.Single(t => t.Name == name).Members.Add((competitorRef, contributes));
         }
     }
 
@@ -192,7 +192,7 @@ public sealed class ScoringTeamsSteps
         // declares, and the standings verification asserts it on every read.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/configure-team-classification",
-            new ConfigureTeamClassification(_competitionId, Enabled: true, By: "the contest director"));
+            new ConfigureTeamClassification(this.competitionId, Enabled: true, By: "the contest director"));
     }
 
     // Membership edits are refused once a phase exists (the
@@ -205,25 +205,25 @@ public sealed class ScoringTeamsSteps
     public async Task GivenAProtectionGroupPairsCompetitors(int aOrdinal, int bOrdinal)
     {
         var groupRef = await ApiClient.PostCommandAsync<ProtectionGroupId>(
-            Client, "/define-protection-group", new DefineProtectionGroup(_competitionId, "Helper pair"));
+            Client, "/define-protection-group", new DefineProtectionGroup(this.competitionId, "Helper pair"));
 
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/add-protection-group-member",
-            new AddProtectionGroupMember(_competitionId, Competitor(aOrdinal), groupRef));
+            new AddProtectionGroupMember(this.competitionId, Competitor(aOrdinal), groupRef));
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/add-protection-group-member",
-            new AddProtectionGroupMember(_competitionId, Competitor(bOrdinal), groupRef));
+            new AddProtectionGroupMember(this.competitionId, Competitor(bOrdinal), groupRef));
 
-        _protectedPair = (Competitor(aOrdinal), Competitor(bOrdinal));
+        this.protectedPair = (Competitor(aOrdinal), Competitor(bOrdinal));
     }
 
     [Given(@"^the preliminary phase is drawn for (\d+) rounds and accepted$")]
     public async Task GivenThePreliminaryPhaseIsDrawnForRoundsAndAccepted(int rounds)
     {
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, rounds));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
         // D4: flying starts at acceptance, not at the draw.
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
-        _rounds = rounds;
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
+        this.rounds = rounds;
     }
 
     // ----------------------------------------------------------------- When
@@ -243,14 +243,14 @@ public sealed class ScoringTeamsSteps
         // F5J's validity gate counts rounds "flown to a result" — a round is
         // one only when its task-round is complete, so the CD closes each
         // before finalising (the ClosingACompetitionSteps precedent).
-        for (var roundOrdinal = 1; roundOrdinal <= _rounds; roundOrdinal++)
+        for (var roundOrdinal = 1; roundOrdinal <= this.rounds; roundOrdinal++)
         {
             await ApiClient.PostCommandAsync<CompetitionId>(
-                Client, "/complete-task-round", new CompleteTaskRound(_competitionId, 0, roundOrdinal, 1));
+                Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, roundOrdinal, 1));
         }
 
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/finalise-competition", new FinaliseCompetition(_competitionId, "the contest director"));
+            Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "the contest director"));
     }
 
     // ----------------------------------------------------------------- Then
@@ -264,7 +264,7 @@ public sealed class ScoringTeamsSteps
     public async Task ThenTheProtectionDiagnosticsNameThePairedCompetitorsInAllRounds(int rounds)
     {
         var view = await ApiClient.GetAsync<DrawProtectionDiagnosticsView>(
-            Client, new Uri($"/draw-diagnostics?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+            Client, new Uri($"/draw-diagnostics?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         view.Violations.Should().HaveCount(rounds);
         view.Violations.Select(v => v.RoundOrdinal).Should().Equal(Enumerable.Range(1, rounds));
@@ -275,7 +275,7 @@ public sealed class ScoringTeamsSteps
             violation.TaskRoundOrdinal.Should().Be(1);
             violation.GroupOrdinal.Should().Be(1);
             new HashSet<CompetitorId> { violation.CompetitorA, violation.CompetitorB }
-                .Should().BeEquivalentTo([_protectedPair.A, _protectedPair.B]);
+                .Should().BeEquivalentTo([this.protectedPair.A, this.protectedPair.B]);
         }
     }
 
@@ -304,9 +304,9 @@ public sealed class ScoringTeamsSteps
     [Then(@"^every standings read (?:so far|after every capture) has matched the scores present at its moment$")]
     public void ThenEveryStandingsReadHasMatchedTheScoresPresentAtItsMoment()
     {
-        _snapshots.Should().NotBeEmpty();
+        this.snapshots.Should().NotBeEmpty();
 
-        foreach (var snapshot in _snapshots)
+        foreach (var snapshot in this.snapshots)
         {
             snapshot.Standings.Derived.Should().NotBeNull(
                 "capture {0} (round {1}, competitor {2}) must leave the standings readable (NFR-4)",
@@ -335,10 +335,10 @@ public sealed class ScoringTeamsSteps
         // The individual ladder the classification is downstream of: 4 rounds,
         // each 2 x flightTime (competitor 1's 500 wins every completed round),
         // no drop (F5J's drop needs 5 completed rounds) — aggregate 8 x time.
-        leaderboard.Scores.Should().HaveCount(_competitors.Count);
+        leaderboard.Scores.Should().HaveCount(this.competitors.Count);
         foreach (var score in leaderboard.Scores)
         {
-            var ordinal = _ordinals[score.CompetitorRef];
+            var ordinal = this.ordinals[score.CompetitorRef];
             score.Disqualified.Should().BeFalse();
             score.Score.Should().Be(8m * FlightTimes[ordinal - 1]);
             score.Placing.Should().Be(ordinal);
@@ -384,7 +384,7 @@ public sealed class ScoringTeamsSteps
             new { CompetitorRef = Competitor(6), State = TeamContributionState.Contributor },
         ]);
 
-        _finishedStandings = derived;
+        this.finishedStandings = derived;
 
         // And the independent re-derivation still agrees with all of it.
         VerifyDerived(derived, leaderboard, "the finished standings");
@@ -432,7 +432,7 @@ public sealed class ScoringTeamsSteps
         // and the re-derivation still lands on it — the declared-vs-derived
         // read shows a divergence only when a correction lands after the fact,
         // and none has here.
-        standings.Derived.Should().BeEquivalentTo(_finishedStandings, o => o.WithStrictOrdering());
+        standings.Derived.Should().BeEquivalentTo(this.finishedStandings, o => o.WithStrictOrdering());
     }
 
     // --------------------------------------------------------------- helpers
@@ -444,7 +444,7 @@ public sealed class ScoringTeamsSteps
             var groupId = await ResolveGroupIdAsync(roundOrdinal);
             var entryId = await ApiClient.PostCommandAsync<EntryId>(
                 Client, "/open-entry",
-                new OpenEntry(_competitionId, 0, roundOrdinal, 1, groupId, Competitor(competitorOrdinal)));
+                new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupId, Competitor(competitorOrdinal)));
 
             await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
 
@@ -459,8 +459,8 @@ public sealed class ScoringTeamsSteps
             // The NFR-4 read, right after the capture: whatever the standings
             // say now must be the classification of whatever the leaderboard
             // says now. Both are recorded; the Then steps verify every one.
-            _snapshots.Add(new StandingsSnapshot(
-                _snapshots.Count + 1,
+            this.snapshots.Add(new StandingsSnapshot(
+                this.snapshots.Count + 1,
                 roundOrdinal,
                 competitorOrdinal,
                 await LeaderboardAsync(),
@@ -468,23 +468,23 @@ public sealed class ScoringTeamsSteps
         }
     }
 
-    private CompetitorId Competitor(int ordinal) => _competitors[ordinal - 1];
+    private CompetitorId Competitor(int ordinal) => this.competitors[ordinal - 1];
 
     private async Task<CompetitionScoreView> LeaderboardAsync() =>
-        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private async Task<TeamStandingsView> StandingsAsync() =>
-        await ApiClient.GetAsync<TeamStandingsView>(Client, new Uri($"/competition-team-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        await ApiClient.GetAsync<TeamStandingsView>(Client, new Uri($"/competition-team-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private async Task<GroupId> ResolveGroupIdAsync(int roundOrdinal)
     {
         var key = (roundOrdinal, 1);
-        if (_groupIds.TryGetValue(key, out var cached))
+        if (this.groupIds.TryGetValue(key, out var cached))
         {
             return cached;
         }
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         var group = round.TaskRounds.Single().Groups.Single();
@@ -493,9 +493,9 @@ public sealed class ScoringTeamsSteps
         // group per round — asserted rather than assumed, because every
         // expected value (normalisation per group, the inseparable protected
         // pair, the literal final table) relies on this shape.
-        group.CompetitorRefs.Should().HaveCount(_competitors.Count);
+        group.CompetitorRefs.Should().HaveCount(this.competitors.Count);
 
-        _groupIds[key] = group.Id;
+        this.groupIds[key] = group.Id;
         return group.Id;
     }
 
@@ -522,7 +522,7 @@ public sealed class ScoringTeamsSteps
 
         var standings = new List<TeamStanding>();
 
-        foreach (var (name, members) in _teams)
+        foreach (var (name, members) in this.teams)
         {
             // A member counts only when the leaderboard carries their score
             // (an aggregate — absent until their first captured coordinate),
@@ -576,7 +576,7 @@ public sealed class ScoringTeamsSteps
 
             standings.Add(new TeamStanding
             {
-                TeamRef = _teamRefs[name],
+                TeamRef = this.teamRefs[name],
                 Name = name,
                 Total = chosen.Sum(c => c.Score),
                 Placing = 0, // assigned below, shared-place convention
@@ -639,11 +639,11 @@ public sealed class ScoringTeamsSteps
         // Shared places: teams equal on every rung share the place, and the
         // next place skips the group size — RankingEngine's own convention.
         var placedStandings = new List<TeamStanding>(standings.Count);
-        int place = 1;
-        int i = 0;
+        var place = 1;
+        var i = 0;
         while (i < standings.Count)
         {
-            int j = i + 1;
+            var j = i + 1;
             while (j < standings.Count && SameRungs(standings[i], standings[j]))
             {
                 j++;

@@ -206,8 +206,8 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
 
         var g = view.Groups.Single();
         g.ExpectedCompetitorRefs.Should().HaveCount(6);
-        g.NotRecordedCompetitorRefs.Should().Equal([competitors[5]]);
-        g.RecordedWithoutFlightCompetitorRefs.Should().Equal([competitors[4]]);
+        g.NotRecordedCompetitorRefs.Should().Equal(competitors[5]);
+        g.RecordedWithoutFlightCompetitorRefs.Should().Equal(competitors[4]);
         g.MetricGaps.Should().BeEmpty();
     }
 
@@ -243,7 +243,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
         // (add-recorded-predicate.md WI-3: its absence is the gate's false —
         // 5.5.11.7 e zero, not a pend) and the assumed flags; only the
         // ordinary unassumed referenced metric is awaited.
-        flightGaps.AwaitingCapture.Should().Equal(["landingDistance"]);
+        flightGaps.AwaitingCapture.Should().Equal("landingDistance");
     }
 
     // ---- 4. Withdrawal after recording removes them everywhere --------------
@@ -297,7 +297,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
 
         var g = view.Groups.Single();
         g.ExpectedCompetitorRefs.Should().Equal(group.CompetitorRefs); // annulment is not withdrawal
-        g.NotRecordedCompetitorRefs.Should().Equal([competitors[3]]);
+        g.NotRecordedCompetitorRefs.Should().Equal(competitors[3]);
         g.MetricGaps.Should().BeEmpty();
     }
 
@@ -307,7 +307,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
     public async Task Asking_about_one_group_of_two_returns_exactly_that_group()
     {
         // MinPerGroup 6 with a 12-pilot field draws two groups per round.
-        var (competitionId, competitors) = await SetUpAsync(fixture, "group-filter", 12, 1);
+        var (competitionId, _) = await SetUpAsync(fixture, "group-filter", 12, 1);
 
         var getHandler = new GetCompetitionHandler(fixture.EventStore);
         var fetched = await getHandler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);

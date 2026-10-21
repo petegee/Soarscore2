@@ -11,8 +11,8 @@
 // dispatch message — no separate Api-layer DTO (GetPerson.cs's precedent).
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Queries.People;
 using Soarscore.Application.Common.PilotGroups;
+using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;

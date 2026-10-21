@@ -35,12 +35,12 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
-    private string? _classContentHash;
-    private CompetitionId _competitionId;
-    private readonly List<CompetitorId> _competitors = [];
-    private EntryId _entryId;
-    private HttpResponseMessage? _rawResponse;
-    private readonly DrawAcceptanceState _state = state;
+    private string? classContentHash;
+    private CompetitionId competitionId;
+    private readonly List<CompetitorId> competitors = [];
+    private EntryId entryId;
+    private HttpResponseMessage? rawResponse;
+    private readonly DrawAcceptanceState state = state;
 
     // ---------------------------------------------------------------- Given
 
@@ -48,7 +48,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     public async Task GivenAPublishedF5JRulebookForDrawAcceptance()
     {
         var definition = ResolveF5J();
-        _classContentHash = await ApiClient.PostCommandAsync<string>(
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
     }
 
@@ -56,12 +56,12 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     public async Task GivenADrawAcceptanceCompetitionWithRegisteredCompetitors(int count)
     {
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition(
                 $"Draw Acceptance {slug}", "Taupo",
-                new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), _classContentHash!));
+                new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
         for (var i = 0; i < count; i++)
         {
@@ -69,14 +69,14 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
 
         // lane-assignment.md WI-8: the shared Givens publish their scenario
         // state for the Binding classes composing them (see class header).
-        _state.CompetitionId = _competitionId;
-        _state.Competitors = _competitors;
+        this.state.CompetitionId = this.competitionId;
+        this.state.Competitors = this.competitors;
     }
 
     [Given(@"^its preliminary phase has been drawn for review$")]
@@ -98,7 +98,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     public async Task GivenAnEntryHasBeenOpenedAndAFlightRecorded(int competitorOrdinal, int roundOrdinal, int groupOrdinal)
     {
         await OpenEntryAsync(competitorOrdinal, roundOrdinal, groupOrdinal);
-        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(_entryId, 1));
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(this.entryId, 1));
     }
 
     // ----------------------------------------------------------------- When
@@ -110,15 +110,15 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     [When(@"^the contest director rejects the draw because ""(.+)""$")]
     public async Task WhenTheContestDirectorRejectsTheDrawBecause(string reason)
     {
-        _rawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/reject-draw", new RejectDraw(_competitionId, reason));
-        _rawResponse.EnsureSuccessStatusCode();
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/reject-draw", new RejectDraw(this.competitionId, reason));
+        this.rawResponse.EnsureSuccessStatusCode();
     }
 
     [When(@"^the contest director tries to reject the draw because ""(.+)""$")]
     public async Task WhenTheContestDirectorTriesToRejectTheDrawBecause(string reason) =>
-        _rawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/reject-draw", new RejectDraw(_competitionId, reason));
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/reject-draw", new RejectDraw(this.competitionId, reason));
 
     [When(@"^a latecomer registers while no draw stands$")]
     public async Task WhenALatecomerRegistersWhileNoDrawStands()
@@ -131,8 +131,8 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
             Client, "/register-person",
             new RegisterPerson("Late Arrival", new ContactDetails { Email = $"late-{slug}@example.com" }, null));
         var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-            Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-        _competitors.Add(competitorId);
+            Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+        this.competitors.Add(competitorId);
     }
 
     [When(@"^the contest director redraws the preliminary phase$")]
@@ -141,7 +141,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 
     [When(@"^the scorer tries to open an entry for competitor (\d+) in round (\d+), group (\d+)$")]
     public async Task WhenTheScorerTriesToOpenAnEntry(int competitorOrdinal, int roundOrdinal, int groupOrdinal) =>
-        _rawResponse = await PostOpenEntryRawAsync(competitorOrdinal, roundOrdinal, groupOrdinal);
+        this.rawResponse = await PostOpenEntryRawAsync(competitorOrdinal, roundOrdinal, groupOrdinal);
 
     [When(@"^the scorer now opens an entry for competitor (\d+) in round (\d+), group (\d+)$")]
     public async Task WhenTheScorerNowOpensAnEntry(int competitorOrdinal, int roundOrdinal, int groupOrdinal) =>
@@ -153,7 +153,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         // Withdrawal stays ungated forever — accepted draw or not (D6).
         await ApiClient.PostCommandAsync<CompetitorId>(
             Client, "/withdraw-competitor",
-            new WithdrawCompetitor(_competitionId, _competitors[competitorOrdinal - 1]));
+            new WithdrawCompetitor(this.competitionId, this.competitors[competitorOrdinal - 1]));
     }
 
     // ----------------------------------------------------------------- Then
@@ -167,8 +167,8 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 
         // Read model: the summary's State moved with acceptance (D8).
         var summaries = await ApiClient.GetAsync<IReadOnlyList<CompetitionSummary>>(
-            Client, new Uri($"/competitions?classContentHash={_classContentHash}", UriKind.RelativeOrAbsolute));
-        summaries.Single(s => s.Id == _competitionId).State.Should().Be("accepted");
+            Client, new Uri($"/competitions?classContentHash={this.classContentHash}", UriKind.RelativeOrAbsolute));
+        summaries.Single(s => s.Id == this.competitionId).State.Should().Be("accepted");
     }
 
     [Then(@"^the redrawn field holds (\d+) competitors$")]
@@ -185,32 +185,32 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 
         placed.Length.Should().Be(expected);
         placed.Distinct().Count().Should().Be(expected);
-        placed.Should().BeSubsetOf(_competitors);
+        placed.Should().BeSubsetOf(this.competitors);
     }
 
     [Then(@"^the rejection is refused because entries exist against the phase$")]
     public async Task ThenTheRejectionIsRefusedBecauseEntriesExistAgainstThePhase()
     {
-        _rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
-        (await ReadProblemTitleAsync(_rawResponse)).Should().Be("rejectDraw.entriesExist");
+        this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+        (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("rejectDraw.entriesExist");
     }
 
     [Then(@"^the open is refused because the draw is not yet accepted$")]
     public async Task ThenTheOpenIsRefusedBecauseTheDrawIsNotYetAccepted()
     {
-        _rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
-        (await ReadProblemTitleAsync(_rawResponse)).Should().Be("entry.drawNotAccepted");
+        this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+        (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("entry.drawNotAccepted");
     }
 
     [Then(@"^that entry appears in the index for round (\d+), group (\d+)$")]
     public async Task ThenThatEntryAppearsInTheIndexForRoundGroup(int roundOrdinal, int groupOrdinal)
     {
         var groupId = await ResolveGroupIdAsync(roundOrdinal, groupOrdinal);
-        var url = $"/entries?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1&groupRef={groupId.Value}";
+        var url = $"/entries?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1&groupRef={groupId.Value}";
 
         var matches = await ApiClient.GetAsync<IReadOnlyList<EntrySummary>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
 
-        matches.Should().ContainSingle(e => e.Id == _entryId);
+        matches.Should().ContainSingle(e => e.Id == this.entryId);
     }
 
     [Then(@"^the competition still reads as having an accepted draw$")]
@@ -224,14 +224,14 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     // ------------------------------------------------------------ Helpers
 
     private async Task DrawAsync(int rounds) =>
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, rounds));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
 
     private async Task AcceptAsync() =>
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
     private async Task OpenEntryAsync(int competitorOrdinal, int roundOrdinal, int groupOrdinal)
     {
-        _entryId = await ApiClient.PostCommandAsync<EntryId>(
+        this.entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", await BuildOpenEntryAsync(competitorOrdinal, roundOrdinal, groupOrdinal));
     }
 
@@ -240,8 +240,8 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
             Client, "/open-entry", await BuildOpenEntryAsync(competitorOrdinal, roundOrdinal, groupOrdinal));
 
     private async Task<OpenEntry> BuildOpenEntryAsync(int competitorOrdinal, int roundOrdinal, int groupOrdinal) =>
-        new(_competitionId, 0, roundOrdinal, 1, await ResolveGroupIdAsync(roundOrdinal, groupOrdinal),
-            _competitors[competitorOrdinal - 1]);
+        new(this.competitionId, 0, roundOrdinal, 1, await ResolveGroupIdAsync(roundOrdinal, groupOrdinal),
+            this.competitors[competitorOrdinal - 1]);
 
     private async Task<GroupId> ResolveGroupIdAsync(int roundOrdinal, int groupOrdinal)
     {
@@ -251,7 +251,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     }
 
     private async Task<CompetitionView> CompetitionViewAsync() =>
-        await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)
     {

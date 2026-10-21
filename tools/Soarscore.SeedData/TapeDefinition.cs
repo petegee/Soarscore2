@@ -81,13 +81,13 @@ internal sealed record TapeDefinition
 /// </summary>
 internal sealed class TapeMarks
 {
-    private readonly ImmutableArray<TapeMark>.Builder _marks = ImmutableArray.CreateBuilder<TapeMark>();
+    private readonly ImmutableArray<TapeMark>.Builder marks = ImmutableArray.CreateBuilder<TapeMark>();
 
     private TapeMarks(decimal upTo, decimal reading)
     {
         if (upTo <= 0)
             throw new InvalidOperationException($"tape-mark: first UpTo must be positive, was {upTo}.");
-        _marks.Add(new TapeMark(upTo, reading));
+        this.marks.Add(new TapeMark(upTo, reading));
     }
 
     public static TapeMarks UpTo(decimal upTo, decimal reading) => new(upTo, reading);
@@ -96,10 +96,10 @@ internal sealed class TapeMarks
     {
         if (upTo <= 0)
             throw new InvalidOperationException($"tape-mark: UpTo must be positive, was {upTo}.");
-        if (upTo <= _marks[^1].UpTo)
+        if (upTo <= this.marks[^1].UpTo)
             throw new InvalidOperationException(
-                $"tape-mark: marks must ascend, was {_marks[^1].UpTo} then {upTo}.");
-        _marks.Add(new TapeMark(upTo, reading));
+                $"tape-mark: marks must ascend, was {this.marks[^1].UpTo} then {upTo}.");
+        this.marks.Add(new TapeMark(upTo, reading));
         return this;
     }
 
@@ -113,13 +113,13 @@ internal sealed class TapeMarks
 
     private ImmutableArray<TapeMark> Close(decimal? offTapeReading)
     {
-        var readings = _marks.Select(m => m.Reading).ToArray();
+        var readings = this.marks.Select(m => m.Reading).ToArray();
         if (readings.Distinct().Count() != readings.Length)
             throw new InvalidOperationException("tape-mark: readings must be distinct — inversion needs them.");
         if (offTapeReading is not null && readings.Contains(offTapeReading.Value))
             throw new InvalidOperationException(
                 $"tape-mark: off-tape reading {offTapeReading} repeats a mark's reading.");
-        return _marks.ToImmutable();
+        return this.marks.ToImmutable();
     }
 }
 

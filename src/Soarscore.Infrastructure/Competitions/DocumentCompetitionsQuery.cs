@@ -18,7 +18,7 @@ public sealed class DocumentCompetitionsQuery(IDocumentSessionFactory sessions) 
     public async Task<IReadOnlyList<CompetitionSummary>> SearchAsync(DateOnly? onOrAfter, string? classContentHash, CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();
-        IQueryable<CompetitionSummary> query = session.Query<CompetitionSummary>();
+        var query = session.Query<CompetitionSummary>();
 
         if (onOrAfter is not null)
         {

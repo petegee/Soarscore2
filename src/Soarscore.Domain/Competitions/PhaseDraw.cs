@@ -106,7 +106,8 @@ public static class PhaseDraw
             .Select(pair => PairKey(pair.A, pair.B))
             .ToHashSet();
 
-        for (var violationBudget = 0; ; violationBudget++)
+        var violationBudget = 0;
+        while (true)
         {
             var pairCount = new Dictionary<(CompetitorId, CompetitorId), int>();
             var rounds = ImmutableArray.CreateBuilder<ImmutableArray<ImmutableArray<CompetitorId>>>(minPerGroupByRound.Length);
@@ -142,6 +143,8 @@ public static class PhaseDraw
             {
                 return rounds.MoveToImmutable();
             }
+
+            violationBudget++;
         }
     }
 
@@ -267,22 +270,9 @@ public static class PhaseDraw
 
         foreach (var combo in Combinations(unplaced, size))
         {
-            if (forbiddenInThisGroup is not null)
+            if (forbiddenInThisGroup is not null && combo.Any(member => forbiddenInThisGroup.Contains(member)))
             {
-                var touchesBoundary = false;
-                foreach (var member in combo)
-                {
-                    if (forbiddenInThisGroup.Contains(member))
-                    {
-                        touchesBoundary = true;
-                        break;
-                    }
-                }
-
-                if (touchesBoundary)
-                {
-                    continue;
-                }
+                continue;
             }
 
             var worst = 0;

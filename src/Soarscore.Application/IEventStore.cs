@@ -21,22 +21,22 @@ public readonly record struct ExpectedVersion
 {
     private enum Kind { Any, NoStream, Exact }
 
-    private readonly Kind _kind;
+    private readonly Kind kind;
 
     private ExpectedVersion(Kind kind, long version)
     {
-        _kind = kind;
+        this.kind = kind;
         Version = version;
     }
 
     /// <summary>The version being appended after, meaningful only when this is <see cref="Exact"/>.</summary>
     public long Version { get; }
 
-    public bool IsAny => _kind == Kind.Any;
+    public bool IsAny => this.kind == Kind.Any;
 
-    public bool IsNoStream => _kind == Kind.NoStream;
+    public bool IsNoStream => this.kind == Kind.NoStream;
 
-    public bool IsExact => _kind == Kind.Exact;
+    public bool IsExact => this.kind == Kind.Exact;
 
     /// <summary>No concurrency check — the caller does not care what else has happened to the stream.</summary>
     public static ExpectedVersion Any { get; } = new(Kind.Any, default);

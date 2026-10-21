@@ -16,8 +16,8 @@
 
 using System.Text.Json;
 using AwesomeAssertions;
-using Xunit;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
+using Xunit;
 
 namespace Soarscore.Acceptance.Tests;
 
@@ -673,7 +673,7 @@ public sealed class ExactDivergenceContractTests
                 : []),
             new PilotsTable([])),
         ScoresRaw: new ScoresRawFile([]),
-        ExpectedScores: new ExpectedScoresFile([]),
+        ExpectedScores: new ExpectedScoresFile(new Dictionary<string, ExpectedCell>()),
         ExpectedResult: new ExpectedResultFile([]),
         Divergences: [],
         Definition: null!);
@@ -733,7 +733,7 @@ public sealed class ExactDivergenceContractTests
             Triage: new TriageTable(useTeams, null, nbrForTeamScore)),
         Entries: new EntriesFile(new CompPilotsTable([]), new PilotsTable([])),
         ScoresRaw: new ScoresRawFile([]),
-        ExpectedScores: new ExpectedScoresFile([]),
+        ExpectedScores: new ExpectedScoresFile(new Dictionary<string, ExpectedCell>()),
         ExpectedResult: new ExpectedResultFile([]),
         Divergences: divergences,
         Definition: null!);

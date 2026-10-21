@@ -312,7 +312,7 @@ public class BindParameterPropertyTests
             .Where(c => c.Definition.Phases.Any(phase => phase.Tasks.Any(task => task.Group?.MinPerGroup is NumberOrParam.Ref)))
             .ToImmutableArray();
 
-        discovered.Select(c => c.FileName).Should().BeEquivalentTo(["40-f5k", "60-f5l", "80-nz-m-ales200", "85d-nz-f5k-ndc"]);
+        discovered.Select(c => c.FileName).Should().BeEquivalentTo("40-f5k", "60-f5l", "80-nz-m-ales200", "85d-nz-f5k-ndc");
 
         foreach (var seedClass in discovered)
         {
@@ -376,8 +376,10 @@ public class BindParameterPropertyTests
             var lastUnscopedIndex = -1;
             for (var i = 0; i < entries.Length; i++)
             {
-                if (entries[i].kind == 1) lastScopedIndex = i;
-                if (entries[i].kind == 0) lastUnscopedIndex = i;
+                if (entries[i].kind == 1)
+                    lastScopedIndex = i;
+                if (entries[i].kind == 0)
+                    lastUnscopedIndex = i;
             }
 
             if (lastScopedIndex >= 0)

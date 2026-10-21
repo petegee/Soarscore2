@@ -67,7 +67,7 @@ public static class AuthApi
         var body = await response.Content.ReadAsStringAsync();
         using var document = System.Text.Json.JsonDocument.Parse(body);
         return document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
-            && document.RootElement.TryGetProperty("warnings", out var warningsElement)
+            && document.RootElement.TryGetProperty("warnings", out _)
                 ? System.Text.Json.JsonSerializer.Deserialize<T>(
                     document.RootElement.GetProperty("value").GetRawText(), ApiClient.Options)!
                 : System.Text.Json.JsonSerializer.Deserialize<T>(body, ApiClient.Options)!;

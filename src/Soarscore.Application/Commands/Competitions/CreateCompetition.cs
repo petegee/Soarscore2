@@ -17,11 +17,11 @@
 // by grep) — EvaluatorVersion below is a simple stable literal for this
 // thread; choosing its real long-term source is a separate decision.
 
+using Soarscore.Application.Auth;
 using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Application.Auth;
 
 namespace Soarscore.Application.Commands.Competitions;
 

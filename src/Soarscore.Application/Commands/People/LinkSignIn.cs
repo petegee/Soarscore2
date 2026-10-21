@@ -38,8 +38,8 @@
 // shape the gate exists for.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Queries.People;
 using Soarscore.Application.Common.People;
+using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
 

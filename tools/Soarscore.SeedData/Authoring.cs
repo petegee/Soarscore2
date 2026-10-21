@@ -32,17 +32,17 @@ namespace Soarscore.SeedData;
 /// </summary>
 internal sealed class Bands
 {
-    private readonly ImmutableArray<Band>.Builder _bands = ImmutableArray.CreateBuilder<Band>();
-    private NumberOrParam? _cursor;
+    private readonly ImmutableArray<Band>.Builder bands = ImmutableArray.CreateBuilder<Band>();
+    private NumberOrParam? cursor;
 
-    private Bands(NumberOrParam? start) => _cursor = start;
+    private Bands(NumberOrParam? start) => this.cursor = start;
 
     /// <summary>The notation's <c>any..&lt;to&gt;</c> — a first band unbounded below.</summary>
     public static Bands Below(NumberOrParam to, decimal rate)
     {
         var list = new Bands(null);
-        list._bands.Add(new Band(null, to, rate));
-        list._cursor = to;
+        list.bands.Add(new Band(null, to, rate));
+        list.cursor = to;
         return list;
     }
 
@@ -51,16 +51,16 @@ internal sealed class Bands
 
     public Bands UpTo(NumberOrParam to, decimal rate)
     {
-        _bands.Add(new Band(_cursor, to, rate));
-        _cursor = to;
+        this.bands.Add(new Band(this.cursor, to, rate));
+        this.cursor = to;
         return this;
     }
 
     /// <summary>The notation's <c>&lt;b&gt;..any</c> — closes the list, unbounded above.</summary>
     public ImmutableArray<Band> Rest(decimal rate)
     {
-        _bands.Add(new Band(_cursor, null, rate));
-        return _bands.ToImmutable();
+        this.bands.Add(new Band(this.cursor, null, rate));
+        return this.bands.ToImmutable();
     }
 }
 
@@ -69,32 +69,32 @@ internal sealed class Bands
 /// <summary>The notation's lookup block. Rows ascend; only the last may be unbounded.</summary>
 internal sealed class Rows
 {
-    private readonly ImmutableArray<LookupRow>.Builder _rows = ImmutableArray.CreateBuilder<LookupRow>();
+    private readonly ImmutableArray<LookupRow>.Builder rows = ImmutableArray.CreateBuilder<LookupRow>();
 
     private Rows() { }
 
     public static Rows UpTo(decimal upTo, decimal points)
     {
         var list = new Rows();
-        list._rows.Add(new LookupRow(upTo, points));
+        list.rows.Add(new LookupRow(upTo, points));
         return list;
     }
 
     public Rows ThenUpTo(decimal upTo, decimal points)
     {
-        _rows.Add(new LookupRow(upTo, points));
+        this.rows.Add(new LookupRow(upTo, points));
         return this;
     }
 
     /// <summary>The notation's <c>any -&gt; &lt;pts&gt;</c> — the unbounded final row.</summary>
     public ImmutableArray<LookupRow> Rest(decimal points)
     {
-        _rows.Add(new LookupRow(null, points));
-        return _rows.ToImmutable();
+        this.rows.Add(new LookupRow(null, points));
+        return this.rows.ToImmutable();
     }
 
     /// <summary>Close the list with a bounded final row.</summary>
-    public ImmutableArray<LookupRow> End() => _rows.ToImmutable();
+    public ImmutableArray<LookupRow> End() => this.rows.ToImmutable();
 }
 
 // --------------------------------------------------------------------- metrics
@@ -182,6 +182,14 @@ internal static class Predicate
 
     public static Comparison GreaterThanOrEqual(string metric, decimal value) => Cmp(metric, Comparator.GreaterOrEqual, value);
 
+    /// <summary>A comparison whose right-hand side is another metric.</summary>
+    public static Comparison GreaterThanOrEqual(string metric, string otherMetric) => new()
+    {
+        LeftMetricRef = metric,
+        Op = Comparator.GreaterOrEqual,
+        RightMetricRef = otherMetric,
+    };
+
     public static Comparison Equal(string metric, decimal value) => Cmp(metric, Comparator.EqualTo, value);
 
     /// <summary>A flag comparison — <c>&lt;metric&gt; == true|false</c>.</summary>
@@ -194,14 +202,6 @@ internal static class Predicate
 
     /// <summary>Presence-gated validity — <c>recorded(<metric>)</c> (kanban/completed/add-recorded-predicate.md): the flight zeroes when no measurement is recorded (5.5.11.7 e "the AMRT does not record any Start Height data").</summary>
     public static IsRecorded IsRecorded(string metric) => new() { MetricRef = metric };
-
-    /// <summary>A comparison whose right-hand side is another metric.</summary>
-    public static Comparison GreaterThanOrEqual(string metric, string otherMetric) => new()
-    {
-        LeftMetricRef = metric,
-        Op = Comparator.GreaterOrEqual,
-        RightMetricRef = otherMetric,
-    };
 
     /// <summary>AllOf is 2..*; the signature is what says so.</summary>
     public static AllOf All(Domain.PublishedClassDefinition.Predicate first, Domain.PublishedClassDefinition.Predicate second, params Domain.PublishedClassDefinition.Predicate[] rest) =>

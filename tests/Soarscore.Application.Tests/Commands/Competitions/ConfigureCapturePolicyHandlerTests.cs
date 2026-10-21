@@ -9,13 +9,12 @@
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Queries.People;
+using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.Competitions;
 using FakePeopleQuery = Soarscore.Application.Tests.Common.People.FakePeopleQuery;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;

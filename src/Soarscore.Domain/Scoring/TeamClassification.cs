@@ -223,9 +223,11 @@ public static class TeamClassificationEngine
             candidates.Sort((a, b) =>
             {
                 var c = b.Score.CompareTo(a.Score);
-                if (c != 0) return c;
+                if (c != 0)
+                    return c;
                 c = a.Placing.CompareTo(b.Placing);
-                if (c != 0) return c;
+                if (c != 0)
+                    return c;
                 return a.Ref.Value.CompareTo(b.Ref.Value);
             });
 
@@ -274,26 +276,30 @@ public static class TeamClassificationEngine
         standings.Sort((a, b) =>
         {
             var c = b.Total.CompareTo(a.Total);
-            if (c != 0) return c;
+            if (c != 0)
+                return c;
             c = a.PlacingSum.CompareTo(b.PlacingSum);
-            if (c != 0) return c;
+            if (c != 0)
+                return c;
             c = CompareBestPlacing(a.BestIndividualPlacing, b.BestIndividualPlacing);
-            if (c != 0) return c;
+            if (c != 0)
+                return c;
             c = string.CompareOrdinal(a.Name, b.Name);
-            if (c != 0) return c;
+            if (c != 0)
+                return c;
             return a.TeamRef.Value.CompareTo(b.TeamRef.Value);
         });
 
         var placed = ImmutableArray.CreateBuilder<TeamStanding>(standings.Count);
-        int place = 1;
-        int i = 0;
+        var place = 1;
+        var i = 0;
         while (i < standings.Count)
         {
-            int j = i + 1;
+            var j = i + 1;
             while (j < standings.Count && SameRungs(standings[i], standings[j]))
                 j++;
 
-            for (int k = i; k < j; k++)
+            for (var k = i; k < j; k++)
                 placed.Add(standings[k] with { Placing = place });
 
             place += j - i;
@@ -326,10 +332,20 @@ public static class TeamClassificationEngine
     }
 
     /// <summary>ASC with nulls last — null means "no contributor placing to compare".</summary>
-    private static int CompareBestPlacing(int? a, int? b) =>
-        a.HasValue
-            ? b.HasValue ? a.Value.CompareTo(b.Value) : -1
-            : b.HasValue ? 1 : 0;
+    private static int CompareBestPlacing(int? a, int? b)
+    {
+        if (a.HasValue && b.HasValue)
+        {
+            return a.Value.CompareTo(b.Value);
+        }
+
+        if (a.HasValue)
+        {
+            return -1;
+        }
+
+        return b.HasValue ? 1 : 0;
+    }
 
     private static bool SameRungs(TeamStanding a, TeamStanding b) =>
         a.Total == b.Total

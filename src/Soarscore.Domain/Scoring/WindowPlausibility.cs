@@ -48,7 +48,7 @@ public static class WindowPlausibility
         if (taskResult.Selection is null || taskResult.Selection.Flights.IsDefaultOrEmpty)
             return null;
 
-        int n = taskResult.Selection.Flights.Length;
+        var n = taskResult.Selection.Flights.Length;
         if (n <= 1)
             return null;
 
@@ -58,12 +58,12 @@ public static class WindowPlausibility
             return null;
         if (resolvedTask.Timing.WorkingTime is null)
             return null;
-        decimal w = resolvedTask.Timing.WorkingTime.Value;
+        var w = resolvedTask.Timing.WorkingTime.Value;
 
         // Term indices whose (conditionally unwrapped) metric ref is flightTime.
         // None → skip (Poker-shaped tasks score nominated targetTime, not flown time).
         var flightTimeIndices = new List<int>();
-        for (int i = 0; i < resolvedTask.Score.Length; i++)
+        for (var i = 0; i < resolvedTask.Score.Length; i++)
         {
             if (ScoreTermRefs.GetTermMetricRef(resolvedTask.Score[i]) == "flightTime")
                 flightTimeIndices.Add(i);
@@ -79,10 +79,10 @@ public static class WindowPlausibility
 
         // The uncapped raw sum (MetricConsumed is never clamped); a missing
         // index contributes 0, never throws.
-        decimal flightTimeSum = 0m;
+        var flightTimeSum = 0m;
         foreach (var flight in taskResult.Selection.Flights)
         {
-            foreach (int i in flightTimeIndices)
+            foreach (var i in flightTimeIndices)
             {
                 if (flight.TermContributions.TryGetValue(i, out var contrib))
                     flightTimeSum += contrib.MetricConsumed;
@@ -98,7 +98,7 @@ public static class WindowPlausibility
                 WindowSumExceeded,
                 $"Entry {competitorRef} in group {groupName}: flight-time sum {flightTimeSum}s reaches the {w}s working time (task {taskCode})");
 
-        decimal cap = w - n;
+        var cap = w - n;
         if (flightTimeSum > cap)
             return new ScoreWarning(
                 TurnaroundCapExceeded,
@@ -117,7 +117,7 @@ public static class WindowPlausibility
     /// </summary>
     private static bool IsPerLaunchWindow(ResolvedTask resolvedTask, decimal w)
     {
-        int? nMax = resolvedTask.Flights switch
+        var nMax = resolvedTask.Flights switch
         {
             BestNFlights bn => bn.Count,
             LastNFlights ln => ln.Count,
@@ -130,7 +130,7 @@ public static class WindowPlausibility
         if (nMax is null)
             return false;
 
-        decimal? ceiling = CeilingOf(resolvedTask, nMax.Value);
+        var ceiling = CeilingOf(resolvedTask, nMax.Value);
         return ceiling.HasValue && w < ceiling.Value;
     }
 
@@ -144,9 +144,9 @@ public static class WindowPlausibility
             && !en.TargetValues.IsDefaultOrEmpty && en.TargetValues.Length > 0)
             return SumOf(en.TargetValues);
 
-        decimal perFlight = 0m;
-        bool anyFlightTimeTerm = false;
-        for (int i = 0; i < resolvedTask.Score.Length; i++)
+        var perFlight = 0m;
+        var anyFlightTimeTerm = false;
+        for (var i = 0; i < resolvedTask.Score.Length; i++)
         {
             if (ScoreTermRefs.GetTermMetricRef(resolvedTask.Score[i]) != "flightTime")
                 continue;
@@ -164,7 +164,7 @@ public static class WindowPlausibility
 
     private static decimal SumOf(System.Collections.Immutable.ImmutableArray<decimal> values)
     {
-        decimal sum = 0m;
+        var sum = 0m;
         foreach (var v in values)
             sum += v;
         return sum;

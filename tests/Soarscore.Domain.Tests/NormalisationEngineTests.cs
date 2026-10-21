@@ -499,7 +499,4 @@ public class NormalisationEngineTests
         Score: [],
         ScoreNormalised: []
     );
-
-    private static Dictionary<string, MeasuredValue> EmptyBindings()
-        => [];
 }

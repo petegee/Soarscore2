@@ -92,6 +92,7 @@
 // plus the contributing member-cell classes. No independent team cause can
 // hide here.
 
+using System.Globalization;
 using Soarscore.Application;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Domain.Competitions;
@@ -308,7 +309,7 @@ public static class ParallelRunComparator
         // recorded in the ledger, never a silent shrink). Without this the
         // 11-round window yields 126 spurious "never compared" mismatches per
         // grain. No window behaves exactly as today (the ales precedent).
-        IEnumerable<string> oracleUniverse = ledger.Provenance.ScoredWindowRounds is { } scoredWindow
+        var oracleUniverse = ledger.Provenance.ScoredWindowRounds is { } scoredWindow
             ? fixture.ExpectedScores.Scores.Keys.Where(key => OracleRoundNo(key) <= scoredWindow)
             : fixture.ExpectedScores.Scores.Keys;
 
@@ -321,7 +322,7 @@ public static class ParallelRunComparator
         // Null or empty declares nothing: the ales and christchurch ledgers
         // carry none, no key is parsed, and the universe is exactly as before.
         var excludedCells = ledger.Provenance.ExcludedOracleCells;
-        IEnumerable<string> comparableUniverse = excludedCells is not { Count: > 0 }
+        var comparableUniverse = excludedCells is not { Count: > 0 }
             ? oracleUniverse
             : oracleUniverse.Where(key => !IsDeclaredExcluded(key, excludedCells));
 
@@ -348,12 +349,17 @@ public static class ParallelRunComparator
 
         var provenanceBreaks = CheckProvenance(fixture, ledger, outcome, competition);
 
-        var verdict =
-            provenanceBreaks.Count > 0 || untriaged.Count > 0 || missing.Count > 0
-                ? ParallelRunVerdict.Mismatch
-                : computed.Count == 0 && ledger.TriagedDifferences.Count == 0
-                    ? ParallelRunVerdict.Exact
-                    : ParallelRunVerdict.MatchesTriagedSet;
+        var hasMismatch = provenanceBreaks.Count > 0 || untriaged.Count > 0 || missing.Count > 0;
+        var isExact = computed.Count == 0 && ledger.TriagedDifferences.Count == 0;
+        var verdict = ParallelRunVerdict.MatchesTriagedSet;
+        if (hasMismatch)
+        {
+            verdict = ParallelRunVerdict.Mismatch;
+        }
+        else if (isExact)
+        {
+            verdict = ParallelRunVerdict.Exact;
+        }
 
         return new ParallelRunReport(
             FixtureSlug: fixture.Slug,
@@ -536,7 +542,7 @@ public static class ParallelRunComparator
         foreach (var team in competition.ScoringTeams)
         {
             if (team.Name.StartsWith("Team ", StringComparison.Ordinal)
-                && int.TryParse(team.Name["Team ".Length..], out var number))
+                && int.TryParse(team.Name["Team ".Length..], CultureInfo.InvariantCulture, out var number))
             {
                 teamRefByNumber[number] = team.Id;
                 numberByTeamRef[team.Id] = number;

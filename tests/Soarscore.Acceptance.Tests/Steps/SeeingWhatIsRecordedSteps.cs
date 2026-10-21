@@ -44,15 +44,15 @@ public sealed class SeeingWhatIsRecordedSteps
 
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
 
-    private CompetitionId _competitionId;
-    private GroupId _groupRef;
-    private readonly List<CompetitorId> _competitors = [];
+    private CompetitionId competitionId;
+    private GroupId groupRef;
+    private readonly List<CompetitorId> competitors = [];
 
-    private CompetitorId _neverEntered = default!;
-    private CompetitorId _enteredNotFlown = default!;
-    private CompetitorId _partiallyCaptured = default!;
+    private CompetitorId neverEntered = default!;
+    private CompetitorId enteredNotFlown = default!;
+    private CompetitorId partiallyCaptured = default!;
 
-    private TaskRoundRecordingView? _recording;
+    private TaskRoundRecordingView? recording;
 
     // ---------------------------------------------------------------- Given
 
@@ -63,7 +63,7 @@ public sealed class SeeingWhatIsRecordedSteps
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
 
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"Recording Acceptance {slug}", "Taupo", new DateOnly(2026, 8, 24), new DateOnly(2026, 8, 25), contentHash));
@@ -74,23 +74,23 @@ public sealed class SeeingWhatIsRecordedSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
-            _competitors.Add(competitorId);
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
         }
 
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(_competitionId, rounds));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
         // D4: this scenario records flights, which requires an accepted draw.
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(_competitionId));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRound = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single();
-        _groupRef = taskRound.Groups.Single().Id;
+        this.groupRef = taskRound.Groups.Single().Id;
     }
 
     [Given(@"^all six competitors have flown round (\d+)$")]
     public async Task GivenAllSixCompetitorsHaveFlownRound(int roundOrdinal)
     {
-        foreach (var competitorRef in _competitors)
+        foreach (var competitorRef in this.competitors)
         {
             await CaptureFlightAsync(roundOrdinal, competitorRef, fullMetrics: true);
         }
@@ -99,9 +99,9 @@ public sealed class SeeingWhatIsRecordedSteps
     [Given(@"^every competitor but two has flown round (\d+)$")]
     public async Task GivenEveryCompetitorButTwoHasFlownRound(int roundOrdinal)
     {
-        _neverEntered = _competitors[^1];
+        this.neverEntered = this.competitors[^1];
 
-        foreach (var competitorRef in _competitors.Take(_competitors.Count - 2))
+        foreach (var competitorRef in this.competitors.Take(this.competitors.Count - 2))
         {
             await CaptureFlightAsync(roundOrdinal, competitorRef, fullMetrics: true);
         }
@@ -112,31 +112,31 @@ public sealed class SeeingWhatIsRecordedSteps
     {
         // The second of the two non-flyers: their Entry exists, its flight list
         // never does.
-        _enteredNotFlown = _competitors[^2];
+        this.enteredNotFlown = this.competitors[^2];
         await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, 1, 1, _groupRef, _enteredNotFlown));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, this.groupRef, this.enteredNotFlown));
     }
 
     [Given(@"^every competitor has flown round (\d+) except the last, whose flight was captured with its flight time alone$")]
     public async Task GivenEveryoneFlewExceptOnePartiallyCapturedFlight(int roundOrdinal)
     {
-        _partiallyCaptured = _competitors[^1];
+        this.partiallyCaptured = this.competitors[^1];
 
-        foreach (var competitorRef in _competitors.Take(_competitors.Count - 1))
+        foreach (var competitorRef in this.competitors.Take(this.competitors.Count - 1))
         {
             await CaptureFlightAsync(roundOrdinal, competitorRef, fullMetrics: true);
         }
 
-        await CaptureFlightAsync(roundOrdinal, _partiallyCaptured, fullMetrics: false);
+        await CaptureFlightAsync(roundOrdinal, this.partiallyCaptured, fullMetrics: false);
     }
 
     // ----------------------------------------------------------------- When
 
     [When(@"^the contest director asks what is recorded for round (\d+)$")]
     public async Task WhenTheContestDirectorAsksWhatIsRecorded(int roundOrdinal) =>
-        _recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
+        this.recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
             Client,
-            new Uri($"/task-round-recording?competitionRef={_competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
+            new Uri($"/task-round-recording?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
 
     // ----------------------------------------------------------------- Then
 
@@ -145,7 +145,7 @@ public sealed class SeeingWhatIsRecordedSteps
     {
         var group = TheGroup();
 
-        group.ExpectedCompetitorRefs.Should().Equal(_competitors);
+        group.ExpectedCompetitorRefs.Should().Equal(this.competitors);
         group.NotRecordedCompetitorRefs.Should().BeEmpty();
         group.RecordedWithoutFlightCompetitorRefs.Should().BeEmpty();
         group.MetricGaps.Should().BeEmpty();
@@ -156,7 +156,7 @@ public sealed class SeeingWhatIsRecordedSteps
     {
         var group = TheGroup();
 
-        group.NotRecordedCompetitorRefs.Should().Equal([_neverEntered]);
+        group.NotRecordedCompetitorRefs.Should().Equal(this.neverEntered);
     }
 
     [Then(@"^the entry without a flight is shown as recorded but unflown$")]
@@ -165,9 +165,9 @@ public sealed class SeeingWhatIsRecordedSteps
         var group = TheGroup();
 
         // Recorded (not among the not-recorded), but without a flight.
-        group.NotRecordedCompetitorRefs.Should().NotContain(_enteredNotFlown);
-        group.RecordedWithoutFlightCompetitorRefs.Should().Equal([_enteredNotFlown]);
-        group.MetricGaps.Where(g => g.CompetitorRef == _enteredNotFlown).Should().BeEmpty();
+        group.NotRecordedCompetitorRefs.Should().NotContain(this.enteredNotFlown);
+        group.RecordedWithoutFlightCompetitorRefs.Should().Equal(this.enteredNotFlown);
+        group.MetricGaps.Where(g => g.CompetitorRef == this.enteredNotFlown).Should().BeEmpty();
     }
 
     [Then(@"^that flight is shown missing its five other metrics in the task's declared order$")]
@@ -175,20 +175,18 @@ public sealed class SeeingWhatIsRecordedSteps
     {
         var group = TheGroup();
 
-        var gaps = group.MetricGaps.Single(g => g.CompetitorRef == _partiallyCaptured);
+        var gaps = group.MetricGaps.Single(g => g.CompetitorRef == this.partiallyCaptured);
         var flightGaps = gaps.Flights.Should().ContainSingle().Subject;
         flightGaps.Sequence.Should().Be(1);
         flightGaps.MissingMetrics.Should().Equal(
-        [
             "startHeight", "landingDistance", "overflySeconds", "touchedByCompetitor",
-            "landedWithin75m",
-        ]);
+            "landedWithin75m");
     }
 
     // --------------------------------------------------------------- helpers
 
     private GroupRecordingView TheGroup() =>
-        _recording!.Groups.Should().ContainSingle().Subject;
+        this.recording!.Groups.Should().ContainSingle().Subject;
 
     /// <summary>
     /// Opens the Entry and its one flight over HTTP, capturing either all six
@@ -198,7 +196,7 @@ public sealed class SeeingWhatIsRecordedSteps
     private async Task CaptureFlightAsync(int roundOrdinal, CompetitorId competitorRef, bool fullMetrics)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/open-entry", new OpenEntry(_competitionId, 0, roundOrdinal, 1, _groupRef, competitorRef));
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, this.groupRef, competitorRef));
 
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
 

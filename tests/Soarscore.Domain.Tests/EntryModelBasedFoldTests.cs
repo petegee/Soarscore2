@@ -71,7 +71,7 @@ public class EntryModelBasedFoldTests
 
     private static readonly Gen<int> SequenceAttempt = Gen.Int[1, GeneratedSequenceRange];
 
-    private static readonly Gen<string> Metric = Gen.OneOfConst("flightTime", "landingBonus", "distance");
+    private static readonly Gen<string> MetricGen = Gen.OneOfConst("flightTime", "landingBonus", "distance");
 
     private static readonly Gen<decimal> NumericValue = Gen.Int[0, 100_000].Select(i => i / 100m);
 
@@ -127,7 +127,7 @@ public class EntryModelBasedFoldTests
     }
 
     private static readonly GenOperation<Actual, Model> CaptureMeasurement =
-        (from pick in Pick from metric in Metric from value in NumericValue select (pick, metric, value))
+        (from pick in Pick from metric in MetricGen from value in NumericValue select (pick, metric, value))
         .Operation<Actual, Model>(
             p => $"CaptureMeasurement(#{p.pick}, {p.metric})",
             (actual, p) =>
@@ -157,7 +157,7 @@ public class EntryModelBasedFoldTests
             });
 
     private static readonly GenOperation<Actual, Model> AmendMeasurement =
-        (from pick in Pick from metric in Metric from value in NumericValue select (pick, metric, value))
+        (from pick in Pick from metric in MetricGen from value in NumericValue select (pick, metric, value))
         .Operation<Actual, Model>(
             p => $"AmendMeasurement(#{p.pick}, {p.metric})",
             (actual, p) =>

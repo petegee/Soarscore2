@@ -43,10 +43,10 @@ namespace Soarscore.Acceptance.Tests.Support;
 [Binding]
 public static class AuthAcceptanceFixture
 {
-    private static PostgreSqlContainer? _container;
-    private static string? _sqlitePath;
-    private static WebApplicationFactory<ApiAsm::Program>? _factory;
-    private static ServiceProvider? _storeProvider;
+    private static PostgreSqlContainer? Container;
+    private static string? SqlitePath;
+    private static WebApplicationFactory<ApiAsm::Program>? Factory;
+    private static ServiceProvider? StoreProvider;
 
     public static HttpClient Client { get; private set; } = null!;
 
@@ -99,9 +99,9 @@ public static class AuthAcceptanceFixture
             // A second container, not a second database on AcceptanceFixture's:
             // that container is private to its class and its lifetime, and the
             // auth store must outlive no scenario the none-mode store does not.
-            _container = new PostgreSqlBuilder("postgres:16-alpine").Build();
-            await _container.StartAsync();
-            connectionString = _container.GetConnectionString();
+            Container = new PostgreSqlBuilder("postgres:16-alpine").Build();
+            await Container.StartAsync();
+            connectionString = Container.GetConnectionString();
         }
         else
         {
@@ -109,8 +109,8 @@ public static class AuthAcceptanceFixture
             // Api host and the direct read-side provider below must see the
             // same data, and an in-memory SQLite database is scoped to the
             // connection that opened it.
-            _sqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-auth-{Guid.NewGuid():N}.db");
-            connectionString = $"Data Source={_sqlitePath}";
+            SqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-auth-{Guid.NewGuid():N}.db");
+            connectionString = $"Data Source={SqlitePath}";
         }
 
         var touched = CaptureEnvironment(
@@ -178,8 +178,8 @@ public static class AuthAcceptanceFixture
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Personas__3__Name", "Nova");
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Personas__3__Email", AuthActors.Bootstrap.Email);
 
-            _factory = new TestingFactory();
-            Client = _factory.CreateClient();
+            Factory = new TestingFactory();
+            Client = Factory.CreateClient();
         }
         finally
         {
@@ -198,9 +198,9 @@ public static class AuthAcceptanceFixture
             })
             .Build();
         services.AddSoarscoreInfrastructure(configuration, store);
-        _storeProvider = services.BuildServiceProvider();
+        StoreProvider = services.BuildServiceProvider();
 
-        EventStore = _storeProvider.GetRequiredService<IEventStore>();
+        EventStore = StoreProvider.GetRequiredService<IEventStore>();
     }
 
     [AfterTestRun]
@@ -209,29 +209,29 @@ public static class AuthAcceptanceFixture
         Client?.Dispose();
         Client = null!;
 
-        if (_factory is not null)
+        if (Factory is not null)
         {
-            await _factory.DisposeAsync();
-            _factory = null;
+            await Factory.DisposeAsync();
+            Factory = null;
         }
 
-        if (_storeProvider is not null)
+        if (StoreProvider is not null)
         {
-            await _storeProvider.DisposeAsync();
-            _storeProvider = null;
+            await StoreProvider.DisposeAsync();
+            StoreProvider = null;
         }
 
         EventStore = null!;
 
-        if (_container is not null)
+        if (Container is not null)
         {
-            await _container.DisposeAsync();
-            _container = null;
+            await Container.DisposeAsync();
+            Container = null;
         }
 
-        if (_sqlitePath is not null)
+        if (SqlitePath is not null)
         {
-            foreach (var file in new[] { _sqlitePath, _sqlitePath + "-wal", _sqlitePath + "-shm" })
+            foreach (var file in new[] { SqlitePath, SqlitePath + "-wal", SqlitePath + "-shm" })
             {
                 if (File.Exists(file))
                 {
@@ -239,7 +239,7 @@ public static class AuthAcceptanceFixture
                 }
             }
 
-            _sqlitePath = null;
+            SqlitePath = null;
         }
     }
 

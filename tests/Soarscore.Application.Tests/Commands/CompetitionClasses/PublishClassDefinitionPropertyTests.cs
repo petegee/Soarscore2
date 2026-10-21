@@ -6,13 +6,11 @@
 
 using CsCheck;
 using Soarscore.Application.Commands.CompetitionClasses;
+using Soarscore.Application.Common.CompetitionClasses;
+using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-
-using Soarscore.Application.Tests.Common.CompetitionClasses;
-
-using Soarscore.Application.Common.CompetitionClasses;
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 
 public class PublishClassDefinitionPropertyTests

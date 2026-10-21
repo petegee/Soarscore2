@@ -12,6 +12,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
+/// <summary>One class definition and the file-name stem it is emitted under.</summary>
 /// <param name="FileName">The definition's file-name stem.</param>
 internal sealed record SeedClass(string FileName, ClassDefinition Definition);
 

@@ -66,6 +66,8 @@ public sealed record EventLogEventView(
     JsonElement? Payload,
     Actor? Actor);
 
+/// <summary>Reads the merged event log of one competition and its entries.</summary>
+/// <param name="Id">The competition whose log is read.</param>
 /// <param name="IncludePayload">Opt-in — compact (name + summary) by default; true adds the full event payload.</param>
 public readonly record struct GetCompetitionEventLog(CompetitionId Id, bool IncludePayload = false) : IQuery<CompetitionEventLogView>;
 

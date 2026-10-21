@@ -23,10 +23,10 @@ internal sealed class FakeClock(DateTimeOffset now) : IClock
 
 internal sealed class FakeEventStore : IEventStore
 {
-    private readonly Dictionary<Guid, List<IDomainEvent>> _streams = [];
-    private readonly Dictionary<Guid, List<Actor>> _actors = [];
+    private readonly Dictionary<Guid, List<IDomainEvent>> streams = [];
+    private readonly Dictionary<Guid, List<Actor>> actors = [];
 
-    public IReadOnlyDictionary<Guid, List<IDomainEvent>> Streams => _streams;
+    public IReadOnlyDictionary<Guid, List<IDomainEvent>> Streams => this.streams;
 
     /// <summary>How many times AppendAsync was called — proves "one append" and "no append on a no-op".</summary>
     public int AppendCallCount { get; private set; }
@@ -35,7 +35,7 @@ internal sealed class FakeEventStore : IEventStore
         Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
     {
         AppendCallCount++;
-        var stream = _streams.GetValueOrDefault(streamId) ?? [];
+        var stream = this.streams.GetValueOrDefault(streamId) ?? [];
 
         if (expected.IsNoStream && stream.Count != 0)
         {
@@ -49,13 +49,13 @@ internal sealed class FakeEventStore : IEventStore
 
         var updated = new List<IDomainEvent>(stream);
         updated.AddRange(events);
-        _streams[streamId] = updated;
+        this.streams[streamId] = updated;
 
         // WI-4: record the actor per appended event so the fake round-trips it
         // through RecordedEvent like a real store does.
-        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
         actors.AddRange(events.Select(_ => actor));
-        _actors[streamId] = actors;
+        this.actors[streamId] = actors;
 
         return Task.FromResult(Result<long>.Success((long)updated.Count));
     }
@@ -63,8 +63,8 @@ internal sealed class FakeEventStore : IEventStore
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
     {
-        var stream = _streams.GetValueOrDefault(streamId) ?? [];
-        var actors = _actors.GetValueOrDefault(streamId) ?? [];
+        var stream = this.streams.GetValueOrDefault(streamId) ?? [];
+        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
         IReadOnlyList<RecordedEvent> slice = [.. stream
             .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e))
             .Skip((int)fromVersion)];
@@ -74,10 +74,10 @@ internal sealed class FakeEventStore : IEventStore
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition, int batchSize, CancellationToken cancellationToken = default)
     {
-        var all = _streams
+        var all = this.streams
             .SelectMany(stream => stream.Value.Select((e, index) => new RecordedEvent(
                 stream.Key, index + 1, index + 1,
-                _actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e)))
+                this.actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e)))
             .Skip((int)fromPosition)
             .Take(batchSize)
             .ToList();
@@ -89,14 +89,14 @@ internal sealed class FakeEventStore : IEventStore
 /// <summary>In-memory stand-in for the Marten-backed `competitions` read model (WI-4).</summary>
 internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
 {
-    private readonly List<CompetitionSummary> _competitions = [];
+    private readonly List<CompetitionSummary> competitions = [];
 
-    public void Seed(CompetitionSummary summary) => _competitions.Add(summary);
+    public void Seed(CompetitionSummary summary) => this.competitions.Add(summary);
 
     public Task<IReadOnlyList<CompetitionSummary>> SearchAsync(
         DateOnly? onOrAfter, string? classContentHash, CancellationToken cancellationToken = default)
     {
-        IEnumerable<CompetitionSummary> query = _competitions;
+        IEnumerable<CompetitionSummary> query = this.competitions;
         if (onOrAfter is { } threshold)
         {
             query = query.Where(c => c.StartDate >= threshold);
@@ -114,25 +114,25 @@ internal sealed class FakeCompetitionsQuery : ICompetitionsQuery
     // dictionary: a missing key reads as "no configured policy", exactly what
     // the real read returns for a competition that never had one — and the
     // capture-policy policy evaluates that as OrganisersOnly (D10).
-    private readonly Dictionary<CompetitionId, CapturePolicy?> _capturePolicies = [];
+    private readonly Dictionary<CompetitionId, CapturePolicy?> capturePolicies = [];
 
     public void SeedCapturePolicy(CompetitionId competitionRef, CapturePolicy? policy) =>
-        _capturePolicies[competitionRef] = policy;
+        this.capturePolicies[competitionRef] = policy;
 
     public Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_capturePolicies.GetValueOrDefault(competitionRef));
+        Task.FromResult(this.capturePolicies.GetValueOrDefault(competitionRef));
 
     // ss_capture-policy-modes.md WI-1 port addition. A seeded map keyed by
     // (competition, person): a missing key reads as "holds no competitor",
     // exactly what the real read returns for a never-registered person — and
     // the capture-policy policy denies that case outright (Decision 5).
-    private readonly Dictionary<(CompetitionId CompetitionRef, PersonId PersonRef), CompetitorLookup> _competitors = [];
+    private readonly Dictionary<(CompetitionId CompetitionRef, PersonId PersonRef), CompetitorLookup> competitors = [];
 
     public void SeedCompetitor(CompetitionId competitionRef, PersonId personId, CompetitorLookup lookup) =>
-        _competitors[(competitionRef, personId)] = lookup;
+        this.competitors[(competitionRef, personId)] = lookup;
 
     public Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_competitors.GetValueOrDefault((competitionRef, personId)));
+        Task.FromResult(this.competitors.GetValueOrDefault((competitionRef, personId)));
 }
 
 /// <summary>Hand-written fake (LADR-0003 "Doubles") — resolves handlers from a fixed dictionary, no real DI container.</summary>

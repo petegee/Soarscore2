@@ -61,11 +61,11 @@ public static class PeopleProjection
             RoleGranted e => Grant(current, e),
             RoleRevoked e => Revoke(current, e),
             IdentityLinked e => Require(current, e),
-            _ => throw new ArgumentException($"Unknown PersonEvent subtype: {@event.GetType().Name}"),
+            _ => throw new ArgumentException($"Unknown PersonEvent subtype: {@event.GetType().Name}", nameof(@event)),
         };
 
     private static PersonSummary Require(PersonSummary? current, PersonEvent @event) =>
-        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current summary — a change event can never be first in the stream.");
+        current ?? throw new ArgumentException($"{@event.GetType().Name} projected with no current summary — a change event can never be first in the stream.", nameof(@event));
 
     // Set semantics mirroring Person.Apply's ImmutableHashSet.Add/Remove:
     // idempotent under replay in both directions. The decides refuse a grant

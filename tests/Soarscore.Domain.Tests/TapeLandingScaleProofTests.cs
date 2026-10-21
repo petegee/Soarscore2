@@ -331,8 +331,9 @@ public class TapeLandingScaleProofTests
          select (gaps: gaps.ToArray(), d: cents / 100m)).Sample(t =>
          {
              var bounds = new List<decimal>();
-             decimal running = 0m;
-             foreach (var g in t.gaps) { running += g / 10m; bounds.Add(running); }
+             var running = 0m;
+             foreach (var g in t.gaps)
+             { running += g / 10m; bounds.Add(running); }
              var scale = new ReadingScale
              {
                  Unit = "m",
@@ -497,8 +498,9 @@ public class TapeLandingScaleProofTests
          select (gaps: gaps.ToArray(), dropEvery, perturbIndex)).Sample(t =>
          {
              var bounds = new List<decimal>();
-             decimal running = 0m;
-             foreach (var g in t.gaps) { running += g / 10m; bounds.Add(running); }
+             var running = 0m;
+             foreach (var g in t.gaps)
+             { running += g / 10m; bounds.Add(running); }
              ReadingScale Scale() => new()
              {
                  Unit = "m",

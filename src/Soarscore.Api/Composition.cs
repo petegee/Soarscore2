@@ -379,7 +379,11 @@ internal static class Composition
                 // as before, and under TestServer skipping it is correct, not a
                 // silent gap — TestServer enforces no body-size limit of its own
                 // either, so there is nothing to configure.
-                context.Features.Get<IHttpMaxRequestBodySizeFeature>()?.MaxRequestBodySize = ClassDefinitionIngestion.MaxPayloadBytes;
+                var bodySizeFeature = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
+                if (bodySizeFeature is not null)
+                {
+                    bodySizeFeature.MaxRequestBodySize = ClassDefinitionIngestion.MaxPayloadBytes;
+                }
 
                 // The depth half of the ceiling. The body is buffered (already
                 // size-capped above) and walked once with Utf8JsonReader — the
@@ -398,7 +402,10 @@ internal static class Composition
                 {
                     var reader = new Utf8JsonReader(
                         body, new JsonReaderOptions { MaxDepth = ClassDefinitionIngestion.MaxDepth });
-                    while (reader.Read()) { }
+                    while (reader.Read())
+                    {
+                        // Walking to the end is the point: a JsonException is the signal.
+                    }
                 }
                 catch (JsonException ex)
                 {

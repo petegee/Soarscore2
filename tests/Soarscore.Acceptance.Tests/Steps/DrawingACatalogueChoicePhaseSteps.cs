@@ -28,9 +28,9 @@ public sealed class DrawingACatalogueChoicePhaseSteps
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
-    private CompetitionId _competitionId;
-    private List<string> _namedTaskRefs = [];
-    private HttpResponseMessage? _drawResponse;
+    private CompetitionId competitionId;
+    private List<string> namedTaskRefs = [];
+    private HttpResponseMessage? drawResponse;
 
     [Given(@"^the F3K class is published and adopted by a competition with (\d+) registered competitors$")]
     public async Task GivenTheF3KClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count)
@@ -40,7 +40,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
 
         var slug = Guid.NewGuid().ToString("N");
-        _competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/create-competition",
             new CreateCompetition($"Catalogue Draw {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
@@ -51,7 +51,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
             await ApiClient.PostCommandAsync<CompetitorId>(
-                Client, "/register-competitor", new RegisterCompetitor(_competitionId, personId));
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
         }
     }
 
@@ -59,28 +59,28 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     public async Task WhenTheCdDrawsThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
+        this.namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/draw-phase", new DrawPhase(_competitionId, _namedTaskRefs.Count, _namedTaskRefs));
+            Client, "/draw-phase", new DrawPhase(this.competitionId, this.namedTaskRefs.Count, this.namedTaskRefs));
     }
 
     [When(@"^the CD attempts to draw the preliminary phase naming these tasks$")]
     public async Task WhenTheCdAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
-        _drawResponse = await ApiClient.PostCommandRawAsync(
-            Client, "/draw-phase", new DrawPhase(_competitionId, _namedTaskRefs.Count, _namedTaskRefs));
+        this.namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
+        this.drawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/draw-phase", new DrawPhase(this.competitionId, this.namedTaskRefs.Count, this.namedTaskRefs));
     }
 
     [Then(@"^each round is scheduled with its named task$")]
     public async Task ThenEachRoundIsScheduledWithItsNamedTask()
     {
-        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var rounds = view.Competition.Phases.Single().Rounds.OrderBy(r => r.Ordinal).ToList();
 
-        rounds.Should().HaveCount(_namedTaskRefs.Count);
-        rounds.Select(r => r.TaskRounds.Single().TaskRef).Should().BeEquivalentTo(_namedTaskRefs, o => o.WithStrictOrdering());
+        rounds.Should().HaveCount(this.namedTaskRefs.Count);
+        rounds.Select(r => r.TaskRounds.Single().TaskRef).Should().BeEquivalentTo(this.namedTaskRefs, o => o.WithStrictOrdering());
     }
 
     // The domain's taskSelectionNotDistinct message states the catalogue
@@ -92,10 +92,10 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     [Then(@"^the draw is refused because the tasks are not distinct$")]
     public async Task ThenTheDrawIsRefusedBecauseTheTasksAreNotDistinct()
     {
-        _drawResponse.Should().NotBeNull();
-        _drawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        this.drawResponse.Should().NotBeNull();
+        this.drawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await _drawResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.drawResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
         problem!.Title.Should().Be("drawPhase.taskSelectionNotDistinct");
         problem.Detail.Should().Contain("different task every round");

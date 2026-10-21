@@ -31,6 +31,7 @@
 // (FlightSelector's ranking) and has never been a throw site.
 
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -59,11 +60,15 @@ public static class FlightMetricResolution
     {
         var refs = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var term in score) CollectTermRefs(term, refs);
-        foreach (var term in scoreNormalised) CollectTermRefs(term, refs);
+        foreach (var term in score)
+            CollectTermRefs(term, refs);
+        foreach (var term in scoreNormalised)
+            CollectTermRefs(term, refs);
 
-        if (validWhen is not null) CollectPredicateRefs(validWhen, refs);
-        if (flightValidWhen is not null) CollectPredicateRefs(flightValidWhen, refs);
+        if (validWhen is not null)
+            CollectPredicateRefs(validWhen, refs);
+        if (flightValidWhen is not null)
+            CollectPredicateRefs(flightValidWhen, refs);
 
         return refs;
     }
@@ -93,11 +98,15 @@ public static class FlightMetricResolution
     {
         var refs = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var term in score) CollectIsRecordedTermRefs(term, refs);
-        foreach (var term in scoreNormalised) CollectIsRecordedTermRefs(term, refs);
+        foreach (var term in score)
+            CollectIsRecordedTermRefs(term, refs);
+        foreach (var term in scoreNormalised)
+            CollectIsRecordedTermRefs(term, refs);
 
-        if (validWhen is not null) CollectIsRecordedRefs(validWhen, refs);
-        if (flightValidWhen is not null) CollectIsRecordedRefs(flightValidWhen, refs);
+        if (validWhen is not null)
+            CollectIsRecordedRefs(validWhen, refs);
+        if (flightValidWhen is not null)
+            CollectIsRecordedRefs(flightValidWhen, refs);
 
         return refs;
     }
@@ -179,15 +188,14 @@ public static class FlightMetricResolution
         // at all is definition/config integrity (adoption's
         // CheckMetricReferencesResolve refuses the shape) — never a capture
         // gap — so it stays a loud failure regardless of tier-2 candidates.
-        foreach (var metricRef in referenced)
+        var undeclared = referenced.FirstOrDefault(metricRef =>
+            !declaredByName.ContainsKey(metricRef)
+            && metricRef != FlightSequenceIntrinsic
+            && !metrics.ContainsKey(metricRef));
+        if (undeclared is not null)
         {
-            if (!declaredByName.ContainsKey(metricRef)
-                && metricRef != FlightSequenceIntrinsic
-                && !metrics.ContainsKey(metricRef))
-            {
-                throw new ArgumentException(
-                    $"Metric '{metricRef}' is referenced by task '{task.Code}' but is not declared on it.");
-            }
+            throw new ArgumentException(
+                $"Metric '{undeclared}' is referenced by task '{task.Code}' but is not declared on it.", nameof(task));
         }
 
         // Tier 2: the first referenced metric, in the task's declared-metric
@@ -198,17 +206,10 @@ public static class FlightMetricResolution
         // one of these AND an ordinary referenced metric both absent pends on
         // the ordinary one first (add-recorded-predicate.md settled decision
         // 6) and zeroes when that capture arrives.
-        string? awaited = null;
-        foreach (var metric in task.Metrics)
-        {
-            if (referenced.Contains(metric.Name)
-                && !isRecordedReferenced.Contains(metric.Name)
-                && !metrics.ContainsKey(metric.Name))
-            {
-                awaited = metric.Name;
-                break;
-            }
-        }
+        var awaited = task.Metrics.FirstOrDefault(metric =>
+            referenced.Contains(metric.Name)
+            && !isRecordedReferenced.Contains(metric.Name)
+            && !metrics.ContainsKey(metric.Name))?.Name;
 
         if (awaited is null)
             return FlightInterpreter.Interpret(task, flight.Sequence, metrics, resolved.Instruments, declaredInstruments);
@@ -233,6 +234,8 @@ public static class FlightMetricResolution
 
     // --------------------------------------------------------- structural walk
 
+    [SuppressMessage("Major Code Smell", "S1871:Two branches in a conditional structure should not have exactly the same implementation",
+        Justification = "The term types share no base declaring MetricRef, so identical arms cannot be merged")]
     private static void CollectTermRefs(ScoreTerm term, ISet<string> refs)
     {
         switch (term)

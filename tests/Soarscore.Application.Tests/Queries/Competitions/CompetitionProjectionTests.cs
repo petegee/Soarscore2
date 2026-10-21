@@ -7,13 +7,13 @@
 // event types have no producing command yet (see CompetitionProjection.cs's
 // header comment for why).
 
+using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-using AwesomeAssertions;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 

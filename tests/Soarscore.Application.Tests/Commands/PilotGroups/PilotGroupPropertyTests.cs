@@ -226,7 +226,7 @@ public class PilotGroupPropertyTests
 
                 var (targetId, targetOwner) = groups[target % groups.Count];
                 var personRef = Resolve(personPick, pool);
-                Result<PilotGroupId> mutation = kind switch
+                var mutation = kind switch
                 {
                     1 => new RenamePilotGroupHandler(store, user, clock)
                         .HandleAsync(new RenamePilotGroup(targetId, $"Renamed {nameSuffix}"), CancellationToken.None)

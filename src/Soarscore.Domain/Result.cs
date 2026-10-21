@@ -12,10 +12,10 @@
 // only throw in this file guards a caller reading .Value/.Error off the wrong
 // branch, which is a programming error, not a domain outcome.
 
-namespace Soarscore.Domain;
-
 using System.Diagnostics.CodeAnalysis;
-using Competitions;
+using Soarscore.Domain.Competitions;
+
+namespace Soarscore.Domain;
 
 /// <summary>
 /// One validation failure. LADR-0002 §4: "Defect renders as an API error
@@ -41,12 +41,12 @@ public sealed record Defect(string Code, string Path, string Message);
 /// </summary>
 public readonly struct Result<T> : IEquatable<Result<T>>
 {
-    private readonly T? _value;
+    private readonly T? value;
 
     private Result(bool isSuccess, T? value, string? code, string? message, IReadOnlyList<Defect> defects, IReadOnlyList<Advisory> advisories)
     {
         IsSuccess = isSuccess;
-        _value = value;
+        this.value = value;
         Code = code;
         Message = message;
         Defects = defects;
@@ -71,7 +71,7 @@ public readonly struct Result<T> : IEquatable<Result<T>>
 
     /// <summary>Throws if <see cref="IsFailure"/> — read <see cref="IsSuccess"/> first, or use <see cref="Match{TResult}"/>.</summary>
     public T Value => IsSuccess
-        ? _value!
+        ? this.value!
         : throw new InvalidOperationException($"Result is a failure ({Code}): {Message}");
 
     [SuppressMessage("Design", "CA1000:Do not declare static members on generic types",
@@ -89,12 +89,12 @@ public readonly struct Result<T> : IEquatable<Result<T>>
         ArgumentNullException.ThrowIfNull(onSuccess);
         ArgumentNullException.ThrowIfNull(onFailure);
 
-        return IsSuccess ? onSuccess(_value!) : onFailure(this);
+        return IsSuccess ? onSuccess(this.value!) : onFailure(this);
     }
 
     public bool Equals(Result<T> other) =>
         IsSuccess == other.IsSuccess
-        && EqualityComparer<T?>.Default.Equals(_value, other._value)
+        && EqualityComparer<T?>.Default.Equals(this.value, other.value)
         && Code == other.Code
         && Message == other.Message
         && (Defects ?? []).SequenceEqual(other.Defects ?? [])
@@ -104,9 +104,11 @@ public readonly struct Result<T> : IEquatable<Result<T>>
 
     public override int GetHashCode()
     {
-        var hash = HashCode.Combine(IsSuccess, _value, Code, Message);
-        foreach (var defect in Defects ?? []) hash = HashCode.Combine(hash, defect);
-        foreach (var advisory in Advisories ?? []) hash = HashCode.Combine(hash, advisory);
+        var hash = HashCode.Combine(IsSuccess, this.value, Code, Message);
+        foreach (var defect in Defects ?? [])
+            hash = HashCode.Combine(hash, defect);
+        foreach (var advisory in Advisories ?? [])
+            hash = HashCode.Combine(hash, advisory);
         return hash;
     }
 

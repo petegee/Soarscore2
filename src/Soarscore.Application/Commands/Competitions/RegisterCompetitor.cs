@@ -9,8 +9,8 @@
 // them here") is this handler's concern, not PersonLoader's.
 
 using Soarscore.Application.Auth;
-using Soarscore.Application.Common.People;
 using Soarscore.Application.Common.Competitions;
+using Soarscore.Application.Common.People;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;

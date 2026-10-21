@@ -306,7 +306,7 @@ public class AuthorizationPipelinePropertyTests
         // at step 4), Competitor (denied at step 6) and AllowListed (allowed
         // at step 6); the organiser and system principals pass before any
         // read; anonymous is denied before any read.
-        CapturePolicy PolicyFor(CompetitionId _) => state switch
+        var policy = state switch
         {
             Unlinked => new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []),
             AllowListed => new CapturePolicy(CapturePolicyMode.AllowList, [ListOwner]),
@@ -319,7 +319,7 @@ public class AuthorizationPipelinePropertyTests
             _ = type;
             if (message is ICompetitionScopedCommand competitionScoped)
             {
-                competitions.SeedCapturePolicy(competitionScoped.CompetitionRef, PolicyFor(competitionScoped.CompetitionRef));
+                competitions.SeedCapturePolicy(competitionScoped.CompetitionRef, policy);
             }
 
             if (message is IEntryScopedCommand entryScoped)
@@ -327,7 +327,7 @@ public class AuthorizationPipelinePropertyTests
                 entries.Seed(new EntrySummary(
                     entryScoped.EntryRef, Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
                     GroupId.New(), CompetitorId.New(), ReflightRole.Original));
-                competitions.SeedCapturePolicy(Competition, PolicyFor(Competition));
+                competitions.SeedCapturePolicy(Competition, policy);
             }
         }
     }
@@ -437,7 +437,7 @@ internal static class Dummy
         if (type.IsGenericType && type.Name is "ImmutableArray`1" or "ImmutableHashSet`1" or "ImmutableDictionary`2")
         {
             const System.Reflection.BindingFlags staticPublic = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
-            return (object?)(type.GetField("Empty", staticPublic)?.GetValue(null) ?? type.GetProperty("Empty", staticPublic)?.GetValue(null))
+            return (type.GetField("Empty", staticPublic)?.GetValue(null) ?? type.GetProperty("Empty", staticPublic)?.GetValue(null))
                 ?? throw new Xunit.Sdk.XunitException($"Cannot build a dummy {type.Name}: no Empty member.");
         }
 

@@ -216,7 +216,7 @@ public class PilotGroupDecideTests
         // second entry — the decide above is what refuses it.
         var folded = group.Apply(new PilotGroupMemberAdded(person, DateTimeOffset.UtcNow));
 
-        folded.Members.Should().Equal([person]);
+        folded.Members.Should().Equal(person);
         group.AddMember(person, DateTimeOffset.UtcNow).Code.Should().Be("pilotGroup.memberAlreadyPresent");
     }
 

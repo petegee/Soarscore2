@@ -1,0 +1,255 @@
+# Soarscore house style. Applies to the whole repo; a nested .editorconfig may
+# only *relax* a rule, and must say why next to the code that depends on it
+# (see tests/Soarscore.Architecture.Tests/.editorconfig).
+#
+# Build discipline (LADR-0003): TreatWarningsAsErrors + AnalysisMode=All +
+# EnforceCodeStyleInBuild, so anything at `warning` or above fails the build.
+# Severities therefore carry meaning:
+#
+#   warning / error  settled house style, the tree conforms, the build enforces it
+#   suggestion       UNRESOLVED: a decision (fix the code, or decline the rule)
+#                    is still owed. Listed in the "STYLE BACKLOG" section at the
+#                    bottom, which is the one place to collect and consolidate them.
+#   none             settled and declined; the reason is in the comment above it
+#
+# To resolve a backlog entry: either fix the code and promote the rule to
+# `warning`, or decide against it and set `none` with the reason. Then move it
+# up out of the backlog. To see what is still open:
+#   dotnet build -p:TreatWarningsAsErrors=false -p:CodeAnalysisTreatWarningsAsErrors=false \
+#     | grep -E "(warning|error) " | sed 's/.*\(MA[0-9]*\|S[0-9]*\|IDE[0-9]*\|CA[0-9]*\|RCS[0-9]*\):.*/\1/' | sort | uniq -c
+# (suggestion-level diagnostics don't appear in console output; flip the rule to
+# `warning` locally to list its sites.)
+
+root = true
+
+# ---------------------------------------------------------------------------
+# Formatting
+# ---------------------------------------------------------------------------
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,targets,json,yml,yaml,xml,config}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# Namespaces and usings
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# Braces and layout
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_preserve_single_line_statements = false
+csharp_preserve_single_line_blocks = true
+
+# ---------------------------------------------------------------------------
+# Language style (settled)
+# ---------------------------------------------------------------------------
+# `var` everywhere, including built-in types. (Decided 2026-10-21.)
+csharp_style_var_for_built_in_types = true:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = true:warning
+
+# `this.` qualification: fields are qualified (they have no `_` prefix, so a
+# ctor parameter of the same name would otherwise shadow them); everything
+# else is not. (Decided 2026-10-21.)
+dotnet_style_qualification_for_field = true:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+
+# Language keywords over BCL type names (`string`, not `String`).
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_predefined_type_for_member_access = true:warning
+
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+csharp_prefer_static_local_function = true:warning
+csharp_style_prefer_pattern_matching = true:suggestion
+dotnet_style_null_propagation = true:suggestion
+dotnet_style_coalesce_expression = true:suggestion
+
+# ---------------------------------------------------------------------------
+# Naming
+# ---------------------------------------------------------------------------
+dotnet_naming_rule.interfaces_begin_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_begin_with_i.style = begins_with_i
+dotnet_naming_rule.interfaces_begin_with_i.severity = warning
+
+dotnet_naming_rule.types_pascal.symbols = types
+dotnet_naming_rule.types_pascal.style = pascal_case
+dotnet_naming_rule.types_pascal.severity = warning
+
+dotnet_naming_rule.static_fields_pascal.symbols = static_fields
+dotnet_naming_rule.static_fields_pascal.style = pascal_case
+dotnet_naming_rule.static_fields_pascal.severity = warning
+
+# Instance fields: plain camelCase, no `_` prefix. (Decided 2026-10-21.)
+dotnet_naming_rule.instance_fields_camel.symbols = instance_fields
+dotnet_naming_rule.instance_fields_camel.style = camel_case
+dotnet_naming_rule.instance_fields_camel.severity = warning
+
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal_case
+dotnet_naming_rule.constants_pascal.severity = warning
+
+dotnet_naming_rule.members_pascal.symbols = members
+dotnet_naming_rule.members_pascal.style = pascal_case
+dotnet_naming_rule.members_pascal.severity = warning
+
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.types.applicable_kinds = class, struct, enum, delegate
+dotnet_naming_symbols.static_fields.applicable_kinds = field
+dotnet_naming_symbols.static_fields.required_modifiers = static
+dotnet_naming_symbols.instance_fields.applicable_kinds = field
+dotnet_naming_symbols.instance_fields.applicable_accessibilities = private, private_protected
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_symbols.members.applicable_kinds = property, method, event
+dotnet_naming_symbols.members.applicable_accessibilities = public, internal, protected, protected_internal
+
+dotnet_naming_style.begins_with_i.required_prefix = I
+dotnet_naming_style.begins_with_i.capitalization = pascal_case
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.camel_case.capitalization = camel_case
+
+# ---------------------------------------------------------------------------
+# Analyser decisions (settled)
+# ---------------------------------------------------------------------------
+# MA0004 ConfigureAwait: this is an application, not a library; ASP.NET Core and
+# xunit.v3 have no SynchronizationContext. (Decided 2026-10-21.)
+dotnet_diagnostic.MA0004.severity = none
+
+# MA0048 File name must match type name: the Domain deliberately groups related
+# types (events, enumerations, scoring vocabulary) in one file. (Decided 2026-10-21.)
+dotnet_diagnostic.MA0048.severity = none
+
+# MA0049 Type name must not match its namespace: `PublishedClassDefinition` is a
+# glossary term and the aggregate's name wins. (Decided 2026-10-21.)
+dotnet_diagnostic.MA0049.severity = none
+
+# MA0008 StructLayoutAttribute: interop/perf advice, irrelevant to a scoring
+# domain. (Decided 2026-10-21.)
+dotnet_diagnostic.MA0008.severity = none
+
+# MA0006 / MA0002 Explicit string comparison: `==` and default string
+# collections are already ordinal, and every string identifier here is ordinal.
+# (Decided 2026-10-21.)
+dotnet_diagnostic.MA0006.severity = none
+dotnet_diagnostic.MA0002.severity = none
+
+# S3358 Nested ternaries are banned; use if/switch. (Decided 2026-10-21.)
+dotnet_diagnostic.S3358.severity = warning
+
+# S3267 foreach+if becomes foreach over .Where(). (Decided 2026-10-21.)
+dotnet_diagnostic.S3267.severity = warning
+
+# S3878 / S3220 Pass params elements directly; avoid partial-params overload
+# matches, in tests too. (Decided 2026-10-21.)
+dotnet_diagnostic.S3878.severity = warning
+dotnet_diagnostic.S3220.severity = warning
+
+# S125 Commented-out code: the house writes long prose comments with semicolons,
+# which Sonar mistakes for code; nothing flagged is dead code. (Decided 2026-10-21.)
+dotnet_diagnostic.S125.severity = none
+
+# MA0015 ArgumentException must name the parameter. (Decided 2026-10-21.)
+dotnet_diagnostic.MA0015.severity = warning
+
+# MA0016 Prefer collection abstractions. The one exception is the Marten document
+# record PilotGroupSummaryDocument (a serialisation shape), suppressed in place.
+# (Decided 2026-10-21.)
+dotnet_diagnostic.MA0016.severity = warning
+
+# MA0025 Test doubles throw NotSupportedException, not NotImplementedException.
+# (Decided 2026-10-21.)
+dotnet_diagnostic.MA0025.severity = warning
+
+# S2326 Unused type parameter: ICommand<TResult>/IQuery<TResult> carry TResult
+# only so handler registration and IDispatcher infer it. (Decided 2026-10-21.)
+dotnet_diagnostic.S2326.severity = none
+
+# S1118 Utility class needs static/protected ctor: the `Program` marker class
+# WebApplicationFactory needs, and xunit hooks. (Decided 2026-10-21.)
+dotnet_diagnostic.S1118.severity = none
+
+# MA0051 Method length: limit 100 (decided 2026-10-21); exempt in tests, where
+# BDD scenarios and fixtures are naturally long. src/ stays in the backlog.
+MA0051.maximum_lines_per_method = 100
+
+# MA0009 / MA0023 Regex timeout / ExplicitCapture: acceptance tests run only on
+# our own corpus (decided 2026-10-21; scoped to tests below).
+
+# Small findings fixed in the tree, now enforced (2026-10-21).
+dotnet_diagnostic.S1066.severity = warning
+dotnet_diagnostic.S2971.severity = warning
+dotnet_diagnostic.S4136.severity = warning
+dotnet_diagnostic.S1481.severity = warning
+dotnet_diagnostic.S1172.severity = warning
+dotnet_diagnostic.S1994.severity = warning
+dotnet_diagnostic.S1751.severity = warning
+dotnet_diagnostic.S1144.severity = warning
+dotnet_diagnostic.S4487.severity = warning
+dotnet_diagnostic.S1905.severity = warning
+dotnet_diagnostic.S1125.severity = warning
+dotnet_diagnostic.S6607.severity = warning
+dotnet_diagnostic.S3928.severity = warning
+dotnet_diagnostic.S6966.severity = warning
+dotnet_diagnostic.S3427.severity = warning
+dotnet_diagnostic.S1121.severity = warning
+dotnet_diagnostic.S108.severity = warning
+dotnet_diagnostic.S1244.severity = warning
+dotnet_diagnostic.S4144.severity = warning
+dotnet_diagnostic.MA0011.severity = warning
+
+# Rules with deliberate exceptions: on, with a local [SuppressMessage]/#pragma
+# and a justification at each site (S1871, S2737, S3218, S2234).
+dotnet_diagnostic.S1871.severity = warning
+dotnet_diagnostic.S2737.severity = warning
+dotnet_diagnostic.S3218.severity = warning
+dotnet_diagnostic.S2234.severity = warning
+
+# Tests only: CsCheck property tests assert inside the .Sample(...) lambda, which
+# Sonar cannot see (S2699); method length (MA0051) and regex hardening
+# (MA0009/MA0023) are declined. (Decided 2026-10-21.)
+[tests/**.cs]
+dotnet_diagnostic.S2699.severity = none
+dotnet_diagnostic.MA0009.severity = none
+dotnet_diagnostic.MA0023.severity = none
+
+# ===========================================================================
+# STYLE BACKLOG: unresolved. Every rule below is at `suggestion` so the build
+# is green, NOT because the rule is accepted. Each needs a decision.
+# ===========================================================================
+[*.cs]
+
+# MA0051  Method too long (src/ only; limit configured above). 19 methods are over
+#   100 lines. Tracked in kanban/tech-debt.md; each split is a refactor, so the rule
+#   stays `suggestion` (build not blocked) until the last is done, then `warning`.
+dotnet_diagnostic.MA0051.severity = suggestion
+
+# Tests: MA0051 is declined (decided 2026-10-21). Last section so it wins over
+# the `[*.cs]` backlog entry above.
+[tests/**.cs]
+dotnet_diagnostic.MA0051.severity = none
+
+# Locals and parameters may share a name with a field: with no `_` prefix and
+# `this.`-qualified fields this is the house idiom (`var report = this.report`,
+# `this.x = x`). Test code only; production code has no hiding. (MA0084 and
+# S1117, decided 2026-10-21.)
+dotnet_diagnostic.MA0084.severity = none
+dotnet_diagnostic.S1117.severity = none

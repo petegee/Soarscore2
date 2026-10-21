@@ -94,7 +94,7 @@ public static class FlightSelector
         //    so countable == selected and this is their existing semantics.
         if (task.ValidWhen is not null)
         {
-            bool allPass = true;
+            var allPass = true;
             foreach (var flight in withTargets)
             {
                 if (IsZeroedByFlightGate(task.FlightValidWhen, flight))
@@ -113,7 +113,7 @@ public static class FlightSelector
         }
 
         // 5. Assemble raw score: sum selected flight scores.
-        decimal rawScore = withTargets.Sum(f => f.Score);
+        var rawScore = withTargets.Sum(f => f.Score);
 
         // 6. Apply CapScope.PerTask caps (Issue #1).
         rawScore = ApplyPerTaskCaps(rawScore, withTargets, task.Score);
@@ -124,7 +124,7 @@ public static class FlightSelector
 
         // 8. Return — the awaited-capture diagnostics ride along so read
         //    models surface pending flights without re-deriving them.
-        var targetAssignments = BuildTargetAssignments(withTargets, task.Flights);
+        var targetAssignments = BuildTargetAssignments();
         return new TaskResult(
             State: TaskResultState.Valid,
             Selection: new SelectedFlights(withTargets, targetAssignments),
@@ -147,7 +147,7 @@ public static class FlightSelector
             LastNFlights ln => SelectLastN(flights, ln.Count),
             BestNFlights bn => SelectBestN(flights, bn),
             ExactlyNInOrder en => SelectExactlyN(flights, en),
-            _ => throw new ArgumentException($"Unknown FlightSelection subtype: {selection.GetType().Name}")
+            _ => throw new ArgumentException($"Unknown FlightSelection subtype: {selection.GetType().Name}", nameof(selection))
         };
     }
 
@@ -174,14 +174,14 @@ public static class FlightSelector
     private static ImmutableArray<InterpretedFlight> SelectLastN(
         ImmutableArray<InterpretedFlight> flights, int count)
     {
-        int take = Math.Min(count, flights.Length);
+        var take = Math.Min(count, flights.Length);
         return [.. flights.Skip(flights.Length - take).Take(take)];
     }
 
     private static ImmutableArray<InterpretedFlight> SelectBestN(
         ImmutableArray<InterpretedFlight> flights, BestNFlights spec)
     {
-        int take = Math.Min(spec.Count, flights.Length);
+        var take = Math.Min(spec.Count, flights.Length);
 
         IEnumerable<InterpretedFlight> ranked;
         if (spec.RankByMetric is not null)
@@ -205,7 +205,7 @@ public static class FlightSelector
     private static ImmutableArray<InterpretedFlight> SelectExactlyN(
         ImmutableArray<InterpretedFlight> flights, ExactlyNInOrder spec)
     {
-        int take = Math.Min(spec.Count, flights.Length);
+        var take = Math.Min(spec.Count, flights.Length);
         return [.. flights.Take(take)];
     }
 
@@ -223,7 +223,7 @@ public static class FlightSelector
         {
             // For BestNFlights, flights are already ranked descending.
             // Target pairing depends on assignment mode.
-            string? targetMetric = bn.RankByMetric
+            var targetMetric = bn.RankByMetric
                 ?? FindPrimaryMetric(scoreTerms);
 
             if (targetMetric is null)
@@ -231,7 +231,7 @@ public static class FlightSelector
 
             var result = ImmutableArray.CreateBuilder<InterpretedFlight>(selected.Length);
 
-            for (int i = 0; i < selected.Length && i < bn.TargetValues.Length; i++)
+            for (var i = 0; i < selected.Length && i < bn.TargetValues.Length; i++)
             {
                 decimal target;
                 if (bn.Targets == TargetAssignment.AnyOrder)
@@ -252,15 +252,15 @@ public static class FlightSelector
 
         if (selection is ExactlyNInOrder en && en.TargetValues.Length > 0)
         {
-            string? targetMetric = FindPrimaryMetric(scoreTerms);
+            var targetMetric = FindPrimaryMetric(scoreTerms);
             if (targetMetric is null)
                 return selected;
 
             var result = ImmutableArray.CreateBuilder<InterpretedFlight>(selected.Length);
 
-            for (int i = 0; i < selected.Length && i < en.TargetValues.Length; i++)
+            for (var i = 0; i < selected.Length && i < en.TargetValues.Length; i++)
             {
-                decimal target = en.TargetValues[i];
+                var target = en.TargetValues[i];
                 result.Add(ClampAndRecompute(selected[i], targetMetric, target, scoreTerms, flightValidWhen, declaredInstruments, metricUnits));
             }
 
@@ -341,7 +341,7 @@ public static class FlightSelector
             return flight;  // metric not present — nothing to clamp
         }
 
-        decimal clamped = Math.Min(originalValue.Number.Value, target);
+        var clamped = Math.Min(originalValue.Number.Value, target);
 
         // If the clamp doesn't change anything, skip recomputation.
         if (clamped >= originalValue.Number.Value)
@@ -357,9 +357,9 @@ public static class FlightSelector
         // interpretation used: the clamp replaces one metric's number, never
         // its instrument, so a reading on any other metric still composes.
         var contributions = new Dictionary<int, TermContribution>();
-        decimal newScore = 0m;
+        var newScore = 0m;
 
-        for (int i = 0; i < scoreTerms.Length; i++)
+        for (var i = 0; i < scoreTerms.Length; i++)
         {
             var contrib = FlightInterpreter.EvaluateTerm(
                 scoreTerms[i], clampedMetrics,
@@ -382,9 +382,9 @@ public static class FlightSelector
         ImmutableArray<InterpretedFlight> selected,
         ImmutableArray<ScoreTerm> scoreTerms)
     {
-        decimal reduction = 0m;
+        var reduction = 0m;
 
-        for (int termIndex = 0; termIndex < scoreTerms.Length; termIndex++)
+        for (var termIndex = 0; termIndex < scoreTerms.Length; termIndex++)
         {
             var term = scoreTerms[termIndex];
             reduction += ComputePerTaskReduction(termIndex, term, selected);
@@ -421,7 +421,7 @@ public static class FlightSelector
         ImmutableArray<InterpretedFlight> selected)
     {
         // Sum MetricConsumed for this term index across all selected flights.
-        decimal totalConsumed = 0m;
+        var totalConsumed = 0m;
         foreach (var flight in selected)
         {
             if (flight.TermContributions.TryGetValue(termIndex, out var contrib))
@@ -438,9 +438,7 @@ public static class FlightSelector
 
     // --------------------------------------------------------- helpers
 
-    private static Dictionary<int, decimal?> BuildTargetAssignments(
-        ImmutableArray<InterpretedFlight> flights,
-        FlightSelection selection)
+    private static Dictionary<int, decimal?> BuildTargetAssignments()
     {
         // For now, return an empty mapping — target assignments are recorded
         // on the flights themselves via their clamped measurements.

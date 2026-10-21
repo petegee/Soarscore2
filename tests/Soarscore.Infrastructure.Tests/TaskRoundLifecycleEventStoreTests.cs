@@ -258,7 +258,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         finalisation.By.Should().Be("CD Jane");
         finalisation.DeclaredResults.Should().HaveCount(competitors.Count);
         finalisation.DeclaredResults.Select(r => r.CompetitorRef).Should().BeEquivalentTo(competitors);
-        finalisation.DeclaredResults.Should().OnlyContain(r => r.Promoted == false);
+        finalisation.DeclaredResults.Should().OnlyContain(r => !r.Promoted);
 
         // The DeclaredResults survived a JSON round-trip through the store with
         // their decimals intact, and still agree with what the leaderboard

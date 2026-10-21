@@ -37,20 +37,20 @@ namespace Soarscore.Infrastructure.Tests;
 
 public sealed class SqliteFixture : IStoreFixture, IAsyncLifetime
 {
-    private readonly string _path = Path.Combine(Path.GetTempPath(), $"soarscore-tests-{Guid.NewGuid():N}.db");
-    private ServiceProvider? _provider;
+    private readonly string path = Path.Combine(Path.GetTempPath(), $"soarscore-tests-{Guid.NewGuid():N}.db");
+    private ServiceProvider? provider;
 
-    public IEventStore EventStore => _provider!.GetRequiredService<IEventStore>();
+    public IEventStore EventStore => this.provider!.GetRequiredService<IEventStore>();
 
-    public IPeopleQuery PeopleQuery => _provider!.GetRequiredService<IPeopleQuery>();
+    public IPeopleQuery PeopleQuery => this.provider!.GetRequiredService<IPeopleQuery>();
 
-    public IClassLibraryQuery ClassLibraryQuery => _provider!.GetRequiredService<IClassLibraryQuery>();
+    public IClassLibraryQuery ClassLibraryQuery => this.provider!.GetRequiredService<IClassLibraryQuery>();
 
-    public ICompetitionsQuery CompetitionsQuery => _provider!.GetRequiredService<ICompetitionsQuery>();
+    public ICompetitionsQuery CompetitionsQuery => this.provider!.GetRequiredService<ICompetitionsQuery>();
 
-    public IEntryQuery EntryQuery => _provider!.GetRequiredService<IEntryQuery>();
+    public IEntryQuery EntryQuery => this.provider!.GetRequiredService<IEntryQuery>();
 
-    private Fisher.IDocumentStore DocumentStore => _provider!.GetRequiredService<Fisher.IDocumentStore>();
+    private Fisher.IDocumentStore DocumentStore => this.provider!.GetRequiredService<Fisher.IDocumentStore>();
 
     /// <summary>Fisher's <c>CleanAsync&lt;T&gt;</c> — the counterpart of Marten's
     /// <c>DeleteDocumentsByTypeAsync</c>, and the only place the two fixtures'
@@ -79,27 +79,27 @@ public sealed class SqliteFixture : IStoreFixture, IAsyncLifetime
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:Soarscore"] = $"Data Source={_path}",
+                ["ConnectionStrings:Soarscore"] = $"Data Source={this.path}",
             })
             .Build();
 
         var services = new ServiceCollection();
         services.AddSoarscoreInfrastructure(configuration, SoarscoreStore.Sqlite);
-        _provider = services.BuildServiceProvider();
+        this.provider = services.BuildServiceProvider();
 
         await Task.CompletedTask;
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (_provider is not null)
+        if (this.provider is not null)
         {
-            await _provider.DisposeAsync();
+            await this.provider.DisposeAsync();
         }
 
         // -wal and -shm are SQLite's write-ahead-log sidecars; deleting the main
         // file without them leaves litter in the temp directory on every run.
-        foreach (var file in new[] { _path, _path + "-wal", _path + "-shm" })
+        foreach (var file in new[] { this.path, this.path + "-wal", this.path + "-shm" })
         {
             if (File.Exists(file))
             {

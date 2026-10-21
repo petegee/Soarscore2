@@ -384,7 +384,7 @@ public class MetricAbsenceSemanticsPropertyTests
                 return i;
         }
 
-        throw new ArgumentException($"'{metricName}' is not declared by task '{task.Code}'.");
+        throw new ArgumentException($"'{metricName}' is not declared by task '{task.Code}'.", nameof(metricName));
     }
 
     /// <summary>

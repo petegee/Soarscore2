@@ -90,7 +90,8 @@ public class RankingEnginePropertyTests
     private static int CompareExpected(Entry a, Entry b, ImmutableArray<TieBreakDirective> policy)
     {
         var c = b.Score.CompareTo(a.Score);
-        if (c != 0) return c;
+        if (c != 0)
+            return c;
 
         foreach (var rung in policy)
         {
@@ -98,11 +99,13 @@ public class RankingEnginePropertyTests
             {
                 case BestDroppedScore:
                     c = b.BestDropped.CompareTo(a.BestDropped);
-                    if (c != 0) return c;
+                    if (c != 0)
+                        return c;
                     break;
                 case QualifyingPosition:
                     c = a.Position.CompareTo(b.Position);
-                    if (c != 0) return c;
+                    if (c != 0)
+                        return c;
                     break;
             }
         }

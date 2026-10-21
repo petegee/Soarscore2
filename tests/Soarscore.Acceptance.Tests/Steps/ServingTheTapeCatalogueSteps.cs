@@ -24,33 +24,33 @@ namespace Soarscore.Acceptance.Tests.Steps;
 [Binding]
 public sealed class ServingTheTapeCatalogueSteps
 {
-    private string _tapesDirectory = null!;
-    private IReadOnlyList<TapeView>? _catalogue;
-    private TapeView? _tape;
+    private string tapesDirectory = null!;
+    private IReadOnlyList<TapeView>? catalogue;
+    private TapeView? tape;
 
     [Given(@"^the tape catalogue the application ships$")]
     public async Task GivenTheTapeCatalogueTheApplicationShips()
     {
         await AcceptanceFixture.EnsureInitializedAsync();
-        _tapesDirectory = Path.Combine(FindSeedJsonDirectory(), "tapes");
-        Directory.Exists(_tapesDirectory).Should().BeTrue(
-            $"{_tapesDirectory} is what the host loads at startup; without it this scenario is measuring nothing");
+        this.tapesDirectory = Path.Combine(FindSeedJsonDirectory(), "tapes");
+        Directory.Exists(this.tapesDirectory).Should().BeTrue(
+            $"{this.tapesDirectory} is what the host loads at startup; without it this scenario is measuring nothing");
     }
 
     [When(@"^the tape catalogue is queried$")]
     public async Task WhenTheTapeCatalogueIsQueried()
     {
-        _catalogue = await ApiClient.GetAsync<IReadOnlyList<TapeView>>(
+        this.catalogue = await ApiClient.GetAsync<IReadOnlyList<TapeView>>(
             AcceptanceFixture.Client, new Uri("/tapes", UriKind.RelativeOrAbsolute));
     }
 
     [Then(@"^the four pinned tape stems are listed$")]
     public void ThenTheFourPinnedTapeStemsAreListed()
     {
-        _catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
-        _catalogue.Should().HaveCount(TapeView.ExpectedTapeCount,
+        this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
+        this.catalogue.Should().HaveCount(TapeView.ExpectedTapeCount,
             "the served count is pinned by the ported ExpectedTapeCount");
-        _catalogue!.Select(t => t.Key).Should().BeEquivalentTo(
+        this.catalogue!.Select(t => t.Key).Should().BeEquivalentTo(
             "tape-nz-f3j-side", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
     }
 
@@ -70,24 +70,24 @@ public sealed class ServingTheTapeCatalogueSteps
     [When(@"^the F3J side tape is fetched$")]
     public async Task WhenTheF3JSideTapeIsFetched()
     {
-        _tape = await ApiClient.GetAsync<TapeView>(
+        this.tape = await ApiClient.GetAsync<TapeView>(
             AcceptanceFixture.Client, new Uri("/tape?key=tape-nz-f3j-side", UriKind.RelativeOrAbsolute));
     }
 
     [Then(@"^it transcribes to its reading scale field-for-field$")]
     public async Task ThenItTranscribesToItsReadingScaleFieldForField()
     {
-        _tape.Should().NotBeNull("the When step must have fetched the tape first");
-        _tape!.Key.Should().Be("tape-nz-f3j-side");
-        _tape.DisplayName.Should().Be("NZ F3J side",
+        this.tape.Should().NotBeNull("the When step must have fetched the tape first");
+        this.tape!.Key.Should().Be("tape-nz-f3j-side");
+        this.tape.DisplayName.Should().Be("NZ F3J side",
             "the display name rides the view for the picker — and goes no further");
 
         var json = await File.ReadAllTextAsync(
-            Path.Combine(_tapesDirectory, "tape-nz-f3j-side.json"), TestContext.Current.CancellationToken);
+            Path.Combine(this.tapesDirectory, "tape-nz-f3j-side.json"), TestContext.Current.CancellationToken);
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
 
-        var scale = _tape.ToReadingScale();
+        var scale = this.tape.ToReadingScale();
         scale.Unit.Should().Be("m");
         scale.OffScaleReading.Should().Be(0m,
             "offTapeReading transcribes verbatim");

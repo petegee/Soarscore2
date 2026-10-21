@@ -22,30 +22,30 @@ namespace Soarscore.Acceptance.Tests.Steps;
 [Binding]
 public sealed class SeedingTheClassCatalogueSteps
 {
-    private string _corpusDirectory = null!;
-    private IReadOnlyList<ClassDefinitionSummary>? _catalogue;
+    private string corpusDirectory = null!;
+    private IReadOnlyList<ClassDefinitionSummary>? catalogue;
 
     [Given(@"^the class corpus the application ships$")]
     public void GivenTheClassCorpusTheApplicationShips()
     {
-        _corpusDirectory = FindSeedJsonDirectory();
-        Directory.Exists(_corpusDirectory).Should().BeTrue(
-            $"{_corpusDirectory} is what AcceptanceFixture pointed the seeder at; without it the host started with an empty catalogue and this scenario is measuring nothing");
+        this.corpusDirectory = FindSeedJsonDirectory();
+        Directory.Exists(this.corpusDirectory).Should().BeTrue(
+            $"{this.corpusDirectory} is what AcceptanceFixture pointed the seeder at; without it the host started with an empty catalogue and this scenario is measuring nothing");
     }
 
     [When(@"^the class catalogue is queried$")]
     public async Task WhenTheClassCatalogueIsQueried()
     {
-        _catalogue = await ApiClient.GetAsync<IReadOnlyList<ClassDefinitionSummary>>(
+        this.catalogue = await ApiClient.GetAsync<IReadOnlyList<ClassDefinitionSummary>>(
             AcceptanceFixture.Client, new Uri("/class-definitions", UriKind.RelativeOrAbsolute));
     }
 
     [Then(@"^every seed class is listed under its content hash$")]
     public async Task ThenEverySeedClassIsListedUnderItsContentHash()
     {
-        _catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
+        this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
 
-        var files = Directory.GetFiles(_corpusDirectory, "*.json");
+        var files = Directory.GetFiles(this.corpusDirectory, "*.json");
         // 17 = Corpus.ExpectedCount's twin (bumped by nz-class-h-thermal-2m-seed in
         // the commit that added 87-nz-h-thermal-2m); the seed tool pins the
         // canonical literal.
@@ -57,7 +57,7 @@ public sealed class SeedingTheClassCatalogueSteps
             var definition = JsonSerializer.Deserialize<ClassDefinition>(json, ApiClient.Options)!;
             var hash = ClassDefinitionHashing.ComputeContentHash(definition);
 
-            _catalogue.Should().Contain(summary => summary.ContentHash == hash,
+            this.catalogue.Should().Contain(summary => summary.ContentHash == hash,
                 $"{Path.GetFileName(file)} must be in the catalogue after startup seeding");
         }
     }

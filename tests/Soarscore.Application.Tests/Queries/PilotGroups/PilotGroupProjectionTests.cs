@@ -22,7 +22,7 @@ public class PilotGroupProjectionTests
         var alice = PersonId.New();
         var bob = PersonId.New();
 
-        PilotGroupSummary? current = PilotGroupProjection.Apply(
+        var current = PilotGroupProjection.Apply(
             null, new PilotGroupCreated(id, owner, "NZ Pilots", [], Now));
         current!.Id.Should().Be(id);
         current.Owner.Should().Be(owner);
@@ -31,25 +31,25 @@ public class PilotGroupProjectionTests
 
         current = PilotGroupProjection.Apply(current, new PilotGroupMemberAdded(alice, Now));
         current = PilotGroupProjection.Apply(current, new PilotGroupMemberAdded(bob, Now));
-        current!.Members.Should().Equal([alice, bob]);
+        current!.Members.Should().Equal(alice, bob);
 
         // Duplicate-add replay folds to no change — the decide's refusal, not
         // the fold's (PilotGroup.cs's Apply precedent).
         current = PilotGroupProjection.Apply(current, new PilotGroupMemberAdded(alice, Now));
-        current!.Members.Should().Equal([alice, bob]);
+        current!.Members.Should().Equal(alice, bob);
 
         current = PilotGroupProjection.Apply(current, new PilotGroupMemberRemoved(alice, Now));
-        current!.Members.Should().Equal([bob]);
+        current!.Members.Should().Equal(bob);
 
         // Removing an absent member folds to no change — same tolerance.
         current = PilotGroupProjection.Apply(current, new PilotGroupMemberRemoved(alice, Now));
-        current!.Members.Should().Equal([bob]);
+        current!.Members.Should().Equal(bob);
 
         current = PilotGroupProjection.Apply(current, new PilotGroupRenamed("Canterbury", Now));
         current!.Id.Should().Be(id);
         current.Owner.Should().Be(owner);
         current.Name.Should().Be("Canterbury");
-        current.Members.Should().Equal([bob]);
+        current.Members.Should().Equal(bob);
 
         // Deleted returns null — the fold-level "row absent" signal while the
         // stream keeps the history. Null alone removes nothing on either

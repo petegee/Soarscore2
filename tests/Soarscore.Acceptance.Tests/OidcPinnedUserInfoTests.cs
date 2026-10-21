@@ -41,10 +41,10 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
     private const string Domain = "oidc-pinned-test.example.com";
     private const string Audience = "soarscore-oidc-pinned";
 
-    private WebApplicationFactory<ApiAsm::Program>? _factory;
-    private HttpClient? _client;
-    private string? _sqlitePath;
-    private readonly StubUserInfo _userInfo = new();
+    private WebApplicationFactory<ApiAsm::Program>? factory;
+    private HttpClient? client;
+    private string? sqlitePath;
+    private readonly StubUserInfo userInfo = new();
 
     private sealed class StubUserInfo : IUserInfoProvider
     {
@@ -77,7 +77,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
         await AcceptanceFixture.EnsureInitializedAsync();
         await AuthAcceptanceFixture.EnsureInitializedAsync();
 
-        _sqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-oidc-{Guid.NewGuid():N}.db");
+        this.sqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-oidc-{Guid.NewGuid():N}.db");
 
         var touched = CaptureEnvironment(
         [
@@ -92,7 +92,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
 
         try
         {
-            Environment.SetEnvironmentVariable("ConnectionStrings__Soarscore", $"Data Source={_sqlitePath}");
+            Environment.SetEnvironmentVariable("ConnectionStrings__Soarscore", $"Data Source={this.sqlitePath}");
             Environment.SetEnvironmentVariable("Soarscore__Store", "sqlite");
             Environment.SetEnvironmentVariable("Soarscore__SeedCorpus", "false");
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mode", "oidc");
@@ -100,8 +100,8 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
             Environment.SetEnvironmentVariable("Soarscore__Auth__Audience", Audience);
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__SigningKey", TestJwt.SigningKeyBase64);
 
-            _factory = new OidcFactory(_userInfo);
-            _client = _factory.CreateClient();
+            this.factory = new OidcFactory(this.userInfo);
+            this.client = this.factory.CreateClient();
         }
         finally
         {
@@ -113,18 +113,18 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
-        _client?.Dispose();
-        _client = null;
+        this.client?.Dispose();
+        this.client = null;
 
-        if (_factory is not null)
+        if (this.factory is not null)
         {
-            await _factory.DisposeAsync();
-            _factory = null;
+            await this.factory.DisposeAsync();
+            this.factory = null;
         }
 
-        if (_sqlitePath is not null)
+        if (this.sqlitePath is not null)
         {
-            foreach (var file in new[] { _sqlitePath, _sqlitePath + "-wal", _sqlitePath + "-shm" })
+            foreach (var file in new[] { this.sqlitePath, this.sqlitePath + "-wal", this.sqlitePath + "-shm" })
             {
                 if (File.Exists(file))
                 {
@@ -132,7 +132,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
                 }
             }
 
-            _sqlitePath = null;
+            this.sqlitePath = null;
         }
     }
 
@@ -173,14 +173,14 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
             Content = JsonContent.Create(new { }),
         };
         request.Headers.Authorization = new("Bearer", token);
-        return await _client!.SendAsync(request, TestContext.Current.CancellationToken);
+        return await this.client!.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
     [Fact]
     public async Task A_brand_new_user_without_a_token_email_signs_in_via_userinfo()
     {
         var id = Guid.NewGuid().ToString("N");
-        _userInfo.Next = () => Task.FromResult<UserInfoResult?>(
+        this.userInfo.Next = () => Task.FromResult<UserInfoResult?>(
             new UserInfoResult($"newcomer-{id}@example.org", EmailVerified: true, Name: "Newcomer"));
 
         using var response = await PostLinkSignInAsync(MintWithoutEmail($"auth0|newcomer-{id}"));
@@ -191,7 +191,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
 
         using var whoRequest = new HttpRequestMessage(HttpMethod.Get, "/who-am-i");
         whoRequest.Headers.Authorization = new("Bearer", MintWithoutEmail($"auth0|newcomer-{id}"));
-        using var who = await _client!.SendAsync(whoRequest, TestContext.Current.CancellationToken);
+        using var who = await this.client!.SendAsync(whoRequest, TestContext.Current.CancellationToken);
         (await AuthApi.ReadAsync<WhoAmIView>(who)).PersonId.Should().Be(created);
     }
 
@@ -199,7 +199,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
     public async Task A_token_email_never_touches_userinfo()
     {
         var id = Guid.NewGuid().ToString("N");
-        _userInfo.Next = () => throw new UserInfoLookupException("must never be called");
+        this.userInfo.Next = () => throw new UserInfoLookupException("must never be called");
 
         using var response = await PostLinkSignInAsync(MintWithEmail($"auth0|present-{id}", $"present-{id}@example.org"));
 
@@ -210,7 +210,7 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
     public async Task An_unreachable_IdP_maps_to_502_identityLookupFailed()
     {
         var id = Guid.NewGuid().ToString("N");
-        _userInfo.Next = () => throw new UserInfoLookupException("The identity provider could not be reached.");
+        this.userInfo.Next = () => throw new UserInfoLookupException("The identity provider could not be reached.");
 
         using var response = await PostLinkSignInAsync(MintWithoutEmail($"auth0|stranded-{id}"));
 

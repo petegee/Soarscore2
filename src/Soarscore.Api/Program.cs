@@ -1,6 +1,6 @@
 using Soarscore.Api;
 
-Composition.Build(args).Run();
+await Composition.Build(args).RunAsync();
 
 // kanban/completed/capture-a-score-steel-thread-plan.md WI-13: the marker
 // WebApplicationFactory<Program> needs to host this app in-process for the
