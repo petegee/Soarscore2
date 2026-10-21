@@ -41,7 +41,7 @@ public class MultiTaskRoundQueryTests
     /// 3), C as one group of 12 (minimum 8). Pair members sit in separate A and
     /// B groups, so they meet only in C.
     /// </summary>
-    private static (FakeEventStore Store, CompetitionId CompetitionId, ImmutableArray<CompetitorId> Field)
+    private static (FakeEventStore Store, CompetitionId CompetitionId)
         SeedF3BWithProtectedPairInTaskRoundC()
     {
         var store = new FakeEventStore();
@@ -83,13 +83,13 @@ public class MultiTaskRoundQueryTests
             ])],
             "CD", Now));
 
-        return (store, id, c);
+        return (store, id);
     }
 
     [Fact]
     public async Task Draw_diagnostics_report_a_protected_pair_co_grouped_in_one_task_round_as_one_row_with_that_ordinal()
     {
-        var (store, competitionId, _) = SeedF3BWithProtectedPairInTaskRoundC();
+        var (store, competitionId) = SeedF3BWithProtectedPairInTaskRoundC();
         var handler = new GetDrawProtectionDiagnosticsHandler(store);
 
         var result = await handler.HandleAsync(
@@ -106,7 +106,7 @@ public class MultiTaskRoundQueryTests
     [Fact]
     public async Task Competition_view_counts_every_task_round_co_location_not_one_per_round()
     {
-        var (store, competitionId, _) = SeedF3BWithProtectedPairInTaskRoundC();
+        var (store, competitionId) = SeedF3BWithProtectedPairInTaskRoundC();
         var handler = new GetCompetitionHandler(store);
 
         var result = await handler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);
@@ -120,7 +120,7 @@ public class MultiTaskRoundQueryTests
     [Fact]
     public async Task Draw_matrix_stats_count_per_task_round_co_location_over_the_undirected_universe()
     {
-        var (store, competitionId, _) = SeedF3BWithProtectedPairInTaskRoundC();
+        var (store, competitionId) = SeedF3BWithProtectedPairInTaskRoundC();
         var handler = new GetDrawMatrixHandler(store);
 
         var result = await handler.HandleAsync(new GetDrawMatrix(competitionId), TestContext.Current.CancellationToken);

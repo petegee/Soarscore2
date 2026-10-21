@@ -114,17 +114,14 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
     }
 
     // One round, one whole-field group, members listed in the supplied flying
-    // order — TaskRef null because F5J's phase is FixedSequence. Returns the
-    // prescribed flying order for the caller to assert against the fold.
-    private static async Task<IReadOnlyList<CompetitorId>> PrescribeWholeFieldAsync(
+    // order — TaskRef null because F5J's phase is FixedSequence.
+    private static async Task PrescribeWholeFieldAsync(
         Dispatcher dispatcher, CompetitionId competitionId, IReadOnlyList<CompetitorId> flyingOrder)
     {
         var prescribed = await dispatcher.SendAsync(
             new PrescribeDraw(competitionId, [new PrescribedRound(null, [new PrescribedGroup(flyingOrder)])], CdName),
             Ct);
         prescribed.IsSuccess.Should().BeTrue($"{prescribed.Code}: {prescribed.Message}");
-
-        return flyingOrder;
     }
 
     private static async Task AcceptAsync(Dispatcher dispatcher, CompetitionId competitionId)

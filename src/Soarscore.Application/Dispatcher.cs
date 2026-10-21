@@ -23,6 +23,9 @@ using Soarscore.Domain;
 
 namespace Soarscore.Application;
 
+// TResult is a phantom type parameter: it ties a command (or query) to its result
+// type for the handler constraints below, so the marker itself never uses it.
+// ReSharper disable UnusedTypeParameter
 [SuppressMessage("Design", "CA1040:Avoid empty interfaces",
     Justification = "Deliberate compile-time marker (WI-3): constrains ICommandHandler<TCommand, TResult> to command records. A generic type constraint requires an interface or class — the attribute alternative CA1040 suggests is structurally unavailable here.")]
 public interface ICommand<TResult>;
@@ -30,6 +33,7 @@ public interface ICommand<TResult>;
 [SuppressMessage("Design", "CA1040:Avoid empty interfaces",
     Justification = "Deliberate compile-time marker (WI-3): constrains IQueryHandler<TQuery, TResult> to query records. A generic type constraint requires an interface or class — the attribute alternative CA1040 suggests is structurally unavailable here.")]
 public interface IQuery<TResult>;
+// ReSharper restore UnusedTypeParameter
 
 public interface ICommandHandler<in TCommand, TResult>
     where TCommand : ICommand<TResult>

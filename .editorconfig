@@ -260,3 +260,10 @@ dotnet_diagnostic.S1117.severity = none
 # is harmless. Rider inspection only (no Roslyn rule). (Decided 2026-10-22.)
 [tests/Soarscore.Infrastructure.Tests/**.cs]
 resharper_static_member_in_generic_type_highlighting = none
+
+# Tests: positional records are JSON response shapes (System.Text.Json binds them
+# through the constructor); an unread member still documents the shape. Rider
+# inspection only. (Decided 2026-10-22.)
+[tests/**.cs]
+resharper_not_accessed_positional_property_local_highlighting = none
+resharper_not_accessed_positional_property_global_highlighting = none

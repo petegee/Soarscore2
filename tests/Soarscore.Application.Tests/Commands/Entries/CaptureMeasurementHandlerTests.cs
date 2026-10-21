@@ -34,7 +34,7 @@ public class CaptureMeasurementHandlerTests
             AdoptedAt = Now,
         };
 
-    private static (FakeEventStore Store, CompetitionId CompetitionId, EntryId EntryId) SeedOpenEntryWithFlight()
+    private static (FakeEventStore Store, EntryId EntryId) SeedOpenEntryWithFlight()
     {
         var store = new FakeEventStore();
         var competitionId = CompetitionId.New();
@@ -65,13 +65,13 @@ public class CaptureMeasurementHandlerTests
         var flightOpened = new FlightOpened(1, Now.AddMinutes(1));
         store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value, [flightOpened]).GetAwaiter().GetResult();
 
-        return (store, competitionId, opened.Id);
+        return (store, opened.Id);
     }
 
     [Fact]
     public async Task Capturing_a_declared_metric_succeeds_and_stores_it_rounded_to_the_metrics_precision()
     {
-        var (store, _, entryId) = SeedOpenEntryWithFlight();
+        var (store, entryId) = SeedOpenEntryWithFlight();
         var handler = new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
@@ -125,7 +125,7 @@ public class CaptureMeasurementHandlerTests
     [Fact]
     public async Task Capturing_an_undeclared_metric_fails_with_the_domain_code_surfaced_unchanged()
     {
-        var (store, _, entryId) = SeedOpenEntryWithFlight();
+        var (store, entryId) = SeedOpenEntryWithFlight();
         var handler = new CaptureMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
@@ -138,7 +138,7 @@ public class CaptureMeasurementHandlerTests
     [Fact]
     public async Task A_stale_read_version_fails_with_eventStore_concurrencyConflict_on_append()
     {
-        var (store, _, entryId) = SeedOpenEntryWithFlight();
+        var (store, entryId) = SeedOpenEntryWithFlight();
 
         // Another scorer captured flightTime for real between this handler's
         // read and its append.
@@ -159,7 +159,7 @@ public class CaptureMeasurementHandlerTests
     [Fact]
     public void Appended_MeasurementCaptured_folds_idempotently_when_applied_twice()
     {
-        var (store, _, entryId) = SeedOpenEntryWithFlight();
+        var (store, entryId) = SeedOpenEntryWithFlight();
         var priorEvents = store.Streams[entryId.Value];
         var priorState = priorEvents.Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
         var measurement = new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(412.3m), CapturedAt = Now };

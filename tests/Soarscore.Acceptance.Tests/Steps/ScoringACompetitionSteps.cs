@@ -116,7 +116,6 @@ public sealed class ScoringACompetitionSteps
 
     private string? classContentHash;
     private CompetitionId competitionId;
-    private readonly List<CompetitorId> competitors = [];
 
     // Populated by scenario 1's When step, read by its Then steps.
     private readonly Dictionary<CompetitorId, decimal> scenario1FlightTimes = [];
@@ -207,9 +206,8 @@ public sealed class ScoringACompetitionSteps
             var email = $"pilot-scoring-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
-            var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
+            await ApiClient.PostCommandAsync<CompetitorId>(
                 Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
-            this.competitors.Add(competitorId);
         }
     }
 

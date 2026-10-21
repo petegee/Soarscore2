@@ -34,7 +34,7 @@ public class OpenFlightHandlerTests
             AdoptedAt = Now,
         };
 
-    private static (FakeEventStore Store, CompetitionId CompetitionId, EntryId EntryId) SeedOpenEntry()
+    private static (FakeEventStore Store, EntryId EntryId) SeedOpenEntry()
     {
         var store = new FakeEventStore();
         var competitionId = CompetitionId.New();
@@ -62,13 +62,13 @@ public class OpenFlightHandlerTests
         var opened = competition.OpenEntry(EntryId.New(), 0, 1, 1, groupRef, competitor.Id, ReflightRole.Original, Now).Value;
         store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened]).GetAwaiter().GetResult();
 
-        return (store, competitionId, opened.Id);
+        return (store, opened.Id);
     }
 
     [Fact]
     public async Task Opening_a_flight_on_a_drawn_entry_succeeds_and_appends_FlightOpened_at_sequence_1()
     {
-        var (store, _, entryId) = SeedOpenEntry();
+        var (store, entryId) = SeedOpenEntry();
         var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new OpenFlight(entryId), TestContext.Current.CancellationToken);
@@ -114,7 +114,7 @@ public class OpenFlightHandlerTests
     [Fact]
     public async Task Opening_more_flights_than_MaxLaunches_allows_fails_with_the_domain_code_surfaced_unchanged()
     {
-        var (store, _, entryId) = SeedOpenEntry();
+        var (store, entryId) = SeedOpenEntry();
         var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(new OpenFlight(entryId), TestContext.Current.CancellationToken);
@@ -134,7 +134,7 @@ public class OpenFlightHandlerTests
     [Fact]
     public async Task An_explicit_sequence_is_recorded_verbatim_so_launch_2_can_be_typed_first()
     {
-        var (store, _, entryId) = SeedOpenEntry();
+        var (store, entryId) = SeedOpenEntry();
         var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(new OpenFlight(entryId, 2), TestContext.Current.CancellationToken);
@@ -150,7 +150,7 @@ public class OpenFlightHandlerTests
     [Fact]
     public async Task Omitting_sequence_derives_max_plus_one_when_a_gap_exists()
     {
-        var (store, _, entryId) = SeedOpenEntry();
+        var (store, entryId) = SeedOpenEntry();
         var handler = new OpenFlightHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(new OpenFlight(entryId, 2), TestContext.Current.CancellationToken);
@@ -166,7 +166,7 @@ public class OpenFlightHandlerTests
     [Fact]
     public async Task A_stale_read_version_fails_with_eventStore_concurrencyConflict_on_append()
     {
-        var (store, _, entryId) = SeedOpenEntry();
+        var (store, entryId) = SeedOpenEntry();
 
         // Another scorer opened flight 1 for real between this handler's
         // read and its append.
@@ -186,7 +186,7 @@ public class OpenFlightHandlerTests
     [Fact]
     public void Appended_FlightOpened_folds_idempotently_when_applied_twice()
     {
-        var (store, _, entryId) = SeedOpenEntry();
+        var (store, entryId) = SeedOpenEntry();
         var priorEvents = store.Streams[entryId.Value];
         var priorState = priorEvents.Aggregate((Entry?)null, (current, e) => Entry.Apply(current, (EntryEvent)e))!;
         var flightOpened = new FlightOpened(1, Now.AddMinutes(1));

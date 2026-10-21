@@ -347,6 +347,9 @@ internal static class Dummy
 
     public static object For(Type type) => Build(type, [], 0);
 
+    // `depth` is a recursion guard: it is checked against MaxDepth here and
+    // threaded through the recursive calls, which is its whole purpose.
+    // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
     private static object Build(Type type, Dictionary<Type, object> building, int depth)
     {
         if (depth > MaxDepth)

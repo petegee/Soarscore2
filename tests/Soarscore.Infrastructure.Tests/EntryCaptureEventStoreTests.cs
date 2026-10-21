@@ -198,10 +198,9 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     {
         var competitionId = await CreateCompetitionAsync(fixture, F5JDefinition, "Entry Index Filters");
 
-        var competitorIds = new List<CompetitorId>();
         for (var i = 0; i < 12; i++)
         {
-            competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-index-{i}@example.com"));
+            await RegisterCompetitorAsync(fixture, competitionId, $"pilot-index-{i}@example.com");
         }
 
         var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
@@ -408,10 +407,9 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     {
         var competitionId = await CreateCompetitionAsync(fixture, F5JDefinition, "Entry Index Replay");
 
-        var competitorIds = new List<CompetitorId>();
         for (var i = 0; i < 6; i++)
         {
-            competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-index-{i}@example.com"));
+            await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-index-{i}@example.com");
         }
 
         var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);

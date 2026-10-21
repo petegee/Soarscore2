@@ -175,7 +175,6 @@ public class ScoreTaskRoundHandlerTests
     /// each capturing flightTime at the correspondingly positioned element of
     /// flightTimes.</summary>
     private static (
-        FakeEventStore Store,
         CompetitionId CompetitionId,
         GroupId GroupRef,
         ImmutableArray<CompetitorId> Competitors)
@@ -195,7 +194,6 @@ public class ScoreTaskRoundHandlerTests
     /// need per-competitor capture plans
     /// (kanban/completed/metric-absence-semantics.md WI-3).</summary>
     private static (
-        FakeEventStore Store,
         CompetitionId CompetitionId,
         GroupId GroupRef,
         ImmutableArray<CompetitorId> Competitors)
@@ -213,7 +211,7 @@ public class ScoreTaskRoundHandlerTests
             OpenFlownEntry(store, entryQuery, definition, competition, competitionId, group, competitors[i], capturesPerCompetitor[i]);
         }
 
-        return (store, competitionId, group.Id, competitors);
+        return (competitionId, group.Id, competitors);
     }
 
     private static async Task<IReadOnlyList<GroupScoreView>> ScoreSeededGroup(
@@ -234,7 +232,7 @@ public class ScoreTaskRoundHandlerTests
     {
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
-        var (_, competitionId, groupRef, competitors) =
+        var (competitionId, groupRef, competitors) =
             SeedScoredGroup(store, entryQuery, NormalisedDefinition(), 600m, 500m);
 
         var views = await ScoreSeededGroup(store, entryQuery, competitionId);
@@ -266,7 +264,7 @@ public class ScoreTaskRoundHandlerTests
     {
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
-        var (_, competitionId, groupRef, competitors) =
+        var (competitionId, groupRef, competitors) =
             SeedScoredGroup(store, entryQuery, ClassDefinitionFixtures.Minimal(), 600m, 500m);
 
         var views = await ScoreSeededGroup(store, entryQuery, competitionId);
@@ -297,7 +295,7 @@ public class ScoreTaskRoundHandlerTests
         // nothing is awaited. Competitor 1 records the exception only —
         // flightTime is declared without an assumption, so the flight pends
         // naming it (tier 2) and the row says so.
-        var (_, competitionId, _, competitors) = SeedGroupWithCaptures(
+        var (competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, ClassDefinitionFixtures.AbsenceSemantics(),
             [
                 [("flightTime", MeasuredValue.Of(600m))],
@@ -481,7 +479,7 @@ public class ScoreTaskRoundHandlerTests
         // flight's sequence (not a selection rank).
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
-        var (_, competitionId, _, competitors) = SeedGroupWithCaptures(
+        var (competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, RatePlusLandingDefinition(),
             [[("flightTime", MeasuredValue.Of(300m)), ("landingDistance", MeasuredValue.Of(7m))]]);
 
@@ -603,7 +601,7 @@ public class ScoreTaskRoundHandlerTests
         // while the term keeps the branch metric's identity.
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
-        var (_, competitionId, _, competitors) = SeedGroupWithCaptures(
+        var (competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, GatedLandingDefinition(),
             [
                 [("flightTime", MeasuredValue.Of(300m)), ("overflySeconds", MeasuredValue.Of(0m)), ("landingDistance", MeasuredValue.Of(3m))],

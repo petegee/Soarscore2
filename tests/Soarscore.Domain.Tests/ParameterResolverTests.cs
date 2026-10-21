@@ -14,7 +14,7 @@ namespace Soarscore.Domain.Tests;
 /// </summary>
 public class ParameterResolverTests
 {
-    private static readonly Dictionary<string, MeasuredValue> NoBindings = [];
+    private static readonly ImmutableDictionary<string, MeasuredValue> NoBindings = ImmutableDictionary<string, MeasuredValue>.Empty;
 
     // ---------------------------------------------------------- Number path
 

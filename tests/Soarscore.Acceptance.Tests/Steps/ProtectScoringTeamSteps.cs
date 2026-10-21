@@ -36,7 +36,6 @@ public sealed class ProtectScoringTeamSteps
 
     private CompetitionId competitionId;
     private readonly List<CompetitorId> competitors = [];
-    private readonly Dictionary<CompetitorId, int> ordinals = [];
     private readonly Dictionary<string, ScoringTeamId> teamRefs = [];
 
     private ProtectionGroupId groupRef;
@@ -72,7 +71,6 @@ public sealed class ProtectScoringTeamSteps
             var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
                 Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
             this.competitors.Add(competitorId);
-            this.ordinals[competitorId] = i + 1;
         }
     }
 

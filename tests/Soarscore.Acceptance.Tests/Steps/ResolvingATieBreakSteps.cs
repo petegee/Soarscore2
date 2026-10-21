@@ -511,7 +511,7 @@ public sealed class ResolvingATieBreakSteps
     /// landingDistance. Every other metric resolves to its recorded-exception
     /// absence default (this file's header).
     /// </summary>
-    private async Task<EntryId> CaptureF5LFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
+    private async Task CaptureF5LFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef));
@@ -520,8 +520,6 @@ public sealed class ResolvingATieBreakSteps
 
         await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(flightTime));
         await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(100m)); // beyond the last row -> Rest(0)
-
-        return entryId;
     }
 
     /// <summary>
@@ -530,7 +528,7 @@ public sealed class ResolvingATieBreakSteps
     /// window, launched in working time) — one flight suffices for every
     /// flown task's selection (Last/LastN/BestN all take what is there).
     /// </summary>
-    private async Task<EntryId> CaptureF3KFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
+    private async Task CaptureF3KFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef));
@@ -540,8 +538,6 @@ public sealed class ResolvingATieBreakSteps
         await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(flightTime));
         await CaptureAsync(entryId, "landedWithinWindow", MeasuredValue.Of(true));
         await CaptureAsync(entryId, "launchedInWorkingTime", MeasuredValue.Of(true));
-
-        return entryId;
     }
 
     private static async Task CaptureAsync(EntryId entryId, string metric, MeasuredValue value) =>

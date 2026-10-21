@@ -254,7 +254,7 @@ public class BindParameterPropertyTests
         // F3K's six per-round values. Guard the premise, not the count.
         defaultedParameters.Should().NotBeEmpty();
 
-        var emptyBindings = new Dictionary<string, MeasuredValue>();
+        var emptyBindings = ImmutableDictionary<string, MeasuredValue>.Empty;
 
         foreach (var parameter in defaultedParameters)
         {

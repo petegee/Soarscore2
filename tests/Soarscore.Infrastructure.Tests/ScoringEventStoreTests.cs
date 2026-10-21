@@ -110,7 +110,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
     /// every other metric is fixed to a value that contributes zero to the
     /// raw score (see this file's header), so raw score == flightTime.
     /// </summary>
-    private static async Task<EntryId> OpenAndCaptureFlightAsync(
+    private static async Task OpenAndCaptureFlightAsync(
         IStoreFixture fixture,
         CompetitionId competitionId,
         int phaseOrdinal,
@@ -146,8 +146,6 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         await CaptureAsync("overflySeconds", MeasuredValue.Of(0m));
         await CaptureAsync("touchedByCompetitor", MeasuredValue.Of(false));
         await CaptureAsync("landingDistance", MeasuredValue.Of(100m)); // beyond the last row -> Rest(0)
-
-        return entryId;
     }
 
     // ---- 1. A real normalised group score for a task-round actually flown --

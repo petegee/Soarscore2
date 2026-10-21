@@ -227,6 +227,9 @@ public static class ClassDefinitionValidation
         }
     }
 
+    // Checks 5 and 6 are deliberate no-ops that keep their slot in the numbered
+    // check list (see the file header), so their parameters are intentionally unused.
+    // ReSharper disable UnusedParameter.Local
     /// <summary>Check 5 — unrepresentable against the expanded wire model. See the file header.</summary>
     private static void CheckUseNamesDeclaredGroup(ClassDefinition definition, List<Defect> defects)
     {
@@ -238,6 +241,7 @@ public static class ClassDefinitionValidation
     {
         // No-op — see the file header comment.
     }
+    // ReSharper restore UnusedParameter.Local
 
     /// <summary>
     /// Check 7 — where a ParameterRef-consuming slot has a unit of its own, the

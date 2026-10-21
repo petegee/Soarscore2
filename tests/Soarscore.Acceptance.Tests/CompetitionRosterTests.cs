@@ -42,15 +42,14 @@ public sealed class CompetitionRosterTests
             new CreateCompetition($"Roster {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
         var names = new[] { $"Roster Pilot A {slug}", $"Roster Pilot B {slug}", $"Roster Pilot C {slug}" };
-        var competitorIds = new List<CompetitorId>();
         for (var i = 0; i < names.Length; i++)
         {
             var email = $"roster-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await AuthApi.PostCommandAsync<PersonId>(
                 Pete, "/register-person",
                 new RegisterPerson(names[i], new ContactDetails { Email = email }, null));
-            competitorIds.Add(await AuthApi.PostCommandAsync<CompetitorId>(
-                Pete, "/register-competitor", new RegisterCompetitor(competitionId, personId)));
+            await AuthApi.PostCommandAsync<CompetitorId>(
+                Pete, "/register-competitor", new RegisterCompetitor(competitionId, personId));
         }
 
         // Tama is a Competitor-role persona, not an organiser — /people refuses

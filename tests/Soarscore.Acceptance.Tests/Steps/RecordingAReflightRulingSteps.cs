@@ -271,7 +271,7 @@ public sealed class RecordingAReflightRulingSteps
     /// every metric NZ Class M's task D references — raw == flightTime below
     /// the 600 s target, landing points zero past the table's last row.
     /// </summary>
-    private async Task<EntryId> CaptureFlightAsync(GroupId groupRef, CompetitorId competitorRef, decimal flightTime, ReflightRole role)
+    private async Task CaptureFlightAsync(GroupId groupRef, CompetitorId competitorRef, decimal flightTime, ReflightRole role)
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, groupRef, competitorRef, role));
@@ -283,8 +283,6 @@ public sealed class RecordingAReflightRulingSteps
         await CaptureAsync(entryId, "damagedAndNotSafelyFlyable", MeasuredValue.Of(false));
         await CaptureAsync(entryId, "touchedByCompetitor", MeasuredValue.Of(false));
         await CaptureAsync(entryId, "landedWithin75m", MeasuredValue.Of(true));
-
-        return entryId;
     }
 
     private static async Task CaptureAsync(EntryId entryId, string metric, MeasuredValue value) =>

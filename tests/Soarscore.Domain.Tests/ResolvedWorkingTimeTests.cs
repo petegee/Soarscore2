@@ -58,7 +58,7 @@ public class ResolvedWorkingTimeTests
     [Fact]
     public void A_parameterised_working_time_resolves_from_its_declared_default()
     {
-        var bindings = new Dictionary<string, MeasuredValue>();
+        var bindings = ImmutableDictionary<string, MeasuredValue>.Empty;
 
         var resolved = ParameterResolver.ResolveTask(TaskWithParameterisedWorkingTime(), bindings, DeclaredParametersWithDefault);
 

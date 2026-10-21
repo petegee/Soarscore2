@@ -60,11 +60,9 @@ public static class PhaseAggregator
 
         // 1. Build ordered list of task-round scores, matching by round/task-ordinal.
         var scores = new List<TaskRoundScore>();
-        var roundScores = new Dictionary<int, decimal>();  // roundOrdinal → sum of task-round scores
 
         foreach (var round in rounds)
         {
-            var roundTotal = 0m;
             foreach (var taskRound in round.TaskRounds)
             {
                 // Build a lookup key. We'll match by iterating allScores for ones
@@ -81,7 +79,6 @@ public static class PhaseAggregator
                         : matching.Score;
 
                     scores.Add(matching with { Score = contribution });
-                    roundTotal += contribution;
                 }
                 else
                 {
@@ -94,7 +91,6 @@ public static class PhaseAggregator
                     ));
                 }
             }
-            roundScores[round.RoundOrdinal] = roundTotal;
         }
 
         // 2. Determine completed rounds for gate evaluation. A round is complete

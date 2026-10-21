@@ -76,7 +76,6 @@ public sealed class ReflightingForAMissedRoundSteps
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
     private CompetitionId competitionId;
-    private readonly List<CompetitorId> competitors = [];
 
     /// <summary>The competitor whose missed round the make-up fills.</summary>
     private CompetitorId makeUpPilot;
@@ -361,9 +360,8 @@ public sealed class ReflightingForAMissedRoundSteps
             var email = $"pilot-makeup-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person", new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = email }, null));
-            var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
+            await ApiClient.PostCommandAsync<CompetitorId>(
                 Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
-            this.competitors.Add(competitorId);
         }
 
         if (taskRefs is null)
@@ -452,7 +450,7 @@ public sealed class ReflightingForAMissedRoundSteps
     /// flight, and captures every metric the scenario's class references, so
     /// raw == flightTime throughout (this file's header).
     /// </summary>
-    private async Task<EntryId> CaptureFlightAsync(
+    private async Task CaptureFlightAsync(
         int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime,
         ReflightRole role, int? countsForRoundOrdinal, string? reason)
     {
@@ -477,8 +475,6 @@ public sealed class ReflightingForAMissedRoundSteps
             await CaptureAsync(entryId, "touchedByCompetitor", MeasuredValue.Of(false));
             await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(100m)); // beyond the last row -> Rest(0)
         }
-
-        return entryId;
     }
 
     private static async Task CaptureAsync(EntryId entryId, string metric, MeasuredValue value) =>

@@ -293,7 +293,7 @@ public sealed class ReflightingAGroupSteps
         await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
     /// <summary>Opens an Entry, opens its one flight, and captures every metric F3K's task A references (raw == flightTime below the 300 s cap).</summary>
-    private async Task<EntryId> CaptureFlightAsync(
+    private async Task CaptureFlightAsync(
         int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime,
         ReflightRole role = ReflightRole.Original)
     {
@@ -305,8 +305,6 @@ public sealed class ReflightingAGroupSteps
         await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(flightTime));
         await CaptureAsync(entryId, "landedWithinWindow", MeasuredValue.Of(true));
         await CaptureAsync(entryId, "launchedInWorkingTime", MeasuredValue.Of(true));
-
-        return entryId;
     }
 
     private static async Task CaptureAsync(EntryId entryId, string metric, MeasuredValue value) =>

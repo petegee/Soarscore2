@@ -37,17 +37,17 @@ public class AmendMeasurementHandlerTests
         };
 
     /// <summary>Seeds a competition and an Entry whose first flight already has a flightTime captured.</summary>
-    private static (FakeEventStore Store, CompetitionId CompetitionId, EntryId EntryId) SeedEntryWithCapturedFlightTime(decimal flightTime = 412.37m)
+    private static (FakeEventStore Store, EntryId EntryId) SeedEntryWithCapturedFlightTime(decimal flightTime = 412.37m)
     {
-        var (store, competitionId, entryId) = SeedOpenEntryWithFlight();
+        var (store, entryId) = SeedOpenEntryWithFlight();
 
         var captured = new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(flightTime), CapturedAt = Now };
         store.AppendAsync(entryId.Value, ExpectedVersion.Exact(2), TestActor.Value, [new MeasurementCaptured(1, captured)]).GetAwaiter().GetResult();
 
-        return (store, competitionId, entryId);
+        return (store, entryId);
     }
 
-    private static (FakeEventStore Store, CompetitionId CompetitionId, EntryId EntryId) SeedOpenEntryWithFlight()
+    private static (FakeEventStore Store, EntryId EntryId) SeedOpenEntryWithFlight()
     {
         var store = new FakeEventStore();
         var competitionId = CompetitionId.New();
@@ -78,13 +78,13 @@ public class AmendMeasurementHandlerTests
         var flightOpened = new FlightOpened(1, Now.AddMinutes(1));
         store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value, [flightOpened]).GetAwaiter().GetResult();
 
-        return (store, competitionId, opened.Id);
+        return (store, opened.Id);
     }
 
     [Fact]
     public async Task Correcting_a_captured_metric_appends_a_MeasurementAmended_with_clock_at_and_the_recorded_actors()
     {
-        var (store, _, entryId) = SeedEntryWithCapturedFlightTime();
+        var (store, entryId) = SeedEntryWithCapturedFlightTime();
         var handler = new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
@@ -143,7 +143,7 @@ public class AmendMeasurementHandlerTests
     [Fact]
     public async Task Correcting_a_metric_that_was_never_captured_fails_with_the_domain_code_surfaced_unchanged()
     {
-        var (store, _, entryId) = SeedOpenEntryWithFlight(); // flight opened, nothing captured
+        var (store, entryId) = SeedOpenEntryWithFlight(); // flight opened, nothing captured
         var handler = new AmendMeasurementHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
@@ -157,7 +157,7 @@ public class AmendMeasurementHandlerTests
     [Fact]
     public async Task A_stale_read_version_fails_with_eventStore_concurrencyConflict_on_append()
     {
-        var (store, _, entryId) = SeedEntryWithCapturedFlightTime();
+        var (store, entryId) = SeedEntryWithCapturedFlightTime();
 
         // Another scorer captured landedWithinWindow for real between this
         // handler's read and its append.
