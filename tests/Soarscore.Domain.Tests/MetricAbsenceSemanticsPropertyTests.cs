@@ -59,7 +59,7 @@ public class MetricAbsenceSemanticsPropertyTests
     /// </summary>
     private static Gen<(string Metric, MeasuredValue Value)> DisplaceOne(
         params (string Name, Gen<MeasuredValue> Values)[] metrics) =>
-        Gen.OneOf(metrics.Select(m => m.Values.Select(v => (m.Name, v))).ToArray());
+        Gen.OneOf([.. metrics.Select(m => m.Values.Select(v => (m.Name, v)))]);
 
     private static readonly AbsenceShape[] Shapes =
     [

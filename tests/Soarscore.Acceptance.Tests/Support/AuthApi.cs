@@ -18,10 +18,8 @@ public static class AuthApi
         ArgumentNullException.ThrowIfNull(command);
         await AuthAcceptanceFixture.EnsureInitializedAsync();
         var json = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(command, command.GetType(), ApiClient.Options);
-        using var request = new HttpRequestMessage(HttpMethod.Post, path)
-        {
-            Content = new ByteArrayContent(json) { Headers = { ContentType = new("application/json") } },
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, path);
+        request.Content = new ByteArrayContent(json) { Headers = { ContentType = new("application/json") } };
         request.Headers.Authorization = new("Bearer", bearer);
         return await AuthAcceptanceFixture.Client.SendAsync(request);
     }

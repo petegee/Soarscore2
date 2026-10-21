@@ -38,7 +38,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
     private static readonly ClassDefinition F3FDefinition = Corpus.All.Single(c => c.FileName == "70-f3f").Definition;
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
     private static readonly ClassDefinition F5KDefinition = Corpus.All.Single(c => c.FileName == "40-f5k").Definition;
-    private static readonly ClassDefinition NZMDefinition = Corpus.All.Single(c => c.FileName == "80-nz-m-ales200").Definition;
+    private static readonly ClassDefinition NzmDefinition = Corpus.All.Single(c => c.FileName == "80-nz-m-ales200").Definition;
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
     {
@@ -190,7 +190,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
     public async Task FindCompetitorForPerson_is_scoped_to_the_competition()
     {
         var first = await CreateCompetitionAsync(fixture, F5KDefinition, "Lookup Scope One");
-        var second = await CreateCompetitionAsync(fixture, NZMDefinition, "Lookup Scope Two");
+        var second = await CreateCompetitionAsync(fixture, NzmDefinition, "Lookup Scope Two");
         var person = await RegisterPersonAsync(fixture, "pilot-lookup-scope@example.com");
 
         var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);

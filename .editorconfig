@@ -253,6 +253,8 @@ dotnet_diagnostic.MA0051.severity = none
 # S1117, decided 2026-10-21.)
 dotnet_diagnostic.MA0084.severity = none
 dotnet_diagnostic.S1117.severity = none
+resharper_parameter_hides_member_highlighting = none
+resharper_local_variable_hides_member_highlighting = none
 
 # Infrastructure tests: the store-agnostic test bases are generic on the
 # IStoreFixture so each test is written once and run against every backend; their
@@ -267,3 +269,10 @@ resharper_static_member_in_generic_type_highlighting = none
 [tests/**.cs]
 resharper_not_accessed_positional_property_local_highlighting = none
 resharper_not_accessed_positional_property_global_highlighting = none
+
+# CorpusReplayRegistry: the registry records' properties are JSON property names of
+# corpus-registry.json and intentionally mirror the outer class's public accessors
+# (S3218 is suppressed on them for the same reason). Rider inspection only.
+# (Decided 2026-10-22.)
+[tests/Soarscore.Acceptance.Tests/Support/Gliderscore/CorpusReplayRegistry.cs]
+resharper_member_hides_static_from_outer_class_highlighting = none

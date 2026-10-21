@@ -168,10 +168,8 @@ public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
 
     private async Task<HttpResponseMessage> PostLinkSignInAsync(string token)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/link-sign-in")
-        {
-            Content = JsonContent.Create(new { }),
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/link-sign-in");
+        request.Content = JsonContent.Create(new { });
         request.Headers.Authorization = new("Bearer", token);
         return await this.client!.SendAsync(request, TestContext.Current.CancellationToken);
     }

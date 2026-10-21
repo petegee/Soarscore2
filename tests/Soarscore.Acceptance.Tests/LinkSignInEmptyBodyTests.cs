@@ -20,10 +20,8 @@ public sealed class LinkSignInEmptyBodyTests
     private static async Task<HttpResponseMessage> PostLinkSignInAsync(string token, HttpContent? content)
     {
         await AuthAcceptanceFixture.EnsureInitializedAsync();
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/link-sign-in")
-        {
-            Content = content,
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/link-sign-in");
+        request.Content = content;
         request.Headers.Authorization = new("Bearer", token);
         return await AuthAcceptanceFixture.Client.SendAsync(request, TestContext.Current.CancellationToken);
     }
