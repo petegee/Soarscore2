@@ -36,7 +36,7 @@ public class ProtectScoringTeamDecideTests
     {
         foreach (var @event in decision.Events)
         {
-            competition = Competition.Apply(competition, @event)!;
+            competition = Competition.Apply(competition, @event);
         }
 
         return competition;

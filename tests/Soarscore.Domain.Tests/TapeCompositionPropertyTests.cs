@@ -82,7 +82,8 @@ public class TapeCompositionPropertyTests
              var last = tape.Marks[^1].UpTo;
              for (var d = 0m; d <= last + 2m; d += 0.5m)
              {
-                 var reading = tape.Marks.FirstOrDefault(m => d <= m.UpTo)?.Reading ?? 0m;
+                 var distance = d;
+                 var reading = tape.Marks.FirstOrDefault(m => distance <= m.UpTo)?.Reading ?? 0m;
                  TapeComposition.Resolve(tape, "m", rows, reading).Value
                      .Should().Be(DirectAward(rows, d), $"distance {d}");
              }

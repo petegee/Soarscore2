@@ -958,7 +958,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             conservationRow.Should().NotBeNull(
                 $"{name} must carry a conservation row — every competitor in the universe is scored");
 
-            var expectedDroppedCell = conservationRow!.DroppedRoundOrdinals.Count == 0
+            var expectedDroppedCell = conservationRow.DroppedRoundOrdinals.Count == 0
                 ? "—"
                 : "Rnd" + string.Join(", ", conservationRow.DroppedRoundOrdinals);
 
@@ -1032,7 +1032,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             conservationRow.Should().NotBeNull(
                 $"{name} must carry a conservation row — the competitor must appear in the scored task-rounds");
 
-            (conservationRow!.CellSum - conservationRow.DroppedSum - conservationRow.PenaltyDeduction)
+            (conservationRow.CellSum - conservationRow.DroppedSum - conservationRow.PenaltyDeduction)
                 .Should().Be(conservationRow.FinalScore,
                 $"{name}: Σ cells {conservationRow.CellSum} − dropped {conservationRow.DroppedSum} − penalties "
                 + $"{conservationRow.PenaltyDeduction} must equal the engine's final Score exactly");
@@ -1076,6 +1076,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         for (var i = 0; i < committed.Count; i++)
         {
             var entry = committed[i];
+            // A ledger entry that omits "reason" deserialises null into the
+            // non-nullable property, so the fallback is real.
+            // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
             var excerpt = entry.Reason is { } reasonText && reasonText.Length > 60
                 ? reasonText[..60] + "…"
                 : entry.Reason ?? "";

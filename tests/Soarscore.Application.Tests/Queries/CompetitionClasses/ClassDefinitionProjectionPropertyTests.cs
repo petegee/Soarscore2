@@ -37,8 +37,7 @@ public class ClassDefinitionProjectionPropertyTests
         {
             var afterPublish = ClassDefinitionProjection.Apply(null, new ClassDefinitionPublished(t.hash, t.definition, t.publishedAt));
 
-            if (afterPublish is null
-                || afterPublish.Id != ClassDefinitionStreamId.From(t.hash)
+            if (afterPublish.Id != ClassDefinitionStreamId.From(t.hash)
                 || afterPublish.ContentHash != t.hash
                 || afterPublish.Name != t.definition.Name
                 || afterPublish.FaiDesignation != t.definition.FaiDesignation
@@ -57,8 +56,7 @@ public class ClassDefinitionProjectionPropertyTests
             var retiredAt = t.publishedAt.AddDays(t.retiredAfterDays);
             var afterRetire = ClassDefinitionProjection.Apply(afterPublish, new ClassDefinitionRetired("fuzz", retiredAt));
 
-            return afterRetire is not null
-                && afterRetire.RetiredAt == retiredAt
+            return afterRetire.RetiredAt == retiredAt
                 && afterRetire.Id == afterPublish.Id
                 && afterRetire.ContentHash == afterPublish.ContentHash
                 && afterRetire.Name == afterPublish.Name

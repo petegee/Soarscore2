@@ -296,7 +296,8 @@ public class ScoreTeamStandingsHandlerTests
         standing.Members.Should().HaveCount(4);
         for (var i = 0; i < 3; i++)
         {
-            var member = standing.Members.Single(m => m.CompetitorRef == competitors[i]);
+            var competitor = competitors[i];
+            var member = standing.Members.Single(m => m.CompetitorRef == competitor);
             member.State.Should().Be(TeamContributionState.Contributor);
         }
 

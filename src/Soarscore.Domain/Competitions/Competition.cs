@@ -1372,8 +1372,6 @@ public sealed record Competition
                 }
 
                 break;
-            default:
-                break;
         }
     }
 
@@ -1927,7 +1925,8 @@ public sealed record Competition
         for (var k = 0; k < resolvedTaskRefs.Length; k++)
         {
             var roundIndex = k / tasksPerRound;
-            var task = phaseDefinition.Tasks.First(t => t.Code == resolvedTaskRefs[k]);
+            var taskCode = resolvedTaskRefs[k];
+            var task = phaseDefinition.Tasks.First(t => t.Code == taskCode);
             var label = tasksPerRound == 1
                 ? $"Round {roundIndex + 1} ('{task.Code}')"
                 : $"Round {roundIndex + 1}, task-round {k % tasksPerRound + 1} ('{task.Code}')";
@@ -3570,6 +3569,7 @@ public sealed record Competition
         // only, and a client that omits "capturers" from the request JSON
         // binds one straight through to null (ValidateContact's reasoning):
         // a null allow-list is an empty one.
+        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
         var capturers = policy.Capturers ?? [];
 
         Defect? defect = null;

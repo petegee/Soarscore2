@@ -43,7 +43,7 @@ public class PeopleProjectionTests
     {
         var summary = PeopleProjection.Apply(null, new PersonRegistered(PersonId.New(), "Alex Pilot", SampleContact, null, DateTimeOffset.UtcNow));
 
-        summary!.ClubName.Should().BeNull();
+        summary.ClubName.Should().BeNull();
     }
 
     [Fact]
@@ -53,8 +53,8 @@ public class PeopleProjectionTests
 
         var renamed = PeopleProjection.Apply(registered, new PersonRenamed("Alexandra Pilot", DateTimeOffset.UtcNow));
 
-        renamed!.Name.Should().Be("Alexandra Pilot");
-        renamed.Id.Should().Be(registered!.Id);
+        renamed.Name.Should().Be("Alexandra Pilot");
+        renamed.Id.Should().Be(registered.Id);
         renamed.Email.Should().Be(registered.Email);
         renamed.ClubName.Should().Be(registered.ClubName);
     }
@@ -67,7 +67,7 @@ public class PeopleProjectionTests
 
         var changed = PeopleProjection.Apply(registered, new ContactDetailsChanged(newContact, DateTimeOffset.UtcNow));
 
-        changed!.Email.Should().Be("alexandra@example.com");
+        changed.Email.Should().Be("alexandra@example.com");
         changed.Phone.Should().Be("021 555 0199");
         changed.HomeCity.Should().Be("Wellington");
     }
@@ -79,7 +79,7 @@ public class PeopleProjectionTests
 
         var cleared = PeopleProjection.Apply(registered, new ClubAffiliationChanged(null, DateTimeOffset.UtcNow));
 
-        cleared!.ClubName.Should().BeNull();
+        cleared.ClubName.Should().BeNull();
     }
 
     [Fact]
@@ -142,8 +142,8 @@ public class PeopleProjectionTests
 
         var granted = PeopleProjection.Apply(registered, new RoleGranted(PersonRole.Competitor, DateTimeOffset.UtcNow));
 
-        granted!.Roles.Should().Equal(PersonRole.Competitor);
-        granted.Name.Should().Be(registered!.Name);
+        granted.Roles.Should().Equal(PersonRole.Competitor);
+        granted.Name.Should().Be(registered.Name);
         granted.Email.Should().Be(registered.Email);
         granted.ClubName.Should().Be(registered.ClubName);
     }
@@ -156,7 +156,7 @@ public class PeopleProjectionTests
 
         var regranted = PeopleProjection.Apply(granted, new RoleGranted(PersonRole.Competitor, DateTimeOffset.UtcNow));
 
-        regranted!.Roles.Should().ContainSingle().Which.Should().Be(PersonRole.Competitor);
+        regranted.Roles.Should().ContainSingle().Which.Should().Be(PersonRole.Competitor);
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public class PeopleProjectionTests
 
         var revoked = PeopleProjection.Apply(organiser, new RoleRevoked(PersonRole.Competitor, DateTimeOffset.UtcNow));
 
-        revoked!.Roles.Should().Equal(PersonRole.Organiser);
+        revoked.Roles.Should().Equal(PersonRole.Organiser);
     }
 
     [Fact]

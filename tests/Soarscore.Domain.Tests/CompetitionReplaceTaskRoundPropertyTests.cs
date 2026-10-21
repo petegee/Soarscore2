@@ -142,8 +142,9 @@ public class CompetitionReplaceTaskRoundPropertyTests
 
         for (var phaseOrdinal = 1; phaseOrdinal <= phaseCount; phaseOrdinal++)
         {
+            var phase = phaseOrdinal;
             var rounds = Enumerable.Range(1, roundsPerPhase)
-                .Select(roundOrdinal => BuildRound(phaseOrdinal, roundOrdinal, taskRoundsPerRound))
+                .Select(roundOrdinal => BuildRound(phase, roundOrdinal, taskRoundsPerRound))
                 .ToImmutableArray();
             var draw = new Draw { CreatedAt = at, Status = "Accepted" };
 

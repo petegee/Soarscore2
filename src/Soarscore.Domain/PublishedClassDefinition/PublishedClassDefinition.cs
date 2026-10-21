@@ -55,7 +55,7 @@ public sealed record PublishedClassDefinition
     }
 
     /// <summary>Null current folds to null — the ingestion pipeline never retires an unpublished hash.</summary>
-    public PublishedClassDefinition? Apply(ClassDefinitionRetired @event)
+    public PublishedClassDefinition Apply(ClassDefinitionRetired @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
         return this with { RetiredAt = @event.At };

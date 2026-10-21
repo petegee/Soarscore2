@@ -212,7 +212,7 @@ public static class CorpusReplayRegistry
 
         // A manifest that omits "entries" deserialises null into the
         // non-nullable property, so the guard is real.
-        // ReSharper disable once ConstantNullCoalescingCondition
+        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
         foreach (var entry in document.Entries ?? [])
         {
             if (string.IsNullOrWhiteSpace(entry.Slug))

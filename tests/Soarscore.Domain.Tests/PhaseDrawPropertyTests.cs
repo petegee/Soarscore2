@@ -322,7 +322,8 @@ public class PhaseDrawPropertyTests
                 placed.Length.Should().Be(t.Field);
                 placed.Distinct().Count().Should().Be(t.Field);
                 placed.Should().BeEquivalentTo(field);
-                taskRounds[k].Should().OnlyContain(g => g.Length >= t.MinPerTaskRound[k]);
+                var minPerGroup = t.MinPerTaskRound[k];
+                taskRounds[k].Should().OnlyContain(g => g.Length >= minPerGroup);
             }
         });
     }

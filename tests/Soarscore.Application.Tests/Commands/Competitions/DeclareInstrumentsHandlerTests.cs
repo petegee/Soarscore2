@@ -70,7 +70,7 @@ public class DeclareInstrumentsHandlerTests
         declared.Declaration.By.Should().Be("CD Jane");
         declared.Declaration.At.Should().Be(Now);
 
-        var folded = Competition.Apply(null, (CompetitionEvent)stream[0])!.Apply(declared);
+        var folded = Competition.Apply(null, (CompetitionEvent)stream[0]).Apply(declared);
         folded.DeclaredInstruments.Should().NotBeNull();
         folded.DeclaredInstruments!.Instruments.Single().Instrument.Should().Be("nz-f3j-side");
     }

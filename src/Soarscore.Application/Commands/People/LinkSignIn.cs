@@ -260,7 +260,7 @@ public sealed class LinkSignInHandler(
             return Result<LinkSignInResult>.Failure(registered.Code!, registered.Message!, registered.Defects);
         }
 
-        var person = Person.Apply(null, registered.Value)!;
+        var person = Person.Apply(null, registered.Value);
         var link = person.LinkIdentity(currentUser.Provider!, currentUser.Subject!, clock.UtcNow);
         if (link.IsFailure)
         {

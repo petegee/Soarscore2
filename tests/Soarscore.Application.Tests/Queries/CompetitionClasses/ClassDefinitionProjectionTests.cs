@@ -42,7 +42,7 @@ public class ClassDefinitionProjectionTests
 
         retired.Should().NotBeNull();
         retired.RetiredAt.Should().Be(retiredAt);
-        retired.ContentHash.Should().Be(published!.ContentHash);
+        retired.ContentHash.Should().Be(published.ContentHash);
         retired.Name.Should().Be(published.Name);
     }
 

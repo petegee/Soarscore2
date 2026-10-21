@@ -126,7 +126,7 @@ public class ProtectScoringTeamPropertyTests
     {
         foreach (var @event in decision.Events)
         {
-            competition = Competition.Apply(competition, @event)!;
+            competition = Competition.Apply(competition, @event);
         }
 
         return competition;
@@ -336,7 +336,8 @@ public class ProtectScoringTeamPropertyTests
                 taken.Should().Contain(x => x.Equals(baseName, StringComparison.OrdinalIgnoreCase));
                 for (var m = 2; m < n; m++)
                 {
-                    taken.Should().Contain(x => x.Equals($"{baseName} {m}", StringComparison.OrdinalIgnoreCase));
+                    var sibling = $"{baseName} {m}";
+                    taken.Should().Contain(x => x.Equals(sibling, StringComparison.OrdinalIgnoreCase));
                 }
             }
 

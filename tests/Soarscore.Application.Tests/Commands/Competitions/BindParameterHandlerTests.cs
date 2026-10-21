@@ -70,7 +70,7 @@ public class BindParameterHandlerTests
         bound.Binding.BoundValue.Should().Be(MeasuredValue.Of(3m));
         bound.Binding.By.Should().Be("CD Jane");
 
-        var folded = Competition.Apply(null, (CompetitionEvent)stream[0])!.Apply(bound);
+        var folded = Competition.Apply(null, (CompetitionEvent)stream[0]).Apply(bound);
         folded.ParameterBindings.Should().ContainSingle(b => b.ParameterName == "flyoffMinRounds");
     }
 
