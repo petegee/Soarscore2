@@ -77,13 +77,13 @@ public class EntryCapturePropertyTests
         {
             var entry = OpenSampleEntry();
 
-            foreach (var (Kind, Pick, MetricIndex) in steps)
+            foreach (var (kind, pick, metricIndex) in steps)
             {
                 var before = entry.Flights;
 
-                entry = Kind == StepKind.OpenFlight
-                    ? ApplyOpenFlightStep(entry, Pick)
-                    : ApplyCaptureMeasurementStep(entry, Pick, MetricIndex);
+                entry = kind == StepKind.OpenFlight
+                    ? ApplyOpenFlightStep(entry, pick)
+                    : ApplyCaptureMeasurementStep(entry, pick, metricIndex);
 
                 var after = entry.Flights;
 

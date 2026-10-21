@@ -427,7 +427,7 @@ public class MetricAbsenceSemanticsTests
         // The recordedness arm is one conjunct among the gate's value clauses:
         // with the height recorded and landedWithin75m false, the flight
         // zeroes through THAT arm — the same zeroed state, different conjunct.
-        var entry = RecordednessCapturedFlight(withStartHeight: true, within75m: false);
+        var entry = RecordednessCapturedFlight(withStartHeight: true, within75M: false);
 
         var flight = FlightMetricResolution.InterpretAllFlights(entry, RecordednessFixtures.Resolved()).Single();
         flight.Result.State.Should().Be(FlightResultState.Valid);
@@ -450,7 +450,7 @@ public class MetricAbsenceSemanticsTests
         bool withFlightTime = true,
         bool withStartHeight = false,
         bool withLandingDistance = true,
-        bool within75m = true)
+        bool within75M = true)
     {
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: 1);
 
@@ -465,7 +465,7 @@ public class MetricAbsenceSemanticsTests
 
         entry = MetricAbsenceFixtures.Capture(entry, 1, "overflySeconds", MeasuredValue.Of(0m), RecordednessFixtures.Task.Metrics);
         entry = MetricAbsenceFixtures.Capture(entry, 1, "touchedByCompetitor", MeasuredValue.Of(false), RecordednessFixtures.Task.Metrics);
-        entry = MetricAbsenceFixtures.Capture(entry, 1, "landedWithin75m", MeasuredValue.Of(within75m), RecordednessFixtures.Task.Metrics);
+        entry = MetricAbsenceFixtures.Capture(entry, 1, "landedWithin75m", MeasuredValue.Of(within75M), RecordednessFixtures.Task.Metrics);
 
         return entry;
     }

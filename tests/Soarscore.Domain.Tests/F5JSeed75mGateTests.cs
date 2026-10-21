@@ -19,7 +19,7 @@ namespace Soarscore.Domain.Tests;
 /// Black-box style follows NzNdcSeedArithmeticTests: seed TaskDefinitions
 /// resolved through ParameterResolver, evaluated by FlightInterpreter.
 /// </summary>
-public class F5JSeed75mGateTests
+public class F5JSeed75MGateTests
 {
     [Fact]
     public void Both_tasks_declare_landedWithin75m_as_an_assumed_true_flag()
@@ -47,7 +47,7 @@ public class F5JSeed75mGateTests
         // start-height deduction at 200 m).
         var task = ResolveF5JTask(phaseIndex);
 
-        var result = FlightInterpreter.Interpret(task, 1, F5JMetrics(within75m: false));
+        var result = FlightInterpreter.Interpret(task, 1, F5JMetrics(within75M: false));
 
         result.Score.Should().Be(0m);
     }
@@ -59,7 +59,7 @@ public class F5JSeed75mGateTests
         // landing, − 100 start-height deduction at 200 m = 499.
         var task = ResolveF5JTask(0);
 
-        var result = FlightInterpreter.Interpret(task, 1, F5JMetrics(within75m: true));
+        var result = FlightInterpreter.Interpret(task, 1, F5JMetrics(within75M: true));
 
         result.Score.Should().Be(499m);
     }
@@ -71,7 +71,7 @@ public class F5JSeed75mGateTests
         // flight + 50 landing − 100 start-height deduction at 200 m = 550.
         var task = ResolveF5JTask(1);
 
-        var result = FlightInterpreter.Interpret(task, 1, F5JMetrics(within75m: true));
+        var result = FlightInterpreter.Interpret(task, 1, F5JMetrics(within75M: true));
 
         result.Score.Should().Be(550m);
     }
@@ -85,9 +85,9 @@ public class F5JSeed75mGateTests
         var task = definition.Phases[0].Tasks[0];
 
         var bare = MetricAbsenceFixtures.OpenEntry(flightCount: 1);
-        bare = CaptureAllBut75m(bare, task);
+        bare = CaptureAllBut75M(bare, task);
         var explicitCompliant = MetricAbsenceFixtures.Capture(
-            CaptureAllBut75m(MetricAbsenceFixtures.OpenEntry(flightCount: 1), task),
+            CaptureAllBut75M(MetricAbsenceFixtures.OpenEntry(flightCount: 1), task),
             1, "landedWithin75m", MeasuredValue.Of(true), task.Metrics);
 
         var bareScore = MetricAbsenceFixtures.Score(task, definition, bare);
@@ -104,7 +104,7 @@ public class F5JSeed75mGateTests
 
     // ------------------------------------------------------ helpers
 
-    private static Entry CaptureAllBut75m(Entry entry, TaskDefinition task)
+    private static Entry CaptureAllBut75M(Entry entry, TaskDefinition task)
     {
         entry = MetricAbsenceFixtures.Capture(entry, 1, "flightTime", MeasuredValue.Of(600m), task.Metrics);
         entry = MetricAbsenceFixtures.Capture(entry, 1, "startHeight", MeasuredValue.Of(200m), task.Metrics);
@@ -120,13 +120,13 @@ public class F5JSeed75mGateTests
         return ParameterResolver.ResolveTask(task, new Dictionary<string, MeasuredValue>(), []);
     }
 
-    private static Dictionary<string, MeasuredValue> F5JMetrics(bool within75m) => new()
+    private static Dictionary<string, MeasuredValue> F5JMetrics(bool within75M) => new()
     {
         ["flightTime"] = MeasuredValue.Of(600m),
         ["startHeight"] = MeasuredValue.Of(200m),
         ["landingDistance"] = MeasuredValue.Of(1m),
         ["overflySeconds"] = MeasuredValue.Of(0m),
         ["touchedByCompetitor"] = MeasuredValue.Of(false),
-        ["landedWithin75m"] = MeasuredValue.Of(within75m),
+        ["landedWithin75m"] = MeasuredValue.Of(within75M),
     };
 }

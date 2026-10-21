@@ -32,7 +32,7 @@ public static class LedgerGate
         ArgumentNullException.ThrowIfNull(pending);
         ArgumentNullException.ThrowIfNull(report);
 
-        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var invariant = CultureInfo.InvariantCulture;
 
         var lines = new List<string>
         {
@@ -183,7 +183,7 @@ public static class LedgerGate
     /// otherwise, with the evidence reference where one is declared.</summary>
     private static string Expectation(DivergenceEntry entry)
     {
-        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var invariant = CultureInfo.InvariantCulture;
         var expectation = entry.KindNormalized switch
         {
             "numeric" => entry.Ours is { } ours && entry.Expected is { } expected

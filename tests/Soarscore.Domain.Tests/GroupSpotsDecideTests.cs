@@ -33,8 +33,8 @@ public class GroupSpotsDecideTests
         BuildDrawnCompetition(
             int competitorCount = 8,
             int groupSize = 8,
-            Soarscore.Domain.Competitions.TaskRoundState taskRoundState =
-                Soarscore.Domain.Competitions.TaskRoundState.Drawn)
+            TaskRoundState taskRoundState =
+                TaskRoundState.Drawn)
     {
         var adoptedRules = new AdoptedRules
         {
@@ -107,9 +107,9 @@ public class GroupSpotsDecideTests
         // round lives.
         foreach (var state in new[]
                  {
-                     Soarscore.Domain.Competitions.TaskRoundState.Drawn,
-                     Soarscore.Domain.Competitions.TaskRoundState.InProgress,
-                     Soarscore.Domain.Competitions.TaskRoundState.Complete,
+                     TaskRoundState.Drawn,
+                     TaskRoundState.InProgress,
+                     TaskRoundState.Complete,
                  })
         {
             var (competition, competitors, groupRef) = BuildDrawnCompetition(taskRoundState: state);

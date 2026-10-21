@@ -350,8 +350,8 @@ public class FlightSelectorTests
 
     private static ResolvedTask ResolveF3KTaskA()
     {
-        var f3k = SeedF3K.Definition;
-        var taskA = f3k.Phases[0].Tasks.Single(t => t.Code == "A");
+        var f3K = SeedF3K.Definition;
+        var taskA = f3K.Phases[0].Tasks.Single(t => t.Code == "A");
         return ParameterResolver.ResolveTask(taskA, new Dictionary<string, MeasuredValue>
         {
             ["workingTime.A"] = MeasuredValue.Of(600m),
@@ -360,8 +360,8 @@ public class FlightSelectorTests
 
     private static ResolvedTask ResolveF3KTaskE()
     {
-        var f3k = SeedF3K.Definition;
-        var taskE = f3k.Phases[0].Tasks.Single(t => t.Code == "E");
+        var f3K = SeedF3K.Definition;
+        var taskE = f3K.Phases[0].Tasks.Single(t => t.Code == "E");
         return ParameterResolver.ResolveTask(taskE, new Dictionary<string, MeasuredValue>
         {
             ["workingTime.E"] = MeasuredValue.Of(600m),
@@ -370,15 +370,15 @@ public class FlightSelectorTests
 
     private static ResolvedTask ResolveF3BTaskC()
     {
-        var f3b = SeedF3B.Definition;
-        var taskC = f3b.Phases[0].Tasks.Single(t => t.Code == "C");
+        var f3B = SeedF3B.Definition;
+        var taskC = f3B.Phases[0].Tasks.Single(t => t.Code == "C");
         return ParameterResolver.ResolveTask(taskC, new Dictionary<string, MeasuredValue>(), []);
     }
 
     private static ResolvedTask ResolveF5KTaskA()
     {
-        var f5k = SeedF5K.Definition;
-        var taskA = f5k.Phases[0].Tasks.Single(t => t.Code == "A");
+        var f5K = SeedF5K.Definition;
+        var taskA = f5K.Phases[0].Tasks.Single(t => t.Code == "A");
         return ParameterResolver.ResolveTask(taskA, new Dictionary<string, MeasuredValue>
         {
             ["nlh"] = MeasuredValue.Of(60m),

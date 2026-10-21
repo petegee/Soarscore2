@@ -50,7 +50,7 @@ public sealed class PerTaskGroupSizesSteps
     }
 
     [When(@"^the CD draws the preliminary phase with these per-task group sizes$")]
-    public async Task WhenTheCDDrawsThePreliminaryPhaseWithThesePerTaskGroupSizes(Table table)
+    public async Task WhenTheCdDrawsThePreliminaryPhaseWithThesePerTaskGroupSizes(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
         var sizes = table.Rows.Select(row =>

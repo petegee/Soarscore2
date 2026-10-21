@@ -15,7 +15,7 @@
 namespace Soarscore.Domain;
 
 using System.Diagnostics.CodeAnalysis;
-using Soarscore.Domain.Competitions;
+using Competitions;
 
 /// <summary>
 /// One validation failure. LADR-0002 §4: "Defect renders as an API error

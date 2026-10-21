@@ -96,7 +96,7 @@ public sealed class ReflightingForAMissedRoundSteps
         await CreateCompetitionAsync(F5JDefinition, isF3K: false, "Makeup F5J", competitorCount, rounds, taskRefs: null, firstTime: 250m, step: 50m);
 
     [Given(@"^an F3K competition of (\d+) competitors has (\d+) rounds drawn for tasks A, B and D$")]
-    public async Task GivenAnF3KCompetitionHasRoundsDrawnForTasksABAndD(int competitorCount, int rounds)
+    public async Task GivenAnF3KCompetitionHasRoundsDrawnForTasksAbAndD(int competitorCount, int rounds)
     {
         // The drawn round count must equal the task list below: F3K's
         // catalogue-choice draw demands a distinct task per round
@@ -165,7 +165,7 @@ public sealed class ReflightingForAMissedRoundSteps
     }
 
     [When(@"^the CD attempts to open an original entry in round (\d+) counting for round (\d+)$")]
-    public async Task WhenTheCDAttemptsToOpenAnOriginalEntryCountingForRound(int roundOrdinal, int countsForRoundOrdinal)
+    public async Task WhenTheCdAttemptsToOpenAnOriginalEntryCountingForRound(int roundOrdinal, int countsForRoundOrdinal)
     {
         var group = await SingleGroupAsync(roundOrdinal);
         _refusedResponse = await ApiClient.PostCommandRawAsync(
@@ -175,7 +175,7 @@ public sealed class ReflightingForAMissedRoundSteps
     }
 
     [When(@"^the CD attempts to open a make-up in round (\d+) counting for round (\d+)$")]
-    public async Task WhenTheCDAttemptsToOpenAMakeUpCountingForRound(int roundOrdinal, int countsForRoundOrdinal)
+    public async Task WhenTheCdAttemptsToOpenAMakeUpCountingForRound(int roundOrdinal, int countsForRoundOrdinal)
     {
         var group = await SingleGroupAsync(roundOrdinal);
         _refusedResponse = await ApiClient.PostCommandRawAsync(
@@ -185,7 +185,7 @@ public sealed class ReflightingForAMissedRoundSteps
     }
 
     [When(@"^the CD attempts to open a make-up in round (\d+) counting for round (\d+) without a reason$")]
-    public async Task WhenTheCDAttemptsToOpenAMakeUpWithoutReason(int roundOrdinal, int countsForRoundOrdinal)
+    public async Task WhenTheCdAttemptsToOpenAMakeUpWithoutReason(int roundOrdinal, int countsForRoundOrdinal)
     {
         var group = await SingleGroupAsync(roundOrdinal);
         _refusedResponse = await ApiClient.PostCommandRawAsync(
@@ -195,7 +195,7 @@ public sealed class ReflightingForAMissedRoundSteps
     }
 
     [When(@"^the CD attempts to open an original entry for the drawn pilot into the other group$")]
-    public async Task WhenTheCDAttemptsToOpenAnOriginalEntryIntoTheOtherGroup()
+    public async Task WhenTheCdAttemptsToOpenAnOriginalEntryIntoTheOtherGroup()
     {
         // A 12-competitor F5J field draws to two groups of 6 — the drawn-check
         // relaxation (D5) lifts the requirement for reflight-role entries

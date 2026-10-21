@@ -399,7 +399,7 @@ public class ScoreFloorTests
             Tasks = [],
         };
         var rounds = Enumerable.Range(1, 3).Select(i => new RoundData(i,
-            [new TaskRoundData(1, "T", Soarscore.Domain.Scoring.TaskRoundState.Complete)])).ToImmutableArray();
+            [new TaskRoundData(1, "T", Scoring.TaskRoundState.Complete)])).ToImmutableArray();
         var allScores = rounds.ToDictionary(
             r => $"r{r.RoundOrdinal}",
             r => new TaskRoundScore("T", r.RoundOrdinal, 1, 0m));

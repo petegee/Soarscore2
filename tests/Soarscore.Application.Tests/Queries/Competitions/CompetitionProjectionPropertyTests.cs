@@ -73,7 +73,7 @@ public class CompetitionProjectionPropertyTests
         var penalty = new Penalty { InfractionType = "late launch", Scope = PenaltyScope.TaskRound };
         var rulesAmendment = new RulesAmendment
         {
-            Definition = Soarscore.SeedData.Corpus.All[0].Definition,
+            Definition = SeedData.Corpus.All[0].Definition,
             Reason = "corrected landing table",
             By = "CD",
             At = at,

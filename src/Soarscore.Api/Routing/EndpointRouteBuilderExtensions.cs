@@ -25,7 +25,7 @@ internal static class EndpointRouteBuilderExtensions
     {
         WithResults<TResult>(endpoints.MapPost(path, async (TCommand command, IDispatcher dispatcher, CancellationToken cancellationToken) =>
         {
-            var result = await dispatcher.SendAsync<TResult>(command, cancellationToken);
+            var result = await dispatcher.SendAsync(command, cancellationToken);
             return result.ToHttpResult();
         }));
 
@@ -52,7 +52,7 @@ internal static class EndpointRouteBuilderExtensions
     {
         var builder = endpoints.MapPost(path, async (TCommand? command, IDispatcher dispatcher, CancellationToken cancellationToken) =>
         {
-            var result = await dispatcher.SendAsync<TResult>(command ?? new TCommand(), cancellationToken);
+            var result = await dispatcher.SendAsync(command ?? new TCommand(), cancellationToken);
             return result.ToHttpResult();
         });
         WithResults<TResult>(builder);
@@ -71,7 +71,7 @@ internal static class EndpointRouteBuilderExtensions
     {
         WithResults<TResult>(endpoints.MapGet(path, async ([AsParameters] TQuery query, IDispatcher dispatcher, CancellationToken cancellationToken) =>
         {
-            var result = await dispatcher.QueryAsync<TResult>(query, cancellationToken);
+            var result = await dispatcher.QueryAsync(query, cancellationToken);
             return result.ToHttpResult();
         }));
 

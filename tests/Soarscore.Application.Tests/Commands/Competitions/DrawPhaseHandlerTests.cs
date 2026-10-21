@@ -83,7 +83,7 @@ public class DrawPhaseHandlerTests
     {
         var store = new FakeEventStore();
         var id = CompetitionId.New();
-        var f3kAdoptedRules = new AdoptedRules
+        var f3KAdoptedRules = new AdoptedRules
         {
             Definition = SeedF3K.Definition,
             SourceClassId = "content-hash-abc123",
@@ -92,7 +92,7 @@ public class DrawPhaseHandlerTests
         };
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
-            "1", f3kAdoptedRules, Now);
+            "1", f3KAdoptedRules, Now);
         await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
         SeedRegisteredCompetitors(store, id, 10, startingVersion: 1);
         var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
@@ -111,7 +111,7 @@ public class DrawPhaseHandlerTests
     {
         var store = new FakeEventStore();
         var id = CompetitionId.New();
-        var f3kAdoptedRules = new AdoptedRules
+        var f3KAdoptedRules = new AdoptedRules
         {
             Definition = SeedF3K.Definition,
             SourceClassId = "content-hash-abc123",
@@ -120,7 +120,7 @@ public class DrawPhaseHandlerTests
         };
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
-            "1", f3kAdoptedRules, Now);
+            "1", f3KAdoptedRules, Now);
         await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
         SeedRegisteredCompetitors(store, id, 10, startingVersion: 1);
         var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);

@@ -74,7 +74,7 @@ public sealed class ContactDetailsPolicy : ICommandPolicy
         // A client that omits "contact" binds null straight through (the
         // ValidateContact reasoning in reverse) — a null email is neither an
         // unchanged address nor a verified one, so it falls to the denial.
-        var newEmail = change.Contact?.Email;
+        var newEmail = change.Contact.Email;
         var unchanged = !string.IsNullOrWhiteSpace(newEmail)
             && string.Equals(newEmail, storedEmail, StringComparison.OrdinalIgnoreCase);
         var verified = user.EmailVerified

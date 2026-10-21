@@ -119,7 +119,7 @@ public sealed class ReflightingAGroupSteps
     }
 
     [Given(@"^the CD appends a reflight group holding the entitled competitor and (\d+) fillers$")]
-    public async Task GivenTheCDAppendsAReflightGroupHoldingTheEntitledCompetitorAndFillers(int fillerCount)
+    public async Task GivenTheCdAppendsAReflightGroupHoldingTheEntitledCompetitorAndFillers(int fillerCount)
     {
         var group = await ResolveOriginalGroupAsync();
 
@@ -277,7 +277,7 @@ public sealed class ReflightingAGroupSteps
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRound = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single();
 
-        taskRound.State.Should().Be(Soarscore.Domain.Competitions.TaskRoundState.Complete);
+        taskRound.State.Should().Be(TaskRoundState.Complete);
         taskRound.Groups.Should().Contain(g => g.Id == _reflightGroupId && g.Ordinal == 2);
     }
 

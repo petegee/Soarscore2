@@ -67,21 +67,21 @@ public class LandingZeroAndFlyawayTests
             ImmutableArray<LandingTable>.Builder builder, string fileName)
         {
             foreach (var term in terms)
-                CollectTerm(taskCode, term, When: null, builder, fileName);
+                CollectTerm(taskCode, term, when: null, builder, fileName);
         }
 
-        static void CollectTerm(string taskCode, ScoreTerm term, Predicate? When,
+        static void CollectTerm(string taskCode, ScoreTerm term, Predicate? when,
             ImmutableArray<LandingTable>.Builder builder, string fileName)
         {
             switch (term)
             {
                 case LookupTerm lookup when lookup.MetricRef == "landingDistance":
-                    builder.Add(new LandingTable(fileName, taskCode, When, lookup));
+                    builder.Add(new LandingTable(fileName, taskCode, when, lookup));
                     break;
                 case ConditionalTerm conditional:
                     CollectTerm(taskCode, conditional.Then, conditional.When, builder, fileName);
                     if (conditional.Else is not null)
-                        CollectTerm(taskCode, conditional.Else, When, builder, fileName);
+                        CollectTerm(taskCode, conditional.Else, when, builder, fileName);
                     break;
             }
         }
@@ -140,7 +140,7 @@ public class LandingZeroAndFlyawayTests
         {
             "85c-nz-f5j-ndc" => (
                 ParameterResolver.ResolveTask(
-                    SeedF5jNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
+                    SeedF5JNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
                     new Dictionary<string, MeasuredValue>(), []),
                 F5J),
             "30-f5j" => (
@@ -214,7 +214,7 @@ public class LandingZeroAndFlyawayTests
                 AlesLanding),
             "86-nz-x5j" => (
                 ParameterResolver.ResolveTask(
-                    SeedX5j.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
+                    SeedX5J.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
                     new Dictionary<string, MeasuredValue> { ["minNewGroup"] = MeasuredValue.Of(4m) }, []),
                 landing => new Dictionary<string, MeasuredValue>
                 {
@@ -227,7 +227,7 @@ public class LandingZeroAndFlyawayTests
                 }),
             "87-nz-h-thermal-2m" => (
                 ParameterResolver.ResolveTask(
-                    SeedNzHThermal2m.Definition.Phases[0].Tasks.Single(t => t.Code == "3"),
+                    SeedNzHThermal2M.Definition.Phases[0].Tasks.Single(t => t.Code == "3"),
                     new Dictionary<string, MeasuredValue>(), []),
                 landing => new Dictionary<string, MeasuredValue>
                 {
@@ -321,7 +321,7 @@ public class LandingZeroAndFlyawayTests
         // is an absence. At the flight grain the flight pends awaiting
         // landingDistance; at the task-round grain the row is NoResult —
         // unchanged by the zero-row edit.
-        var definition = SeedF5jNdc.Definition;
+        var definition = SeedF5JNdc.Definition;
         var declared = definition.Phases[0].Tasks.Single(t => t.Code == "D");
         var task = ParameterResolver.ResolveTask(declared, new Dictionary<string, MeasuredValue>(), []);
 
@@ -393,7 +393,7 @@ public class LandingZeroAndFlyawayTests
         // flyaway: flight capped at 599, no landing — 599, which never
         // out-scores the landed 599. W+1 pins the cap from above.
         var task = ParameterResolver.ResolveTask(
-            SeedF5jNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
+            SeedF5JNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
             new Dictionary<string, MeasuredValue>(), []);
 
         Total(task, F5JHorn(599m, 1m)).Should().Be(649m);
@@ -490,7 +490,7 @@ public class LandingZeroAndFlyawayTests
         // defect band the story names — and scores the flyaway end to end:
         // 599 flight, no landing, − 100 at a 200 m launch = 499, even though
         // a 1 m landing was entered.
-        var definition = SeedF5jNdc.Definition;
+        var definition = SeedF5JNdc.Definition;
         var task = definition.Phases[0].Tasks.Single(t => t.Code == "D");
 
         var entry = MetricAbsenceFixtures.OpenEntry(1);
@@ -560,7 +560,7 @@ public class LandingZeroAndFlyawayTests
     [
         new("85c-nz-f5j-ndc/prelim",
             ParameterResolver.ResolveTask(
-                SeedF5jNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
+                SeedF5JNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D"),
                 new Dictionary<string, MeasuredValue>(), []),
             600, s => F5JHorn(s, 1m), 50,
             s => Math.Min(s, 599m), true),

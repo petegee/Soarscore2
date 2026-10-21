@@ -16,8 +16,8 @@ namespace Soarscore.Domain.Tests;
 public class RankingEngineTests
 {
     private static FinalCompetitorScore Score(
-        string ref_, decimal score, decimal preDrop, decimal bestDropped = 0m, bool disqualified = false) =>
-        new(ref_, score, preDrop, bestDropped, disqualified);
+        string @ref, decimal score, decimal preDrop, decimal bestDropped = 0m, bool disqualified = false) =>
+        new(@ref, score, preDrop, bestDropped, disqualified);
 
     // ------------------------------------------------------ Simple ranking
 

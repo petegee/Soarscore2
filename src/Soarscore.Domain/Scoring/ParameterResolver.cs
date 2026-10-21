@@ -286,7 +286,7 @@ public static class ParameterResolver
         return new ResolvedGroupConstraint(
             MinPerGroup: Resolve(group.MinPerGroup, bindings, declaredParameters),
             MinValidResults: group.MinValidResults,
-            MinEnforcement: group.MinEnforcement ?? PublishedClassDefinition.MinEnforcement.Shall
+            MinEnforcement: group.MinEnforcement ?? MinEnforcement.Shall
         );
     }
 

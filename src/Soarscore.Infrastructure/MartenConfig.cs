@@ -15,7 +15,7 @@ public static class MartenConfig
 {
     public static DocumentStore ConfigureDocumentStore(string connectionString)
     {
-        var store = Marten.DocumentStore.For(opts =>
+        var store = DocumentStore.For(opts =>
         {
             opts.Connection(connectionString);
 

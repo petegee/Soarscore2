@@ -143,40 +143,40 @@ public sealed class RecordingAReflightRulingSteps
     }
 
     [When(@"^the CD rules the winner's re-flight counts outright and the filler takes the better of their two attempts$")]
-    public async Task WhenTheCDRulesReplacementForWinnerAndBetterOfForFiller()
+    public async Task WhenTheCdRulesReplacementForWinnerAndBetterOfForFiller()
     {
         await RecordRulingAsync(_reflightMembers[0], ReflightSelection.Replacement);
         await RecordRulingAsync(_reflightMembers[1], ReflightSelection.BetterOf);
     }
 
     [When(@"^the CD rules both re-flights by role: Replacement for the winner, BetterOf for the filler$")]
-    public async Task WhenTheCDRulesBothReflightsByRole()
+    public async Task WhenTheCdRulesBothReflightsByRole()
     {
         await RecordRulingAsync(_reflightMembers[0], ReflightSelection.Replacement);
         await RecordRulingAsync(_reflightMembers[1], ReflightSelection.BetterOf);
     }
 
     [When(@"^the CD records a BetterOf ruling for the round winner and the filler$")]
-    public async Task WhenTheCDRecordsABetterOfRulingForWinnerAndFiller()
+    public async Task WhenTheCdRecordsABetterOfRulingForWinnerAndFiller()
     {
         await RecordRulingAsync(_reflightMembers[0], ReflightSelection.BetterOf);
         await RecordRulingAsync(_reflightMembers[1], ReflightSelection.BetterOf);
     }
 
     [When(@"^the CD supersedes the winner's ruling with Replacement$")]
-    public async Task WhenTheCDSupersedesTheWinnersRulingWithReplacement() =>
+    public async Task WhenTheCdSupersedesTheWinnersRulingWithReplacement() =>
         await RecordRulingAsync(_reflightMembers[0], ReflightSelection.Replacement);
 
     [When(@"^the CD attempts to record a NotPermitted selection as a ruling$")]
-    public async Task WhenTheCDAttemptsToRecordANotPermittedSelectionAsARuling() =>
+    public async Task WhenTheCdAttemptsToRecordANotPermittedSelectionAsARuling() =>
         _refusedRuling = await PostRulingRawAsync(_competitors[0], ReflightSelection.NotPermitted, "No re-flight was ever permitted here");
 
     [When(@"^the CD attempts to record a ruling for an unregistered competitor$")]
-    public async Task WhenTheCDAttemptsToRecordARulingForAnUnregisteredCompetitor() =>
+    public async Task WhenTheCdAttemptsToRecordARulingForAnUnregisteredCompetitor() =>
         _refusedRuling = await PostRulingRawAsync(CompetitorId.New(), ReflightSelection.Replacement, "Typo protection probe");
 
     [When(@"^the CD attempts to record a ruling with a blank reason$")]
-    public async Task WhenTheCDAttemptsToRecordARulingWithABlankReason() =>
+    public async Task WhenTheCdAttemptsToRecordARulingWithABlankReason() =>
         _refusedRuling = await PostRulingRawAsync(_competitors[0], ReflightSelection.Replacement, "   ");
 
     // ----------------------------------------------------------------- Then

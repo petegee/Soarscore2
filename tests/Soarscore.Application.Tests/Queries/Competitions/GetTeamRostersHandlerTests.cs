@@ -227,13 +227,13 @@ public class GetTeamRostersHandlerTests
         var manualGroupId = await DefineGroupAsync(wired, "Helpers");
 
         var protect = new ProtectScoringTeamHandler(wired.Store, new FakeClock(Now), TestActor.CurrentUser);
-        var protected_ = await protect.HandleAsync(
+        var @protected = await protect.HandleAsync(
             new ProtectScoringTeam(wired.CompetitionId, teamId), TestContext.Current.CancellationToken);
-        protected_.IsSuccess.Should().BeTrue(protected_.Code ?? "protected");
+        @protected.IsSuccess.Should().BeTrue(@protected.Code ?? "protected");
 
         var view = await RostersAsync(wired);
 
-        var linked = view.ProtectionGroups.Single(g => g.GroupRef == protected_.Value);
+        var linked = view.ProtectionGroups.Single(g => g.GroupRef == @protected.Value);
         linked.Name.Should().Be("Kahu (team)");
         linked.ScoringTeamRef.Should().Be(teamId);
         // Ordered by competitor ref, exactly as the projection orders it.

@@ -100,21 +100,21 @@ public class TapeLandingScaleProofTests
             ImmutableArray<LandingTable>.Builder builder, string fileName)
         {
             foreach (var term in terms)
-                CollectTerm(taskCode, stage, term, When: null, builder, fileName);
+                CollectTerm(taskCode, stage, term, when: null, builder, fileName);
         }
 
-        static void CollectTerm(string taskCode, string stage, ScoreTerm term, Predicate? When,
+        static void CollectTerm(string taskCode, string stage, ScoreTerm term, Predicate? when,
             ImmutableArray<LandingTable>.Builder builder, string fileName)
         {
             switch (term)
             {
                 case LookupTerm lookup when lookup.MetricRef == "landingDistance":
-                    builder.Add(new LandingTable(fileName, taskCode, stage, When, lookup));
+                    builder.Add(new LandingTable(fileName, taskCode, stage, when, lookup));
                     break;
                 case ConditionalTerm conditional:
                     CollectTerm(taskCode, stage, conditional.Then, conditional.When, builder, fileName);
                     if (conditional.Else is not null)
-                        CollectTerm(taskCode, stage, conditional.Else, When, builder, fileName);
+                        CollectTerm(taskCode, stage, conditional.Else, when, builder, fileName);
                     break;
             }
         }
@@ -276,12 +276,12 @@ public class TapeLandingScaleProofTests
         // excluded here and pinned below. Asserted structurally, not by
         // re-transcription.
         var scale = NzF3JSideScale();
-        var f3j = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
-        f3j[0].Should().Be(new LookupRow(0m, 0m), "the exact-zero convention row leads");
-        var boundaries = f3j.Where(r => r.UpTo is not null && r.UpTo != 0m).Select(r => r.UpTo!.Value).ToArray();
+        var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
+        f3J[0].Should().Be(new LookupRow(0m, 0m), "the exact-zero convention row leads");
+        var boundaries = f3J.Where(r => r.UpTo is not null && r.UpTo != 0m).Select(r => r.UpTo!.Value).ToArray();
         scale.Marks.Select(m => m.UpTo).Should().BeEquivalentTo(boundaries, "same boundary set");
         foreach (var mark in scale.Marks)
-            DirectAward(f3j, mark.UpTo).Should().Be(mark.Reading, $"mark at {mark.UpTo}");
+            DirectAward(f3J, mark.UpTo).Should().Be(mark.Reading, $"mark at {mark.UpTo}");
         scale.OffScaleReading.Should().Be(0m, "the club writes 0 past the tape's end");
     }
 
@@ -355,8 +355,8 @@ public class TapeLandingScaleProofTests
     {
         var scale = NzF3JSideScale();
         scale.ReadingSet.Should().HaveCount(24, "23 marks plus the distinguished off-scale reading");
-        var f3j = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
-        var composed = TapeComposition.Compose(scale, "m", f3j);
+        var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
+        var composed = TapeComposition.Compose(scale, "m", f3J);
         composed.IsSuccess.Should().BeTrue();
         foreach (var reading in scale.ReadingSet.Where(r => r != scale.OffScaleReading!.Value))
             composed.Value.Resolve(reading).Value.Should().Be(reading, "F3J composition is the identity");
@@ -367,7 +367,7 @@ public class TapeLandingScaleProofTests
     public void Owner_F5J_enter_landing_table_is_reproduced_row_for_row()
     {
         var scale = NzF3JSideScale();
-        var f5j = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
+        var f5J = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
         var expected = new Dictionary<decimal, decimal>
         {
             [100] = 50,
@@ -396,21 +396,21 @@ public class TapeLandingScaleProofTests
             [0] = 0,
         };
         foreach (var reading in scale.ReadingSet)
-            TapeComposition.Resolve(scale, "m", f5j, reading).Value.Should().Be(expected[reading], $"reading {reading}");
+            TapeComposition.Resolve(scale, "m", f5J, reading).Value.Should().Be(expected[reading], $"reading {reading}");
     }
 
     [Fact]
     public void Owner_F3B_enter_points_bands_are_reproduced()
     {
         var scale = NzF3JSideScale();
-        var f3b = LandingTables().First(t => t.FileName == "20-f3b").Lookup.Rows;
+        var f3B = LandingTables().First(t => t.FileName == "20-f3b").Lookup.Rows;
         foreach (var reading in new[] { 96m, 97m, 98m, 99m, 100m })
-            TapeComposition.Resolve(scale, "m", f3b, reading).Value.Should().Be(100m, $"reading {reading}");
+            TapeComposition.Resolve(scale, "m", f3B, reading).Value.Should().Be(100m, $"reading {reading}");
         foreach (var reading in new[] { 91m, 92m, 93m, 94m, 95m })
-            TapeComposition.Resolve(scale, "m", f3b, reading).Value.Should().Be(95m, $"reading {reading}");
-        TapeComposition.Resolve(scale, "m", f3b, 90m).Value.Should().Be(90m);
-        TapeComposition.Resolve(scale, "m", f3b, 30m).Value.Should().Be(30m);
-        TapeComposition.Resolve(scale, "m", f3b, 0m).Value.Should().Be(0m);
+            TapeComposition.Resolve(scale, "m", f3B, reading).Value.Should().Be(95m, $"reading {reading}");
+        TapeComposition.Resolve(scale, "m", f3B, 90m).Value.Should().Be(90m);
+        TapeComposition.Resolve(scale, "m", f3B, 30m).Value.Should().Be(30m);
+        TapeComposition.Resolve(scale, "m", f3B, 0m).Value.Should().Be(0m);
     }
 
     [Fact]
@@ -421,10 +421,10 @@ public class TapeLandingScaleProofTests
         // it is a loud straddle refusal (the seed's own refusal list).
         var scale = AlesMetreScale();
         scale.OffScaleReading.Should().BeNull("the catalogue withholds what the evidence does not state");
-        var f5j = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
+        var f5J = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
         var nzN = LandingTables().First(t => t.FileName == "83-nz-n-ales123").Lookup.Rows;
 
-        var composed = TapeComposition.Compose(scale, "m", f5j);
+        var composed = TapeComposition.Compose(scale, "m", f5J);
         composed.IsSuccess.Should().BeTrue("F5J's boundaries {{1..10}} lie within the 10 m marks");
         composed.Value.Awards.Should().HaveCount(10, "no terminal row without an off-scale reading");
         composed.Value.Resolve(10m).Value.Should().Be(5m);
@@ -450,10 +450,10 @@ public class TapeLandingScaleProofTests
         // the deferred tape carve-out of landing-zero-and-flyaway-encoding),
         // while the entered 0.0 reading IS the off-scale one → 0 points.
         ReadingOf(scale, 0m).Should().Be(scale.Marks[0].Reading);
-        var f3j = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
-        TapeComposition.Resolve(scale, "m", f3j, 0m).Value.Should().Be(0m);
-        var f5j = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
-        TapeComposition.Resolve(scale, "m", f5j, 0m).Value.Should().Be(0m);
+        var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
+        TapeComposition.Resolve(scale, "m", f3J, 0m).Value.Should().Be(0m);
+        var f5J = LandingTables().First(t => t.FileName == "30-f5j").Lookup.Rows;
+        TapeComposition.Resolve(scale, "m", f5J, 0m).Value.Should().Be(0m);
     }
 
     [Fact]
@@ -481,8 +481,8 @@ public class TapeLandingScaleProofTests
                     DirectAward(rows, mark.UpTo), $"{file} reading {mark.Reading}");
         }
 
-        var f3j = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
-        TapeComposition.Compose(scale, null, f3j).Code
+        var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
+        TapeComposition.Compose(scale, null, f3J).Code
             .Should().Be("tapeComposition.unitMismatch", "a metre scale cannot score a unitless metric");
     }
 
@@ -539,16 +539,16 @@ public class TapeLandingScaleProofTests
         // Story §"It also correctly fails where it should". The F3B side is
         // the shipped catalogue tape (owner evidence 2026-09-09: printed in
         // points) — the refusal is asserted against the real scale.
-        var f3bSide = NzF3BSideScale();
-        var f3j = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
-        var f5l = LandingTables().First(t => t.FileName == "60-f5l").Lookup.Rows;
+        var f3BSide = NzF3BSideScale();
+        var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
+        var f5L = LandingTables().First(t => t.FileName == "60-f5l").Lookup.Rows;
         var nzP = LandingTables().First(t => t.FileName == "85-nz-p-radian").Lookup.Rows;
 
-        var r1 = TapeComposition.Compose(f3bSide, "m", f3j);
+        var r1 = TapeComposition.Compose(f3BSide, "m", f3J);
         r1.IsSuccess.Should().BeFalse("the F3B side cannot score F3J");
         r1.Code.Should().Be("tapeComposition.straddledBand");
         r1.Message.Should().Contain("straddles");
-        TapeComposition.Compose(f3bSide, "m", f5l).IsSuccess.Should().BeFalse("the F3B side cannot score F5L");
+        TapeComposition.Compose(f3BSide, "m", f5L).IsSuccess.Should().BeFalse("the F3B side cannot score F5L");
 
         var r3 = TapeComposition.Compose(AlesMetreScale(), "m", nzP);
         r3.IsSuccess.Should().BeFalse("the metre tape cannot score ALES P past its last mark");
@@ -558,27 +558,27 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Composition_refuses_malformed_scales_units_and_unknown_readings()
     {
-        var f3j = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
+        var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
 
         TapeComposition.Compose(new ReadingScale
         {
             Unit = "m",
             Marks = [new ScaleMark(2m, 90m), new ScaleMark(1m, 95m)],
             OffScaleReading = 0m,
-        }, "m", f3j).Code.Should().Be("tapeComposition.tapeNotMonotone");
+        }, "m", f3J).Code.Should().Be("tapeComposition.tapeNotMonotone");
 
         TapeComposition.Compose(new ReadingScale
         {
             Unit = "m",
             Marks = [new ScaleMark(1m, 90m), new ScaleMark(2m, 90m)],
             OffScaleReading = 0m,
-        }, "m", f3j).Code.Should().Be("tapeComposition.repeatedReading");
+        }, "m", f3J).Code.Should().Be("tapeComposition.repeatedReading");
 
-        TapeComposition.Compose(NzF3JSideScale(), "ft", f3j).Code.Should().Be("tapeComposition.unitMismatch");
-        TapeComposition.Compose(NzF3JSideScale(), null, f3j).Code
+        TapeComposition.Compose(NzF3JSideScale(), "ft", f3J).Code.Should().Be("tapeComposition.unitMismatch");
+        TapeComposition.Compose(NzF3JSideScale(), null, f3J).Code
             .Should().Be("tapeComposition.unitMismatch", "a metre scale cannot score a unitless metric");
 
-        var composed = TapeComposition.Compose(NzF3JSideScale(), "m", f3j);
+        var composed = TapeComposition.Compose(NzF3JSideScale(), "m", f3J);
         composed.IsSuccess.Should().BeTrue();
         var unknown = composed.Value.Resolve(87.5m);
         unknown.IsSuccess.Should().BeFalse();
@@ -608,14 +608,14 @@ public class TapeLandingScaleProofTests
     public void Declaration_refuses_straddled_pairings_at_declaration_time()
     {
         var competition = AdoptedCompetition(F3JDefinition);
-        var f3bSide = new ReadingScale
+        var f3BSide = new ReadingScale
         {
             Unit = "m",
             Marks = [.. Enumerable.Range(1, 15).Select(i => new ScaleMark(i, 100m - (i - 1) * 5m))],
             OffScaleReading = 0m,
         };
         var refused = competition.DeclareInstruments(
-            [new DeclaredInstrument { Instrument = "nz-f3b-side", Metric = "landingDistance", Scale = f3bSide }],
+            [new DeclaredInstrument { Instrument = "nz-f3b-side", Metric = "landingDistance", Scale = f3BSide }],
             "cd", Now);
         refused.IsSuccess.Should().BeFalse("that side of the tape cannot score this class");
         refused.Code.Should().Be("tapeComposition.straddledBand", "the declaration keeps WI-1's stable code");
@@ -893,18 +893,18 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Property_d_Flight_validity_gates_hold_regardless_of_landing_value()
     {
-        var f3jValidWhen = F3JDefinition.Phases[0].Tasks[0].FlightValidWhen;
-        var f5jValidWhen = Corpus.All.First(c => c.FileName == "30-f5j")
+        var f3JValidWhen = F3JDefinition.Phases[0].Tasks[0].FlightValidWhen;
+        var f5JValidWhen = Corpus.All.First(c => c.FileName == "30-f5j")
             .Definition.Phases[0].Tasks[0].FlightValidWhen;
-        f3jValidWhen.Should().NotBeNull();
-        f5jValidWhen.Should().NotBeNull();
+        f3JValidWhen.Should().NotBeNull();
+        f5JValidWhen.Should().NotBeNull();
 
         (from cents in Gen.Int[0, 2500]
          from overfly in Gen.Int[0, 3].Select(i => ValidityOverflySeconds[i])
          from rested in Gen.Bool
          select (d: cents / 100m, overfly, rested)).Sample(t =>
          {
-             foreach (var (validWhen, name) in new[] { (f3jValidWhen!, "F3J"), (f5jValidWhen!, "F5J") })
+             foreach (var (validWhen, name) in new[] { (f3JValidWhen!, "F3J"), (f5JValidWhen!, "F5J") })
              {
                  var metrics = BaseMetrics(t.d);
                  metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);

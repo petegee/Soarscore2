@@ -157,13 +157,13 @@ public static class CorpusReplayRegistry
         IReadOnlyDictionary<string, (string Instrument, string TapeFileName)> LandingTapes,
         IReadOnlySet<string> SkipParityBinds);
 
-    private static readonly Lazy<ResolvedTables> Tables = new(Load, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lazy<ResolvedTables> Tables = new(Load, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>True when corpus-registry.json was present and governs.</summary>
     public static bool RegistryGoverns => WasRegistryPresent.Value;
     private static readonly Lazy<bool> WasRegistryPresent = new(
         () => File.Exists(FixtureLoader.CorpusRegistryPath()),
-        System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+        LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>
     /// GS 04 Step 3 — the registry's fixture identity/status/mode manifest:
@@ -179,7 +179,7 @@ public static class CorpusReplayRegistry
     public static IReadOnlyList<CorpusManifestEntry> ManifestEntries() => Manifest.Value;
 
     private static readonly Lazy<IReadOnlyList<CorpusManifestEntry>> Manifest = new(
-        LoadManifest, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+        LoadManifest, LazyThreadSafetyMode.ExecutionAndPublication);
 
     private static List<CorpusManifestEntry> LoadManifest()
     {

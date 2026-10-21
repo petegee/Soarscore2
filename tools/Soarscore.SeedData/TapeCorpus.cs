@@ -38,7 +38,7 @@ internal static class TapeCorpus
     [
         new("tape-nz-f3j-side", SeedTapeNzF3JSide.Definition),
         new("tape-nz-f3b-side", SeedTapeNzF3BSide.Definition),
-        new("tape-nz-ales-m-10m", SeedTapeNzAlesM10m.Definition),
+        new("tape-nz-ales-m-10m", SeedTapeNzAlesM10M.Definition),
         new("tape-measure", SeedTapeMeasure.Definition),
     ];
 }

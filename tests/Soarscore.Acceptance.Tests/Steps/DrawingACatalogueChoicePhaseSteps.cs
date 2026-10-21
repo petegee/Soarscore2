@@ -56,7 +56,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     }
 
     [When(@"^the CD draws the preliminary phase naming these tasks$")]
-    public async Task WhenTheCDDrawsThePreliminaryPhaseNamingTheseTasks(Table table)
+    public async Task WhenTheCdDrawsThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
         _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
@@ -65,7 +65,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     }
 
     [When(@"^the CD attempts to draw the preliminary phase naming these tasks$")]
-    public async Task WhenTheCDAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table)
+    public async Task WhenTheCdAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
         _namedTaskRefs = [.. table.Rows.Select(row => row["task"])];

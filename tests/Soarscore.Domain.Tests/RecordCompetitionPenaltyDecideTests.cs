@@ -258,7 +258,7 @@ public class RecordCompetitionPenaltyDecideTests
     // ======================================================================= PROPERTY TESTS — P3 (Competition half)
 
     private static Gen<Penalty> CompetitionPenaltyGen(CompetitorId competitorRef) =>
-        from byValue in Gen.OneOfConst<string?>(null, "the scorer", "the CD")
+        from byValue in Gen.OneOfConst(null, "the scorer", "the CD")
         select new Penalty
         {
             InfractionType = "safetyZone",

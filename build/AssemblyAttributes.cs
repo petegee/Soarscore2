@@ -16,4 +16,4 @@
 // today (verified with the compiler); Infrastructure would not, because
 // Marten/JasperFx types appear in its public signatures.
 
-[assembly: System.CLSCompliant(false)]
+[assembly: CLSCompliant(false)]

@@ -455,7 +455,7 @@ public sealed class ScoringACompetitionSteps
     /// annulled attempt.
     /// </summary>
     [When(@"^competitor 1's first attempt is annulled and replaced by a re-flight$")]
-    public async Task WhenCompetitor1sFirstAttemptIsAnnulledAndReplacedByAReFlight()
+    public async Task WhenCompetitor1SFirstAttemptIsAnnulledAndReplacedByAReFlight()
     {
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         var competitor = group.CompetitorRefs[0];
@@ -605,7 +605,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [When(@"^the CD records that infraction against competitor 1 scoped to round 1's task-round$")]
-    public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1ScopedToRound1sTaskRound()
+    public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1ScopedToRound1STaskRound()
     {
         // The aggregate-side command — the same /record-competition-penalty
         // surface the 300-point safety scenario drives — now scoped to the
@@ -619,7 +619,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [When(@"^the CD records that infraction against competitor 1's entry$")]
-    public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1sEntry()
+    public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1SEntry()
     {
         // The same /record-entry-penalty surface the late-landing scenario
         // drives. Recorded AFTER capture — NFR-4, no imposed ordering on score
@@ -731,7 +731,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^the competition leaderboard excludes competitor 1's round 3 score from their final aggregate$")]
-    public async Task ThenTheCompetitionLeaderboardExcludesCompetitor1sRound3ScoreFromTheirFinalAggregate()
+    public async Task ThenTheCompetitionLeaderboardExcludesCompetitor1SRound3ScoreFromTheirFinalAggregate()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var score = view.Scores.Single(s => s.CompetitorRef == _competitor1);
@@ -768,7 +768,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^competitor 1's group result is no result, and the group's winner still scores 1000$")]
-    public async Task ThenCompetitor1sGroupResultIsNoResultAndTheGroupsWinnerStillScores1000()
+    public async Task ThenCompetitor1SGroupResultIsNoResultAndTheGroupsWinnerStillScores1000()
     {
         var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
 
@@ -782,7 +782,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^competitor 1's leaderboard score is 300 lower, and every other competitor's is unchanged$")]
-    public async Task ThenCompetitor1sLeaderboardScoreIs300LowerAndEveryOtherCompetitorsIsUnchanged()
+    public async Task ThenCompetitor1SLeaderboardScoreIs300LowerAndEveryOtherCompetitorsIsUnchanged()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 
@@ -802,7 +802,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^competitor 1's pre-normalisation group score is 200 lower than their unpenalised raw$")]
-    public async Task ThenCompetitor1sPreNormalisationGroupScoreIs200LowerThanTheirUnpenalisedRaw()
+    public async Task ThenCompetitor1SPreNormalisationGroupScoreIs200LowerThanTheirUnpenalisedRaw()
     {
         var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
 
@@ -851,7 +851,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^competitor 1's round 1 result is NoResult and they are not the group winner$")]
-    public async Task ThenCompetitor1sRound1ResultIsNoResultAndTheyAreNotTheGroupWinner()
+    public async Task ThenCompetitor1SRound1ResultIsNoResultAndTheyAreNotTheGroupWinner()
     {
         var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
 
@@ -871,7 +871,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^competitor 1's final total is still reduced by the definition's point deduction$")]
-    public async Task ThenCompetitor1sFinalTotalIsStillReducedByTheDefinitionsPointDeduction()
+    public async Task ThenCompetitor1SFinalTotalIsStillReducedByTheDefinitionsPointDeduction()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
         var score = view.Scores.Single(s => s.CompetitorRef == _taskRoundZeroCompetitor);
@@ -885,7 +885,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^competitor 1's score is unchanged but they hold no placing$")]
-    public async Task ThenCompetitor1sScoreIsUnchangedButTheyHoldNoPlacing()
+    public async Task ThenCompetitor1SScoreIsUnchangedButTheyHoldNoPlacing()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={_competitionId.Value}", UriKind.RelativeOrAbsolute));
 

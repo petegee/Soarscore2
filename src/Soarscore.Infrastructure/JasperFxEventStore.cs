@@ -57,7 +57,7 @@ namespace Soarscore.Infrastructure;
 /// <c>IEventStore</c> of its own — an unrelated interface, and not the one this
 /// class implements.
 /// </remarks>
-public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Soarscore.Application.IEventStore
+public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : Application.IEventStore
 {
     public async Task<Result<long>> AppendAsync(
         Guid streamId,

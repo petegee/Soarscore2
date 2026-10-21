@@ -147,7 +147,7 @@ public class NzClassHSeedArithmeticTests
 
     private static ResolvedTask ResolveClassHTask(int minutes)
     {
-        var task = SeedNzHThermal2m.Definition.Phases[0].Tasks.Single(t => t.Code == $"{minutes}");
+        var task = SeedNzHThermal2M.Definition.Phases[0].Tasks.Single(t => t.Code == $"{minutes}");
         return ParameterResolver.ResolveTask(task, new Dictionary<string, MeasuredValue>(), []);
     }
 

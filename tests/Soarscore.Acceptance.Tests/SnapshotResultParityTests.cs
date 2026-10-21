@@ -150,7 +150,7 @@ public sealed class SnapshotResultParityTests
     {
         // Zero-only treatment is explicit: the same pilot 88 shape with no
         // declaration must fail rather than pass silently.
-        var mismatches = Compare(F5KRanks, F5KTotals, Unranked: [], F5KScores, F5KPlacings);
+        var mismatches = Compare(F5KRanks, F5KTotals, unranked: [], F5KScores, F5KPlacings);
 
         mismatches.Should().ContainSingle().Which.PilotNo.Should().Be(88);
     }
@@ -189,7 +189,7 @@ public sealed class SnapshotResultParityTests
         // declared.
         var scores = new Dictionary<long, decimal>(F5KScores) { [75] = 5817.600m };
 
-        var mismatches = Compare(F5KRanks, Totals: [], Unranked: [], scores, F5KPlacingsWithout88());
+        var mismatches = Compare(F5KRanks, totals: [], unranked: [], scores, F5KPlacingsWithout88());
 
         mismatches.Should().BeEmpty("no declared totals means no totals comparison");
     }
@@ -205,12 +205,12 @@ public sealed class SnapshotResultParityTests
 
     private static List<GrainMismatch> Compare(
         ExpectedRank[] ranks,
-        IReadOnlyList<ExpectedPilotTotal> Totals,
-        IReadOnlyList<ExpectedUnrankedPilot> Unranked,
+        IReadOnlyList<ExpectedPilotTotal> totals,
+        IReadOnlyList<ExpectedUnrankedPilot> unranked,
         Dictionary<long, decimal> scores,
         Dictionary<long, int> placings)
     {
-        var fixture = SyntheticFixture(ranks, Totals, Unranked);
+        var fixture = SyntheticFixture(ranks, totals, unranked);
         var outcome = SyntheticOutcome(scores.Keys.Union(placings.Keys).Distinct().Order());
         var finalScores = SyntheticFinalScores(outcome, scores, placings);
         var mismatches = new List<GrainMismatch>();
@@ -223,8 +223,8 @@ public sealed class SnapshotResultParityTests
 
     private static GliderscoreFixture SyntheticFixture(
         ExpectedRank[] ranks,
-        IReadOnlyList<ExpectedPilotTotal> Totals,
-        IReadOnlyList<ExpectedUnrankedPilot> Unranked) => new(
+        IReadOnlyList<ExpectedPilotTotal> totals,
+        IReadOnlyList<ExpectedUnrankedPilot> unranked) => new(
         Slug: "synthetic-snapshot-parity",
         Directory: "",
         Competition: new CompetitionFile(
@@ -236,8 +236,8 @@ public sealed class SnapshotResultParityTests
         ExpectedScores: new ExpectedScoresFile([]),
         ExpectedResult: new ExpectedResultFile(
             ranks,
-            Totals,
-            Unranked,
+            totals,
+            unranked,
             new ExpectedScoredWindow(1, 6),
             Lifecycle: "finalised-snapshot-of-scored-window",
             ExcludedRounds: [7, 8, 9, 10]),

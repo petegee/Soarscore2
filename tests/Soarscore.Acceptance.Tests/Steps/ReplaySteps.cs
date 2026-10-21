@@ -288,7 +288,7 @@ public sealed partial class ReplaySteps
     }
 
     [Then(@"^the GS team ladder is reproduced exactly$")]
-    public void ThenTheGSTeamLadderIsReproducedExactly(Table expectedLadder)
+    public void ThenTheGsTeamLadderIsReproducedExactly(Table expectedLadder)
     {
         ArgumentNullException.ThrowIfNull(expectedLadder);
 
@@ -326,21 +326,21 @@ public sealed partial class ReplaySteps
 
         var oracleByTeam = oracle.Standings.ToDictionary(s => s.Team);
 
-        foreach (var (Team, Rank, TeamScore, CountedPilots) in pinned)
+        foreach (var (team, rank, teamScore, countedPilots) in pinned)
         {
-            oracleByTeam.TryGetValue(Team, out var oracleStanding);
+            oracleByTeam.TryGetValue(team, out var oracleStanding);
 
             oracleStanding.Should().NotBeNull(
-                $"{Fixture.Slug}'s GS ladder names no standing for team {Team}.");
+                $"{Fixture.Slug}'s GS ladder names no standing for team {team}.");
 
-            oracleStanding!.Rank.Should().Be(Rank,
-                $"team {Team}'s GS rank must match the scenario's pin exactly.");
+            oracleStanding!.Rank.Should().Be(rank,
+                $"team {team}'s GS rank must match the scenario's pin exactly.");
 
-            oracleStanding.TeamScore.Should().Be(TeamScore,
-                $"team {Team}'s GS team score must match the scenario's pin exact-decimal.");
+            oracleStanding.TeamScore.Should().Be(teamScore,
+                $"team {team}'s GS team score must match the scenario's pin exact-decimal.");
 
-            oracleStanding.CountedPilots.Should().BeEquivalentTo(CountedPilots,
-                $"team {Team}'s counted pilots must match the scenario's pin (a set, never GS's trim order).");
+            oracleStanding.CountedPilots.Should().BeEquivalentTo(countedPilots,
+                $"team {team}'s counted pilots must match the scenario's pin (a set, never GS's trim order).");
         }
 
         report.LadderStandingsCompared.Should().Be(pinned.Count,

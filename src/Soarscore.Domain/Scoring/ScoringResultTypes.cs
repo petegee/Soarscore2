@@ -291,7 +291,7 @@ public sealed record FinalCompetitorScore(
 /// </summary>
 public sealed record PendingTieBreak(
     ImmutableArray<string> CompetitorRefs,
-    PublishedClassDefinition.TieBreakDirective Directive);
+    TieBreakDirective Directive);
 
 /// <summary>The final competition result.</summary>
 public sealed record CompetitionResult(

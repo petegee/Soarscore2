@@ -172,7 +172,7 @@ public sealed class ClosingACompetitionSteps
     /// thread ever adds sequencing.
     /// </summary>
     [When(@"^every competitor flies rounds 1 and 2, and round 2's scores are all entered before round 1's$")]
-    public async Task WhenRound2ScoresAreEnteredBeforeRound1s()
+    public async Task WhenRound2ScoresAreEnteredBeforeRound1S()
     {
         await FlyRoundAsync(2);
         await FlyRoundAsync(1);

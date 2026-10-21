@@ -360,7 +360,7 @@ public class GetCompetitionEventLogHandlerTests
     private static AdoptedRules BuildAdoptedRules() =>
         new()
         {
-            Definition = Soarscore.Application.Tests.Common.CompetitionClasses.ClassDefinitionFixtures.Minimal(),
+            Definition = Common.CompetitionClasses.ClassDefinitionFixtures.Minimal(),
             SourceClassId = "test-hash",
             SourceVersion = "v1",
             AdoptedAt = Now,

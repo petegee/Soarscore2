@@ -50,7 +50,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
 
-internal static class SeedNzHThermal2m
+internal static class SeedNzHThermal2M
 {
     private static TaskDefinition TaskFor(int minutes) => new()
     {

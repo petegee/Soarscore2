@@ -399,7 +399,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         _enteredTableColumns.UnionWith(table.Header);
         _slotFamilyTables = true;
 
-        string? SlotCell(Reqnroll.DataTableRow row, int i) =>
+        string? SlotCell(DataTableRow row, int i) =>
             table.Header.Contains($"Slot {i + 1}") ? row[$"Slot {i + 1}"] : null;
 
         foreach (var row in table.Rows)

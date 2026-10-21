@@ -165,10 +165,10 @@ public class DrawProtectionPropertyTests
                 field, [.. Enumerable.Repeat(t.MinPerGroup, t.Rounds)], pairs);
             var actual = DrawMetrics(actualRounds, protectedSet);
 
-            var (MaxRoundViolations, MaxPairwise) = JointOptimum(field, t.MinPerGroup, t.Rounds, protectedSet, actual);
+            var (maxRoundViolations, maxPairwise) = JointOptimum(field, t.MinPerGroup, t.Rounds, protectedSet, actual);
 
-            actual.MaxRoundViolations.Should().Be(MaxRoundViolations);
-            actual.MaxPairwise.Should().Be(MaxPairwise);
+            actual.MaxRoundViolations.Should().Be(maxRoundViolations);
+            actual.MaxPairwise.Should().Be(maxPairwise);
         }, iter: 50);
     }
 

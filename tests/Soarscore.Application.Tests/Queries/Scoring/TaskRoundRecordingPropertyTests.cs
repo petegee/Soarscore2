@@ -333,7 +333,7 @@ public class TaskRoundRecordingPropertyTests
     [Fact]
     public void Recordedness_gate_facts_show_under_missing_metrics_and_never_under_awaiting_capture()
     {
-        var taskDefinition = SeedF5jNdc.Definition.Phases.SelectMany(p => p.Tasks).Single(t => t.Code == "D");
+        var taskDefinition = SeedF5JNdc.Definition.Phases.SelectMany(p => p.Tasks).Single(t => t.Code == "D");
         var referencedMetrics = FlightMetricResolution.ReferencedMetrics(taskDefinition);
         var isRecordedReferencedMetrics = FlightMetricResolution.IsRecordedReferencedMetrics(taskDefinition);
 
@@ -365,9 +365,9 @@ public class TaskRoundRecordingPropertyTests
             Phases = [],
             AdoptedRules = new AdoptedRules
             {
-                Definition = SeedF5jNdc.Definition,
+                Definition = SeedF5JNdc.Definition,
                 SourceClassId = "content-hash-recordedness-view",
-                SourceVersion = SeedF5jNdc.Definition.Version!,
+                SourceVersion = SeedF5JNdc.Definition.Version!,
                 AdoptedAt = Now,
             },
         };

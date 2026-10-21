@@ -245,7 +245,7 @@ public static class TapeComposition
         string? metricUnit,
         ImmutableArray<LookupRow> awardRows,
         decimal reading) =>
-        Compose(tape, metricUnit, awardRows).Match<Result<decimal>>(
+        Compose(tape, metricUnit, awardRows).Match(
             onSuccess: composed => composed.Resolve(reading),
             onFailure: failure => Result<decimal>.Failure(failure.Code!, failure.Message!));
 

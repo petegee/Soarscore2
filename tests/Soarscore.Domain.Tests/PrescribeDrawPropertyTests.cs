@@ -302,9 +302,9 @@ public class PrescribeDrawPropertyTests
     [Fact]
     public void Every_mutation_kind_yields_its_own_distinct_code_the_PD_P2_non_vacuity_check()
     {
-        const int FieldSize = 12;
+        const int fieldSize = 12;
         var taskRefs = ImmutableArray.Create("A", "B");
-        var ids = Enumerable.Range(0, FieldSize).Select(_ => CompetitorId.New()).ToArray();
+        var ids = Enumerable.Range(0, fieldSize).Select(_ => CompetitorId.New()).ToArray();
 
         var source = Registered(F3K, ids);
         var drawn = source.DrawPhase(2, taskRefs, Now);

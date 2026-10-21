@@ -228,7 +228,7 @@ public class ClassDefinitionValidationPropertyTests
         Gen.Const<Func<ClassDefinition, ClassDefinition>>(MutateFirstTask(t => t with { Group = null }));
 
     private static readonly Gen<Func<ClassDefinition, ClassDefinition>> ClearNormaliseOnFirstTask =
-        Gen.Const<Func<ClassDefinition, ClassDefinition>>(MutateFirstTask(t => t with { Normalise = null }));
+        Gen.Const(MutateFirstTask(t => t with { Normalise = null }));
 
     private static readonly Gen<Func<ClassDefinition, ClassDefinition>> ScrambleFirstMetricName =
         Gen.Int[1, 999_999].Select(n => MutateFirstTask(t =>

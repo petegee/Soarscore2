@@ -249,10 +249,10 @@ public class PerTaskGroupSizesDecideTests
     {
         DrawShape.Sample(t =>
         {
-            int? A = t.A == 0 ? null : 5 + t.A - 1;
-            int? B = t.B == 0 ? null : 3 + t.B - 1;
-            int? C = t.C == 0 ? null : 8 + t.C - 1;
-            var perRound = new[] { A, B, C };
+            int? a = t.A == 0 ? null : 5 + t.A - 1;
+            int? b = t.B == 0 ? null : 3 + t.B - 1;
+            int? c = t.C == 0 ? null : 8 + t.C - 1;
+            var perRound = new[] { a, b, c };
 
             // The generator must vary S across k: positions 0 and 1 are
             // pinned to two distinct non-null entries, so a neighbour-index

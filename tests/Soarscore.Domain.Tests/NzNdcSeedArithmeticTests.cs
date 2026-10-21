@@ -59,9 +59,9 @@ public class NzNdcSeedArithmeticTests
     [InlineData(70, -12)]  // "70 meter : 12 seconds launch penalty" (Task A example)
     public void NzF5kNdc_launch_adjustment_reproduces_the_NZ_3_16_29_table(decimal altitude, decimal expected)
     {
-        var task = ResolveNzF5kNdcTaskA();
+        var task = ResolveNzF5KNdcTaskA();
 
-        var result = FlightInterpreter.Interpret(task, 1, NzF5kMetrics(altitude));
+        var result = FlightInterpreter.Interpret(task, 1, NzF5KMetrics(altitude));
 
         result.Score.Should().Be(expected,
             "NZ.3.16.29's worked table is the class's own arithmetic check");
@@ -73,10 +73,10 @@ public class NzNdcSeedArithmeticTests
     public void X5J_clean_flight_is_glide_plus_landing()
     {
         // glide 300 s + landing 50 (inside 1 m, NZ.2.4.5) = 350.
-        var task = ResolveX5jTaskD();
+        var task = ResolveX5JTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, X5jMetrics(
-            glideTime: 300, restartRun: 0, restarted: false, airborneAtEnd: false, within75m: true, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, X5JMetrics(
+            glideTime: 300, restartRun: 0, restarted: false, airborneAtEnd: false, within75M: true, landing: 1));
 
         result.Score.Should().Be(350m);
     }
@@ -86,10 +86,10 @@ public class NzNdcSeedArithmeticTests
     {
         // NZ.3.14.2 e: 300 glide less 20 restart seconds, no landing points:
         // 300 − 20 = 280.
-        var task = ResolveX5jTaskD();
+        var task = ResolveX5JTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, X5jMetrics(
-            glideTime: 300, restartRun: 20, restarted: true, airborneAtEnd: false, within75m: true, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, X5JMetrics(
+            glideTime: 300, restartRun: 20, restarted: true, airborneAtEnd: false, within75M: true, landing: 1));
 
         result.Score.Should().Be(280m);
     }
@@ -100,10 +100,10 @@ public class NzNdcSeedArithmeticTests
         // NZ.3.14.2 (second d): the watch stops at the end of working time and
         // no landing points are awarded. There is no over-time deduction to
         // assert against — contrast the M-NDC Rest(-1) band.
-        var task = ResolveX5jTaskD();
+        var task = ResolveX5JTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, X5jMetrics(
-            glideTime: 590, restartRun: 0, restarted: false, airborneAtEnd: true, within75m: true, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, X5JMetrics(
+            glideTime: 590, restartRun: 0, restarted: false, airborneAtEnd: true, within75M: true, landing: 1));
 
         result.Score.Should().Be(590m);
     }
@@ -112,10 +112,10 @@ public class NzNdcSeedArithmeticTests
     public void X5J_landing_beyond_75m_zeroes_the_flight()
     {
         // NZ.2.4.6 via FlightValidWhen.
-        var task = ResolveX5jTaskD();
+        var task = ResolveX5JTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, X5jMetrics(
-            glideTime: 300, restartRun: 0, restarted: false, airborneAtEnd: false, within75m: false, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, X5JMetrics(
+            glideTime: 300, restartRun: 0, restarted: false, airborneAtEnd: false, within75M: false, landing: 1));
 
         result.Score.Should().Be(0m);
     }
@@ -133,10 +133,10 @@ public class NzNdcSeedArithmeticTests
         // − 100 start-height deduction at exactly 200 m (0.5/m, e) = 499.
         // An evaluator that normalised the group (5.5.11.12 m) would produce
         // 1000 — this assertion is still the raw-sum lock, at the new number.
-        var task = ResolveF5jNdcTaskD();
+        var task = ResolveF5JNdcTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, F5jNdcMetrics(
-            flightTime: 600, startHeight: 200, overfly: 0, touched: false, within75m: true, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, F5JNdcMetrics(
+            flightTime: 600, startHeight: 200, overfly: 0, touched: false, within75M: true, landing: 1));
 
         result.Score.Should().Be(499m);
     }
@@ -148,10 +148,10 @@ public class NzNdcSeedArithmeticTests
         // reading is a flyaway, never a landed 10:00), landing forfeited (k),
         // no per-second overtime deduction (the rules state none),
         // − 100 at a 200 m launch = 499.
-        var task = ResolveF5jNdcTaskD();
+        var task = ResolveF5JNdcTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, F5jNdcMetrics(
-            flightTime: 600, startHeight: 200, overfly: 30, touched: false, within75m: true, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, F5JNdcMetrics(
+            flightTime: 600, startHeight: 200, overfly: 30, touched: false, within75M: true, landing: 1));
 
         result.Score.Should().Be(499m);
     }
@@ -160,10 +160,10 @@ public class NzNdcSeedArithmeticTests
     public void F5jNdc_overflying_by_more_than_a_minute_zeroes_the_flight()
     {
         // 5.5.11.12 g "a zero score will be recorded", via FlightValidWhen.
-        var task = ResolveF5jNdcTaskD();
+        var task = ResolveF5JNdcTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, F5jNdcMetrics(
-            flightTime: 600, startHeight: 200, overfly: 61, touched: false, within75m: true, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, F5JNdcMetrics(
+            flightTime: 600, startHeight: 200, overfly: 61, touched: false, within75M: true, landing: 1));
 
         result.Score.Should().Be(0m);
     }
@@ -172,26 +172,26 @@ public class NzNdcSeedArithmeticTests
     public void F5jNdc_landing_beyond_75m_zeroes_the_flight()
     {
         // NZ.0.3 h / 5.5.11.7 d — the metric SeedF5J omits and this class adds.
-        var task = ResolveF5jNdcTaskD();
+        var task = ResolveF5JNdcTaskD();
 
-        var result = FlightInterpreter.Interpret(task, 1, F5jNdcMetrics(
-            flightTime: 600, startHeight: 200, overfly: 0, touched: false, within75m: false, landing: 1));
+        var result = FlightInterpreter.Interpret(task, 1, F5JNdcMetrics(
+            flightTime: 600, startHeight: 200, overfly: 0, touched: false, within75M: false, landing: 1));
 
         result.Score.Should().Be(0m);
     }
 
     // ------------------------------------------------------ helpers
 
-    private static ResolvedTask ResolveNzF5kNdcTaskA()
+    private static ResolvedTask ResolveNzF5KNdcTaskA()
     {
-        var taskA = SeedF5kNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "A");
+        var taskA = SeedF5KNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "A");
         return ParameterResolver.ResolveTask(taskA, new Dictionary<string, MeasuredValue>
         {
             ["minPerGroup"] = MeasuredValue.Of(5m),
         }, []);
     }
 
-    private static Dictionary<string, MeasuredValue> NzF5kMetrics(decimal altitude) => new()
+    private static Dictionary<string, MeasuredValue> NzF5KMetrics(decimal altitude) => new()
     {
         ["flightTime"] = MeasuredValue.Of(0m),           // the rate term contributes 0; the score IS the adjustment
         ["launchAltitude"] = MeasuredValue.Of(altitude),
@@ -201,40 +201,40 @@ public class NzNdcSeedArithmeticTests
         ["touchedBeforeStop"] = MeasuredValue.Of(false),
     };
 
-    private static ResolvedTask ResolveX5jTaskD()
+    private static ResolvedTask ResolveX5JTaskD()
     {
-        var taskD = SeedX5j.Definition.Phases[0].Tasks.Single(t => t.Code == "D");
+        var taskD = SeedX5J.Definition.Phases[0].Tasks.Single(t => t.Code == "D");
         return ParameterResolver.ResolveTask(taskD, new Dictionary<string, MeasuredValue>
         {
             ["minNewGroup"] = MeasuredValue.Of(4m),
         }, []);
     }
 
-    private static Dictionary<string, MeasuredValue> X5jMetrics(
-        decimal glideTime, decimal restartRun, bool restarted, bool airborneAtEnd, bool within75m, decimal landing) => new()
+    private static Dictionary<string, MeasuredValue> X5JMetrics(
+        decimal glideTime, decimal restartRun, bool restarted, bool airborneAtEnd, bool within75M, decimal landing) => new()
         {
             ["glideTime"] = MeasuredValue.Of(glideTime),
             ["motorRestartRunTime"] = MeasuredValue.Of(restartRun),
             ["motorRestarted"] = MeasuredValue.Of(restarted),
             ["airborneAtRoundEnd"] = MeasuredValue.Of(airborneAtEnd),
-            ["landedWithin75m"] = MeasuredValue.Of(within75m),
+            ["landedWithin75m"] = MeasuredValue.Of(within75M),
             ["landingDistance"] = MeasuredValue.Of(landing),
         };
 
-    private static ResolvedTask ResolveF5jNdcTaskD()
+    private static ResolvedTask ResolveF5JNdcTaskD()
     {
-        var taskD = SeedF5jNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D");
+        var taskD = SeedF5JNdc.Definition.Phases[0].Tasks.Single(t => t.Code == "D");
         return ParameterResolver.ResolveTask(taskD, new Dictionary<string, MeasuredValue>(), []);
     }
 
-    private static Dictionary<string, MeasuredValue> F5jNdcMetrics(
-        decimal flightTime, decimal startHeight, decimal overfly, bool touched, bool within75m, decimal landing) => new()
+    private static Dictionary<string, MeasuredValue> F5JNdcMetrics(
+        decimal flightTime, decimal startHeight, decimal overfly, bool touched, bool within75M, decimal landing) => new()
         {
             ["flightTime"] = MeasuredValue.Of(flightTime),
             ["startHeight"] = MeasuredValue.Of(startHeight),
             ["landingDistance"] = MeasuredValue.Of(landing),
             ["overflySeconds"] = MeasuredValue.Of(overfly),
             ["touchedByCompetitor"] = MeasuredValue.Of(touched),
-            ["landedWithin75m"] = MeasuredValue.Of(within75m),
+            ["landedWithin75m"] = MeasuredValue.Of(within75M),
         };
 }

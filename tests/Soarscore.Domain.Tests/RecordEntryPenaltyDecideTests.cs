@@ -236,7 +236,7 @@ public class RecordEntryPenaltyDecideTests
     // order. Holds the fold and the decide function in agreement.
 
     private static readonly Gen<Penalty> EntryPenaltyGen =
-        from byValue in Gen.OneOfConst<string?>(null, "the scorer", "the CD")
+        from byValue in Gen.OneOfConst(null, "the scorer", "the CD")
         select new Penalty { InfractionType = "motorRestartInFlight", Scope = PenaltyScope.Flight, By = byValue };
 
     [Fact]

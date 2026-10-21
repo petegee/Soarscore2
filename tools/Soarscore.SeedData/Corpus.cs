@@ -38,11 +38,11 @@ internal static class Corpus
         new("81-nz-m-ndc", SeedNzMNdc.Definition),
         new("83-nz-n-ales123", SeedNzNAles123.Definition),
         new("85-nz-p-radian", SeedNzPRadian.Definition),
-        new("85b-nz-f3k-ndc", SeedNzF3kNdc.Definition),
-        new("85c-nz-f5j-ndc", SeedF5jNdc.Definition),
-        new("85d-nz-f5k-ndc", SeedF5kNdc.Definition),
-        new("86-nz-x5j", SeedX5j.Definition),
-        new("87-nz-h-thermal-2m", SeedNzHThermal2m.Definition),
+        new("85b-nz-f3k-ndc", SeedNzF3KNdc.Definition),
+        new("85c-nz-f5j-ndc", SeedF5JNdc.Definition),
+        new("85d-nz-f5k-ndc", SeedF5KNdc.Definition),
+        new("86-nz-x5j", SeedX5J.Definition),
+        new("87-nz-h-thermal-2m", SeedNzHThermal2M.Definition),
         new("90-aggregate", SeedAggregate.Definition),
     ];
 }

@@ -71,7 +71,7 @@ public class TapeCompositionTests
 
     private static ReadingScale NzF3BSide() => SeedTapeNzF3BSide.Definition.ToReadingScale();
 
-    private static ReadingScale AlesMetreTape() => SeedTapeNzAlesM10m.Definition.ToReadingScale();
+    private static ReadingScale AlesMetreTape() => SeedTapeNzAlesM10M.Definition.ToReadingScale();
 
     /// <summary>
     /// The generic tape-measure snapshot, mapped from the WI-2 catalogue
@@ -218,15 +218,15 @@ public class TapeCompositionTests
         // Story: a reading of 95 there means (1, 2], which F3J splits five
         // ways — that side of the tape cannot score this class.
         var tape = ShippedF3BSide();
-        var (f3j, f3jUnit) = LandingLookup("50-f3j");
-        var (f5l, f5lUnit) = LandingLookup("60-f5l");
+        var (f3J, f3JUnit) = LandingLookup("50-f3j");
+        var (f5L, f5LUnit) = LandingLookup("60-f5l");
 
-        var refusedF3J = TapeComposition.Compose(tape, f3jUnit, f3j.Rows);
+        var refusedF3J = TapeComposition.Compose(tape, f3JUnit, f3J.Rows);
         refusedF3J.IsFailure.Should().BeTrue("the F3B side cannot score F3J");
         refusedF3J.Code.Should().Be("tapeComposition.straddledBand");
         refusedF3J.Message.Should().Contain("100").And.Contain("[0, 1]");
 
-        var refusedF5L = TapeComposition.Compose(tape, f5lUnit, f5l.Rows);
+        var refusedF5L = TapeComposition.Compose(tape, f5LUnit, f5L.Rows);
         refusedF5L.IsFailure.Should().BeTrue("the F3B side cannot score F5L");
         refusedF5L.Code.Should().Be("tapeComposition.straddledBand");
     }
@@ -259,9 +259,9 @@ public class TapeCompositionTests
         // straddle the 1 m marks — reading 1 means [0, 1], which F3J splits
         // five ways.
         var tape = AlesMetreTape();
-        var (f3j, unit) = LandingLookup("50-f3j");
+        var (f3J, unit) = LandingLookup("50-f3j");
 
-        var refused = TapeComposition.Compose(tape, unit, f3j.Rows);
+        var refused = TapeComposition.Compose(tape, unit, f3J.Rows);
         refused.IsFailure.Should().BeTrue();
         refused.Code.Should().Be("tapeComposition.straddledBand");
         refused.Message.Should().Contain("1").And.Contain("[0, 1]");
@@ -312,8 +312,8 @@ public class TapeCompositionTests
         var tape = TapeMeasure();
         tape.OffScaleReading.Should().Be(0m);
         tape.Marks[0].UpTo.Should().Be(0.01m, "the first mark is above 0");
-        var (f3j, unit) = LandingLookup("50-f3j");
-        TapeComposition.Resolve(tape, unit, f3j.Rows, 0m).Value.Should().Be(0m);
+        var (f3J, unit) = LandingLookup("50-f3j");
+        TapeComposition.Resolve(tape, unit, f3J.Rows, 0m).Value.Should().Be(0m);
     }
 
     [Fact]

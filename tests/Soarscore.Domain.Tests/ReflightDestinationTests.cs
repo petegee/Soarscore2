@@ -111,7 +111,7 @@ public class ReflightDestinationTests
                     new TaskRound
                     {
                         Ordinal = 1,
-                        State = Soarscore.Domain.Competitions.TaskRoundState.Drawn,
+                        State = Competitions.TaskRoundState.Drawn,
                         TaskRef = taskCode,
                         Groups = [group],
                     },

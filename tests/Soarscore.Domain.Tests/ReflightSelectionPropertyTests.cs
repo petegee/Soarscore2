@@ -111,7 +111,7 @@ public class ReflightSelectionPropertyTests
         }
 
         var group = new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = competitors.ToImmutable() };
-        var taskRound = new TaskRound { Ordinal = 1, State = Soarscore.Domain.Competitions.TaskRoundState.Drawn, TaskRef = "T", Groups = [group] };
+        var taskRound = new TaskRound { Ordinal = 1, State = Competitions.TaskRoundState.Drawn, TaskRef = "T", Groups = [group] };
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         competition = competition.Apply(new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now));
@@ -400,7 +400,7 @@ public class ReflightSelectionPropertyTests
         var taskRound = new TaskRound
         {
             Ordinal = 1,
-            State = Soarscore.Domain.Competitions.TaskRoundState.Drawn,
+            State = Competitions.TaskRoundState.Drawn,
             TaskRef = "T",
             Groups = [group],
         };

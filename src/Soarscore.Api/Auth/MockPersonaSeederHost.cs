@@ -86,10 +86,10 @@ internal sealed partial class MockPersonaSeederHost(
     // replace; the token mint (an expensive arg) now evaluates only when the
     // level is enabled.
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Mock persona \"{Name}\" <{Email}> — Authorization: Bearer {Token}")]
-    private static partial void LogPersonaToken(ILogger logger, string Name, string Email, string Token);
+    private static partial void LogPersonaToken(ILogger logger, string name, string email, string token);
 
     [LoggerMessage(EventId = 2, Level = LogLevel.Information, Message = "Mock personas seeded: {Count} configured — sign in with POST /link-sign-in, resolve with GET /who-am-i.")]
-    private static partial void LogSeeded(ILogger logger, int Count);
+    private static partial void LogSeeded(ILogger logger, int count);
 
     // Identity link first (D5's ordering — the unique (provider, subject)
     // index is the arbiter), then the persona's email (the person may already

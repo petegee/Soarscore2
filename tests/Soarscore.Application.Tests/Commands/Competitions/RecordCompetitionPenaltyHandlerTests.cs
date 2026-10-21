@@ -81,7 +81,7 @@ public class RecordCompetitionPenaltyHandlerTests
 
         var stream = store.Streams[competitionId.Value];
         stream.Should().HaveCount(4); // Created + Registered + Drawn + PenaltyRecorded
-        var recorded = stream[3].Should().BeOfType<Domain.Competitions.PenaltyRecorded>().Subject;
+        var recorded = stream[3].Should().BeOfType<PenaltyRecorded>().Subject;
         recorded.Penalty.InfractionType.Should().Be("safetyZone");
         recorded.Penalty.Scope.Should().Be(PenaltyScope.Competition);
         recorded.Penalty.CompetitorRef.Should().Be(competitorId);

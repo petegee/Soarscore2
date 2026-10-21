@@ -28,8 +28,8 @@ public class RecordReflightRulingDecideTests
     /// </summary>
     private static (Competition Competition, ImmutableArray<CompetitorId> Competitors) BuildDrawnCompetition(
         ClassDefinition definition,
-        Soarscore.Domain.Competitions.TaskRoundState taskRoundState =
-            Soarscore.Domain.Competitions.TaskRoundState.Drawn)
+        TaskRoundState taskRoundState =
+            TaskRoundState.Drawn)
     {
         var adoptedRules = new AdoptedRules
         {

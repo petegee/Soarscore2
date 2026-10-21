@@ -76,5 +76,5 @@ internal sealed partial class TapeCatalogueHost(
     private static partial void LogTapesMissing(ILogger logger, string directory);
 
     [LoggerMessage(EventId = 3, Level = LogLevel.Information, Message = "Tape catalogue loaded: {Count} tape(s) from {Directory}{Details}")]
-    private static partial void LogLoaded(ILogger logger, int Count, string Directory, string Details);
+    private static partial void LogLoaded(ILogger logger, int count, string directory, string details);
 }

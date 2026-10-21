@@ -31,8 +31,8 @@ public class AppendReflightGroupDecideTests
         ClassDefinition definition,
         string taskCode,
         int competitorCount,
-        Soarscore.Domain.Competitions.TaskRoundState taskRoundState =
-            Soarscore.Domain.Competitions.TaskRoundState.Drawn)
+        TaskRoundState taskRoundState =
+            TaskRoundState.Drawn)
     {
         var adoptedRules = new AdoptedRules
         {

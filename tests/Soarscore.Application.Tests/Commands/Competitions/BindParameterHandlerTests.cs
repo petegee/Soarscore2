@@ -191,7 +191,7 @@ public class BindParameterHandlerTests
             var competitor = new Competitor
             {
                 Id = CompetitorId.New(),
-                PersonRef = Soarscore.Domain.People.PersonId.New(),
+                PersonRef = Domain.People.PersonId.New(),
                 CompetitorNumber = i + 1,
                 RegisteredAt = Now,
             };
@@ -348,7 +348,7 @@ public class BindParameterHandlerTests
     {
         var store = new FakeEventStore();
         var competitionId = CompetitionId.New();
-        var f3kAdoptedRules = new AdoptedRules
+        var f3KAdoptedRules = new AdoptedRules
         {
             Definition = SeedF3K.Definition,
             SourceClassId = "content-hash-f3k",
@@ -357,7 +357,7 @@ public class BindParameterHandlerTests
         };
         var created = new CompetitionCreated(
             competitionId, "F3K Round Scope Test", "Nowhere", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
-            "1", f3kAdoptedRules, Now);
+            "1", f3KAdoptedRules, Now);
         await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
 
         var version = 1L;
@@ -366,7 +366,7 @@ public class BindParameterHandlerTests
             var competitor = new Competitor
             {
                 Id = CompetitorId.New(),
-                PersonRef = Soarscore.Domain.People.PersonId.New(),
+                PersonRef = Domain.People.PersonId.New(),
                 CompetitorNumber = i + 1,
                 RegisteredAt = Now,
             };

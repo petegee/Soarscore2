@@ -83,10 +83,10 @@ public class RankingEngineOutcomePropertyTests
         var builder = ImmutableArray.CreateBuilder<Entry>(raw.Length);
         for (var i = 0; i < raw.Length; i++)
         {
-            var (Score, Cells, Position, Disq, OrderKey, Cut) = raw[i];
+            var (score, cells, position, disq, orderKey, cut) = raw[i];
             builder.Add(new Entry(
-                $"C{i}", Score, Score + Cells.Sum(), Cells.Max(),
-                Position, Disq, OrderKey, Cut));
+                $"C{i}", score, score + cells.Sum(), cells.Max(),
+                position, disq, orderKey, cut));
         }
         return builder.MoveToImmutable();
     }

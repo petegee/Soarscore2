@@ -17,8 +17,8 @@ namespace Soarscore.Domain.Tests;
 public class RankingEngineTieBreakOutcomeTests
 {
     private static FinalCompetitorScore Score(
-        string ref_, decimal score, decimal preDrop, decimal bestDropped = 0m, bool disqualified = false) =>
-        new(ref_, score, preDrop, bestDropped, disqualified);
+        string @ref, decimal score, decimal preDrop, decimal bestDropped = 0m, bool disqualified = false) =>
+        new(@ref, score, preDrop, bestDropped, disqualified);
 
     private static ResolvedTieBreakOutcome Outcome(
         TieBreakDirective directive, params (string Ref, int Place)[] placings) =>

@@ -87,5 +87,5 @@ internal sealed partial class ClassCorpusSeederHost(
     private static partial void LogCorpusMissing(ILogger logger, string directory);
 
     [LoggerMessage(EventId = 3, Level = LogLevel.Information, Message = "Class corpus seeded: {Count} definition(s) from {Directory}{Details}")]
-    private static partial void LogSeeded(ILogger logger, int Count, string Directory, string Details);
+    private static partial void LogSeeded(ILogger logger, int count, string directory, string details);
 }

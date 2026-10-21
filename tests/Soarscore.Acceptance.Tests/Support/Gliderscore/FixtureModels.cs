@@ -433,7 +433,7 @@ public sealed record DivergenceEntry(
 
     /// <summary>The pilot token as written ("13" or "*"), for report lines.</summary>
     public string PilotToken() => PilotNo is { } pilot && pilot.ValueKind == JsonValueKind.Number
-        ? pilot.TryGetInt64(out var n) ? n.ToString(System.Globalization.CultureInfo.InvariantCulture) : pilot.GetRawText()
+        ? pilot.TryGetInt64(out var n) ? n.ToString(CultureInfo.InvariantCulture) : pilot.GetRawText()
         : PilotNo?.GetString() ?? "(none)";
 
     /// <summary>True for a permanent-by-design entry (never fails strict mode);
