@@ -47,6 +47,9 @@ public sealed class CreatePilotGroupHandler(
         // best-effort pre-read for a fast, specific failure, never the
         // arbiter — Person is never deleted, so nothing here can go stale the
         // way RegisterCompetitor's already cannot.
+        // A client that omits "members" binds null straight through the
+        // non-nullable record property, so the guard is real.
+        // ReSharper disable once ConstantNullCoalescingCondition
         var members = command.Members ?? [];
         if (members.Count > 0)
         {

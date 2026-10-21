@@ -780,7 +780,7 @@ public sealed record Entry
     /// conventional-method discovery); this is for code that only has the closed
     /// union type, not the concrete event type.
     /// </summary>
-    public static Entry? Apply(Entry? current, EntryEvent @event) =>
+    public static Entry Apply(Entry? current, EntryEvent @event) =>
         @event switch
         {
             EntryOpened opened => Create(opened),

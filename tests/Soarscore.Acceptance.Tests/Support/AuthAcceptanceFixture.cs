@@ -48,7 +48,10 @@ public static class AuthAcceptanceFixture
     private static WebApplicationFactory<ApiAsm::Program>? Factory;
     private static ServiceProvider? StoreProvider;
 
-    public static HttpClient Client { get; private set; } = null!;
+    private static HttpClient? SharedClient;
+
+    public static HttpClient Client =>
+        SharedClient ?? throw new InvalidOperationException("The acceptance fixture is not initialised.");
 
     public static IEventStore EventStore { get; private set; } = null!;
 
@@ -56,7 +59,7 @@ public static class AuthAcceptanceFixture
 
     public static async Task EnsureInitializedAsync()
     {
-        if (Client is not null)
+        if (SharedClient is not null)
         {
             return;
         }
@@ -79,7 +82,7 @@ public static class AuthAcceptanceFixture
         // AcceptanceFixture.BeforeTestRunAsync's own guard: a plain [Fact]
         // may have built the fixture first — rebuilding would orphan it on a
         // second store (a second sqlite file) and leak a container.
-        if (Client is not null)
+        if (SharedClient is not null)
         {
             return;
         }
@@ -179,7 +182,7 @@ public static class AuthAcceptanceFixture
             Environment.SetEnvironmentVariable("Soarscore__Auth__Mock__Personas__3__Email", AuthActors.Bootstrap.Email);
 
             Factory = new TestingFactory();
-            Client = Factory.CreateClient();
+            SharedClient = Factory.CreateClient();
         }
         finally
         {
@@ -206,8 +209,8 @@ public static class AuthAcceptanceFixture
     [AfterTestRun]
     public static async Task AfterTestRunAsync()
     {
-        Client?.Dispose();
-        Client = null!;
+        SharedClient?.Dispose();
+        SharedClient = null;
 
         if (Factory is not null)
         {

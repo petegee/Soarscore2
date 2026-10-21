@@ -210,6 +210,9 @@ public static class CorpusReplayRegistry
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var entries = new List<CorpusManifestEntry>();
 
+        // A manifest that omits "entries" deserialises null into the
+        // non-nullable property, so the guard is real.
+        // ReSharper disable once ConstantNullCoalescingCondition
         foreach (var entry in document.Entries ?? [])
         {
             if (string.IsNullOrWhiteSpace(entry.Slug))

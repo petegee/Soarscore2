@@ -168,8 +168,7 @@ public static class FlightInterpreter
         // A measurement naming none is a distance and takes the existing walk
         // below, byte for byte — including the fallthrough.
         if (instruments is not null
-            && instruments.TryGetValue(term.MetricRef, out var instrument)
-            && instrument is not null)
+            && instruments.TryGetValue(term.MetricRef, out var instrument))
         {
             return EvaluateComposedLookup(term, metrics, instrument, declaredInstruments, metricUnits);
         }

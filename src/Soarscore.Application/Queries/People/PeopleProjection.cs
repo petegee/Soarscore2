@@ -49,7 +49,7 @@ public static class PeopleProjection
     /// links — they are <see cref="PersonIdentityRow"/> rows of the same read
     /// model — but the event still obeys the change-event rule.
     /// </summary>
-    public static PersonSummary? Apply(PersonSummary? current, PersonEvent @event) =>
+    public static PersonSummary Apply(PersonSummary? current, PersonEvent @event) =>
         @event switch
         {
             PersonRegistered e => new PersonSummary(e.Id, e.Name, e.Contact.Email, e.Contact.Phone, e.Contact.HomeCity, e.Club?.ClubName, []),

@@ -48,7 +48,7 @@ public static class ClassDefinitionProjection
     /// <see cref="PublishedClassDefinition.Apply(PublishedClassDefinition?, ClassDefinitionEvent)"/>
     /// already is.
     /// </summary>
-    public static ClassDefinitionSummary? Apply(ClassDefinitionSummary? current, ClassDefinitionEvent @event) =>
+    public static ClassDefinitionSummary Apply(ClassDefinitionSummary? current, ClassDefinitionEvent @event) =>
         @event switch
         {
             ClassDefinitionPublished e => new ClassDefinitionSummary(

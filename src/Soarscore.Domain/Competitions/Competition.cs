@@ -952,7 +952,7 @@ public sealed record Competition
     /// what Marten calls (Marten calls the typed overloads above via its own
     /// conventional-method discovery); this is for generic replay code and tests.
     /// </summary>
-    public static Competition? Apply(Competition? current, CompetitionEvent @event) =>
+    public static Competition Apply(Competition? current, CompetitionEvent @event) =>
         @event switch
         {
             CompetitionCreated created => Create(created),

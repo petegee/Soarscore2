@@ -158,7 +158,7 @@ public sealed record Person
     /// Marten calls — Marten calls the typed overloads above via its own
     /// conventional-method discovery.
     /// </summary>
-    public static Person? Apply(Person? current, PersonEvent @event) =>
+    public static Person Apply(Person? current, PersonEvent @event) =>
         @event switch
         {
             PersonRegistered registered => Create(registered),

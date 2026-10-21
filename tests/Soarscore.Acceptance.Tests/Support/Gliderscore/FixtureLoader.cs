@@ -187,6 +187,10 @@ public static class FixtureLoader
     {
         var current = new DirectoryInfo(AppContext.BaseDirectory);
 
+        // `var` infers a non-null DirectoryInfo, but the walk assigns
+        // DirectoryInfo.Parent (null at the filesystem root), so the loop
+        // condition is a real check.
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         while (current is not null)
         {
             var candidate = Path.Combine(current.FullName, "tests", "GliderscoreFixtures");

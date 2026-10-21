@@ -110,7 +110,7 @@ public sealed record PilotGroup
     /// not the concrete event type (e.g. folding a whole stream). A change
     /// event can never be first in the stream (Person.cs's Require rule).
     /// </summary>
-    public static PilotGroup? Apply(PilotGroup? current, PilotGroupEvent @event) =>
+    public static PilotGroup Apply(PilotGroup? current, PilotGroupEvent @event) =>
         @event switch
         {
             PilotGroupCreated created => Create(created),

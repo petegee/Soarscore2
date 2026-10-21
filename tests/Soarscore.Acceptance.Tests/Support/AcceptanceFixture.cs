@@ -65,7 +65,10 @@ public static class AcceptanceFixture
     private static WebApplicationFactory<ApiAsm::Program>? Factory;
     private static ServiceProvider? StoreProvider;
 
-    public static HttpClient Client { get; private set; } = null!;
+    private static HttpClient? SharedClient;
+
+    public static HttpClient Client =>
+        SharedClient ?? throw new InvalidOperationException("The acceptance fixture is not initialised.");
 
     public static IEventStore EventStore { get; private set; } = null!;
 
@@ -85,7 +88,7 @@ public static class AcceptanceFixture
     /// </summary>
     public static async Task EnsureInitializedAsync()
     {
-        if (Client is not null)
+        if (SharedClient is not null)
         {
             return;
         }
@@ -111,7 +114,7 @@ public static class AcceptanceFixture
         // hook once per run, but a plain [Fact] may have built the fixture
         // first — rebuilding would orphan that fact's competitions on a
         // second store (a second sqlite file) and leak a container.
-        if (Client is not null)
+        if (SharedClient is not null)
         {
             return;
         }
@@ -180,7 +183,7 @@ public static class AcceptanceFixture
         // un-overridden Roles entries would leak dev roles into seeded
         // personas. Under Testing only the checked-in appsettings.json loads.
         Factory = new TestingFactory();
-        Client = Factory.CreateClient();
+        SharedClient = Factory.CreateClient();
 
         // Same AddSoarscoreInfrastructure wiring the Infrastructure fixtures
         // use, pointed at the same database — a second, independent connection
@@ -206,8 +209,8 @@ public static class AcceptanceFixture
     [AfterTestRun]
     public static async Task AfterTestRunAsync()
     {
-        Client?.Dispose();
-        Client = null!;
+        SharedClient?.Dispose();
+        SharedClient = null;
 
         if (Factory is not null)
         {
