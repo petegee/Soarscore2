@@ -10,6 +10,7 @@
 // this root.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -1445,7 +1446,7 @@ public sealed record Competition
                 {
                     warnings.Add(new Advisory(
                         "drawPhase.backToBackUnavoidable",
-                        $"{DrawBoundaryLabel(k, k + 1, tasksPerRound, resolvedTaskRefs)}: {overlap} pilot(s) fly the last group of the earlier task-round and the first group of the later one; back-to-back flying could not be avoided there — drawn with a recorded warning."));
+                        string.Create(CultureInfo.InvariantCulture, $"{DrawBoundaryLabel(k, k + 1, tasksPerRound, resolvedTaskRefs)}: {overlap} pilot(s) fly the last group of the earlier task-round and the first group of the later one; back-to-back flying could not be avoided there — drawn with a recorded warning.")));
                 }
             }
         }
@@ -1475,11 +1476,11 @@ public sealed record Competition
     {
         if (tasksPerRound == 1)
         {
-            return $"Round {prevTaskRoundIndex + 1} → Round {nextTaskRoundIndex + 1}";
+            return string.Create(CultureInfo.InvariantCulture, $"Round {prevTaskRoundIndex + 1} → Round {nextTaskRoundIndex + 1}");
         }
 
-        return $"Round {prevTaskRoundIndex / tasksPerRound + 1}, task-round {prevTaskRoundIndex % tasksPerRound + 1} ('{taskRefs[prevTaskRoundIndex]}')"
-            + $" → Round {nextTaskRoundIndex / tasksPerRound + 1}, task-round {nextTaskRoundIndex % tasksPerRound + 1} ('{taskRefs[nextTaskRoundIndex]}')";
+        return string.Create(CultureInfo.InvariantCulture, $"Round {prevTaskRoundIndex / tasksPerRound + 1}, task-round {prevTaskRoundIndex % tasksPerRound + 1} ('{taskRefs[prevTaskRoundIndex]}')")
+            + string.Create(CultureInfo.InvariantCulture, $" → Round {nextTaskRoundIndex / tasksPerRound + 1}, task-round {nextTaskRoundIndex % tasksPerRound + 1} ('{taskRefs[nextTaskRoundIndex]}')");
     }
 
     /// <summary>
@@ -1565,7 +1566,7 @@ public sealed record Competition
                 {
                     return Result<PhaseDrawn>.Failure(
                         "prescribeDraw.taskRoundsNotPermitted",
-                        $"Round {roundIndex + 1}: TaskRounds is accepted only for a phase that flies more than one task per round; supply Groups.");
+                        string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: TaskRounds is accepted only for a phase that flies more than one task per round; supply Groups."));
                 }
 
                 groupsByTaskRound.Add(round.Groups);
@@ -1576,21 +1577,21 @@ public sealed record Competition
             {
                 return Result<PhaseDrawn>.Failure(
                     "prescribeDraw.taskRoundsRequired",
-                    $"Round {roundIndex + 1}: this phase flies {tasksPerRound} tasks per round; supply TaskRounds, one per task-round, instead of Groups.");
+                    string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: this phase flies {tasksPerRound} tasks per round; supply TaskRounds, one per task-round, instead of Groups."));
             }
 
             if (round.Groups.Count > 0)
             {
                 return Result<PhaseDrawn>.Failure(
                     "prescribeDraw.taskRoundsNotPermitted",
-                    $"Round {roundIndex + 1}: supply either Groups or TaskRounds, not both.");
+                    string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: supply either Groups or TaskRounds, not both."));
             }
 
             if (round.TaskRounds.Count != tasksPerRound)
             {
                 return Result<PhaseDrawn>.Failure(
                     "prescribeDraw.taskRoundCountMismatch",
-                    $"Round {roundIndex + 1}: this phase flies {tasksPerRound} tasks per round; {round.TaskRounds.Count} task-round(s) were supplied.");
+                    string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: this phase flies {tasksPerRound} tasks per round; {round.TaskRounds.Count} task-round(s) were supplied."));
             }
 
             groupsByTaskRound.AddRange(round.TaskRounds.Select(taskRound => taskRound.Groups));
@@ -1604,8 +1605,8 @@ public sealed record Competition
         {
             var roundIndex = taskRoundIndex / tasksPerRound;
             var label = tasksPerRound == 1
-                ? $"Round {roundIndex + 1}"
-                : $"Round {roundIndex + 1}, task-round {taskRoundIndex % tasksPerRound + 1} ('{resolvedTaskRefs[taskRoundIndex]}')";
+                ? string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}")
+                : string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}, task-round {taskRoundIndex % tasksPerRound + 1} ('{resolvedTaskRefs[taskRoundIndex]}')");
 
             var failure = CheckPrescribedGroups(
                 groupsByTaskRound[taskRoundIndex],
@@ -1711,7 +1712,7 @@ public sealed record Competition
             if (size < 2)
             {
                 return ("prescribeDraw.groupTooSmall",
-                    $"{label}, group {groupIndex + 1}: a group needs at least 2 members; got {size}.");
+                    string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: a group needs at least 2 members; got {size}."));
             }
 
             // No GroupConstraint (NZ N/P) means the class does not
@@ -1735,12 +1736,12 @@ public sealed record Competition
                 {
                     warnings.Add(new Advisory(
                         "prescribeDraw.groupBelowClassMinimum",
-                        $"{label}, group {groupIndex + 1}: the group has {size} member(s), smaller than the class's SHOULD-level minimum group size ({minPerGroup}); scheduled with a recorded warning."));
+                        string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: the group has {size} member(s), smaller than the class's SHOULD-level minimum group size ({minPerGroup}); scheduled with a recorded warning.")));
                 }
                 else
                 {
                     return ("prescribeDraw.groupBelowClassMinimum",
-                        $"{label}, group {groupIndex + 1}: the group has {size} member(s), smaller than the class's minimum group size ({minPerGroup}).");
+                        string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: the group has {size} member(s), smaller than the class's minimum group size ({minPerGroup})."));
                 }
             }
         }
@@ -1814,7 +1815,7 @@ public sealed record Competition
         if (phaseDefinition.Rounds.MaxRounds is { } maxRounds && rounds > maxRounds)
         {
             return Result<ResolvedSchedule>.Failure(
-                $"{codePrefix}.roundsInvalid", $"Rounds must not exceed the class's maximum of {maxRounds}.");
+                $"{codePrefix}.roundsInvalid", string.Create(CultureInfo.InvariantCulture, $"Rounds must not exceed the class's maximum of {maxRounds}."));
         }
 
         var tasksPerRound = phaseDefinition.Rounds.TasksPerRound;
@@ -1848,7 +1849,7 @@ public sealed record Competition
                     $"{codePrefix}.unsupportedRoundComposition",
                     tasksPerRound == 1
                         ? "This phase declares more than one task for a fixed sequence; the draw has no rule for choosing within it."
-                        : $"This phase flies {tasksPerRound} task(s) per round but declares {phaseDefinition.Tasks.Length}; the draw has no rule for choosing within it.");
+                        : string.Create(CultureInfo.InvariantCulture, $"This phase flies {tasksPerRound} task(s) per round but declares {phaseDefinition.Tasks.Length}; the draw has no rule for choosing within it."));
             }
 
             // Definition order, once per round (round-major, task-minor).
@@ -1867,7 +1868,7 @@ public sealed record Competition
             {
                 return Result<ResolvedSchedule>.Failure(
                     $"{codePrefix}.taskSelectionCountMismatch",
-                    $"{rounds} round(s) were requested but {taskRefs.Length} task(s) were named.");
+                    string.Create(CultureInfo.InvariantCulture, $"{rounds} round(s) were requested but {taskRefs.Length} task(s) were named."));
             }
 
             var catalogueCodes = phaseDefinition.Tasks.Select(t => t.Code).ToImmutableArray();
@@ -1928,8 +1929,8 @@ public sealed record Competition
             var taskCode = resolvedTaskRefs[k];
             var task = phaseDefinition.Tasks.First(t => t.Code == taskCode);
             var label = tasksPerRound == 1
-                ? $"Round {roundIndex + 1} ('{task.Code}')"
-                : $"Round {roundIndex + 1}, task-round {k % tasksPerRound + 1} ('{task.Code}')";
+                ? string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1} ('{task.Code}')")
+                : string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}, task-round {k % tasksPerRound + 1} ('{task.Code}')");
             var hasGroup = task.Group is not null;
 
             // Per-task-round entry (per-task-group-sizes WI-1): a non-null
@@ -1940,7 +1941,7 @@ public sealed record Competition
             {
                 return Result<ResolvedSchedule>.Failure(
                     $"{codePrefix}.targetGroupSizesEntryInvalid",
-                    $"{label}: the requested group size ({targetGroupSizes.Value[k]}) must be at least 2.");
+                    string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({targetGroupSizes.Value[k]}) must be at least 2."));
             }
 
             // Effective shaping size for this task-round: the array entry
@@ -1967,14 +1968,14 @@ public sealed record Competition
                     minPerGroupByTaskRound.Add(field.Length);
                     scheduleWarnings.Add(new Advisory(
                         $"{codePrefix}.targetGroupSizeTooLarge",
-                        $"{label}: the requested group size ({wantedOperational}) exceeds the eligible field ({field.Length}); drawn as a single group."));
+                        string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({wantedOperational}) exceeds the eligible field ({field.Length}); drawn as a single group.")));
                 }
                 else
                 {
                     minPerGroupByTaskRound.Add(wantedOperational);
                     scheduleWarnings.Add(new Advisory(
                         $"{codePrefix}.operationalGroups",
-                        $"{label}: drawn in groups of {wantedOperational} at the organiser's request; this class scores individually, so the groups manage flying order only."));
+                        string.Create(CultureInfo.InvariantCulture, $"{label}: drawn in groups of {wantedOperational} at the organiser's request; this class scores individually, so the groups manage flying order only.")));
                 }
 
                 continue;
@@ -2012,14 +2013,14 @@ public sealed record Competition
                         {
                             scheduleWarnings.Add(new Advisory(
                                 $"{codePrefix}.groupBelowClassMinimum",
-                                $"{label}: the requested group size ({wanted}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); drawn with a recorded warning."));
+                                string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({wanted}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); drawn with a recorded warning.")));
                             minPerGroup = wanted;
                         }
                         else
                         {
                             return Result<ResolvedSchedule>.Failure(
                                 $"{codePrefix}.groupBelowClassMinimum",
-                                $"{label}: the requested group size ({wanted}) is smaller than the class's minimum group size ({minPerGroup}).");
+                                string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({wanted}) is smaller than the class's minimum group size ({minPerGroup})."));
                         }
                     }
                     else if (wanted > field.Length)
@@ -2028,13 +2029,13 @@ public sealed record Competition
                         {
                             scheduleWarnings.Add(new Advisory(
                                 $"{codePrefix}.fieldTooSmall",
-                                $"{label}: the eligible field ({field.Length}) is smaller than the requested group size ({wanted}); scheduled with a recorded warning."));
+                                string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the requested group size ({wanted}); scheduled with a recorded warning.")));
                         }
                         else
                         {
                             return Result<ResolvedSchedule>.Failure(
                                 $"{codePrefix}.fieldTooSmall",
-                                $"{label}: the eligible field ({field.Length}) is smaller than the requested group size ({wanted}).");
+                                string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the requested group size ({wanted})."));
                         }
                     }
                     else
@@ -2054,13 +2055,13 @@ public sealed record Competition
                     {
                         scheduleWarnings.Add(new Advisory(
                             $"{codePrefix}.fieldTooSmall",
-                            $"{label}: the eligible field ({field.Length}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); scheduled with a recorded warning."));
+                            string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); scheduled with a recorded warning.")));
                     }
                     else
                     {
                         return Result<ResolvedSchedule>.Failure(
                             $"{codePrefix}.fieldTooSmall",
-                            $"{label}: the eligible field ({field.Length}) is smaller than the class's minimum group size ({minPerGroup}).");
+                            string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the class's minimum group size ({minPerGroup})."));
                     }
                 }
             }
@@ -2255,14 +2256,14 @@ public sealed record Competition
             {
                 return Result<EntryOpened>.Failure(
                     "openEntry.destinationNotFound",
-                    $"No round with ordinal {countsFor} exists in this phase — the counts-for round must be a drawn round of the same phase.");
+                    string.Create(CultureInfo.InvariantCulture, $"No round with ordinal {countsFor} exists in this phase — the counts-for round must be a drawn round of the same phase."));
             }
 
             if (countsFor < 1 || countsFor >= roundOrdinal)
             {
                 return Result<EntryOpened>.Failure(
                     "openEntry.destinationNotEarlier",
-                    $"The counts-for round ({countsFor}) must be an earlier round than this entry's own ({roundOrdinal}) — a make-up counts for a round the competitor missed.");
+                    string.Create(CultureInfo.InvariantCulture, $"The counts-for round ({countsFor}) must be an earlier round than this entry's own ({roundOrdinal}) — a make-up counts for a round the competitor missed."));
             }
 
             if (string.IsNullOrWhiteSpace(reason))
@@ -2492,7 +2493,7 @@ public sealed record Competition
         {
             return Result<ReflightGroupAppended>.Failure(
                 "appendReflightGroup.groupTooSmall",
-                $"A reflight group needs at least {minNewGroupSize} members; got {members.Length}.");
+                string.Create(CultureInfo.InvariantCulture, $"A reflight group needs at least {minNewGroupSize} members; got {members.Length}."));
         }
 
         var group = new Group
@@ -2767,7 +2768,7 @@ public sealed record Competition
             }
             catch (UnresolvedParameterException ex)
             {
-                return Result<Finalised>.Failure("finalise.parameterUnbound", $"Phase {phase.Ordinal}: {ex.Message}");
+                return Result<Finalised>.Failure("finalise.parameterUnbound", string.Create(CultureInfo.InvariantCulture, $"Phase {phase.Ordinal}: {ex.Message}"));
             }
 
             // IsFullyFlown, not IsCompleteOrAnnulled: an annulled round
@@ -2780,7 +2781,7 @@ public sealed record Competition
             {
                 return Result<Finalised>.Failure(
                     "finalise.notEnoughRounds",
-                    $"Phase {phase.Ordinal}: {flownRounds.Length} round(s) flown to a result, but the class requires {minRounds}.");
+                    string.Create(CultureInfo.InvariantCulture, $"Phase {phase.Ordinal}: {flownRounds.Length} round(s) flown to a result, but the class requires {minRounds}."));
             }
 
             if (validity.MinTasks is { } minTasks)
@@ -2795,7 +2796,7 @@ public sealed record Competition
                 {
                     return Result<Finalised>.Failure(
                         "finalise.notEnoughTasks",
-                        $"Phase {phase.Ordinal}: {distinctTasks} distinct task(s) flown to a result, but the class requires {minTasks}.");
+                        string.Create(CultureInfo.InvariantCulture, $"Phase {phase.Ordinal}: {distinctTasks} distinct task(s) flown to a result, but the class requires {minTasks}."));
                 }
             }
         }
@@ -2871,21 +2872,21 @@ public sealed record Competition
         if (phase is null)
         {
             return new Defect($"{command}.taskRoundNotFound", "$.taskRound",
-                $"No phase has been drawn with ordinal {coordinate.PhaseOrdinal}.");
+                string.Create(CultureInfo.InvariantCulture, $"No phase has been drawn with ordinal {coordinate.PhaseOrdinal}."));
         }
 
         var round = phase.Rounds.FirstOrDefault(r => r.Ordinal == coordinate.RoundOrdinal);
         if (round is null)
         {
             return new Defect($"{command}.taskRoundNotFound", "$.taskRound",
-                $"No round with ordinal {coordinate.RoundOrdinal} in phase {coordinate.PhaseOrdinal}.");
+                string.Create(CultureInfo.InvariantCulture, $"No round with ordinal {coordinate.RoundOrdinal} in phase {coordinate.PhaseOrdinal}."));
         }
 
         var taskRound = round.TaskRounds.FirstOrDefault(tr => tr.Ordinal == coordinate.TaskRoundOrdinal);
         if (taskRound is null)
         {
             return new Defect($"{command}.taskRoundNotFound", "$.taskRound",
-                $"No task-round with ordinal {coordinate.TaskRoundOrdinal} in round {coordinate.RoundOrdinal}.");
+                string.Create(CultureInfo.InvariantCulture, $"No task-round with ordinal {coordinate.TaskRoundOrdinal} in round {coordinate.RoundOrdinal}."));
         }
 
         return null;
@@ -3063,7 +3064,7 @@ public sealed record Competition
         Phases.Any(p => p.Ordinal == phaseOrdinal)
             ? null
             : new Defect("recordTieBreakOutcome.phaseNotFound", "$.phaseOrdinal",
-                $"No phase has been drawn with ordinal {phaseOrdinal}.");
+                string.Create(CultureInfo.InvariantCulture, $"No phase has been drawn with ordinal {phaseOrdinal}."));
 
     private static Defect? ValidateDirectiveIsAResolution(TieBreakDirective directive) =>
         directive is AdditionalFullRound or TieBreakFlyoff or ClassificationRounds or UndefinedRequiresRuling
@@ -3083,7 +3084,7 @@ public sealed record Competition
             && phaseDefinition.TieBreaks.Any(stated => stated.GetType() == directive.GetType())
             ? null
             : new Defect("recordTieBreakOutcome.directiveNotStated", "$.directive",
-                $"The adopted class definition states no '{directive.GetType().Name}' rung on phase {phaseOrdinal}; " +
+                string.Create(CultureInfo.InvariantCulture, $"The adopted class definition states no '{directive.GetType().Name}' rung on phase {phaseOrdinal}; ") +
                 "there is no halted ladder for this outcome to resolve.");
     }
 
@@ -3121,7 +3122,7 @@ public sealed record Competition
             if (group.Key != expected)
             {
                 return new Defect("recordTieBreakOutcome.placingsMalformed", "$.placings",
-                    $"Placings must number densely from 1 with skip-ahead after ties: expected place {expected}, found {group.Key}.");
+                    string.Create(CultureInfo.InvariantCulture, $"Placings must number densely from 1 with skip-ahead after ties: expected place {expected}, found {group.Key}."));
             }
 
             expected += group.Count();
@@ -3232,7 +3233,7 @@ public sealed record Competition
         {
             return new Defect(
                 "competition.parameter.roundNotFound", "$.roundOrdinal",
-                $"No round {roundOrdinal} in phase {phaseOrdinal} has been drawn.");
+                string.Create(CultureInfo.InvariantCulture, $"No round {roundOrdinal} in phase {phaseOrdinal} has been drawn."));
         }
 
         // Any-consumes: a round of N task-rounds (F3B: A, B, C) is in scope for
@@ -3248,7 +3249,7 @@ public sealed record Competition
             var taskCodes = string.Join(", ", tasks.Select(t => $"'{t.Code}'"));
             return new Defect(
                 "competition.parameter.notConsumedByTask", "$.parameterName",
-                $"Round {roundOrdinal}'s task{(tasks.Count > 1 ? "s" : "")} ({taskCodes}) do{(tasks.Count > 1 ? "" : "es")} not consume '{parameterName}'.");
+                string.Create(CultureInfo.InvariantCulture, $"Round {roundOrdinal}'s task{(tasks.Count > 1 ? "s" : "")} ({taskCodes}) do{(tasks.Count > 1 ? "" : "es")} not consume '{parameterName}'."));
         }
 
         // The freeze rule, in the two halves it was always meant to have:
@@ -3265,14 +3266,14 @@ public sealed record Competition
         {
             return new Defect(
                 "competition.parameter.roundFrozen", "$.roundOrdinal",
-                $"Round {roundOrdinal} is {frozenTaskRound.State}; a round-scoped binding can no longer be made.");
+                string.Create(CultureInfo.InvariantCulture, $"Round {roundOrdinal} is {frozenTaskRound.State}; a round-scoped binding can no longer be made."));
         }
 
         if (roundHasEntries)
         {
             return new Defect(
                 "competition.parameter.roundInProgress", "$.roundOrdinal",
-                $"Round {roundOrdinal} has flights already opened; a round-scoped binding can no longer be made.");
+                string.Create(CultureInfo.InvariantCulture, $"Round {roundOrdinal} has flights already opened; a round-scoped binding can no longer be made."));
         }
 
         return null;
@@ -3496,7 +3497,7 @@ public sealed record Competition
             .Where(x => !currentMemberIds.Contains(x.Membership.CompetitorRef))
             .Select(x => new Advisory(
                 "protectScoringTeam.memberSkippedWithdrawn",
-                $"Competitor #{x.Competitor!.CompetitorNumber} has withdrawn, so was not kept apart.",
+                string.Create(CultureInfo.InvariantCulture, $"Competitor #{x.Competitor!.CompetitorNumber} has withdrawn, so was not kept apart."),
                 [new AdvisorySubject("competitor", x.Membership.CompetitorRef.Value)]))
             .ToArray();
 
@@ -3676,7 +3677,7 @@ public sealed record Competition
         var n = 2;
         while (true)
         {
-            var candidate = $"{baseName} {n}";
+            var candidate = string.Create(CultureInfo.InvariantCulture, $"{baseName} {n}");
             if (!ProtectionGroupNameExists(candidate))
             {
                 return candidate;

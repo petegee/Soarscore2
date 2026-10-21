@@ -28,6 +28,7 @@
 //
 //   dotnet run --project tools/Soarscore.SeedData [-- <repo-root>]
 
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -82,7 +83,7 @@ foreach (var (fileName, definition) in Corpus.All)
     var depth = Depth(document.RootElement);
     maxDepthSeen = Math.Max(maxDepthSeen, depth);
     if (depth >= SoarscoreJson.IngestionMaxDepth)
-        failures.Add($"{fileName}: nesting depth {depth} reaches the ingestion limit of {SoarscoreJson.IngestionMaxDepth}.");
+        failures.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: nesting depth {depth} reaches the ingestion limit of {SoarscoreJson.IngestionMaxDepth}."));
 
     var hashable = JsonSerializer.Serialize(definition, SoarscoreJson.Hashable);
     var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(hashable)))[..16];
@@ -90,11 +91,11 @@ foreach (var (fileName, definition) in Corpus.All)
     var tasks = definition.Phases.Sum(p => p.Tasks.Length);
     var terms = definition.Phases.Sum(p => p.Tasks.Sum(t => t.Score.Sum(Count) + t.ScoreNormalised.Sum(Count)));
 
-    Console.WriteLine($"{fileName,-18} {tasks,5} {terms,6} {depth,5} {hashable.Length,8}  {hash}");
+    Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{fileName,-18} {tasks,5} {terms,6} {depth,5} {hashable.Length,8}  {hash}"));
 }
 
 Console.WriteLine();
-Console.WriteLine($"deepest path {maxDepthSeen} against an ingestion limit of {SoarscoreJson.IngestionMaxDepth}");
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"deepest path {maxDepthSeen} against an ingestion limit of {SoarscoreJson.IngestionMaxDepth}"));
 
 // The tape catalogue emits to its own subdirectory: two readers enumerate the
 // class directory flat expecting every file to be a ClassDefinition
@@ -140,16 +141,16 @@ foreach (var (fileName, tape) in TapeCorpus.All)
     var depth = Depth(document.RootElement);
     maxDepthSeen = Math.Max(maxDepthSeen, depth);
     if (depth >= SoarscoreJson.IngestionMaxDepth)
-        failures.Add($"{fileName}: nesting depth {depth} reaches the ingestion limit of {SoarscoreJson.IngestionMaxDepth}.");
+        failures.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: nesting depth {depth} reaches the ingestion limit of {SoarscoreJson.IngestionMaxDepth}."));
 
     var hashable = JsonSerializer.Serialize(tape, SoarscoreJson.Hashable);
     var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(hashable)))[..16];
 
-    Console.WriteLine($"{fileName,-18} {tape.Marks.Length,5} {depth,5} {hashable.Length,8}  {hash}");
+    Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{fileName,-18} {tape.Marks.Length,5} {depth,5} {hashable.Length,8}  {hash}"));
 }
 
 Console.WriteLine();
-Console.WriteLine($"deepest path {maxDepthSeen} against an ingestion limit of {SoarscoreJson.IngestionMaxDepth}");
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"deepest path {maxDepthSeen} against an ingestion limit of {SoarscoreJson.IngestionMaxDepth}"));
 Console.WriteLine($"class corpus {Corpus.All.Length} (expected {Corpus.ExpectedCount}), tape catalogue {TapeCorpus.All.Length} (expected {TapeCorpus.ExpectedCount})");
 
 if (failures.Count > 0)

@@ -22,6 +22,7 @@
 // entry streams exist (IEntryQuery) and person names (IPeopleQuery).
 
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Text.Json;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.Entries;
@@ -111,8 +112,8 @@ public sealed class GetCompetitionEventLogHandler(
         var names = new EventLogNames(competition.Competitors.ToDictionary(
             c => c.Id,
             c => namesByPerson.TryGetValue(c.PersonRef, out var name)
-                ? $"{name} (#{c.CompetitorNumber})"
-                : $"competitor #{c.CompetitorNumber}"));
+                ? string.Create(CultureInfo.InvariantCulture, $"{name} (#{c.CompetitorNumber})")
+                : string.Create(CultureInfo.InvariantCulture, $"competitor #{c.CompetitorNumber}")));
 
         // Entry streams, in contest order — the entry_index is the one place
         // "which entry streams exist" is answerable (LADR-0001 §3); the
@@ -180,6 +181,6 @@ public sealed class GetCompetitionEventLogHandler(
     }
 
     private static string LabelFor(EntrySummary entry, EventLogNames names) =>
-        $"{names.Competitor(entry.CompetitorRef)} — task-round {entry.PhaseOrdinal}.{entry.RoundOrdinal}.{entry.TaskRoundOrdinal}"
+        string.Create(CultureInfo.InvariantCulture, $"{names.Competitor(entry.CompetitorRef)} — task-round {entry.PhaseOrdinal}.{entry.RoundOrdinal}.{entry.TaskRoundOrdinal}")
         + (entry.Role is ReflightRole.Original ? "" : $" ({entry.Role})");
 }

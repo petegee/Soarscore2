@@ -38,6 +38,7 @@
 //   reasoning rather than a silent gap in the 1-19 sequence.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
@@ -168,7 +169,7 @@ public static class ClassDefinitionValidation
         for (var p = 0; p < definition.Phases.Length; p++)
         {
             var phase = definition.Phases[p];
-            var phasePath = $"$.phases[{p}]";
+            var phasePath = string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}]");
 
             // ValidityRule.MinTasks is a plain int? — not one of the thirteen
             // ParameterRef-permitted slots (ClassDefinition.cs), so there is
@@ -186,7 +187,7 @@ public static class ClassDefinitionValidation
             for (var t = 0; t < phase.Tasks.Length; t++)
             {
                 var task = phase.Tasks[t];
-                var taskPath = $"{phasePath}.tasks[{t}]";
+                var taskPath = string.Create(CultureInfo.InvariantCulture, $"{phasePath}.tasks[{t}]");
 
                 CheckNumberRef(task.Timing.WorkingTime, $"{taskPath}.timing.workingTime", declared, defects);
                 CheckNumberRef(task.Timing.MaxLaunches, $"{taskPath}.timing.maxLaunches", declared, defects);
@@ -216,8 +217,8 @@ public static class ClassDefinitionValidation
                             CheckNumberRef(piecewise.Origin, $"{termPath}.origin", declared, defects);
                             for (var b = 0; b < piecewise.Bands.Length; b++)
                             {
-                                CheckNumberRef(piecewise.Bands[b].From, $"{termPath}.bands[{b}].from", declared, defects);
-                                CheckNumberRef(piecewise.Bands[b].To, $"{termPath}.bands[{b}].to", declared, defects);
+                                CheckNumberRef(piecewise.Bands[b].From, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].from"), declared, defects);
+                                CheckNumberRef(piecewise.Bands[b].To, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].to"), declared, defects);
                             }
 
                             break;
@@ -273,8 +274,8 @@ public static class ClassDefinitionValidation
                         CheckUnit(piecewise.Origin, metric.Unit, $"{termPath}.origin", declared, defects);
                         for (var b = 0; b < piecewise.Bands.Length; b++)
                         {
-                            CheckUnit(piecewise.Bands[b].From, metric.Unit, $"{termPath}.bands[{b}].from", declared, defects);
-                            CheckUnit(piecewise.Bands[b].To, metric.Unit, $"{termPath}.bands[{b}].to", declared, defects);
+                            CheckUnit(piecewise.Bands[b].From, metric.Unit, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].from"), declared, defects);
+                            CheckUnit(piecewise.Bands[b].To, metric.Unit, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].to"), declared, defects);
                         }
 
                         break;
@@ -307,8 +308,8 @@ public static class ClassDefinitionValidation
                         && bands[i].From is NumberOrParam.Ref currFrom
                         && !string.Equals(prevTo.ParameterName, currFrom.ParameterName, StringComparison.Ordinal))
                     {
-                        defects.Add(new Defect("class-definition.check-8.piecewise-bands-do-not-meet", $"{termPath}.bands[{i}].from",
-                            $"Band {i}'s from-parameter '{currFrom.ParameterName}' does not match band {i - 1}'s to-parameter '{prevTo.ParameterName}'."));
+                        defects.Add(new Defect("class-definition.check-8.piecewise-bands-do-not-meet", string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{i}].from"),
+                            string.Create(CultureInfo.InvariantCulture, $"Band {i}'s from-parameter '{currFrom.ParameterName}' does not match band {i - 1}'s to-parameter '{prevTo.ParameterName}'.")));
                     }
                 }
             }
@@ -332,13 +333,13 @@ public static class ClassDefinitionValidation
                 {
                     if (rows[i].UpTo is null && i != rows.Length - 1)
                     {
-                        defects.Add(new Defect("class-definition.check-9.unbounded-row-not-last", $"{termPath}.rows[{i}]",
+                        defects.Add(new Defect("class-definition.check-9.unbounded-row-not-last", string.Create(CultureInfo.InvariantCulture, $"{termPath}.rows[{i}]"),
                             "An unbounded lookup row (upTo omitted) must be the last row."));
                     }
 
                     if (i > 0 && rows[i - 1].UpTo is { } prevUpTo && rows[i].UpTo is { } thisUpTo && thisUpTo <= prevUpTo)
                     {
-                        defects.Add(new Defect("class-definition.check-9.rows-not-ascending", $"{termPath}.rows[{i}]",
+                        defects.Add(new Defect("class-definition.check-9.rows-not-ascending", string.Create(CultureInfo.InvariantCulture, $"{termPath}.rows[{i}]"),
                             "Lookup rows must ascend strictly."));
                     }
                 }
@@ -356,7 +357,7 @@ public static class ClassDefinitionValidation
             {
                 var prev = drops[i - 1];
                 var curr = drops[i];
-                var path = $"$.phases[{p}].drops[{i}]";
+                var path = string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].drops[{i}]");
 
                 if (prev.ApplyWhenRoundsCompletedAtLeast is { } prevRounds
                     && curr.ApplyWhenRoundsCompletedAtLeast is { } currRounds
@@ -471,7 +472,7 @@ public static class ClassDefinitionValidation
             for (var g = 0; g < penalty.ExclusionGroups.Length; g++)
             {
                 defects.Add(new Defect("class-definition.check-16.exclusion-group-non-deduct-effect",
-                    $"$.penalties[{i}].exclusionGroups[{g}]",
+                    string.Create(CultureInfo.InvariantCulture, $"$.penalties[{i}].exclusionGroups[{g}]"),
                     $"Exclusion group '{penalty.ExclusionGroups[g]}' includes penalty '{penalty.InfractionType}', which has a non-DeductPoints effect."));
             }
         }
@@ -491,7 +492,7 @@ public static class ClassDefinitionValidation
             if (definition.Penalties[i].PermittedScopes is { Length: 0 })
             {
                 defects.Add(new Defect("class-definition.check-20.permitted-scopes-empty",
-                    $"$.penalties[{i}].permittedScopes",
+                    string.Create(CultureInfo.InvariantCulture, $"$.penalties[{i}].permittedScopes"),
                     $"Penalty '{definition.Penalties[i].InfractionType}' permits no scope, so it could never be recorded."));
             }
         }
@@ -521,8 +522,8 @@ public static class ClassDefinitionValidation
                     && (!definition.Phases.Any(ph => ph.Ordinal == source) || source >= phase.Ordinal))
                 {
                     defects.Add(new Defect("class-definition.check-17.qualifying-position-source-not-earlier",
-                        $"$.phases[{p}].tieBreaks[{i}]",
-                        $"SourcePhaseOrdinal {source} must name an existing phase with a strictly lower ordinal than the phase declaring the rung."));
+                        string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].tieBreaks[{i}]"),
+                        string.Create(CultureInfo.InvariantCulture, $"SourcePhaseOrdinal {source} must name an existing phase with a strictly lower ordinal than the phase declaring the rung.")));
                 }
             }
         }
@@ -542,7 +543,7 @@ public static class ClassDefinitionValidation
             if (tieBreaks.Length > 1 && tieBreaks.Any(t => t is UndefinedRequiresRuling))
             {
                 defects.Add(new Defect("class-definition.check-18.undefined-requires-ruling-mixed-with-stated",
-                    $"$.phases[{p}].tieBreaks",
+                    string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].tieBreaks"),
                     "A tie-break ladder containing undefinedRequiresRuling must contain only it."));
             }
         }
@@ -562,7 +563,7 @@ public static class ClassDefinitionValidation
             if (tieBreaks.Length > 1 && tieBreaks.Any(t => t is EqualPlaces))
             {
                 defects.Add(new Defect("class-definition.check-21.equal-places-mixed-with-stated",
-                    $"$.phases[{p}].tieBreaks",
+                    string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].tieBreaks"),
                     "A tie-break ladder containing equalPlaces must contain only it."));
             }
         }
@@ -588,7 +589,7 @@ public static class ClassDefinitionValidation
                 if (phase.TieBreaks[i] is BestDroppedScore)
                 {
                     defects.Add(new Defect("class-definition.check-19.best-dropped-score-without-drop-policy",
-                        $"$.phases[{p}].tieBreaks[{i}]",
+                        string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].tieBreaks[{i}]"),
                         "bestDroppedScore requires the phase to declare at least one drop policy."));
                 }
             }
@@ -614,7 +615,7 @@ public static class ClassDefinitionValidation
                 if (metric.WhenNotRecorded is { } assumed && assumed.Kind != metric.Kind)
                 {
                     defects.Add(new Defect("class-definition.check-22.when-not-recorded-kind-mismatch",
-                        $"{taskPath}.metrics[{m}].whenNotRecorded",
+                        string.Create(CultureInfo.InvariantCulture, $"{taskPath}.metrics[{m}].whenNotRecorded"),
                         $"Metric '{metric.Name}' on task '{task.Code}' declares a whenNotRecorded assumption of kind '{assumed.Kind}', but the metric's kind is '{metric.Kind}'."));
                 }
             }
@@ -671,7 +672,7 @@ public static class ClassDefinitionValidation
                 if (metric.WhenNotRecorded is not null && isRecordedReferenced.Contains(metric.Name))
                 {
                     defects.Add(new Defect("class-definition.check-24.assumption-on-is-recorded-metric",
-                        $"{taskPath}.metrics[{m}].whenNotRecorded",
+                        string.Create(CultureInfo.InvariantCulture, $"{taskPath}.metrics[{m}].whenNotRecorded"),
                         $"Metric '{metric.Name}' on task '{task.Code}' is referenced by an IsRecorded predicate and declares a whenNotRecorded assumption: its absence cannot both resolve to a value and fail the flight (5.5.11.7 e — 'the AMRT does not record any Start Height data' — a recordedness rule, not a value rule)."));
                 }
             }
@@ -706,7 +707,7 @@ public static class ClassDefinitionValidation
                     case NumberOrParam.Literal literal when literal.Value != 1:
                         defects.Add(new Defect("class-definition.check-25.single-flight-max-launches-not-one",
                             $"{taskPath}.timing.maxLaunches",
-                            $"Task '{task.Code}' scores a single flight but allows {literal.Value} launches: a single-attempt task must cap MaxLaunches at 1."));
+                            string.Create(CultureInfo.InvariantCulture, $"Task '{task.Code}' scores a single flight but allows {literal.Value} launches: a single-attempt task must cap MaxLaunches at 1.")));
                         break;
                 }
             }
@@ -757,7 +758,7 @@ public static class ClassDefinitionValidation
             var phase = definition.Phases[p];
             for (var t = 0; t < phase.Tasks.Length; t++)
             {
-                yield return ($"$.phases[{p}].tasks[{t}]", phase, phase.Tasks[t]);
+                yield return (string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].tasks[{t}]"), phase, phase.Tasks[t]);
             }
         }
     }
@@ -769,7 +770,7 @@ public static class ClassDefinitionValidation
     {
         for (var i = 0; i < terms.Length; i++)
         {
-            foreach (var item in WalkTerm($"{basePath}[{i}]", terms[i]))
+            foreach (var item in WalkTerm(string.Create(CultureInfo.InvariantCulture, $"{basePath}[{i}]"), terms[i]))
             {
                 yield return item;
             }
@@ -851,7 +852,7 @@ public static class ClassDefinitionValidation
         {
             for (var i = 0; i < allOf.Children.Length; i++)
             {
-                foreach (var item in WalkPredicate($"{path}.children[{i}]", allOf.Children[i]))
+                foreach (var item in WalkPredicate(string.Create(CultureInfo.InvariantCulture, $"{path}.children[{i}]"), allOf.Children[i]))
                 {
                     yield return item;
                 }

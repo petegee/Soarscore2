@@ -7,6 +7,7 @@
 // entry, window checked first. Pure function of (resolvedTask, taskResult) plus
 // the identifiers the message names; no per-class branches (NFR-1).
 
+using System.Globalization;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Domain.Scoring;
@@ -96,13 +97,13 @@ public static class WindowPlausibility
         if (flightTimeSum > w || flightTimeSum == w)
             return new ScoreWarning(
                 WindowSumExceeded,
-                $"Entry {competitorRef} in group {groupName}: flight-time sum {flightTimeSum}s reaches the {w}s working time (task {taskCode})");
+                string.Create(CultureInfo.InvariantCulture, $"Entry {competitorRef} in group {groupName}: flight-time sum {flightTimeSum}s reaches the {w}s working time (task {taskCode})"));
 
         var cap = w - n;
         if (flightTimeSum > cap)
             return new ScoreWarning(
                 TurnaroundCapExceeded,
-                $"Entry {competitorRef} in group {groupName}: flight-time sum {flightTimeSum}s exceeds the turn-around cap {cap}s (working time {w}s minus {n} flights, task {taskCode})");
+                string.Create(CultureInfo.InvariantCulture, $"Entry {competitorRef} in group {groupName}: flight-time sum {flightTimeSum}s exceeds the turn-around cap {cap}s (working time {w}s minus {n} flights, task {taskCode})"));
 
         return null;
     }

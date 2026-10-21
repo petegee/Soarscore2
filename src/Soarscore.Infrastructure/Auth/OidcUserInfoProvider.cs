@@ -15,6 +15,7 @@
 // The provider never disposes the HttpClient — the composition owns it as a
 // singleton and the provider holds it only for the request's lifetime.
 
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -50,7 +51,7 @@ public sealed class OidcUserInfoProvider(
             if (!response.IsSuccessStatusCode)
             {
                 throw new UserInfoLookupException(
-                    $"The identity provider answered the profile lookup with {(int)response.StatusCode} — sign-in cannot recover the email right now.");
+                    string.Create(CultureInfo.InvariantCulture, $"The identity provider answered the profile lookup with {(int)response.StatusCode} — sign-in cannot recover the email right now."));
             }
 
             return Parse(await response.Content.ReadAsStringAsync(cancellationToken));

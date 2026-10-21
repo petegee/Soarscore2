@@ -7,6 +7,8 @@
 // here rather than guessing). No shipped tape trips this — all four files carry
 // every mark bounded.
 
+using System.Globalization;
+
 namespace Soarscore.Application.Tapes;
 
 /// <summary>Load-time verification for one tape file — the adoption-check half.</summary>
@@ -26,17 +28,17 @@ public static class TapeIntegrity
         {
             var mark = tape.Marks[i];
             if (mark.UpTo is null)
-                defects.Add($"{fileName}: mark {i} is unbounded — the terminal band belongs to offTapeReading.");
+                defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: mark {i} is unbounded — the terminal band belongs to offTapeReading."));
             else if (mark.UpTo <= 0)
-                defects.Add($"{fileName}: mark {i} UpTo must be positive, was {mark.UpTo}.");
+                defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: mark {i} UpTo must be positive, was {mark.UpTo}."));
             else if (i > 0 && tape.Marks[i - 1].UpTo is not null && mark.UpTo <= tape.Marks[i - 1].UpTo)
-                defects.Add($"{fileName}: marks must ascend, was {tape.Marks[i - 1].UpTo} then {mark.UpTo}.");
+                defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: marks must ascend, was {tape.Marks[i - 1].UpTo} then {mark.UpTo}."));
         }
         var readings = tape.Marks.Select(m => m.Reading).ToArray();
         if (readings.Distinct().Count() != readings.Length)
             defects.Add($"{fileName}: readings must be distinct — inversion needs them.");
         if (tape.OffTapeReading is not null && readings.Contains(tape.OffTapeReading.Value))
-            defects.Add($"{fileName}: off-tape reading {tape.OffTapeReading} repeats a mark's reading.");
+            defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: off-tape reading {tape.OffTapeReading} repeats a mark's reading."));
         return [.. defects];
     }
 }

@@ -12,6 +12,7 @@
 // in this namespace.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -338,7 +339,7 @@ public static class ScoringService
                             return Result<CompetitionResult>.Failure(
                                 "score.reflightShapeUnsupported",
                                 $"Competitor {competitorGroup.Key} holds {live.Count} live entries for "
-                                + $"phase {phase.Ordinal}/round {round.Ordinal}/task-round {taskRound.Ordinal} "
+                                + string.Create(CultureInfo.InvariantCulture, $"phase {phase.Ordinal}/round {round.Ordinal}/task-round {taskRound.Ordinal} ")
                                 + $"(roles: {string.Join(", ", live.Select(e => e.Role))}; "
                                 + "destinations: "
                                 + $"{string.Join(", ", live.Select(e => e.CountsForRoundOrdinal ?? round.Ordinal))}). "
@@ -567,28 +568,28 @@ public static class ScoringService
                 {
                     return Result<CompetitionResult>.Failure(
                         "score.reflightDestinationUnresolved",
-                        $"Competitor {cell.CompetitorRef} has a score counting for round {cell.RoundOrdinal}, "
-                        + $"which does not exist in phase {phase.Ordinal} "
-                        + $"(flown in round {cell.HostingRoundOrdinal}/task-round {cell.HostingTaskRoundOrdinal}).");
+                        string.Create(CultureInfo.InvariantCulture, $"Competitor {cell.CompetitorRef} has a score counting for round {cell.RoundOrdinal}, ")
+                        + string.Create(CultureInfo.InvariantCulture, $"which does not exist in phase {phase.Ordinal} ")
+                        + string.Create(CultureInfo.InvariantCulture, $"(flown in round {cell.HostingRoundOrdinal}/task-round {cell.HostingTaskRoundOrdinal})."));
                 }
 
                 if (!walkedRounds.Contains(cell.RoundOrdinal))
                 {
                     return Result<CompetitionResult>.Failure(
                         "score.reflightDestinationUnresolved",
-                        $"Competitor {cell.CompetitorRef} has a score counting for round {cell.RoundOrdinal}, "
+                        string.Create(CultureInfo.InvariantCulture, $"Competitor {cell.CompetitorRef} has a score counting for round {cell.RoundOrdinal}, ")
                         + "which was not walked — no entries anywhere in it, so the finding-5 filter dropped "
-                        + $"it from the walk (flown in round {cell.HostingRoundOrdinal}/task-round "
-                        + $"{cell.HostingTaskRoundOrdinal}).");
+                        + string.Create(CultureInfo.InvariantCulture, $"it from the walk (flown in round {cell.HostingRoundOrdinal}/task-round ")
+                        + string.Create(CultureInfo.InvariantCulture, $"{cell.HostingTaskRoundOrdinal})."));
                 }
 
                 if (!walkedSlots.Contains((cell.RoundOrdinal, cell.HostingTaskRoundOrdinal, cell.TaskCode)))
                 {
                     return Result<CompetitionResult>.Failure(
                         "score.reflightDestinationTaskMismatch",
-                        $"Competitor {cell.CompetitorRef}'s make-up flown in round {cell.HostingRoundOrdinal}"
-                        + $"/task-round {cell.HostingTaskRoundOrdinal} counts for round {cell.RoundOrdinal}, "
-                        + $"whose task-round at (ordinal {cell.HostingTaskRoundOrdinal}, '{cell.TaskCode}') does "
+                        string.Create(CultureInfo.InvariantCulture, $"Competitor {cell.CompetitorRef}'s make-up flown in round {cell.HostingRoundOrdinal}")
+                        + string.Create(CultureInfo.InvariantCulture, $"/task-round {cell.HostingTaskRoundOrdinal} counts for round {cell.RoundOrdinal}, ")
+                        + string.Create(CultureInfo.InvariantCulture, $"whose task-round at (ordinal {cell.HostingTaskRoundOrdinal}, '{cell.TaskCode}') does ")
                         + "not match the hosting task-round — single-task rounds always match; a multi-task "
                         + "mismatch is unwitnessed and refused (D3).");
                 }
@@ -602,9 +603,9 @@ public static class ScoringService
                 return Result<CompetitionResult>.Failure(
                     "score.reflightDestinationConflict",
                     $"Competitor {conflict.Key.CompetitorRef} holds {conflict.Count()} scores for one "
-                    + $"destination slot (round {conflict.Key.RoundOrdinal}, task '{conflict.Key.TaskCode}') — "
+                    + string.Create(CultureInfo.InvariantCulture, $"destination slot (round {conflict.Key.RoundOrdinal}, task '{conflict.Key.TaskCode}') — ")
                     + "contributed by "
-                    + $"{string.Join(", ", conflict.Select(c => $"round {c.HostingRoundOrdinal}/task-round {c.HostingTaskRoundOrdinal}"))}. "
+                    + string.Create(CultureInfo.InvariantCulture, $"{string.Join(", ", conflict.Select(c => string.Create(CultureInfo.InvariantCulture, $"round {c.HostingRoundOrdinal}/task-round {c.HostingTaskRoundOrdinal}")))}. ")
                     + "Merging scores for one destination across task-rounds is unwitnessed and refused (D3).");
             }
 
@@ -612,7 +613,7 @@ public static class ScoringService
             {
                 var allScores = scores
                     .Select((score, index) => (score, index))
-                    .ToDictionary(x => $"{x.score.RoundOrdinal}|{x.score.TaskOrdinal}|{x.index}", x => x.score);
+                    .ToDictionary(x => string.Create(CultureInfo.InvariantCulture, $"{x.score.RoundOrdinal}|{x.score.TaskOrdinal}|{x.index}"), x => x.score);
 
                 var phaseScores = Aggregate(competitorRef, phaseDefinition, rounds, allScores);
 

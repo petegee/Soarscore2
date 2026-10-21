@@ -17,6 +17,7 @@
 // only way any of these fires is the same class of defect — the coordinate
 // no longer resolves against this Competition.
 
+using System.Globalization;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Scoring;
@@ -32,21 +33,21 @@ internal static class TaskResolver
         if (phase is null)
         {
             return Result<ResolvedTask>.Failure(
-                "entry.taskRoundNotFound", $"No phase with ordinal {phaseOrdinal} in competition {competition.Id}.");
+                "entry.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No phase with ordinal {phaseOrdinal} in competition {competition.Id}."));
         }
 
         var round = phase.Rounds.FirstOrDefault(r => r.Ordinal == roundOrdinal);
         if (round is null)
         {
             return Result<ResolvedTask>.Failure(
-                "entry.taskRoundNotFound", $"No round with ordinal {roundOrdinal} in phase {phaseOrdinal}.");
+                "entry.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No round with ordinal {roundOrdinal} in phase {phaseOrdinal}."));
         }
 
         var taskRound = round.TaskRounds.FirstOrDefault(tr => tr.Ordinal == taskRoundOrdinal);
         if (taskRound is null)
         {
             return Result<ResolvedTask>.Failure(
-                "entry.taskRoundNotFound", $"No task-round with ordinal {taskRoundOrdinal} in round {roundOrdinal}.");
+                "entry.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No task-round with ordinal {taskRoundOrdinal} in round {roundOrdinal}."));
         }
 
         var task = competition.AdoptedRules.Definition.Phases

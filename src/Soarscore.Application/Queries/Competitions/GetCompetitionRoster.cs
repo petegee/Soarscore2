@@ -21,6 +21,7 @@
 // non-organisers use.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
@@ -71,7 +72,7 @@ public sealed class GetCompetitionRosterHandler(IEventStore eventStore, IPeopleQ
                 c.CompetitorNumber,
                 namesByPerson.TryGetValue(c.PersonRef, out var name)
                     ? name
-                    : $"competitor #{c.CompetitorNumber}",
+                    : string.Create(CultureInfo.InvariantCulture, $"competitor #{c.CompetitorNumber}"),
                 c.WithdrawnAt is not null))
             .ToImmutableArray();
 

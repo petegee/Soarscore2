@@ -371,19 +371,19 @@ public sealed record Entry
         {
             return Result<FlightOpened>.Failure(
                 "openFlight.sequenceNotPositive",
-                $"Flight sequence must be a positive launch number; got {sequence}.");
+                string.Create(CultureInfo.InvariantCulture, $"Flight sequence must be a positive launch number; got {sequence}."));
         }
 
         if (Flights.Any(f => f.Sequence == sequence))
         {
             return Result<FlightOpened>.Failure(
-                "openFlight.duplicateSequence", $"Launch {sequence} has already been opened.");
+                "openFlight.duplicateSequence", string.Create(CultureInfo.InvariantCulture, $"Launch {sequence} has already been opened."));
         }
 
         if (maxLaunches is { } max && Flights.Length >= max)
         {
             return Result<FlightOpened>.Failure(
-                "openFlight.maxLaunchesExceeded", $"This task allows at most {max} launches.");
+                "openFlight.maxLaunchesExceeded", string.Create(CultureInfo.InvariantCulture, $"This task allows at most {max} launches."));
         }
 
         return Result<FlightOpened>.Success(new FlightOpened(sequence, at));
@@ -423,7 +423,7 @@ public sealed record Entry
         if (flight is null)
         {
             return Result<MeasurementCaptured>.Failure(
-                "captureMeasurement.flightNotFound", $"No flight with sequence {flightSequence} has been opened.");
+                "captureMeasurement.flightNotFound", string.Create(CultureInfo.InvariantCulture, $"No flight with sequence {flightSequence} has been opened."));
         }
 
         var metricDefinition = metrics.FirstOrDefault(m => m.Name == metric);
@@ -450,7 +450,7 @@ public sealed record Entry
         {
             return Result<MeasurementCaptured>.Failure(
                 "captureMeasurement.alreadyCaptured",
-                $"'{metric}' was already captured for flight {flightSequence}. " +
+                string.Create(CultureInfo.InvariantCulture, $"'{metric}' was already captured for flight {flightSequence}. ") +
                 "Correcting a captured value is MeasurementAmended's job, not a second capture.");
         }
 
@@ -539,7 +539,7 @@ public sealed record Entry
         if (flight is null)
         {
             return Result<MeasurementAmended>.Failure(
-                "amendMeasurement.flightNotFound", $"No flight with sequence {flightSequence} has been opened.");
+                "amendMeasurement.flightNotFound", string.Create(CultureInfo.InvariantCulture, $"No flight with sequence {flightSequence} has been opened."));
         }
 
         var measurement = flight.Measurements.FirstOrDefault(m => m.Metric == metric);
@@ -547,7 +547,7 @@ public sealed record Entry
         {
             return Result<MeasurementAmended>.Failure(
                 "amendMeasurement.notCaptured",
-                $"'{metric}' has not been captured for flight {flightSequence}; there is nothing to amend. " +
+                string.Create(CultureInfo.InvariantCulture, $"'{metric}' has not been captured for flight {flightSequence}; there is nothing to amend. ") +
                 "A first value is a capture, not an amendment.");
         }
 

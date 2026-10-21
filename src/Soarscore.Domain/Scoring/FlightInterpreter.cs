@@ -6,6 +6,7 @@
 // intrinsic. It never sees sibling flights or task-level state.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -236,7 +237,7 @@ public static class FlightInterpreter
         var award = composed.Value.Resolve(reading);
         if (award.IsFailure)
             throw new ArgumentException(
-                $"Reading {reading} is not on instrument '{instrument}'s reading set [{award.Code}].", nameof(term));
+                string.Create(CultureInfo.InvariantCulture, $"Reading {reading} is not on instrument '{instrument}'s reading set [{award.Code}]."), nameof(term));
 
         return new TermContribution(MetricConsumed: reading, Points: award.Value);
     }

@@ -103,7 +103,7 @@ public sealed record ComposedReadingScale
 
         return Result<decimal>.Failure(
             "tapeComposition.unknownReading",
-            $"Reading {reading} is not on this scale's reading set.");
+            string.Create(CultureInfo.InvariantCulture, $"Reading {reading} is not on this scale's reading set."));
     }
 }
 
@@ -151,7 +151,7 @@ public static class TapeComposition
             {
                 return Result<ComposedReadingScale>.Failure(
                     "tapeComposition.tapeNotMonotone",
-                    $"Mark {i} (up to {bound}) does not advance the scale: " +
+                    string.Create(CultureInfo.InvariantCulture, $"Mark {i} (up to {bound}) does not advance the scale: ") +
                     "marks ascend strictly from 0.");
             }
         }
@@ -163,7 +163,7 @@ public static class TapeComposition
         {
             return Result<ComposedReadingScale>.Failure(
                 "tapeComposition.repeatedReading",
-                $"Reading {repeated.Reading} appears on more than one mark: " +
+                string.Create(CultureInfo.InvariantCulture, $"Reading {repeated.Reading} appears on more than one mark: ") +
                 "inversion needs every reading to denote exactly one band.");
         }
 
@@ -171,7 +171,7 @@ public static class TapeComposition
         {
             return Result<ComposedReadingScale>.Failure(
                 "tapeComposition.repeatedReading",
-                $"The off-scale reading {offScale} collides with a mark's reading: " +
+                string.Create(CultureInfo.InvariantCulture, $"The off-scale reading {offScale} collides with a mark's reading: ") +
                 "the terminal band needs its own distinguished reading.");
         }
 
@@ -298,8 +298,8 @@ public static class TapeComposition
             : "no award — beyond the award table";
         return Result<ReadingAward>.Failure(
             "tapeComposition.straddledBand",
-            $"No mark on this scale covers ({lastUpTo}, inf), which straddles " +
-            $"the award boundary at {boundaryHit} ({below} vs {above}).");
+            string.Create(CultureInfo.InvariantCulture, $"No mark on this scale covers ({lastUpTo}, inf), which straddles ") +
+            string.Create(CultureInfo.InvariantCulture, $"the award boundary at {boundaryHit} ({below} vs {above})."));
     }
 
     /// <summary>
@@ -346,8 +346,8 @@ public static class TapeComposition
                 : "no award — beyond the award table";
             return Result<ReadingAward>.Failure(
                 "tapeComposition.straddledBand",
-                $"Reading {reading} denotes {BandText(lower, upper)}, which straddles " +
-                $"the award boundary at {hit} ({below} vs {above}).");
+                string.Create(CultureInfo.InvariantCulture, $"Reading {reading} denotes {BandText(lower, upper)}, which straddles ") +
+                string.Create(CultureInfo.InvariantCulture, $"the award boundary at {hit} ({below} vs {above})."));
         }
 
         var award = AwardAt(awardRows, upper);
@@ -355,7 +355,7 @@ public static class TapeComposition
         {
             return Result<ReadingAward>.Failure(
                 "tapeComposition.straddledBand",
-                $"Reading {reading} denotes {BandText(lower, upper)}, which lies beyond " +
+                string.Create(CultureInfo.InvariantCulture, $"Reading {reading} denotes {BandText(lower, upper)}, which lies beyond ") +
                 "the award table's last boundary: nothing there awards it.");
         }
 
@@ -384,9 +384,9 @@ public static class TapeComposition
     {
         if (upper is not { } u)
         {
-            return $"({lower}, inf)";
+            return string.Create(CultureInfo.InvariantCulture, $"({lower}, inf)");
         }
 
-        return lower == 0m ? $"[{lower}, {u}]" : $"({lower}, {u}]";
+        return lower == 0m ? string.Create(CultureInfo.InvariantCulture, $"[{lower}, {u}]") : string.Create(CultureInfo.InvariantCulture, $"({lower}, {u}]");
     }
 }

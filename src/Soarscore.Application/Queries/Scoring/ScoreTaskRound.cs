@@ -9,6 +9,7 @@
 // Api boundary where the rest of the API uses ids.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
@@ -132,21 +133,21 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         if (phase is null)
         {
             return Result<IReadOnlyList<GroupScoreView>>.Failure(
-                "scoreTaskRound.taskRoundNotFound", $"No phase with ordinal {query.PhaseOrdinal}.");
+                "scoreTaskRound.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No phase with ordinal {query.PhaseOrdinal}."));
         }
 
         var round = phase.Rounds.FirstOrDefault(r => r.Ordinal == query.RoundOrdinal);
         if (round is null)
         {
             return Result<IReadOnlyList<GroupScoreView>>.Failure(
-                "scoreTaskRound.taskRoundNotFound", $"No round with ordinal {query.RoundOrdinal} in phase {query.PhaseOrdinal}.");
+                "scoreTaskRound.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No round with ordinal {query.RoundOrdinal} in phase {query.PhaseOrdinal}."));
         }
 
         var taskRound = round.TaskRounds.FirstOrDefault(tr => tr.Ordinal == query.TaskRoundOrdinal);
         if (taskRound is null)
         {
             return Result<IReadOnlyList<GroupScoreView>>.Failure(
-                "scoreTaskRound.taskRoundNotFound", $"No task-round with ordinal {query.TaskRoundOrdinal} in round {query.RoundOrdinal}.");
+                "scoreTaskRound.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No task-round with ordinal {query.TaskRoundOrdinal} in round {query.RoundOrdinal}."));
         }
 
         var groups = taskRound.Groups;

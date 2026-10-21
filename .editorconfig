@@ -283,6 +283,13 @@ resharper_static_member_in_generic_type_highlighting = none
 resharper_not_accessed_positional_property_local_highlighting = none
 resharper_not_accessed_positional_property_global_highlighting = none
 
+# MA0076 implicit culture-sensitive ToString in interpolated strings: test
+# interpolations are assertion/failure text and test data (ids, emails), where
+# the process culture cannot change the outcome. Production code (src/, tools/)
+# formats explicitly with string.Create(CultureInfo.InvariantCulture, ...).
+# (Decided 2026-10-22.)
+dotnet_diagnostic.MA0076.severity = none
+
 # CorpusReplayRegistry: the registry records' properties are JSON property names of
 # corpus-registry.json and intentionally mirror the outer class's public accessors
 # (S3218 is suppressed on them for the same reason). Rider inspection only.

@@ -26,6 +26,7 @@
 // — prints tasks/terms per class and was used to find these actuals): 27 tasks
 // in one phase (F3K), 9 parameters (F3K), a handful of bands/rows per term.
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Soarscore.Domain;
@@ -70,13 +71,13 @@ public static class ClassDefinitionIngestion
         for (var p = 0; p < definition.Phases.Length; p++)
         {
             var phase = definition.Phases[p];
-            var phasePath = $"$.phases[{p}]";
+            var phasePath = string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}]");
             CheckCount(phase.Tasks.Length, MaxTasksPerPhase, $"{phasePath}.tasks", "tasks", defects);
 
             for (var t = 0; t < phase.Tasks.Length; t++)
             {
                 var task = phase.Tasks[t];
-                var taskPath = $"{phasePath}.tasks[{t}]";
+                var taskPath = string.Create(CultureInfo.InvariantCulture, $"{phasePath}.tasks[{t}]");
                 CheckCount(task.Score.Length + task.ScoreNormalised.Length, MaxScoreTermsPerTask, $"{taskPath}.score", "score terms", defects);
 
                 foreach (var term in task.Score.Concat(task.ScoreNormalised))
@@ -119,7 +120,7 @@ public static class ClassDefinitionIngestion
             defects.Add(new Defect(
                 $"class-definition.ingestion.too-many-{what.Replace(' ', '-')}",
                 path,
-                $"Too many {what}: {actual} exceeds the ingestion limit of {max}."));
+                string.Create(CultureInfo.InvariantCulture, $"Too many {what}: {actual} exceeds the ingestion limit of {max}.")));
         }
     }
 

@@ -40,6 +40,7 @@
 // TaskRoundRecordingPropertyTests can drive it with no store at all.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Common.Entries;
 using Soarscore.Application.Queries.Entries;
@@ -152,7 +153,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
         if (phase is null)
         {
             return Result<TaskRoundRecordingView>.Failure(
-                "taskRoundRecording.taskRoundNotFound", $"No phase with ordinal {query.PhaseOrdinal}.");
+                "taskRoundRecording.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No phase with ordinal {query.PhaseOrdinal}."));
         }
 
         var round = phase.Rounds.FirstOrDefault(r => r.Ordinal == query.RoundOrdinal);
@@ -160,7 +161,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
         {
             return Result<TaskRoundRecordingView>.Failure(
                 "taskRoundRecording.taskRoundNotFound",
-                $"No round with ordinal {query.RoundOrdinal} in phase {query.PhaseOrdinal}.");
+                string.Create(CultureInfo.InvariantCulture, $"No round with ordinal {query.RoundOrdinal} in phase {query.PhaseOrdinal}."));
         }
 
         var taskRound = round.TaskRounds.FirstOrDefault(tr => tr.Ordinal == query.TaskRoundOrdinal);
@@ -168,7 +169,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
         {
             return Result<TaskRoundRecordingView>.Failure(
                 "taskRoundRecording.taskRoundNotFound",
-                $"No task-round with ordinal {query.TaskRoundOrdinal} in round {query.RoundOrdinal}.");
+                string.Create(CultureInfo.InvariantCulture, $"No task-round with ordinal {query.TaskRoundOrdinal} in round {query.RoundOrdinal}."));
         }
 
         var groups = taskRound.Groups;

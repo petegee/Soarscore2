@@ -46,6 +46,7 @@
 // addressed task-round's TaskRef is read from the Competition aggregate this
 // handler already had to load.
 
+using System.Globalization;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Common.Entries;
@@ -139,7 +140,7 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
                 {
                     return Result<EntryId>.Failure(
                         "openEntry.reflightAlreadyOpen",
-                        $"This competitor already has a live reflight-role entry counting for round {existingDestination} in this task-round; "
+                        string.Create(CultureInfo.InvariantCulture, $"This competitor already has a live reflight-role entry counting for round {existingDestination} in this task-round; ")
                         + "a competitor who was not allocated the new attempt is not entitled to another working time.");
                 }
             }
@@ -192,7 +193,7 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
                     {
                         return Result<EntryId>.Failure(
                             "openEntry.reflightDestinationTaken",
-                            $"This competitor already has a live entry in round {destinationRound}'s task-round for this task — "
+                            string.Create(CultureInfo.InvariantCulture, $"This competitor already has a live entry in round {destinationRound}'s task-round for this task — ")
                             + "a make-up cannot count for a round the competitor also flew.");
                     }
                 }

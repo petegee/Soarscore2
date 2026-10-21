@@ -42,6 +42,7 @@
 // the only place these numbers live.
 
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace Soarscore.SeedData;
 
@@ -86,7 +87,7 @@ internal sealed class TapeMarks
     private TapeMarks(decimal upTo, decimal reading)
     {
         if (upTo <= 0)
-            throw new InvalidOperationException($"tape-mark: first UpTo must be positive, was {upTo}.");
+            throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"tape-mark: first UpTo must be positive, was {upTo}."));
         this.marks.Add(new TapeMark(upTo, reading));
     }
 
@@ -95,10 +96,10 @@ internal sealed class TapeMarks
     public TapeMarks ThenUpTo(decimal upTo, decimal reading)
     {
         if (upTo <= 0)
-            throw new InvalidOperationException($"tape-mark: UpTo must be positive, was {upTo}.");
+            throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"tape-mark: UpTo must be positive, was {upTo}."));
         if (upTo <= this.marks[^1].UpTo)
             throw new InvalidOperationException(
-                $"tape-mark: marks must ascend, was {this.marks[^1].UpTo} then {upTo}.");
+                string.Create(CultureInfo.InvariantCulture, $"tape-mark: marks must ascend, was {this.marks[^1].UpTo} then {upTo}."));
         this.marks.Add(new TapeMark(upTo, reading));
         return this;
     }
@@ -118,7 +119,7 @@ internal sealed class TapeMarks
             throw new InvalidOperationException("tape-mark: readings must be distinct — inversion needs them.");
         if (offTapeReading is not null && readings.Contains(offTapeReading.Value))
             throw new InvalidOperationException(
-                $"tape-mark: off-tape reading {offTapeReading} repeats a mark's reading.");
+                string.Create(CultureInfo.InvariantCulture, $"tape-mark: off-tape reading {offTapeReading} repeats a mark's reading."));
         return this.marks.ToImmutable();
     }
 }
@@ -140,17 +141,17 @@ internal static class TapeIntegrity
         {
             var mark = tape.Marks[i];
             if (mark.UpTo is null)
-                defects.Add($"{fileName}: mark {i} is unbounded — the terminal band belongs to offTapeReading.");
+                defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: mark {i} is unbounded — the terminal band belongs to offTapeReading."));
             else if (mark.UpTo <= 0)
-                defects.Add($"{fileName}: mark {i} UpTo must be positive, was {mark.UpTo}.");
+                defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: mark {i} UpTo must be positive, was {mark.UpTo}."));
             else if (i > 0 && tape.Marks[i - 1].UpTo is not null && mark.UpTo <= tape.Marks[i - 1].UpTo)
-                defects.Add($"{fileName}: marks must ascend, was {tape.Marks[i - 1].UpTo} then {mark.UpTo}.");
+                defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: marks must ascend, was {tape.Marks[i - 1].UpTo} then {mark.UpTo}."));
         }
         var readings = tape.Marks.Select(m => m.Reading).ToArray();
         if (readings.Distinct().Count() != readings.Length)
             defects.Add($"{fileName}: readings must be distinct — inversion needs them.");
         if (tape.OffTapeReading is not null && readings.Contains(tape.OffTapeReading.Value))
-            defects.Add($"{fileName}: off-tape reading {tape.OffTapeReading} repeats a mark's reading.");
+            defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: off-tape reading {tape.OffTapeReading} repeats a mark's reading."));
         return [.. defects];
     }
 }

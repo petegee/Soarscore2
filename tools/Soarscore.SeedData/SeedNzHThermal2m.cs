@@ -46,6 +46,7 @@
 //      which is legal by the F3F unconsumed-parameter precedent
 //      (SeedF3F's reflightAfterNPilots).
 
+using System.Globalization;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
@@ -54,8 +55,8 @@ internal static class SeedNzHThermal2M
 {
     private static TaskDefinition TaskFor(int minutes) => new()
     {
-        Code = $"{minutes}",
-        Name = $"{minutes}-minute flight",
+        Code = string.Create(CultureInfo.InvariantCulture, $"{minutes}"),
+        Name = string.Create(CultureInfo.InvariantCulture, $"{minutes}-minute flight"),
         Metrics =
         [
             Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.5.5(e)(i)-(ii) — points are per second; no capture precision

@@ -22,6 +22,7 @@
 //     dtPilotMeetings rows.
 
 using System.Collections.Immutable;
+using System.Globalization;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -87,7 +88,7 @@ public sealed class GetDrawMatrixHandler(IEventStore eventStore)
         {
             return Result<DrawMatrixView>.Failure(
                 "drawMatrix.roundRangeInvalid",
-                $"FromRound ({query.FromRound.Value}) must not be after ToRound ({query.ToRound.Value}).");
+                string.Create(CultureInfo.InvariantCulture, $"FromRound ({query.FromRound.Value}) must not be after ToRound ({query.ToRound.Value})."));
         }
 
         var loaded = await CompetitionLoader.LoadAsync(eventStore, query.CompetitionRef, cancellationToken);
@@ -106,7 +107,7 @@ public sealed class GetDrawMatrixHandler(IEventStore eventStore)
             {
                 return Result<DrawMatrixView>.Failure(
                     "drawMatrix.phaseNotFound",
-                    $"No phase with ordinal {query.PhaseOrdinal.Value} in competition {query.CompetitionRef}.");
+                    string.Create(CultureInfo.InvariantCulture, $"No phase with ordinal {query.PhaseOrdinal.Value} in competition {query.CompetitionRef}."));
             }
 
             scopedPhases = [phase];
