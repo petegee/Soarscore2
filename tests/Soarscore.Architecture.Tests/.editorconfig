@@ -7,7 +7,9 @@
 #
 # IDE0130 (namespace should match folder structure) is therefore not a defect
 # here; it is the one style rule this project declines, and this file records
-# the reason next to the code that depends on it.
+# the reason next to the code that depends on it. Rider's own CheckNamespace
+# inspection is the same rule and is declined for the same reason.
 
 [*.cs]
 dotnet_diagnostic.IDE0130.severity = none
+resharper_check_namespace_highlighting = none
