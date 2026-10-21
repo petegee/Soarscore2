@@ -79,7 +79,7 @@ public sealed record ReadingAward(decimal Reading, decimal LowerBound, decimal? 
 /// <summary>
 /// A tape fully composed with an award table: one <see cref="ReadingAward"/>
 /// per reading in the tape's set, including the off-scale reading. Produced
-/// by <see cref="TapeComposition.Compose"/>; that check is the
+/// by <see cref="TapeComposition.Compose(ReadingScale, string?, ImmutableArray{LookupRow})"/>; that check is the
 /// declaration-time gate, and <see cref="Resolve"/> is the resolution-time
 /// read-off against the same derived rows — one source of truth.
 /// </summary>

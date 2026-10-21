@@ -129,6 +129,8 @@ public static class FlightMetricResolution
     /// flight interpretation through here — after this point no consumer can
     /// observe a declared-but-uncaptured referenced metric as a throw.
     /// </summary>
+    /// <param name="entry">The entry whose flights are interpreted.</param>
+    /// <param name="task">The resolved task the entry's flights are scored against.</param>
     /// <param name="declaredInstruments">
     /// The competition's declared set (tape-points-landing-seeds.md WI-3),
     /// resolved against at lookup evaluation (WI-4). Default (empty) is the

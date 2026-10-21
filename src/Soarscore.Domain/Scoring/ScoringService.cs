@@ -102,6 +102,10 @@ public static class ScoringService
     /// entry's subject — <c>entry.CompetitorRef</c>, never the dictionary key,
     /// which under reflights is the entry key (ReflightSelector.EntryKey).
     /// </param>
+    /// <param name="declaredInstruments">
+    /// The competition's declared reading instruments, resolved against at
+    /// lookup evaluation. Default (empty) is a competition that declared none.
+    /// </param>
     public static GroupResult ScoreGroup(
         string groupRef,
         TaskDefinition task,

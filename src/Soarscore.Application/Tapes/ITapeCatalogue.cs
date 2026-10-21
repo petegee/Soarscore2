@@ -41,7 +41,7 @@ public sealed class TapeCatalogue : ITapeCatalogue
 
 /// <summary>
 /// Directory mechanics for the catalogue: every <c>*.json</c> file in
-/// <paramref name="directory"/>, in file-name order, parsed through
+/// the given directory, in file-name order, parsed through
 /// <see cref="TapeIngestion.Options"/> and gated through
 /// <see cref="TapeIntegrity.Check"/>. The view key is the file stem.
 /// </summary>

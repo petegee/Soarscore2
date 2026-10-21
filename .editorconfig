@@ -253,3 +253,10 @@ dotnet_diagnostic.MA0051.severity = none
 # S1117, decided 2026-10-21.)
 dotnet_diagnostic.MA0084.severity = none
 dotnet_diagnostic.S1117.severity = none
+
+# Infrastructure tests: the store-agnostic test bases are generic on the
+# IStoreFixture so each test is written once and run against every backend; their
+# `private static readonly` constants are immutable, so one copy per closed type
+# is harmless. Rider inspection only (no Roslyn rule). (Decided 2026-10-22.)
+[tests/Soarscore.Infrastructure.Tests/**.cs]
+resharper_static_member_in_generic_type_highlighting = none

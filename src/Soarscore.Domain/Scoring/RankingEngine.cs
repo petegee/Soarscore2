@@ -19,14 +19,14 @@ public sealed record ResolvedTieBreakOutcome(
 /// plus the figures the comparator rungs compare against. The only reachable
 /// ranking today is Phases[0]'s (ScoringService's phase loop), so the
 /// qualifying-positions map is always empty in production and every
-/// <see cref="PublishedClassDefinition.QualifyingPosition"/> rung is
+/// <see cref="Soarscore.Domain.PublishedClassDefinition.QualifyingPosition"/> rung is
 /// unreachable end-to-end (story D9) — the engine still implements it
 /// generically, proven by tests that construct the context directly.
 /// </summary>
 /// <param name="Directives">The ranking phase's stated ladder, in order. Empty = the display ladder.</param>
 /// <param name="QualifyingPositions">
 /// CompetitorRef → the competitor's placing in the source phase's ranking, for
-/// <see cref="PublishedClassDefinition.QualifyingPosition"/> rungs. Absent
+/// <see cref="Soarscore.Domain.PublishedClassDefinition.QualifyingPosition"/> rungs. Absent
 /// entries cannot be separated on such a rung (the pair stays tied).
 /// </param>
 /// <param name="Outcomes">

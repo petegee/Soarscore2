@@ -7,7 +7,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property-based tests for <see cref="PhaseDraw.BuildGroups"/> —
+/// Property-based tests for <see cref="PhaseDraw.BuildGroups(ImmutableArray{CompetitorId}, int, int, bool)"/> —
 /// kanban/completed/phase-drawn-steel-thread-plan.md WI-2, the two invariants the
 /// whole draw thread is about. CsCheck, in CompetitionFieldPropertyTests's
 /// model-based style, driving the real pairing algorithm.

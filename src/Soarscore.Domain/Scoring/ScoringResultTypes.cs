@@ -197,7 +197,7 @@ public sealed record PhaseScores(
 
     /// <summary>
     /// The best (max) dropped cell, normalised scale, or 0 when nothing was
-    /// dropped — the <see cref="PublishedClassDefinition.BestDroppedScore"/>
+    /// dropped — the <see cref="Soarscore.Domain.PublishedClassDefinition.BestDroppedScore"/>
     /// comparator's per-phase figure. The max dropped CELL, not the sum (D4):
     /// F3K.10.2's "the best dropped score" is explicit, and with plural drops
     /// max(a,b) need not order like a+b — which is exactly where this key
@@ -265,7 +265,7 @@ public sealed record FinalCompetitorScore(
 
 /// <summary>
 /// One tie group whose next unevaluated rung is operational or
-/// <see cref="PublishedClassDefinition.UndefinedRequiresRuling"/> — the class
+/// <see cref="Soarscore.Domain.PublishedClassDefinition.UndefinedRequiresRuling"/> — the class
 /// policy requires contest flow to act (fly the round / fly-off / classification
 /// rounds) or the CD to rule, and the engine has not resolved anything (D5).
 /// The group's places are already shared; this is the read-side annotation that

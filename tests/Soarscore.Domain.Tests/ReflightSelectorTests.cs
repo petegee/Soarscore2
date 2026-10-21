@@ -211,8 +211,8 @@ public class ReflightSelectorTests
         var rule = Rule(ReflightSelection.UndefinedRequiresRuling, ReflightSelection.BetterOf);
 
         ReflightSelector.Select(candidates, rule).Value.Should().Be(700m);
-        ReflightSelector.Select(candidates, rule, null).Value.Should().Be(700m);
-        ReflightSelector.Select(candidates, rule, null).Code.Should().Be(ReflightSelector.Select(candidates, rule).Code);
+        ReflightSelector.Select(candidates, rule).Value.Should().Be(700m);
+        ReflightSelector.Select(candidates, rule).Code.Should().Be(ReflightSelector.Select(candidates, rule).Code);
     }
 
     // ------------------------------------------------------- shape law

@@ -13,7 +13,7 @@ namespace Soarscore.Domain.Tests;
 /// <summary>
 /// <para>The minimum-score-floor story's pins (kanban/completed/minimum-score-floor.md WI-5):
 /// a task-round score floors at zero exactly where the task's
-/// <see cref="FloorAtZero"/> datum states it — the rulebook-stated route
+/// <c>FloorAtZero</c> datum states it — the rulebook-stated route
 /// (F5J 5.5.11.12 f; NZ.7.8(c)(iv)), never an engine policy.</para>
 /// <para>The three facts the story names:
 /// (a) a task with the datum floors a negative sum to 0 and leaves a

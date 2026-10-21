@@ -370,7 +370,7 @@ public class ProtectScoringTeamDecideTests
         var (competition, competitors) = UndrawnF3J();
         (competition, var teamRef) = WithScoringTeam(competition, "Kahu");
         competition = WithMembers(competition, teamRef, competitors[0]);
-        (competition, var manualGroup) = WithProtectionGroup(competition, "Helpers");
+        (competition, var manualGroup) = WithProtectionGroup(competition);
 
         var added = competition.AddProtectionGroupMember(competitors[0], manualGroup, At);
         competition = competition.Apply(added.Value);

@@ -175,7 +175,7 @@ public class TeamsDecideTests
     public void DefineProtectionGroup_with_a_taken_name_fails_with_a_stable_code_case_insensitively()
     {
         var (competition, _) = UndrawnF3J();
-        (competition, _) = WithProtectionGroup(competition, "Helpers");
+        (competition, _) = WithProtectionGroup(competition);
 
         var result = competition.DefineProtectionGroup(ProtectionGroupId.New(), "HELPERS", At);
 
@@ -254,7 +254,7 @@ public class TeamsDecideTests
     public void AssignScoringTeamMembership_naming_a_different_team_while_assigned_fails_with_a_stable_code()
     {
         var (competition, competitors) = UndrawnF3J();
-        (competition, var firstTeam) = WithScoringTeam(competition, "Eagles");
+        (competition, var firstTeam) = WithScoringTeam(competition);
         (competition, var secondTeam) = WithScoringTeam(competition, "Kestrels");
 
         var assigned = competition.AssignScoringTeamMembership(competitors[0], firstTeam, true, At);
@@ -344,7 +344,7 @@ public class TeamsDecideTests
         // Multi-group membership is allowed and expected (owner decision 3) —
         // only a duplicate of THIS group is refused.
         var (competition, competitors) = UndrawnF3J();
-        (competition, var firstGroup) = WithProtectionGroup(competition, "Helpers");
+        (competition, var firstGroup) = WithProtectionGroup(competition);
         (competition, var secondGroup) = WithProtectionGroup(competition, "Juniors");
 
         var first = competition.AddProtectionGroupMember(competitors[0], firstGroup, At);

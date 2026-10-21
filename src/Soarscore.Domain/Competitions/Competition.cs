@@ -1253,7 +1253,7 @@ public sealed record Competition
     /// <summary>
     /// The pairing checks shared by declaration and correction: names, metric
     /// declared and numeric, and every lookup over the metric composable with
-    /// the tape through WI-1's <see cref="TapeComposition.Compose"/> — the
+    /// the tape through WI-1's <see cref="TapeComposition.Compose(ReadingScale, MetricDefinition, LookupTerm)"/> — the
     /// same function scoring will resolve through (WI-4), so a refused pairing
     /// can never reach scoring in any form. First defect wins: declaration-time
     /// refusal is actionable per pairing, not a batch report. A refused
@@ -3432,7 +3432,9 @@ public sealed record Competition
     /// one advisory per withdrawn non-member so the client can explain them
     /// (D4). The whole command is refused while any live phase exists (D5).
     /// </summary>
+    /// <param name="teamRef">The scoring team whose live members are protected.</param>
     /// <param name="newGroupId">Minted by the handler; used only when there is no linked group yet.</param>
+    /// <param name="at">When the command is applied; stamped on every emitted event.</param>
     public Result<ProtectScoringTeamDecision> ProtectScoringTeam(
         ScoringTeamId teamRef, ProtectionGroupId newGroupId, DateTimeOffset at)
     {

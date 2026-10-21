@@ -191,7 +191,7 @@ public sealed class ReflightingForAMissedRoundSteps
         this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client,
             "/open-entry",
-            new OpenEntry(this.competitionId, 0, roundOrdinal, 1, group.Id, this.makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, null));
+            new OpenEntry(this.competitionId, 0, roundOrdinal, 1, group.Id, this.makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal));
     }
 
     [When("^the CD attempts to open an original entry for the drawn pilot into the other group$")]

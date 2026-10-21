@@ -37,7 +37,7 @@ public abstract record ClassDefinitionEvent : IDomainEvent
 /// The terminal step of ingestion (LADR-0002 §4). <see cref="ContentHash"/> is
 /// this stream's business identity — the full SHA-256 hex digest over the
 /// canonical serialisation (ADR-0002 §5), computed by
-/// <see cref="ClassDefinitionHashing"/>. Carried on the event, not just implied
+/// <c>ClassDefinitionHashing</c>. Carried on the event, not just implied
 /// by the stream key, because Infrastructure's Marten stream key here is a
 /// derived Guid (see ClassDefinitionStreamId), and the true identity must not
 /// depend on that derivation surviving unchanged.

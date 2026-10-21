@@ -178,7 +178,7 @@ public class TapeCaptureHandlerTests
         // Explicit clear back to none: a distance again.
         var cleared = await amendHandler.HandleAsync(
             new AmendMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(3.33m),
-                "was taped after all", "the scorer", null, ChangeInstrument: true), ct);
+                "was taped after all", "the scorer", ChangeInstrument: true), ct);
         cleared.IsSuccess.Should().BeTrue();
         var clearAmendment = store.Streams[entryId.Value].OfType<MeasurementAmended>().Last().Amendment;
         clearAmendment.Instrument.Should().BeNull();

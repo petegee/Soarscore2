@@ -85,7 +85,7 @@ internal static class EndpointRouteBuilderExtensions
     private static void WithResults<TResult>(RouteHandlerBuilder builder)
     {
         builder
-            .Produces<TResult>(StatusCodes.Status200OK)
+            .Produces<TResult>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)

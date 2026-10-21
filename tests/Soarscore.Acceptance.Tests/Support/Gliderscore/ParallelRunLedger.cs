@@ -96,7 +96,7 @@ public sealed record ParallelRunParameterBinding(string Parameter, decimal Value
 
 /// <summary>
 /// One seed-declared metric the foil never recorded, and the value it resolves
-/// to when unrecorded. <paramref name="resolved"/> is the seed-declared
+/// to when unrecorded. <paramref name="Resolved"/> is the seed-declared
 /// whenNotRecorded value the engine resolves (P1), serialised verbatim —
 /// a Flag as a JSON boolean, a Number as a JSON number — so both shapes the
 /// metric-absence machinery declares stay expressible. The comparator verifies
@@ -124,10 +124,10 @@ public sealed record ParallelRunDerivedMetric(
     string Justification);
 
 /// <summary>
-/// One declared reading instrument: the harness-chosen <paramref name="instrument"/>
-/// name the captures cite, the <paramref name="metric"/> it was read against,
-/// the <paramref name="tapeSlug"/> (TapeCorpus stem) whose scale was
-/// snapshotted into the declaration, and the <paramref name="clause"/> — the
+/// One declared reading instrument: the harness-chosen <paramref name="Instrument"/>
+/// name the captures cite, the <paramref name="Metric"/> it was read against,
+/// the <paramref name="TapeSlug"/> (TapeCorpus stem) whose scale was
+/// snapshotted into the declaration, and the <paramref name="Clause"/> — the
 /// rule authority for that scale (e.g. NZ.2.4.4).
 /// </summary>
 public sealed record ParallelRunDeclaredInstrument(
@@ -142,8 +142,8 @@ public sealed record ParallelRunDeclaredInstrument(
 /// scope in provenance exactly like the scored window — GS persists cells the
 /// seed-run can never produce (its phantom rows the draw derivation drops), and
 /// undeclared they would surface as spurious "never compared" mismatches.
-/// <paramref name="pilotNo"/> is a number or "*" (any pilot in the group), and
-/// <paramref name="reason"/> rides unverified — the ledger review covers its
+/// <paramref name="PilotNo"/> is a number or "*" (any pilot in the group), and
+/// <paramref name="Reason"/> rides unverified — the ledger review covers its
 /// honesty, exactly like the provenance notes.
 /// </summary>
 public sealed record ParallelRunExcludedCell(

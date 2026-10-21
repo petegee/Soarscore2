@@ -151,7 +151,7 @@ public class DrawPhaseHandlerTests
         SeedRegisteredCompetitors(store, competitionId, 12, startingVersion: 1);
         var handler = new DrawPhaseHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
-        var result = await handler.HandleAsync(new DrawPhase(competitionId, 3, null), TestContext.Current.CancellationToken);
+        var result = await handler.HandleAsync(new DrawPhase(competitionId, 3), TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
     }
