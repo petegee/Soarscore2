@@ -53,7 +53,7 @@ public class MultiTaskRoundQueryTests
             {
                 Definition = definition,
                 SourceClassId = "content-hash-synthetic",
-                SourceVersion = definition.Version!,
+                SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
         store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();

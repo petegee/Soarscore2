@@ -14,7 +14,6 @@ using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 
-using Soarscore.Application.Tests.Common;
 
 namespace Soarscore.Application.Tests.Common.Competitions;
 
@@ -55,20 +54,20 @@ internal sealed class FakeEventStore : IEventStore
 
         // WI-4: record the actor per appended event so the fake round-trips it
         // through RecordedEvent like a real store does.
-        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
-        actors.AddRange(events.Select(_ => actor));
-        this.actors[streamId] = actors;
+        var streamActors = this.actors.GetValueOrDefault(streamId) ?? [];
+        streamActors.AddRange(events.Select(_ => actor));
+        this.actors[streamId] = streamActors;
 
-        return Task.FromResult(Result<long>.Success((long)updated.Count));
+        return Task.FromResult(Result<long>.Success(updated.Count));
     }
 
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId, long fromVersion, CancellationToken cancellationToken = default)
     {
         var stream = this.streams.GetValueOrDefault(streamId) ?? [];
-        var actors = this.actors.GetValueOrDefault(streamId) ?? [];
+        var streamActors = this.actors.GetValueOrDefault(streamId) ?? [];
         IReadOnlyList<RecordedEvent> slice = [.. stream
-            .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e, FakeRecordedAt.Of(index)))
+            .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, streamActors.ElementAtOrDefault(index), e, FakeRecordedAt.Of(index)))
             .Skip((int)fromVersion)];
         return Task.FromResult(Result<IReadOnlyList<RecordedEvent>>.Success(slice));
     }

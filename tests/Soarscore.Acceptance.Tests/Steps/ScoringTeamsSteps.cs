@@ -156,7 +156,7 @@ public sealed class ScoringTeamsSteps
     // their contribution eligibility. The defending-champion row — competitor
     // 1, contributes no — is the story's shape: they fly alongside the
     // Harriers, fastest of anyone, and never count toward the Harriers' total.
-    [Given(@"^the scoring teams are defined with these memberships$")]
+    [Given("^the scoring teams are defined with these memberships$")]
     public async Task GivenTheScoringTeamsAreDefinedWithTheseMemberships(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -182,7 +182,7 @@ public sealed class ScoringTeamsSteps
         }
     }
 
-    [Given(@"^team classification is enabled with the bestThreeScoreSum method$")]
+    [Given("^team classification is enabled with the bestThreeScoreSum method$")]
     public async Task GivenTeamClassificationIsEnabledWithTheBestThreeScoreSumMethod()
     {
         // The command carries enabled + by only: the MVP's closed method
@@ -218,26 +218,26 @@ public sealed class ScoringTeamsSteps
     }
 
     [Given(@"^the preliminary phase is drawn for (\d+) rounds and accepted$")]
-    public async Task GivenThePreliminaryPhaseIsDrawnForRoundsAndAccepted(int rounds)
+    public async Task GivenThePreliminaryPhaseIsDrawnForRoundsAndAccepted(int roundCount)
     {
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, roundCount));
         // D4: flying starts at acceptance, not at the draw.
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
-        this.rounds = rounds;
+        this.rounds = roundCount;
     }
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the first six scores trickle in, round 2's before round 1's$")]
+    [When("^the first six scores trickle in, round 2's before round 1's$")]
     public async Task WhenTheFirstSixScoresTrickleIn() => await TrickleInAsync(FirstSix);
 
-    [When(@"^nine more trickle in, still skipping across rounds$")]
+    [When("^nine more trickle in, still skipping across rounds$")]
     public async Task WhenNineMoreTrickleIn() => await TrickleInAsync(NextNine);
 
-    [When(@"^the last nine trickle in, completing the field$")]
+    [When("^the last nine trickle in, completing the field$")]
     public async Task WhenTheLastNineTrickleIn() => await TrickleInAsync(LastNine);
 
-    [When(@"^the contest director closes the flown rounds and finalises the competition$")]
+    [When("^the contest director closes the flown rounds and finalises the competition$")]
     public async Task WhenTheContestDirectorClosesTheFlownRoundsAndFinalisesTheCompetition()
     {
         // F5J's validity gate counts rounds "flown to a result" — a round is
@@ -261,13 +261,13 @@ public sealed class ScoringTeamsSteps
     // names the violations instead of refusing the draw. The CD reads this
     // and accepts anyway — the diagnostics exist for exactly that decision.
     [Then(@"^the protection diagnostics name the paired competitors in all (\d+) rounds$")]
-    public async Task ThenTheProtectionDiagnosticsNameThePairedCompetitorsInAllRounds(int rounds)
+    public async Task ThenTheProtectionDiagnosticsNameThePairedCompetitorsInAllRounds(int roundCount)
     {
         var view = await ApiClient.GetAsync<DrawProtectionDiagnosticsView>(
             Client, new Uri($"/draw-diagnostics?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
-        view.Violations.Should().HaveCount(rounds);
-        view.Violations.Select(v => v.RoundOrdinal).Should().Equal(Enumerable.Range(1, rounds));
+        view.Violations.Should().HaveCount(roundCount);
+        view.Violations.Select(v => v.RoundOrdinal).Should().Equal(Enumerable.Range(1, roundCount));
 
         foreach (var violation in view.Violations)
         {
@@ -282,7 +282,7 @@ public sealed class ScoringTeamsSteps
     // The NFR-4 checkpoint: standings exist and are exactly the
     // classification of whatever the leaderboard holds right now — partial
     // rounds, partial teams, members still scoreless, nothing gated.
-    [Then(@"^the team standings derive correctly from those partial scores$")]
+    [Then("^the team standings derive correctly from those partial scores$")]
     public async Task ThenTheTeamStandingsDeriveCorrectlyFromThosePartialScores()
     {
         var leaderboard = await LeaderboardAsync();
@@ -301,7 +301,7 @@ public sealed class ScoringTeamsSteps
         harriers.Contributors.Should().NotContain(c => c.CompetitorRef == champion);
     }
 
-    [Then(@"^every standings read (?:so far|after every capture) has matched the scores present at its moment$")]
+    [Then("^every standings read (?:so far|after every capture) has matched the scores present at its moment$")]
     public void ThenEveryStandingsReadHasMatchedTheScoresPresentAtItsMoment()
     {
         this.snapshots.Should().NotBeEmpty();
@@ -324,7 +324,7 @@ public sealed class ScoringTeamsSteps
     // competitor 1's 500 — this file's header) and the full classification
     // evidence on top of it. The independent re-derivation runs here too, so
     // the literal pins and the oracle hold each other honest.
-    [Then(@"^the finished standings carry the full evidence, contributors and tie-breaks included$")]
+    [Then("^the finished standings carry the full evidence, contributors and tie-breaks included$")]
     public async Task ThenTheFinishedStandingsCarryTheFullEvidence()
     {
         var leaderboard = await LeaderboardAsync();
@@ -394,7 +394,7 @@ public sealed class ScoringTeamsSteps
     // (the standings query's declared section — no general finalisation read
     // surface exists): field-for-field equal to the derived standings at that
     // moment, and the derivation itself undisturbed by the declaration.
-    [Then(@"^the declared team results equal the derived standings at that moment$")]
+    [Then("^the declared team results equal the derived standings at that moment$")]
     public async Task ThenTheDeclaredTeamResultsEqualTheDerivedStandingsAtThatMoment()
     {
         var standings = await StandingsAsync();

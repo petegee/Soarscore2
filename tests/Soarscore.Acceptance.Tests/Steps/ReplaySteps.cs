@@ -28,7 +28,7 @@ public sealed partial class ReplaySteps
 
     // ----------------------------------------------------------------- Given
 
-    [Given(@"^the fixture corpus manifest$")]
+    [Given("^the fixture corpus manifest$")]
     public static void GivenTheFixtureCorpusManifest()
     {
         // Proves the loader can find tests/GliderscoreFixtures and read the
@@ -74,40 +74,40 @@ public sealed partial class ReplaySteps
 
     // ------------------------------------------------------------------ Then
 
-    [Then(@"^every raw flight score matches the fixture oracle exactly$")]
+    [Then("^every raw flight score matches the fixture oracle exactly$")]
     public void ThenEveryRawFlightScoreMatchesExactly()
     {
-        var report = Report();
+        var replayReport = Report();
 
-        report.RawMismatches.Should().BeEmpty(
+        replayReport.RawMismatches.Should().BeEmpty(
             $"grain 1 (raw, pre-normalisation vs GS RawScore) must match with no tolerance; "
-            + $"compared {report.RawCellsCompared} of {report.OracleCells} oracle cells."
-            + $"{Environment.NewLine}{report.DiffTable()}");
+            + $"compared {replayReport.RawCellsCompared} of {replayReport.OracleCells} oracle cells."
+            + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^every normalised round score matches the fixture oracle exactly$")]
+    [Then("^every normalised round score matches the fixture oracle exactly$")]
     public void ThenEveryNormalisedRoundScoreMatchesExactly()
     {
-        var report = Report();
+        var replayReport = Report();
 
-        report.NormalisedMismatches.Should().BeEmpty(
+        replayReport.NormalisedMismatches.Should().BeEmpty(
             $"grain 2 (normalised, /task-round-result vs GS NormalisedScore) must match with no tolerance; "
-            + $"compared {report.NormalisedCellsCompared} of {report.OracleCells} oracle cells."
-            + $"{Environment.NewLine}{report.DiffTable()}");
+            + $"compared {replayReport.NormalisedCellsCompared} of {replayReport.OracleCells} oracle cells."
+            + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^the final ranking matches the fixture oracle exactly$")]
+    [Then("^the final ranking matches the fixture oracle exactly$")]
     public void ThenTheFinalRankingMatchesExactly()
     {
-        var report = Report();
+        var replayReport = Report();
 
-        report.RankingMismatches.Should().BeEmpty(
+        replayReport.RankingMismatches.Should().BeEmpty(
             $"grain 3 (ranking, /competition-result placings vs the oracle rank strings) must match "
-            + $"for all {report.RankingPilotsCompared} pilots."
-            + $"{Environment.NewLine}{report.DiffTable()}");
+            + $"for all {replayReport.RankingPilotsCompared} pilots."
+            + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^the final snapshot totals match the round-6 oracle exactly$")]
+    [Then("^the final snapshot totals match the round-6 oracle exactly$")]
     public void ThenTheFinalSnapshotTotalsMatchExactly(Table expectedTotals)
     {
         ArgumentNullException.ThrowIfNull(expectedTotals);
@@ -123,7 +123,7 @@ public sealed partial class ReplaySteps
                 Total: decimal.Parse(row["total"], System.Globalization.CultureInfo.InvariantCulture)))
             .ToList();
 
-        var oracle = Fixture!.ExpectedResult;
+        var oracle = Fixture.ExpectedResult;
 
         oracle.Totals.Should().NotBeNull(
             $"{Fixture.Slug}'s scenario pins snapshot totals, so the fixture must declare them.");
@@ -132,16 +132,16 @@ public sealed partial class ReplaySteps
             pinned.Select(p => (p.Pilot, p.Total)),
             $"{Fixture.Slug}'s declared totals must equal exactly the {pinned.Count} total(s) the scenario pins.");
 
-        var report = Report();
+        var replayReport = Report();
 
-        report.RankingMismatches
+        replayReport.RankingMismatches
             .Where(m => m.Grain == "total")
             .Should().BeEmpty(
                 $"the final snapshot totals must match the round-6 oracle exactly for {Fixture.Slug}."
-                + $"{Environment.NewLine}{report.DiffTable()}");
+                + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^the ranked population holds exactly those five pilots with pilot 88 recorded as zero-only unranked$")]
+    [Then("^the ranked population holds exactly those five pilots with pilot 88 recorded as zero-only unranked$")]
     public void ThenTheRankedPopulationHoldsExactlyThoseFivePilots()
     {
         // gs_01 — the population pin beside the totals pin: the ranked set is
@@ -149,7 +149,7 @@ public sealed partial class ReplaySteps
         // an explicit declared fact (registered, never flew, zero-only),
         // never a dropped registration or a silent extra. Any other extra or
         // missing ranked competitor fails in the ranking grain.
-        var oracle = Fixture!.ExpectedResult;
+        var oracle = Fixture.ExpectedResult;
 
         oracle.Ranks.Should().HaveCount(5,
             $"{Fixture.Slug}'s snapshot ranks exactly five pilots (places 1–5).");
@@ -172,32 +172,32 @@ public sealed partial class ReplaySteps
             [7, 8, 9, 10],
             "rounds 7–10 are disclosed excluded — archived placeholder stubs with no comparison claimed.");
 
-        var report = Report();
+        var replayReport = Report();
 
-        report.RankingMismatches.Should().BeEmpty(
+        replayReport.RankingMismatches.Should().BeEmpty(
             $"the ranked population must hold exactly for {Fixture.Slug}."
-            + $"{Environment.NewLine}{report.DiffTable()}");
+            + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^only the six scored rounds are compared over the intact ten-round source$")]
+    [Then("^only the six scored rounds are compared over the intact ten-round source$")]
     public void ThenOnlyTheSixScoredRoundsAreCompared()
     {
         // gs_01 — the window pin: the ten-round source record stays intact
         // (55 oracle cells) while exactly the six scored rounds compare (35
         // cells per grain: 30 flown plus pilot 88's five flight-less zeros).
         // Rounds 7–10 claim no comparison for any unrun cell.
-        var report = Report();
+        var replayReport = Report();
 
-        report.OracleCells.Should().Be(55,
+        replayReport.OracleCells.Should().Be(55,
             "the ten-round source record stays intact — no oracle cell is trimmed to fit.");
 
-        report.RawCellsCompared.Should().Be(35,
+        replayReport.RawCellsCompared.Should().Be(35,
             "grain 1 compares exactly the six scored rounds' cells.");
-        report.NormalisedCellsCompared.Should().Be(35,
+        replayReport.NormalisedCellsCompared.Should().Be(35,
             "grain 2 compares exactly the six scored rounds' cells.");
     }
 
-    [Then(@"^the complete result oracle matches exactly$")]
+    [Then("^the complete result oracle matches exactly$")]
     public void ThenTheCompleteResultOracleMatchesExactly()
     {
         // gs_02_complete-result-oracles.md — the acceptance witness beside the
@@ -208,7 +208,7 @@ public sealed partial class ReplaySteps
         // riding the ranking remainder under their own grain names) are
         // empty. Places/population ride the ranking step above; conservation
         // stays the independent internal check in the step below.
-        var oracle = Fixture!.ExpectedResult;
+        var oracle = Fixture.ExpectedResult;
 
         oracle.ScoredWindow.Should().NotBeNull(
             $"{Fixture.Slug} must declare its included scoring window.");
@@ -245,16 +245,16 @@ public sealed partial class ReplaySteps
         oracle.Discards!.Select(d => d.PilotNo).Should().BeEquivalentTo(ranked,
             "discards must cover exactly the ranked population (zero-only pilots carry no discard assertion).");
 
-        var report = Report();
+        var replayReport = Report();
 
-        report.RankingMismatches
+        replayReport.RankingMismatches
             .Where(m => m.Grain is "total" or "preDrop" or "penalty" or "discard")
             .Should().BeEmpty(
                 $"the complete result oracle must match exactly for {Fixture.Slug}."
-                + $"{Environment.NewLine}{report.DiffTable()}");
+                + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^kept normalised cells minus dropped cells and aggregate penalties conserve into every final score$")]
+    [Then("^kept normalised cells minus dropped cells and aggregate penalties conserve into every final score$")]
     public void ThenKeptNormalisedCellsConserveIntoEveryFinalScore()
     {
         // WI-5 self-check 2 — per competitor: Σ our grain-2 normalised cells −
@@ -262,15 +262,15 @@ public sealed partial class ReplaySteps
         // the /competition-result Score, exactly (Comparator.CheckConservation
         // states it fully). Catches a silently dropped replay slot or a
         // pilot→competitor mapping slip masquerading as a scoring diff.
-        var report = Report();
+        var replayReport = Report();
 
-        report.ConservationBreaks.Should().BeEmpty(
+        replayReport.ConservationBreaks.Should().BeEmpty(
             $"conservation must hold exactly for every competitor of {Fixture.Slug}; "
-            + $"{report.ConservationBreaks.Count} competitor(s) broke the identity."
-            + $"{Environment.NewLine}{report.ConservationTable()}");
+            + $"{replayReport.ConservationBreaks.Count} competitor(s) broke the identity."
+            + $"{Environment.NewLine}{replayReport.ConservationTable()}");
     }
 
-    [Then(@"^the derived team standings match the fixture's team semantics exactly$")]
+    [Then("^the derived team standings match the fixture's team semantics exactly$")]
     public void ThenTheDerivedTeamStandingsMatchExactly()
     {
         // teams-mvp.md WI-9 — the team grain: where the fixture declared team
@@ -280,14 +280,14 @@ public sealed partial class ReplaySteps
         // evidence, member states, order, shared places). No ledger entry ever
         // excuses this grain — where the fixture's method differs, the
         // comparison does not run (T1), so a mismatch is a defect.
-        var report = Report();
+        var replayReport = Report();
 
-        report.TeamGrainMismatches.Should().BeEmpty(
-            $"the team grain must match exactly for all {report.TeamsCompared} standing(s) of {Fixture.Slug}."
-            + $"{Environment.NewLine}{report.DiffTable()}");
+        replayReport.TeamGrainMismatches.Should().BeEmpty(
+            $"the team grain must match exactly for all {replayReport.TeamsCompared} standing(s) of {Fixture.Slug}."
+            + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^the GS team ladder is reproduced exactly$")]
+    [Then("^the GS team ladder is reproduced exactly$")]
     public void ThenTheGsTeamLadderIsReproducedExactly(Table expectedLadder)
     {
         ArgumentNullException.ThrowIfNull(expectedLadder);
@@ -300,7 +300,7 @@ public sealed partial class ReplaySteps
         // compared exactly that many standings (count-pinned like the ledger
         // step), and its remainder must be empty. Counted pilots compare as a
         // set, never GS's trim order — the grain's own semantics.
-        var report = Report();
+        var replayReport = Report();
 
         var pinned = expectedLadder.Rows
             .Select(row => (
@@ -313,7 +313,7 @@ public sealed partial class ReplaySteps
                     .ToList()))
             .ToList();
 
-        Fixture!.ExpectedTeams.Should().NotBeNull(
+        Fixture.ExpectedTeams.Should().NotBeNull(
             $"{Fixture.Slug}'s scenario pins the GS team ladder, so the fixture must carry expected-teams.json.");
 
         var oracle = Fixture.ExpectedTeams!;
@@ -333,7 +333,7 @@ public sealed partial class ReplaySteps
             oracleStanding.Should().NotBeNull(
                 $"{Fixture.Slug}'s GS ladder names no standing for team {team}.");
 
-            oracleStanding!.Rank.Should().Be(rank,
+            oracleStanding.Rank.Should().Be(rank,
                 $"team {team}'s GS rank must match the scenario's pin exactly.");
 
             oracleStanding.TeamScore.Should().Be(teamScore,
@@ -343,27 +343,27 @@ public sealed partial class ReplaySteps
                 $"team {team}'s counted pilots must match the scenario's pin (a set, never GS's trim order).");
         }
 
-        report.LadderStandingsCompared.Should().Be(pinned.Count,
+        replayReport.LadderStandingsCompared.Should().Be(pinned.Count,
             $"the WI-1D GS team-ladder grain must compare exactly the {pinned.Count} standing(s) the scenario pins "
-            + $"for {Fixture.Slug}." + $"{Environment.NewLine}{report.DiffTable()}");
+            + $"for {Fixture.Slug}." + $"{Environment.NewLine}{replayReport.DiffTable()}");
 
-        report.TeamGrainMismatches.Should().BeEmpty(
+        replayReport.TeamGrainMismatches.Should().BeEmpty(
             $"the GS team ladder must be reproduced exactly for {Fixture.Slug}."
-            + $"{Environment.NewLine}{report.DiffTable()}");
+            + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
 
-    [Then(@"^the fixture carries no ledgered divergences$")]
+    [Then("^the fixture carries no ledgered divergences$")]
     public void ThenTheFixtureCarriesNoLedgeredDivergences()
     {
         // D6: the ledger starts EMPTY and an entry lands only after human
         // triage. For this steel thread nothing may be excused — if this fails,
         // someone ledgered a real mismatch to get green.
-        Fixture!.Divergences.Should().BeEmpty(
+        Fixture.Divergences.Should().BeEmpty(
             $"{Fixture.Slug} is expected to match EXACTLY everywhere; "
             + "a populated ledger means a divergence was accepted without triage.");
     }
 
-    [Then(@"^every ledgered divergence cites an arithmetic-story divergence ID$")]
+    [Then("^every ledgered divergence cites an arithmetic-story divergence ID$")]
     public void ThenEveryLedgeredDivergenceCitesAnArithmeticStoryId()
     {
         // D6's ledger schema: every reason cites resolve-gliderscore-scoring-
@@ -409,7 +409,7 @@ public sealed partial class ReplaySteps
         // NbrForTeamScore under UseTeams=false (f3j-international-flyoff) is
         // not a divergence. Individual grains are unaffected either way:
         // team membership is not an input to any individual score.
-        var unattributed = Fixture!.Divergences
+        var unattributed = Fixture.Divergences
             .Where(d => !TriageCitationPattern().IsMatch(d.Reason))
             .ToList();
 
@@ -418,7 +418,7 @@ public sealed partial class ReplaySteps
             + $"{Fixture.Slug} carries {unattributed.Count} without one.");
     }
 
-    [Then(@"^the fixture's float32 persist-cast witness property holds over its scored normalised cells$")]
+    [Then("^the fixture's float32 persist-cast witness property holds over its scored normalised cells$")]
     public void ThenTheFixtureSFloat32PersistCastWitnessPropertyHoldsOverItsScoredNormalisedCells()
     {
         // nz-fixture-replay-scenarios.md D6 — the G4 comparator-property step,
@@ -440,7 +440,7 @@ public sealed partial class ReplaySteps
         const int expectedScoredCells = 162;
         const int expectedCastResidue = 99;
 
-        var scored = Fixture!.ExpectedScores.Scores.Values
+        var scored = Fixture.ExpectedScores.Scores.Values
             .Where(cell => cell.NormalisedScore != 0m)
             .ToList();
 
@@ -483,7 +483,7 @@ public sealed partial class ReplaySteps
         // them so the exact-grain assertions above prove everything ELSE is
         // exact. This step pins the ledger to its reviewed size, so entries
         // cannot silently grow.
-        Fixture!.Divergences.Should().HaveCount(expected,
+        Fixture.Divergences.Should().HaveCount(expected,
             $"{Fixture.Slug}'s committed ledger was triaged at {expected} entries; "
             + "a different count means the fixture data or the ledger changed without re-triage.");
     }

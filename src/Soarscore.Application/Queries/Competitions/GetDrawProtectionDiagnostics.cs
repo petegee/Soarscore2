@@ -29,7 +29,7 @@ public sealed record DrawProtectionViolationView(
     int RoundOrdinal,
     int TaskRoundOrdinal,
     int GroupOrdinal,
-    /// <summary>The pair, in ProtectedPair's canonical order (smaller id first).</summary>
+    // The pair, in ProtectedPair's canonical order (smaller id first).
     CompetitorId CompetitorA,
     CompetitorId CompetitorB);
 

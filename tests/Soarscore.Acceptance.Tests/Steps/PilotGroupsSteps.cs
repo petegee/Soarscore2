@@ -60,7 +60,7 @@ public sealed class PilotGroupsSteps
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^Pete has registered three pilots$")]
+    [Given("^Pete has registered three pilots$")]
     public async Task GivenPeteHasRegisteredThreePilots()
     {
         this.slug = Guid.NewGuid().ToString("N");
@@ -87,25 +87,25 @@ public sealed class PilotGroupsSteps
         this.createdGroups.Add(this.groupId);
     }
 
-    [When(@"^Pete creates a second group with the same name$")]
+    [When("^Pete creates a second group with the same name$")]
     public async Task WhenPeteCreatesASecondGroupWithTheSameName() =>
         this.response = await AuthApi.PostAsync(
             PeteToken, "/create-pilot-group",
             new CreatePilotGroup($"NZ pilots {this.slug}", []));
 
-    [When(@"^Pete adds an unregistered person to the group$")]
+    [When("^Pete adds an unregistered person to the group$")]
     public async Task WhenPeteAddsAnUnregisteredPersonToTheGroup() =>
         this.response = await AuthApi.PostAsync(
             PeteToken, "/add-pilot-group-member",
             new AddPilotGroupMember(this.groupId, PersonId.New()));
 
-    [When(@"^Pete adds a member who is already in the group$")]
+    [When("^Pete adds a member who is already in the group$")]
     public async Task WhenPeteAddsAMemberWhoIsAlreadyInTheGroup() =>
         this.response = await AuthApi.PostAsync(
             PeteToken, "/add-pilot-group-member",
             new AddPilotGroupMember(this.groupId, this.pilots[0]));
 
-    [When(@"^Pete removes a person who is not a member of the group$")]
+    [When("^Pete removes a person who is not a member of the group$")]
     public async Task WhenPeteRemovesAPersonWhoIsNotAMemberOfTheGroup() =>
         this.response = await AuthApi.PostAsync(
             PeteToken, "/remove-pilot-group-member",
@@ -120,7 +120,7 @@ public sealed class PilotGroupsSteps
         this.response.EnsureSuccessStatusCode();
     }
 
-    [When(@"^Pete builds an F5J competition field from the group$")]
+    [When("^Pete builds an F5J competition field from the group$")]
     public async Task WhenPeteBuildsAnF5JCompetitionFieldFromTheGroup()
     {
         var contentHash = await AuthApi.PostCommandAsync<string>(
@@ -145,7 +145,7 @@ public sealed class PilotGroupsSteps
         }
     }
 
-    [When(@"^Pete deletes the group$")]
+    [When("^Pete deletes the group$")]
     public async Task WhenPeteDeletesTheGroup()
     {
         this.response = await AuthApi.PostAsync(
@@ -155,7 +155,7 @@ public sealed class PilotGroupsSteps
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the picker lists exactly one group with two members$")]
+    [Then("^the picker lists exactly one group with two members$")]
     public async Task ThenThePickerListsExactlyOneGroupWithTwoMembers()
     {
         var groups = await AuthApi.ReadAsync<List<PilotGroupSummary>>(
@@ -179,7 +179,7 @@ public sealed class PilotGroupsSteps
         (await AuthApi.ProblemTitleAsync(this.response)).Should().Be(code);
     }
 
-    [Then(@"^the group reads back with its new name and two members$")]
+    [Then("^the group reads back with its new name and two members$")]
     public async Task ThenTheGroupReadsBackWithItsNewNameAndTwoMembers()
     {
         var view = await AuthApi.ReadAsync<PilotGroupView>(
@@ -191,7 +191,7 @@ public sealed class PilotGroupsSteps
         view.Members.Select(m => m.Name).Should().Equal("Pilot Groups 1", "Pilot Groups 2");
     }
 
-    [Then(@"^the competition field holds exactly those two persons, numbered$")]
+    [Then("^the competition field holds exactly those two persons, numbered$")]
     public async Task ThenTheCompetitionFieldHoldsExactlyThoseTwoPersonsNumbered()
     {
         var view = await AuthApi.ReadAsync<CompetitionView>(
@@ -201,7 +201,7 @@ public sealed class PilotGroupsSteps
         view.Competition.Competitors.Select(c => c.CompetitorNumber).Should().Equal(1, 2);
     }
 
-    [Then(@"^the competition payload contains no group reference$")]
+    [Then("^the competition payload contains no group reference$")]
     public async Task ThenTheCompetitionPayloadContainsNoGroupReference()
     {
         var body = await (await AuthApi.GetAsync(PeteToken, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute)))
@@ -218,13 +218,13 @@ public sealed class PilotGroupsSteps
     [Then(@"^the group reads back as pilotGroup\.notFound$")]
     public async Task ThenTheGroupReadsBackAsNotFound()
     {
-        var response = await AuthApi.GetAsync(PeteToken, new Uri($"/pilot-group?id={this.groupId.Value}", UriKind.RelativeOrAbsolute));
+        var getResponse = await AuthApi.GetAsync(PeteToken, new Uri($"/pilot-group?id={this.groupId.Value}", UriKind.RelativeOrAbsolute));
 
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await AuthApi.ProblemTitleAsync(response)).Should().Be("pilotGroup.notFound");
+        getResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await AuthApi.ProblemTitleAsync(getResponse)).Should().Be("pilotGroup.notFound");
     }
 
-    [Then(@"^the group name is reusable for a new group$")]
+    [Then("^the group name is reusable for a new group$")]
     public async Task ThenTheGroupNameIsReusableForANewGroup()
     {
         // Gated on WI-6's both-backend explicit-delete proof (green): the
@@ -237,7 +237,7 @@ public sealed class PilotGroupsSteps
         reused.Should().NotBe(this.groupId);
     }
 
-    [Then(@"^Tama's picker lists none of Pete's groups$")]
+    [Then("^Tama's picker lists none of Pete's groups$")]
     public async Task ThenTamasPickerListsNoneOfPetesGroups()
     {
         var groups = await AuthApi.ReadAsync<List<PilotGroupSummary>>(
@@ -258,9 +258,9 @@ public sealed class PilotGroupsSteps
     [AfterScenario]
     public async Task DeleteCreatedGroups()
     {
-        foreach (var groupId in this.createdGroups.DistinctBy(g => g.Value))
+        foreach (var createdGroupId in this.createdGroups.DistinctBy(g => g.Value))
         {
-            await AuthApi.PostAsync(PeteToken, "/delete-pilot-group", new DeletePilotGroup(groupId));
+            await AuthApi.PostAsync(PeteToken, "/delete-pilot-group", new DeletePilotGroup(createdGroupId));
         }
     }
 }

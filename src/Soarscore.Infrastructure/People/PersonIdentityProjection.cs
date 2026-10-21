@@ -47,7 +47,7 @@ namespace Soarscore.Infrastructure.People;
 /// see one consistent identity for the row.
 /// </summary>
 /// <remarks>
-/// The key is (PersonId, Provider, Subject) — the person FIRST — and that
+/// <para>The key is (PersonId, Provider, Subject) — the person FIRST — and that
 /// ordering is the whole design. Keying by (Provider, Subject) alone would
 /// turn the D5 arbiter into a silent link theft: a second person claiming the
 /// same identity would resolve to the first person's document id and UPSERT
@@ -58,15 +58,14 @@ namespace Soarscore.Infrastructure.People;
 /// what makes a duplicated IdentityLinked on the SAME stream fold tolerantly
 /// (WI-6's fold tolerance): the identical event derives the identical
 /// document id, so the second Store is an update of the same row, not a
-/// second row.
-///
-/// The provider and subject are percent-escaped before joining, so the '|'
+/// second row.</para>
+/// <para>The provider and subject are percent-escaped before joining, so the '|'
 /// separators are structurally unambiguous: providers and subjects are
 /// caller/IdP-supplied strings, subjects legitimately contain '|' (the raw
 /// Auth0 sub form), and BindIdentity (D12) takes both free-hand. ("a|b", "c")
 /// and ("a", "b|c") must never derive one key. Uri.EscapeDataString leaves
 /// only RFC 3986 unreserved characters, so the escaped segments cannot
-/// themselves contain a separator.
+/// themselves contain a separator.</para>
 /// </remarks>
 internal sealed record PersonIdentityRowDocument(string Id, string Provider, string Subject, PersonId PersonId)
 {

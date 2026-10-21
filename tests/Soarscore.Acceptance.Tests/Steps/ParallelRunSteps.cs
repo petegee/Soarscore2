@@ -78,49 +78,49 @@ public sealed class ParallelRunSteps
 
     // ------------------------------------------------------------------ Then
 
-    [Then(@"^the parallel-run verdict is exactly the triaged differences$")]
+    [Then("^the parallel-run verdict is exactly the triaged differences$")]
     public void ThenTheParallelRunVerdictIsExactlyTheTriagedDifferences()
     {
-        var report = Report();
+        var runReport = Report();
 
         // Exactness discipline (WI-3.2): Exact on a ledgered pair is a
         // ledger/state CONTRADICTION — the ledger carries witnessed triaged
         // entries, so an exact run means the ledger no longer describes the
         // pair. A scenario failure demanding re-triage, never a quiet pass
         // and never an emptied ledger.
-        report.Exact.Should().BeFalse(
-            $"PARALLEL RUN EXACT on ({report.FixtureSlug}, {report.SeedSlug}) contradicts the ledger: it carries "
-            + $"{report.TriagedEntries} triaged entries, so an exact run means the ledger no longer describes the "
+        runReport.Exact.Should().BeFalse(
+            $"PARALLEL RUN EXACT on ({runReport.FixtureSlug}, {runReport.SeedSlug}) contradicts the ledger: it carries "
+            + $"{runReport.TriagedEntries} triaged entries, so an exact run means the ledger no longer describes the "
             + "pair — stop and re-triage (seed-definition-parallel-run.md WI-3.2)."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
         // Escalation law (WI-2.3): the computed difference set is exactly the
         // triaged set. A Mismatch in either direction fails here with the
         // full report — classification is never done by editing the ledger.
-        report.TriagedSetMatches.Should().BeTrue(
+        runReport.TriagedSetMatches.Should().BeTrue(
             $"the parallel-run claim is 'the differences are exactly the triaged set'; "
-            + $"compared raw {report.RawCellsCompared}/{report.OracleCells} oracle cells, normalised "
-            + $"{report.NormalisedCellsCompared}/{report.OracleCells}, ranking {report.RankingPilotsCompared} pilots, "
-            + $"teams {report.TeamStandingsCompared}/{report.OracleTeamStandings} standings."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"compared raw {runReport.RawCellsCompared}/{runReport.OracleCells} oracle cells, normalised "
+            + $"{runReport.NormalisedCellsCompared}/{runReport.OracleCells}, ranking {runReport.RankingPilotsCompared} pilots, "
+            + $"teams {runReport.TeamStandingsCompared}/{runReport.OracleTeamStandings} standings."
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        report.UntriagedDifferences.Should().BeEmpty(
+        runReport.UntriagedDifferences.Should().BeEmpty(
             "an untriaged computed difference escalates for human triage — a genuine engine "
             + "divergence (triage kind 3) is a defect, never a ledger edit."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        report.MissingDifferences.Should().BeEmpty(
+        runReport.MissingDifferences.Should().BeEmpty(
             "a triaged difference that fails to appear FAILS the scenario — the ledger no "
             + "longer describes the pair."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        report.ProvenanceBreaks.Should().BeEmpty(
+        runReport.ProvenanceBreaks.Should().BeEmpty(
             "the run must have run under the ledger's disclosed provenance (P4) — the "
             + "parallel-run claim is stated given it."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
     }
 
-    [Then(@"^the final placings match the GliderScore oracle exactly$")]
+    [Then("^the final placings match the GliderScore oracle exactly$")]
     public void ThenTheFinalPlacingsMatchTheGliderScoreOracleExactly()
     {
         // The product grain (WI-2.2): where the two would have split on the
@@ -128,21 +128,21 @@ public sealed class ParallelRunSteps
         // raw-grain — so any ranking difference fails the run outright, and
         // the compared-count pin keeps a silently shrunk comparison from
         // faking the match.
-        var report = Report();
+        var runReport = Report();
 
-        report.RankingPilotsCompared.Should().BePositive(
+        runReport.RankingPilotsCompared.Should().BePositive(
             "the ranking grain must actually compare the oracle's placings — a zero would "
             + "mean nothing was compared.");
 
-        report.ComputedDifferences
+        runReport.ComputedDifferences
             .Where(mismatch => mismatch.Grain == "ranking")
             .Should().BeEmpty(
                 $"the final placings must match the GS oracle exactly for all "
-                + $"{report.RankingPilotsCompared} pilots — the product of the parallel run."
-                + $"{Environment.NewLine}{report.Render()}");
+                + $"{runReport.RankingPilotsCompared} pilots — the product of the parallel run."
+                + $"{Environment.NewLine}{runReport.Render()}");
     }
 
-    [Then(@"^every ledgered difference is a triaged rulebook-vs-local-practice difference with a citation$")]
+    [Then("^every ledgered difference is a triaged rulebook-vs-local-practice difference with a citation$")]
     public void ThenEveryLedgeredDifferenceIsATriagedRulebookVsLocalPracticeDifferenceWithACitation()
     {
         // Triage kinds 1 (local variation) and 2 (seed-class authoring gap)
@@ -151,13 +151,13 @@ public sealed class ParallelRunSteps
         // (story What). And every entry must cite its rulebook or
         // local-practice authority: a difference without one is an untriaged
         // excuse, not a documented divergence.
-        var ledger = Ledger();
+        var runLedger = Ledger();
 
-        ledger.TriagedDifferences.Should().NotBeEmpty(
+        runLedger.TriagedDifferences.Should().NotBeEmpty(
             "the pair's ledger carries the triaged set the verdict is judged against; an empty "
             + "ledger on this pair is a re-triage that must be re-authored, not drifted to.");
 
-        var untriagedOrUncited = ledger.TriagedDifferences
+        var untriagedOrUncited = runLedger.TriagedDifferences
             .Where(entry => entry.TriageKind is not (1 or 2)
                             || string.IsNullOrWhiteSpace(entry.Citation))
             .ToList();
@@ -165,7 +165,7 @@ public sealed class ParallelRunSteps
         untriagedOrUncited.Should().BeEmpty(
             $"every ledgered difference must be a triaged rulebook-vs-local-practice difference "
             + $"(kind 1 local variation or kind 2 seed-class authoring gap) with a citation; "
-            + $"{ledger.Pair.Fixture} carries {untriagedOrUncited.Count} without one.");
+            + $"{runLedger.Pair.Fixture} carries {untriagedOrUncited.Count} without one.");
     }
 
     // -------------------------------------------------------------- plumbing
@@ -180,31 +180,31 @@ public sealed class ParallelRunSteps
     // gs_03 structured declared set: every computed normalised difference
     // must equal a declared cell and the counts must agree, so a silently
     // shrunk comparison cannot fake the match.
-    [Then(@"^the raw grain is exact against the GliderScore oracle$")]
+    [Then("^the raw grain is exact against the GliderScore oracle$")]
     public void ThenTheRawGrainIsExactAgainstTheGliderScoreOracle()
     {
-        var report = Report();
-        var ledger = Ledger();
+        var runReport = Report();
+        var runLedger = Ledger();
 
-        report.ComputedDifferences
+        runReport.ComputedDifferences
             .Where(mismatch => mismatch.Grain == "raw")
             .Should().BeEmpty(
                 "the raw grain is exact on this pair (declared NZ F3J-side scale composed with the seed's own "
                 + "5.5.11.12 h rows, identical band arithmetic, no floor exercised, no overfly recorded) — a raw "
                 + "mismatch is an authoring bug or a kind-3 engine divergence, never a ledger edit."
-                + $"{Environment.NewLine}{report.Render()}");
+                + $"{Environment.NewLine}{runReport.Render()}");
 
-        var declared = DeclaredCellCount(ledger, "normalised");
+        var declared = DeclaredCellCount(runLedger, "normalised");
 
         declared.Should().BePositive(
             "the ledger's normalised grain must declare its exact witnessed difference set as structured cells.");
 
-        report.ComputedDifferences
+        runReport.ComputedDifferences
             .Count(mismatch => mismatch.Grain == "normalised")
             .Should().Be(declared,
                 $"the ledger's normalised grain declares exactly {declared} witnessed difference cell(s) — every "
                 + "computed normalised difference must equal a declared cell (identity and both pinned values)."
-                + $"{Environment.NewLine}{report.Render()}");
+                + $"{Environment.NewLine}{runReport.Render()}");
     }
 
     // f5j-christchurch-parallel-run-witness.md WI-3 — the story's guarantee,
@@ -214,13 +214,13 @@ public sealed class ParallelRunSteps
     // witnessed (none missing). The verdict step asserts the global
     // set-equality; this step asserts its ranking-grain legs with
     // grain-scoped evidence.
-    [Then(@"^the final placings split from the GliderScore oracle exactly as the ledger triages$")]
+    [Then("^the final placings split from the GliderScore oracle exactly as the ledger triages$")]
     public void ThenTheFinalPlacingsSplitFromTheGliderScoreOracleExactlyAsTheLedgerTriages()
     {
-        var report = Report();
-        var ledger = Ledger();
+        var runReport = Report();
+        var runLedger = Ledger();
 
-        var rankingComputed = report.ComputedDifferences
+        var rankingComputed = runReport.ComputedDifferences
             .Where(mismatch => mismatch.Grain == "ranking")
             .ToList();
 
@@ -228,9 +228,9 @@ public sealed class ParallelRunSteps
             "the drop split is this pair's guarantee — the seed drops each pilot's lowest round score "
             + "(applyWhenRoundsCompletedAtLeast 5 over 11 scored rounds) while GS summed everything — so an "
             + "empty ranking grain means the run did not witness the split."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        var rankingEntries = ledger.TriagedDifferences
+        var rankingEntries = runLedger.TriagedDifferences
             .Where(entry => entry.Grain == "ranking")
             .ToList();
 
@@ -243,14 +243,14 @@ public sealed class ParallelRunSteps
             .Should().BeEmpty(
                 "every computed ranking mismatch must be covered by a triaged per-pilot ranking entry — "
                 + "an uncovered placing is a re-triage or a kind-3 escalation, never a ledger edit."
-                + $"{Environment.NewLine}{report.Render()}");
+                + $"{Environment.NewLine}{runReport.Render()}");
 
         rankingEntries
             .Where(entry => !rankingComputed.Any(mismatch => entry.Covers(mismatch)))
             .Should().BeEmpty(
                 "every triaged per-pilot ranking entry must be witnessed — a triaged placing that fails to "
                 + "appear FAILS the scenario."
-                + $"{Environment.NewLine}{report.Render()}");
+                + $"{Environment.NewLine}{runReport.Render()}");
     }
 
     // gs_10_teams-grain-parallel-comparison.md — the teams-grain leg: every
@@ -260,17 +260,17 @@ public sealed class ParallelRunSteps
     // comparison from faking the match. No non-empty assertion: a fully
     // equal grain is valid where the evidence supports it — the verdict step
     // asserts the global set-equality, this step its teams-grain legs.
-    [Then(@"^the team standings match the GS team ladder exactly as the ledger triages$")]
+    [Then("^the team standings match the GS team ladder exactly as the ledger triages$")]
     public void ThenTheTeamStandingsMatchTheGsTeamLadderExactlyAsTheLedgerTriages()
     {
-        var report = Report();
-        var ledger = Ledger();
+        var runReport = Report();
+        var runLedger = Ledger();
 
-        var teamsComputed = report.ComputedDifferences
+        var teamsComputed = runReport.ComputedDifferences
             .Where(mismatch => mismatch.Grain == "teams")
             .ToList();
 
-        var teamsEntries = ledger.TriagedDifferences
+        var teamsEntries = runLedger.TriagedDifferences
             .Where(entry => entry.Grain == "teams")
             .ToList();
 
@@ -280,20 +280,20 @@ public sealed class ParallelRunSteps
                 "every computed teams mismatch must be covered by a triaged per-team entry — "
                 + "an uncovered team total, place or contributor is a re-triage or a kind-3 escalation, "
                 + "never a ledger edit."
-                + $"{Environment.NewLine}{report.Render()}");
+                + $"{Environment.NewLine}{runReport.Render()}");
 
         teamsEntries
             .Where(entry => !teamsComputed.Any(mismatch => entry.Covers(mismatch)))
             .Should().BeEmpty(
                 "every triaged per-team entry must be witnessed — a triaged team total that fails to "
                 + "appear FAILS the scenario."
-                + $"{Environment.NewLine}{report.Render()}");
+                + $"{Environment.NewLine}{runReport.Render()}");
 
-        report.TeamStandingsCompared.Should().Be(report.OracleTeamStandings,
+        runReport.TeamStandingsCompared.Should().Be(runReport.OracleTeamStandings,
             $"the teams grain must compare every GS team standing through to completion "
-            + $"(oracle carries {report.OracleTeamStandings}) — a short count is a skipped standing, "
+            + $"(oracle carries {runReport.OracleTeamStandings}) — a short count is a skipped standing, "
             + "never parity."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
     }
 
     // f3j-international-parallel-run-retriage.md WI-2 item 2 — the count pins,
@@ -303,36 +303,36 @@ public sealed class ParallelRunSteps
     // The raw grain is NON-empty by assertion; the ranking grain needs no
     // pin — it is fully enumerated per pilot and the split step asserts
     // coverage in both directions (identity AND both pinned values).
-    [Then(@"^the witnessed split counts match the ledger's pins$")]
+    [Then("^the witnessed split counts match the ledger's pins$")]
     public void ThenTheWitnessedSplitCountsMatchTheLedgerSPins()
     {
-        var report = Report();
-        var ledger = Ledger();
+        var runReport = Report();
+        var runLedger = Ledger();
 
-        var rawComputed = report.ComputedDifferences
+        var rawComputed = runReport.ComputedDifferences
             .Count(mismatch => mismatch.Grain == "raw");
 
         rawComputed.Should().BePositive(
             "the landing-0 sentinel split is this pair's raw-grain product — an empty raw grain means "
             + "the run did not witness the split."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        var declaredRaw = DeclaredCellCount(ledger, "raw");
+        var declaredRaw = DeclaredCellCount(runLedger, "raw");
 
         rawComputed.Should().Be(declaredRaw,
             $"the ledger's raw grain declares exactly {declaredRaw} witnessed difference cell(s) — every "
             + "computed raw difference must equal a declared cell (identity and both pinned values)."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        var normalisedComputed = report.ComputedDifferences
+        var normalisedComputed = runReport.ComputedDifferences
             .Count(mismatch => mismatch.Grain == "normalised");
 
-        var declaredNormalised = DeclaredCellCount(ledger, "normalised");
+        var declaredNormalised = DeclaredCellCount(runLedger, "normalised");
 
         normalisedComputed.Should().Be(declaredNormalised,
             $"the ledger's normalised grain declares exactly {declaredNormalised} witnessed difference cell(s) — "
             + "every computed normalised difference must equal a declared cell (identity and both pinned values)."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
     }
 
     // gs_09_f5j-south-island-seed-parallel-run.md — the exceptional-row
@@ -345,32 +345,32 @@ public sealed class ParallelRunSteps
     // AND both pinned values in both directions (the verdict step asserts
     // the global set-equality; this step asserts its raw/normalised legs
     // with grain-scoped evidence).
-    [Then(@"^the exceptional raw row witnesses the rulebook floor exactly as the ledger triages$")]
+    [Then("^the exceptional raw row witnesses the rulebook floor exactly as the ledger triages$")]
     public void ThenTheExceptionalRawRowWitnessesTheRulebookFloorExactlyAsTheLedgerTriages()
     {
-        var report = Report();
-        var ledger = Ledger();
+        var runReport = Report();
+        var runLedger = Ledger();
 
-        var rawComputed = report.ComputedDifferences
+        var rawComputed = runReport.ComputedDifferences
             .Count(mismatch => mismatch.Grain == "raw");
 
         rawComputed.Should().BePositive(
             "the extreme-height clamp row is this pair's raw-grain product (GS -2026.0 unfloored vs the "
             + "seed-run 0 floored per FAI 5.5.11.12 f) — an empty raw grain means the run did not witness "
             + "the floor."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        var declaredRaw = DeclaredCellCount(ledger, "raw");
+        var declaredRaw = DeclaredCellCount(runLedger, "raw");
 
         rawComputed.Should().Be(declaredRaw,
             $"the ledger's raw grain declares exactly {declaredRaw} witnessed difference cell(s) — every "
             + "computed raw difference must equal a declared cell (identity and both pinned values)."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
 
-        var normalisedComputed = report.ComputedDifferences
+        var normalisedComputed = runReport.ComputedDifferences
             .Count(mismatch => mismatch.Grain == "normalised");
 
-        var declaredNormalised = DeclaredCellCount(ledger, "normalised");
+        var declaredNormalised = DeclaredCellCount(runLedger, "normalised");
 
         declaredNormalised.Should().BePositive(
             "the ledger's normalised grain must declare its exact witnessed difference set as structured cells.");
@@ -378,7 +378,7 @@ public sealed class ParallelRunSteps
         normalisedComputed.Should().Be(declaredNormalised,
             $"the ledger's normalised grain declares exactly {declaredNormalised} witnessed difference cell(s) — "
             + "every computed normalised difference must equal a declared cell (identity and both pinned values)."
-            + $"{Environment.NewLine}{report.Render()}");
+            + $"{Environment.NewLine}{runReport.Render()}");
     }
 
     // gs_03 — the structured declared count for a grain: the distinct

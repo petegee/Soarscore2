@@ -22,16 +22,14 @@ namespace Soarscore.Domain.Scoring;
 /// </summary>
 public sealed record ResolvedMeasurements(
     IReadOnlyDictionary<string, MeasuredValue> Metrics,
-    /// <summary>
-    /// The effective instrument per metric (tape-points-landing-seeds.md WI-4):
-    /// metric name → the declared instrument the observation was read on.
-    /// A metric absent here names no instrument — a distance in the metric's
-    /// declared unit (owner decision 3's base case). Null when no measurement
-    /// on the flight names one, so all-distance flights compare exactly as
-    /// before. Carried alongside the value so scoring composes a reading
-    /// without ever mistaking it for a distance, and so reporting sees what
-    /// was observed and on what scale (owner decision 4).
-    /// </summary>
+    // The effective instrument per metric (tape-points-landing-seeds.md WI-4):
+    // metric name → the declared instrument the observation was read on.
+    // A metric absent here names no instrument — a distance in the metric's
+    // declared unit (owner decision 3's base case). Null when no measurement
+    // on the flight names one, so all-distance flights compare exactly as
+    // before. Carried alongside the value so scoring composes a reading
+    // without ever mistaking it for a distance, and so reporting sees what
+    // was observed and on what scale (owner decision 4).
     IReadOnlyDictionary<string, string>? Instruments = null
 );
 
@@ -75,10 +73,8 @@ public sealed record PendingFlightDiagnostic(
 public sealed record FlightResult(
     FlightResultState State,
     ResolvedMeasurements Measurements,
-    /// <summary>
-    /// Set only when State is Pending: the metric this flight awaits
-    /// (kanban/completed/metric-absence-semantics.md WI-1).
-    /// </summary>
+    // Set only when State is Pending: the metric this flight awaits
+    // (kanban/completed/metric-absence-semantics.md WI-1).
     PendingFlightDiagnostic? Awaited = null
 );
 
@@ -88,10 +84,8 @@ public sealed record FlightResult(
 public sealed record InterpretedFlight(
     FlightResult Result,
     decimal Score,
-    /// <summary>
-    /// Per-term contributions: term list index → (raw metric consumed, points contributed).
-    /// FlightSelector needs this for CapScope.PerTask rate terms.
-    /// </summary>
+    // Per-term contributions: term list index → (raw metric consumed, points contributed).
+    // FlightSelector needs this for CapScope.PerTask rate terms.
     IReadOnlyDictionary<int, TermContribution> TermContributions
 )
 {
@@ -106,7 +100,7 @@ public sealed record InterpretedFlight(
 /// </summary>
 public sealed record SelectedFlights(
     ImmutableArray<InterpretedFlight> Flights,
-    /// <summary>Maps flight sequence → assigned target value (null if no target for that flight).</summary>
+    // Maps flight sequence → assigned target value (null if no target for that flight).
     IReadOnlyDictionary<int, decimal?> TargetAssignments
 );
 
@@ -117,29 +111,25 @@ public sealed record TaskResult(
     TaskResultState State,
     SelectedFlights? Selection,  // null when NoResult
     decimal RawScore,            // summed + clamped + rounded
-    /// <summary>
-    /// Flag-only Disqualify marker, set only by the raw-stage engine path
-    /// (PenaltyEngine.ApplyRawPenalties) for Disqualify effects on
-    /// Flight/Entry-scoped records — no arithmetic change: state stays Valid
-    /// and RawScore untouched (aggregate-stage Disqualify does not zero, so
-    /// entry-scoped does not either), and OR-accumulated through the
-    /// ScoreCompetition walk into
-    /// <see cref="FinalCompetitorScore.Disqualified"/>
-    /// (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2,
-    /// D-B2). RankingEngine excludes flagged competitors from placings.
-    /// </summary>
+    // Flag-only Disqualify marker, set only by the raw-stage engine path
+    // (PenaltyEngine.ApplyRawPenalties) for Disqualify effects on
+    // Flight/Entry-scoped records — no arithmetic change: state stays Valid
+    // and RawScore untouched (aggregate-stage Disqualify does not zero, so
+    // entry-scoped does not either), and OR-accumulated through the
+    // ScoreCompetition walk into
+    // <see cref="FinalCompetitorScore.Disqualified"/>
+    // (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2,
+    // D-B2). RankingEngine excludes flagged competitors from placings.
     bool Disqualified = false,
-    /// <summary>
-    /// The pending flights' awaited-metric diagnostics
-    /// (kanban/completed/metric-absence-semantics.md WI-1): carried on the
-    /// task result so read models can surface "awaiting capture" without
-    /// re-deriving it. NoResult and Valid TaskResults may both carry it — an
-    /// entry whose every flight is pending yields NoResult arithmetically but
-    /// keeps the diagnostics, so reporting distinguishes "awaiting capture"
-    /// from a genuine no-result. default IS the empty array for a
-    /// ImmutableArray (IsEmpty is true) — `[]` is not a compile-time
-    /// parameter default.
-    /// </summary>
+    // The pending flights' awaited-metric diagnostics
+    // (kanban/completed/metric-absence-semantics.md WI-1): carried on the
+    // task result so read models can surface "awaiting capture" without
+    // re-deriving it. NoResult and Valid TaskResults may both carry it — an
+    // entry whose every flight is pending yields NoResult arithmetically but
+    // keeps the diagnostics, so reporting distinguishes "awaiting capture"
+    // from a genuine no-result. default IS the empty array for a
+    // ImmutableArray (IsEmpty is true) — `[]` is not a compile-time
+    // parameter default.
     ImmutableArray<PendingFlightDiagnostic> AwaitingCapture = default
 );
 
@@ -155,24 +145,20 @@ public sealed record ScoreWarning(string Code, string Message);
 
 /// <summary>One group's worth of task results, after normalisation.</summary>
 public sealed record GroupResult(
-    /// <summary>CompetitorRef → TaskResult. Includes NoResult entries.</summary>
+    // CompetitorRef → TaskResult. Includes NoResult entries.
     ImmutableDictionary<string, TaskResult> Results,
-    /// <summary>The competitor with the best normalised score, or null if no valid results.</summary>
+    // The competitor with the best normalised score, or null if no valid results.
     string? WinnerRef,
-    /// <summary>Count of Valid (non-NoResult) results in this group.</summary>
+    // Count of Valid (non-NoResult) results in this group.
     int ValidCount,
-    /// <summary>
-    /// Per-result-key pre-normalisation score: the <see cref="TaskResult.RawScore"/>
-    /// this row held when it entered Normalise, preserved through the overwrite.
-    /// Keys are exactly <see cref="Results"/>' keys. Single writer:
-    /// <see cref="NormalisationEngine.Normalise"/>
-    /// (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
-    /// </summary>
+    // Per-result-key pre-normalisation score: the <see cref="TaskResult.RawScore"/>
+    // this row held when it entered Normalise, preserved through the overwrite.
+    // Keys are exactly <see cref="Results"/>' keys. Single writer:
+    // <see cref="NormalisationEngine.Normalise"/>
+    // (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
     ImmutableDictionary<string, decimal> PreNormalisationScores,
-    /// <summary>
-    /// True when ValidCount &lt; MinValidResults — the group is annulled (Issue #5).
-    /// The orchestrator reads this flag to annul the TaskRound on the Competition aggregate.
-    /// </summary>
+    // True when ValidCount < MinValidResults — the group is annulled (Issue #5).
+    // The orchestrator reads this flag to annul the TaskRound on the Competition aggregate.
     bool IsAnnulled = false
 )
 {
@@ -258,25 +244,21 @@ public sealed record RecordedPenalty(
 public sealed record FinalCompetitorScore(
     string CompetitorRef,
     decimal Score,
-    /// <summary>
-    /// Ranking's secondary ladder key: the pre-drop total, less the same
-    /// aggregate-penalty deduction as <see cref="Score"/>. Score ties break on
-    /// this before places are shared
-    /// (kanban/completed/ranking-secondary-rawscore-key.md). Not the per-flight,
-    /// pre-normalisation RawScore — do not conflate the two. The UNSTATED-policy
-    /// fallback rung: superseded whenever the ranking phase states a
-    /// <see cref="PublishedClassDefinition.TieBreakDirective"/> list.
-    /// </summary>
+    // Ranking's secondary ladder key: the pre-drop total, less the same
+    // aggregate-penalty deduction as <see cref="Score"/>. Score ties break on
+    // this before places are shared
+    // (kanban/completed/ranking-secondary-rawscore-key.md). Not the per-flight,
+    // pre-normalisation RawScore — do not conflate the two. The UNSTATED-policy
+    // fallback rung: superseded whenever the ranking phase states a
+    // <see cref="PublishedClassDefinition.TieBreakDirective"/> list.
     decimal PreDropScore,
-    /// <summary>
-    /// The STATED-policy comparator figure: the max dropped cell across the
-    /// competitor's phase scores (D4). Never the sum of dropped cells — that is
-    /// <see cref="PreDropScore"/> minus <see cref="Score"/>; see
-    /// <see cref="PhaseScores.BestDroppedAggregate"/> for the per-phase figure
-    /// and why there is no penalty adjustment. Read only when the ranking phase
-    /// states a tie-break policy; the absent-policy display ladder never reads
-    /// it (zero fixture impact).
-    /// </summary>
+    // The STATED-policy comparator figure: the max dropped cell across the
+    // competitor's phase scores (D4). Never the sum of dropped cells — that is
+    // <see cref="PreDropScore"/> minus <see cref="Score"/>; see
+    // <see cref="PhaseScores.BestDroppedAggregate"/> for the per-phase figure
+    // and why there is no penalty adjustment. Read only when the ranking phase
+    // states a tie-break policy; the absent-policy display ladder never reads
+    // it (zero fixture impact).
     decimal BestDroppedScore,
     bool Disqualified
 );
@@ -333,7 +315,7 @@ public sealed record ResolvedTask(
     ReflightRule? Reflight,
     ImmutableArray<ScoreTerm> Score,
     ImmutableArray<ScoreTerm> ScoreNormalised,
-    /// <summary>Carried as-is — nothing to resolve (TaskDefinition.FloorAtZero's doc).</summary>
+    // Carried as-is — nothing to resolve (TaskDefinition.FloorAtZero's doc).
     bool? FloorAtZero = null
 );
 
@@ -347,12 +329,10 @@ public sealed record ResolvedTiming(
 public sealed record ResolvedGroupConstraint(
     decimal MinPerGroup,
     int? MinValidResults,
-    /// <summary>
-    /// Total, never absent: the authored <c>GroupConstraint.MinEnforcement</c>
-    /// with absent defaulting to <c>Shall</c> (today's hard refusal) —
-    /// kanban/completed/should-level-minima-warn-dont-refuse.md WI-1. A
-    /// ParameterRef minimum inherits the constraint's hardness; the bound
-    /// number carries no verb of its own.
-    /// </summary>
+    // Total, never absent: the authored <c>GroupConstraint.MinEnforcement</c>
+    // with absent defaulting to <c>Shall</c> (today's hard refusal) —
+    // kanban/completed/should-level-minima-warn-dont-refuse.md WI-1. A
+    // ParameterRef minimum inherits the constraint's hardness; the bound
+    // number carries no verb of its own.
     MinEnforcement MinEnforcement = MinEnforcement.Shall
 );

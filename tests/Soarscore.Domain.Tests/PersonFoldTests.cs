@@ -117,7 +117,7 @@ public class PersonFoldTests
         var final = stream.Aggregate((Person?)null, Person.Apply);
 
         final.Should().NotBeNull();
-        final!.Id.Should().Be(id);
+        final.Id.Should().Be(id);
         final.Name.Should().Be("Alexandra Pilot");
         final.Contact.Should().Be(newContact);
         final.Club.Should().BeNull();
@@ -242,7 +242,7 @@ public class PersonFoldTests
         var final = stream.Aggregate((Person?)null, Person.Apply);
 
         final.Should().NotBeNull();
-        final!.Id.Should().Be(id);
+        final.Id.Should().Be(id);
         final.Roles.Should().BeEquivalentTo([PersonRole.Organiser]);
         final.Identities.Should().HaveCount(2);
         final.Identities.Should().Contain(new IdentityLink("auth0", "auth0|12345"));

@@ -8,11 +8,10 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property tests for PenaltyEngine — the WI-3 named invariants
+/// <para>Property tests for PenaltyEngine — the WI-3 named invariants
 /// (kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-3),
-/// complementing the example-based shapes in <see cref="PenaltyEngineTests"/>.
-///
-/// Generator design: a small synthetic vocabulary of pure-deduct definitions —
+/// complementing the example-based shapes in <see cref="PenaltyEngineTests"/>.</para>
+/// <para>Generator design: a small synthetic vocabulary of pure-deduct definitions —
 /// PerOccurrence/OncePerAttempt mix, exclusion groups "gA"/"gB" with overlapping
 /// membership (gA: pB vs pC; gB: pC vs oB — occurrence counts flip the group
 /// winners, exercising ResolveExclusion across many combinations), groupless
@@ -20,7 +19,7 @@ namespace Soarscore.Domain.Tests;
 /// for the unmatched-record skip (D6). An optional Zero*-carrying co-definition
 /// ("zeroDef", F3B nonConformingWinch-shaped) is asserted by a separate
 /// zero-branch fact, keeping the pure-deduct lockstep equality uncontaminated
-/// by the zeroing early-out.
+/// by the zeroing early-out.</para>
 /// </summary>
 public class PenaltyEnginePropertyTests
 {
@@ -47,7 +46,7 @@ public class PenaltyEnginePropertyTests
     private static readonly ImmutableArray<PenaltyDefinition> DefinitionsWithZeroCoDef =
     [
         .. PureDeductDefinitions,
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "zeroDef",
             Effects =

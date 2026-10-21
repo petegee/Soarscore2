@@ -21,7 +21,7 @@ public class PersonIdentityProjectionTests
         var row = PersonIdentityProjection.Apply(null, Link, Person);
 
         row.Should().NotBeNull();
-        row!.Provider.Should().Be("google-oauth2");
+        row.Provider.Should().Be("google-oauth2");
         row.Subject.Should().Be("google-sub-1");
         row.PersonId.Should().Be(Person);
     }

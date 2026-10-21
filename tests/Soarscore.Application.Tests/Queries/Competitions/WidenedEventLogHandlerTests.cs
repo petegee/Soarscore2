@@ -6,7 +6,6 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Application.Queries.People;
-using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;

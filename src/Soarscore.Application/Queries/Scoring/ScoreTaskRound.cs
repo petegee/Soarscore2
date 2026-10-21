@@ -43,14 +43,14 @@ public sealed record CompetitorTaskResultView(
     decimal RawScore,
     decimal PreNormalisationScore,
     ImmutableArray<PendingFlightDiagnostic> AwaitingCapture,
-    /// <summary>The selected flights' per-term breakdowns, verbatim from
-    /// <c>TaskResult.Selection</c> (kanban/completed/per-term-score-breakdown.md#WI-1).
-    /// Empty (never null) for <c>NoResult</c> rows — absence, never zero.</summary>
+    // The selected flights' per-term breakdowns, verbatim from
+    // <c>TaskResult.Selection</c> (kanban/completed/per-term-score-breakdown.md#WI-1).
+    // Empty (never null) for <c>NoResult</c> rows — absence, never zero.
     ImmutableArray<FlightScoreView> Flights,
-    /// <summary>The row's plausibility warnings, verbatim from the engine's
-    /// per-entry warnings (kanban/completed/turn-around-window-score-validation.md#WI-2).
-    /// Empty (never null) for clean rows; NoResult rows carry empty. Scores are
-    /// never altered by warnings — warn-through only.</summary>
+    // The row's plausibility warnings, verbatim from the engine's
+    // per-entry warnings (kanban/completed/turn-around-window-score-validation.md#WI-2).
+    // Empty (never null) for clean rows; NoResult rows carry empty. Scores are
+    // never altered by warnings — warn-through only.
     ImmutableArray<ScoreWarningView> Warnings);
 
 /// <summary>One score term's awarded contribution on one flight, projected

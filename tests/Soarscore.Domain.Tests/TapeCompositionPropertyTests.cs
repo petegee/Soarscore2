@@ -48,13 +48,13 @@ public class TapeCompositionPropertyTests
             bounds.Add(running);
         }
 
-        var rows = bounds.Select((b, i) => new LookupRow(b, start - (7m * i)))
+        var rows = bounds.Select((b, i) => new LookupRow(b, start - 7m * i))
             .Append(new LookupRow(null, 0m))
             .ToImmutableArray();
         var tape = new ReadingScale
         {
             Unit = "m",
-            Marks = [.. bounds.Select((b, i) => new ScaleMark(b, start - (7m * i)))],
+            Marks = [.. bounds.Select((b, i) => new ScaleMark(b, start - 7m * i))],
             OffScaleReading = 0m,
         };
         return (rows, tape);

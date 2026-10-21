@@ -30,36 +30,32 @@ namespace Soarscore.Domain.Scoring;
 public static class PenaltyEngine
 {
     /// <summary>
-    /// Apply ALL effects of Flight/Entry-scoped records at the task-round stage —
+    /// <para>Apply ALL effects of Flight/Entry-scoped records at the task-round stage —
     /// ZeroFlight/ZeroRound/ZeroTask, DeductPoints AND Disqualify (D1, D-B1).
     /// Called BEFORE normalisation. Returns the possibly-penalised TaskResult
     /// plus the Disqualify flag, which is flag-only (D-B2): no arithmetic
     /// change, OR-accumulated at final assembly into
-    /// FinalCompetitorScore.Disqualified.
-    ///
-    /// A matched DeductPoints effect subtracts pre-normalisation, so the
+    /// FinalCompetitorScore.Disqualified.</para>
+    /// <para>A matched DeductPoints effect subtracts pre-normalisation, so the
     /// deducted raw feeds winner-finding directly: the group's 1000 anchors on
     /// the best deducted raw — GliderScore's late-landing placement
-    /// (varFltDednIdx=1, FltPenalty inside RawScore).
-    ///
-    /// Floor (D4): a deducted HigherIsBetter raw never goes below zero — the
+    /// (varFltDednIdx=1, FltPenalty inside RawScore).</para>
+    /// <para>Floor (D4): a deducted HigherIsBetter raw never goes below zero — the
     /// task-round analogue of FAI General §6 / C.19 ("a score that would go
     /// negative is recorded as zero"). For LowerIsBetter tasks (F3B speed /
     /// F3F) a declared-points pre-normalisation deduction has no rule-grounded
     /// meaning in either rulebook, and no rulebook or fixture exercises it
     /// today — surface it if one ever does. TaskResult carries no direction, so
     /// the arithmetic below is direction-blind: the same subtract-and-floor
-    /// applies either way.
-    ///
-    /// A Zero* effect zeroes to NoResult so the penalized competitor is
+    /// applies either way.</para>
+    /// <para>A Zero* effect zeroes to NoResult so the penalized competitor is
     /// excluded from winner-finding (design rule #4); the Disqualify flag
     /// survives that early-out (D-B3), so a Zero* + Disqualify definition
-    /// yields NoResult AND the flag — both declared effects acted.
-    ///
-    /// The Disqualify flag does not zero: aggregate-stage Disqualify sets
+    /// yields NoResult AND the flag — both declared effects acted.</para>
+    /// <para>The Disqualify flag does not zero: aggregate-stage Disqualify sets
     /// FinalCompetitorScore.Disqualified without arithmetic change, so
     /// entry-scoped Disqualify does not either (D-B2). Unmatched infraction
-    /// types remain skipped (events-already-in-log safety net).
+    /// types remain skipped (events-already-in-log safety net).</para>
     /// </summary>
     /// <param name="result">The task result to potentially penalise or zero.</param>
     /// <param name="penalties">Recorded penalties scoped to this Entry/TaskRound.</param>

@@ -13,7 +13,6 @@
 // precedent). Re-boot reloads from disk — a safe no-op, there being no store
 // to append to.
 
-using System.Collections.Immutable;
 using System.Text.Json;
 
 namespace Soarscore.Application.Tapes;
@@ -37,7 +36,7 @@ public sealed class TapeCatalogue : ITapeCatalogue
         this.tapes.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal));
 
     /// <summary>Startup fill (and re-boot refill): wholesale replacement, no append.</summary>
-    public void ReplaceAll(IReadOnlyList<TapeView> tapes) => this.tapes = tapes;
+    public void ReplaceAll(IReadOnlyList<TapeView> replacement) => this.tapes = replacement;
 }
 
 /// <summary>

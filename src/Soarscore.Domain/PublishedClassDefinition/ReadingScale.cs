@@ -122,7 +122,7 @@ public static class TapeComposition
     /// scoring in any form.
     /// </summary>
     /// <param name="tape">The declared instrument's reading scale.</param>
-    /// <param name="metricUnit">The metric's declared unit (<c>null</c> for a
+    /// <param name="metricUnit">The metric's declared unit (<see langword="null"/> for a
     /// unitless metric).</param>
     /// <param name="awardRows">The award table's rows, satisfying the
     /// LookupTerm adoption shape (ascending, at most one unbounded row and it

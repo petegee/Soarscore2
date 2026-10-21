@@ -11,14 +11,13 @@ using ScoreTerm = Soarscore.Domain.PublishedClassDefinition.ScoreTerm;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Decide-function tests for <see cref="Competition.RecordPenalty"/> —
+/// <para>Decide-function tests for <see cref="Competition.RecordPenalty"/> —
 /// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-4. One
 /// example per defect code plus the happy path, seeded by folding
 /// CompetitionCreated → CompetitorRegistered → PhaseDrawn (the same pattern
 /// CompetitionDecideTests.cs uses). The adopted F5K definition declares
-/// safetyZone (DeductPoints 300) — the canonical Competition-scoped penalty.
-///
-/// Home to the penalty append-only invariant P3 (Competition half).
+/// safetyZone (DeductPoints 300) — the canonical Competition-scoped penalty.</para>
+/// <para>Home to the penalty append-only invariant P3 (Competition half).</para>
 /// </summary>
 public class RecordCompetitionPenaltyDecideTests
 {
@@ -336,7 +335,7 @@ public class RecordCompetitionPenaltyDecideTests
                             Flights = new LastFlight(),
                             Timing = new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
                             Group = new GroupConstraint { MinPerGroup = 2 },
-                            Score = [(ScoreTerm)new RateTerm { MetricRef = "raw", Rate = 1 }],
+                            Score = [new RateTerm { MetricRef = "raw", Rate = 1 }],
                         },
                     ],
                 },

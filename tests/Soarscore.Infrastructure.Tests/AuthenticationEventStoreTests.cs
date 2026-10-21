@@ -72,12 +72,12 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var match = await fixture.PeopleQuery.FindIdentityAsync("google-oauth2", "sub-roundtrip-a", TestContext.Current.CancellationToken);
         match.Should().NotBeNull();
-        match!.PersonId.Should().Be(id);
+        match.PersonId.Should().Be(id);
         match.Roles.Should().BeEmpty("the person holds no roles yet");
 
         var second = await fixture.PeopleQuery.FindIdentityAsync("microsoft", "sub-roundtrip-a2", TestContext.Current.CancellationToken);
         second.Should().NotBeNull();
-        second!.PersonId.Should().Be(id);
+        second.PersonId.Should().Be(id);
 
         // No row minted for the pair — a miss, not a join with nulls.
         var miss = await fixture.PeopleQuery.FindIdentityAsync("google-oauth2", "no-such-subject", TestContext.Current.CancellationToken);
@@ -128,7 +128,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // The winner keeps the link — the index decided, not the pre-reads.
         var match = await fixture.PeopleQuery.FindIdentityAsync(provider, subject, TestContext.Current.CancellationToken);
         match.Should().NotBeNull();
-        match!.PersonId.Should().Be(winnerId);
+        match.PersonId.Should().Be(winnerId);
     }
 
     // ---- 3. A duplicated IdentityLinked on the SAME stream folds tolerantly -
@@ -156,7 +156,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var match = await fixture.PeopleQuery.FindIdentityAsync("github", "sub-tolerant", TestContext.Current.CancellationToken);
         match.Should().NotBeNull();
-        match!.PersonId.Should().Be(id);
+        match.PersonId.Should().Be(id);
     }
 
     // ---- 4. Concurrent first-links: the expected version decides ------------
@@ -238,13 +238,13 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var summary = await fixture.PeopleQuery.FindByEmailAsync("roles@fold.test", TestContext.Current.CancellationToken);
         summary.Should().NotBeNull();
-        summary!.Roles.Should().BeEquivalentTo([PersonRole.Organiser]);
+        summary.Roles.Should().BeEquivalentTo([PersonRole.Organiser]);
 
         // D2 end to end: the join carries the person AND the roles a
         // per-request lookup resolves — the read WI-9's middleware makes.
         var match = await fixture.PeopleQuery.FindIdentityAsync("auth0", "sub-roles", TestContext.Current.CancellationToken);
         match.Should().NotBeNull();
-        match!.PersonId.Should().Be(id);
+        match.PersonId.Should().Be(id);
         match.Roles.Should().BeEquivalentTo([PersonRole.Organiser]);
     }
 
@@ -279,7 +279,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var allowList = await fixture.CompetitionsQuery.FindCapturePolicyAsync(created.Value, TestContext.Current.CancellationToken);
         allowList.Should().NotBeNull();
-        allowList!.Mode.Should().Be(CapturePolicyMode.AllowList);
+        allowList.Mode.Should().Be(CapturePolicyMode.AllowList);
         // PersonIds round-trip as values, not just as a mode flag — the
         // allow-list is the D10 capture-policy policy's working data.
         allowList.Capturers.Should().BeEquivalentTo([firstPerson, secondPerson]);
@@ -294,7 +294,7 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
 
         var widened = await fixture.CompetitionsQuery.FindCapturePolicyAsync(created.Value, TestContext.Current.CancellationToken);
         widened.Should().NotBeNull();
-        widened!.Mode.Should().Be(CapturePolicyMode.AnyRegisteredPerson);
+        widened.Mode.Should().Be(CapturePolicyMode.AnyRegisteredPerson);
         widened.Capturers.Should().BeEmpty();
     }
 

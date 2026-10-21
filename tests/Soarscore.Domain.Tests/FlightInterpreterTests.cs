@@ -1,11 +1,9 @@
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
 using Xunit;
 using Predicate = Soarscore.Domain.PublishedClassDefinition.Predicate;
-using ScoreTerm = Soarscore.Domain.PublishedClassDefinition.ScoreTerm;
 
 namespace Soarscore.Domain.Tests;
 

@@ -13,13 +13,12 @@ using ScoreTerm = Soarscore.SeedData.ScoreTerm;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property tests for the presence-gated validity (recordedness) semantics —
+/// <para>Property tests for the presence-gated validity (recordedness) semantics —
 /// WI-5 of kanban/completed/add-recorded-predicate.md, the three invariants
 /// named at planning, over one F5J-NDC-shaped task (RecordednessFixtures at the
 /// foot of this file, written with the seed authoring factories the corpus
-/// uses):
-///
-/// 1. P-PartialCapture (the metric-absence invariant, amended for the new tier
+/// uses):</para>
+/// <para>1. P-PartialCapture (the metric-absence invariant, amended for the new tier
 ///    row) — for any capture subset of an entry's flights, the entry's score
 ///    equals a twin entry's where every flight missing ONLY
 ///    IsRecorded-referenced metrics is realized as the 5.5.11.7 e flight it is
@@ -43,23 +42,21 @@ namespace Soarscore.Domain.Tests;
 ///    the task's declared order — settled decision 6) and reaches EXACTLY the
 ///    zeroed state (State Valid, score 0, still selected) once the ordinary
 ///    capture arrives, whatever the capture order: no order produces a
-///    different final state.
-///
-/// Generator strategy: per-flight capture slots over the shape's three
+///    different final state.</para>
+/// <para>Generator strategy: per-flight capture slots over the shape's three
 /// unassumed demands (flightTime, startHeight, landingDistance), integer values
 /// so capture precision is identity, with the shape's three exception metrics
 /// always captured at their compliant values so the only flight-zeroing arms
 /// in play are the recordedness one and the twin's 75 m one. Selection kinds
 /// are generated like the precedent's sweep — the zeroed flight's slot
-/// consumption is only observable under selection, never in the raw sum alone.
-///
-/// Mutation-proven teeth (kanban/completed/add-recorded-predicate.md WI-5):
+/// consumption is only observable under selection, never in the raw sum alone.</para>
+/// <para>Mutation-proven teeth (kanban/completed/add-recorded-predicate.md WI-5):
 /// removing the IsRecorded carve-out from
 /// FlightMetricResolution.ResolveAndInterpret's tier-2 loop turns invariants 1
 /// and 3 red (a height-missing flight pends instead of zeroing); arming
 /// PredicateEvaluator's IsRecorded arm to a constant true turns invariant 2
 /// red (the evaluator leg contradicts the digest on every absent metric).
-/// Reverted immediately after each run.
+/// Reverted immediately after each run.</para>
 /// </summary>
 public class IsRecordedPredicatePropertyTests
 {
@@ -444,7 +441,7 @@ public class IsRecordedPredicatePropertyTests
 
     private static ImmutableArray<Measurement> One(string metric, MeasuredValue value, params MeasuredValue[] amendments) =>
     [
-        new Measurement
+        new()
         {
             Metric = metric,
             Value = value,
@@ -492,7 +489,7 @@ public class IsRecordedPredicatePropertyTests
                 Sequence: (int)f.Metrics["flight.sequence"].Number!.Value,
                  f.Score))];
 
-        Profile(left).Should().Equal(Profile(right!), because);
+        Profile(left).Should().Equal(Profile(right), because);
     }
 }
 

@@ -49,7 +49,7 @@ public sealed class PerTaskGroupSizesSteps
         }
     }
 
-    [When(@"^the CD draws the preliminary phase with these per-task group sizes$")]
+    [When("^the CD draws the preliminary phase with these per-task group sizes$")]
     public async Task WhenTheCdDrawsThePreliminaryPhaseWithThesePerTaskGroupSizes(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -61,7 +61,7 @@ public sealed class PerTaskGroupSizesSteps
             Client, "/draw-phase", new DrawPhase(this.competitionId, 1, null, null, sizes));
     }
 
-    [Then(@"^task A is drawn in two groups of six, task B in groups of three and task C as one group$")]
+    [Then("^task A is drawn in two groups of six, task B in groups of three and task C as one group$")]
     public async Task ThenEachTaskRoundIsShapedFromItsOwnSize()
     {
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));

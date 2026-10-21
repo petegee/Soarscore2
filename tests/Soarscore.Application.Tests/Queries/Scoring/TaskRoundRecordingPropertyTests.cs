@@ -367,7 +367,7 @@ public class TaskRoundRecordingPropertyTests
             {
                 Definition = SeedF5JNdc.Definition,
                 SourceClassId = "content-hash-recordedness-view",
-                SourceVersion = SeedF5JNdc.Definition.Version!,
+                SourceVersion = SeedF5JNdc.Definition.Version,
                 AdoptedAt = Now,
             },
         };
@@ -454,7 +454,7 @@ public class TaskRoundRecordingPropertyTests
             {
                 Definition = SeedF3K.Definition,
                 SourceClassId = "content-hash-recording",
-                SourceVersion = SeedF3K.Definition.Version!,
+                SourceVersion = SeedF3K.Definition.Version,
                 AdoptedAt = Now,
             },
         };

@@ -23,7 +23,7 @@ public class WindowPlausibilityTests
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
 
     private static readonly ImmutableArray<MetricDefinition> FlightTimeDefs =
-        [new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number }];
+        [new() { Name = "flightTime", Kind = MeasuredKind.Number }];
 
     private static readonly IReadOnlyDictionary<string, MeasuredValue> EmptyBindings =
         new Dictionary<string, MeasuredValue>();
@@ -406,7 +406,7 @@ public class WindowPlausibilityTests
             300m,
             new Dictionary<int, TermContribution>
             {
-                [0] = new TermContribution(300m, 300m),
+                [0] = new(300m, 300m),
             });
         var result = new TaskResult(
             TaskResultState.Valid,

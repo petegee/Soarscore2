@@ -6,22 +6,21 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Decide-function tests for <see cref="Entry.OpenFlight"/> —
+/// <para>Decide-function tests for <see cref="Entry.OpenFlight"/> —
 /// kanban/completed/capture-a-score-steel-thread-plan.md WI-3, updated by
 /// kanban/completed/out-of-order-flight-entry.md WI-4: contiguity is no
 /// longer enforced, so the old sequenceOutOfOrder case is replaced by one per
 /// surviving failure code (annulled, duplicateSequence, sequenceNotPositive,
 /// maxLaunchesExceeded), plus success, out-of-order success, and the sequence
-/// advancing across successive folds.
-///
-/// The finding-3 regression test — a launch outside the working time is
+/// advancing across successive folds.</para>
+/// <para>The finding-3 regression test — a launch outside the working time is
 /// recorded, not refused — used to live here, asserting that OpenFlight passed
 /// an out-of-window launchAt through untouched. It moved to
 /// CaptureMeasurementDecideTests when kanban/completed/remove-flight-launchat.md
 /// removed the timestamp: OpenFlight now receives no launch instant at all, so
 /// it has nothing to gate on and the assertion had nothing left to say. The
 /// rule it guarded (F3K.7) travels as the `launchedInWorkingTime` metric, and
-/// the test guards it there.
+/// the test guards it there.</para>
 /// </summary>
 public class OpenFlightDecideTests
 {

@@ -279,7 +279,7 @@ public class GroupSpotsPropertyTests
                     case OpKind.InvalidSpot:
                         {
                             var commanded = Mapping(live, op.Perm, op.SpotBase);
-                            commanded[0] = commanded[0] with { Spot = -1 - (op.Index % 3) };
+                            commanded[0] = commanded[0] with { Spot = -1 - op.Index % 3 };
 
                             var result = competition.AssignGroupSpots(0, op.TargetRound, 1, groupRef, commanded, Now);
 

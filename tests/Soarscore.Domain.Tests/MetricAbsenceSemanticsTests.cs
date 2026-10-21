@@ -13,7 +13,7 @@ using ScoreTerm = Soarscore.SeedData.ScoreTerm;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Example-based tests for the metric absence semantics —
+/// <para>Example-based tests for the metric absence semantics —
 /// kanban/completed/metric-absence-semantics.md WI-5. Home to the
 /// per-pipeline-stage half of invariant 3 (Pending-then-filled): (a) resolution
 /// pends the flight naming what it awaits, (b) selection excludes pending
@@ -23,25 +23,22 @@ namespace Soarscore.Domain.Tests;
 /// awaited capture arriving and rescoring fills the flight in, diagnostics
 /// gone. Also home to WI-5 item 4's tolerance-boundary unit tests: missing
 /// MEASUREMENTS are tolerated, missing PARAMETER bindings and undeclared
-/// referenced metrics (tier 3) are not.
-///
-/// WI-5 of kanban/completed/add-recorded-predicate.md adds the recordedness
+/// referenced metrics (tier 3) are not.</para>
+/// <para>WI-5 of kanban/completed/add-recorded-predicate.md adds the recordedness
 /// half: the IsRecorded-referenced carve-out (a blank gate metric is the
 /// gate's false — the flight zeroes per 5.5.11.7 e, it never pends), pinned
 /// here at the orchestrator (the pending-vs-zeroed distinction only exists
 /// where FlightMetricResolution.InterpretAllFlights applies the tier table)
 /// over the F5J-NDC-shaped RecordednessFixtures. Its three named CsCheck
-/// invariants live in IsRecordedPredicatePropertyTests.cs.
-///
-/// The three named CsCheck invariants (Transparency, Explicit-wins, and the
-/// Pending-then-filled sweep) live in MetricAbsenceSemanticsPropertyTests.cs.
-///
-/// WI-2's adoption kind-mismatch refusals are already
+/// invariants live in IsRecordedPredicatePropertyTests.cs.</para>
+/// <para>The three named CsCheck invariants (Transparency, Explicit-wins, and the
+/// Pending-then-filled sweep) live in MetricAbsenceSemanticsPropertyTests.cs.</para>
+/// <para>WI-2's adoption kind-mismatch refusals are already
 /// ClassDefinitionValidationTests's Check22 cases
 /// (tests/Soarscore.Application.Tests) and WI-1's store round-trips are
 /// ClassDefinitionEventStoreTests's whenNotRecorded case
 /// (tests/Soarscore.Infrastructure.Tests) — verified, deliberately not
-/// duplicated here.
+/// duplicated here.</para>
 /// </summary>
 public class MetricAbsenceSemanticsTests
 {
@@ -472,20 +469,19 @@ public class MetricAbsenceSemanticsTests
 }
 
 /// <summary>
-/// Shared fixture for the metric absence semantics tests — one construction for
+/// <para>Shared fixture for the metric absence semantics tests — one construction for
 /// both the example-based tests above and the property tests in
 /// MetricAbsenceSemanticsPropertyTests.cs (the ClassDefinitionFixtures.cs
 /// discipline; the WI-3 <c>AbsenceSemantics()</c> fixture lives in
-/// Soarscore.Application.Tests, which this project cannot reference).
-///
-/// The synthetic task declares two unassumed demanded observations
+/// Soarscore.Application.Tests, which this project cannot reference).</para>
+/// <para>The synthetic task declares two unassumed demanded observations
 /// (flightTime, landingDistance), one Flag assumption (landedOut ⇒ false), one
 /// Number assumption (overflySeconds ⇒ 10 — deliberately NOT zero, so an
 /// engine that defaulted absence to 0 instead of the declared assumption is
 /// caught), a flight-void gate reading both assumptions, and a raw score of
 /// rate + landing lookup + conditional derived penalty. It is written with the
 /// seed authoring helpers (M/P/T/Rows) — the same smart constructors the
-/// corpus classes use.
+/// corpus classes use.</para>
 /// </summary>
 internal static class MetricAbsenceFixtures
 {
@@ -538,7 +534,7 @@ internal static class MetricAbsenceFixtures
     };
 
     public static Gen<MeasuredValue> Number(int lo, int hi) =>
-        Gen.Int[lo, hi].Select(i => MeasuredValue.Of((decimal)i));
+        Gen.Int[lo, hi].Select(i => MeasuredValue.Of(i));
 
     public static Gen<MeasuredValue> Flag => Gen.Bool.Select(MeasuredValue.Of);
 

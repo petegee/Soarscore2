@@ -34,8 +34,8 @@ public sealed class ExactDivergenceContractTests
 
     private static List<GrainMismatch> TwoCellComputed() =>
     [
-        new GrainMismatch("raw", 7, 1, 1, 505.0m, 495.0m, "exact-decimal mismatch."),
-        new GrainMismatch("normalised", 9, 2, 1, 800.5m, 800.4m, "exact-decimal mismatch."),
+        new("raw", 7, 1, 1, 505.0m, 495.0m, "exact-decimal mismatch."),
+        new("normalised", 9, 2, 1, 800.5m, 800.4m, "exact-decimal mismatch."),
     ];
 
     [Fact]
@@ -337,9 +337,9 @@ public sealed class ExactDivergenceContractTests
 
     private static List<GrainMismatch> ParallelComputed() =>
     [
-        new GrainMismatch("raw", 7, 1, 1, 120.0m, 160.0m, "exact-decimal mismatch."),
-        new GrainMismatch("raw", 9, 2, 1, 240.0m, 275.0m, "exact-decimal mismatch."),
-        new GrainMismatch("ranking", 7, 0, 0, 13, 12, "oracle rank '12' but we placed 13."),
+        new("raw", 7, 1, 1, 120.0m, 160.0m, "exact-decimal mismatch."),
+        new("raw", 9, 2, 1, 240.0m, 275.0m, "exact-decimal mismatch."),
+        new("ranking", 7, 0, 0, 13, 12, "oracle rank '12' but we placed 13."),
     ];
 
     private static ParallelRunLedger ParallelTwoEntryLedger() => ParallelLedger(
@@ -490,10 +490,10 @@ public sealed class ExactDivergenceContractTests
 
     private static List<GrainMismatch> TeamsComputed() =>
     [
-        new GrainMismatch("teams", 5, 0, 0, 44496.9m, 44471.7m, "team 5 total: seed-run 44496.9 vs GS ladder 44471.7."),
-        new GrainMismatch("teams", 4, 0, 0, 2, 3, "team 4 place: seed-run 2 vs GS ladder '3'."),
-        new GrainMismatch("teams", 17, 0, 5, 1, null, "team 5 contributors: seed-run counts pilot 17 but the GS ladder does not."),
-        new GrainMismatch("teams", 21, 0, 5, null, 1, "team 5 contributors: the GS ladder counts pilot 21 but the seed-run does not."),
+        new("teams", 5, 0, 0, 44496.9m, 44471.7m, "team 5 total: seed-run 44496.9 vs GS ladder 44471.7."),
+        new("teams", 4, 0, 0, 2, 3, "team 4 place: seed-run 2 vs GS ladder '3'."),
+        new("teams", 17, 0, 5, 1, null, "team 5 contributors: seed-run counts pilot 17 but the GS ladder does not."),
+        new("teams", 21, 0, 5, null, 1, "team 5 contributors: the GS ladder counts pilot 21 but the seed-run does not."),
     ];
 
     private static ParallelRunLedger TeamsLedger() => ParallelLedger(

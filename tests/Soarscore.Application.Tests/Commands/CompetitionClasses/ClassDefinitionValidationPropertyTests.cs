@@ -225,7 +225,7 @@ public class ClassDefinitionValidationPropertyTests
         Gen.Enum<FinalRankingKind>().Select(k => (Func<ClassDefinition, ClassDefinition>)(d => d with { FinalRanking = k }));
 
     private static readonly Gen<Func<ClassDefinition, ClassDefinition>> ClearGroupOnFirstTask =
-        Gen.Const<Func<ClassDefinition, ClassDefinition>>(MutateFirstTask(t => t with { Group = null }));
+        Gen.Const(MutateFirstTask(t => t with { Group = null }));
 
     private static readonly Gen<Func<ClassDefinition, ClassDefinition>> ClearNormaliseOnFirstTask =
         Gen.Const(MutateFirstTask(t => t with { Normalise = null }));

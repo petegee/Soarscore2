@@ -372,7 +372,7 @@ public class NormalisationEngineTests
         {
             ["A"] = ValidResult(600m),
             ["B"] = ValidResult(500m),
-            ["C"] = new TaskResult(TaskResultState.NoResult, null, 7m),
+            ["C"] = new(TaskResultState.NoResult, null, 7m),
         };
 
         var group = NormalisationEngine.Normalise(
@@ -394,7 +394,7 @@ public class NormalisationEngineTests
         var results = new Dictionary<string, TaskResult>
         {
             ["A"] = NoResultResult(),
-            ["B"] = new TaskResult(TaskResultState.NoResult, null, 9m),
+            ["B"] = new(TaskResultState.NoResult, null, 9m),
         };
 
         var group = NormalisationEngine.Normalise(

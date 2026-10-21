@@ -120,7 +120,7 @@ public sealed record GrainMismatch(
     string Detail)
 {
     public string Delta =>
-        Ours is { } ours && Expected is { } expected ? (ours - expected).ToString(System.Globalization.CultureInfo.InvariantCulture) : "n/a";
+        Ours is { } ours && Expected is { } expected ? (ours - expected).ToString(CultureInfo.InvariantCulture) : "n/a";
 }
 
 /// <summary>
@@ -237,11 +237,11 @@ public sealed record ComparisonReport(
         lines.AddRange(all
             .OrderBy(m => m.Grain).ThenBy(m => m.RoundNo).ThenBy(m => m.GroupNo).ThenBy(m => m.PilotNo)
             .Select(m => string.Format(
-                System.Globalization.CultureInfo.InvariantCulture,
+                CultureInfo.InvariantCulture,
                 "{0,-11} | {1,5} | {2,5} | {3,5} | {4,-8} | {5,-8} | {6}",
                 m.Grain, m.RoundNo, m.GroupNo, m.PilotNo,
-                m.Ours?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "(none)",
-                m.Expected?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "(none)",
+                m.Ours?.ToString(CultureInfo.InvariantCulture) ?? "(none)",
+                m.Expected?.ToString(CultureInfo.InvariantCulture) ?? "(none)",
                 m.Delta)));
 
         // WI-9 — the team grain's deviations are prose-shaped (a contributor
@@ -270,7 +270,7 @@ public sealed record ComparisonReport(
     /// <summary>The WI-5 conservation verdict in the same diff-table spirit.</summary>
     public string ConservationTable()
     {
-        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var invariant = CultureInfo.InvariantCulture;
 
         var lines = new List<string>
         {
@@ -905,7 +905,7 @@ public static class Comparator
 
         foreach (var rank in fixture.ExpectedResult.Ranks)
         {
-            var place = int.Parse(rank.Rank.TrimStart('='), System.Globalization.CultureInfo.InvariantCulture);
+            var place = int.Parse(rank.Rank.TrimStart('='), CultureInfo.InvariantCulture);
 
             if (!oraclePilotsAtPlace.TryGetValue(place, out var pilots))
             {
@@ -1832,8 +1832,8 @@ public static class Comparator
             if (standing.BestIndividualPlacing != expectedBest)
             {
                 mismatches.Add(new TeamMismatch(team.Name,
-                    $"best individual placing {standing.BestIndividualPlacing?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "(none)"} but the "
-                    + $"contributors' best is {expectedBest?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "(none)"}."));
+                    $"best individual placing {standing.BestIndividualPlacing?.ToString(CultureInfo.InvariantCulture) ?? "(none)"} but the "
+                    + $"contributors' best is {expectedBest?.ToString(CultureInfo.InvariantCulture) ?? "(none)"}."));
             }
 
             // Every member's contribution state, mirrored from the contract's
@@ -2010,7 +2010,7 @@ public static class Comparator
                     $"total {standing.Total} but the GS ladder says {oracleStanding.TeamScore}."));
             }
 
-            var place = int.Parse(oracleStanding.Rank.TrimStart('='), System.Globalization.CultureInfo.InvariantCulture);
+            var place = int.Parse(oracleStanding.Rank.TrimStart('='), CultureInfo.InvariantCulture);
 
             if (standing.Placing != place)
             {
@@ -2056,7 +2056,7 @@ public static class Comparator
         // ranking grain's tie-group check (story checkpoint 3: the two
         // shared-place conventions agree, so places compare directly).
         var oracleTeamsAtPlace = oracle.Standings
-            .GroupBy(s => int.Parse(s.Rank.TrimStart('='), System.Globalization.CultureInfo.InvariantCulture))
+            .GroupBy(s => int.Parse(s.Rank.TrimStart('='), CultureInfo.InvariantCulture))
             .ToDictionary(g => g.Key, g => g.Select(s => s.Team).ToHashSet());
 
         var ourTeamsAtPlace = new Dictionary<int, HashSet<int>>();
@@ -2215,9 +2215,9 @@ public static class Comparator
             {
                 var parts = key.Split('/');
                 mismatches.Add(new GrainMismatch(
-                    grain, long.Parse(parts[4], System.Globalization.CultureInfo.InvariantCulture),
-                    int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture),
-                    int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), null, null,
+                    grain, long.Parse(parts[4], CultureInfo.InvariantCulture),
+                    int.Parse(parts[1], CultureInfo.InvariantCulture),
+                    int.Parse(parts[2], CultureInfo.InvariantCulture), null, null,
                     $"oracle cell {key} was never compared — replay produced no slot for it."));
             }
         }
@@ -2229,7 +2229,7 @@ public static class Comparator
     /// <summary>gs_01 — one oracle key's RoundNo. The keyFormat is
     /// {"TaskNo"}/{"RoundNo"}/{"GroupNo"}/{"ReFlightNo"}/{"PilotNo"}.</summary>
     internal static int OracleRoundNo(string oracleKey) =>
-        int.Parse(oracleKey.Split('/')[1], System.Globalization.CultureInfo.InvariantCulture);
+        int.Parse(oracleKey.Split('/')[1], CultureInfo.InvariantCulture);
 
     /// <summary>
     /// gs_01 — under an oracle-declared scored window, no compared cell may
@@ -2248,13 +2248,13 @@ public static class Comparator
         foreach (var key in compared)
         {
             var parts = key.Split('/');
-            var roundNo = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+            var roundNo = int.Parse(parts[1], CultureInfo.InvariantCulture);
 
             if (roundNo < window.FirstRound || roundNo > window.LastRound)
             {
                 mismatches.Add(new GrainMismatch(
-                    grain, long.Parse(parts[4], System.Globalization.CultureInfo.InvariantCulture),
-                    roundNo, int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture),
+                    grain, long.Parse(parts[4], CultureInfo.InvariantCulture),
+                    roundNo, int.Parse(parts[2], CultureInfo.InvariantCulture),
                     null, null,
                     $"cell {key} lies outside the declared scored window R{window.FirstRound}–R{window.LastRound} — "
                     + "no comparison is claimed for any unrun cell."));

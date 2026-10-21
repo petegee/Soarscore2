@@ -245,7 +245,7 @@ public class EntryFoldTests
         var final = stream.Aggregate((Entry?)null, Entry.Apply);
 
         final.Should().NotBeNull();
-        final!.Id.Should().Be(SampleId);
+        final.Id.Should().Be(SampleId);
         var flight = final.Flights.Should().ContainSingle().Which;
         flight.Sequence.Should().Be(1);
         var finalMeasurement = flight.Measurements.Should().ContainSingle().Which;

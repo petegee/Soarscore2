@@ -10,17 +10,16 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Decide-function tests for <see cref="Entry.AnnulEntry"/> —
+/// <para>Decide-function tests for <see cref="Entry.AnnulEntry"/> —
 /// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-2. One
 /// example per defect code, the happy path asserting the emitted
 /// <see cref="Annulment"/> carries reason, by and the caller's instant, and a
 /// re-annulment fact. Mirrors AmendMeasurementDecideTests.cs: an annulment is a
 /// ruling, like an amendment is a correction, and the two share Reason/By
-/// validation.
-///
-/// Home to the annulment property invariants P1 and P2 (named during planning).
+/// validation.</para>
+/// <para>Home to the annulment property invariants P1 and P2 (named during planning).
 /// P1 pins the read side the write side exists to serve; P2 pins the overwrite
-/// fold that decision 7 relies on.
+/// fold that decision 7 relies on.</para>
 /// </summary>
 public class AnnulEntryDecideTests
 {
@@ -163,7 +162,7 @@ public class AnnulEntryDecideTests
             {
                 entry = entry.Apply(new FlightOpened(i, Base));
                 var captured = entry.CaptureMeasurement(
-                    i, "flightTime", MeasuredValue.Of((decimal)t.flightTimes[i - 1]), Base, SampleMetrics);
+                    i, "flightTime", MeasuredValue.Of(t.flightTimes[i - 1]), Base, SampleMetrics);
                 captured.IsSuccess.Should().BeTrue();
                 entry = entry.Apply(captured.Value);
             }

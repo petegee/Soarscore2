@@ -7,27 +7,25 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Model-based property test for Entry's fold (LADR-0003: CsCheck's
+/// <para>Model-based property test for Entry's fold (LADR-0003: CsCheck's
 /// SampleModelBased) — complements EntryFoldTests's single, hand-written
 /// event stream by driving long, randomly-interleaved sequences of
 /// FlightOpened / MeasurementCaptured / MeasurementAmended /
 /// PenaltyRecorded / EntryAnnulled against the real <see cref="Entry"/>
 /// fold and a plain mutable reference model in lockstep, failing (and
-/// shrinking to a minimal repro) the moment the two disagree.
-///
-/// The reference model tracks shape only — which flights exist, how many
+/// shrinking to a minimal repro) the moment the two disagree.</para>
+/// <para>The reference model tracks shape only — which flights exist, how many
 /// measurements each has and how many amendments each measurement has —
 /// not the captured values themselves, because the fold's only interesting
 /// behaviour is which node an event's Sequence/Metric addressing reaches,
-/// not what MeasuredValue it carries.
-///
-/// Since out-of-order opens are legal (kanban/in-progress/
+/// not what MeasuredValue it carries.</para>
+/// <para>Since out-of-order opens are legal (kanban/in-progress/
 /// out-of-order-flight-entry.md WI-4), the OpenFlight operation generates
 /// unused positive sequences from a bounded range rather than Length+1, so
 /// gaps arise; the model mirrors the fold by inserting each flight into its
 /// Sequence-sorted position (WI-4), keeping StructurallyEqual's positional
 /// walk valid because both sides ascend by Sequence. Measurement addressing
-/// therefore indexes into the sorted list instead of assuming 1..n.
+/// therefore indexes into the sorted list instead of assuming 1..n.</para>
 /// </summary>
 public class EntryModelBasedFoldTests
 {
@@ -112,7 +110,7 @@ public class EntryModelBasedFoldTests
         var sequence = start;
         while (seen.Contains(sequence))
         {
-            sequence = (sequence % GeneratedSequenceRange) + 1;
+            sequence = sequence % GeneratedSequenceRange + 1;
         }
 
         return sequence;

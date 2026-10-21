@@ -289,7 +289,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
             if (shape.WholeSeconds)
             {
                 anchor = t.k % 2 == 0 ? w - n : w;
-                delta = (t.k / 2) % 2 == 0 ? -1m : 0m;
+                delta = t.k / 2 % 2 == 0 ? -1m : 0m;
             }
             else
             {

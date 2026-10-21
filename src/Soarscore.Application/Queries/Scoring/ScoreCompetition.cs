@@ -19,7 +19,7 @@ public sealed record CompetitorFinalScoreView(
     CompetitorId CompetitorRef,
     decimal Score,
     bool Disqualified,
-    /// <summary>Null when disqualified — RankingEngine excludes disqualified competitors from placings.</summary>
+    // Null when disqualified — RankingEngine excludes disqualified competitors from placings.
     int? Placing);
 
 public sealed record CompetitionScoreView(ImmutableArray<CompetitorFinalScoreView> Scores);

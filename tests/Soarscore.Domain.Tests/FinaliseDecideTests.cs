@@ -29,7 +29,7 @@ public class FinaliseDecideTests
 
     private static readonly ImmutableArray<DeclaredResult> OneResult =
     [
-        new DeclaredResult { CompetitorRef = CompetitorId.New(), Aggregate = 1000m, Placing = 1, Promoted = false },
+        new() { CompetitorRef = CompetitorId.New(), Aggregate = 1000m, Placing = 1, Promoted = false },
     ];
 
     private static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
@@ -313,7 +313,7 @@ public class FinaliseDecideTests
     /// total, place, contributors, placing sum, best individual placing).</summary>
     private static ImmutableArray<DeclaredTeamResult> OneTeamResult =>
     [
-        new DeclaredTeamResult
+        new()
         {
             TeamRef = ScoringTeamId.New(),
             Name = "Eagles",

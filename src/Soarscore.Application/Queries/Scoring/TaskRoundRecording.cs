@@ -84,21 +84,19 @@ public sealed record EntryGapsView(
 public sealed record GroupSpotView(int Spot, CompetitorId CompetitorRef);
 
 /// <summary>
-/// One group's recording status. The lists are the answer; counts ("20/20
-/// entries, no gaps") derive client-side from their lengths.
-///
-/// Expected is the drawn allocation minus withdrawn competitors — withdrawal
+/// <para>One group's recording status. The lists are the answer; counts ("20/20
+/// entries, no gaps") derive client-side from their lengths.</para>
+/// <para>Expected is the drawn allocation minus withdrawn competitors — withdrawal
 /// being the established way to record "won't fly". A competitor who never
 /// launched and was never withdrawn reads as NotRecorded, which is the truth
 /// of the record: only the CD can say which it was, which is exactly why this
-/// view decides nothing.
-///
-/// Spots are the field-spot assignment as recorded, ordered by spot
+/// view decides nothing.</para>
+/// <para>Spots are the field-spot assignment as recorded, ordered by spot
 /// (lane-assignment.md WI-5, decisions D2/D4): empty means *unassigned* — a
 /// fact, not an error and not a default — and an entry whose competitor has
 /// since withdrawn is still listed, reading as vacant by the consumer's own
 /// join against <see cref="ExpectedCompetitorRefs"/>; the view states facts,
-/// never verdicts.
+/// never verdicts.</para>
 /// </summary>
 public sealed record GroupRecordingView(
     GroupId GroupRef,

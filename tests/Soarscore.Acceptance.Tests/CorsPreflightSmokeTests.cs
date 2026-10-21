@@ -135,20 +135,19 @@ public sealed class CorsPreflightSmokeTests
     }
 
     /// <summary>
-    /// A standalone factory per fact, on its own throwaway SQLite file —
+    /// <para>A standalone factory per fact, on its own throwaway SQLite file —
     /// explicit store settings rather than SOARSCORE_TEST_STORE, because these
     /// tests are about composition configuration, not about which store the
     /// scenario suite chose for this run. The seed-corpus hosted service runs
     /// here too and costs a moment per factory; that is the price of testing
     /// the real Build, not a mock of it. The caller owns both the factory and
-    /// the file: dispose the factory, then DeleteDatabase.
-    ///
-    /// CORS hermeticity: the factory boots in the Testing environment, never
+    /// the file: dispose the factory, then DeleteDatabase.</para>
+    /// <para>CORS hermeticity: the factory boots in the Testing environment, never
     /// Development, so a machine-local gitignored appsettings.Development.json
     /// (the dev's SPA origin) can never leak origins into these facts — every
     /// fact states its origins explicitly through settings, and anything
     /// unstated is empty (appsettings.json ships Origins: []). Your local
-    /// Development file stays exactly as it is.
+    /// Development file stays exactly as it is.</para>
     /// </summary>
     private static (WebApplicationFactory<ApiAsm::Program> Factory, string DbPath) Factory(
         params (string Key, string Value)[] settings)

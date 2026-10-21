@@ -7,7 +7,6 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
 using Xunit;
-using ScoreTerm = Soarscore.Domain.PublishedClassDefinition.ScoreTerm;
 
 namespace Soarscore.Domain.Tests;
 

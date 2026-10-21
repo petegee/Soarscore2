@@ -180,7 +180,7 @@ public class TapeLandingScaleProofTests
     }
 
     private static ImmutableArray<DeclaredInstrument> DeclaredNzF3JSide() =>
-        [new DeclaredInstrument { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = NzF3JSideScale() }];
+        [new() { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = NzF3JSideScale() }];
 
     private static Competition AdoptedCompetition(ClassDefinition definition)
     {
@@ -508,7 +508,7 @@ public class TapeLandingScaleProofTests
                  OffScaleReading = 0m,
              };
              ImmutableArray<LookupRow> Rows(IEnumerable<decimal> b) =>
-                 [.. b.Select((x, i) => new LookupRow(x, 50m - i)), new LookupRow(null, 0m)];
+                 [.. b.Select((x, i) => new LookupRow(x, 50m - i)), new(null, 0m)];
 
              var subset = bounds.Where((_, i) => i % t.dropEvery != 0).ToArray();
              var verdict = TapeComposition.Compose(Scale(), "m", Rows(subset));
@@ -906,7 +906,7 @@ public class TapeLandingScaleProofTests
          from rested in Gen.Bool
          select (d: cents / 100m, overfly, rested)).Sample(t =>
          {
-             foreach (var (validWhen, name) in new[] { (f3JValidWhen!, "F3J"), (f5JValidWhen!, "F5J") })
+             foreach (var (validWhen, name) in new[] { (f3JValidWhen, "F3J"), (f5JValidWhen, "F5J") })
              {
                  var metrics = BaseMetrics(t.d);
                  metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);

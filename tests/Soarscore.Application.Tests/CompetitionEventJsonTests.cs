@@ -355,7 +355,7 @@ public class CompetitionEventJsonTests
 
         reread.Should().BeOfType<PhaseDrawn>().Which.Warnings.Should().BeNull();
 
-        var folded = Competition.Create(SampleCreatedEvent()).Apply((PhaseDrawn)reread!);
+        var folded = Competition.Create(SampleCreatedEvent()).Apply((PhaseDrawn)reread);
         folded.Phases.Single().Warnings.Should().BeEmpty();
     }
 

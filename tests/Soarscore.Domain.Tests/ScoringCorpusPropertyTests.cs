@@ -11,13 +11,12 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// WI-5 invariant 7 (kanban/completed/scoring-steel-thread-plan.md): every DRAWABLE
+/// <para>WI-5 invariant 7 (kanban/completed/scoring-steel-thread-plan.md): every DRAWABLE
 /// seed class scores end to end, without throwing, and every competitor with
 /// at least one Entry receives a placing. This is the test that would catch a
 /// class-specific assumption leaking into the pipeline (CLAUDE.md's core
-/// architectural law).
-///
-/// "Drawable" is every corpus class the draw accepts (kanban/completed/
+/// architectural law).</para>
+/// <para>"Drawable" is every corpus class the draw accepts (kanban/completed/
 /// multi-task-round-draws, WI-0..WI-1): single-task ChooseFromCatalogue
 /// phases (F3K, F5K) with a per-round task selection, and FixedSequence
 /// phases whose Tasks.Length == Rounds.TasksPerRound with an empty selection
@@ -26,16 +25,15 @@ namespace Soarscore.Domain.Tests;
 /// corpus change is picked up automatically; the same "scan, don't hard-code"
 /// discipline BindParameterPropertyTests property 5 and
 /// CatalogueDrawPropertyTests property 6 already apply. That is all 17 of the
-/// 17 corpus classes.
-///
-/// Drives the Domain decide functions directly — Soarscore.Domain.Tests
+/// 17 corpus classes.</para>
+/// <para>Drives the Domain decide functions directly — Soarscore.Domain.Tests
 /// cannot reference Soarscore.Application, so there is no handler/dispatcher
 /// to call — mirroring OpenEntryDecideTests's and BindParameterPropertyTests's
 /// style in this project, and DrawPhasePropertyTests's in
 /// Soarscore.Application.Tests: Competition.Create -> RegisterCompetitor
 /// (repeated) -> [BindParameter where a class needs it] -> DrawPhase ->
 /// OpenEntry per drawn competitor -> Entry.Create/OpenFlight/CaptureMeasurement
-/// per flight, folding each aggregate by hand. No event store, no handlers.
+/// per flight, folding each aggregate by hand. No event store, no handlers.</para>
 /// </summary>
 public class ScoringCorpusPropertyTests
 {
@@ -62,8 +60,8 @@ public class ScoringCorpusPropertyTests
     private static readonly ImmutableDictionary<string, ImmutableArray<(string Name, MeasuredValue Value)>> RequiredBindings =
         new Dictionary<string, ImmutableArray<(string, MeasuredValue)>>
         {
-            ["60-f5l"] = [("groupSize", MeasuredValue.Of((decimal)FieldSize))],
-            ["80-nz-m-ales200"] = [("groupSize", MeasuredValue.Of((decimal)FieldSize))],
+            ["60-f5l"] = [("groupSize", MeasuredValue.Of(FieldSize))],
+            ["80-nz-m-ales200"] = [("groupSize", MeasuredValue.Of(FieldSize))],
             ["83-nz-n-ales123"] = [("roundDuration", MeasuredValue.Of(360m))],
             ["85-nz-p-radian"] = [("roundDuration", MeasuredValue.Of(420m))],
             ["40-f5k"] = [("minPerGroup", MeasuredValue.Of(5m))],

@@ -62,8 +62,8 @@ public class ActorJsonTests
         parsedUnlinked.Should().Be(unlinked);
         parsedMachine.Should().Be(machine);
         parsedUnlinked.Should().NotBe(parsedMachine);
-        parsedUnlinked!.Kind.Should().Be(ActorKind.Person);
-        parsedMachine!.Kind.Should().Be(ActorKind.Machine);
+        parsedUnlinked.Kind.Should().Be(ActorKind.Person);
+        parsedMachine.Kind.Should().Be(ActorKind.Machine);
     }
 
     [Fact]

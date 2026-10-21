@@ -7,12 +7,11 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Targeted arithmetic locks for the three NZ NDC seed classes
+/// <para>Targeted arithmetic locks for the three NZ NDC seed classes
 /// (kanban/completed/nz-ndc-seed-classes.md WI-5), driven through the same
 /// black-box harness as FlightInterpreterTests: seed TaskDefinitions resolved
-/// through ParameterResolver, evaluated by FlightInterpreter.
-///
-/// These are the tests that lock the launch-adjustment SIGN CONVENTION: the
+/// through ParameterResolver, evaluated by FlightInterpreter.</para>
+/// <para>These are the tests that lock the launch-adjustment SIGN CONVENTION: the
 /// below-origin bonus bands in SeedF5kNdc are NEGATIVE-rate because
 /// FlightInterpreter.EvaluatePiecewise integrates band rates over the walk
 /// from the origin to [metric − origin] as a SIGNED integral — the direction
@@ -20,11 +19,10 @@ namespace Soarscore.Domain.Tests;
 /// same convention FAI F5K's Below(0, -0.5) bonus has always used
 /// (kanban/completed/signed-width-piecewise-integration.md made the engine
 /// agree with it); these rows are the tripwire should either encoding or the
-/// evaluator move again.
-///
-/// Every expected value below is a number the rulebook itself states —
+/// evaluator move again.</para>
+/// <para>Every expected value below is a number the rulebook itself states —
 /// NZ.3.16.29's worked table, NZ.3.14.2/3's maxima, NZ.0.3 f's restated
-/// 5.5.11.12 arithmetic — not a value this suite derived.
+/// 5.5.11.12 arithmetic — not a value this suite derived.</para>
 /// </summary>
 public class NzNdcSeedArithmeticTests
 {

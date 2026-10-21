@@ -47,7 +47,7 @@ public sealed class TurnaroundWindowWarningsSteps
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^the F3K class is published$")]
+    [Given("^the F3K class is published$")]
     public async Task GivenTheF3KClassIsPublished()
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
@@ -77,7 +77,7 @@ public sealed class TurnaroundWindowWarningsSteps
     // For a ChooseFromCatalogue phase (F3K): the table names the task the CD
     // picked for each round — DrawPhase's taskRefs. Distinct text from
     // CapturingAScoreSteps' "a drawn preliminary phase with these tasks".
-    [Given(@"^the preliminary phase is drawn with these tasks$")]
+    [Given("^the preliminary phase is drawn with these tasks$")]
     public async Task GivenThePreliminaryPhaseIsDrawnWithTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -138,14 +138,14 @@ public sealed class TurnaroundWindowWarningsSteps
         row.Warnings[0].Message.Should().NotBeNullOrWhiteSpace();
     }
 
-    [Then(@"^every other row carries no warnings$")]
+    [Then("^every other row carries no warnings$")]
     public void ThenEveryOtherRowCarriesNoWarnings()
     {
         var flagged = this.views![0].Results.Single(r => !r.Warnings.IsEmpty);
         this.views[0].Results.Where(r => r != flagged).Should().OnlyContain(r => r.Warnings.IsEmpty);
     }
 
-    [Then(@"^the group's pre-normalisation scores are$")]
+    [Then("^the group's pre-normalisation scores are$")]
     public void ThenTheGroupsPreNormalisationScoresAre(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -157,7 +157,7 @@ public sealed class TurnaroundWindowWarningsSteps
         }
     }
 
-    [Then(@"^the group's normalised scores are$")]
+    [Then("^the group's normalised scores are$")]
     public void ThenTheGroupsNormalisedScoresAre(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);

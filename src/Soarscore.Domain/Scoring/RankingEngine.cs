@@ -293,7 +293,7 @@ public static class RankingEngine
             }
 
             // Next place skips the tie group size.
-            currentPlace += (j - i);
+            currentPlace += j - i;
             i = j;
         }
 

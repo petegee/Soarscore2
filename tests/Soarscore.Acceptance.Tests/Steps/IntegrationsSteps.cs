@@ -25,7 +25,7 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the field-clock-rig client reads /who-am-i$")]
+    [When("^the field-clock-rig client reads /who-am-i$")]
     public async Task WhenTheMachineClientReadsWhoAmI()
     {
         // A per-scenario client id: an earlier scenario in the run may have
@@ -40,10 +40,10 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
     public async Task WhenTheMachineClientCapturesFlightTimeOnTheEntry(int seconds)
     {
         this.state.LastResponse = await AuthApi.PostAsync(TestJwt.ForMachine(), "/capture-measurement",
-            new CaptureMeasurement(this.state.EntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.state.EntryId, 1, "flightTime", MeasuredValue.Of(seconds)));
     }
 
-    [When(@"^Pete registers a person named (.+) and binds the machine identity to it$")]
+    [When("^Pete registers a person named (.+) and binds the machine identity to it$")]
     public async Task WhenPeteRegistersAPersonAndBindsTheMachineIdentity(string name)
     {
         // Scenario-order independence: the machine identity link is globally
@@ -73,7 +73,7 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the machine is authenticated but linked to nobody and holds no roles$")]
+    [Then("^the machine is authenticated but linked to nobody and holds no roles$")]
     public async Task ThenTheMachineIsAuthenticatedButLinkedToNobody()
     {
         this.state.LastResponse!.EnsureSuccessStatusCode();

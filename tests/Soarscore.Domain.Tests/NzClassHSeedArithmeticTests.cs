@@ -7,18 +7,17 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Targeted arithmetic locks for the NZ Class H seed (Thermal 2 Metre,
+/// <para>Targeted arithmetic locks for the NZ Class H seed (Thermal 2 Metre,
 /// kanban/completed/nz-class-h-thermal-2m-seed.md WI-5), driven through the
 /// same black-box harness as NzNdcSeedArithmeticTests: seed TaskDefinitions
-/// resolved through ParameterResolver, evaluated by FlightInterpreter.
-///
-/// Every expected value is a number NZ.5.5 itself states or implies — one
+/// resolved through ParameterResolver, evaluated by FlightInterpreter.</para>
+/// <para>Every expected value is a number NZ.5.5 itself states or implies — one
 /// point per second to the target ((e)(i)), minus one per second over
 /// ((e)(ii), the Class N worked example NZ.7.5(d) fixes that reading for
 /// identical wording), forfeit beyond 60 s over ((e)(iii)), landing 50 within
 /// 15 m measured to the nose ((f)(i)) — or an owner decision recorded in the
 /// story (the forfeit takes the landing bonus with it; the 15 m boundary
-/// rounding).
+/// rounding).</para>
 /// </summary>
 public class NzClassHSeedArithmeticTests
 {

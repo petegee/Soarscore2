@@ -50,7 +50,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^Pete has signed in$")]
+    [Given("^Pete has signed in$")]
     public static void GivenPeteHasSignedIn()
     {
         // Nothing to record: the organiser's authority rides the token (D2),
@@ -107,7 +107,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
         (await AuthApi.PostAsync(Pete, "/accept-draw", new AcceptDraw(this.state.CompetitionId))).EnsureSuccessStatusCode();
     }
 
-    [Given(@"^the organiser drew a single task-A round and accepted it$")]
+    [Given("^the organiser drew a single task-A round and accepted it$")]
     public async Task GivenTheOrganiserDrewASingleTaskARoundAndAcceptedIt()
     {
         // F3K's preliminary is a catalogue-choice phase: the CD names each
@@ -145,7 +145,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^Pete allow-lists (Tama|the machine person) for capture$")]
+    [When("^Pete allow-lists (Tama|the machine person) for capture$")]
     public async Task WhenPeteAllowListsForCapture(string who)
     {
         var personId = who == "Tama"
@@ -166,7 +166,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             _ => Pete,
         };
         this.state.LastResponse = await AuthApi.PostAsync(token, "/capture-measurement",
-            new CaptureMeasurement(this.state.EntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.state.EntryId, 1, "flightTime", MeasuredValue.Of(seconds)));
     }
 
     [When(@"^Tama opens flight (\d+) on the entry$")]
@@ -182,7 +182,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     {
         this.state.LastResponse = await AuthApi.PostAsync(
             TestJwt.ForPerson(AuthActors.Competitor), "/capture-measurement",
-            new CaptureMeasurement(this.state.EntryId, sequence, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.state.EntryId, sequence, "flightTime", MeasuredValue.Of(seconds)));
     }
 
     // ss_capture-policy-modes.md WI-4 — the competitor-mode steps. Wording
@@ -190,7 +190,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     // "their own entry" never collide with "the entry" or "flight N of the
     // entry", and "tries to open" never collides with "the scorer tries".
 
-    [When(@"^Pete configures (competitors-only|own-entry-only) capture$")]
+    [When("^Pete configures (competitors-only|own-entry-only) capture$")]
     public async Task WhenPeteConfiguresCompetitorModeCapture(string mode)
     {
         var policyMode = mode == "competitors-only" ? CapturePolicyMode.CompetitorsOnly : CapturePolicyMode.OwnEntryOnly;
@@ -199,7 +199,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
         this.state.LastResponse.EnsureSuccessStatusCode();
     }
 
-    [When(@"^Tama withdraws as a competitor$")]
+    [When("^Tama withdraws as a competitor$")]
     public async Task WhenTamaWithdrawsAsACompetitor()
     {
         // Competitor 1 is Tama (the competition Given) — withdrawal never
@@ -222,7 +222,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     {
         this.state.LastResponse = await AuthApi.PostAsync(
             TestJwt.ForPerson(AuthActors.Competitor), "/capture-measurement",
-            new CaptureMeasurement(this.state.OtherEntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.state.OtherEntryId, 1, "flightTime", MeasuredValue.Of(seconds)));
     }
 
     [When(@"^Tama opens a reflight entry for their own competitor in round (\d+), group (\d+)$")]
@@ -252,12 +252,12 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
     {
         this.state.LastResponse = await AuthApi.PostAsync(
             TestJwt.ForPerson(AuthActors.Competitor), "/capture-measurement",
-            new CaptureMeasurement(this.state.OwnEntryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.state.OwnEntryId, 1, "flightTime", MeasuredValue.Of(seconds)));
     }
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the capture is accepted$")]
+    [Then("^the capture is accepted$")]
     public void ThenTheCaptureIsAccepted() =>
         this.state.LastResponse!.IsSuccessStatusCode.Should().BeTrue(
             "the capture should be accepted, not {0}", this.state.LastResponse.StatusCode);
@@ -283,9 +283,9 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
 
         entry.Flights.Should().HaveCount(2);
         entry.Flights[0].Measurements.Should().ContainSingle(m => m.Metric == "flightTime")
-            .Which.Value.Number.Should().Be((decimal)firstSequence);
+            .Which.Value.Number.Should().Be(firstSequence);
         entry.Flights[1].Measurements.Should().ContainSingle(m => m.Metric == "flightTime")
-            .Which.Value.Number.Should().Be((decimal)secondSequence);
+            .Which.Value.Number.Should().Be(secondSequence);
     }
 
     internal sealed record LinkSignInView(PersonId PersonId);

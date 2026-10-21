@@ -117,7 +117,7 @@ public class PrescribeDrawPropertyTests
 
         var ri = seed % drawn.Rounds.Length;
         var round = groups[ri];
-        var gi = (seed / drawn.Rounds.Length) % round.Count;
+        var gi = seed / drawn.Rounds.Length % round.Count;
         var mi = (seed * 7 + gi) % round[gi].Count;
 
         CompetitorId? withdrawnId = null;

@@ -122,7 +122,7 @@ public sealed class ClosingACompetitionSteps
         }
     }
 
-    [Given(@"^every competitor has flown rounds 1 and 2$")]
+    [Given("^every competitor has flown rounds 1 and 2$")]
     public async Task GivenEveryCompetitorHasFlownRounds1And2()
     {
         await FlyRoundAsync(1);
@@ -144,7 +144,7 @@ public sealed class ClosingACompetitionSteps
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, roundOrdinal, 1));
 
-    [Given(@"^the contest director closes rounds 1, 2 and 3$")]
+    [Given("^the contest director closes rounds 1, 2 and 3$")]
     public async Task GivenTheContestDirectorClosesRounds1To3()
     {
         foreach (var roundOrdinal in new[] { 1, 2, 3 })
@@ -171,7 +171,7 @@ public sealed class ClosingACompetitionSteps
     /// model may care. This is the scenario that should fail loudly if a future
     /// thread ever adds sequencing.
     /// </summary>
-    [When(@"^every competitor flies rounds 1 and 2, and round 2's scores are all entered before round 1's$")]
+    [When("^every competitor flies rounds 1 and 2, and round 2's scores are all entered before round 1's$")]
     public async Task WhenRound2ScoresAreEnteredBeforeRound1S()
     {
         await FlyRoundAsync(2);
@@ -197,19 +197,19 @@ public sealed class ClosingACompetitionSteps
             "/annul-task-round",
             new AnnulTaskRound(this.competitionId, 0, roundOrdinal, 1, "The winch failed part-way through the group"));
 
-    [When(@"^the contest director tries to finalise the competition$")]
+    [When("^the contest director tries to finalise the competition$")]
     public async Task WhenTheContestDirectorTriesToFinaliseTheCompetition() =>
         this.refusedResponse = await ApiClient.PostCommandRawAsync(
             Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane"));
 
-    [When(@"^the contest director finalises the competition$")]
+    [When("^the contest director finalises the competition$")]
     public async Task WhenTheContestDirectorFinalisesTheCompetition() =>
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane"));
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^every score is accepted, and the leaderboard counts both rounds for everyone$")]
+    [Then("^every score is accepted, and the leaderboard counts both rounds for everyone$")]
     public async Task ThenEveryScoreIsAcceptedAndBothRoundsCount()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
@@ -223,7 +223,7 @@ public sealed class ClosingACompetitionSteps
             // drop — so a leaderboard that had silently dropped or refused the
             // out-of-order round would land on half this.
             score.Disqualified.Should().BeFalse();
-            score.Score.Should().Be(2 * (2m * this.flightTimeByCompetitor[score.CompetitorRef]));
+            score.Score.Should().Be(2 * 2m * this.flightTimeByCompetitor[score.CompetitorRef]);
         }
     }
 
@@ -238,10 +238,10 @@ public sealed class ClosingACompetitionSteps
 
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
-        problem!.Title.Should().Be("openEntry.taskRoundClosed");
+        problem.Title.Should().Be("openEntry.taskRoundClosed");
     }
 
-    [Then(@"^the late score is accepted and counts towards the leaderboard$")]
+    [Then("^the late score is accepted and counts towards the leaderboard$")]
     public async Task ThenTheLateScoreIsAcceptedAndCounts()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
@@ -282,7 +282,7 @@ public sealed class ClosingACompetitionSteps
         }
     }
 
-    [Then(@"^finalisation is refused because the class requires more rounds flown to a result$")]
+    [Then("^finalisation is refused because the class requires more rounds flown to a result$")]
     public async Task ThenFinalisationIsRefusedForTooFewRounds()
     {
         this.refusedResponse.Should().NotBeNull();
@@ -290,7 +290,7 @@ public sealed class ClosingACompetitionSteps
 
         var problem = await this.refusedResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
-        problem!.Title.Should().Be("finalise.notEnoughRounds");
+        problem.Title.Should().Be("finalise.notEnoughRounds");
 
         // The number comes from PhaseDefinition.Validity, not from anything in
         // the core system — F5J's own 5.5.11.5 a minimum of four. That the
@@ -299,7 +299,7 @@ public sealed class ClosingACompetitionSteps
         problem.Detail.Should().Contain("requires 4");
     }
 
-    [Then(@"^the declared results match the leaderboard, competitor for competitor$")]
+    [Then("^the declared results match the leaderboard, competitor for competitor$")]
     public async Task ThenTheDeclaredResultsMatchTheLeaderboard()
     {
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
@@ -322,11 +322,11 @@ public sealed class ClosingACompetitionSteps
         // Four rounds at 2 * flight time each, no drop (F5J's gate needs 5).
         foreach (var declared in finalisation.DeclaredResults)
         {
-            declared.Aggregate.Should().Be(4 * (2m * this.flightTimeByCompetitor[declared.CompetitorRef]));
+            declared.Aggregate.Should().Be(4 * 2m * this.flightTimeByCompetitor[declared.CompetitorRef]);
         }
     }
 
-    [Then(@"^the competition is listed as finalised$")]
+    [Then("^the competition is listed as finalised$")]
     public async Task ThenTheCompetitionIsListedAsFinalised()
     {
         var rows = await ApiClient.GetAsync<List<CompetitionSummary>>(Client, new Uri("/competitions", UriKind.RelativeOrAbsolute));

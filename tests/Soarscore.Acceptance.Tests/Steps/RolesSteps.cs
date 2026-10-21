@@ -27,16 +27,16 @@ public sealed class RolesSteps
             return known;
         }
 
-        var response = await AuthApi.PostAsync(TestJwt.ForPerson(persona), "/link-sign-in", new LinkSignIn());
-        response.EnsureSuccessStatusCode();
-        var personId = (await AuthApi.ReadAsync<LinkSignInView>(response)).PersonId;
+        var signInResponse = await AuthApi.PostAsync(TestJwt.ForPerson(persona), "/link-sign-in", new LinkSignIn());
+        signInResponse.EnsureSuccessStatusCode();
+        var personId = (await AuthApi.ReadAsync<LinkSignInView>(signInResponse)).PersonId;
         this.personIds[persona] = personId;
         return personId;
     }
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^(Tama|FieldRig|Nova) has signed in$")]
+    [Given("^(Tama|FieldRig|Nova) has signed in$")]
     public async Task GivenPersonaHasSignedIn(string persona) =>
         await PersonIdOfAsync(persona switch
         {
@@ -47,7 +47,7 @@ public sealed class RolesSteps
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^Pete grants (Tama|FieldRig) the Competitor role$")]
+    [When("^Pete grants (Tama|FieldRig) the Competitor role$")]
     public async Task WhenPeteGrantsTheCompetitorRole(string persona)
     {
         var personId = await PersonIdOfAsync(persona == "Tama" ? AuthActors.Competitor : AuthActors.Unlinked);
@@ -56,7 +56,7 @@ public sealed class RolesSteps
         this.response.EnsureSuccessStatusCode();
     }
 
-    [When(@"^Pete revokes (Tama|FieldRig|Nova)'s Competitor role$")]
+    [When("^Pete revokes (Tama|FieldRig|Nova)'s Competitor role$")]
     public async Task WhenPeteRevokesTheCompetitorRole(string persona)
     {
         var personId = await PersonIdOfAsync(persona switch
@@ -70,7 +70,7 @@ public sealed class RolesSteps
         this.response.EnsureSuccessStatusCode();
     }
 
-    [When(@"^Pete revokes Nova's Organiser role$")]
+    [When("^Pete revokes Nova's Organiser role$")]
     public async Task WhenPeteRevokesNovasOrganiserRole()
     {
         var personId = await PersonIdOfAsync(AuthActors.Bootstrap);
@@ -79,7 +79,7 @@ public sealed class RolesSteps
         this.response.EnsureSuccessStatusCode();
     }
 
-    [When(@"^Pete attempts to revoke his own Organiser role$")]
+    [When("^Pete attempts to revoke his own Organiser role$")]
     public async Task WhenPeteAttemptsToRevokeHisOwnOrganiserRole()
     {
         var personId = await PersonIdOfAsync(AuthActors.Organiser);
@@ -87,7 +87,7 @@ public sealed class RolesSteps
             TestJwt.ForPerson(AuthActors.Organiser), "/revoke-role", new RevokeRole(personId, PersonRole.Organiser));
     }
 
-    [When(@"^Tama attempts to grant FieldRig the Competitor role$")]
+    [When("^Tama attempts to grant FieldRig the Competitor role$")]
     public async Task WhenTamaAttemptsToGrantTheCompetitorRole()
     {
         var personId = await PersonIdOfAsync(AuthActors.Unlinked);
@@ -95,14 +95,14 @@ public sealed class RolesSteps
             TestJwt.ForPerson(AuthActors.Competitor), "/grant-role", new GrantRole(personId, PersonRole.Competitor));
     }
 
-    [When(@"^Tama reads /people$")]
+    [When("^Tama reads /people$")]
     public async Task WhenTamaReadsPeople() =>
         this.response = await AuthApi.GetAsync(TestJwt.ForPerson(AuthActors.Competitor), new Uri("/people", UriKind.RelativeOrAbsolute));
 
-    [When(@"^FieldRig renames herself$")]
+    [When("^FieldRig renames herself$")]
     public async Task WhenFieldRigRenamesHerself() => await RenameRigAsync();
 
-    [When(@"^FieldRig renames herself again$")]
+    [When("^FieldRig renames herself again$")]
     public async Task WhenFieldRigRenamesHerselfAgain() => await RenameRigAsync();
 
     private async Task RenameRigAsync()
@@ -112,7 +112,7 @@ public sealed class RolesSteps
             TestJwt.ForPerson(AuthActors.Unlinked), "/rename-person", new RenamePerson(personId, $"Field Rig {Guid.NewGuid():N}"));
     }
 
-    [When(@"^FieldRig renames Tama$")]
+    [When("^FieldRig renames Tama$")]
     public async Task WhenFieldRigRenamesTama()
     {
         var personId = await PersonIdOfAsync(AuthActors.Competitor);
@@ -122,7 +122,7 @@ public sealed class RolesSteps
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the rename is accepted$")]
+    [Then("^the rename is accepted$")]
     public void ThenTheRenameIsAccepted() => this.response!.IsSuccessStatusCode.Should().BeTrue();
 
     [Then(@"^the response is 403 refusing with auth\.forbidden$")]
@@ -139,7 +139,7 @@ public sealed class RolesSteps
         (await AuthApi.ProblemTitleAsync(this.response)).Should().Be("person.lastOrganiser");
     }
 
-    [Then(@"^/who-am-i shows (Tama|FieldRig) holding (the Competitor role|no roles)$")]
+    [Then("^/who-am-i shows (Tama|FieldRig) holding (the Competitor role|no roles)$")]
     public static async Task ThenWhoAmIShowsThePersonaHolding(string persona, string holding)
     {
         var actor = persona == "Tama" ? AuthActors.Competitor : AuthActors.Unlinked;

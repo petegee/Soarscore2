@@ -20,7 +20,7 @@ public class GroupConstraintHardnessTests
     private const string ParameterName = "minPerGroup";
 
     private static readonly ImmutableArray<Parameter> DeclaredParameters =
-        [new Parameter { Name = ParameterName, Kind = MeasuredKind.Number, DefaultValue = MeasuredValue.Of(6m) }];
+        [new() { Name = ParameterName, Kind = MeasuredKind.Number, DefaultValue = MeasuredValue.Of(6m) }];
 
     private static TaskDefinition TaskWithGroup(GroupConstraint group) => new()
     {

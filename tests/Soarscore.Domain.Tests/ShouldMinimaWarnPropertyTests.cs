@@ -26,7 +26,7 @@ public class ShouldMinimaWarnPropertyTests
     private const int MinPerGroup = 6;
 
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
-        [new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number }];
+        [new() { Name = "flightTime", Kind = MeasuredKind.Number }];
 
     private enum Shape { Valid, BelowMinimum, Singleton }
 
@@ -170,7 +170,7 @@ public class ShouldMinimaWarnPropertyTests
                     }
 
                     var receiver = (donorIndex + 1) % groups.Count;
-                    donorSize = 2 + (t.seed % (MinPerGroup - 2));
+                    donorSize = 2 + t.seed % (MinPerGroup - 2);
                     while (groups[donorIndex].Count > donorSize)
                     {
                         var moved = groups[donorIndex][^1];

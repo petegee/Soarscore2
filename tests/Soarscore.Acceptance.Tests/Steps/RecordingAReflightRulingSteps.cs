@@ -100,13 +100,13 @@ public sealed class RecordingAReflightRulingSteps
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
-    [Given(@"^every competitor flies the original group at their seeded pace$")]
+    [Given("^every competitor flies the original group at their seeded pace$")]
     public async Task GivenEveryCompetitorFliesTheOriginalGroupAtTheirSeededPace()
     {
         // Winner 300 s; every time divides 300 exactly, so every normalised
         // score is the whole number 1000 * raw / 300. Raw == flightTime below
         // the class's 600 s target time (this file's header).
-        var times = new decimal[] { 300m, 270m, 240m, 210m };
+        var times = new[] { 300m, 270m, 240m, 210m };
 
         var originalGroup = await ResolveOriginalGroupAsync();
         for (var i = 0; i < originalGroup.CompetitorRefs.Length; i++)
@@ -115,7 +115,7 @@ public sealed class RecordingAReflightRulingSteps
         }
     }
 
-    [Given(@"^a reflight group holds the round winner and one filler, and both fly again with the winner worse$")]
+    [Given("^a reflight group holds the round winner and one filler, and both fly again with the winner worse$")]
     public async Task GivenAReflightGroupHoldsTheWinnerAndOneFillerAndBothFlyAgainWithTheWinnerWorse()
     {
         // The winner re-flies 150 s into a 200 s group: their re-flight
@@ -124,7 +124,7 @@ public sealed class RecordingAReflightRulingSteps
         await AppendReflightGroupAndFlyAsync(winnerTime: 150m, fillerTime: 200m);
     }
 
-    [Given(@"^a reflight group holds the round winner and one filler, and both fly again with the winner better$")]
+    [Given("^a reflight group holds the round winner and one filler, and both fly again with the winner better$")]
     public async Task GivenAReflightGroupHoldsTheWinnerAndOneFillerAndBothFlyAgainWithTheWinnerBetter()
     {
         // The winner's 200 s re-flight tops its group (normalised 1000); the
@@ -135,47 +135,47 @@ public sealed class RecordingAReflightRulingSteps
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the leaderboard is requested$")]
+    [When("^the leaderboard is requested$")]
     public async Task WhenTheLeaderboardIsRequested()
     {
         this.leaderboardResponse = await Client.GetAsync(
             new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
     }
 
-    [When(@"^the CD rules the winner's re-flight counts outright and the filler takes the better of their two attempts$")]
-    [When(@"^the CD rules both re-flights by role: Replacement for the winner, BetterOf for the filler$")]
+    [When("^the CD rules the winner's re-flight counts outright and the filler takes the better of their two attempts$")]
+    [When("^the CD rules both re-flights by role: Replacement for the winner, BetterOf for the filler$")]
     public async Task WhenTheCdRulesReplacementForWinnerAndBetterOfForFiller()
     {
         await RecordRulingAsync(this.reflightMembers[0], ReflightSelection.Replacement);
         await RecordRulingAsync(this.reflightMembers[1], ReflightSelection.BetterOf);
     }
 
-    [When(@"^the CD records a BetterOf ruling for the round winner and the filler$")]
+    [When("^the CD records a BetterOf ruling for the round winner and the filler$")]
     public async Task WhenTheCdRecordsABetterOfRulingForWinnerAndFiller()
     {
         await RecordRulingAsync(this.reflightMembers[0], ReflightSelection.BetterOf);
         await RecordRulingAsync(this.reflightMembers[1], ReflightSelection.BetterOf);
     }
 
-    [When(@"^the CD supersedes the winner's ruling with Replacement$")]
+    [When("^the CD supersedes the winner's ruling with Replacement$")]
     public async Task WhenTheCdSupersedesTheWinnersRulingWithReplacement() =>
         await RecordRulingAsync(this.reflightMembers[0], ReflightSelection.Replacement);
 
-    [When(@"^the CD attempts to record a NotPermitted selection as a ruling$")]
+    [When("^the CD attempts to record a NotPermitted selection as a ruling$")]
     public async Task WhenTheCdAttemptsToRecordANotPermittedSelectionAsARuling() =>
         this.refusedRuling = await PostRulingRawAsync(this.competitors[0], ReflightSelection.NotPermitted, "No re-flight was ever permitted here");
 
-    [When(@"^the CD attempts to record a ruling for an unregistered competitor$")]
+    [When("^the CD attempts to record a ruling for an unregistered competitor$")]
     public async Task WhenTheCdAttemptsToRecordARulingForAnUnregisteredCompetitor() =>
         this.refusedRuling = await PostRulingRawAsync(CompetitorId.New(), ReflightSelection.Replacement, "Typo protection probe");
 
-    [When(@"^the CD attempts to record a ruling with a blank reason$")]
+    [When("^the CD attempts to record a ruling with a blank reason$")]
     public async Task WhenTheCdAttemptsToRecordARulingWithABlankReason() =>
         this.refusedRuling = await PostRulingRawAsync(this.competitors[0], ReflightSelection.Replacement, "   ");
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the leaderboard request is refused with (.+)$")]
+    [Then("^the leaderboard request is refused with (.+)$")]
     public async Task ThenTheLeaderboardRequestIsRefusedWith(string code)
     {
         this.leaderboardResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -184,7 +184,7 @@ public sealed class RecordingAReflightRulingSteps
         document.RootElement.GetProperty("title").GetString().Should().Be(code);
     }
 
-    [Then(@"^the ruling is refused with (.+)$")]
+    [Then("^the ruling is refused with (.+)$")]
     public async Task ThenTheRulingIsRefusedWith(string code)
     {
         this.refusedRuling.Should().NotBeNull();
@@ -192,10 +192,10 @@ public sealed class RecordingAReflightRulingSteps
 
         var problem = await this.refusedRuling.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
-        problem!.Title.Should().Be(code);
+        problem.Title.Should().Be(code);
     }
 
-    [Then(@"^the leaderboard computes$")]
+    [Then("^the leaderboard computes$")]
     public async Task ThenTheLeaderboardComputes()
     {
         // A fresh request, not the stored one: the point is that scoring now

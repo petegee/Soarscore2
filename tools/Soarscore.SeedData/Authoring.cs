@@ -200,7 +200,7 @@ internal static class Predicate
         RightValue = MeasuredValue.Of(value),
     };
 
-    /// <summary>Presence-gated validity — <c>recorded(<metric>)</c> (kanban/completed/add-recorded-predicate.md): the flight zeroes when no measurement is recorded (5.5.11.7 e "the AMRT does not record any Start Height data").</summary>
+    /// <summary>Presence-gated validity — <c>recorded(&lt;metric&gt;)</c> (kanban/completed/add-recorded-predicate.md): the flight zeroes when no measurement is recorded (5.5.11.7 e "the AMRT does not record any Start Height data").</summary>
     public static IsRecorded IsRecorded(string metric) => new() { MetricRef = metric };
 
     /// <summary>AllOf is 2..*; the signature is what says so.</summary>

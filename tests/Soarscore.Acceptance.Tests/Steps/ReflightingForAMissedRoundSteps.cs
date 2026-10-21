@@ -117,7 +117,7 @@ public sealed class ReflightingForAMissedRoundSteps
     public async Task GivenEveryCompetitorHasFlownRound(int roundOrdinal) =>
         await FlyRoundAsync(roundOrdinal, skipTheMakeUpPilot: false);
 
-    [Given(@"^the whole field flies the drawn group with distinct flight times$")]
+    [Given("^the whole field flies the drawn group with distinct flight times$")]
     public async Task GivenTheWholeFieldFliesTheDrawnGroup()
     {
         var group = await SingleGroupAsync(1);
@@ -194,7 +194,7 @@ public sealed class ReflightingForAMissedRoundSteps
             new OpenEntry(this.competitionId, 0, roundOrdinal, 1, group.Id, this.makeUpPilot, ReflightRole.Entitled, countsForRoundOrdinal, null));
     }
 
-    [When(@"^the CD attempts to open an original entry for the drawn pilot into the other group$")]
+    [When("^the CD attempts to open an original entry for the drawn pilot into the other group$")]
     public async Task WhenTheCdAttemptsToOpenAnOriginalEntryIntoTheOtherGroup()
     {
         // A 12-competitor F5J field draws to two groups of 6 — the drawn-check
@@ -210,7 +210,7 @@ public sealed class ReflightingForAMissedRoundSteps
             new OpenEntry(this.competitionId, 0, 1, 1, groups[1].Id, groups[0].CompetitorRefs[0]));
     }
 
-    [When(@"^the group's winner re-flies with the same group, flying a shorter time$")]
+    [When("^the group's winner re-flies with the same group, flying a shorter time$")]
     public async Task WhenTheGroupsWinnerRefliestWithTheSameGroup()
     {
         var group = await SingleGroupAsync(1);
@@ -224,7 +224,7 @@ public sealed class ReflightingForAMissedRoundSteps
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the make-up pilot's missed round is scored at their make-up's normalised score, not a zero$")]
+    [Then("^the make-up pilot's missed round is scored at their make-up's normalised score, not a zero$")]
     public async Task ThenTheMakeUpPilotsMissedRoundIsScoredAtTheirMakeUpsNormalisedScore()
     {
         var view = await LeaderboardAsync();
@@ -237,12 +237,12 @@ public sealed class ReflightingForAMissedRoundSteps
         // the make-up cell silently dropped) would total 1000; the make-up
         // wrongly collapsing into its hosting round would total 1100. Only
         // the faithful 600 + 500 + 500 proves the destination slot filled.
-        var expected = 1000m * 300m / 500m + 2 * (2m * this.flightTimeByCompetitor[this.makeUpPilot]);
+        var expected = 1000m * 300m / 500m + 2 * 2m * this.flightTimeByCompetitor[this.makeUpPilot];
         score.Score.Should().Be(expected);
         score.Score.Should().Be(1600m);
     }
 
-    [Then(@"^a competitor who flew every round keeps the sum of their three round scores$")]
+    [Then("^a competitor who flew every round keeps the sum of their three round scores$")]
     public async Task ThenACompetitorWhoFlewEveryRoundKeepsTheSumOfTheirThreeRoundScores()
     {
         var view = await LeaderboardAsync();
@@ -253,11 +253,11 @@ public sealed class ReflightingForAMissedRoundSteps
 
         // Three rounds at 2 * 500 = 1000 each, no drop (F5J's discard gate
         // needs 5 completed rounds) — untouched by the make-up's presence.
-        score.Score.Should().Be(3 * (2m * this.flightTimeByCompetitor[control]));
+        score.Score.Should().Be(3 * 2m * this.flightTimeByCompetitor[control]);
         score.Score.Should().Be(3000m);
     }
 
-    [Then(@"^the make-up pilot's two missed rounds are scored at their make-ups' normalised scores, not zeros$")]
+    [Then("^the make-up pilot's two missed rounds are scored at their make-ups' normalised scores, not zeros$")]
     public async Task ThenTheMakeUpPilotsTwoMissedRoundsAreScoredAtTheirMakeUpsNormalisedScores()
     {
         var view = await LeaderboardAsync();
@@ -274,7 +274,7 @@ public sealed class ReflightingForAMissedRoundSteps
         score.Score.Should().Be(1500m);
     }
 
-    [Then(@"^the attempt is refused with (.+)$")]
+    [Then("^the attempt is refused with (.+)$")]
     public async Task ThenTheAttemptIsRefusedWith(string expectedCode)
     {
         this.refusedResponse.Should().NotBeNull();
@@ -282,10 +282,10 @@ public sealed class ReflightingForAMissedRoundSteps
 
         var problem = await this.refusedResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
-        problem!.Title.Should().Be(expectedCode);
+        problem.Title.Should().Be(expectedCode);
     }
 
-    [Then(@"^the same pilot's original entry into their own drawn group is accepted$")]
+    [Then("^the same pilot's original entry into their own drawn group is accepted$")]
     public async Task ThenTheSamePilotsOriginalEntryIntoTheirOwnDrawnGroupIsAccepted()
     {
         var groups = await ResolveGroupsAsync(1);
@@ -297,7 +297,7 @@ public sealed class ReflightingForAMissedRoundSteps
         entryId.Value.Should().NotBe(Guid.Empty);
     }
 
-    [Then(@"^the re-flying competitor is scored on their re-flight's normalised score$")]
+    [Then("^the re-flying competitor is scored on their re-flight's normalised score$")]
     public async Task ThenTheReflyingCompetitorIsScoredOnTheirReflightsNormalisedScore()
     {
         var view = await LeaderboardAsync();
@@ -314,7 +314,7 @@ public sealed class ReflightingForAMissedRoundSteps
         score.Score.Should().Be(500m);
     }
 
-    [Then(@"^a competitor who did not re-fly keeps their original normalised score$")]
+    [Then("^a competitor who did not re-fly keeps their original normalised score$")]
     public async Task ThenACompetitorWhoDidNotReFlyKeepsTheirOriginalNormalisedScore()
     {
         var view = await LeaderboardAsync();

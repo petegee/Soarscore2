@@ -15,9 +15,9 @@ namespace Soarscore.Application.Commands.Competitions;
 /// <see cref="TaskRefs"/> is <c>IReadOnlyList&lt;string&gt;?</c>, not
 /// <c>ImmutableArray&lt;string&gt;</c> — the first command in the repo to
 /// carry a collection. An omitted <c>ImmutableArray&lt;T&gt;</c> property
-/// deserialises to <c>default</c> — an uninitialised struct that throws on
+/// deserialises to <see langword="default"/> — an uninitialised struct that throws on
 /// enumeration rather than reading as empty — so the nullable list keeps the
-/// omitted case a plain <c>null</c>; converted at the handler boundary.
+/// omitted case a plain <see langword="null"/>; converted at the handler boundary.
 /// Optional and defaulted so every existing caller of /draw-phase (the
 /// FixedSequence classes) keeps working untouched.
 /// <see cref="TargetGroupSize"/> is the organiser/CD's requested group size:
@@ -30,11 +30,11 @@ namespace Soarscore.Application.Commands.Competitions;
 /// <see cref="TargetGroupSizes"/> is the per-task-round form of the same knob
 /// (per-task-group-sizes WI-1): one entry per resolved task-round,
 /// round-major (<c>roundIndex * tasksPerRound + taskIndex</c>), mirroring the
-/// engine's own <c>minPerGroupByTaskRound</c> vector. A <c>null</c> entry falls
+/// engine's own <c>minPerGroupByTaskRound</c> vector. A <see langword="null"/> entry falls
 /// back to that task-round's class minimum; an omitted list is today's
 /// behaviour. Like <see cref="TaskRefs"/> it is an
 /// <c>IReadOnlyList&lt;int?&gt;?</c> (not <c>ImmutableArray&lt;int?&gt;</c>) so
-/// the omitted case stays a plain <c>null</c>, converted at the handler
+/// the omitted case stays a plain <see langword="null"/>, converted at the handler
 /// boundary. Supplying both this and <see cref="TargetGroupSize"/> refuses
 /// the whole draw (<c>drawPhase.targetGroupSizesAndSizeBothSupplied</c>).
 /// </summary>

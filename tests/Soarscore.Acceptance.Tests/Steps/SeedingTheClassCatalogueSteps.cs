@@ -25,7 +25,7 @@ public sealed class SeedingTheClassCatalogueSteps
     private string corpusDirectory = null!;
     private IReadOnlyList<ClassDefinitionSummary>? catalogue;
 
-    [Given(@"^the class corpus the application ships$")]
+    [Given("^the class corpus the application ships$")]
     public void GivenTheClassCorpusTheApplicationShips()
     {
         this.corpusDirectory = FindSeedJsonDirectory();
@@ -33,14 +33,14 @@ public sealed class SeedingTheClassCatalogueSteps
             $"{this.corpusDirectory} is what AcceptanceFixture pointed the seeder at; without it the host started with an empty catalogue and this scenario is measuring nothing");
     }
 
-    [When(@"^the class catalogue is queried$")]
+    [When("^the class catalogue is queried$")]
     public async Task WhenTheClassCatalogueIsQueried()
     {
         this.catalogue = await ApiClient.GetAsync<IReadOnlyList<ClassDefinitionSummary>>(
             AcceptanceFixture.Client, new Uri("/class-definitions", UriKind.RelativeOrAbsolute));
     }
 
-    [Then(@"^every seed class is listed under its content hash$")]
+    [Then("^every seed class is listed under its content hash$")]
     public async Task ThenEverySeedClassIsListedUnderItsContentHash()
     {
         this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");

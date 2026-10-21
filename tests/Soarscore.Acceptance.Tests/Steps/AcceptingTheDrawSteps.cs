@@ -44,7 +44,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^a published F5J rulebook for draw acceptance$")]
+    [Given("^a published F5J rulebook for draw acceptance$")]
     public async Task GivenAPublishedF5JRulebookForDrawAcceptance()
     {
         var definition = ResolveF5J();
@@ -79,15 +79,15 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         this.state.Competitors = this.competitors;
     }
 
-    [Given(@"^its preliminary phase has been drawn for review$")]
+    [Given("^its preliminary phase has been drawn for review$")]
     public async Task GivenItsPreliminaryPhaseHasBeenDrawnForReview() =>
         await DrawAsync(rounds: 1);
 
-    [Given(@"^its preliminary phase has been drawn but not accepted$")]
+    [Given("^its preliminary phase has been drawn but not accepted$")]
     public async Task GivenItsPreliminaryPhaseHasBeenDrawnButNotAccepted() =>
         await DrawAsync(rounds: 1);
 
-    [Given(@"^its preliminary phase has been drawn and accepted$")]
+    [Given("^its preliminary phase has been drawn and accepted$")]
     public async Task GivenItsPreliminaryPhaseHasBeenDrawnAndAccepted()
     {
         await DrawAsync(rounds: 1);
@@ -103,7 +103,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the contest director accepts the draw$")]
+    [When("^the contest director accepts the draw$")]
     public async Task WhenTheContestDirectorAcceptsTheDraw() =>
         await AcceptAsync();
 
@@ -120,7 +120,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         this.rawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/reject-draw", new RejectDraw(this.competitionId, reason));
 
-    [When(@"^a latecomer registers while no draw stands$")]
+    [When("^a latecomer registers while no draw stands$")]
     public async Task WhenALatecomerRegistersWhileNoDrawStands()
     {
         // The field freeze lifted with the rejection (D6): registration must
@@ -135,7 +135,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         this.competitors.Add(competitorId);
     }
 
-    [When(@"^the contest director redraws the preliminary phase$")]
+    [When("^the contest director redraws the preliminary phase$")]
     public async Task WhenTheContestDirectorRedrawsThePreliminaryPhase() =>
         await DrawAsync(rounds: 1);
 
@@ -158,7 +158,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the competition reads as having an accepted draw$")]
+    [Then("^the competition reads as having an accepted draw$")]
     public async Task ThenTheCompetitionReadsAsHavingAnAcceptedDraw()
     {
         // Folded state: the live phase's Draw.Status.
@@ -188,14 +188,14 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         placed.Should().BeSubsetOf(this.competitors);
     }
 
-    [Then(@"^the rejection is refused because entries exist against the phase$")]
+    [Then("^the rejection is refused because entries exist against the phase$")]
     public async Task ThenTheRejectionIsRefusedBecauseEntriesExistAgainstThePhase()
     {
         this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
         (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("rejectDraw.entriesExist");
     }
 
-    [Then(@"^the open is refused because the draw is not yet accepted$")]
+    [Then("^the open is refused because the draw is not yet accepted$")]
     public async Task ThenTheOpenIsRefusedBecauseTheDrawIsNotYetAccepted()
     {
         this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
@@ -213,7 +213,7 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         matches.Should().ContainSingle(e => e.Id == this.entryId);
     }
 
-    [Then(@"^the competition still reads as having an accepted draw$")]
+    [Then("^the competition still reads as having an accepted draw$")]
     public async Task ThenTheCompetitionStillReadsAsHavingAnAcceptedDraw()
     {
         // Withdrawal honours but does not disturb the draw (D6): the folded

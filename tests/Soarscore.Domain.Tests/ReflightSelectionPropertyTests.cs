@@ -25,10 +25,10 @@ public class ReflightSelectionPropertyTests
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
 
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
-        [new MetricDefinition { Name = "raw", Kind = MeasuredKind.Number }];
+        [new() { Name = "raw", Kind = MeasuredKind.Number }];
 
     private static readonly ImmutableArray<ScoreTerm> ScoreTerms =
-        [(ScoreTerm)new RateTerm { MetricRef = "raw", Rate = 1 }];
+        [new RateTerm { MetricRef = "raw", Rate = 1 }];
 
     private static TaskDefinition MakeTask() => new()
     {

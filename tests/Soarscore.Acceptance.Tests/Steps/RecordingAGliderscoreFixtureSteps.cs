@@ -115,7 +115,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             "the name-keyed entry and placings steps require unique pilot names");
     }
 
-    [Given(@"^its class definition is published and a competition created$")]
+    [Given("^its class definition is published and a competition created$")]
     public async Task GivenItsClassDefinitionIsPublishedAndACompetitionCreated()
     {
         this.contentHash = await PostAsync<string>(
@@ -277,7 +277,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
     // ------------------------------------------------------------------ When
 
-    [When(@"^(.+) enters his scores$")]
+    [When("^(.+) enters his scores$")]
     public async Task WhenEntersHisScores(string pilotName, Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -507,7 +507,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
     // ------------------------------------------------------------------ Then
 
-    [Then(@"^the entered tables match the fixture's scores-raw exactly, cell for cell$")]
+    [Then("^the entered tables match the fixture's scores-raw exactly, cell for cell$")]
     public void ThenTheEnteredTablesMatchTheFixtureScoresRawExactlyCellForCell()
     {
         // Story decision 3's in-scenario self-check: the hand-authored tables
@@ -878,7 +878,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             new CompleteTaskRound(this.competitionId, this.phaseOrdinal, RoundOrdinal: roundNo, 1));
     }
 
-    [Then(@"^the competition is finalised$")]
+    [Then("^the competition is finalised$")]
     public async Task ThenTheCompetitionIsFinalised()
     {
         await PostAsync<CompetitionId>("/finalise-competition", new FinaliseCompetition(this.competitionId, CdName));
@@ -915,7 +915,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     /// engine — an ales table (no Penalty column, '—' drops) reduces to the
     /// original nothing-dropped form.
     /// </summary>
-    [Then(@"^the final placings are$")]
+    [Then("^the final placings are$")]
     public async Task ThenTheFinalPlacingsAre(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -1039,7 +1039,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         }
     }
 
-    [Then(@"^the three-grain oracle comparison over the same competition still runs exact$")]
+    [Then("^the three-grain oracle comparison over the same competition still runs exact$")]
     public async Task ThenTheThreeGrainOracleComparisonOverTheSameCompetitionStillRunsExact()
     {
         // Story decision 6, belt and braces: the literal placings sit BESIDE

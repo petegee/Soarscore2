@@ -41,7 +41,7 @@ public sealed class PrescribingADrawSteps
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^a published (.+) rulebook for prescribed drawing$")]
+    [Given("^a published (.+) rulebook for prescribed drawing$")]
     public async Task GivenAPublishedRulebookForPrescribedDrawing(string faiDesignation)
     {
         var fileName = faiDesignation switch
@@ -79,15 +79,15 @@ public sealed class PrescribingADrawSteps
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the contest director prescribes the preliminary phase setting these groups$")]
+    [When("^the contest director prescribes the preliminary phase setting these groups$")]
     public async Task WhenTheContestDirectorPrescribesThePreliminaryPhase(Table table) =>
         await PrescribeAsync(table);
 
-    [When(@"^the contest director prescribes the corrected schedule$")]
+    [When("^the contest director prescribes the corrected schedule$")]
     public async Task WhenTheContestDirectorPrescribesTheCorrectedSchedule(Table table) =>
         await PrescribeAsync(table);
 
-    [When(@"^the contest director prescribes the preliminary phase naming these tasks and groups$")]
+    [When("^the contest director prescribes the preliminary phase naming these tasks and groups$")]
     public async Task WhenTheContestDirectorPrescribesNamingTasksAndGroups(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -95,7 +95,7 @@ public sealed class PrescribingADrawSteps
         await PrescribeAsync(table);
     }
 
-    [When(@"^the contest director tries to prescribe the preliminary phase setting these groups$")]
+    [When("^the contest director tries to prescribe the preliminary phase setting these groups$")]
     public async Task WhenTheContestDirectorTriesToPrescribeThePreliminaryPhase(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -103,7 +103,7 @@ public sealed class PrescribingADrawSteps
             Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, BuildRounds(table), CdName));
     }
 
-    [When(@"^the contest director tries to prescribe the preliminary phase naming these tasks and groups$")]
+    [When("^the contest director tries to prescribe the preliminary phase naming these tasks and groups$")]
     public async Task WhenTheContestDirectorTriesToPrescribeNamingTasksAndGroups(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -120,7 +120,7 @@ public sealed class PrescribingADrawSteps
         this.rawResponse.EnsureSuccessStatusCode();
     }
 
-    [When(@"^the contest director accepts the prescribed draw$")]
+    [When("^the contest director accepts the prescribed draw$")]
     public async Task WhenTheContestDirectorAcceptsThePrescribedDraw() =>
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
@@ -130,7 +130,7 @@ public sealed class PrescribingADrawSteps
     // flying order sent, so the read surface must show exactly that sequence —
     // not sorted, not regrouped. Ordinals are assigned by position (never
     // supplied), which is also what this asserts.
-    [Then(@"^the competition reads these groups in these flying orders$")]
+    [Then("^the competition reads these groups in these flying orders$")]
     public async Task ThenTheCompetitionReadsTheseGroupsInTheseFlyingOrders(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -209,14 +209,14 @@ public sealed class PrescribingADrawSteps
     // WI-4 triage — a shall-class minimum (F3K's must, 5) still refuses with
     // the stable code; the phase stays undrawn (asserted by the following
     // "nothing drawn" step).
-    [Then(@"^the prescription is refused as below the class minimum$")]
+    [Then("^the prescription is refused as below the class minimum$")]
     public async Task ThenThePrescriptionIsRefusedAsBelowTheClassMinimum()
     {
         this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("prescribeDraw.groupBelowClassMinimum");
     }
 
-    [Then(@"^the competition reads as having nothing drawn$")]
+    [Then("^the competition reads as having nothing drawn$")]
     public async Task ThenTheCompetitionReadsAsHavingNothingDrawn()
     {
         // The refusal appended nothing: no PhaseDrawn means no live phase at
@@ -225,7 +225,7 @@ public sealed class PrescribingADrawSteps
         view.Competition.Phases.Should().BeEmpty();
     }
 
-    [Then(@"^each prescribed round carries its named task with the field placed exactly once$")]
+    [Then("^each prescribed round carries its named task with the field placed exactly once$")]
     public async Task ThenEachPrescribedRoundCarriesItsNamedTask()
     {
         var phase = await CompetitionPhaseAsync();
@@ -241,7 +241,7 @@ public sealed class PrescribingADrawSteps
         }
     }
 
-    [Then(@"^the competition reads as having its prescribed draw accepted$")]
+    [Then("^the competition reads as having its prescribed draw accepted$")]
     public async Task ThenTheCompetitionReadsAsHavingItsPrescribedDrawAccepted()
     {
         // Folded state: the live phase's Draw.Status.

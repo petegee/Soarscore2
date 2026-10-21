@@ -10,7 +10,6 @@
 // whole-field Minimal definition (ScoreTaskRoundHandlerTests's fixture) so no
 // parameter binding is needed.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
@@ -37,7 +36,7 @@ public class ProtectionGroupCommandHandlerTests
             {
                 Definition = definition,
                 SourceClassId = "content-hash-synthetic",
-                SourceVersion = definition.Version!,
+                SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
         store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();

@@ -9,7 +9,6 @@
 // pins the projection/ordering/stats, which are example-shaped — no new
 // property test (the counting kernel is already covered).
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
@@ -45,7 +44,7 @@ public class GetDrawMatrixHandlerTests
             {
                 Definition = definition,
                 SourceClassId = "content-hash-synthetic",
-                SourceVersion = definition.Version!,
+                SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
         store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
@@ -145,7 +144,7 @@ public class GetDrawMatrixHandlerTests
         // AE=AF=1, BC=2, BF=2, CD=CE=CF=1, DE=3, DF=EF=1; BD/BE never met.
         // Entries are canonical (smaller number first) and ordered by
         // (row number, col number) — the Pilots axis, not Guid order.
-        view.Entries.Select(e => (e.CompetitorA, e.CompetitorB, e.Count)).Should().Equal(
+        view.Entries.Select(row => (row.CompetitorA, row.CompetitorB, row.Count)).Should().Equal(
             (a, b, 2),
             (a, c, 1), (a, d, 1), (a, e, 1), (a, f, 1),
             (b, c, 2), (b, f, 2),
@@ -184,7 +183,7 @@ public class GetDrawMatrixHandlerTests
         // Round 1 alone: {A,B,C} {D,E,F} — six pairs meet once, nine never do.
         // Mean 6/15 = 0.4, MAD = (9*0.4 + 6*0.6)/15 = 0.48.
         var (a, b, c, d, e, f) = (ids[0], ids[1], ids[2], ids[3], ids[4], ids[5]);
-        view.Entries.Select(e => (e.CompetitorA, e.CompetitorB, e.Count)).Should().Equal(
+        view.Entries.Select(row => (row.CompetitorA, row.CompetitorB, row.Count)).Should().Equal(
             (a, b, 1), (a, c, 1), (b, c, 1),
             (d, e, 1), (d, f, 1), (e, f, 1));
         view.Distribution.Select(entry => (entry.Meetings, entry.Count)).Should().Equal(
@@ -318,7 +317,7 @@ public class GetDrawMatrixHandlerTests
         // meeting counts still see every pair.
         view.Groups.Should().HaveCount(2);
         view.Groups.SelectMany(g => g.CompetitorRefs).Should().Contain(f);
-        view.Entries.Select(e => (e.CompetitorA, e.CompetitorB, e.Count)).Should().Equal(
+        view.Entries.Select(row => (row.CompetitorA, row.CompetitorB, row.Count)).Should().Equal(
             (a, b, 1), (a, c, 1), (b, c, 1),
             (d, e, 1), (d, f, 1), (e, f, 1));
     }

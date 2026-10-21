@@ -48,9 +48,9 @@ public sealed class SeeingWhatIsRecordedSteps
     private GroupId groupRef;
     private readonly List<CompetitorId> competitors = [];
 
-    private CompetitorId neverEntered = default!;
-    private CompetitorId enteredNotFlown = default!;
-    private CompetitorId partiallyCaptured = default!;
+    private CompetitorId neverEntered;
+    private CompetitorId enteredNotFlown;
+    private CompetitorId partiallyCaptured;
 
     private TaskRoundRecordingView? recording;
 
@@ -107,7 +107,7 @@ public sealed class SeeingWhatIsRecordedSteps
         }
     }
 
-    [Given(@"^one of those two opened an entry without flying it$")]
+    [Given("^one of those two opened an entry without flying it$")]
     public async Task GivenOneOfThoseTwoOpenedAnEntryWithoutFlyingIt()
     {
         // The second of the two non-flyers: their Entry exists, its flight list
@@ -140,7 +140,7 @@ public sealed class SeeingWhatIsRecordedSteps
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^all six competitors are shown as recorded with no metric gaps$")]
+    [Then("^all six competitors are shown as recorded with no metric gaps$")]
     public void ThenAllSixAreRecordedWithNoGaps()
     {
         var group = TheGroup();
@@ -151,7 +151,7 @@ public sealed class SeeingWhatIsRecordedSteps
         group.MetricGaps.Should().BeEmpty();
     }
 
-    [Then(@"^the competitor who never entered is named as not recorded$")]
+    [Then("^the competitor who never entered is named as not recorded$")]
     public void ThenTheNeverEnteredCompetitorIsNamed()
     {
         var group = TheGroup();
@@ -159,7 +159,7 @@ public sealed class SeeingWhatIsRecordedSteps
         group.NotRecordedCompetitorRefs.Should().Equal(this.neverEntered);
     }
 
-    [Then(@"^the entry without a flight is shown as recorded but unflown$")]
+    [Then("^the entry without a flight is shown as recorded but unflown$")]
     public void ThenTheUnflownEntryIsShown()
     {
         var group = TheGroup();
@@ -170,7 +170,7 @@ public sealed class SeeingWhatIsRecordedSteps
         group.MetricGaps.Where(g => g.CompetitorRef == this.enteredNotFlown).Should().BeEmpty();
     }
 
-    [Then(@"^that flight is shown missing its five other metrics in the task's declared order$")]
+    [Then("^that flight is shown missing its five other metrics in the task's declared order$")]
     public void ThenThePartiallyCapturedFlightIsNamed()
     {
         var group = TheGroup();

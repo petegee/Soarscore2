@@ -12,7 +12,6 @@
 // entries against it in the same breath (the reflight entries are opened
 // against the emitted group, whose id only the append knows).
 
-using System.Collections.Immutable;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Domain;

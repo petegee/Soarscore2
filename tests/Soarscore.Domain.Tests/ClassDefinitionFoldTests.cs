@@ -24,7 +24,7 @@ public class ClassDefinitionFoldTests
         var projection = PublishedClassDefinition.PublishedClassDefinition.Apply(null, @event);
 
         projection.Should().NotBeNull();
-        projection!.ContentHash.Should().Be(hash);
+        projection.ContentHash.Should().Be(hash);
         projection.Definition.Should().BeSameAs(SampleDefinition);
         projection.PublishedAt.Should().Be(publishedAt);
         projection.RetiredAt.Should().BeNull();
@@ -40,7 +40,7 @@ public class ClassDefinitionFoldTests
         var retired = PublishedClassDefinition.PublishedClassDefinition.Apply(published, new ClassDefinitionRetired("superseded", retiredAt));
 
         retired.Should().NotBeNull();
-        retired!.RetiredAt.Should().Be(retiredAt);
+        retired.RetiredAt.Should().Be(retiredAt);
         retired.ContentHash.Should().Be(published!.ContentHash);
         retired.PublishedAt.Should().Be(published.PublishedAt);
     }
@@ -69,7 +69,7 @@ public class ClassDefinitionFoldTests
         var final = stream.Aggregate((PublishedClassDefinition.PublishedClassDefinition?)null, PublishedClassDefinition.PublishedClassDefinition.Apply);
 
         final.Should().NotBeNull();
-        final!.ContentHash.Should().Be(hash);
+        final.ContentHash.Should().Be(hash);
         final.RetiredAt.Should().Be(retiredAt);
     }
 }

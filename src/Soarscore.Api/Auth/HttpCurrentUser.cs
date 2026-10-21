@@ -52,18 +52,18 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
     // against stored identities; no security decision rests on casing.
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
         Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching against stored identities. No security decision rests on casing.")]
-    public async Task BindAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
+    public async Task BindAsync(ClaimsPrincipal claimsPrincipal, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(claimsPrincipal);
 
-        this.principal = principal;
+        this.principal = claimsPrincipal;
 
-        if (principal.Identity?.IsAuthenticated != true)
+        if (claimsPrincipal.Identity?.IsAuthenticated != true)
         {
             return;
         }
 
-        var sub = principal.FindFirstValue("sub");
+        var sub = claimsPrincipal.FindFirstValue("sub");
         if (string.IsNullOrWhiteSpace(sub))
         {
             return;

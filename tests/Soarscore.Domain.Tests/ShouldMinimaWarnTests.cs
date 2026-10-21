@@ -22,7 +22,7 @@ public class ShouldMinimaWarnTests
     private const int MinPerGroup = 6;
 
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
-        [new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number }];
+        [new() { Name = "flightTime", Kind = MeasuredKind.Number }];
 
     private static ClassDefinition DefinitionWith(MinEnforcement? hardness) => new()
     {

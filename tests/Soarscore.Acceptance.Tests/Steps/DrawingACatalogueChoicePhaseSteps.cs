@@ -55,7 +55,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
         }
     }
 
-    [When(@"^the CD draws the preliminary phase naming these tasks$")]
+    [When("^the CD draws the preliminary phase naming these tasks$")]
     public async Task WhenTheCdDrawsThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -64,7 +64,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
             Client, "/draw-phase", new DrawPhase(this.competitionId, this.namedTaskRefs.Count, this.namedTaskRefs));
     }
 
-    [When(@"^the CD attempts to draw the preliminary phase naming these tasks$")]
+    [When("^the CD attempts to draw the preliminary phase naming these tasks$")]
     public async Task WhenTheCdAttemptsToDrawThePreliminaryPhaseNamingTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -73,7 +73,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
             Client, "/draw-phase", new DrawPhase(this.competitionId, this.namedTaskRefs.Count, this.namedTaskRefs));
     }
 
-    [Then(@"^each round is scheduled with its named task$")]
+    [Then("^each round is scheduled with its named task$")]
     public async Task ThenEachRoundIsScheduledWithItsNamedTask()
     {
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
@@ -89,7 +89,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     // the plan's own WI-2 note) — so this asserts the stable failure code and
     // that the message names the actual rule broken, not a literal echo of
     // which task repeated.
-    [Then(@"^the draw is refused because the tasks are not distinct$")]
+    [Then("^the draw is refused because the tasks are not distinct$")]
     public async Task ThenTheDrawIsRefusedBecauseTheTasksAreNotDistinct()
     {
         this.drawResponse.Should().NotBeNull();
@@ -97,7 +97,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
 
         var problem = await this.drawResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
-        problem!.Title.Should().Be("drawPhase.taskSelectionNotDistinct");
+        problem.Title.Should().Be("drawPhase.taskSelectionNotDistinct");
         problem.Detail.Should().Contain("different task every round");
     }
 }

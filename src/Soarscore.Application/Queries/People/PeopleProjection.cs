@@ -27,14 +27,12 @@ public sealed record PersonSummary(
     string? Phone,
     string? HomeCity,
     string? ClubName,
-    /// <summary>
-    /// The system-level roles the person holds (WI-3's RoleGranted/RoleRevoked
-    /// events, authentication-and-authorisation.md WI-6) — positional-parameter
-    /// append, deliberately without a default: a read-model row names every
-    /// column it carries (CompetitionSummary.CapturePolicy precedent). Empty
-    /// until a grant arrives; folded with the aggregate's set semantics, so a
-    /// duplicated grant never duplicates the entry.
-    /// </summary>
+    // The system-level roles the person holds (WI-3's RoleGranted/RoleRevoked
+    // events, authentication-and-authorisation.md WI-6) — positional-parameter
+    // append, deliberately without a default: a read-model row names every
+    // column it carries (CompetitionSummary.CapturePolicy precedent). Empty
+    // until a grant arrives; folded with the aggregate's set semantics, so a
+    // duplicated grant never duplicates the entry.
     IReadOnlyList<PersonRole> Roles);
 
 public static class PeopleProjection

@@ -29,7 +29,7 @@ public class PeopleProjectionTests
         var summary = PeopleProjection.Apply(null, @event);
 
         summary.Should().NotBeNull();
-        summary!.Id.Should().Be(id);
+        summary.Id.Should().Be(id);
         summary.Name.Should().Be("Alex Pilot");
         summary.Email.Should().Be("pilot@example.com");
         summary.Phone.Should().Be("021 555 0100");
@@ -123,7 +123,7 @@ public class PeopleProjectionTests
         var final = stream.Aggregate((PersonSummary?)null, PeopleProjection.Apply);
 
         final.Should().NotBeNull();
-        final!.Id.Should().Be(id);
+        final.Id.Should().Be(id);
         final.Name.Should().Be("Alexandra Pilot");
         final.Email.Should().Be(newContact.Email);
         final.Phone.Should().Be(newContact.Phone);
@@ -179,7 +179,7 @@ public class PeopleProjectionTests
         var revoked = PeopleProjection.Apply(registered, new RoleRevoked(PersonRole.Competitor, DateTimeOffset.UtcNow));
 
         revoked.Should().Be(registered);
-        revoked!.Roles.Should().BeEmpty();
+        revoked.Roles.Should().BeEmpty();
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public class PeopleProjectionTests
         var final = stream.Aggregate((PersonSummary?)null, PeopleProjection.Apply);
 
         final.Should().NotBeNull();
-        final!.Id.Should().Be(id);
+        final.Id.Should().Be(id);
         final.Name.Should().Be("Alex Pilot");
         final.Roles.Should().Equal(PersonRole.Organiser);
         final.ClubName.Should().Be("Auckland Soaring Club");

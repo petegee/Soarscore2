@@ -28,7 +28,7 @@ public sealed class ServingTheTapeCatalogueSteps
     private IReadOnlyList<TapeView>? catalogue;
     private TapeView? tape;
 
-    [Given(@"^the tape catalogue the application ships$")]
+    [Given("^the tape catalogue the application ships$")]
     public async Task GivenTheTapeCatalogueTheApplicationShips()
     {
         await AcceptanceFixture.EnsureInitializedAsync();
@@ -37,14 +37,14 @@ public sealed class ServingTheTapeCatalogueSteps
             $"{this.tapesDirectory} is what the host loads at startup; without it this scenario is measuring nothing");
     }
 
-    [When(@"^the tape catalogue is queried$")]
+    [When("^the tape catalogue is queried$")]
     public async Task WhenTheTapeCatalogueIsQueried()
     {
         this.catalogue = await ApiClient.GetAsync<IReadOnlyList<TapeView>>(
             AcceptanceFixture.Client, new Uri("/tapes", UriKind.RelativeOrAbsolute));
     }
 
-    [Then(@"^the four pinned tape stems are listed$")]
+    [Then("^the four pinned tape stems are listed$")]
     public void ThenTheFourPinnedTapeStemsAreListed()
     {
         this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
@@ -54,7 +54,7 @@ public sealed class ServingTheTapeCatalogueSteps
             "tape-nz-f3j-side", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
     }
 
-    [Then(@"^the openapi document describes the tape routes$")]
+    [Then("^the openapi document describes the tape routes$")]
     public static async Task ThenTheOpenApiDocumentDescribesTheTapeRoutes()
     {
         var response = await AcceptanceFixture.Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute));
@@ -67,14 +67,14 @@ public sealed class ServingTheTapeCatalogueSteps
             "GET /tape is generated from the GetTape view — no hand-written schema");
     }
 
-    [When(@"^the F3J side tape is fetched$")]
+    [When("^the F3J side tape is fetched$")]
     public async Task WhenTheF3JSideTapeIsFetched()
     {
         this.tape = await ApiClient.GetAsync<TapeView>(
             AcceptanceFixture.Client, new Uri("/tape?key=tape-nz-f3j-side", UriKind.RelativeOrAbsolute));
     }
 
-    [Then(@"^it transcribes to its reading scale field-for-field$")]
+    [Then("^it transcribes to its reading scale field-for-field$")]
     public async Task ThenItTranscribesToItsReadingScaleFieldForField()
     {
         this.tape.Should().NotBeNull("the When step must have fetched the tape first");

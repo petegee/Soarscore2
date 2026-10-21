@@ -383,8 +383,8 @@ public sealed class ReplayDriver(HttpClient client)
 
                 binds.Add((parameter.Name, parameter.Name switch
                 {
-                    "groupSize" => (decimal)largestActualGroup,
-                    "minRounds" => (decimal)roundsFlown,
+                    "groupSize" => largestActualGroup,
+                    "minRounds" => roundsFlown,
                     // gs_07 — minPerGroup: the smallest group that will
                     // actually fly in the scored window (f5k-ni-round-2: R6 G2
                     // flies two — provenance raggedness.groupSizes; pilot 88's
@@ -393,7 +393,7 @@ public sealed class ReplayDriver(HttpClient client)
                     // definition's literal pin; safe under every reading —
                     // prescription carries >= this many everywhere and the
                     // flown reality never drops below it.
-                    "minPerGroup" => (decimal)smallestEnteredGroup,
+                    "minPerGroup" => smallestEnteredGroup,
                     // gs_07 — flyoffSize = 1: 5.5.10 fixes no fly-off size
                     // (F12 silence — SeedF5K.cs: the size is not fixed by the
                     // rules), so 1 is the least-constraining

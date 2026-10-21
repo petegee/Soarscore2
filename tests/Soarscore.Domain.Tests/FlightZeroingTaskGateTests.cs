@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 // WI-2 of kanban/completed/flight-zeroing-vs-task-gate.md — failing tests first.
 //
 // Pins the WI-1 decision: a flight zeroed by `flightValidWhen` does NOT
@@ -11,7 +12,6 @@
 // All tests go through the real pipeline — FlightInterpreter.Interpret →
 // FlightSelector.SelectAndScore, no mocks between stages.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Entries;
@@ -19,7 +19,6 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
 using Xunit;
-using ScoreTerm = Soarscore.Domain.PublishedClassDefinition.ScoreTerm;
 
 namespace Soarscore.Domain.Tests;
 

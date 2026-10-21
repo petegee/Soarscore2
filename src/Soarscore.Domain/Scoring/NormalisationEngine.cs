@@ -152,11 +152,11 @@ public static class NormalisationEngine
 
             if (norm.Direction == NormalisationDirection.HigherIsBetter)
             {
-                normalised = (norm.WinnerScore * raw) / winnerRaw;
+                normalised = norm.WinnerScore * raw / winnerRaw;
             }
             else
             {
-                normalised = (norm.WinnerScore * winnerRaw) / raw;
+                normalised = norm.WinnerScore * winnerRaw / raw;
             }
 
             // 6. Round normalised if set.

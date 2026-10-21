@@ -59,16 +59,16 @@ public sealed class CompleteResultOracleTests
             Ranks,
             Totals: [new(12, 3749m), new(28, 4609m), new(42, 2957m)],
             UnrankedZeroOnly: [],
-            ScoredWindow: withScope ? (window ?? new ExpectedScoredWindow(1, 9)) : null,
-            Lifecycle: withScope ? (lifecycle ?? "finalised-full-including-unflown-placeholders") : null,
-            ExcludedRounds: withScope ? (excluded ?? []) : null,
+            ScoredWindow: withScope ? window ?? new ExpectedScoredWindow(1, 9) : null,
+            Lifecycle: withScope ? lifecycle ?? "finalised-full-including-unflown-placeholders" : null,
+            ExcludedRounds: withScope ? excluded ?? [] : null,
             PreDropTotals: preDrop ?? [new(12, 3749m), new(28, 4609m), new(42, 3057m)],
             Penalties: penalties ?? [new(12, 0m), new(28, 0m), new(42, 100m)],
             Discards: discards ?? [
                 new(12, "task", [9], [0m]),
                 new(28, "task", [9], [0m]),
                 new(42, "task", [9], [0m])],
-            FieldAvailability: withAvailability ? (availability ?? AllAvailable()) : availability),
+            FieldAvailability: withAvailability ? availability ?? AllAvailable() : availability),
         Divergences: [],
         Definition: null!);
 
@@ -227,9 +227,9 @@ public sealed class CompleteResultOracleTests
             new(42, "round", [], [])]);
         var actuals = new Dictionary<long, Comparator.ActualResult>
         {
-            [12] = new Comparator.ActualResult(3749m, 3749m, 0m, "round", [], [], 1),
-            [28] = new Comparator.ActualResult(4609m, 4609m, 0m, "round", [], [], 2),
-            [42] = new Comparator.ActualResult(2957m, 3057m, 100m, "round", [], [], 3),
+            [12] = new(3749m, 3749m, 0m, "round", [], [], 1),
+            [28] = new(4609m, 4609m, 0m, "round", [], [], 2),
+            [42] = new(2957m, 3057m, 100m, "round", [], [], 3),
         };
         var mismatches = new List<GrainMismatch>();
 
@@ -270,9 +270,9 @@ public sealed class CompleteResultOracleTests
             Definition: null!);
         var actuals = new Dictionary<long, Comparator.ActualResult>
         {
-            [12] = new Comparator.ActualResult(1000m, 1000m, 0m, "round", [], [], 1),
-            [28] = new Comparator.ActualResult(900m, 900m, 0m, "round", [], [], 2),
-            [88] = new Comparator.ActualResult(0m, 0m, 0m, "round", [1], [0m], 3),
+            [12] = new(1000m, 1000m, 0m, "round", [], [], 1),
+            [28] = new(900m, 900m, 0m, "round", [], [], 2),
+            [88] = new(0m, 0m, 0m, "round", [1], [0m], 3),
         };
         var mismatches = new List<GrainMismatch>();
 

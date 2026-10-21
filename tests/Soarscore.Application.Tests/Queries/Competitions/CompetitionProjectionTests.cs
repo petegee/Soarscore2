@@ -49,7 +49,7 @@ public class CompetitionProjectionTests
         var summary = CompetitionProjection.Apply(null, @event);
 
         summary.Should().NotBeNull();
-        summary!.Id.Should().Be(@event.Id);
+        summary.Id.Should().Be(@event.Id);
         summary.Name.Should().Be(@event.Name);
         summary.Location.Should().Be(@event.Location);
         summary.StartDate.Should().Be(@event.StartDate);

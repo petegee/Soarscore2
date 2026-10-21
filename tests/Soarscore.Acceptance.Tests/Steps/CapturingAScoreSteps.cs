@@ -53,7 +53,7 @@ public sealed class CapturingAScoreSteps
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^a published (.+) class definition$")]
+    [Given("^a published (.+) class definition$")]
     public async Task GivenAPublishedClassDefinition(string className)
     {
         this.classDefinition = ResolveDefinition(className);
@@ -92,7 +92,7 @@ public sealed class CapturingAScoreSteps
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
             "/bind-parameter",
-            new BindParameter(this.competitionId, "groupSize", MeasuredValue.Of((decimal)groupSize), "The contest director"));
+            new BindParameter(this.competitionId, "groupSize", MeasuredValue.Of(groupSize), "The contest director"));
     }
 
     [Given(@"^a drawn preliminary phase of (\d+) rounds?$")]
@@ -107,7 +107,7 @@ public sealed class CapturingAScoreSteps
     // picked for each round, in round order — DrawPhase's taskRefs. Round
     // ordinals in the table are expected 1..N with no gaps; only the order
     // of the rows is read, not the "round" column's values themselves.
-    [Given(@"^a drawn preliminary phase with these tasks$")]
+    [Given("^a drawn preliminary phase with these tasks$")]
     public async Task GivenADrawnPreliminaryPhaseWithTheseTasks(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -133,7 +133,7 @@ public sealed class CapturingAScoreSteps
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupId, competitorId));
     }
 
-    [When(@"^the scorer opens a flight$")]
+    [When("^the scorer opens a flight$")]
     public async Task WhenTheScorerOpensAFlight()
     {
         // Opening a flight carries no caller-supplied fact at all since
@@ -142,7 +142,7 @@ public sealed class CapturingAScoreSteps
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(this.entryId));
     }
 
-    [When(@"^the scorer records that the launch was outside the working time$")]
+    [When("^the scorer records that the launch was outside the working time$")]
     public async Task WhenTheScorerRecordsThatTheLaunchWasOutsideTheWorkingTime()
     {
         // The F3K.7 regression, driven over real HTTP. A launch before the
@@ -160,7 +160,7 @@ public sealed class CapturingAScoreSteps
     public async Task WhenTheScorerCapturesFlightTimeOfSeconds(int seconds)
     {
         await ApiClient.PostCommandAsync<EntryId>(
-            Client, "/capture-measurement", new CaptureMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            Client, "/capture-measurement", new CaptureMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of(seconds)));
     }
 
     // WI-6 (kanban/completed/out-of-order-flight-entry.md, decision 4): the
@@ -190,7 +190,7 @@ public sealed class CapturingAScoreSteps
 
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/capture-measurement",
-            new CaptureMeasurement(this.entryId, sequence, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.entryId, sequence, "flightTime", MeasuredValue.Of(seconds)));
     }
 
     // WI-6, the duplicate refusal: raw response held for its Then to inspect,
@@ -225,11 +225,11 @@ public sealed class CapturingAScoreSteps
     {
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/amend-measurement",
-            new AmendMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds),
+            new AmendMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of(seconds),
                 "mistyped the flight time", "the contest director"));
     }
 
-    [When(@"^the jury annuls the entry for a recorded reason$")]
+    [When("^the jury annuls the entry for a recorded reason$")]
     public async Task WhenTheJuryAnnullsTheEntryForARecordedReason()
     {
         await ApiClient.PostCommandAsync<EntryId>(
@@ -237,7 +237,7 @@ public sealed class CapturingAScoreSteps
             new AnnulEntry(this.entryId, "the competitor re-flew under protest", "the jury"));
     }
 
-    [When(@"^the scorer records an entry penalty with an undeclared infraction type$")]
+    [When("^the scorer records an entry penalty with an undeclared infraction type$")]
     public async Task WhenTheScorerRecordsAnEntryPenaltyWithAnUndeclaredInfractionType()
     {
         this.rawResponse = await ApiClient.PostCommandRawAsync(
@@ -254,7 +254,7 @@ public sealed class CapturingAScoreSteps
 
         entry.Flights.Should().ContainSingle();
         entry.Flights[0].Measurements.Should().ContainSingle(m => m.Metric == "flightTime");
-        entry.Flights[0].Measurements[0].Value.Should().Be(MeasuredValue.Of((decimal)expectedSeconds));
+        entry.Flights[0].Measurements[0].Value.Should().Be(MeasuredValue.Of(expectedSeconds));
     }
 
     [Then(@"^the entry appears in the index for round (\d+), group (\d+)$")]
@@ -268,7 +268,7 @@ public sealed class CapturingAScoreSteps
         matches.Should().ContainSingle(e => e.Id == this.entryId);
     }
 
-    [Then(@"^the task leaves the working time open-ended$")]
+    [Then("^the task leaves the working time open-ended$")]
     public async Task ThenTheTaskLeavesTheWorkingTimeOpenEnded()
     {
         // Absence is the truthful encoding under UntilAllFlightsComplete: the
@@ -296,7 +296,7 @@ public sealed class CapturingAScoreSteps
         task.Timing.WorkingTime.Should().BeNull();
     }
 
-    [Then(@"^the flight is recorded with both the false start and the flight time$")]
+    [Then("^the flight is recorded with both the false start and the flight time$")]
     public async Task ThenTheFlightIsRecordedWithBothTheFalseStartAndTheFlightTime()
     {
         var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryId, TestContext.Current.CancellationToken);
@@ -331,10 +331,10 @@ public sealed class CapturingAScoreSteps
         // the correction had not landed, the (capped) 600 would have won the
         // group instead. 1000 * 412 / 400 == 1030.
         result.State.Should().Be(TaskResultState.Valid);
-        result.RawScore.Should().Be((decimal)expectedScore);
+        result.RawScore.Should().Be(expectedScore);
     }
 
-    [Then(@"^the entry still holds the other metrics captured alongside the flight time$")]
+    [Then("^the entry still holds the other metrics captured alongside the flight time$")]
     public async Task ThenTheEntryStillHoldsTheOtherMetricsCapturedAlongsideTheFlightTime()
     {
         // The story's whole point: today's only remedy — annulling the whole
@@ -357,7 +357,7 @@ public sealed class CapturingAScoreSteps
         var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryIds[1], TestContext.Current.CancellationToken);
 
         var measurement = entry.Flights[0].Measurements.Single(m => m.Metric == "flightTime");
-        measurement.Value.Should().Be(MeasuredValue.Of((decimal)originalValue));
+        measurement.Value.Should().Be(MeasuredValue.Of(originalValue));
 
         var amendment = measurement.Amendments.Should().ContainSingle().Subject;
         amendment.NewValue.Should().Be(MeasuredValue.Of(412m));
@@ -365,7 +365,7 @@ public sealed class CapturingAScoreSteps
         amendment.By.Should().Be("the contest director");
     }
 
-    [Then(@"^the entry still holds the flight time and carries the recorded annulment$")]
+    [Then("^the entry still holds the flight time and carries the recorded annulment$")]
     public async Task ThenTheEntryStillHoldsTheFlightTimeAndCarriesTheRecordedAnnulment()
     {
         var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, this.entryId, TestContext.Current.CancellationToken);
@@ -381,7 +381,7 @@ public sealed class CapturingAScoreSteps
         entry.Annulment.By.Should().Be("the jury");
     }
 
-    [Then(@"^a further capture against the annulled entry is refused$")]
+    [Then("^a further capture against the annulled entry is refused$")]
     public async Task ThenAFurtherCaptureAgainstTheAnnulledEntryIsRefused()
     {
         var response = await ApiClient.PostCommandRawAsync(
@@ -392,7 +392,7 @@ public sealed class CapturingAScoreSteps
         (await ReadProblemTitleAsync(response)).Should().Be("entry.annulled");
     }
 
-    [Then(@"^the penalty is refused as an undeclared infraction type$")]
+    [Then("^the penalty is refused as an undeclared infraction type$")]
     public async Task ThenThePenaltyIsRefusedAsAnUndeclaredInfractionType()
     {
         this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
@@ -403,7 +403,7 @@ public sealed class CapturingAScoreSteps
     // normalisation must land on exactly 1000 apiece: Task D sums both
     // launches, so any order-dependence in how either card's flights were
     // read or accepted would break the tie apart.
-    [Then(@"^both competitors score identically in the group result$")]
+    [Then("^both competitors score identically in the group result$")]
     public async Task ThenBothCompetitorsScoreIdenticallyInTheGroupResult()
     {
         var view = (await TaskRoundResultAsync()).Single();
@@ -427,10 +427,10 @@ public sealed class CapturingAScoreSteps
         var result = view.Results.Single(r => r.CompetitorRef == this.competitors[competitorOrdinal - 1]);
 
         result.State.Should().Be(TaskResultState.Valid);
-        result.RawScore.Should().Be((decimal)expectedScore);
+        result.RawScore.Should().Be(expectedScore);
     }
 
-    [Then(@"^the second open is refused as a duplicated launch$")]
+    [Then("^the second open is refused as a duplicated launch$")]
     public async Task ThenTheSecondOpenIsRefusedAsADuplicatedLaunch()
     {
         this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);

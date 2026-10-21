@@ -8,7 +8,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Invariant T (kanban/completed/tie-break-policy-in-class-definition.md,
+/// <para>Invariant T (kanban/completed/tie-break-policy-in-class-definition.md,
 /// verbatim): "For any field of active competitors and any phase policy: (1)
 /// placings realise the total preorder induced by the full ladder — Score
 /// DESC, then each stated comparator rung in order — for any two active
@@ -20,9 +20,8 @@ namespace Soarscore.Domain.Tests;
 /// refine Score ties — they never invert a Score ordering; (4) operational and
 /// ruling rungs never separate a tie and surface exactly one PendingTieBreak
 /// per halted group; an EqualPlaces rung is the stated settlement — it
-/// separates nothing and surfaces nothing."
-///
-/// "Full ladder" is the evaluated ladder: Score, then the stated comparators
+/// separates nothing and surfaces nothing."</para>
+/// <para>"Full ladder" is the evaluated ladder: Score, then the stated comparators
 /// before the first non-comparator rung — rungs after a
 /// halt stay dormant, so the preorder they leave is equality (shared places),
 /// which is what clause 4 pins. Generated entries have
@@ -34,7 +33,7 @@ namespace Soarscore.Domain.Tests;
 /// the two-key ladder to the stated-policy ladder. RankingEngineTests already
 /// covers example cases (ties, disqualification, empty input); this is the
 /// general property CsCheck checks across generated inputs, alongside it
-/// rather than in it.
+/// rather than in it.</para>
 /// </summary>
 public class RankingEnginePropertyTests
 {

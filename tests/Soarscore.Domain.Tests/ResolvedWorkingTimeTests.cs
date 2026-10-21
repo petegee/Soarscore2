@@ -24,7 +24,7 @@ public class ResolvedWorkingTimeTests
     private const string ParameterName = "workingTime.A";
 
     private static readonly ImmutableArray<Parameter> DeclaredParameters =
-        [new Parameter { Name = ParameterName, Kind = MeasuredKind.Number }];
+        [new() { Name = ParameterName, Kind = MeasuredKind.Number }];
 
     /// <summary>The same parameter with a declared default, mirroring the two moved tests' 600 s premise.</summary>
     private static readonly ImmutableArray<Parameter> DeclaredParametersWithDefault =

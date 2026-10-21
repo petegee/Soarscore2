@@ -10,23 +10,21 @@ namespace Soarscore.Application.Queries.Competitions;
 public static class CompetitionProjection
 {
     /// <summary>
-    /// Folds one <see cref="CompetitionEvent"/> onto the current summary, or
+    /// <para>Folds one <see cref="CompetitionEvent"/> onto the current summary, or
     /// creates it from <see cref="CompetitionCreated"/>, or advances its
-    /// <see cref="CompetitionSummary.State"/>.
-    ///
-    /// Only competition-scope <see cref="Finalised"/> moves the state:
+    /// <see cref="CompetitionSummary.State"/>.</para>
+    /// <para>Only competition-scope <see cref="Finalised"/> moves the state:
     /// phase-scope finalisation freezes one phase and names who was promoted,
-    /// which is not the competition being over.
-    ///
-    /// The default arm is deliberately <c>_ =&gt; current</c> (pass-through),
-    /// not <c>throw</c>, unlike PeopleProjection's and ClassDefinitionProjection's
+    /// which is not the competition being over.</para>
+    /// <para>The default arm is deliberately <c>_ =&gt; current</c> (pass-through),
+    /// not <see langword="throw"/>, unlike PeopleProjection's and ClassDefinitionProjection's
     /// exhaustive switches: a real deployment's event log will start
     /// accumulating those other ten event types as soon as their commands
     /// land, and each will land on its own thread, independently of this one.
     /// An Inline projection that throws on an event type it doesn't yet
     /// recognise would crash for every competition that later gets one
     /// appended to its stream — so unrecognised-yet events must be tolerated
-    /// and simply leave the summary unchanged.
+    /// and simply leave the summary unchanged.</para>
     /// </summary>
     public static CompetitionSummary? Apply(CompetitionSummary? current, CompetitionEvent @event) =>
         @event switch

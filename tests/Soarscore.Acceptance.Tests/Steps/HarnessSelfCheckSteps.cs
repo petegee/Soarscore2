@@ -46,12 +46,12 @@ public sealed class HarnessSelfCheckSteps
             this.fixture, this.secondOutcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
     }
 
-    [Then(@"^both replays ran against fresh competitions in the shared store$")]
+    [Then("^both replays ran against fresh competitions in the shared store$")]
     public void ThenBothReplaysRanAgainstFreshCompetitions() =>
         this.firstOutcome.CompetitionId.Should().NotBe(this.secondOutcome.CompetitionId,
             "the second replay must be a fresh competition in the same shared store, not a re-run of the first");
 
-    [Then(@"^both replays issued identical command counts$")]
+    [Then("^both replays issued identical command counts$")]
     public void ThenBothReplaysIssuedIdenticalCommandCounts()
     {
         this.firstOutcome.CommandsIssued.Should().BePositive(
@@ -63,7 +63,7 @@ public sealed class HarnessSelfCheckSteps
             + "a difference means state bled across replays through the shared store");
     }
 
-    [Then(@"^both replays compare exact at all three grains modulo the fixture ledger$")]
+    [Then("^both replays compare exact at all three grains modulo the fixture ledger$")]
     public void ThenBothReplaysCompareExactAtAllThreeGrains()
     {
         this.firstReport.AllGrainsExact.Should().BeTrue(
@@ -86,31 +86,31 @@ public sealed class HarnessSelfCheckSteps
 
     [Given(@"^a synthetic comparison carrying one normalised-grain mismatch for pilot (\d+) in round (\d+) group (\d+), ours (.+) versus oracle (.+)$")]
     public void GivenASyntheticComparisonCarryingOneNormalisedGrainMismatch(
-        long pilotNo, int roundNo, int groupNo, string ours, string expected)
+        long pilot, int round, int group, string ours, string expected)
     {
-        this.pilotNo = pilotNo;
-        this.roundNo = roundNo;
-        this.groupNo = groupNo;
+        this.pilotNo = pilot;
+        this.roundNo = round;
+        this.groupNo = group;
         this.seededMismatch = new GrainMismatch(
-            "normalised", pilotNo, roundNo, groupNo,
+            "normalised", pilot, round, group,
             decimal.Parse(ours, System.Globalization.CultureInfo.InvariantCulture),
             decimal.Parse(expected, System.Globalization.CultureInfo.InvariantCulture),
             "seeded self-test mismatch");
     }
 
-    [When(@"^the comparator subtracts an empty ledger$")]
+    [When("^the comparator subtracts an empty ledger$")]
     public void WhenTheComparatorSubtractsAnEmptyLedger() =>
         BuildSyntheticReport([]);
 
-    [When(@"^the comparator subtracts a ledger entry covering exactly that cell$")]
+    [When("^the comparator subtracts a ledger entry covering exactly that cell$")]
     public void WhenTheComparatorSubtractsALedgerEntryCoveringExactlyThatCell() =>
         BuildSyntheticReport([ExactCoverEntry(this.pilotNo)]);
 
-    [When(@"^the comparator subtracts a ledger entry naming a different pilot instead$")]
+    [When("^the comparator subtracts a ledger entry naming a different pilot instead$")]
     public void WhenTheComparatorSubtractsALedgerEntryNamingADifferentPilotInstead() =>
         BuildSyntheticReport([ExactCoverEntry(this.pilotNo + 1)]);
 
-    [Then(@"^the report fails with a diff table naming the seeded mismatch$")]
+    [Then("^the report fails with a diff table naming the seeded mismatch$")]
     public void ThenTheReportFailsWithADiffTableNamingTheSeededMismatch()
     {
         var report = SyntheticReport();
@@ -133,7 +133,7 @@ public sealed class HarnessSelfCheckSteps
             "unwitnessed = ledger entries whose divergence no longer fires");
     }
 
-    [Then(@"^the report compares exact$")]
+    [Then("^the report compares exact$")]
     public void ThenTheReportComparesExact()
     {
         SyntheticReport().AllGrainsExact.Should().BeTrue(
@@ -174,11 +174,11 @@ public sealed class HarnessSelfCheckSteps
     /// values — gs_03 exact: only the declared difference set satisfies the
     /// contract, so the self-test entry pins what it excuses.
     /// </summary>
-    private DivergenceEntry ExactCoverEntry(long pilotNo) => new(
+    private DivergenceEntry ExactCoverEntry(long pilot) => new(
         "normalised",
         this.roundNo,
         this.groupNo,
-        JsonSerializer.SerializeToElement(pilotNo),
+        JsonSerializer.SerializeToElement(pilot),
         "self-test: covers exactly the seeded synthetic mismatch",
         Disposition: "pending",
         Kind: "numeric",

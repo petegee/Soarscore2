@@ -36,21 +36,19 @@ public sealed record PersonIdentityRow(string Provider, string Subject, PersonId
 public static class PersonIdentityProjection
 {
     /// <summary>
-    /// Folds one <see cref="PersonEvent"/> onto the current identity row,
-    /// mirroring <see cref="PeopleProjection.Apply"/>'s discipline exactly.
-    ///
-    /// <see cref="IdentityLinked"/> is this row's minting event and creates
+    /// <para>Folds one <see cref="PersonEvent"/> onto the current identity row,
+    /// mirroring <see cref="PeopleProjection.Apply"/>'s discipline exactly.</para>
+    /// <para><see cref="IdentityLinked"/> is this row's minting event and creates
     /// unconditionally, ignoring <c>current</c> — the same decision
     /// PeopleProjection's PersonRegistered arm makes for its summary. A
     /// duplicated IdentityLinked therefore folds to an identical row (upsert,
     /// no error): tolerance for a replayed event, with the unique index still
-    /// the arbiter of genuinely conflicting links.
-    ///
-    /// <see cref="PersonRegistered"/> mints nothing here — it carries no
+    /// the arbiter of genuinely conflicting links.</para>
+    /// <para><see cref="PersonRegistered"/> mints nothing here — it carries no
     /// identity link — and as a creation event it never trips the change-event
     /// Require. Every other (change) event carries nothing this row folds, but
     /// the change-event rule holds unchanged: it requires a current row, and
-    /// none is the same ArgumentException PeopleProjection's Require throws.
+    /// none is the same ArgumentException PeopleProjection's Require throws.</para>
     /// </summary>
     public static PersonIdentityRow? Apply(PersonIdentityRow? current, PersonEvent @event, PersonId personId)
     {

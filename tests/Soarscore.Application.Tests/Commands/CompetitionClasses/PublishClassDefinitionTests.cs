@@ -2,7 +2,6 @@
 // tests via IDispatcher, a fake IEventStore, a fake clock — mirrors
 // People/PersonCommandsTests.cs's shape.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Common.CompetitionClasses;

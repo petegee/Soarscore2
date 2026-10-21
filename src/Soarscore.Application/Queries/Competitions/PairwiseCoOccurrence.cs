@@ -21,7 +21,7 @@ public static class PairwiseCoOccurrence
     /// For every group in every round, increments a count for each unordered
     /// competitor pair co-located in it. Class-agnostic — counts pairs
     /// regardless of what class the competition runs — and cheap at
-    /// CLAUDE.md's <=20 pilots / <=8 rounds ceiling.
+    /// CLAUDE.md's &lt;=20 pilots / &lt;=8 rounds ceiling.
     /// </summary>
     public static ImmutableDictionary<(CompetitorId, CompetitorId), int> Compute(ImmutableArray<Round> rounds)
     {

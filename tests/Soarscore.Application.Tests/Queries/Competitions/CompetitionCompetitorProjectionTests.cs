@@ -37,7 +37,7 @@ public class CompetitionCompetitorProjectionTests
         var row = CompetitionCompetitorProjection.Apply(null, new CompetitorRegistered(competitor, At), SampleCompetition);
 
         row.Should().NotBeNull();
-        row!.Id.Should().Be(competitor.Id);
+        row.Id.Should().Be(competitor.Id);
         row.CompetitionRef.Should().Be(SampleCompetition);
         row.PersonRef.Should().Be(person);
         row.WithdrawnAt.Should().BeNull();
@@ -65,7 +65,7 @@ public class CompetitionCompetitorProjectionTests
         var result = CompetitionCompetitorProjection.Apply(row, new CompetitorWithdrawn(competitor.Id, withdrawnAt), SampleCompetition);
 
         result.Should().NotBeNull();
-        result!.Id.Should().Be(competitor.Id);
+        result.Id.Should().Be(competitor.Id);
         result.CompetitionRef.Should().Be(SampleCompetition);
         result.PersonRef.Should().Be(competitor.PersonRef);
         result.WithdrawnAt.Should().Be(withdrawnAt);

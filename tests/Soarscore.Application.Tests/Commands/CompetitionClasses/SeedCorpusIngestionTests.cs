@@ -32,7 +32,7 @@ public class SeedCorpusIngestionTests
             var definition = JsonSerializer.Deserialize<ClassDefinition>(json, ClassDefinitionIngestion.Options);
             definition.Should().NotBeNull($"{Path.GetFileName(file)} must deserialise through the ingestion options");
 
-            var result = await handler.HandleAsync(new PublishClassDefinition(definition!), TestContext.Current.CancellationToken);
+            var result = await handler.HandleAsync(new PublishClassDefinition(definition), TestContext.Current.CancellationToken);
 
             result.IsSuccess.Should().BeTrue($"{Path.GetFileName(file)} is part of the model's own test corpus and must publish clean: " +
                 string.Join("; ", result.Defects.Select(d => $"{d.Code} at {d.Path}")));

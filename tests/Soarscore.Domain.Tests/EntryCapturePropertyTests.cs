@@ -11,19 +11,18 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property tests for the Entry capture decide functions
+/// <para>Property tests for the Entry capture decide functions
 /// (<see cref="Entry.OpenFlight"/>, <see cref="Entry.CaptureMeasurement"/>) —
 /// kanban/completed/capture-a-score-steel-thread-plan.md WI-5, updated by
 /// kanban/completed/out-of-order-flight-entry.md WI-4/WI-5 (flights may now
 /// be opened out of order; the fold keeps Flights ascending by Sequence).
 /// Each test is a named invariant so a failure names the invariant that broke,
-/// not just "a test failed".
-///
-/// Invariants 3 and 4 are generic over <see cref="Corpus.All"/> rather than a
+/// not just "a test failed".</para>
+/// <para>Invariants 3 and 4 are generic over <see cref="Corpus.All"/> rather than a
 /// hard-coded class list — the same technique BindParameterPropertyTests'
 /// property 5 uses — because that is how CLAUDE.md's core architectural law
 /// ("the core system must not know about any specific competition class") is
-/// asserted rather than assumed.
+/// asserted rather than assumed.</para>
 /// </summary>
 public class EntryCapturePropertyTests
 {
@@ -120,7 +119,7 @@ public class EntryCapturePropertyTests
         // which contiguity used to force (out-of-order-flight-entry.md WI-4).
         // Skipping taken values keeps every attempt accepted, so this walk
         // exercises insertion positions rather than rejections.
-        var sequence = NextUnused((pick % GeneratedSequenceRange) + 1, entry.Flights.Select(f => f.Sequence));
+        var sequence = NextUnused(pick % GeneratedSequenceRange + 1, entry.Flights.Select(f => f.Sequence));
 
         var result = entry.OpenFlight(sequence, maxLaunches: null, at: DateTimeOffset.UtcNow);
         return result.IsSuccess ? entry.Apply(result.Value) : entry;
@@ -160,7 +159,7 @@ public class EntryCapturePropertyTests
         var sequence = start;
         while (seen.Contains(sequence))
         {
-            sequence = (sequence % GeneratedSequenceRange) + 1;
+            sequence = sequence % GeneratedSequenceRange + 1;
         }
 
         return sequence;
@@ -542,7 +541,7 @@ public class EntryCapturePropertyTests
                 var captures = new List<PlannedCapture>();
                 for (var m = 0; m < SampleMetricNames.Length; m++)
                 {
-                    var slot = (i * SampleMetricNames.Length) + m;
+                    var slot = i * SampleMetricNames.Length + m;
                     if (t.includes[slot])
                     {
                         captures.Add(new PlannedCapture(SampleMetricNames[m], MeasuredValue.Of(t.values[slot] / 100m)));

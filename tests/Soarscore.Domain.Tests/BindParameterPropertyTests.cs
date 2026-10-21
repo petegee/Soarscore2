@@ -168,7 +168,7 @@ public class BindParameterPropertyTests
 
             foreach (var value in t.values)
             {
-                var bound = competition.BindParameter("minPerGroup", MeasuredValue.Of((decimal)value), "cd", Now);
+                var bound = competition.BindParameter("minPerGroup", MeasuredValue.Of(value), "cd", Now);
                 bound.IsSuccess.Should().BeTrue();
                 competition = competition.Apply(bound.Value);
             }
@@ -221,7 +221,7 @@ public class BindParameterPropertyTests
 
         Gen.Int[2, 20].Sample(value =>
         {
-            var bindings = new Dictionary<string, MeasuredValue> { ["groupSize"] = MeasuredValue.Of((decimal)value) };
+            var bindings = new Dictionary<string, MeasuredValue> { ["groupSize"] = MeasuredValue.Of(value) };
 
             var preliminaryResolved = ParameterResolver.Resolve(preliminaryMinPerGroup, bindings, definition.Parameters);
             var flyoffResolved = ParameterResolver.Resolve(flyoffMinPerGroup, bindings, definition.Parameters);
@@ -268,7 +268,7 @@ public class BindParameterPropertyTests
                 Gen.Int[-1000, 1000].Sample(
                     boundValue =>
                     {
-                        var bindings = new Dictionary<string, MeasuredValue> { [parameter.Name] = MeasuredValue.Of((decimal)boundValue) };
+                        var bindings = new Dictionary<string, MeasuredValue> { [parameter.Name] = MeasuredValue.Of(boundValue) };
 
                         ParameterResolver.Resolve(NumberOrParam.Param(parameter.Name), bindings, declared)
                             .Should().Be(boundValue);
@@ -362,11 +362,11 @@ public class BindParameterPropertyTests
                 .Select(e => new ParameterBinding
                 {
                     ParameterName = "workingTime.A",
-                    BoundValue = MeasuredValue.Of((decimal)e.value),
+                    BoundValue = MeasuredValue.Of(e.value),
                     By = "cd",
                     At = Now,
                     PhaseOrdinal = e.kind == 0 ? null : queriedPhase,
-                    RoundOrdinal = e.kind switch { 0 => (int?)null, 1 => queriedRound, _ => otherRound },
+                    RoundOrdinal = e.kind switch { 0 => null, 1 => queriedRound, _ => otherRound },
                 })
                 .ToImmutableArray();
 

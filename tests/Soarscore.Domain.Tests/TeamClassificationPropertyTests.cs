@@ -9,11 +9,10 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property tests for TeamClassificationEngine — the WI-5 invariants named in
+/// <para>Property tests for TeamClassificationEngine — the WI-5 invariants named in
 /// teams-mvp.md §Property invariants (1, 5, 6, 7), checked across generated
-/// inputs rather than examples:
-///
-/// 5. Contributor selection — a team's contributors are exactly its three
+/// inputs rather than examples:</para>
+/// <para>5. Contributor selection — a team's contributors are exactly its three
 ///    highest-scoring eligible members with a competition placing under the
 ///    declared source classification, whichever order the inputs arrive in.
 /// 6. Classification determinism — permuting teams, members, or the
@@ -24,14 +23,13 @@ namespace Soarscore.Domain.Tests;
 ///    prevents a standing being returned.
 /// 1. Individual-score independence — the engine is a pure read of the
 ///    individual result: arbitrary team/membership/config metadata changes
-///    leave every individual score and placing unchanged.
-///
-/// Competitors are Guid-based CompetitorIds whose stringified value is the
+///    leave every individual score and placing unchanged.</para>
+/// <para>Competitors are Guid-based CompetitorIds whose stringified value is the
 /// scoring CompetitorRef, exactly as production wiring does
 /// (entry.CompetitorRef.ToString()); the individual input is ranked by
 /// RankingEngine itself — the engine's real upstream — so placings always
 /// carry the shared-place convention. Expected contributors are computed by an
-/// independent oracle, never by the engine.
+/// independent oracle, never by the engine.</para>
 /// </summary>
 public class TeamClassificationPropertyTests
 {

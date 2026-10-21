@@ -62,18 +62,18 @@ public sealed class LandingTapeDeclaredScaleSteps
     }
 
     private static ImmutableArray<DeclaredInstrument> DeclaredSet() =>
-        [new DeclaredInstrument { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = NzF3JSideScale() }];
+        [new() { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = NzF3JSideScale() }];
 
     // ------------------------------------------------------------------ Given
 
-    [Given(@"^the canonical F3J class is published for the landing proof$")]
+    [Given("^the canonical F3J class is published for the landing proof$")]
     public async Task GivenTheCanonicalF3JClassIsPublishedForTheLandingProof()
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3JDefinition));
     }
 
-    [Given(@"^the canonical F5J class is published for the landing proof$")]
+    [Given("^the canonical F5J class is published for the landing proof$")]
     public async Task GivenTheCanonicalF5JClassIsPublishedForTheLandingProof()
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
@@ -107,7 +107,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
-    [Given(@"^the CD declares the NZ F3J-side tape for landingDistance$")]
+    [Given("^the CD declares the NZ F3J-side tape for landingDistance$")]
     public async Task GivenTheCdDeclaresTheNzF3JSideTapeForLandingDistance()
     {
         await ApiClient.PostCommandAsync<CompetitionId>(
@@ -117,12 +117,12 @@ public sealed class LandingTapeDeclaredScaleSteps
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var declared = view.Competition.DeclaredInstruments;
         declared.Should().NotBeNull();
-        declared!.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
+        declared.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
     }
 
     // ------------------------------------------------------------------- When
 
-    [When(@"^each pilot flies with a 500 second flight time and these landing distances$")]
+    [When("^each pilot flies with a 500 second flight time and these landing distances$")]
     public async Task WhenEachPilotFliesWithA500SecondFlightTimeAndTheseLandingDistances(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -144,7 +144,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         }
     }
 
-    [When(@"^three pilots read their landings off the declared tape and two tape-measure theirs$")]
+    [When("^three pilots read their landings off the declared tape and two tape-measure theirs$")]
     public async Task WhenThreePilotsReadTheirLandingsOffTheDeclaredTapeAndTwoTapeMeasureTheirs(Table table)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -171,7 +171,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         }
     }
 
-    [When(@"^the sixth pilot's entry is opened with a flight but no landing$")]
+    [When("^the sixth pilot's entry is opened with a flight but no landing$")]
     public async Task WhenTheSixthPilotsEntryIsOpenedWithAFlightButNoLanding()
     {
         // Kept as pilot 6's entry: the refusal Then lands here, and the
@@ -196,7 +196,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(12.0m));
     }
 
-    [When(@"^the scorer amends a reading and a measurement's instrument$")]
+    [When("^the scorer amends a reading and a measurement's instrument$")]
     public async Task WhenTheScorerAmendsAReadingAndAMeasurementsInstrument()
     {
         // Pilot 1's reading 98 -> 90: the instrument is retained (the handler
@@ -215,7 +215,7 @@ public sealed class LandingTapeDeclaredScaleSteps
                 "tape freed up", "scorer", "nz-f3j-side", true));
     }
 
-    [When(@"^the scorer touches down and then corrects the touch flag$")]
+    [When("^the scorer touches down and then corrects the touch flag$")]
     public async Task WhenTheScorerTouchesDownAndThenCorrectsTheTouchFlag()
     {
         // Pilot 5's tape-measured landing loses its bonus while touched, and
@@ -234,7 +234,7 @@ public sealed class LandingTapeDeclaredScaleSteps
                 "no touch after all", "scorer"));
     }
 
-    [When(@"^the CD corrects the declaration record$")]
+    [When("^the CD corrects the declaration record$")]
     public async Task WhenTheCdCorrectsTheDeclarationRecord()
     {
         // Same set, corrected record (a tape swapped for its identical spare):
@@ -248,13 +248,13 @@ public sealed class LandingTapeDeclaredScaleSteps
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var declared = view.Competition.DeclaredInstruments;
         declared.Should().NotBeNull();
-        declared!.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
+        declared.Instruments.Should().ContainSingle().Which.Instrument.Should().Be("nz-f3j-side");
         declared.By.Should().Be("cd2", "the correction visibly replaced the record");
     }
 
     // ------------------------------------------------------------------- Then
 
-    [Then(@"^the group's pre-normalisation scores are flight time plus the rulebook landing award$")]
+    [Then("^the group's pre-normalisation scores are flight time plus the rulebook landing award$")]
     public async Task ThenTheGroupsPreNormalisationScoresAreFlightTimePlusTheRulebookLandingAward()
     {
         // F3J.10.5 through the real pipeline: 0.0->0 (the paper convention —
@@ -270,7 +270,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             [5] = 540m,
             [6] = 500m,
         };
-        var view = (await FetchGroupViewAsync());
+        var view = await FetchGroupViewAsync();
         foreach (var (pilot, pre) in expected)
         {
             var result = view.Results.Single(r => r.CompetitorRef == this.competitors[pilot - 1]);
@@ -280,7 +280,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         }
     }
 
-    [Then(@"^the group's normalised scores follow the class target of 1000$")]
+    [Then("^the group's normalised scores follow the class target of 1000$")]
     public async Task ThenTheGroupsNormalisedScoresFollowTheClassTargetOf1000()
     {
         // F3J.10.11 Truncate-0.1 over the 598 winner: exact decimals.
@@ -299,7 +299,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             view.Results.Single(r => r.CompetitorRef == this.competitors[pilot - 1]).RawScore.Should().Be(normalised);
     }
 
-    [Then(@"^the landing recording reports no gaps$")]
+    [Then("^the landing recording reports no gaps$")]
     public async Task ThenTheLandingRecordingReportsNoGaps()
     {
         var recording = await ApiClient.GetAsync<TaskRoundRecordingView>(
@@ -308,7 +308,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         group.MetricGaps.Should().BeEmpty("a valid reading or a valid distance satisfies the landing input");
     }
 
-    [Then(@"^the leaderboard totals the group's normalised scores$")]
+    [Then("^the leaderboard totals the group's normalised scores$")]
     public async Task ThenTheLeaderboardTotalsTheGroupsNormalisedScores()
     {
         // One round, and F3J drops only from eight rounds — totals are the
@@ -324,7 +324,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         }
     }
 
-    [Then(@"^an off-scale reading is refused and an undeclared instrument is refused$")]
+    [Then("^an off-scale reading is refused and an undeclared instrument is refused$")]
     public async Task ThenAnOffScaleReadingIsRefusedAndAnUndeclaredInstrumentIsRefused()
     {
         // On pilot 6's still landing-free flight, with the two stable codes.
@@ -343,7 +343,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         (await ReadProblemTitleAsync(undeclared)).Should().Be("captureMeasurement.instrumentNotDeclared");
     }
 
-    [Then(@"^each distance landing scores flight time plus the rulebook award$")]
+    [Then("^each distance landing scores flight time plus the rulebook award$")]
     public async Task ThenEachDistanceLandingScoresFlightTimePlusTheRulebookAward()
     {
         // 5.5.11.12 h through the real pipeline over the fixed 400 s flight
@@ -358,7 +358,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         }
     }
 
-    [Then(@"^each reading is held with its instrument for re-scoring$")]
+    [Then("^each reading is held with its instrument for re-scoring$")]
     public async Task ThenEachReadingIsHeldWithItsInstrumentForReScoring()
     {
         // Composition live (owner decision 5): 91 -> (1.8, 2.0] -> 45,
@@ -382,7 +382,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         }
     }
 
-    [Then(@"^a reading and a tape-measure of the same landing agree$")]
+    [Then("^a reading and a tape-measure of the same landing agree$")]
     public async Task ThenAReadingAndATapeMeasureOfTheSameLandingAgree()
     {
         // Property (c) at the BDD grain: pilot 1's reading 98 denotes the
@@ -395,7 +395,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         measured.PreNormalisationScore.Should().Be(450m);
     }
 
-    [Then(@"^the re-score is visible and the audit history is retained$")]
+    [Then("^the re-score is visible and the audit history is retained$")]
     public async Task ThenTheReScoreIsVisibleAndTheAuditHistoryIsRetained()
     {
         // Every correction re-derived through the pipeline: pilot 1's reading
@@ -433,7 +433,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             .Should().HaveCount(2, "touch on, then corrected off");
     }
 
-    [Then(@"^no landing contributes twice$")]
+    [Then("^no landing contributes twice$")]
     public async Task ThenNoLandingContributesTwice()
     {
         // One flight, one landingDistance measurement per entry, and the

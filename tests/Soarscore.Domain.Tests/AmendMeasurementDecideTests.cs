@@ -10,17 +10,16 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Decide-function tests for <see cref="Entry.AmendMeasurement"/> —
+/// <para>Decide-function tests for <see cref="Entry.AmendMeasurement"/> —
 /// kanban/completed/amend-a-measurement.md WI-2. One example per failure code,
 /// plus the happy path asserting the emitted <see cref="Amendment"/> carries the
 /// rounded value, the reason, the by and the clock's instant. Mirrors
 /// CaptureMeasurementDecideTests.cs: amendment is the correcting counterpart of
-/// capture, and the two defect sets together make the capture/amend pair total.
-///
-/// Home to property tests P1–P4 (this WI, named during planning per CLAUDE.md's
+/// capture, and the two defect sets together make the capture/amend pair total.</para>
+/// <para>Home to property tests P1–P4 (this WI, named during planning per CLAUDE.md's
 /// testing approach). All four assert that the capture and amend write paths
 /// agree, which is exactly where a second fold can silently diverge from the
-/// first.
+/// first.</para>
 /// </summary>
 public class AmendMeasurementDecideTests
 {

@@ -27,7 +27,6 @@
 // target assignment, no multi-flight selection), every flightTime below every
 // task's cap, so raw == flightTime and every normalised score is exact.
 
-using System.Collections.Immutable;
 using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
@@ -89,7 +88,7 @@ public sealed class ResolvingATieBreakSteps
         // field so every round draws as one group holding everyone.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/bind-parameter",
-            new BindParameter(this.competitionId, "groupSize", MeasuredValue.Of((decimal)competitorCount), "The contest director"));
+            new BindParameter(this.competitionId, "groupSize", MeasuredValue.Of(competitorCount), "The contest director"));
 
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
         // D4: flights require an accepted draw.
@@ -123,7 +122,7 @@ public sealed class ResolvingATieBreakSteps
         await SnapshotLeaderboardAsync();
     }
 
-    [Given(@"^rounds 1 to 3 are flown with the first two tied on top$")]
+    [Given("^rounds 1 to 3 are flown with the first two tied on top$")]
     public async Task GivenRounds1To3AreFlownWithTheFirstTwoTiedOnTop()
     {
         for (var roundOrdinal = 1; roundOrdinal <= 3; roundOrdinal++)
@@ -134,7 +133,7 @@ public sealed class ResolvingATieBreakSteps
         await SnapshotLeaderboardAsync();
     }
 
-    [Given(@"^every round is flown with the first two tied on top$")]
+    [Given("^every round is flown with the first two tied on top$")]
     public async Task GivenEveryRoundIsFlownWithTheFirstTwoTiedOnTop()
     {
         // Six rounds (the F3K drop gate: ApplyWhenRoundsCompletedAtLeast 6)
@@ -151,21 +150,21 @@ public sealed class ResolvingATieBreakSteps
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the pending tie-breaks are requested$")]
+    [When("^the pending tie-breaks are requested$")]
     public async Task WhenThePendingTieBreaksAreRequested()
     {
         this.pending = await ApiClient.GetAsync<PendingTieBreaksView>(
             Client, new Uri($"/competition-pending-tie-breaks?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
     }
 
-    [When(@"^the CD records the fly-off ordering with the first tied competitor ahead$")]
+    [When("^the CD records the fly-off ordering with the first tied competitor ahead$")]
     public async Task WhenTheCdRecordsTheFlyOffOrderingWithTheFirstTiedCompetitorAhead()
     {
         await SnapshotOutsidersAsync();
         await RecordOutcomeAsync(new TieBreakFlyoff(), this.tiedPair[0], this.tiedPair[1], "One-task fly-off flown, scoresheet with the CD");
     }
 
-    [When(@"^the CD records a ruling putting the (first|second) tied competitor ahead$")]
+    [When("^the CD records a ruling putting the (first|second) tied competitor ahead$")]
     public async Task WhenTheCdRecordsARulingPuttingATiedCompetitorAhead(string which)
     {
         var first = which == "first" ? this.tiedPair[0] : this.tiedPair[1];
@@ -173,7 +172,7 @@ public sealed class ResolvingATieBreakSteps
         await RecordOutcomeAsync(new UndefinedRequiresRuling(), first, second, "The rulebook states classification and stops; the CD rules");
     }
 
-    [When(@"^the CD attempts to record a tie-break outcome for an unregistered competitor$")]
+    [When("^the CD attempts to record a tie-break outcome for an unregistered competitor$")]
     public async Task WhenTheCdAttemptsToRecordATieBreakOutcomeForAnUnregisteredCompetitor() =>
         this.refusedOutcome = await ApiClient.PostCommandRawAsync(
             Client,
@@ -186,7 +185,7 @@ public sealed class ResolvingATieBreakSteps
                 "Typo protection probe",
                 "the contest director"));
 
-    [When(@"^the CD attempts to record a tie-break outcome with gapped placings$")]
+    [When("^the CD attempts to record a tie-break outcome with gapped placings$")]
     public async Task WhenTheCdAttemptsToRecordATieBreakOutcomeWithGappedPlacings() =>
         this.refusedOutcome = await ApiClient.PostCommandRawAsync(
             Client,
@@ -199,7 +198,7 @@ public sealed class ResolvingATieBreakSteps
                 "A gap where dense skip-ahead belongs",
                 "the contest director"));
 
-    [When(@"^the CD attempts to record a fly-off outcome where the class states only a ruling$")]
+    [When("^the CD attempts to record a fly-off outcome where the class states only a ruling$")]
     public async Task WhenTheCDAttemptsToRecordAFlyOffOutcomeWhereTheClassStatesOnlyARuling() =>
         this.refusedOutcome = await ApiClient.PostCommandRawAsync(
             Client,
@@ -220,7 +219,7 @@ public sealed class ResolvingATieBreakSteps
         await FlyF5LRoundAsync(roundOrdinal);
     }
 
-    [When(@"^all four rounds are closed$")]
+    [When("^all four rounds are closed$")]
     public async Task WhenAllFourRoundsAreClosed()
     {
         // F5L Validity.MinRounds is 4: finalisation counts rounds flown to a
@@ -233,7 +232,7 @@ public sealed class ResolvingATieBreakSteps
         }
     }
 
-    [When(@"^the CD finalises the competition$")]
+    [When("^the CD finalises the competition$")]
     public async Task WhenTheCdFinalisesTheCompetition() =>
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane"));
@@ -261,7 +260,7 @@ public sealed class ResolvingATieBreakSteps
         }
     }
 
-    [Then(@"^the leaderboard places the tied pair first and second in the recorded order$")]
+    [Then("^the leaderboard places the tied pair first and second in the recorded order$")]
     public async Task ThenTheLeaderboardPlacesTheTiedPairFirstAndSecondInTheRecordedOrder()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
@@ -276,7 +275,7 @@ public sealed class ResolvingATieBreakSteps
         second.Placing.Should().Be(2);
     }
 
-    [Then(@"^the recorded order is reversed on the leaderboard$")]
+    [Then("^the recorded order is reversed on the leaderboard$")]
     public async Task ThenTheRecordedOrderIsReversedOnTheLeaderboard()
     {
         // The second ruling superseded the first (last matching record wins):
@@ -284,15 +283,15 @@ public sealed class ResolvingATieBreakSteps
         await ThenTheLeaderboardPlacesTheTiedPairFirstAndSecondInTheRecordedOrder();
     }
 
-    [Then(@"^no tie pends any longer$")]
+    [Then("^no tie pends any longer$")]
     public async Task ThenNoTiePendsAnyLonger()
     {
-        var pending = await ApiClient.GetAsync<PendingTieBreaksView>(
+        var pendingTieBreaks = await ApiClient.GetAsync<PendingTieBreaksView>(
             Client, new Uri($"/competition-pending-tie-breaks?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
-        pending.Ties.Should().BeEmpty();
+        pendingTieBreaks.Ties.Should().BeEmpty();
     }
 
-    [Then(@"^every outsider keeps their place$")]
+    [Then("^every outsider keeps their place$")]
     public async Task ThenEveryOutsiderKeepsTheirPlace()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
@@ -304,7 +303,7 @@ public sealed class ResolvingATieBreakSteps
         }
     }
 
-    [Then(@"^the tie-break outcome is refused with (.+)$")]
+    [Then("^the tie-break outcome is refused with (.+)$")]
     public async Task ThenTheTieBreakOutcomeIsRefusedWith(string code)
     {
         this.refusedOutcome.Should().NotBeNull();
@@ -312,10 +311,10 @@ public sealed class ResolvingATieBreakSteps
 
         var problem = await this.refusedOutcome.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
-        problem!.Title.Should().Be(code);
+        problem.Title.Should().Be(code);
     }
 
-    [Then(@"^the leaderboard is unchanged and the tie still pends$")]
+    [Then("^the leaderboard is unchanged and the tie still pends$")]
     public async Task ThenTheLeaderboardIsUnchangedAndTheTieStillPends()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
@@ -329,13 +328,13 @@ public sealed class ResolvingATieBreakSteps
             scoreView.Placing.Should().Be(placing);
         }
 
-        var pending = await ApiClient.GetAsync<PendingTieBreaksView>(
+        var pendingTieBreaks = await ApiClient.GetAsync<PendingTieBreaksView>(
             Client, new Uri($"/competition-pending-tie-breaks?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
-        pending.Ties.Should().ContainSingle();
-        pending.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(this.tiedPair);
+        pendingTieBreaks.Ties.Should().ContainSingle();
+        pendingTieBreaks.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(this.tiedPair);
     }
 
-    [Then(@"^the tie-break leaderboard computes$")]
+    [Then("^the tie-break leaderboard computes$")]
     public async Task ThenTheTieBreakLeaderboardComputes()
     {
         var response = await Client.GetAsync(
@@ -343,13 +342,13 @@ public sealed class ResolvingATieBreakSteps
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
-    [Then(@"^the tie still pends over the same pair$")]
+    [Then("^the tie still pends over the same pair$")]
     public async Task ThenTheTieStillPendsOverTheSamePair()
     {
-        var pending = await ApiClient.GetAsync<PendingTieBreaksView>(
+        var pendingTieBreaks = await ApiClient.GetAsync<PendingTieBreaksView>(
             Client, new Uri($"/competition-pending-tie-breaks?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
-        pending.Ties.Should().ContainSingle();
-        pending.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(this.tiedPair);
+        pendingTieBreaks.Ties.Should().ContainSingle();
+        pendingTieBreaks.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(this.tiedPair);
     }
 
     [Then(@"^finalisation succeeds declaring the tied pair shared at place (\d+)$")]

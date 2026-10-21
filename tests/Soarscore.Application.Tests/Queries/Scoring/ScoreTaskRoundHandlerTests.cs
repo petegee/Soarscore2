@@ -82,7 +82,7 @@ public class ScoreTaskRoundHandlerTests
         {
             Definition = definition,
             SourceClassId = "content-hash-synthetic",
-            SourceVersion = definition.Version!,
+            SourceVersion = definition.Version,
             AdoptedAt = Now,
         };
 
@@ -861,7 +861,7 @@ public class ScoreTaskRoundHandlerTests
         // precedent above).
         var roundTripped = System.Text.Json.JsonSerializer.Deserialize<CompetitorTaskResultView>(json, options);
         roundTripped.Should().NotBeNull();
-        roundTripped!.CompetitorRef.Should().Be(row.CompetitorRef);
+        roundTripped.CompetitorRef.Should().Be(row.CompetitorRef);
         roundTripped.Role.Should().Be(row.Role);
         roundTripped.State.Should().Be(row.State);
         roundTripped.RawScore.Should().Be(600m);
@@ -880,7 +880,7 @@ public class ScoreTaskRoundHandlerTests
         oldJson.Should().NotContain("warnings");
         var oldRow = System.Text.Json.JsonSerializer.Deserialize<CompetitorTaskResultView>(oldJson, options);
         oldRow.Should().NotBeNull();
-        oldRow!.Warnings.IsDefaultOrEmpty.Should().BeTrue();
+        oldRow.Warnings.IsDefaultOrEmpty.Should().BeTrue();
         oldRow.RawScore.Should().Be(600m);
         oldRow.PreNormalisationScore.Should().Be(600m);
     }

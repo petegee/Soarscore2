@@ -104,7 +104,7 @@ public abstract class EventStoreTests<TFixture>(TFixture fixture) : IClassFixtur
 
         var summary = await fixture.PeopleQuery.FindByEmailAsync(email, TestContext.Current.CancellationToken);
         summary.Should().NotBeNull();
-        summary!.Id.Should().Be(firstId);
+        summary.Id.Should().Be(firstId);
         summary.Name.Should().Be("First Person");
     }
 

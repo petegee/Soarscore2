@@ -20,9 +20,9 @@ namespace Soarscore.Application.Queries.Scoring;
 public sealed record PendingTieBreakView(
     int PhaseOrdinal,
     ImmutableArray<CompetitorId> CompetitorRefs,
-    /// <summary>The place the group currently shares (Placings of any member — all equal).</summary>
+    // The place the group currently shares (Placings of any member — all equal).
     int SharedPlace,
-    /// <summary>The halt directive, serialized with its $kind discriminator (e.g. "tiebreakFlyoff").</summary>
+    // The halt directive, serialized with its $kind discriminator (e.g. "tiebreakFlyoff").
     TieBreakDirective Directive);
 
 public sealed record PendingTieBreaksView(ImmutableArray<PendingTieBreakView> Ties);

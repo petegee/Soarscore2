@@ -70,18 +70,17 @@ public sealed record ClubAffiliation
 public sealed record IdentityLink(string Provider, string Subject);
 
 /// <summary>
-/// The aggregate root. Referenced by id from Competitor records inside each
+/// <para>The aggregate root. Referenced by id from Competitor records inside each
 /// Competition (aggregate-roots.md §3) — nothing downstream of registration
 /// lives here, except the competition-independent system-level authority and
 /// account data WI-3 added: Roles and identity links (glossary "Role",
 /// "Identity link"), which say who may act system-wide, never what they did
-/// in a contest.
-///
-/// Person is never conceptually deleted (docs/aggregate-roots.md §2), so
+/// in a contest.</para>
+/// <para>Person is never conceptually deleted (docs/aggregate-roots.md §2), so
 /// unlike ClassDefinitionRetired's tolerance of a null current projection,
 /// every <c>Apply</c> overload below other than <see cref="Create"/> requires
 /// a non-null current instance to fold onto — a change event can never be
-/// first in the stream.
+/// first in the stream.</para>
 /// </summary>
 public sealed record Person
 {

@@ -162,7 +162,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var foundLive = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
             competitionId, personLive, TestContext.Current.CancellationToken);
         foundLive.Should().NotBeNull();
-        foundLive!.CompetitorRef.Should().Be(live.Value);
+        foundLive.CompetitorRef.Should().Be(live.Value);
         foundLive.WithdrawnAt.Should().BeNull();
 
         // A withdrawn competitor still resolves (the row is a record, never a
@@ -171,7 +171,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var foundWithdrawn = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
             competitionId, personWithdrawn, TestContext.Current.CancellationToken);
         foundWithdrawn.Should().NotBeNull();
-        foundWithdrawn!.CompetitorRef.Should().Be(outgoing.Value);
+        foundWithdrawn.CompetitorRef.Should().Be(outgoing.Value);
         foundWithdrawn.WithdrawnAt.Should().NotBeNull();
 
         // A person never registered in this competition is a miss, not a
@@ -208,8 +208,8 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
             second, person, TestContext.Current.CancellationToken);
         inFirst.Should().NotBeNull();
         inSecond.Should().NotBeNull();
-        inFirst!.CompetitorRef.Should().Be(firstId.Value);
-        inSecond!.CompetitorRef.Should().Be(secondId.Value);
+        inFirst.CompetitorRef.Should().Be(firstId.Value);
+        inSecond.CompetitorRef.Should().Be(secondId.Value);
     }
 
     [Fact]

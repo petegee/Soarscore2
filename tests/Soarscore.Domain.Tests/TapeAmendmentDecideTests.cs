@@ -61,8 +61,8 @@ public class TapeAmendmentDecideTests
 
     private static readonly ImmutableArray<DeclaredInstrument> Declared =
     [
-        new DeclaredInstrument { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = F3JSide },
-        new DeclaredInstrument { Instrument = "other-side", Metric = "landingDistance", Scale = OtherSide },
+        new() { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = F3JSide },
+        new() { Instrument = "other-side", Metric = "landingDistance", Scale = OtherSide },
     ];
 
     private static Entry WithOneOpenFlight() =>

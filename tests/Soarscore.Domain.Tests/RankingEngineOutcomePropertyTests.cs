@@ -8,7 +8,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Invariant O (kanban/completed/operational-tie-break-resolution.md,
+/// <para>Invariant O (kanban/completed/operational-tie-break-resolution.md,
 /// verbatim): "For any field of active competitors, any stated ladder
 /// producing a pending group G sharing place P, and any outcome O recorded
 /// over exactly G's members: (1) the multiset of places over all active
@@ -20,15 +20,13 @@ namespace Soarscore.Domain.Tests;
 /// `PendingTieBreak` after applying O; (5) with no recorded outcomes the
 /// ranking result — placings and `PendingTieBreaks` — is identical to the
 /// outcome-less result (regression clause); (6) an outcome whose ref set or
-/// directive does not match any halted group changes nothing."
-///
-/// On clause (1): its literal multiset reading is unsatisfiable the moment a
+/// directive does not match any halted group changes nothing."</para>
+/// <para>On clause (1): its literal multiset reading is unsatisfiable the moment a
 /// shared place splits — the split IS the resolution — so it is asserted as
 /// its entailed content: every competitor outside G keeps their exact place
 /// (the only redistribution is within G's span, clauses 2–3) and the
-/// numbering past the group is preserved.
-///
-/// Generator guidance per the story: fields with one or more pending groups
+/// numbering past the group is preserved.</para>
+/// <para>Generator guidance per the story: fields with one or more pending groups
 /// (operational and `UndefinedRequiresRuling` halts — scores are quantised so
 /// ties are dense), outcomes that are strict orderings and outcomes with
 /// recorded ties, and outcome sets covering the matching, the superseding
@@ -36,7 +34,7 @@ namespace Soarscore.Domain.Tests;
 /// rungs are generated behind the halt so residual recorded ties exercise
 /// them. RankingEngineTieBreakOutcomeTests covers the example cases (F3F/F3K
 /// shapes, span, inertness); this is the general property CsCheck checks
-/// across generated inputs, alongside it rather than in it.
+/// across generated inputs, alongside it rather than in it.</para>
 /// </summary>
 public class RankingEngineOutcomePropertyTests
 {

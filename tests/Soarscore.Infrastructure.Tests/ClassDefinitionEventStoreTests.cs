@@ -11,7 +11,6 @@
 // backend at the foot of the file. Only the Postgres subclass keeps
 // Trait("Category", "Storage"); EventStoreTests.cs's header says why.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Common.CompetitionClasses;

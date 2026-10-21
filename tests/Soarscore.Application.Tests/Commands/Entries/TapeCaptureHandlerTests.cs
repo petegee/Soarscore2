@@ -37,7 +37,7 @@ public class TapeCaptureHandlerTests
         TapeCorpus.All.First(t => t.FileName == "tape-nz-f3j-side").Tape.ToReadingScale();
 
     private static ImmutableArray<DeclaredInstrument> DeclaredNzF3JSide() =>
-        [new DeclaredInstrument { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = F3JSideScale() }];
+        [new() { Instrument = "nz-f3j-side", Metric = "landingDistance", Scale = F3JSideScale() }];
 
     private static (FakeEventStore Store, CompetitionId CompetitionId, EntryId EntryId) SeedOpenEntryWithFlight()
     {

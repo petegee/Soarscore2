@@ -106,18 +106,17 @@ public sealed record PenaltyDefinition
     public required ImmutableArray<PenaltyEffectSpec> Effects { get; init; }
 
     /// <summary>
-    /// OPTIONAL: the scopes a record of this infraction may carry. Null (absent)
+    /// <para>OPTIONAL: the scopes a record of this infraction may carry. Null (absent)
     /// means any scope the write side allows — every definition that omits it is
     /// unchanged. Populated, the write side (RecordPenalty on both aggregates)
     /// refuses any scope not listed with recordPenalty.scopeNotAllowed; the
     /// adoption pipeline rejects an empty list (check 20) because it could never
     /// be recorded. Read generically, never branched per class (NFR-1).
-    /// kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-1.
-    ///
-    /// ImmutableArray rather than PenaltyScope[] (CA1819: properties should not
+    /// kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-1.</para>
+    /// <para>ImmutableArray rather than PenaltyScope[] (CA1819: properties should not
     /// return arrays). The canonical JSON form is unchanged: null is omitted
     /// (WhenWritingNull), a populated value is written as a JSON array of scope
-    /// names in the same order.
+    /// names in the same order.</para>
     /// </summary>
     public ImmutableArray<PenaltyScope>? PermittedScopes { get; init; }
 }
@@ -227,15 +226,14 @@ public sealed record TaskDefinition
     public Rounding? RawScore { get; init; }
 
     /// <summary>
-    /// The rulebook-stated floor at zero for the task's raw score — true only
+    /// <para>The rulebook-stated floor at zero for the task's raw score — true only
     /// where the class's own rules state it (each seed cites its clause in a
     /// comment: "cite what you encode"). Absent (null) means NO floor: the
     /// raw score passes through as scored, negatives included
     /// (deferred-decisions D4, 2026-08-28) — this datum is the
     /// rulebook-stated route, never an engine policy
-    /// (kanban/completed/minimum-score-floor.md).
-    ///
-    /// Grain: the TASK-ROUND score — floored once at the end of the raw stage
+    /// (kanban/completed/minimum-score-floor.md).</para>
+    /// <para>Grain: the TASK-ROUND score — floored once at the end of the raw stage
     /// after raw penalties, not per flight (owner decision 2026-09-27; the
     /// corpus's floor clauses all floor the accumulated score — FAI F5J
     /// 5.5.11.12 f sits above the group-score sentences l/m, FAI F5K
@@ -244,7 +242,7 @@ public sealed record TaskDefinition
     /// "any penalty points applied in the round will remain effective"
     /// (5.5.11.12 f) — a penalty that pushed the score to the floor is
     /// embodied in the recorded 0, not cancelled. Additive (NFR-2); omitted
-    /// by the canonical JSON when absent.
+    /// by the canonical JSON when absent.</para>
     /// </summary>
     public bool? FloorAtZero { get; init; }
 
@@ -350,16 +348,15 @@ public sealed record ClassDefinition
     public ImmutableArray<PenaltyDefinition> Penalties { get; init; } = [];
 
     /// <summary>
-    /// The rulebook-stated floor at zero for the class total — true only
+    /// <para>The rulebook-stated floor at zero for the class total — true only
     /// where the class's own rules state it (each seed cites its clause in a
     /// comment: "cite what you encode"). Absent (null) means NO floor: the
     /// total passes through as scored, negatives included
     /// (deferred-decisions D4 identity default preserved in principle for
     /// unseeded definitions) — this datum is the rulebook-stated route,
     /// never an engine policy
-    /// (kanban/completed/competition-total-floor-and-fai-floor-audit.md).
-    ///
-    /// FAI F5J 5.5.11.12 n verbatim (preliminary-rounds total, negative → 0):
+    /// (kanban/completed/competition-total-floor-and-fai-floor-audit.md).</para>
+    /// <para>FAI F5J 5.5.11.12 n verbatim (preliminary-rounds total, negative → 0):
     /// "Penalties shall be listed on the score sheet of the round in which
     /// the infringement(s) occurred. All penalties are cumulative and will be
     /// deducted from the competitor's total score at the end of the
@@ -373,11 +370,10 @@ public sealed record ClassDefinition
     /// Owner decision 2026-09-30 applies it corpus-wide: class-level instead
     /// of phase-level, this rule in general for all classes, no new field,
     /// and the fly-off covered by the same datum (cells can't print negative;
-    /// totals floor uniformly).
-    ///
-    /// Grain: the CLASS TOTAL after aggregate penalties — on both the
+    /// totals floor uniformly).</para>
+    /// <para>Grain: the CLASS TOTAL after aggregate penalties — on both the
     /// post-drop total and the pre-drop total. Additive (NFR-2); omitted by
-    /// the canonical JSON when absent.
+    /// the canonical JSON when absent.</para>
     /// </summary>
     public bool? FloorTotalAtZero { get; init; }
 

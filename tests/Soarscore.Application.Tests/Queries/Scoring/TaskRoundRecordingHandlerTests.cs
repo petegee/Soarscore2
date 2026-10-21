@@ -8,7 +8,6 @@
 // ride the view with their optional assumed values, and the awaited/assumed
 // distinction is wired from the Domain walk, not re-derived here.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.Scoring;
@@ -52,7 +51,7 @@ public class TaskRoundRecordingHandlerTests
         {
             Definition = definition,
             SourceClassId = "content-hash-synthetic",
-            SourceVersion = definition.Version!,
+            SourceVersion = definition.Version,
             AdoptedAt = Now,
         };
 

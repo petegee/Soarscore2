@@ -210,7 +210,7 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
     /// <summary>
     /// Translates a store-specific append failure into a domain failure code
     /// (LADR-0001 §4.1 — nothing store-shaped escapes this project). Returns
-    /// <c>null</c> for an exception the backend does not recognise, which
+    /// <see langword="null"/> for an exception the backend does not recognise, which
     /// <see cref="AppendAsync"/> then leaves to propagate untouched.
     /// </summary>
     protected abstract Result<long>? TranslateAppendException(Exception exception, Guid streamId);
@@ -235,7 +235,7 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
     /// opaque JSON string <see cref="ActorJson.Serialize"/> wrote, but a store
     /// may hand it back as that string or as a parsed <see cref="JsonElement"/>,
     /// so both are accepted rather than guessed at; a missing header, or any
-    /// other shape, reads as <c>null</c> ("unknown" — pre-existing rows have no
+    /// other shape, reads as <see langword="null"/> ("unknown" — pre-existing rows have no
     /// header at all, per the story's Decision 5).
     /// </summary>
     protected static RecordedEvent RecordedOf(IEvent e)

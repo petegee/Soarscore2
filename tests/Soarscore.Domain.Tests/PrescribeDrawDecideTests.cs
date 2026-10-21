@@ -218,9 +218,9 @@ public class PrescribeDrawDecideTests
         // 6+6, B (minimum 3) as 3+3+3+3, C (minimum 8) as one group of 12.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition).ToArray();
-        IReadOnlyList<PrescribedGroup> aGroups = [new PrescribedGroup([.. field.Take(6)]), new PrescribedGroup([.. field.Skip(6)])];
+        IReadOnlyList<PrescribedGroup> aGroups = [new([.. field.Take(6)]), new([.. field.Skip(6)])];
         IReadOnlyList<PrescribedGroup> bGroups = [.. Partition([.. field], 3).Select(g => new PrescribedGroup(g))];
-        IReadOnlyList<PrescribedGroup> cGroups = [new PrescribedGroup(field)];
+        IReadOnlyList<PrescribedGroup> cGroups = [new(field)];
 
         var round = new PrescribedRound(null, [], [new PrescribedTaskRound(aGroups), new PrescribedTaskRound(bGroups), new PrescribedTaskRound(cGroups)]);
         var round2 = new PrescribedRound(null, [], [new PrescribedTaskRound(aGroups), new PrescribedTaskRound(bGroups), new PrescribedTaskRound(cGroups)]);
@@ -294,7 +294,7 @@ public class PrescribeDrawDecideTests
         // C's 7+5 breaches its own minimum, not A's, and the message names it.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition).ToArray();
-        var a = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(6)]), new PrescribedGroup([.. field.Skip(6)])]);
+        var a = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(6)]), new([.. field.Skip(6)])]);
         var b = new PrescribedTaskRound([.. Partition([.. field], 3).Select(g => new PrescribedGroup(g))]);
         var c = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(7)]), new PrescribedGroup([.. field.Skip(7)])]);
 
@@ -310,7 +310,7 @@ public class PrescribeDrawDecideTests
     {
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition).ToArray();
-        var a = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(6)]), new PrescribedGroup([.. field.Skip(6)])]);
+        var a = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(6)]), new([.. field.Skip(6)])]);
         var b = new PrescribedTaskRound([.. Partition([.. field], 3).Select(g => new PrescribedGroup(g))]);
         var c = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(11)])]);
 
@@ -626,7 +626,7 @@ public class PrescribeDrawDecideTests
     private const string Metric = "flightTime";
 
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
-        [new MetricDefinition { Name = Metric, Kind = MeasuredKind.Number }];
+        [new() { Name = Metric, Kind = MeasuredKind.Number }];
 
     private static TaskDefinition MakeParityTask() => new()
     {

@@ -100,7 +100,7 @@ public sealed class ReflightingAGroupSteps
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
-    [Given(@"^every competitor flies the original group with a distinct flight time$")]
+    [Given("^every competitor flies the original group with a distinct flight time$")]
     public async Task GivenEveryCompetitorFliesTheOriginalGroupWithADistinctFlightTime()
     {
         var group = await ResolveOriginalGroupAsync();
@@ -108,7 +108,7 @@ public sealed class ReflightingAGroupSteps
         // Winner at 300 s; every time divides 300 exactly, so every normalised
         // score is the whole number 1000 * raw / 300. F3K's cap is 300, so raw
         // == flightTime throughout (this file's header).
-        var times = new decimal[] { 300m, 270m, 240m, 210m, 180m, 150m };
+        var times = new[] { 300m, 270m, 240m, 210m, 180m, 150m };
 
         for (var i = 0; i < group.CompetitorRefs.Length; i++)
         {
@@ -134,14 +134,14 @@ public sealed class ReflightingAGroupSteps
             new AppendReflightGroup(this.competitionId, 0, 1, 1, this.reflightMembers, "Mid-air collision"));
     }
 
-    [Given(@"^the entitled competitor's re-flight is worse than their original, and the fillers fly again$")]
+    [Given("^the entitled competitor's re-flight is worse than their original, and the fillers fly again$")]
     public async Task GivenTheEntitledCompetitorsReflightIsWorseAndTheFillersFlyAgain()
     {
         // The reflight group flies to a 240 s winner; every time divides 240
         // exactly, so every normalised score is the exact 1000 * raw / 240. The
         // entitled competitor's 150 s re-flight is worse than their 300 s
         // original — the governing principle is that it still counts.
-        var times = new decimal[] { 150m, 240m, 210m, 180m };
+        var times = new[] { 150m, 240m, 210m, 180m };
         for (var i = 0; i < this.reflightMembers.Count; i++)
         {
             this.reflightTimeByCompetitor[this.reflightMembers[i]] = times[i];
@@ -150,14 +150,14 @@ public sealed class ReflightingAGroupSteps
         }
     }
 
-    [Given(@"^the contest director completes the task-round$")]
+    [Given("^the contest director completes the task-round$")]
     public async Task GivenTheContestDirectorCompletesTheTaskRound() =>
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, 1, 1));
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the entitled competitor opens an entitled re-flight into the original group, flying worse$")]
+    [When("^the entitled competitor opens an entitled re-flight into the original group, flying worse$")]
     public async Task WhenTheEntitledCompetitorOpensAnEntitledReflightIntoTheOriginalGroupFlyingWorse()
     {
         // Priority (c): the entitled competitor re-flies with their ORIGINAL
@@ -196,7 +196,7 @@ public sealed class ReflightingAGroupSteps
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the entitled competitor is scored on their re-flight, not their better original$")]
+    [Then("^the entitled competitor is scored on their re-flight, not their better original$")]
     public async Task ThenTheEntitledCompetitorIsScoredOnTheirReflightNotTheirBetterOriginal()
     {
         var view = await LeaderboardAsync();
@@ -212,7 +212,7 @@ public sealed class ReflightingAGroupSteps
         score.Score.Should().NotBe(1000m);
     }
 
-    [Then(@"^the filler is scored on the better of their two normalised scores$")]
+    [Then("^the filler is scored on the better of their two normalised scores$")]
     public async Task ThenTheFillerIsScoredOnTheBetterOfTheirTwoNormalisedScores()
     {
         var view = await LeaderboardAsync();
@@ -226,7 +226,7 @@ public sealed class ReflightingAGroupSteps
         score.Score.Should().Be(1000m);
     }
 
-    [Then(@"^a competitor outside the reflight group keeps their original score$")]
+    [Then("^a competitor outside the reflight group keeps their original score$")]
     public async Task ThenACompetitorOutsideTheReflightGroupKeepsTheirOriginalScore()
     {
         var view = await LeaderboardAsync();
@@ -242,7 +242,7 @@ public sealed class ReflightingAGroupSteps
         score.Score.Should().Be(expected);
     }
 
-    [Then(@"^the entitled competitor's leaderboard score equals their re-flight's normalised score$")]
+    [Then("^the entitled competitor's leaderboard score equals their re-flight's normalised score$")]
     public async Task ThenTheEntitledCompetitorsLeaderboardScoreEqualsTheirReflightsNormalisedScore()
     {
         var view = await LeaderboardAsync();
@@ -265,11 +265,11 @@ public sealed class ReflightingAGroupSteps
 
         var problem = await this.refusedAppend.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
         problem.Should().NotBeNull();
-        problem!.Title.Should().Be("appendReflightGroup.groupTooSmall");
+        problem.Title.Should().Be("appendReflightGroup.groupTooSmall");
         problem.Detail.Should().Contain($"at least {minimum} members");
     }
 
-    [Then(@"^the competition shows the appended reflight group$")]
+    [Then("^the competition shows the appended reflight group$")]
     public async Task ThenTheCompetitionShowsTheAppendedReflightGroup()
     {
         // The protest shape is now real (entry-completeness-indicator.md's fourth

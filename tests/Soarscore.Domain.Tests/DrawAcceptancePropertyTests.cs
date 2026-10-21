@@ -10,7 +10,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property test P1 — the draw-lifecycle state machine
+/// <para>Property test P1 — the draw-lifecycle state machine
 /// (kanban/completed/draw-acceptance-redraw.md WI-6):
 /// for any generated sequence over the alphabet {register person, withdraw
 /// competitor, draw, accept, reject} driven through the real decide functions
@@ -21,15 +21,14 @@ namespace Soarscore.Domain.Tests;
 /// round of the live phase; (e) reject always leaves Phases empty and the
 /// next draw legal. A small mutable reference model tracks {registered,
 /// withdrawn, live?, accepted?} in lockstep, the
-/// CompetitionModelBasedFoldTests / CompetitionFieldPropertyTests shape.
-///
-/// The corpus class is Corpus.All[0] (F3K): its MinPerGroup is a literal (5),
+/// CompetitionModelBasedFoldTests / CompetitionFieldPropertyTests shape.</para>
+/// <para>The corpus class is Corpus.All[0] (F3K): its MinPerGroup is a literal (5),
 /// so the model can predict draw success exactly — eligible ≥ 5 — rather than
 /// having to resolve parameters; its preliminary is ChooseFromCatalogue with
 /// distinct tasks per round, so generated draws name that many distinct codes
 /// from the catalogue head. The person pool is deliberately small relative to
 /// the attempt sequence and drawn with replacement, so duplicate-registration
-/// and post-rejection redraw attempts are frequent rather than rare edges.
+/// and post-rejection redraw attempts are frequent rather than rare edges.</para>
 /// </summary>
 public class DrawAcceptancePropertyTests
 {

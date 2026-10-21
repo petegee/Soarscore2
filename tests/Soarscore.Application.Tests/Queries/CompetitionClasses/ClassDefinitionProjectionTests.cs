@@ -23,7 +23,7 @@ public class ClassDefinitionProjectionTests
         var summary = ClassDefinitionProjection.Apply(null, @event);
 
         summary.Should().NotBeNull();
-        summary!.Id.Should().Be(ClassDefinitionStreamId.From(SampleHash));
+        summary.Id.Should().Be(ClassDefinitionStreamId.From(SampleHash));
         summary.ContentHash.Should().Be(SampleHash);
         summary.Name.Should().Be(SampleDefinition.Name);
         summary.FaiDesignation.Should().Be(SampleDefinition.FaiDesignation);
@@ -41,7 +41,7 @@ public class ClassDefinitionProjectionTests
         var retired = ClassDefinitionProjection.Apply(published, new ClassDefinitionRetired("superseded", retiredAt));
 
         retired.Should().NotBeNull();
-        retired!.RetiredAt.Should().Be(retiredAt);
+        retired.RetiredAt.Should().Be(retiredAt);
         retired.ContentHash.Should().Be(published!.ContentHash);
         retired.Name.Should().Be(published.Name);
     }
@@ -69,7 +69,7 @@ public class ClassDefinitionProjectionTests
         var final = stream.Aggregate((ClassDefinitionSummary?)null, ClassDefinitionProjection.Apply);
 
         final.Should().NotBeNull();
-        final!.ContentHash.Should().Be(SampleHash);
+        final.ContentHash.Should().Be(SampleHash);
         final.RetiredAt.Should().Be(retiredAt);
     }
 }

@@ -40,7 +40,7 @@ public class EntryProjectionTests
         var summary = EntryProjection.Apply(null, @event);
 
         summary.Should().NotBeNull();
-        summary!.Id.Should().Be(@event.Id);
+        summary.Id.Should().Be(@event.Id);
         summary.CompetitionRef.Should().Be(@event.CompetitionRef);
         summary.PhaseOrdinal.Should().Be(@event.PhaseOrdinal);
         summary.RoundOrdinal.Should().Be(@event.RoundOrdinal);

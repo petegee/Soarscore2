@@ -31,7 +31,7 @@ public class CapturePolicyEventJsonTests
         json.Should().Contain($"\"$kind\":\"{expectedKind}\"");
         reemitted.Should().Be(json);
         reread.Should().BeOfType(@event.GetType());
-        assertPayload(reread!);
+        assertPayload(reread);
     }
 
     [Fact]

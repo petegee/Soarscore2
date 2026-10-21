@@ -9,10 +9,9 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property tests for the metric absence semantics — the three invariants named
-/// at planning in WI-5 of kanban/completed/metric-absence-semantics.md:
-///
-/// 1. P-AbsenceTransparency — scoring is observationally identical whether an
+/// <para>Property tests for the metric absence semantics — the three invariants named
+/// at planning in WI-5 of kanban/completed/metric-absence-semantics.md:</para>
+/// <para>1. P-AbsenceTransparency — scoring is observationally identical whether an
 ///    assumed-declared metric is explicitly captured AT ITS ASSUMED VALUE or
 ///    not captured at all. The property that makes absence semantics safe.
 /// 2. P-ExplicitCaptureWins — a captured value different from the assumed
@@ -20,9 +19,8 @@ namespace Soarscore.Domain.Tests;
 ///    displaces an observation.
 /// 3. P-PendingArithmeticallyInvisible — the CsCheck sweep of the
 ///    Pending-then-filled invariant ("score what it can"); its example-based
-///    per-stage half lives in MetricAbsenceSemanticsTests.cs.
-///
-/// Generator strategy: four representative task/class shapes that declare
+///    per-stage half lives in MetricAbsenceSemanticsTests.cs.</para>
+/// <para>Generator strategy: four representative task/class shapes that declare
 /// assumptions — the shared synthetic fixture (Flag AND Number assumptions,
 /// the Number one deliberately non-zero) plus three real seed tasks, SeedF3J
 /// Task D (Number + two Flag assumptions, a landing LookupTerm, overfly gates)
@@ -33,7 +31,7 @@ namespace Soarscore.Domain.Tests;
 /// the shared MetricAbsenceFixtures generators. The WI-3
 /// <c>ClassDefinitionFixtures.AbsenceSemantics()</c> fixture lives in
 /// Soarscore.Application.Tests, which this project cannot reference — hence
-/// the local shapes.
+/// the local shapes.</para>
 /// </summary>
 public class MetricAbsenceSemanticsPropertyTests
 {
@@ -69,11 +67,11 @@ public class MetricAbsenceSemanticsPropertyTests
             "synthetic",
             MetricAbsenceFixtures.SyntheticTask,
             MetricAbsenceFixtures.SyntheticClass(MetricAbsenceFixtures.SyntheticTask),
-            (from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 600))
-             from landing in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 15))
-             from landedOut in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             from overfly in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 90))
-             select new MeasuredValue?[] { flightTime, landing, landedOut, overfly }),
+            from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 600))
+            from landing in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 15))
+            from landedOut in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            from overfly in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 90))
+            select new[] { flightTime, landing, landedOut, overfly },
             SyntheticCompleteFlight,
             DisplaceOne(
                 ("landedOut", Gen.Const(MeasuredValue.Of(true))),
@@ -83,18 +81,18 @@ public class MetricAbsenceSemanticsPropertyTests
             "F3J/D",
             F3JTaskD,
             F3JClass,
-            (from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 600))
-             from landing in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 15))
-             from overfly in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 60))
-             from touched in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             from rested in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             select new MeasuredValue?[] { flightTime, landing, overfly, touched, rested }),
-            (from flightTime in MetricAbsenceFixtures.Number(1, 600)
-             from landing in MetricAbsenceFixtures.Number(0, 15)
-             from overfly in MetricAbsenceFixtures.Number(0, 60)
-             from touched in MetricAbsenceFixtures.Flag
-             from rested in MetricAbsenceFixtures.Flag
-             select new[] { flightTime, landing, overfly, touched, rested }),
+            from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 600))
+            from landing in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 15))
+            from overfly in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 60))
+            from touched in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            from rested in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            select new[] { flightTime, landing, overfly, touched, rested },
+            from flightTime in MetricAbsenceFixtures.Number(1, 600)
+            from landing in MetricAbsenceFixtures.Number(0, 15)
+            from overfly in MetricAbsenceFixtures.Number(0, 60)
+            from touched in MetricAbsenceFixtures.Flag
+            from rested in MetricAbsenceFixtures.Flag
+            select new[] { flightTime, landing, overfly, touched, rested },
             DisplaceOne(
                 ("overflySeconds", MetricAbsenceFixtures.Number(1, 60)),
                 ("touchedByCompetitor", Gen.Const(MeasuredValue.Of(true))),
@@ -104,16 +102,16 @@ public class MetricAbsenceSemanticsPropertyTests
             "F3K/C",
             F3KTaskC,
             F3KClass,
-            (from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 180))
-             from window in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             from launch in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             from signal in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             select new MeasuredValue?[] { flightTime, window, launch, signal }),
-            (from flightTime in MetricAbsenceFixtures.Number(1, 180)
-             from window in MetricAbsenceFixtures.Flag
-             from launch in MetricAbsenceFixtures.Flag
-             from signal in MetricAbsenceFixtures.Flag
-             select new[] { flightTime, window, launch, signal }),
+            from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 180))
+            from window in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            from launch in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            from signal in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            select new[] { flightTime, window, launch, signal },
+            from flightTime in MetricAbsenceFixtures.Number(1, 180)
+            from window in MetricAbsenceFixtures.Flag
+            from launch in MetricAbsenceFixtures.Flag
+            from signal in MetricAbsenceFixtures.Flag
+            select new[] { flightTime, window, launch, signal },
             DisplaceOne(
                 ("landedWithinWindow", Gen.Const(MeasuredValue.Of(false))),
                 ("launchedInWorkingTime", Gen.Const(MeasuredValue.Of(false))),
@@ -123,16 +121,16 @@ public class MetricAbsenceSemanticsPropertyTests
             "F3K/E",
             F3KTaskE,
             F3KClass,
-            (from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 180))
-             from window in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             from launch in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
-             from target in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 180))
-             select new MeasuredValue?[] { flightTime, window, launch, target }),
-            (from flightTime in MetricAbsenceFixtures.Number(1, 180)
-             from window in MetricAbsenceFixtures.Flag
-             from launch in MetricAbsenceFixtures.Flag
-             from target in MetricAbsenceFixtures.Number(1, 180)
-             select new[] { flightTime, window, launch, target }),
+            from flightTime in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 180))
+            from window in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            from launch in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Flag)
+            from target in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(1, 180))
+            select new[] { flightTime, window, launch, target },
+            from flightTime in MetricAbsenceFixtures.Number(1, 180)
+            from window in MetricAbsenceFixtures.Flag
+            from launch in MetricAbsenceFixtures.Flag
+            from target in MetricAbsenceFixtures.Number(1, 180)
+            select new[] { flightTime, window, launch, target },
             DisplaceOne(
                 ("landedWithinWindow", Gen.Const(MeasuredValue.Of(false))),
                 ("launchedInWorkingTime", Gen.Const(MeasuredValue.Of(false))))),
@@ -216,19 +214,18 @@ public class MetricAbsenceSemanticsPropertyTests
     // ================== invariant 3 (sweep half): Pending-then-filled
 
     /// <summary>
-    /// P-PendingArithmeticallyInvisible
+    /// <para>P-PendingArithmeticallyInvisible
     /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 3, the
     /// CsCheck sweep of Pending-then-filled): for any subset S of an entry's
     /// flights, the score of the entry whose flights outside S are pending
     /// (each misses flightTime, a declared referenced metric with no
     /// assumption) equals the score of the entry containing exactly S's flights
-    /// — pending flights are arithmetically invisible ("score what it can").
-    ///
-    /// All five generated selection kinds satisfy this BECAUSE pending flights
+    /// — pending flights are arithmetically invisible ("score what it can").</para>
+    /// <para>All five generated selection kinds satisfy this BECAUSE pending flights
     /// are filtered before selection (FlightSelector.SelectAndScore step 1b):
     /// AllFlights, LastFlight, LastNFlights, ExactlyNInOrder and BestNFlights
     /// each rank and count over the complete flights only, and both entries
-    /// carry the same complete flights under the same sequence numbers.
+    /// carry the same complete flights under the same sequence numbers.</para>
     /// </summary>
     [Fact]
     public void P_PendingArithmeticallyInvisible_a_partially_pending_entry_scores_its_complete_flights_only()
@@ -373,7 +370,7 @@ public class MetricAbsenceSemanticsPropertyTests
                 Sequence: (int)f.Metrics["flight.sequence"].Number!.Value,
                  f.Score))];
 
-        Profile(left).Should().Equal(Profile(right!), because);
+        Profile(left).Should().Equal(Profile(right), because);
     }
 
     private static int IndexOfMetric(TaskDefinition task, string metricName)

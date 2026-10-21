@@ -28,16 +28,15 @@ namespace Soarscore.Domain;
 public sealed record Defect(string Code, string Path, string Message);
 
 /// <summary>
-/// Success carries a <typeparamref name="T"/>; failure carries a stable,
+/// <para>Success carries a <typeparamref name="T"/>; failure carries a stable,
 /// machine-readable <see cref="Code"/>, a human <see cref="Message"/>, and the
 /// <see cref="Defects"/> a validation failure needs to report more than one
-/// problem at once. Never both, never neither.
-///
-/// Success may additionally carry <see cref="Advisories"/>: audit-only
+/// problem at once. Never both, never neither.</para>
+/// <para>Success may additionally carry <see cref="Advisories"/>: audit-only
 /// warnings recorded alongside the outcome (kanban/in-progress
 /// /should-level-minima-warn-dont-refuse.md WI-2 — a SHOULD-level draw
 /// minimum prescribed through, not refused). Empty (never null) on failure
-/// and on every pre-existing success path; the outcome stays binary.
+/// and on every pre-existing success path; the outcome stays binary.</para>
 /// </summary>
 public readonly struct Result<T> : IEquatable<Result<T>>
 {

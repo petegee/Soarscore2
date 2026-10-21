@@ -76,12 +76,12 @@ public sealed class ProtectScoringTeamSteps
         }
     }
 
-    [Given(@"^the scoring team ([A-Za-z]+) holds competitors (.+)$")]
-    public async Task GivenTheScoringTeamHoldsCompetitors(string team, string ordinals)
+    [Given("^the scoring team ([A-Za-z]+) holds competitors (.+)$")]
+    public async Task GivenTheScoringTeamHoldsCompetitors(string team, string ordinalList)
     {
-        ArgumentNullException.ThrowIfNull(ordinals);
+        ArgumentNullException.ThrowIfNull(ordinalList);
         var teamRef = await DefineTeamAsync(team);
-        foreach (var ordinal in ParseOrdinals(ordinals))
+        foreach (var ordinal in ParseOrdinals(ordinalList))
         {
             await AssignAsync(teamRef, ordinal);
         }
@@ -108,13 +108,13 @@ public sealed class ProtectScoringTeamSteps
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^the scoring team is protected in the draw$")]
+    [When("^the scoring team is protected in the draw$")]
     public async Task WhenTheScoringTeamIsProtectedInTheDraw()
     {
         await ProtectAsync();
     }
 
-    [When(@"^the scoring team is protected again$")]
+    [When("^the scoring team is protected again$")]
     public async Task WhenTheScoringTeamIsProtectedAgain()
     {
         await ProtectAsync();
@@ -127,14 +127,14 @@ public sealed class ProtectScoringTeamSteps
             Client, "/draw-phase", new DrawPhase(this.competitionId, rounds));
     }
 
-    [When(@"^the protection draw is accepted$")]
+    [When("^the protection draw is accepted$")]
     public async Task WhenTheProtectionDrawIsAccepted()
     {
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
-    [When(@"^the scoring team is protected once more$")]
+    [When("^the scoring team is protected once more$")]
     public async Task WhenTheScoringTeamIsProtectedOnceMore()
     {
         this.refusal = await ApiClient.PostCommandRawAsync(
@@ -143,11 +143,11 @@ public sealed class ProtectScoringTeamSteps
 
     // ----------------------------------------------------------------- Then
 
-    [Then(@"^the protection group holds competitors (.+)$")]
-    public async Task ThenTheProtectionGroupHoldsCompetitors(string ordinals)
+    [Then("^the protection group holds competitors (.+)$")]
+    public async Task ThenTheProtectionGroupHoldsCompetitors(string ordinalList)
     {
-        ArgumentNullException.ThrowIfNull(ordinals);
-        var expected = ParseOrdinals(ordinals).Select(Competitor).ToArray();
+        ArgumentNullException.ThrowIfNull(ordinalList);
+        var expected = ParseOrdinals(ordinalList).Select(Competitor).ToArray();
         var view = await RostersAsync();
 
         var group = view.ProtectionGroups.Single(g => g.GroupRef == this.groupRef);
@@ -156,7 +156,7 @@ public sealed class ProtectScoringTeamSteps
         group.Members.Should().BeEquivalentTo(expected);
     }
 
-    [Then(@"^the competition read carries the link to the scoring team$")]
+    [Then("^the competition read carries the link to the scoring team$")]
     public async Task ThenTheCompetitionReadCarriesTheLinkToTheScoringTeam()
     {
         var response = await Client.GetAsync(new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
@@ -183,7 +183,7 @@ public sealed class ProtectScoringTeamSteps
         advisory.Subjects[0].Id.Should().Be(Competitor(ordinal).Value);
     }
 
-    [Then(@"^the same protection group comes back and the competition is unchanged$")]
+    [Then("^the same protection group comes back and the competition is unchanged$")]
     public async Task ThenTheSameProtectionGroupComesBackAndTheCompetitionIsUnchanged()
     {
         this.presses.Should().HaveCountGreaterThanOrEqualTo(2);
@@ -210,7 +210,7 @@ public sealed class ProtectScoringTeamSteps
         group.Members.Should().HaveCount(3);
     }
 
-    [Then(@"^no group holds two members of the scoring team$")]
+    [Then("^no group holds two members of the scoring team$")]
     public async Task ThenNoGroupHoldsTwoMembersOfTheScoringTeam()
     {
         var matrix = await ApiClient.GetAsync<DrawMatrixView>(
@@ -228,7 +228,7 @@ public sealed class ProtectScoringTeamSteps
         }
     }
 
-    [Then(@"^the draw diagnostics report no separation violations$")]
+    [Then("^the draw diagnostics report no separation violations$")]
     public async Task ThenTheDrawDiagnosticsReportNoSeparationViolations()
     {
         var diagnostics = await ApiClient.GetAsync<DrawProtectionDiagnosticsView>(
@@ -237,7 +237,7 @@ public sealed class ProtectScoringTeamSteps
         diagnostics.Violations.Should().BeEmpty();
     }
 
-    [Then(@"^the protection is refused because the draw exists$")]
+    [Then("^the protection is refused because the draw exists$")]
     public async Task ThenTheProtectionIsRefusedBecauseTheDrawExists()
     {
         var before = await CompetitionEventCountAsync();
@@ -250,7 +250,7 @@ public sealed class ProtectScoringTeamSteps
         (await CompetitionEventCountAsync()).Should().Be(before);
     }
 
-    [Then(@"^the openapi document publishes the protect-scoring-team command$")]
+    [Then("^the openapi document publishes the protect-scoring-team command$")]
     public static async Task ThenTheOpenApiDocumentPublishesTheProtectScoringTeamCommand()
     {
         var response = await Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute));

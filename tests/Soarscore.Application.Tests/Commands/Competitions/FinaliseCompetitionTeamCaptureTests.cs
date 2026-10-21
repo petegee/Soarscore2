@@ -44,7 +44,7 @@ public class FinaliseCompetitionTeamCaptureTests
         {
             Definition = definition,
             SourceClassId = "content-hash-synthetic",
-            SourceVersion = definition.Version!,
+            SourceVersion = definition.Version,
             AdoptedAt = Now,
         };
     }

@@ -18,7 +18,6 @@ using Soarscore.Application.Queries.People;
 using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Application.Tests.Auth;
 using Soarscore.Application.Tests.Common.People;
-using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
 using Xunit;

@@ -45,13 +45,13 @@ public sealed class SigningInSteps
 
     // ----------------------------------------------------------------- When
 
-    [When(@"^an anonymous caller posts to /link-sign-in$")]
+    [When("^an anonymous caller posts to /link-sign-in$")]
     public async Task WhenAnAnonymousCallerPostsToLinkSignIn()
     {
         this.response = await AuthApi.PostAnonymousAsync("/link-sign-in", new LinkSignIn());
     }
 
-    [When(@"^(Aroha|Nova) signs in$")]
+    [When("^(Aroha|Nova) signs in$")]
     public async Task WhenThePersonaSignsIn(string persona)
     {
         this.response = await SignInAsync(persona == "Aroha"
@@ -65,10 +65,10 @@ public sealed class SigningInSteps
         }
     }
 
-    [Given(@"^Aroha has signed in$")]
+    [Given("^Aroha has signed in$")]
     public async Task GivenArohaHasSignedIn() => await WhenThePersonaSignsIn("Aroha");
 
-    [Given(@"^an organiser has pre-registered a person under Aroha's email$")]
+    [Given("^an organiser has pre-registered a person under Aroha's email$")]
     public async Task GivenAnOrganiserHasPreRegisteredAPersonUnderArohasEmail()
     {
         // D5 arm 2's legitimate half: organiser pre-registration (RegisterPerson
@@ -84,10 +84,10 @@ public sealed class SigningInSteps
         this.preRegisteredPersonId = new PersonId(registered.Value);
     }
 
-    [When(@"^Aroha signs in again$")]
+    [When("^Aroha signs in again$")]
     public async Task WhenArohaSignsInAgain() => await WhenThePersonaSignsIn("Aroha");
 
-    [When(@"^the same email signs in through google-oauth2$")]
+    [When("^the same email signs in through google-oauth2$")]
     public async Task WhenTheSameEmailSignsInThroughASecondProvider()
     {
         // Refused under secure-automatic-identity-linking.md: the person the
@@ -96,7 +96,7 @@ public sealed class SigningInSteps
         this.response = await SignInAsync(TestJwt.ForIdentity(this.secondProviderSub, this.newcomerEmail, "Aroha"));
     }
 
-    [When(@"^a caller whose token email is not verified signs in$")]
+    [When("^a caller whose token email is not verified signs in$")]
     public async Task WhenAnUnverifiedEmailCallerSignsIn()
     {
         // The per-scenario newcomer identity, minted with email_verified =
@@ -106,7 +106,7 @@ public sealed class SigningInSteps
             TestJwt.ForIdentityWithoutVerifiedEmail(this.newcomerSub, this.newcomerEmail, "Aroha"));
     }
 
-    [When(@"^Aroha sets their contact email to the bootstrap organiser's address$")]
+    [When("^Aroha sets their contact email to the bootstrap organiser's address$")]
     public async Task WhenArohaSetsTheirContactEmailToTheBootstrapOrganisersAddress()
     {
         // The attack shape (secure-automatic-identity-linking.md): the
@@ -151,7 +151,7 @@ public sealed class SigningInSteps
     // The response carries no created/linked distinction — an account-existence
     // oracle removed by the security review 2026-09-16; the who-am-i and
     // "returns the same person" steps carry the identity resolution coverage.
-    [Then(@"^the sign-in returns the person$")]
+    [Then("^the sign-in returns the person$")]
     public async Task ThenTheSignInReturnsThePerson()
     {
         var result = await AuthApi.ReadAsync<LinkSignInView>(this.response!);
@@ -159,21 +159,21 @@ public sealed class SigningInSteps
         this.newcomerPersonId = result.PersonId;
     }
 
-    [Then(@"^returns the same person$")]
+    [Then("^returns the same person$")]
     public void ThenTheSignInReturnsTheSamePerson()
     {
         var result = AuthApi.ReadAsync<LinkSignInView>(this.response!).GetAwaiter().GetResult();
         result.PersonId.Should().Be(this.newcomerPersonId);
     }
 
-    [Then(@"^the sign-in returns the pre-registered person$")]
+    [Then("^the sign-in returns the pre-registered person$")]
     public void ThenTheSignInReturnsThePreRegisteredPerson()
     {
         var result = AuthApi.ReadAsync<LinkSignInView>(this.response!).GetAwaiter().GetResult();
         result.PersonId.Should().Be(this.preRegisteredPersonId);
     }
 
-    [Then(@"^/who-am-i resolves the refused identity to no person$")]
+    [Then("^/who-am-i resolves the refused identity to no person$")]
     public async Task ThenWhoAmIResolvesTheRefusedIdentityToNoPerson()
     {
         // The 409 linked nothing: the refused identity still resolves to an
@@ -186,7 +186,7 @@ public sealed class SigningInSteps
         view.Roles.Should().BeEmpty();
     }
 
-    [Then(@"^/who-am-i resolves the newcomer to that person holding no roles$")]
+    [Then("^/who-am-i resolves the newcomer to that person holding no roles$")]
     public async Task ThenWhoAmIResolvesTheNewcomerToThatPersonHoldingNoRoles()
     {
         var view = await AuthApi.ReadAsync<WhoAmIView>(
@@ -197,7 +197,7 @@ public sealed class SigningInSteps
         view.Roles.Should().BeEmpty();
     }
 
-    [Then(@"^/who-am-i shows Nova holding the Organiser role$")]
+    [Then("^/who-am-i shows Nova holding the Organiser role$")]
     public static async Task ThenWhoAmIShowsNovaHoldingTheOrganiserRole()
     {
         var view = await AuthApi.ReadAsync<WhoAmIView>(

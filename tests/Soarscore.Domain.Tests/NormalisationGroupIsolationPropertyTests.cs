@@ -39,7 +39,7 @@ public class NormalisationGroupIsolationPropertyTests
     private const int MinPerGroup = 3;
 
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
-        [new MetricDefinition { Name = Metric, Kind = MeasuredKind.Number }];
+        [new() { Name = Metric, Kind = MeasuredKind.Number }];
 
     // =========================================================== invariants
 

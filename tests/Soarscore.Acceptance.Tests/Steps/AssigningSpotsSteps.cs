@@ -68,8 +68,8 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 
     // Whole-replacement semantics (D3) — same command, second mapping wins.
     // A separate wording keeps the feature's "Re-assigning" scenario readable.
-    [When(@"^the contest director assigns the group's field spots ([0-9, ]+)$")]
-    [When(@"^the contest director re-assigns the group's field spots ([0-9, ]+)$")]
+    [When("^the contest director assigns the group's field spots ([0-9, ]+)$")]
+    [When("^the contest director re-assigns the group's field spots ([0-9, ]+)$")]
     public async Task WhenTheContestDirectorAssignsTheGroupsFieldSpots(string csvSpots)
     {
         ArgumentNullException.ThrowIfNull(csvSpots);
@@ -78,7 +78,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 
     // The refusal variant: the raw response is held for its Then to inspect,
     // mirroring the "tries to reject" pair in AcceptingTheDrawSteps.
-    [When(@"^the contest director tries to assign the group's field spots ([0-9, ]+)$")]
+    [When("^the contest director tries to assign the group's field spots ([0-9, ]+)$")]
     public async Task WhenTheContestDirectorTriesToAssignTheGroupsFieldSpots(string csvSpots)
     {
         ArgumentNullException.ThrowIfNull(csvSpots);
@@ -96,7 +96,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
             new OpenEntry(this.state.CompetitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, groupId, Competitor(competitorOrdinal)));
     }
 
-    [When(@"^the scorer opens the entry's flight$")]
+    [When("^the scorer opens the entry's flight$")]
     public async Task WhenTheScorerOpensTheEntrysFlight() =>
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(this.entryId));
 
@@ -104,7 +104,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     public async Task WhenTheScorerCapturesAFlightTimeOfSeconds(int seconds) =>
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/capture-measurement",
-            new CaptureMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of((decimal)seconds)));
+            new CaptureMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of(seconds)));
 
     // ----------------------------------------------------------------- Then
 
@@ -112,7 +112,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     // command's order and the view's order deliberately differ in scenario 1,
     // so this Then pins both halves — each spot names the right competitor,
     // and the sequence is spot-ordered whatever order the command gave.
-    [Then(@"^the recording view shows the group's field spots ([0-9, ]+) held by competitors ([0-9, ]+) in spot order$")]
+    [Then("^the recording view shows the group's field spots ([0-9, ]+) held by competitors ([0-9, ]+) in spot order$")]
     public async Task ThenTheRecordingViewShowsTheFieldSpotsInSpotOrder(string csvSpots, string csvCompetitors)
     {
         ArgumentNullException.ThrowIfNull(csvSpots);
@@ -128,7 +128,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 
     // Unassigned is a fact, not a gap (D2): empty means unassigned, and no
     // spot may be inferred from the draw's sequence position to fill it.
-    [Then(@"^the recording view shows the group with no field spots assigned$")]
+    [Then("^the recording view shows the group with no field spots assigned$")]
     public async Task ThenTheRecordingViewShowsTheGroupWithNoFieldSpotsAssigned()
     {
         var group = await RecordingGroupAsync();
@@ -139,7 +139,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     // The discard made concrete: the redraw mints fresh GroupIds (D2/D3), so
     // the group now standing where the assignment was is not the one the
     // spots were assigned to — the old assignment died with the old phase.
-    [Then(@"^the recording view shows a fresh, unassigned group where the assignment was$")]
+    [Then("^the recording view shows a fresh, unassigned group where the assignment was$")]
     public async Task ThenTheRecordingViewShowsAFreshUnassignedGroupWhereTheAssignmentWas()
     {
         this.lastAssignedGroupId.HasValue.Should().BeTrue("a spot assignment must have been made earlier in the scenario");
@@ -149,7 +149,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
         group.GroupRef.Should().NotBe(this.lastAssignedGroupId!.Value);
     }
 
-    [Then(@"^the assignment is refused because a withdrawn competitor is not a live member of the group$")]
+    [Then("^the assignment is refused because a withdrawn competitor is not a live member of the group$")]
     public async Task ThenTheAssignmentIsRefusedBecauseAWithdrawnCompetitorIsNotALiveMemberOfTheGroup()
     {
         this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
@@ -165,7 +165,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
 
         entry.Flights.Should().ContainSingle();
         entry.Flights[0].Measurements.Should().ContainSingle(m => m.Metric == "flightTime");
-        entry.Flights[0].Measurements[0].Value.Should().Be(MeasuredValue.Of((decimal)seconds));
+        entry.Flights[0].Measurements[0].Value.Should().Be(MeasuredValue.Of(seconds));
     }
 
     // Second half: the recording view's own machinery still reads the group —

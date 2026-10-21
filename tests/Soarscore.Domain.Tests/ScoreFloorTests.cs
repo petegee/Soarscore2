@@ -11,12 +11,11 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// The minimum-score-floor story's pins (kanban/completed/minimum-score-floor.md WI-5):
+/// <para>The minimum-score-floor story's pins (kanban/completed/minimum-score-floor.md WI-5):
 /// a task-round score floors at zero exactly where the task's
 /// <see cref="FloorAtZero"/> datum states it — the rulebook-stated route
-/// (F5J 5.5.11.12 f; NZ.7.8(c)(iv)), never an engine policy.
-///
-/// The three facts the story names:
+/// (F5J 5.5.11.12 f; NZ.7.8(c)(iv)), never an engine policy.</para>
+/// <para>The three facts the story names:
 /// (a) a task with the datum floors a negative sum to 0 and leaves a
 ///     non-negative sum untouched;
 /// (b) a task without the datum is byte-identical to today — the negative
@@ -24,17 +23,15 @@ namespace Soarscore.Domain.Tests;
 /// (c) the floor composes with recorded penalties — applied AFTER the raw
 ///     penalties, so "any penalty points applied in the round will remain
 ///     effective" (5.5.11.12 f): a penalty that pushed the score to the
-///     floor is embodied in the recorded 0, not cancelled.
-///
-/// Driven through <see cref="ScoringService.ScoreGroup"/> — the grain the
+///     floor is embodied in the recorded 0, not cancelled.</para>
+/// <para>Driven through <see cref="ScoringService.ScoreGroup"/> — the grain the
 /// floor lives at — with the same synthetic-class style as
-/// ScoringServiceZeroRoutingTests (class-agnostic, NFR-1).
-///
-/// The competition-grain extension below pins
+/// ScoringServiceZeroRoutingTests (class-agnostic, NFR-1).</para>
+/// <para>The competition-grain extension below pins
 /// kanban/completed/competition-total-floor-and-fai-floor-audit.md WI-5 as
 /// reworked by owner decision 2026-09-30: the class-level
 /// <c>FloorTotalAtZero</c> datum (FAI F5J 5.5.11.12 n, corpus-wide) floors the
-/// post-deduction total through <see cref="ScoringService.ScoreCompetition"/>.
+/// post-deduction total through <see cref="ScoringService.ScoreCompetition"/>.</para>
 /// </summary>
 public class ScoreFloorTests
 {
@@ -162,7 +159,7 @@ public class ScoreFloorTests
     /// <summary>An entry-scoped flat deduction — the raw-stage penalty shape.</summary>
     private static readonly ImmutableArray<PenaltyDefinition> DeductDefs =
     [
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "wrongLaunchDirection",
             Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
@@ -282,7 +279,7 @@ public class ScoreFloorTests
         // `with` chain must not drop it.
         ImmutableArray<PenaltyDefinition> disqualifyDefs =
         [
-            new PenaltyDefinition
+            new()
             {
                 InfractionType = "nonConformingModel",
                 Effects = [new PenaltyEffectSpec(PenaltyEffect.Disqualify)],

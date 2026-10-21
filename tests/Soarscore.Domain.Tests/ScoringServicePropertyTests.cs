@@ -419,7 +419,7 @@ public class ScoringServicePropertyTests
     // scope-equivalent by design; the equivalence property must not use one.
     private static readonly ImmutableArray<PenaltyDefinition> PureZeroDefs =
     [
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "motorRestart",
             Effects = [new PenaltyEffectSpec(PenaltyEffect.ZeroFlight)],

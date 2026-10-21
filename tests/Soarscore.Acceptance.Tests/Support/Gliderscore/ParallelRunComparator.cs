@@ -145,7 +145,7 @@ public sealed record ParallelRunReport(
 
     public string Render()
     {
-        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var invariant = CultureInfo.InvariantCulture;
         var lines = new List<string>
         {
             Verdict switch
@@ -610,7 +610,7 @@ public static class ParallelRunComparator
 
             var place = int.Parse(
                 oracleStanding.Rank.TrimStart('='),
-                System.Globalization.CultureInfo.InvariantCulture);
+                CultureInfo.InvariantCulture);
 
             if (standing.Placing != place)
             {
@@ -682,7 +682,7 @@ public static class ParallelRunComparator
     /// <summary>One oracle key's RoundNo — the keyFormat is
     /// {"TaskNo"}/{"RoundNo"}/{"GroupNo"}/{"ReFlightNo"}/{"PilotNo"}.</summary>
     private static int OracleRoundNo(string oracleKey) =>
-        int.Parse(oracleKey.Split('/')[1], System.Globalization.CultureInfo.InvariantCulture);
+        int.Parse(oracleKey.Split('/')[1], CultureInfo.InvariantCulture);
 
     /// <summary>True when one oracle key is covered by a declared excluded cell —
     /// round and group equal, and the declared pilot "*" or the key's pilot
@@ -692,9 +692,9 @@ public static class ParallelRunComparator
         string oracleKey, IReadOnlyList<ParallelRunExcludedCell> excludedCells)
     {
         var parts = oracleKey.Split('/');
-        var roundNo = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
-        var groupNo = int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture);
-        var pilotNo = long.Parse(parts[4], System.Globalization.CultureInfo.InvariantCulture);
+        var roundNo = int.Parse(parts[1], CultureInfo.InvariantCulture);
+        var groupNo = int.Parse(parts[2], CultureInfo.InvariantCulture);
+        var pilotNo = long.Parse(parts[4], CultureInfo.InvariantCulture);
 
         return excludedCells.Any(cell => cell.Covers(roundNo, groupNo, pilotNo));
     }

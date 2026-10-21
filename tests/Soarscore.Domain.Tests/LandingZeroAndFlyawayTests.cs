@@ -12,25 +12,23 @@ using ScoreTerm = Soarscore.Domain.PublishedClassDefinition.ScoreTerm;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// WI-6 of kanban/completed/landing-zero-and-flyaway-encoding.md: the pins
+/// <para>WI-6 of kanban/completed/landing-zero-and-flyaway-encoding.md: the pins
 /// for the two paper-convention encodings, driven through the real seed
 /// definitions in the NzNdcSeedArithmeticTests black-box style (seed
 /// TaskDefinitions resolved through ParameterResolver, evaluated by
-/// FlightInterpreter).
-///
-/// (i) *zero row*: an entered 0 on landing scores zero landing points — the
+/// FlightInterpreter).</para>
+/// <para>(i) *zero row*: an entered 0 on landing scores zero landing points — the
 /// paper "beyond the tape" convention, reserving the physically-impossible
 /// exact-0 reading. A blank cell stays "no result" (unchanged).
 /// (ii) *horn*: a stopwatch reading that reaches the working time (600
 /// prelim / 900 fly-off / 540 F5L) means the model flew away — the flight
 /// caps at W−1 and earns no landing, so the flyaway never out-scores a
-/// landed W−1.
-///
-/// Grain note: classes whose landing bonus lives in Score (every class but
+/// landed W−1.</para>
+/// <para>Grain note: classes whose landing bonus lives in Score (every class but
 /// 80-nz-m-ales200) are pinned at the flight grain through
 /// <see cref="FlightInterpreter.Interpret"/> term contributions; 80 lands its
 /// bonus in ScoreNormalised (F24), so its pin goes through
-/// <see cref="ScoringService.ScoreGroup"/>.
+/// <see cref="ScoringService.ScoreGroup"/>.</para>
 /// </summary>
 public class LandingZeroAndFlyawayTests
 {

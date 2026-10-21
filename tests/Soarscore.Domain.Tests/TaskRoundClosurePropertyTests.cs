@@ -22,7 +22,6 @@
 // about Competition.OpenEntry's closure check (Competition.cs's
 // openEntry.taskRoundClosed), not about any class's rules.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Competitions;

@@ -8,13 +8,12 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Decide-function tests for <see cref="Entry.CaptureMeasurement"/> —
+/// <para>Decide-function tests for <see cref="Entry.CaptureMeasurement"/> —
 /// kanban/completed/capture-a-score-steel-thread-plan.md WI-4. One per failure
 /// code, plus success for both MeasuredKind variants, plus rounding applied
 /// at each RoundingMode — Truncate in particular, against an F3K-shaped
-/// 0.1 s flightTime metric (finding 4).
-///
-/// Also home to the F3K.7 regression test, which moved here from
+/// 0.1 s flightTime metric (finding 4).</para>
+/// <para>Also home to the F3K.7 regression test, which moved here from
 /// OpenFlightDecideTests when kanban/completed/remove-flight-launchat.md removed
 /// Flight.LaunchAt. "A launch before the working time scores zero, it is not
 /// refused" is a rule about a captured fact, not about a timestamp: the classes
@@ -23,7 +22,7 @@ namespace Soarscore.Domain.Tests;
 /// TaskDefinition.FlightValidWhen turns it into a zero at scoring time. The
 /// capture path must therefore accept the false-start observation rather than
 /// reject it, which is what keeps the rule in the class model where CLAUDE.md's
-/// core architectural law puts it.
+/// core architectural law puts it.</para>
 /// </summary>
 public class CaptureMeasurementDecideTests
 {
