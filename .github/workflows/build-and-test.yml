@@ -39,7 +39,7 @@ jobs:
           fi
 
       - name: Test
-        run: dotnet test Soarscore.sln --configuration Release --no-build
+        run: dotnet test --solution Soarscore.sln --configuration Release --no-build
 
   # GS 05 — the GliderScore corpus contract, offline: registry schema and
   # index agreement, fixture contracts, scenario coverage (validate.py) and
@@ -75,7 +75,7 @@ jobs:
         run: python3 tests/GliderscoreFixtures/extract/corpus.py regen --check
 
       - name: Corpus-contract unit tests
-        run: dotnet test tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "FullyQualifiedName~CorpusCoverageTests|FullyQualifiedName~ExactDivergenceContractTests|FullyQualifiedName~CompleteResultOracleTests"
+        run: dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "FullyQualifiedName~CorpusCoverageTests|FullyQualifiedName~ExactDivergenceContractTests|FullyQualifiedName~CompleteResultOracleTests"
 
   # GS 05 — explicit per-backend strict-mode GliderScore checks. Only the
   # @gliderscore scenarios run here (Category=gliderscore), so unrelated
@@ -109,7 +109,7 @@ jobs:
         env:
           SOARSCORE_TEST_STORE: sqlite
           SOARSCORE_GS_LEDGER_MODE: strict
-        run: dotnet test tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "Category=gliderscore" --logger "trx;LogFileName=gs-sqlite.trx" --results-directory TestResults/gs-sqlite
+        run: dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "Category=gliderscore" --report-xunit-trx --report-xunit-trx-filename gs-sqlite.trx --results-directory TestResults/gs-sqlite
 
       - name: Upload per-backend results and divergence report
         if: always()
@@ -144,7 +144,7 @@ jobs:
         env:
           SOARSCORE_TEST_STORE: postgres
           SOARSCORE_GS_LEDGER_MODE: strict
-        run: dotnet test tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "Category=gliderscore" --logger "trx;LogFileName=gs-postgres.trx" --results-directory TestResults/gs-postgres
+        run: dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "Category=gliderscore" --report-xunit-trx --report-xunit-trx-filename gs-postgres.trx --results-directory TestResults/gs-postgres
 
       - name: Upload per-backend results and divergence report
         if: always()

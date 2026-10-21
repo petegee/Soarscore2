@@ -63,8 +63,8 @@ Requires the .NET 10 SDK.
 
 ```sh
 dotnet build Soarscore.sln
-dotnet test Soarscore.sln --filter "Category!=Storage"   # fast loop, no Docker
-dotnet test Soarscore.sln                                # full suite incl. PostgreSQL (Testcontainers)
+dotnet test --solution Soarscore.sln --filter "Category!=Storage"   # fast loop, no Docker
+dotnet test --solution Soarscore.sln                                # full suite incl. PostgreSQL (Testcontainers)
 ```
 
 Store-backed tests are written once against `IStoreFixture` and run against

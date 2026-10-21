@@ -11,6 +11,7 @@
 // CapturingAScoreSteps' (no duplicate regexes), so a future per-collection
 // serialization can build on this file if the suite grows.
 
-using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]
