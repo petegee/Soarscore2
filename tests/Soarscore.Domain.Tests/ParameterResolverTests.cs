@@ -80,7 +80,7 @@ public class ParameterResolverTests
         {
             Name = "carryPenalties",
             Kind = MeasuredKind.Flag,
-            DefaultValue = MeasuredValue.Of(false)
+            DefaultValue = MeasuredValue.Of(false),
         });
 
         var result = ParameterResolver.ResolveFlag(FlagOrParam.Param("carryPenalties"), bindings, declared);
@@ -95,7 +95,7 @@ public class ParameterResolverTests
         {
             Name = "carryPenalties",
             Kind = MeasuredKind.Flag,
-            DefaultValue = MeasuredValue.Of(false)
+            DefaultValue = MeasuredValue.Of(false),
         });
 
         var result = ParameterResolver.ResolveFlag(FlagOrParam.Param("carryPenalties"), NoBindings, declared);
@@ -131,7 +131,7 @@ public class ParameterResolverTests
         {
             Name = "carryPenalties",
             Kind = MeasuredKind.Flag,
-            DefaultValue = MeasuredValue.Of(5m)
+            DefaultValue = MeasuredValue.Of(5m),
         });
 
         FluentActions.Invoking(() =>

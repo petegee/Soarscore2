@@ -23,7 +23,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "motorRestart",
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.ZeroFlight)] }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.ZeroFlight)] },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
@@ -65,7 +65,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "safetyViolation",
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)] }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)] },
         }.ToImmutableArray();
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
@@ -83,7 +83,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.Disqualify)] }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.Disqualify)] },
         }.ToImmutableArray();
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
@@ -105,7 +105,7 @@ public class PenaltyEngineTests
                 InfractionType = "crossing",
                 Accrual = PenaltyAccrual.PerOccurrence,
                 Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            }
+            },
         }.ToImmutableArray();
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
@@ -207,7 +207,7 @@ public class PenaltyEngineTests
                     new PenaltyEffectSpec(PenaltyEffect.ZeroFlight),
                     new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 1000),
                 ],
-            }
+            },
         }.ToImmutableArray();
 
         // Raw stage
@@ -235,7 +235,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "known",
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)] }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)] },
         }.ToImmutableArray();
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
@@ -275,7 +275,7 @@ public class PenaltyEngineTests
                 InfractionType = "lateLanding",
                 Accrual = PenaltyAccrual.PerOccurrence,
                 Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            }
+            },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
@@ -300,7 +300,7 @@ public class PenaltyEngineTests
                 InfractionType = "x",
                 Accrual = PenaltyAccrual.OncePerAttempt,
                 Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 50)],
-            }
+            },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
@@ -367,7 +367,7 @@ public class PenaltyEngineTests
                     new PenaltyEffectSpec(PenaltyEffect.ZeroFlight),
                     new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 1000),
                 ],
-            }
+            },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
@@ -395,7 +395,7 @@ public class PenaltyEngineTests
                 InfractionType = "crossing",
                 Accrual = PenaltyAccrual.PerOccurrence,
                 Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
-            }
+            },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
@@ -421,7 +421,7 @@ public class PenaltyEngineTests
                 InfractionType = "lateLanding",
                 Accrual = PenaltyAccrual.PerOccurrence,
                 Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            }
+            },
         }.ToImmutableArray();
 
         var selection = new SelectedFlights([],
@@ -448,7 +448,7 @@ public class PenaltyEngineTests
                 InfractionType = "lateLanding",
                 Accrual = PenaltyAccrual.PerOccurrence,
                 Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            }
+            },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.NoResult,
@@ -489,7 +489,7 @@ public class PenaltyEngineTests
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.Disqualify)] }
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.Disqualify)] },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
@@ -521,7 +521,7 @@ public class PenaltyEngineTests
                 [
                     new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 200),
                     new PenaltyEffectSpec(PenaltyEffect.Disqualify),
-                ] }
+                ] },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,
@@ -552,7 +552,7 @@ public class PenaltyEngineTests
                 [
                     new PenaltyEffectSpec(PenaltyEffect.ZeroFlight),
                     new PenaltyEffectSpec(PenaltyEffect.Disqualify),
-                ] }
+                ] },
         }.ToImmutableArray();
 
         var result = new TaskResult(TaskResultState.Valid,

@@ -147,7 +147,7 @@ public static class FlightSelector
             LastNFlights ln => SelectLastN(flights, ln.Count),
             BestNFlights bn => SelectBestN(flights, bn),
             ExactlyNInOrder en => SelectExactlyN(flights, en),
-            _ => throw new ArgumentException($"Unknown FlightSelection subtype: {selection.GetType().Name}", nameof(selection))
+            _ => throw new ArgumentException($"Unknown FlightSelection subtype: {selection.GetType().Name}", nameof(selection)),
         };
     }
 
@@ -350,7 +350,7 @@ public static class FlightSelector
         // Create a modified metrics dictionary with the clamped value.
         var clampedMetrics = new Dictionary<string, MeasuredValue>(metrics)
         {
-            [targetMetric] = MeasuredValue.Of(clamped)
+            [targetMetric] = MeasuredValue.Of(clamped),
         };
 
         // Re-score all terms — through the same composed evaluation the
@@ -371,7 +371,7 @@ public static class FlightSelector
         return flight with
         {
             Score = newScore,
-            TermContributions = contributions
+            TermContributions = contributions,
         };
     }
 
@@ -410,7 +410,7 @@ public static class FlightSelector
                     ? ComputePerTaskReduction(termIndex, ct.Else, selected)
                     : 0m),
 
-            _ => 0m
+            _ => 0m,
         };
     }
 

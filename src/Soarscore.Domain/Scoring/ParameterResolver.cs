@@ -63,7 +63,7 @@ public static class ParameterResolver
         {
             NumberOrParam.Literal l => l.Value,
             NumberOrParam.Ref r => ResolveBinding(r.ParameterName, bindings, declaredParameters),
-            _ => throw new ArgumentException($"Unknown NumberOrParam subtype: {value.GetType().Name}", nameof(value))
+            _ => throw new ArgumentException($"Unknown NumberOrParam subtype: {value.GetType().Name}", nameof(value)),
         };
     }
 
@@ -93,7 +93,7 @@ public static class ParameterResolver
         {
             FlagOrParam.Literal l => l.Value,
             FlagOrParam.Ref r => ResolveFlagBinding(r.ParameterName, bindings, declaredParameters),
-            _ => throw new ArgumentException($"Unknown FlagOrParam subtype: {value.GetType().Name}", nameof(value))
+            _ => throw new ArgumentException($"Unknown FlagOrParam subtype: {value.GetType().Name}", nameof(value)),
         };
     }
 
@@ -189,7 +189,7 @@ public static class ParameterResolver
 
             LookupTerm or ConstantTerm => false,
 
-            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term))
+            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term)),
         };
 
     // --------------------------------------------------------- private
@@ -325,7 +325,7 @@ public static class ParameterResolver
         {
             RateTerm t => t with
             {
-                Cap = ResolveNumberOrParamNullable(t.Cap, bindings, declaredParameters)
+                Cap = ResolveNumberOrParamNullable(t.Cap, bindings, declaredParameters),
             },
 
             LookupTerm t => t,  // no NumberOrParam slots
@@ -336,8 +336,8 @@ public static class ParameterResolver
                 Bands = [.. t.Bands.Select(b => b with
                 {
                     From = ResolveNumberOrParamNullable(b.From, bindings, declaredParameters),
-                    To = ResolveNumberOrParamNullable(b.To, bindings, declaredParameters)
-                })]
+                    To = ResolveNumberOrParamNullable(b.To, bindings, declaredParameters),
+                })],
             },
 
             ConstantTerm t => t,  // no NumberOrParam slots
@@ -345,10 +345,10 @@ public static class ParameterResolver
             ConditionalTerm t => t with
             {
                 Then = ResolveScoreTerm(t.Then, bindings, declaredParameters),
-                Else = t.Else is not null ? ResolveScoreTerm(t.Else, bindings, declaredParameters) : null
+                Else = t.Else is not null ? ResolveScoreTerm(t.Else, bindings, declaredParameters) : null,
             },
 
-            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term))
+            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term)),
         };
     }
 

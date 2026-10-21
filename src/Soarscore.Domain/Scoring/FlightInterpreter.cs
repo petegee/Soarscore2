@@ -52,7 +52,7 @@ public static class FlightInterpreter
         // 1. Build metric dictionary: resolved metrics + flight.sequence intrinsic
         var metrics = new Dictionary<string, MeasuredValue>(resolvedMetrics)
         {
-            [Intrinsic.FlightSequence] = MeasuredValue.Of(flightSequence)
+            [Intrinsic.FlightSequence] = MeasuredValue.Of(flightSequence),
         };
 
         // Normalise the instrument map to the ResolvedMeasurements convention
@@ -125,7 +125,7 @@ public static class FlightInterpreter
             LookupTerm t => EvaluateLookup(t, metrics, instruments, declaredInstruments, metricUnits),
             PiecewiseTerm t => EvaluatePiecewise(t, metrics),
             ConditionalTerm t => EvaluateConditional(t, metrics, instruments, declaredInstruments, metricUnits),
-            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term))
+            _ => throw new ArgumentException($"Unknown ScoreTerm subtype: {term.GetType().Name}", nameof(term)),
         };
     }
 

@@ -85,7 +85,7 @@ public class FlightSelectorTests
                 MetricRef = "flightTime",
                 Rate = 1,
                 Cap = null,
-                CapScope = CapScope.PerFlight
+                CapScope = CapScope.PerFlight,
             }],
         };
     }
@@ -189,7 +189,7 @@ public class FlightSelectorTests
             // Flight 3: achieved 50
             InterpretFlight(task, 3, flightTime: 52m, targetTime: 50m),
             // Flight 4: achieved 47
-            InterpretFlight(task, 4, flightTime: 50m, targetTime: 47m)
+            InterpretFlight(task, 4, flightTime: 50m, targetTime: 47m),
         };
 
         var result = FlightSelector.SelectAndScore(
@@ -210,7 +210,7 @@ public class FlightSelectorTests
         // Flight with courseCompleted=false → validWhen fails
         var flights = new List<InterpretedFlight>
         {
-            InterpretFlight(task, 1, courseTime: 45m, courseCompleted: false, landedInDefinedArea: true)
+            InterpretFlight(task, 1, courseTime: 45m, courseCompleted: false, landedInDefinedArea: true),
         };
 
         var result = FlightSelector.SelectAndScore(
@@ -398,7 +398,7 @@ public class FlightSelectorTests
                 MetricRef = "flightTime",
                 Rate = 1,
                 Cap = null,
-                CapScope = CapScope.PerFlight
+                CapScope = CapScope.PerFlight,
             }],
         };
     }
@@ -415,7 +415,7 @@ public class FlightSelectorTests
                 MetricRef = "flightTime",
                 Rate = 1,
                 Cap = null,
-                CapScope = CapScope.PerFlight
+                CapScope = CapScope.PerFlight,
             }],
         };
     }
@@ -432,7 +432,7 @@ public class FlightSelectorTests
                 MetricRef = "flightTime",
                 Rate = 1,
                 Cap = null,
-                CapScope = CapScope.PerFlight
+                CapScope = CapScope.PerFlight,
             }],
         };
     }

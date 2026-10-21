@@ -76,11 +76,11 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
                                 {
                                     WhenNotRecorded = m.Kind == MeasuredKind.Flag
                                         ? MeasuredValue.Of(true)
-                                        : MeasuredValue.Of(0m)
+                                        : MeasuredValue.Of(0m),
                                 };
-                            })]
-                    })]
-            })]
+                            })],
+                    })],
+            })],
     };
 
     [Fact]

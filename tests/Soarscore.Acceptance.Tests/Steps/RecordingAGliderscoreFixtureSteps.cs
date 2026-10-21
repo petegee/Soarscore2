@@ -153,7 +153,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     this.pilotNameByNo[row.PilotNo],
                     new ContactDetails
                     {
-                        Email = $"gliderscore-literal-{this.runSlug}-pilot-{row.PilotNo}@example.com".ToLowerInvariant()
+                        Email = $"gliderscore-literal-{this.runSlug}-pilot-{row.PilotNo}@example.com".ToLowerInvariant(),
                     },
                     null));
 

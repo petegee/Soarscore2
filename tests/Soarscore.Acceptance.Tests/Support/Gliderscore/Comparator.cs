@@ -714,7 +714,7 @@ public static class Comparator
                             var metrics = new Dictionary<string, MeasuredValue>(
                                 MeasurementDigest.Resolve(flight).Metrics)
                             {
-                                ["flight.sequence"] = MeasuredValue.Of(flight.Sequence)
+                                ["flight.sequence"] = MeasuredValue.Of(flight.Sequence),
                             };
 
                             foreach (var term in roundResolvedTask.ScoreNormalised)

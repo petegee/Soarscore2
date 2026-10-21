@@ -36,7 +36,7 @@ public static class PredicateEvaluator
             // the digest-resolved measurements did, including FlightSelector's
             // re-evaluation on clamped copies.
             IsRecorded r => measurements.ContainsKey(r.MetricRef),
-            _ => throw new ArgumentException($"Unknown Predicate subtype: {predicate.GetType().Name}", nameof(predicate))
+            _ => throw new ArgumentException($"Unknown Predicate subtype: {predicate.GetType().Name}", nameof(predicate)),
         };
     }
 
@@ -85,7 +85,7 @@ public static class PredicateEvaluator
                 right.Flag ?? throw new ArgumentException("Right side of comparison has no Flag value.", nameof(measurements)),
                 comp.Op),
 
-            _ => throw new ArgumentException($"Unknown MeasuredKind: {left.Kind}", nameof(measurements))
+            _ => throw new ArgumentException($"Unknown MeasuredKind: {left.Kind}", nameof(measurements)),
         };
     }
 
@@ -96,7 +96,7 @@ public static class PredicateEvaluator
         Comparator.GreaterThan => left > right,
         Comparator.GreaterOrEqual => left >= right,
         Comparator.EqualTo => left == right,
-        _ => throw new ArgumentException($"Unknown Comparator: {op}", nameof(op))
+        _ => throw new ArgumentException($"Unknown Comparator: {op}", nameof(op)),
     };
 
     private static bool CompareFlags(bool left, bool right, Comparator op)

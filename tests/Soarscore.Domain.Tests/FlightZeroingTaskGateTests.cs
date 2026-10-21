@@ -386,7 +386,7 @@ public class FlightZeroingTaskGateTests
             MetricRef = "flightTime",
             Rate = 1,
             Cap = null,
-            CapScope = CapScope.PerFlight
+            CapScope = CapScope.PerFlight,
         }],
         ScoreNormalised: []
     );

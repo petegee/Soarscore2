@@ -307,7 +307,7 @@ public class FlightInterpreterTests
                 new LookupRow(UpTo: 3m, Points: 20m),
                 new LookupRow(UpTo: 5m, Points: 30m),
                 new LookupRow(UpTo: null, Points: 40m),
-            ]
+            ],
         };
 
         var task = new ResolvedTask(
@@ -344,7 +344,7 @@ public class FlightInterpreterTests
             [
                 new Band(From: null, To: 100m, RatePerUnit: 1m),
                 new Band(From: 100m, To: null, RatePerUnit: 2m),
-            ]
+            ],
         };
 
         var task = new ResolvedTask(
@@ -383,16 +383,16 @@ public class FlightInterpreterTests
                         {
                             LeftMetricRef = "a",
                             Op = Comparator.EqualTo,
-                            RightValue = MeasuredValue.Of(true)
+                            RightValue = MeasuredValue.Of(true),
                         },
                 new Comparison
                 {
                     LeftMetricRef = "b",
                     Op = Comparator.GreaterThan,
-                    RightValue = MeasuredValue.Of(10m)
+                    RightValue = MeasuredValue.Of(10m),
                 }
 ,
-            ]
+            ],
         };
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -416,16 +416,16 @@ public class FlightInterpreterTests
                         {
                             LeftMetricRef = "a",
                             Op = Comparator.EqualTo,
-                            RightValue = MeasuredValue.Of(true)
+                            RightValue = MeasuredValue.Of(true),
                         },
                 new Comparison
                 {
                     LeftMetricRef = "b",
                     Op = Comparator.GreaterThan,
-                    RightValue = MeasuredValue.Of(10m)
+                    RightValue = MeasuredValue.Of(10m),
                 }
 ,
-            ]
+            ],
         };
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -632,7 +632,7 @@ public class FlightInterpreterTests
             MetricRef = "flightTime",
             Rate = 1,
             Cap = null,
-            CapScope = CapScope.PerFlight
+            CapScope = CapScope.PerFlight,
         }],
         ScoreNormalised: []
     );

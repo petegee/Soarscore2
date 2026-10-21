@@ -107,7 +107,7 @@ public static class PenaltyEngine
             {
                 State = TaskResultState.NoResult,
                 Selection = null,
-                RawScore = 0m
+                RawScore = 0m,
             }, anyDisqualify);
         }
 

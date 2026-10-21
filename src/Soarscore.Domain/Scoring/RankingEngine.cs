@@ -304,7 +304,7 @@ public static class RankingEngine
             Placings: placings.ToImmutableDictionary()
         )
         {
-            PendingTieBreaks = pending.ToImmutable()
+            PendingTieBreaks = pending.ToImmutable(),
         };
     }
 
