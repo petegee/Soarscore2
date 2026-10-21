@@ -34,7 +34,9 @@ as likely to ask about.
   records the two constraints this story must respect or explicitly overturn:
   (a) the log is assembled per stream, **not** as a global timeline, because
   entry-scoped events carry no timestamp and a global order is not
-  reconstructible; and (b) `ReadAllAsync` is deliberately not used.
+  reconstructible (*2026-10-21: no longer true — every event now carries
+  `RecordedAt`, see `kanban/completed/event-log-recorded-at.md`; the response
+  still keeps the per-stream grouping*); and (b) `ReadAllAsync` is deliberately not used.
 - Re-verify the enumeration gap (board rule 8): the endpoint learns "which entry
   streams exist" from `IEntryQuery.FindAsync(competitionId, …)`. There is **no
   equivalent for person streams** — `IPeopleQuery` can search by name / fetch by

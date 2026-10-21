@@ -59,9 +59,12 @@ public readonly record struct ExpectedVersion
 /// addressing metadata: a stream read now carries provenance
 /// (<see cref="Actor"/>), and <see cref="IEventStore.ReadAllAsync"/> spans
 /// every stream in the log (LADR-0001 §4.10's full read-model replay) and must
-/// also say which stream each event belongs to.
+/// also say which stream each event belongs to. <see cref="RecordedAt"/> is the
+/// store's append time (UTC) — an infrastructure fact, not a domain time
+/// (LADR-0001 §4.7); a replay need not preserve it.
 /// </summary>
-public sealed record RecordedEvent(Guid StreamId, long Version, long Position, Actor? Actor, IDomainEvent Event);
+public sealed record RecordedEvent(
+    Guid StreamId, long Version, long Position, Actor? Actor, IDomainEvent Event, DateTimeOffset RecordedAt);
 
 public interface IEventStore
 {

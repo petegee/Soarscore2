@@ -84,6 +84,27 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         view.Value.Streams.SelectMany(s => s.Events).Should().OnlyContain(e => e.Actor == TestActor.Value);
     }
 
+    // kanban/completed/event-log-recorded-at.md WI-4: the store's append time
+    // surfaces on every event of every stream, in UTC, and is the same value the
+    // raw stream read reports — on every backend.
+    [Fact]
+    public async Task The_endpoint_view_surfaces_the_store_append_time_in_utc()
+    {
+        var before = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var (competitionId, _, _, _, _) = await AppendScenarioAsync();
+        var after = DateTimeOffset.UtcNow.AddMinutes(5);
+
+        var handler = new GetCompetitionEventLogHandler(fixture.EventStore, fixture.EntryQuery, fixture.PeopleQuery);
+        var view = await handler.HandleAsync(new GetCompetitionEventLog(competitionId), TestContext.Current.CancellationToken);
+
+        view.IsSuccess.Should().BeTrue();
+        var events = view.Value.Streams.SelectMany(s => s.Events).ToList();
+        events.Should().OnlyContain(e => e.RecordedAt > before && e.RecordedAt < after && e.RecordedAt.Offset == TimeSpan.Zero);
+
+        var raw = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken);
+        view.Value.Streams[0].Events.Select(e => e.RecordedAt).Should().Equal(raw.Value.Select(r => r.RecordedAt));
+    }
+
     [Fact]
     public async Task An_unknown_competition_id_fails_with_competition_notFound()
     {

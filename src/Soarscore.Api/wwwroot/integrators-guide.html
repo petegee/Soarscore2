@@ -1503,10 +1503,14 @@ teams, instruments) is optional and additive.</p>
 <p><code>GET /competition-event-log?id=&lt;guid&gt;</code> returns the
 immutable event log for a competition. The competition stream comes
 first, then every entry stream in contest order, <strong>grouped per
-stream</strong> — there is deliberately no global cross-stream timeline,
-because entry-scoped events carry no timestamp. Each event carries:</p>
+stream</strong> — the response does not interleave the streams into one
+timeline, but every event carries <code>recordedAt</code> so a client can.
+Each event carries:</p>
 <ul>
 <li><code>version</code> — 1-based position within its own stream;</li>
+<li><code>recordedAt</code> — the UTC time the store appended the event
+(the same meaning for every event, unlike the domain times some payloads
+carry);</li>
 <li><code>name</code> — the stable <code>$kind</code> discriminator
 (<code>"drawRejected"</code>, <code>"measurementCaptured"</code>,
 …);</li>

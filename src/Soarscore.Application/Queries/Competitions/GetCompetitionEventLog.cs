@@ -8,10 +8,10 @@
 // stream. People and class-definition streams stay out; person names are
 // resolved through IPeopleQuery only to label events. ReadAllAsync is
 // deliberately not used — the log is assembled per stream, ordered by stream
-// version within each, competition stream first. A global cross-stream
-// timeline is not reconstructible (entry-scoped events carry no timestamp),
-// so the response groups events under their stream rather than pretending a
-// global order.
+// version within each, competition stream first. Every event carries its
+// store append time (RecordedAt), so a cross-stream timeline is
+// reconstructible, but this response deliberately keeps the per-stream
+// grouping rather than offering a global order.
 //
 // Ids: query-by-id must fold the stream (high-level-architecture.md) — the
 // competition stream is folded here for existence and the competitor map, and
@@ -40,8 +40,8 @@ public sealed record CompetitionEventLogView(
 /// One stream's events. <see cref="Kind"/> is <c>competition</c> or
 /// <c>entry</c>; <see cref="Label"/> names the entry stream (competitor and
 /// task-round) and is null for the competition stream. Events are in stream
-/// version order — there is no cross-stream timeline, because entry-scoped
-/// events carry no timestamp; the grouping is the honest statement of that.
+/// version order; each carries its own <c>RecordedAt</c>, but the response does
+/// not interleave the streams into one timeline.
 /// </summary>
 public sealed record EventLogStreamView(
     Guid StreamId,
@@ -57,14 +57,17 @@ public sealed record EventLogStreamView(
 /// asked for it. <see cref="Actor"/> is the append-time provenance (the raw
 /// identifiers, no display-name resolution — a client resolves
 /// <c>PersonId</c> itself); it is null for events with no actor header, such as
-/// pre-existing rows appended before attribution existed.
+/// pre-existing rows appended before attribution existed. <see cref="RecordedAt"/>
+/// is the UTC time the store appended the event — the same meaning for every
+/// event, unlike the domain times some payloads carry.
 /// </summary>
 public sealed record EventLogEventView(
     long Version,
     string Name,
     string? Summary,
     JsonElement? Payload,
-    Actor? Actor);
+    Actor? Actor,
+    DateTimeOffset RecordedAt);
 
 /// <summary>Reads the merged event log of one competition and its entries.</summary>
 /// <param name="Id">The competition whose log is read.</param>
@@ -159,7 +162,8 @@ public sealed class GetCompetitionEventLogHandler(
                 EventName.Of(@event),
                 EventLogSummariser.Summarise(@event, names),
                 includePayload ? Payload(@event) : null,
-                recorded.Actor));
+                recorded.Actor,
+                recorded.RecordedAt));
         }
 
         return new EventLogStreamView(streamId, kind, label, builder.MoveToImmutable());

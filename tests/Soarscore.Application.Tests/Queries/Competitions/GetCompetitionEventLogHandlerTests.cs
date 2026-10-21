@@ -79,6 +79,24 @@ public class GetCompetitionEventLogHandlerTests
         competition.Events[2].Summary.Should().Be("Task-round 0.1.1 completed");
     }
 
+    // kanban/completed/event-log-recorded-at.md WI-4: the store's append time
+    // passes through to every event view, with and without payloads.
+    [Fact]
+    public async Task The_recorded_time_appears_on_every_event_in_compact_and_full_modes()
+    {
+        var (store, entries, people, id) = Scenario();
+        var handler = new GetCompetitionEventLogHandler(store, entries, people);
+        var raw = await store.ReadStreamAsync(id.Value, 0, TestContext.Current.CancellationToken);
+
+        foreach (var includePayload in new[] { false, true })
+        {
+            var view = await handler.HandleAsync(new GetCompetitionEventLog(id, includePayload), TestContext.Current.CancellationToken);
+            view.IsSuccess.Should().BeTrue();
+            view.Value.Streams[0].Events.Select(e => e.RecordedAt).Should().Equal(raw.Value.Select(r => r.RecordedAt));
+            view.Value.Streams.SelectMany(s => s.Events).Should().OnlyContain(e => e.RecordedAt >= DateTimeOffset.UnixEpoch);
+        }
+    }
+
     [Fact]
     public async Task The_actor_recorded_at_append_time_appears_on_the_view_in_compact_and_full_modes()
     {

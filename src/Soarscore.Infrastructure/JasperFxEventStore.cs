@@ -161,7 +161,7 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
         // is available and meaningful here too.
         IReadOnlyList<RecordedEvent> result = [.. events
             .Where(e => e.Data is IDomainEvent)
-            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data))];
+            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data, e.Timestamp.ToUniversalTime()))];
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }
 
