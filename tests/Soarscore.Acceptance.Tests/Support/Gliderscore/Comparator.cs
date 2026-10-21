@@ -375,10 +375,10 @@ public static class Comparator
         // uncompared — a declared scope, recorded in the oracle, never a
         // silent shrink. Source rows and persisted expected scores stay
         // intact; the window only scopes what this run claims to compare.
-        var oracleUniverse = fixture.ExpectedResult.ScoredWindow is { } scoredWindow
+        var oracleUniverse = (fixture.ExpectedResult.ScoredWindow is { } scoredWindow
             ? fixture.ExpectedScores.Scores.Keys.Where(key => OracleRoundNo(key) <= scoredWindow.LastRound
                 && OracleRoundNo(key) >= scoredWindow.FirstRound)
-            : fixture.ExpectedScores.Scores.Keys;
+            : fixture.ExpectedScores.Scores.Keys).ToList();
         EnsureOracleCoverage(oracleUniverse, comparedRaw, "raw", rawMismatches);
         EnsureOracleCoverage(oracleUniverse, comparedNormalised, "normalised", normalisedMismatches);
         EnsureNoCellsOutsideWindow(fixture, comparedRaw, "raw", rawMismatches);

@@ -100,7 +100,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
 
         // And directly: every task's first metric comes back with the assumed
         // value it was published with.
-        var metrics = fetched.Value.Phases.SelectMany(p => p.Tasks).Select(t => t.Metrics[0]);
+        var metrics = fetched.Value.Phases.SelectMany(p => p.Tasks).Select(t => t.Metrics[0]).ToList();
         metrics.Should().OnlyContain(m => m.WhenNotRecorded != null);
         var publishedMetrics = WhenNotRecordedDefinition.Phases.SelectMany(p => p.Tasks).Select(t => t.Metrics[0]);
         metrics.Should().Equal(publishedMetrics);

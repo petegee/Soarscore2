@@ -322,9 +322,9 @@ public static class ParallelRunComparator
         // Null or empty declares nothing: the ales and christchurch ledgers
         // carry none, no key is parsed, and the universe is exactly as before.
         var excludedCells = ledger.Provenance.ExcludedOracleCells;
-        var comparableUniverse = excludedCells is not { Count: > 0 }
+        var comparableUniverse = (excludedCells is not { Count: > 0 }
             ? oracleUniverse
-            : oracleUniverse.Where(key => !IsDeclaredExcluded(key, excludedCells));
+            : oracleUniverse.Where(key => !IsDeclaredExcluded(key, excludedCells))).ToList();
 
         Comparator.EnsureOracleCoverage(
             comparableUniverse, comparedRaw, "raw", rawMismatches);
