@@ -2617,7 +2617,7 @@ public sealed record Competition
         // Full coverage (D4): a live member with no assignment is an
         // incomplete mapping, not a partially-applied one — the command
         // replaces whole or not at all.
-        if (liveMembers.Any(member => !spots.Any(s => s.CompetitorRef == member)))
+        if (!liveMembers.All(member => spots.Any(s => s.CompetitorRef == member)))
         {
             return Result<GroupSpotsAssigned>.Failure(
                 "assignSpots.memberMissing",
@@ -3244,7 +3244,7 @@ public sealed record Competition
             .Select(tr => AdoptedRules.Definition.Phases.SelectMany(p => p.Tasks).First(t => t.Code == tr.TaskRef))
             .ToList();
 
-        if (!tasks.Any(t => ParameterResolver.TaskReferencesParameter(t, parameterName)))
+        if (!tasks.Exists(t => ParameterResolver.TaskReferencesParameter(t, parameterName)))
         {
             var taskCodes = string.Join(", ", tasks.Select(t => $"'{t.Code}'"));
             return new Defect(

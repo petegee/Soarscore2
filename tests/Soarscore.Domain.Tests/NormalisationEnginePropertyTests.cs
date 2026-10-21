@@ -164,7 +164,7 @@ public class NormalisationEnginePropertyTests
             var group = NormalisationEngine.Normalise(
                 "G1", results.ToImmutableDictionary(), task);
 
-            return keyed.All(k => group.Results[k.Key].RawScore == results[k.Key].RawScore);
+            return keyed.TrueForAll(k => group.Results[k.Key].RawScore == results[k.Key].RawScore);
         });
     }
 
@@ -198,7 +198,7 @@ public class NormalisationEnginePropertyTests
             var group = NormalisationEngine.Normalise(
                 "G1", results.ToImmutableDictionary(), task);
 
-            return keyed.All(k => group.Results[k.Key].RawScore % t.rounding.Precision == 0m);
+            return keyed.TrueForAll(k => group.Results[k.Key].RawScore % t.rounding.Precision == 0m);
         });
     }
 
@@ -342,7 +342,7 @@ public class NormalisationEnginePropertyTests
                     .SetEquals(group.PreNormalisationScores.Keys))
                 return false;
 
-            return keyed.All(k =>
+            return keyed.TrueForAll(k =>
                 group.PreNormalisationScores[k.Key] == results[k.Key].RawScore);
         });
     }
@@ -374,7 +374,7 @@ public class NormalisationEnginePropertyTests
                     .SetEquals(group.PreNormalisationScores.Keys))
                 return false;
 
-            return keyed.All(k =>
+            return keyed.TrueForAll(k =>
                 group.PreNormalisationScores[k.Key] == group.Results[k.Key].RawScore);
         });
     }

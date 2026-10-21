@@ -674,7 +674,7 @@ public sealed class ReplayDriver(HttpClient client)
         // Fixture ordinals are pure position math over the kept rows: rounds
         // ascending RoundNo, 1-based. Needed here already — a round-scoped
         // parameter bind names the round by this ordinal.
-        var roundNosAscending = keptRows.Select(r => r.RoundNo).Distinct().OrderBy(n => n).ToList();
+        var roundNosAscending = keptRows.Select(r => r.RoundNo).Distinct().Order().ToList();
         var roundOrdinalByRoundNo = roundNosAscending
             .Select((roundNo, index) => (roundNo, ordinal: index + 1))
             .ToDictionary(pair => pair.roundNo, pair => pair.ordinal);
@@ -733,7 +733,7 @@ public sealed class ReplayDriver(HttpClient client)
             taskCodeByRoundNo[roundNo] = taskRound.TaskRef;
             var groupNosAscending = keptRows
                 .Where(r => r.RoundNo == roundNo)
-                .Select(r => r.GroupNo).Distinct().OrderBy(n => n).ToList();
+                .Select(r => r.GroupNo).Distinct().Order().ToList();
 
             for (var i = 0; i < groupNosAscending.Count; i++)
             {
@@ -812,7 +812,7 @@ public sealed class ReplayDriver(HttpClient client)
             var roundOrdinal = roundOrdinalByRoundNo[roundNo];
             var groupNosAscending = keptRows
                 .Where(r => r.RoundNo == roundNo)
-                .Select(r => r.GroupNo).Distinct().OrderBy(n => n);
+                .Select(r => r.GroupNo).Distinct().Order();
 
             // Pass 1 (trap 2) — every regular slot, group-ascending then
             // SeqNo: the prescription-only synthetic slots are NOT opened
@@ -990,7 +990,7 @@ public sealed class ReplayDriver(HttpClient client)
         var teamIds = new Dictionary<int, ScoringTeamId>();
         var protectionGroupIds = new Dictionary<int, ProtectionGroupId>();
 
-        foreach (var teamNo in teamBearing.Select(r => r.Team!.Value).Distinct().OrderBy(n => n))
+        foreach (var teamNo in teamBearing.Select(r => r.Team!.Value).Distinct().Order())
         {
             teamIds[teamNo] = await PostAsync<ScoringTeamId>(
                 "/define-scoring-team", new DefineScoringTeam(competitionId, $"Team {teamNo}"));
@@ -1046,8 +1046,7 @@ public sealed class ReplayDriver(HttpClient client)
     {
         var maxScored = fixture.ScoresRaw.Rows
             .Where(r => string.Equals(r.Updated, "True", StringComparison.OrdinalIgnoreCase))
-            .Select(r => (int?)r.RoundNo)
-            .Max() ?? throw new InvalidOperationException(
+            .Max(r => (int?)r.RoundNo) ?? throw new InvalidOperationException(
                 $"Fixture '{fixture.Slug}' declares scored-window {scoredWindow} but carries no Updated='True' "
                 + "scores-raw row to witness it against — the window names a rollup the fixture never scored.");
         if (maxScored != scoredWindow)
@@ -1074,8 +1073,7 @@ public sealed class ReplayDriver(HttpClient client)
     {
         var maxScored = fixture.ScoresRaw.Rows
             .Where(r => string.Equals(r.Updated, "True", StringComparison.OrdinalIgnoreCase))
-            .Select(r => (int?)r.RoundNo)
-            .Max() ?? throw new InvalidOperationException(
+            .Max(r => (int?)r.RoundNo) ?? throw new InvalidOperationException(
                 $"Fixture '{fixture.Slug}' declares scored window R{window.FirstRound}–R{window.LastRound} but carries "
                 + "no Updated='True' scores-raw row to witness it against — the window names a rollup the fixture never scored.");
         if (maxScored != window.LastRound)
@@ -1516,7 +1514,7 @@ public sealed class ReplayDriver(HttpClient client)
     {
         var decoded = slots.Select(s => DecodePackedMinutesSeconds(ColumnValue(row, s))).ToList();
 
-        return decoded.All(v => v == 0m)
+        return decoded.TrueForAll(v => v == 0m)
             ? null
             : [.. decoded.Select((value, index) => new SlotCapture("flightTime", value, Flight: index + 1))];
     }
@@ -1529,7 +1527,7 @@ public sealed class ReplayDriver(HttpClient client)
         var decoded = slots
             .Select(s => DecodePackedMinutesSeconds(ColumnValue(row, s)))
             .Where(v => v != 0m)
-            .OrderByDescending(v => v)
+            .OrderDescending()
             .ToList();
 
         return decoded.Count == 0

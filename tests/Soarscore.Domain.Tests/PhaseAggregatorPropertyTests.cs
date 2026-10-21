@@ -158,7 +158,7 @@ public class PhaseAggregatorPropertyTests
             var result = PhaseAggregator.Aggregate("Comp", phase, rounds, allScores);
 
             var fullSum = t.scores.Sum();
-            var bestNMinusDrops = t.scores.OrderByDescending(s => s).Take(t.roundCount - t.dropCount).Sum();
+            var bestNMinusDrops = t.scores.OrderDescending().Take(t.roundCount - t.dropCount).Sum();
 
             result.Aggregate.Should().BeLessThanOrEqualTo(fullSum);
             result.Aggregate.Should().BeGreaterThanOrEqualTo(bestNMinusDrops);
@@ -196,8 +196,8 @@ public class PhaseAggregatorPropertyTests
 
             var fullSum = t.scoresA.Sum() + t.scoresB.Sum();
             var bestNMinusDrops =
-                t.scoresA.OrderByDescending(s => s).Take(t.roundsPerTask - t.dropCount).Sum()
-                + t.scoresB.OrderByDescending(s => s).Take(t.roundsPerTask - t.dropCount).Sum();
+                t.scoresA.OrderDescending().Take(t.roundsPerTask - t.dropCount).Sum()
+                + t.scoresB.OrderDescending().Take(t.roundsPerTask - t.dropCount).Sum();
 
             result.Aggregate.Should().BeLessThanOrEqualTo(fullSum);
             result.Aggregate.Should().BeGreaterThanOrEqualTo(bestNMinusDrops);

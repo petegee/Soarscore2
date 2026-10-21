@@ -197,7 +197,7 @@ public class TaskRoundRecordingPropertyTests
                     sawSoleAnnulledEntry = true;
                 }
 
-                if (live.Any(e => e.Spec.Flights.Length == 0))
+                if (live.Exists(e => e.Spec.Flights.Length == 0))
                 {
                     sawUnflownEntry = true;
                 }
@@ -205,7 +205,7 @@ public class TaskRoundRecordingPropertyTests
 
             var recordedOracle = liveRows.Where(x => x.Live.Count > 0).Select(x => x.Index).ToHashSet();
             var flownOracle = liveRows
-                .Where(x => x.Live.Any(p => p.Spec.Flights.Length > 0))
+                .Where(x => x.Live.Exists(p => p.Spec.Flights.Length > 0))
                 .Select(x => x.Index)
                 .ToHashSet();
             var notRecordedOracle = expectedIndexes.Where(i => !recordedOracle.Contains(i)).ToList();

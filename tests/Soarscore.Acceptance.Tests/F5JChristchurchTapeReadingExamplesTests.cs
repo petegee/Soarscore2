@@ -94,7 +94,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
             .Where(r => r.Updated == "True")
             .Select(r => r.Landing)
             .Distinct()
-            .OrderBy(v => v)
+            .Order()
             .ToList();
 
         recorded.Should().BeEquivalentTo(

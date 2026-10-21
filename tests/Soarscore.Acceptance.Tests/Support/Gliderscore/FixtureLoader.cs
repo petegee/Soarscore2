@@ -46,7 +46,7 @@ public static class FixtureLoader
         var manifestBySlug = manifest.ToDictionary(e => e.Slug, StringComparer.Ordinal);
         var indexBySlug = index.ToDictionary(s => s.Slug, StringComparer.Ordinal);
 
-        foreach (var slug in indexBySlug.Keys.Union(manifestBySlug.Keys).OrderBy(s => s, StringComparer.Ordinal))
+        foreach (var slug in indexBySlug.Keys.Union(manifestBySlug.Keys).Order(StringComparer.Ordinal))
         {
             var inIndex = indexBySlug.TryGetValue(slug, out var indexRow);
             var inRegistry = manifestBySlug.TryGetValue(slug, out var entry);

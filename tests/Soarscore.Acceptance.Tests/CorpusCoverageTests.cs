@@ -82,7 +82,7 @@ public sealed partial class CorpusCoverageTests
                 .Select(p => p.Slug))
             .Where(slug => !known.Contains(slug))
             .Distinct(StringComparer.Ordinal)
-            .OrderBy(slug => slug, StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
             .ToList();
 
         orphaned.Should().BeEmpty(

@@ -173,7 +173,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         rows.Where(r => r.ReFlightNo != 0 || r.OriginalRoundNo != r.RoundNo).Should().BeEmpty(
             "a re-flight row is the draw-table widening gate (story 'Before starting' (c)) — literal draw tables must be authored first");
 
-        var roundNos = rows.Select(r => r.RoundNo).Distinct().OrderBy(n => n).ToList();
+        var roundNos = rows.Select(r => r.RoundNo).Distinct().Order().ToList();
         roundNos.Should().HaveCount(roundCount,
             $"the feature text prescribes {roundCount} rounds");
         roundNos.Should().Equal([.. Enumerable.Range(1, roundCount)],
@@ -690,7 +690,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 .Select((cell, index) => (cell, index))
                 .FirstOrDefault(p => p.cell is MarkerNoFlight or MarkerZeroUnrecorded);
 
-            var fixtureFlown = decodedSlots.Any(value => value != 0m);
+            var fixtureFlown = decodedSlots.Exists(value => value != 0m);
             var enteredFlown = entered.SlotCells.Any(cell => cell is not null && MmssPattern().IsMatch(cell));
 
             // Flown ⇔ marker, slot edition: a fixture row is unflown iff ALL its

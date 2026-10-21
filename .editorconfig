@@ -63,6 +63,21 @@ csharp_preserve_single_line_blocks = true
 resharper_trailing_comma_in_multiline_lists = true
 resharper_trailing_comma_in_singleline_lists = false
 
+# LINQ chains: after the source expression, each chained call (every Where, Select,
+# OrderBy, ...) starts on its own line, indented one level, leading with the dot.
+# Rider formatter only; existing code is not reflowed wholesale.
+# (Decided 2026-10-22.)
+resharper_wrap_chained_method_calls = chop_always
+resharper_wrap_before_first_method_call = true
+resharper_wrap_after_dot_in_method_calls = false
+
+# LINQ: a loop is not rewritten as a query just because it can be; `foreach` with
+# a body of statements reads better than a chained query, and the "partly
+# convertible" variant has no clean target. Rider inspections only.
+# (Decided 2026-10-22.)
+resharper_loop_can_be_converted_to_query_highlighting = none
+resharper_loop_can_be_partly_converted_to_query_highlighting = none
+
 # ---------------------------------------------------------------------------
 # Language style (settled)
 # ---------------------------------------------------------------------------
@@ -170,6 +185,12 @@ dotnet_diagnostic.MA0007.severity = none
 # `SearchAsync(null, null, ct)` are the house style; naming every literal argument
 # would lengthen about 570 calls for little gain. (Decided 2026-10-22.)
 dotnet_diagnostic.MA0003.severity = none
+
+# MA0031 Optimize Enumerable.Count() usage: `Distinct().Count() != n` and
+# `Count() > 1` read as what they mean; `Take(n + 1).Count()` and `Skip(1).Any()`
+# are micro-optimisations that obscure the intent on collections this small.
+# (Decided 2026-10-22.)
+dotnet_diagnostic.MA0031.severity = none
 
 # S3358 Nested ternaries are banned; use if/switch. (Decided 2026-10-21.)
 dotnet_diagnostic.S3358.severity = warning

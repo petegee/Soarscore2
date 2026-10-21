@@ -142,7 +142,7 @@ public class GroupSpotsPropertyTests
         && spots.Select(s => s.CompetitorRef).Distinct().Count() == spots.Count
         && spots.All(s => s.Spot >= 1)
         && spots.Select(s => s.Spot).Distinct().Count() == spots.Count
-        && live.All(member => spots.Any(s => s.CompetitorRef == member));
+        && live.TrueForAll(member => spots.Any(s => s.CompetitorRef == member));
 
     /// <summary>A full would-be-valid mapping over the live members, as-given order scrambled by the permutation, distinct positive (SpotBase-offset, so sometimes non-contiguous) spots.</summary>
     private static List<GroupSpot> Mapping(List<CompetitorId> live, int[] perm, int spotBase) =>

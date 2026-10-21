@@ -66,7 +66,7 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         var full = await handler.HandleAsync(new GetCompetitionEventLog(competitionId, IncludePayload: true), TestContext.Current.CancellationToken);
         var events = full.Value.Streams.SelectMany(s => s.Events).ToList();
         events.Should().OnlyContain(e => e.Payload != null);
-        events.All(e => e.Payload!.Value.GetProperty("$kind").GetString() == e.Name).Should().BeTrue();
+        events.TrueForAll(e => e.Payload!.Value.GetProperty("$kind").GetString() == e.Name).Should().BeTrue();
     }
 
     // WI-5: the append-time actor surfaces per event on the endpoint view, on

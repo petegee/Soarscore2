@@ -196,7 +196,7 @@ public class GetCompetitionEventLogHandlerTests
         result.IsSuccess.Should().BeTrue();
         var everyEvent = result.Value.Streams.SelectMany(s => s.Events).ToList();
         everyEvent.Should().OnlyContain(e => e.Payload != null);
-        everyEvent.All(e =>
+        everyEvent.TrueForAll(e =>
         {
             var kind = e.Payload!.Value.GetProperty("$kind");
             return kind.GetString() == e.Name;

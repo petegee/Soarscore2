@@ -117,7 +117,7 @@ public class RankingEnginePropertyTests
         ImmutableArray<Entry> entries, ImmutableArray<TieBreakDirective> policy)
     {
         var active = entries.Where(e => !e.Disqualified)
-            .OrderBy(s => s, Comparer<Entry>.Create((a, b) => CompareExpected(a, b, policy)))
+            .Order(Comparer<Entry>.Create((a, b) => CompareExpected(a, b, policy)))
             .ToList();
 
         var placings = new Dictionary<string, int>();
@@ -144,7 +144,7 @@ public class RankingEnginePropertyTests
         ImmutableArray<Entry> entries, ImmutableArray<TieBreakDirective> policy)
     {
         var active = entries.Where(e => !e.Disqualified)
-            .OrderBy(s => s, Comparer<Entry>.Create((a, b) => CompareExpected(a, b, policy)))
+            .Order(Comparer<Entry>.Create((a, b) => CompareExpected(a, b, policy)))
             .ToList();
 
         var groups = new List<IReadOnlyList<Entry>>();
@@ -234,8 +234,8 @@ public class RankingEnginePropertyTests
                 halt.Should().NotBeNull();
                 group.Directive.Should().Be(halt);
                 group.CompetitorRefs.Should().BeEquivalentTo(
-                    groups.First(g => g.Select(m => m.Ref).OrderBy(r => r).SequenceEqual(
-                            group.CompetitorRefs.OrderBy(r => r)))
+                    groups.First(g => g.Select(m => m.Ref).Order().SequenceEqual(
+                            group.CompetitorRefs.Order()))
                         .Select(m => m.Ref));
                 group.CompetitorRefs.Select(r => result.Placings[r]).Distinct().Should().HaveCount(1);
             }

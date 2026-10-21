@@ -632,7 +632,7 @@ public class ScoringServicePropertyTests
         {
             var list = records.ToList();
 
-            var expectedDisqualified = list.Any(r => r.InfractionType == "grossMisconduct");
+            var expectedDisqualified = list.Exists(r => r.InfractionType == "grossMisconduct");
             var entryDeduct = 100m * list.Count(r => r is ("lateLanding", PenaltyScope.Entry));
             var aggregateDeduct = 100m * list.Count(r => r is ("lateLanding", PenaltyScope.Competition));
 

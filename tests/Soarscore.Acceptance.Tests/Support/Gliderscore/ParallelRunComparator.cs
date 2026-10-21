@@ -441,7 +441,7 @@ public static class ParallelRunComparator
         var groupByGroupId = outcome.GroupIdByRoundAndGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.OrderBy(n => n))
+        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
         {
             var views = await Comparator.GetAsync<IReadOnlyList<GroupScoreView>>(
                 client,
@@ -765,7 +765,7 @@ public static class ParallelRunComparator
 
             foreach (var (parameter, value) in actual)
             {
-                if (!ledger.Provenance.ParameterBindings.Any(b => b.Parameter == parameter))
+                if (ledger.Provenance.ParameterBindings.All(b => b.Parameter != parameter))
                 {
                     breaks.Add(
                         $"the run bound '{parameter}' = {value} but the ledger's provenance block names no "

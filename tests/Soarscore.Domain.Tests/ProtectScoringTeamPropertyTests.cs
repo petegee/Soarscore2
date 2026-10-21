@@ -398,10 +398,10 @@ public class ProtectScoringTeamPropertyTests
             var expected = competition.ScoringTeamMemberships
                 .Where(m => m.TeamRef == teamRef)
                 .Select(m => m.CompetitorRef)
-                .Where(id => competition.Competitors.Any(c => c.Id == id && c.WithdrawnAt is not null))
-                .Where(id => !groupMembers.Contains(id))
+                .Where(id => competition.Competitors.Any(c => c.Id == id && c.WithdrawnAt is not null)
+                    && !groupMembers.Contains(id))
                 .Select(id => id.Value)
-                .OrderBy(id => id)
+                .Order()
                 .ToImmutableArray();
 
             AdvisoryCodes(press.Advisories)

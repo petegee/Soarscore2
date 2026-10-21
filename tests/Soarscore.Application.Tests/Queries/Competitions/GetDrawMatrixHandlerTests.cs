@@ -289,7 +289,7 @@ public class GetDrawMatrixHandlerTests
         view.Distribution.Select(entry => entry.Meetings)
             .Should().Equal(Enumerable.Range(0, view.MaxMeetings + 1));
         view.Distribution.Sum(entry => entry.Count).Should().Be(15);
-        view.Distribution.Select(entry => entry.Meetings * entry.Count).Sum()
+        view.Distribution.Sum(entry => entry.Meetings * entry.Count)
             .Should().Be(view.Entries.Sum(e => e.Count));
     }
 

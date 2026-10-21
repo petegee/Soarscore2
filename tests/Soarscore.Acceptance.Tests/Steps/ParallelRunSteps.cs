@@ -239,14 +239,14 @@ public sealed class ParallelRunSteps
             + "entries is an uncurated run.");
 
         rankingComputed
-            .Where(mismatch => !rankingEntries.Any(entry => entry.Covers(mismatch)))
+            .Where(mismatch => !rankingEntries.Exists(entry => entry.Covers(mismatch)))
             .Should().BeEmpty(
                 "every computed ranking mismatch must be covered by a triaged per-pilot ranking entry — "
                 + "an uncovered placing is a re-triage or a kind-3 escalation, never a ledger edit."
                 + $"{Environment.NewLine}{runReport.Render()}");
 
         rankingEntries
-            .Where(entry => !rankingComputed.Any(mismatch => entry.Covers(mismatch)))
+            .Where(entry => !rankingComputed.Exists(mismatch => entry.Covers(mismatch)))
             .Should().BeEmpty(
                 "every triaged per-pilot ranking entry must be witnessed — a triaged placing that fails to "
                 + "appear FAILS the scenario."
@@ -275,7 +275,7 @@ public sealed class ParallelRunSteps
             .ToList();
 
         teamsComputed
-            .Where(mismatch => !teamsEntries.Any(entry => entry.Covers(mismatch)))
+            .Where(mismatch => !teamsEntries.Exists(entry => entry.Covers(mismatch)))
             .Should().BeEmpty(
                 "every computed teams mismatch must be covered by a triaged per-team entry — "
                 + "an uncovered team total, place or contributor is a re-triage or a kind-3 escalation, "
@@ -283,7 +283,7 @@ public sealed class ParallelRunSteps
                 + $"{Environment.NewLine}{runReport.Render()}");
 
         teamsEntries
-            .Where(entry => !teamsComputed.Any(mismatch => entry.Covers(mismatch)))
+            .Where(entry => !teamsComputed.Exists(mismatch => entry.Covers(mismatch)))
             .Should().BeEmpty(
                 "every triaged per-team entry must be witnessed — a triaged team total that fails to "
                 + "appear FAILS the scenario."

@@ -378,8 +378,8 @@ public static class CorpusReplayRegistry
             (value) => $"{value.Instrument}/{value.TapeFileName}",
             "parallelRun.landingInstrument", path);
 
-        var fallbackSkips = FallbackSkipParityRoundBinds.OrderBy(s => s).ToList();
-        var resolvedSkips = resolved.SkipParityBinds.OrderBy(s => s).ToList();
+        var fallbackSkips = FallbackSkipParityRoundBinds.Order().ToList();
+        var resolvedSkips = resolved.SkipParityBinds.Order().ToList();
 
         if (!fallbackSkips.SequenceEqual(resolvedSkips))
         {
@@ -401,7 +401,7 @@ public static class CorpusReplayRegistry
             .Where(slug => !expected.TryGetValue(slug, out var want)
                 || !actual.TryGetValue(slug, out var got)
                 || render(want) != render(got))
-            .OrderBy(slug => slug)
+            .Order()
             .Select(slug =>
             {
                 var want = expected.TryGetValue(slug, out var w) ? render(w) : "<absent>";

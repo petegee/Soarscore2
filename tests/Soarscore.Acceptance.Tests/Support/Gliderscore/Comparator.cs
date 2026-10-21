@@ -461,8 +461,8 @@ public static class Comparator
         // applicability is validated as scope breaks below.
         var preSubtraction = rawMismatches.Concat(normalisedMismatches).Concat(rankingMismatches).ToList();
         var unwitnessed = fixture.Divergences
-            .Where(d => d.KindNormalized is not "unsupportedComparison")
-            .Where(d => !preSubtraction.Any(m => LedgerWitnesses(d, m)))
+            .Where(d => d.KindNormalized is not "unsupportedComparison"
+                && !preSubtraction.Exists(m => LedgerWitnesses(d, m)))
             .ToList();
 
         var scopeBreaks = CheckLedgerScope(fixture, teamsCompared);
@@ -618,7 +618,7 @@ public static class Comparator
         // prescribes a different task each round); cache per round number.
         var resolvedTaskByRoundNo = new Dictionary<int, ResolvedTask>();
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.OrderBy(n => n))
+        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
         {
             var taskDef = classDef.Phases[outcome.PhaseOrdinal]
                 .Tasks.Single(t => t.Code == outcome.TaskCodeByRoundNo[roundNo]);
@@ -817,7 +817,7 @@ public static class Comparator
         var groupByGroupId = outcome.GroupIdByRoundAndGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.OrderBy(n => n))
+        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
         {
             var views = await GetAsync<IReadOnlyList<GroupScoreView>>(
                 client,
@@ -870,7 +870,7 @@ public static class Comparator
                         cellsByCompetitor[result.CompetitorRef] = cells = [];
                     }
 
-                    if (cells.Any(c => c.RoundOrdinal == cell.RoundOrdinal && c.TaskOrdinal == cell.TaskOrdinal))
+                    if (cells.Exists(c => c.RoundOrdinal == cell.RoundOrdinal && c.TaskOrdinal == cell.TaskOrdinal))
                     {
                         throw new InvalidOperationException(
                             $"Fixture '{fixture.Slug}': pilot {pilotNo} has two normalised cells for destination "
@@ -1310,8 +1310,8 @@ public static class Comparator
                     + "a round discard is not a task discard."));
             }
 
-            var oursRounds = ours.DiscardedRounds.OrderBy(n => n).ToList();
-            var expectedRounds = expected.DroppedRounds.OrderBy(n => n).ToList();
+            var oursRounds = ours.DiscardedRounds.Order().ToList();
+            var expectedRounds = expected.DroppedRounds.Order().ToList();
 
             if (!oursRounds.SequenceEqual(expectedRounds))
             {
@@ -1360,7 +1360,7 @@ public static class Comparator
             {
                 mismatches.Add(new GrainMismatch(
                     "discard", pilotNo, 0, 0, null, null,
-                    $"we dropped [{string.Join(", ", ours.DiscardedRounds.OrderBy(n => n))}] for pilot {pilotNo} "
+                    $"we dropped [{string.Join(", ", ours.DiscardedRounds.Order())}] for pilot {pilotNo} "
                     + "but the oracle declares no discards for them — an undeclared drop is a defect, never a pass."));
             }
         }
@@ -1475,7 +1475,7 @@ public static class Comparator
         var groupByGroupId = outcome.GroupIdByRoundAndGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.OrderBy(n => n))
+        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
         {
             var views = await GetAsync<IReadOnlyList<GroupScoreView>>(
                 client,
@@ -1504,7 +1504,7 @@ public static class Comparator
                         cellsByCompetitor[result.CompetitorRef] = cells = [];
                     }
 
-                    if (cells.Any(c => c.RoundOrdinal == cell.RoundOrdinal && c.TaskOrdinal == cell.TaskOrdinal))
+                    if (cells.Exists(c => c.RoundOrdinal == cell.RoundOrdinal && c.TaskOrdinal == cell.TaskOrdinal))
                     {
                         throw new InvalidOperationException(
                             $"Competition {outcome.CompetitionId.Value}: pilot {pilotNo} has two normalised cells for "
@@ -1638,7 +1638,7 @@ public static class Comparator
                 competitorRef,
                 cells.Sum(c => c.Score),
                 droppedSum,
-                [.. droppedRoundNos.Distinct().OrderBy(n => n)],
+                [.. droppedRoundNos.Distinct().Order()],
                 droppedCells,
                 phaseScores.Aggregate,
                 applied.Deduction,

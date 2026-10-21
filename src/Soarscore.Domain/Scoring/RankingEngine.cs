@@ -204,7 +204,7 @@ public static class RankingEngine
         }
 
         var ranked = active
-            .OrderBy(s => s, Comparer<FinalCompetitorScore>.Create(Compare))
+            .Order(Comparer<FinalCompetitorScore>.Create(Compare))
             .ToList();
 
         // 3. Assign placings with ties — the same skip-ahead loop as always.

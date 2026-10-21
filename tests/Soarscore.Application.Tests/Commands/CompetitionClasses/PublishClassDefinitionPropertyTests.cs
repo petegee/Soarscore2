@@ -34,7 +34,7 @@ public class PublishClassDefinitionPropertyTests
 
             var streamId = ClassDefinitionStreamId.From(expectedHash);
 
-            return results.All(r => r.IsSuccess && r.Value == expectedHash)
+            return results.TrueForAll(r => r.IsSuccess && r.Value == expectedHash)
                 && eventStore.Streams[streamId].Count == 1;
         });
     }

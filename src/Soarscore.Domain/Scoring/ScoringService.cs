@@ -856,10 +856,10 @@ public static class ScoringService
         }
 
         var map = competitionPenalties
-            .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
-            .Where(p => defLookup.TryGetValue(p.InfractionType, out var def) && CarriesZeroEffect(def))
-            .Where(p => p.TaskRound == coordinate)
-            .Where(p => p.CompetitorRef is not null)
+            .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
+                && defLookup.TryGetValue(p.InfractionType, out var def) && CarriesZeroEffect(def)
+                && p.TaskRound == coordinate
+                && p.CompetitorRef is not null)
             .GroupBy(p => p.CompetitorRef!.Value.ToString())
             .ToImmutableDictionary(
                 g => g.Key,
