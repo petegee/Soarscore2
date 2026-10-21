@@ -159,6 +159,12 @@ dotnet_diagnostic.MA0008.severity = none
 dotnet_diagnostic.MA0006.severity = none
 dotnet_diagnostic.MA0002.severity = none
 
+# MA0007 Add comma after the last value: duplicates Rider's own trailing-comma
+# inspection (see resharper_trailing_comma_in_multiline_lists above) and, on a
+# multi-line `[.. xs.Select(..)]` spread, asks for a comma inside the closing
+# bracket that nobody writes. (Decided 2026-10-22.)
+dotnet_diagnostic.MA0007.severity = none
+
 # S3358 Nested ternaries are banned; use if/switch. (Decided 2026-10-21.)
 dotnet_diagnostic.S3358.severity = warning
 
