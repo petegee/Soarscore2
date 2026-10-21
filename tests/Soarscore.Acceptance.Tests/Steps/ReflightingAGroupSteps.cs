@@ -263,7 +263,7 @@ public sealed class ReflightingAGroupSteps
         this.refusedAppend.Should().NotBeNull();
         this.refusedAppend!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await this.refusedAppend.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.refusedAppend.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
         problem.Should().NotBeNull();
         problem.Title.Should().Be("appendReflightGroup.groupTooSmall");
         problem.Detail.Should().Contain($"at least {minimum} members");

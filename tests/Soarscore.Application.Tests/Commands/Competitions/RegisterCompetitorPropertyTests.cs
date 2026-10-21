@@ -45,7 +45,7 @@ public class RegisterCompetitorPropertyTests
         var created = new CompetitionCreated(
             id, "Field Property Test Comp", "Nowhere", new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15),
             "1.0.0", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return id;
     }
 
@@ -53,7 +53,7 @@ public class RegisterCompetitorPropertyTests
     {
         var id = PersonId.New();
         var registered = new PersonRegistered(id, "Pilot", new ContactDetails { Email = $"{id.Value}@example.com" }, null, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [registered]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [registered], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return id;
     }
 

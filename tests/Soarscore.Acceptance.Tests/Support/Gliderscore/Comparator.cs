@@ -2264,7 +2264,7 @@ public static class Comparator
 
     internal static async Task<Competition> LoadCompetitionAsync(IEventStore eventStore, ReplayOutcome outcome)
     {
-        var read = await eventStore.ReadStreamAsync(outcome.CompetitionId.Value, 0);
+        var read = await eventStore.ReadStreamAsync(outcome.CompetitionId.Value, 0, Xunit.TestContext.Current.CancellationToken);
 
         if (read.IsFailure)
         {
@@ -2281,7 +2281,7 @@ public static class Comparator
 
         foreach (var entryId in outcome.EntryIdBySlot.Values.Distinct())
         {
-            var read = await eventStore.ReadStreamAsync(entryId.Value, 0);
+            var read = await eventStore.ReadStreamAsync(entryId.Value, 0, Xunit.TestContext.Current.CancellationToken);
 
             if (read.IsFailure)
             {
@@ -2297,8 +2297,8 @@ public static class Comparator
 
     internal static async Task<T> GetAsync<T>(HttpClient client, string url)
     {
-        using var response = await client.GetAsync(new Uri(url, UriKind.RelativeOrAbsolute));
-        var body = await response.Content.ReadAsStringAsync();
+        using var response = await client.GetAsync(new Uri(url, UriKind.RelativeOrAbsolute), Xunit.TestContext.Current.CancellationToken);
+        var body = await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {

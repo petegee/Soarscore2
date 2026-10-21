@@ -93,7 +93,7 @@ public static class AcceptanceFixture
             return;
         }
 
-        await InitGate.WaitAsync();
+        await InitGate.WaitAsync(Xunit.TestContext.Current.CancellationToken);
 
         try
         {
@@ -132,7 +132,7 @@ public static class AcceptanceFixture
         if (store == SoarscoreStore.Postgres)
         {
             Container = new PostgreSqlBuilder("postgres:16-alpine").Build();
-            await Container.StartAsync();
+            await Container.StartAsync(Xunit.TestContext.Current.CancellationToken);
             connectionString = Container.GetConnectionString();
         }
         else

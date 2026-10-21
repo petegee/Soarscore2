@@ -147,8 +147,7 @@ public class FinaliseCompetitionTeamCaptureTests
             entryEvents.Add(captured.Value);
             entry = entry.Apply(captured.Value);
 
-            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
-                .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents, TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
             entryQuery.Seed(new EntrySummary(
                 entry.Id, competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,
@@ -161,8 +160,7 @@ public class FinaliseCompetitionTeamCaptureTests
         completed.IsSuccess.Should().BeTrue();
         competitionEvents.Add(completed.Value);
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
-            .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents, TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         return (store, entryQuery, competitionId, teamId, competitors.MoveToImmutable());
     }

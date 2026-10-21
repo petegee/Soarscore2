@@ -51,7 +51,7 @@ public class ScoreTeamStandingsHandlerTests
         var created = new CompetitionCreated(
             id, "Teams Comp 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", AdoptedRulesFor(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -161,15 +161,14 @@ public class ScoreTeamStandingsHandlerTests
             entryEvents.Add(captured.Value);
             entry = entry.Apply(captured.Value);
 
-            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
-                .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+            store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents, TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
             entryQuery.Seed(new EntrySummary(
                 entry.Id, competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,
                 group.Id, competitors[i], ReflightRole.Original));
         }
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents, TestContext.Current.CancellationToken)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         return (store, entryQuery, competitionId, teamId, competitors.MoveToImmutable());
@@ -193,7 +192,7 @@ public class ScoreTeamStandingsHandlerTests
         var version = store.Streams[competitionId.Value].Count;
         store.AppendAsync(
                 competitionId.Value, ExpectedVersion.Exact(version), TestActor.Value,
-                [new TaskRoundCompleted(PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, Now)])
+                [new TaskRoundCompleted(PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, Now)], TestContext.Current.CancellationToken)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
     }
 

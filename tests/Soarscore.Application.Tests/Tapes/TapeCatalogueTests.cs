@@ -121,7 +121,7 @@ public sealed class TapeCatalogueTests
     {
         var missing = Path.Combine(Path.GetTempPath(), "soarscore-no-such-tapes-" + Guid.NewGuid().ToString("N"));
 
-        var load = () => TapeCatalogueLoader.LoadAsync(missing);
+        var load = () => TapeCatalogueLoader.LoadAsync(missing, TestContext.Current.CancellationToken);
 
         (await load.Should().ThrowAsync<DirectoryNotFoundException>())
             .WithMessage("*" + missing + "*");

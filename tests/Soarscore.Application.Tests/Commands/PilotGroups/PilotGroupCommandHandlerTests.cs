@@ -82,11 +82,9 @@ public class PilotGroupCommandHandlerTests
     private static PersonId SeedPerson(Fixture f, string? email = null)
     {
         var id = PersonId.New();
-        f.Store.AppendAsync(
-            id.Value,
+        f.Store.AppendAsync(id.Value,
             ExpectedVersion.NoStream, TestActor.Value,
-            [new PersonRegistered(id, "Pilot", new ContactDetails { Email = email ?? $"{id.Value}@example.com" }, null, Now)])
-            .GetAwaiter().GetResult();
+            [new PersonRegistered(id, "Pilot", new ContactDetails { Email = email ?? $"{id.Value}@example.com" }, null, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         var summary = new PersonSummary(id, "Pilot", email ?? $"{id.Value}@example.com", null, null, null, []);
         f.People.Seed(summary);
         return id;
@@ -95,11 +93,9 @@ public class PilotGroupCommandHandlerTests
     private static PilotGroupId SeedGroup(Fixture f, string name, params PersonId[] members)
     {
         var id = PilotGroupId.New();
-        f.Store.AppendAsync(
-            id.Value,
+        f.Store.AppendAsync(id.Value,
             ExpectedVersion.NoStream, TestActor.Value,
-            [new PilotGroupCreated(id, f.Owner, name, members, Now)])
-            .GetAwaiter().GetResult();
+            [new PilotGroupCreated(id, f.Owner, name, members, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         f.People.SeedPilotGroup(new PilotGroupSummary(id, f.Owner, name, members));
         return id;
     }

@@ -64,7 +64,7 @@ public static class AuthAcceptanceFixture
             return;
         }
 
-        await InitGate.WaitAsync();
+        await InitGate.WaitAsync(Xunit.TestContext.Current.CancellationToken);
 
         try
         {
@@ -103,7 +103,7 @@ public static class AuthAcceptanceFixture
             // that container is private to its class and its lifetime, and the
             // auth store must outlive no scenario the none-mode store does not.
             Container = new PostgreSqlBuilder("postgres:16-alpine").Build();
-            await Container.StartAsync();
+            await Container.StartAsync(Xunit.TestContext.Current.CancellationToken);
             connectionString = Container.GetConnectionString();
         }
         else

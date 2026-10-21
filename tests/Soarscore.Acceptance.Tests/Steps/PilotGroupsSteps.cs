@@ -205,7 +205,7 @@ public sealed class PilotGroupsSteps
     public async Task ThenTheCompetitionPayloadContainsNoGroupReference()
     {
         var body = await (await AuthApi.GetAsync(PeteToken, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute)))
-            .Content.ReadAsStringAsync();
+            .Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken);
 
         // The engine-agnostic pin (WI-8): the created competition records
         // only chosen persons, never which group aided the pick. No phase is

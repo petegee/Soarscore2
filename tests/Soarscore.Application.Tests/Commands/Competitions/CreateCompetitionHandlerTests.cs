@@ -36,7 +36,7 @@ public class CreateCompetitionHandlerTests
 
         var store = new FakeEventStore();
         var published = new ClassDefinitionPublished(hash, definition, Now);
-        store.AppendAsync(streamId, ExpectedVersion.NoStream, TestActor.Value, [published]).GetAwaiter().GetResult();
+        store.AppendAsync(streamId, ExpectedVersion.NoStream, TestActor.Value, [published], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         return (store, hash, definition);
     }

@@ -46,7 +46,7 @@ public class GetTeamRostersHandlerTests
                 SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         return new Wired(
             store,
@@ -69,9 +69,8 @@ public class GetTeamRostersHandlerTests
             CompetitorNumber = store.Streams[competitionId.Value].Count,
             RegisteredAt = Now,
         };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
-            [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
+            [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return competitor.Id;
     }
 

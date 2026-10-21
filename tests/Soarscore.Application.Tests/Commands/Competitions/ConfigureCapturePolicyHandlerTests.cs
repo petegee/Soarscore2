@@ -30,7 +30,7 @@ public class ConfigureCapturePolicyHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id, new FakePeopleQuery());
     }
 
@@ -47,7 +47,7 @@ public class ConfigureCapturePolicyHandlerTests
         new(PersonId.New(), "Tama Pilot", "tama@example.org", null, null, null, []);
 
     private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        [.. store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event)];
+        [.. store.ReadStreamAsync(streamId, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult().Value.Select(r => r.Event)];
 
     private static ConfigureCapturePolicyHandler Handler(FakeEventStore store, FakePeopleQuery people) =>
         new(store, people, new FakeClock(Now), TestActor.CurrentUser);

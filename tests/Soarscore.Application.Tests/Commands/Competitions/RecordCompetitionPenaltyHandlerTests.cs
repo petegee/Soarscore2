@@ -41,7 +41,7 @@ public class RecordCompetitionPenaltyHandlerTests
             competitionId, "Club Champs 2026", "Auckland",
             new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var competitor = new Competitor
         {
@@ -50,16 +50,13 @@ public class RecordCompetitionPenaltyHandlerTests
             CompetitorNumber = 1,
             RegisteredAt = Now,
         };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var group = new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [competitor.Id] };
         var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = "A", Groups = [group] };
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
-            [new PhaseDrawn(0, PhaseType.Preliminary, new Draw { CreatedAt = Now, Status = "drawn" }, [round], Now)])
-            .GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
+            [new PhaseDrawn(0, PhaseType.Preliminary, new Draw { CreatedAt = Now, Status = "drawn" }, [round], Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         return (store, competitionId, competitor.Id);
     }

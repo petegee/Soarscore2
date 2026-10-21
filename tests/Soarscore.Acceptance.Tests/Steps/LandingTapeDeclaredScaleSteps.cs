@@ -483,7 +483,7 @@ public sealed class LandingTapeDeclaredScaleSteps
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)
     {
-        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         return document.RootElement.GetProperty("title").GetString()!;
     }
 }

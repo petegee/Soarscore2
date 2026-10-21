@@ -35,7 +35,7 @@ public class WithdrawCompetitorHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -48,8 +48,7 @@ public class WithdrawCompetitorHandlerTests
             CompetitorNumber = 1,
             RegisteredAt = Now,
         };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return competitor.Id;
     }
 

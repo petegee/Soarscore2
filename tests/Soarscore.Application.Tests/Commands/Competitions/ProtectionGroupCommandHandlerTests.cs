@@ -39,13 +39,13 @@ public class ProtectionGroupCommandHandlerTests
                 SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id);
     }
 
     private static CompetitorId SeedRegisteredCompetitor(FakeEventStore store, CompetitionId competitionId)
     {
-        var read = store.ReadStreamAsync(competitionId.Value, 0).GetAwaiter().GetResult();
+        var read = store.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         var competitor = new Competitor
         {
             Id = CompetitorId.New(),
@@ -53,17 +53,14 @@ public class ProtectionGroupCommandHandlerTests
             CompetitorNumber = read.Value.Count,
             RegisteredAt = Now,
         };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [new CompetitorRegistered(competitor, Now)])
-            .GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return competitor.Id;
     }
 
     private static void SeedWithdrawnCompetitor(FakeEventStore store, CompetitionId competitionId, CompetitorId competitorId)
     {
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
-            [new CompetitorWithdrawn(competitorId, Now)]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
+            [new CompetitorWithdrawn(competitorId, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
     }
 
     private static async Task<ProtectionGroupId> SeedProtectionGroup(FakeEventStore store, CompetitionId competitionId, string name)
@@ -82,14 +79,13 @@ public class ProtectionGroupCommandHandlerTests
         SeedRegisteredCompetitor(store, competitionId);
         SeedRegisteredCompetitor(store, competitionId);
 
-        var read = store.ReadStreamAsync(competitionId.Value, 0).GetAwaiter().GetResult();
+        var read = store.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         var competition = read.Value.Select(r => r.Event).Aggregate(
             (Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
 
         var drawn = competition.DrawPhase(1, [], Now);
         drawn.IsSuccess.Should().BeTrue();
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [drawn.Value]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [drawn.Value], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
     }
 
     // ------------------------------------------------------ DefineProtectionGroup

@@ -26,7 +26,7 @@ public class AnnulEntryHandlerTests
         var entryId = EntryId.New();
         var opened = new EntryOpened(
             entryId, CompetitionId.New(), 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original, Now);
-        store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value, [opened]).GetAwaiter().GetResult();
+        store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, entryId);
     }
 

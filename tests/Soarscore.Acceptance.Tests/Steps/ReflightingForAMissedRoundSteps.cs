@@ -279,7 +279,7 @@ public sealed class ReflightingForAMissedRoundSteps
         this.refusedResponse.Should().NotBeNull();
         this.refusedResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await this.refusedResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.refusedResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
         problem.Should().NotBeNull();
         problem.Title.Should().Be(expectedCode);
     }

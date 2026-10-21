@@ -86,8 +86,7 @@ public class TaskRoundRecordingHandlerTests
 
         var group = competition.Phases[PhaseOrdinal].Rounds[0].TaskRounds[0].Groups.Single();
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
-            .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents, TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         var taskDefinition = definition.Phases[0].Tasks[0];
 
@@ -111,7 +110,7 @@ public class TaskRoundRecordingHandlerTests
             entry = entry.Apply(captured.Value);
         }
 
-        store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
+        store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents, TestContext.Current.CancellationToken)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         var entryQuery = new FakeEntryQuery();

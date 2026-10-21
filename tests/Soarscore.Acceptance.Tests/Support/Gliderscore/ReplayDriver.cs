@@ -1814,8 +1814,8 @@ public sealed class ReplayDriver(HttpClient client)
     {
         this.commandsIssued++;
 
-        using var response = await client.PostAsJsonAsync(path, command, ApiClient.Options);
-        var body = await response.Content.ReadAsStringAsync();
+        using var response = await client.PostAsJsonAsync(path, command, ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
+        var body = await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {

@@ -46,29 +46,26 @@ public class TapeCaptureHandlerTests
         var created = new CompetitionCreated(
             competitionId, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var competitor = new Competitor { Id = CompetitorId.New(), PersonRef = PersonId.New(), CompetitorNumber = 1, RegisteredAt = Now };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var groupRef = GroupId.New();
         var group = new Group { Id = groupRef, Ordinal = 1, CompetitorRefs = [competitor.Id] };
         var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = "D", Groups = [group] };
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
-            [new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now), new DrawAccepted(0, Now)])
-            .GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(2), TestActor.Value,
+            [new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now), new DrawAccepted(0, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var competitionEvents = store.Streams[competitionId.Value];
         var competition = competitionEvents.Aggregate((Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
         var opened = competition.OpenEntry(EntryId.New(), 0, 1, 1, groupRef, competitor.Id, ReflightRole.Original, Now).Value;
-        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened]).GetAwaiter().GetResult();
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var flightOpened = new FlightOpened(1, Now.AddMinutes(1));
-        store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value, [flightOpened]).GetAwaiter().GetResult();
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value, [flightOpened], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         return (store, competitionId, opened.Id);
     }

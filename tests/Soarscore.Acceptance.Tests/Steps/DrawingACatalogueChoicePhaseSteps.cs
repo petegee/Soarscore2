@@ -95,7 +95,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
         this.drawResponse.Should().NotBeNull();
         this.drawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await this.drawResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.drawResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
         problem.Should().NotBeNull();
         problem.Title.Should().Be("drawPhase.taskSelectionNotDistinct");
         problem.Detail.Should().Contain("different task every round");

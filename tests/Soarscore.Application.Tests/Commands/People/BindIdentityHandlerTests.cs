@@ -26,12 +26,12 @@ public class BindIdentityHandlerTests
         store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value,
         [
             new PersonRegistered(id, "Field Clock Rig", new ContactDetails { Email = "rig@example.org" }, null, Now),
-        ]).GetAwaiter().GetResult();
+        ], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id);
     }
 
     private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        [.. store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event)];
+        [.. store.ReadStreamAsync(streamId, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult().Value.Select(r => r.Event)];
 
     [Fact]
     public async Task Binding_an_identity_appends_IdentityLinked_at_the_next_version()

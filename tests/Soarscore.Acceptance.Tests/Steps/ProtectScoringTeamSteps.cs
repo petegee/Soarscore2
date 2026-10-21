@@ -157,7 +157,7 @@ public sealed class ProtectScoringTeamSteps
     [Then("^the competition read carries the link to the scoring team$")]
     public async Task ThenTheCompetitionReadCarriesTheLinkToTheScoringTeam()
     {
-        var response = await Client.GetAsync(new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var response = await Client.GetAsync(new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute), TestContext.Current.CancellationToken);
         response.IsSuccessStatusCode.Should().BeTrue();
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
@@ -251,7 +251,7 @@ public sealed class ProtectScoringTeamSteps
     [Then("^the openapi document publishes the protect-scoring-team command$")]
     public static async Task ThenTheOpenApiDocumentPublishesTheProtectScoringTeamCommand()
     {
-        var response = await Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute));
+        var response = await Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute), TestContext.Current.CancellationToken);
         response.IsSuccessStatusCode.Should().BeTrue("the in-box OpenAPI document must serve");
         var document = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 

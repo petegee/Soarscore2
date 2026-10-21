@@ -309,7 +309,7 @@ public sealed class ResolvingATieBreakSteps
         this.refusedOutcome.Should().NotBeNull();
         this.refusedOutcome!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await this.refusedOutcome.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.refusedOutcome.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
         problem.Should().NotBeNull();
         problem.Title.Should().Be(code);
     }
@@ -337,8 +337,7 @@ public sealed class ResolvingATieBreakSteps
     [Then("^the tie-break leaderboard computes$")]
     public async Task ThenTheTieBreakLeaderboardComputes()
     {
-        var response = await Client.GetAsync(
-            new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var response = await Client.GetAsync(new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute), Xunit.TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 

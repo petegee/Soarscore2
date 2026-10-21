@@ -57,7 +57,7 @@ public class DispatcherTests
     {
         Dispatcher dispatcher = new(new FakeServiceProvider([]));
 
-        await FluentActions.Awaiting(() => dispatcher.SendAsync(new Echo("hello")))
+        await FluentActions.Awaiting(() => dispatcher.SendAsync(new Echo("hello"), TestContext.Current.CancellationToken))
             .Should().ThrowAsync<InvalidOperationException>();
     }
 }

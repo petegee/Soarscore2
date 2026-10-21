@@ -48,7 +48,7 @@ public class OpenEntryHandlerTests
         var created = new CompetitionCreated(
             id, "Club Champs 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
         var version = 1L;
@@ -61,8 +61,7 @@ public class OpenEntryHandlerTests
                 CompetitorNumber = i + 1,
                 RegisteredAt = Now,
             };
-            store.AppendAsync(
-                id.Value, ExpectedVersion.Exact(version), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+            store.AppendAsync(id.Value, ExpectedVersion.Exact(version), TestActor.Value, [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
             competitors.Add(competitor.Id);
             version++;
         }
@@ -82,10 +81,8 @@ public class OpenEntryHandlerTests
         }
 
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
-        store.AppendAsync(
-            id.Value, ExpectedVersion.Exact(version), TestActor.Value,
-            [new PhaseDrawn(0, PhaseType.Preliminary, draw, rounds.ToImmutable(), Now), new DrawAccepted(0, Now)])
-            .GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.Exact(version), TestActor.Value,
+            [new PhaseDrawn(0, PhaseType.Preliminary, draw, rounds.ToImmutable(), Now), new DrawAccepted(0, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         return (store, id, competitors.ToImmutable(), roundGroupRefs.ToImmutable());
     }

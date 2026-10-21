@@ -138,8 +138,7 @@ public sealed class RecordingAReflightRulingSteps
     [When("^the leaderboard is requested$")]
     public async Task WhenTheLeaderboardIsRequested()
     {
-        this.leaderboardResponse = await Client.GetAsync(
-            new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        this.leaderboardResponse = await Client.GetAsync(new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute), Xunit.TestContext.Current.CancellationToken);
     }
 
     [When("^the CD rules the winner's re-flight counts outright and the filler takes the better of their two attempts$")]
@@ -180,7 +179,7 @@ public sealed class RecordingAReflightRulingSteps
     {
         this.leaderboardResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        using var document = System.Text.Json.JsonDocument.Parse(await this.leaderboardResponse.Content.ReadAsStringAsync());
+        using var document = System.Text.Json.JsonDocument.Parse(await this.leaderboardResponse.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
         document.RootElement.GetProperty("title").GetString().Should().Be(code);
     }
 
@@ -190,7 +189,7 @@ public sealed class RecordingAReflightRulingSteps
         this.refusedRuling.Should().NotBeNull();
         this.refusedRuling!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        var problem = await this.refusedRuling.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options);
+        var problem = await this.refusedRuling.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
         problem.Should().NotBeNull();
         problem.Title.Should().Be(code);
     }
@@ -200,8 +199,7 @@ public sealed class RecordingAReflightRulingSteps
     {
         // A fresh request, not the stored one: the point is that scoring now
         // computes where, before the ruling, it refused.
-        var response = await Client.GetAsync(
-            new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var response = await Client.GetAsync(new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute), Xunit.TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 

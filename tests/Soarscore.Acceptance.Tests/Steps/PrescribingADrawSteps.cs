@@ -172,7 +172,7 @@ public sealed class PrescribingADrawSteps
     {
         this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = System.Text.Json.JsonDocument.Parse(
-            await this.rawResponse.Content.ReadAsStringAsync());
+            await this.rawResponse.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
         document.RootElement.TryGetProperty("warnings", out _).Should().BeTrue(
             "a SHOULD breach returns the {{value, warnings}} envelope, not the bare value");
         var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(
@@ -305,7 +305,7 @@ public sealed class PrescribingADrawSteps
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)
     {
-        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
         return document.RootElement.GetProperty("title").GetString()!;
     }
 }

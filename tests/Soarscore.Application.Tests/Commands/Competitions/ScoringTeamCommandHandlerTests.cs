@@ -43,7 +43,7 @@ public class ScoringTeamCommandHandlerTests
         var created = new CompetitionCreated(
             id, "Teams Comp 2026", "Auckland", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
             "1", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -56,17 +56,14 @@ public class ScoringTeamCommandHandlerTests
             CompetitorNumber = competitorNumber,
             RegisteredAt = Now,
         };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(1 + competitorNumber - 1), TestActor.Value, [new CompetitorRegistered(competitor, Now)])
-            .GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(1 + competitorNumber - 1), TestActor.Value, [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return competitor.Id;
     }
 
     private static void SeedWithdrawnCompetitor(FakeEventStore store, CompetitionId competitionId, CompetitorId competitorId)
     {
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
-            [new CompetitorWithdrawn(competitorId, Now)]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(store.Streams[competitionId.Value].Count), TestActor.Value,
+            [new CompetitorWithdrawn(competitorId, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
     }
 
     private static async Task<ScoringTeamId> SeedScoringTeam(FakeEventStore store, CompetitionId competitionId, string name)

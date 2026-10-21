@@ -217,8 +217,7 @@ public class FinaliseCompetitionPropertyTests
                         entry = entry.Apply(captured.Value);
                     }
 
-                    store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents)
-                        .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+                    store.AppendAsync(entry.Id.Value, ExpectedVersion.NoStream, TestActor.Value, entryEvents, TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
                     entryQuery.Seed(new EntrySummary(
                         entry.Id, competitionId, 0, round.Ordinal, taskRound.Ordinal,
@@ -239,8 +238,7 @@ public class FinaliseCompetitionPropertyTests
             competition = competition.Apply(completed.Value);
         }
 
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents)
-            .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, competitionEvents, TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
         return (competitionId, competition, entries);
     }

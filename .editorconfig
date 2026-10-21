@@ -165,6 +165,12 @@ dotnet_diagnostic.MA0002.severity = none
 # bracket that nobody writes. (Decided 2026-10-22.)
 dotnet_diagnostic.MA0007.severity = none
 
+# MA0003 Add parameter name to improve readability: positional calls such as
+# `new GrainMismatch("ranking", pilotNo, 0, 0, null, place)` and
+# `SearchAsync(null, null, ct)` are the house style; naming every literal argument
+# would lengthen about 570 calls for little gain. (Decided 2026-10-22.)
+dotnet_diagnostic.MA0003.severity = none
+
 # S3358 Nested ternaries are banned; use if/switch. (Decided 2026-10-21.)
 dotnet_diagnostic.S3358.severity = warning
 
@@ -282,6 +288,12 @@ resharper_static_member_in_generic_type_highlighting = none
 [tests/**.cs]
 resharper_not_accessed_positional_property_local_highlighting = none
 resharper_not_accessed_positional_property_global_highlighting = none
+
+# Reqnroll step methods are named for the step they implement, but the attribute
+# regex/text is the binding, not the method name; the plugin's name-mismatch
+# inspection asks for a rename that carries no behaviour. Rider inspection only.
+# (Decided 2026-10-22.)
+resharper_reqnroll_method_name_mismatch_pattern_highlighting = none
 
 # MA0076 implicit culture-sensitive ToString in interpolated strings: test
 # interpolations are assertion/failure text and test data (ids, emails), where

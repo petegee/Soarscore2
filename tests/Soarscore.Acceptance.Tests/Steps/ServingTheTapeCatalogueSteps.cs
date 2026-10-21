@@ -57,7 +57,7 @@ public sealed class ServingTheTapeCatalogueSteps
     [Then("^the openapi document describes the tape routes$")]
     public static async Task ThenTheOpenApiDocumentDescribesTheTapeRoutes()
     {
-        var response = await AcceptanceFixture.Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute));
+        var response = await AcceptanceFixture.Client.GetAsync(new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute), TestContext.Current.CancellationToken);
         response.IsSuccessStatusCode.Should().BeTrue("the in-box OpenAPI document must serve");
         var document = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 

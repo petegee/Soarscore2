@@ -31,7 +31,7 @@ public class LinkSignInHandlerTests
         new(store, people, user, new FakeClock(Now), bootstrap ?? new AuthBootstrap([]));
 
     private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        [.. store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event)];
+        [.. store.ReadStreamAsync(streamId, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult().Value.Select(r => r.Event)];
 
     private static PersonId SeedPerson(FakeEventStore store, string email, params PersonEvent[] afterRegistration)
     {
@@ -41,7 +41,7 @@ public class LinkSignInHandlerTests
             new PersonRegistered(id, "Pete Moss", SampleContact with { Email = email }, null, Now),
         };
         events.AddRange(afterRegistration);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, events).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, events, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return id;
     }
 

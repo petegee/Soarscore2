@@ -40,9 +40,9 @@ public static class ApiClient
     public static async Task<(TResult Value, IReadOnlyList<Advisory> Warnings)> PostCommandWithWarningsAsync<TResult>(
         HttpClient client, string path, object command)
     {
-        var response = await client.PostAsJsonAsync(path, command, Options);
+        var response = await client.PostAsJsonAsync(path, command, Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
         await EnsureSuccessAsync(response, path);
-        var body = await response.Content.ReadAsStringAsync();
+        var body = await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken);
         using var document = System.Text.Json.JsonDocument.Parse(body);
         if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
             && document.RootElement.TryGetProperty("warnings", out var warningsElement))
@@ -58,7 +58,7 @@ public static class ApiClient
     }
 
     public static async Task<HttpResponseMessage> PostCommandRawAsync(HttpClient client, string path, object command) =>
-        await client.PostAsJsonAsync(path, command, Options);
+        await client.PostAsJsonAsync(path, command, Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
 
     public static async Task<TResult> GetAsync<TResult>(HttpClient client, string url)
     {
@@ -74,16 +74,16 @@ public static class ApiClient
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(url);
-        var response = await client.GetAsync(url);
+        var response = await client.GetAsync(url, Xunit.TestContext.Current.CancellationToken);
         await EnsureSuccessAsync(response, url.ToString());
-        return (await response.Content.ReadFromJsonAsync<TResult>(Options))!;
+        return (await response.Content.ReadFromJsonAsync<TResult>(Options, cancellationToken: Xunit.TestContext.Current.CancellationToken))!;
     }
 
     private static async Task EnsureSuccessAsync(HttpResponseMessage response, string path)
     {
         if (!response.IsSuccessStatusCode)
         {
-            var body = await response.Content.ReadAsStringAsync();
+            var body = await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken);
             throw new InvalidOperationException(
                 $"{path} returned {(int)response.StatusCode} {response.StatusCode}: {body}");
         }

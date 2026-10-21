@@ -109,7 +109,7 @@ public class ClassCorpusSeederTests
         var (dispatcher, _) = BuildDispatcher();
         var missing = Path.Combine(Path.GetTempPath(), "soarscore-no-such-corpus-" + Guid.NewGuid().ToString("N"));
 
-        var seed = () => ClassCorpusSeeder.SeedAsync(dispatcher, missing);
+        var seed = () => ClassCorpusSeeder.SeedAsync(dispatcher, missing, TestContext.Current.CancellationToken);
 
         (await seed.Should().ThrowAsync<DirectoryNotFoundException>())
             .WithMessage("*" + missing + "*");

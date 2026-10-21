@@ -21,13 +21,13 @@ public static class AuthApi
         using var request = new HttpRequestMessage(HttpMethod.Post, path);
         request.Content = new ByteArrayContent(json) { Headers = { ContentType = new("application/json") } };
         request.Headers.Authorization = new("Bearer", bearer);
-        return await AuthAcceptanceFixture.Client.SendAsync(request);
+        return await AuthAcceptanceFixture.Client.SendAsync(request, Xunit.TestContext.Current.CancellationToken);
     }
 
     public static async Task<HttpResponseMessage> PostAnonymousAsync(string path, object command)
     {
         await AuthAcceptanceFixture.EnsureInitializedAsync();
-        return await AuthAcceptanceFixture.Client.PostAsJsonAsync(path, command, ApiClient.Options);
+        return await AuthAcceptanceFixture.Client.PostAsJsonAsync(path, command, ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
     }
 
 
@@ -44,7 +44,7 @@ public static class AuthApi
         await AuthAcceptanceFixture.EnsureInitializedAsync();
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new("Bearer", bearer);
-        return await AuthAcceptanceFixture.Client.SendAsync(request);
+        return await AuthAcceptanceFixture.Client.SendAsync(request, Xunit.TestContext.Current.CancellationToken);
     }
 
     /// <summary>
@@ -59,10 +59,10 @@ public static class AuthApi
         if (!response.IsSuccessStatusCode)
         {
             throw new InvalidOperationException(
-                $"{path} returned {(int)response.StatusCode} {response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
+                $"{path} returned {(int)response.StatusCode} {response.StatusCode}: {await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken)}");
         }
 
-        var body = await response.Content.ReadAsStringAsync();
+        var body = await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken);
         using var document = System.Text.Json.JsonDocument.Parse(body);
         return document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
             && document.RootElement.TryGetProperty("warnings", out _)
@@ -79,14 +79,14 @@ public static class AuthApi
     public static async Task<T> ReadAsync<T>(HttpResponseMessage response)
     {
         ArgumentNullException.ThrowIfNull(response);
-        return System.Text.Json.JsonSerializer.Deserialize<T>(await response.Content.ReadAsStringAsync(), ApiClient.Options)!;
+        return System.Text.Json.JsonSerializer.Deserialize<T>(await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken), ApiClient.Options)!;
     }
 
     /// <summary>The ProblemDetails title — where the refusal code surfaces (the house pattern).</summary>
     public static async Task<string> ProblemTitleAsync(HttpResponseMessage response)
     {
         ArgumentNullException.ThrowIfNull(response);
-        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
         return document.RootElement.GetProperty("title").GetString()!;
     }
 

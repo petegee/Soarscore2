@@ -47,7 +47,7 @@ public class DrawPhasePropertyTests
         var created = new CompetitionCreated(
             id, "Draw Property Test Comp", "Nowhere", new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15),
             "1.0.0", SampleAdoptedRules(), Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return id;
     }
 
@@ -66,8 +66,7 @@ public class DrawPhasePropertyTests
                 CompetitorNumber = i + 1,
                 RegisteredAt = Now,
             };
-            var append = store.AppendAsync(
-                competitionId.Value, ExpectedVersion.Exact(i + 1), TestActor.Value, [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+            var append = store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(i + 1), TestActor.Value, [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
             append.IsSuccess.Should().BeTrue();
             ids.Add(competitor.Id);
         }

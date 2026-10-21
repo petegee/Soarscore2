@@ -28,12 +28,12 @@ public class RoleCommandsHandlerTests
             new PersonRegistered(id, "Pete Moss", new ContactDetails { Email = "pete@example.org" }, null, Now),
         };
         events.AddRange(afterRegistration);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, events).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, events, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id, new FakePeopleQuery());
     }
 
     private static List<IDomainEvent> Stream(FakeEventStore store, Guid streamId) =>
-        [.. store.ReadStreamAsync(streamId, 0).GetAwaiter().GetResult().Value.Select(r => r.Event)];
+        [.. store.ReadStreamAsync(streamId, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult().Value.Select(r => r.Event)];
 
     // ---- GrantRole ----------------------------------------------------------
 

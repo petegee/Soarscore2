@@ -46,7 +46,7 @@ public class GetCompetitionRosterHandlerTests
                 SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var people = new PeopleDoubles.FakePeopleQuery();
         return new Wired(store, competitionId, people, new GetCompetitionRosterHandler(store, people));
@@ -61,17 +61,15 @@ public class GetCompetitionRosterHandlerTests
             CompetitorNumber = number,
             RegisteredAt = Now,
         };
-        wired.Store.AppendAsync(
-            wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count), TestActor.Value,
-            [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+        wired.Store.AppendAsync(wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count), TestActor.Value,
+            [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return competitor;
     }
 
     private static void SeedWithdrawn(Wired wired, CompetitorId competitorRef)
     {
-        wired.Store.AppendAsync(
-            wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count), TestActor.Value,
-            [new CompetitorWithdrawn(competitorRef, Now)]).GetAwaiter().GetResult();
+        wired.Store.AppendAsync(wired.CompetitionId.Value, ExpectedVersion.Exact(wired.Store.Streams[wired.CompetitionId.Value].Count), TestActor.Value,
+            [new CompetitorWithdrawn(competitorRef, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
     }
 
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",

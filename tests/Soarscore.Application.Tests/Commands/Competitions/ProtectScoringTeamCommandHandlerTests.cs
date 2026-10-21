@@ -34,13 +34,13 @@ public class ProtectScoringTeamCommandHandlerTests
                 SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id);
     }
 
     private static CompetitorId Register(FakeEventStore store, CompetitionId competitionId)
     {
-        var read = store.ReadStreamAsync(competitionId.Value, 0).GetAwaiter().GetResult();
+        var read = store.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         var competitor = new Competitor
         {
             Id = CompetitorId.New(),
@@ -48,9 +48,8 @@ public class ProtectScoringTeamCommandHandlerTests
             CompetitorNumber = read.Value.Count,
             RegisteredAt = Now,
         };
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value,
-            [new CompetitorRegistered(competitor, Now)]).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value,
+            [new CompetitorRegistered(competitor, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return competitor.Id;
     }
 
@@ -76,10 +75,9 @@ public class ProtectScoringTeamCommandHandlerTests
 
     private static void Withdraw(FakeEventStore store, CompetitionId competitionId, CompetitorId competitorRef)
     {
-        var read = store.ReadStreamAsync(competitionId.Value, 0).GetAwaiter().GetResult();
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value,
-            [new CompetitorWithdrawn(competitorRef, Now)]).GetAwaiter().GetResult();
+        var read = store.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value,
+            [new CompetitorWithdrawn(competitorRef, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
     }
 
     private static ProtectScoringTeamHandler Handler(FakeEventStore store) =>

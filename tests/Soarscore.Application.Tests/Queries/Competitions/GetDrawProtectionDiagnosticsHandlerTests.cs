@@ -36,7 +36,7 @@ public class GetDrawProtectionDiagnosticsHandlerTests
                 SourceVersion = definition.Version,
                 AdoptedAt = Now,
             }, Now);
-        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created]).GetAwaiter().GetResult();
+        store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         return (store, id);
     }
 
@@ -45,15 +45,13 @@ public class GetDrawProtectionDiagnosticsHandlerTests
     private static void Append<TEvent>(FakeEventStore store, CompetitionId competitionId, Func<Competition, Result<TEvent>> decide)
         where TEvent : CompetitionEvent
     {
-        var read = store.ReadStreamAsync(competitionId.Value, 0).GetAwaiter().GetResult();
+        var read = store.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         var competition = read.Value.Select(r => r.Event).Aggregate(
             (Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
 
         var decided = decide(competition);
         decided.IsSuccess.Should().BeTrue();
-        store.AppendAsync(
-            competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [decided.Value])
-            .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+        store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [decided.Value], TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
     }
 
     /// <summary>A two-competitor competition whose protection group names exactly

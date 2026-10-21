@@ -66,7 +66,7 @@ public sealed class PostgresFixture : IStoreFixture, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await this.container.StartAsync();
+        await this.container.StartAsync(TestContext.Current.CancellationToken);
 
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>

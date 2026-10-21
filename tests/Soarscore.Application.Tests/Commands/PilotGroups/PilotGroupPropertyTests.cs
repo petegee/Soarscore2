@@ -51,10 +51,8 @@ public class PilotGroupPropertyTests
         {
             var id = PersonId.New();
             pool[i] = id;
-            store.AppendAsync(
-                id.Value, ExpectedVersion.NoStream, TestActor.Value,
-                [new PersonRegistered(id, $"Pilot {i}", new ContactDetails { Email = $"pilot-pbt-{id.Value}@example.com" }, null, Now)])
-                .GetAwaiter().GetResult();
+            store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value,
+                [new PersonRegistered(id, $"Pilot {i}", new ContactDetails { Email = $"pilot-pbt-{id.Value}@example.com" }, null, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
             people.Seed(new PersonSummary(id, $"Pilot {i}", $"pilot-pbt-{id.Value}@example.com", null, null, null, []));
         }
 
