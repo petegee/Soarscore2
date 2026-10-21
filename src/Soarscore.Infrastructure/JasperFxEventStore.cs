@@ -161,7 +161,7 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
         // is available and meaningful here too.
         IReadOnlyList<RecordedEvent> result = [.. events
             .Where(e => e.Data is IDomainEvent)
-            .Select(e => new RecordedEvent(e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data, e.Timestamp.ToUniversalTime()))];
+            .Select(e => RecordedOf(e))];
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }
 
@@ -238,6 +238,13 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
     /// other shape, reads as <c>null</c> ("unknown" — pre-existing rows have no
     /// header at all, per the story's Decision 5).
     /// </summary>
+    protected static RecordedEvent RecordedOf(IEvent e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        return new RecordedEvent(
+            e.StreamId, e.Version, e.Sequence, ActorOf(e), (IDomainEvent)e.Data, e.Timestamp.ToUniversalTime());
+    }
+
     protected static Actor? ActorOf(IEvent e)
     {
         ArgumentNullException.ThrowIfNull(e);

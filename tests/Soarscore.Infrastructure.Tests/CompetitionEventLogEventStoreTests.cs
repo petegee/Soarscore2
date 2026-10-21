@@ -90,9 +90,9 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
     [Fact]
     public async Task The_endpoint_view_surfaces_the_store_append_time_in_utc()
     {
-        var before = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var before = DateTimeOffset.UtcNow.AddMinutes(-1);
         var (competitionId, _, _, _, _) = await AppendScenarioAsync();
-        var after = DateTimeOffset.UtcNow.AddMinutes(5);
+        var after = DateTimeOffset.UtcNow.AddMinutes(1);
 
         var handler = new GetCompetitionEventLogHandler(fixture.EventStore, fixture.EntryQuery, fixture.PeopleQuery);
         var view = await handler.HandleAsync(new GetCompetitionEventLog(competitionId), TestContext.Current.CancellationToken);
@@ -101,8 +101,15 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         var events = view.Value.Streams.SelectMany(s => s.Events).ToList();
         events.Should().OnlyContain(e => e.RecordedAt > before && e.RecordedAt < after && e.RecordedAt.Offset == TimeSpan.Zero);
 
-        var raw = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken);
-        view.Value.Streams[0].Events.Select(e => e.RecordedAt).Should().Equal(raw.Value.Select(r => r.RecordedAt));
+        // Every stream — competition and entry — reports what a raw stream read
+        // does, and times never run backwards within a stream.
+        foreach (var stream in view.Value.Streams)
+        {
+            var raw = await fixture.EventStore.ReadStreamAsync(stream.StreamId, 0, TestContext.Current.CancellationToken);
+            var times = stream.Events.Select(e => e.RecordedAt).ToList();
+            times.Should().Equal(raw.Value.Select(r => r.RecordedAt));
+            times.Should().BeInAscendingOrder();
+        }
     }
 
     [Fact]

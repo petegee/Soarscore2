@@ -264,7 +264,11 @@ Each transition is gated by a sub-agent, not self-review alone:
   the citation and doc-hygiene rules (board rules 2 and 7)? Is the test coverage
   real rather than nominal? Fix any gap, or record it as a follow-up — a backlog
   stub (board rule 6) or `tech-debt.md` (house rule 5) — before the story
-  completes.
+  completes. The review must run the **`code-review`** skill over the story's
+  diff and the **`official-dotnet`** skill's guidance as a checklist, and report
+  both; each finding is fixed or recorded as above.
+- **While implementing** — the implementing agent uses the **`official-dotnet`**
+  skill for all C# / .NET work in the story, not only at review time.
 
 ## Pointers
 

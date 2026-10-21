@@ -1504,13 +1504,19 @@ teams, instruments) is optional and additive.</p>
 immutable event log for a competition. The competition stream comes
 first, then every entry stream in contest order, <strong>grouped per
 stream</strong> — the response does not interleave the streams into one
-timeline, but every event carries <code>recordedAt</code> so a client can.
+timeline. Every event carries <code>recordedAt</code>, which orders events
+approximately across streams but is not a total order — events appended in
+the same instant share a time, so within a stream trust <code>version</code>.
 Each event carries:</p>
 <ul>
 <li><code>version</code> — 1-based position within its own stream;</li>
 <li><code>recordedAt</code> — the UTC time the store appended the event
 (the same meaning for every event, unlike the domain times some payloads
 carry);</li>
+<li><code>actor</code> — who appended it: a <code>kind</code>
+(anonymous, person, machine or system) plus whichever of
+<code>personId</code>, <code>provider</code> and <code>subject</code> the
+principal had; null for events that predate attribution;</li>
 <li><code>name</code> — the stable <code>$kind</code> discriminator
 (<code>"drawRejected"</code>, <code>"measurementCaptured"</code>,
 …);</li>

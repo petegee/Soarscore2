@@ -10,6 +10,8 @@ using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Domain;
 
+using Soarscore.Application.Tests.Common;
+
 namespace Soarscore.Application.Tests.Common.CompetitionClasses;
 
 internal sealed class FakeClock(DateTimeOffset now) : IClock
@@ -58,13 +60,10 @@ internal sealed class FakeEventStore : IEventStore
         var stream = this.streams.GetValueOrDefault(streamId) ?? [];
         var actors = this.actors.GetValueOrDefault(streamId) ?? [];
         IReadOnlyList<RecordedEvent> slice = [.. stream
-            .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e, RecordedAtOf(index)))
+            .Select((e, index) => new RecordedEvent(streamId, index + 1, index + 1, actors.ElementAtOrDefault(index), e, FakeRecordedAt.Of(index)))
             .Skip((int)fromVersion)];
         return Task.FromResult(Result<IReadOnlyList<RecordedEvent>>.Success(slice));
     }
-
-    // Deterministic append time: one second per event, from the epoch.
-    private static DateTimeOffset RecordedAtOf(int index) => DateTimeOffset.UnixEpoch.AddSeconds(index);
 
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition, int batchSize, CancellationToken cancellationToken = default)
@@ -72,7 +71,7 @@ internal sealed class FakeEventStore : IEventStore
         var all = this.streams
             .SelectMany(stream => stream.Value.Select((e, index) => new RecordedEvent(
                 stream.Key, index + 1, index + 1,
-                this.actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e, RecordedAtOf(index))))
+                this.actors.GetValueOrDefault(stream.Key)?.ElementAtOrDefault(index), e, FakeRecordedAt.Of(index))))
             .Skip((int)fromPosition)
             .Take(batchSize)
             .ToList();
