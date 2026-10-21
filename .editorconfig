@@ -56,6 +56,13 @@ csharp_indent_switch_labels = true
 csharp_preserve_single_line_statements = false
 csharp_preserve_single_line_blocks = true
 
+# Trailing commas: a multi-line list ends with a trailing comma, so adding an
+# item is a one-line diff. This is what the codebase already does (about 1,400
+# sites against about 130 without), so it is the rule that needs no churn.
+# Rider inspection/formatter only. (Decided 2026-10-22.)
+resharper_trailing_comma_in_multiline_lists = true
+resharper_trailing_comma_in_singleline_lists = false
+
 # ---------------------------------------------------------------------------
 # Language style (settled)
 # ---------------------------------------------------------------------------
