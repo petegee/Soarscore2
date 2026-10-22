@@ -1,21 +1,21 @@
-# Graph Report - SoarScore2  (2026-10-21)
+# Graph Report - SoarScore2  (2026-10-22)
 
 ## Corpus Check
-- 977 files · ~1,566,105 words
+- 980 files · ~1,567,482 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 12933 nodes · 36863 edges · 558 communities (545 shown, 13 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 4070 edges (avg confidence: 0.84)
+- 12946 nodes · 36876 edges · 569 communities (555 shown, 14 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 4069 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cd357c7d`
+- Built from commit: `6db8c594`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- FlightOpened
+- GroupId
 - Soarscore.Domain.PublishedClassDefinition
 - .NET Code Review Checklist
 - ReflightingForAMissedRoundSteps
@@ -24,17 +24,17 @@
 - Work items
 - Soarscore.Domain
 - CatalogueDrawPropertyTests
-- NumberOrParam
-- DeclaredInstrument
+- SeedF5K
+- Advisory
 - Competition
 - .SeedWired
 - .Aggregate
 - F5JChristchurchTapeReadingExamplesTests
-- .Of
-- ScoringTeamId
-- Then
+- .Interpret
+- .New
+- CapturingAScoreSteps
 - ExactDivergenceContractTests
-- .MapQueries
+- ResolvingATieBreakSteps
 - .CheckLimits
 - TapeLandingScaleProofTests
 - ClassDefinition
@@ -42,21 +42,21 @@
 - Soarscore.Domain.People
 - Soarscore.Application.Commands.Competitions
 - EntryCapturePropertyTests
-- RecordCompetitionPenaltyDecideTests
+- CompetitorId
 - ClosingACompetitionSteps
 - .New
-- FixtureModels.cs
-- Competition.cs
+- GliderscoreFixture
+- Finalisation
 - DeclareInstrumentsHandler
 - .ResolveTask
-- Comparator
+- GrainMismatch
 - AuthSettings
-- CompetitionView
-- AcceptingTheDrawSteps
-- ScoringACompetitionSteps
-- AmendMeasurementDecideTests
-- FakeClock
-- ProtectedPair
+- ReflightingAGroupSteps
+- PersonId
+- Then
+- .Of
+- ProtectionGroupId
+- .SeedCompetitionWithProtectedPair
 - Plan — Capturing a score: the Entry write path and `entry_index`
 - Plan — Scoring: de-orphaning the scoring engine
 - PenaltyDefinition
@@ -64,7 +64,7 @@
 - FakeEntryQuery
 - .ScoreCompetition
 - Refined plan
-- ICommandHandler
+- PilotGroupId
 - RecordingAReflightRulingSteps
 - .SeedCompetition
 - B.4 DEFINITIONS OF EXPRESSIONS
@@ -73,14 +73,14 @@
 - Comparison
 - CorpusReplayRegistry
 - Scoring Service Build Plan
-- FakePeopleQuery
+- .Handler
 - Plan (2026-09-07)
 - Work items
 - LandingTapeDeclaredScaleSteps
-- .SeedPerson
+- RoleGranted
 - FakeCurrentUser
 - Plan — Catalogue-choice draws: the CD picks each round's task
-- ProtectScoringTeamCommandHandlerTests
+- FakeEventStore
 - TaskDefinition
 - Story — Normalisation lower clamp (floor NormalisedScore at 0)
 - Design decisions — settled here, do not relitigate
@@ -88,26 +88,26 @@
 - Work items
 - .UndrawnF3J
 - .CompetitionAdopting
-- .New
+- PilotGroup
 - Plan — The CD's choices: `BindParameter`
 - Context
 - Work items
-- ScoringTeamCommandHandlerTests
+- ScoringTeamId
 - TeamClassificationPropertyTests
-- .New
-- TaskRoundCompleted
+- CompetitionReplaceTaskRoundPropertyTests
+- .DrawnF3J
 - RankingEngineOutcomePropertyTests
 - Work items
 - GroupScoreView
-- IStoreFixture
+- ICommandHandler
 - Story — Model tie-break policy as class data
 - .Validate
 - Core Principles
-- EventLogStreamView
+- .StreamView
 - RC Soaring Competitions — Key Concepts
 - Plan — Command-side steel thread: Person end-to-end
 - DivergenceEntry
-- ContactDetails
+- Person
 - PrescribeDrawDecideTests
 - PilotGroupSummary
 - Work items
@@ -116,13 +116,13 @@
 - Work items
 - Plan — The field: `RegisterCompetitor` and `WithdrawCompetitor`
 - test_triage.py
-- GliderscoreFixture
+- ReplayDriver
 - .Fixture
 - F3F.1 GENERAL RULES
 - OidcPinnedUserInfoTests
 - Plan — Class-definition adoption steel thread: `Validate()` and `PublishClassDefinition`
 - Design decisions (settled here, cited from code)
-- CompetitionId
+- .Build
 - Story — Entry-scoped point-deduction penalties are inert
 - validate.py
 - 6 F3L – RADIO CONTROLLED THERMAL GLIDERS RES
@@ -136,7 +136,7 @@
 - C.15 ORGANISATION OF WORLD AND CONTINENTAL CHAMPIONSHIPS
 - TapeDefinition
 - Plan — Create-competition steel thread: `CreateCompetition`
-- .SeedCompetition
+- RegisterCompetitorHandler
 - .Normalise
 - 2. Findings
 - DispatcherTests
@@ -150,12 +150,12 @@
 - Story — Ship on three stores: Fisher/SQLite, Marten/PostgreSQL, Polecat/SQL Server
 - .BuildDrawnCompetition
 - Refined plan
-- IClassFixture
+- .DrawnCompetitionAsync
 - .SeedAsync
 - .SeedScoredTeamCompetition
 - TeamClassificationEngineTests
 - .LoadCurrentAsync
-- GetCompetition
+- SystemClock
 - Story — Operational tie-break resolution: record the outcome, re-rank
 - F3G.1 GENERAL RULES
 - Gliderscore Jet DB — Schema Analysis and Indicative Domain Mapping
@@ -170,7 +170,7 @@
 - FinaliseDecideTests
 - MultiTaskDrawPropertyTests
 - f3k-southern-fling/ladder.py
-- .EvaluateTerm
+- DeclaredInstrument
 - PART 5 – TECHNICAL REGULATIONS FOR RADIO
 - Plan
 - Plan
@@ -184,14 +184,14 @@
 - mine_catalogue.py
 - Plan — Pilot Groups (organiser-scoped pilot subsets)
 - Enumerations.cs
-- Entry
+- .ApplyRounding
 - .BuildDrawnCompetition
-- CompetitorId
+- .DrawnCompetitionAsync
 - Soarscore — Users
 - Drop-worst
 - 4 Soaring (all Classes)
 - DrawingACatalogueChoicePhaseSteps
-- FakeEventStore
+- IDomainEvent
 - LADR-0002 — Competition Class definition: representation, ingestion and identity
 - SeedF3K
 - F5K — RC Electric Thermal Duration, Multiple-Task
@@ -205,9 +205,9 @@
 - Soarscore.Acceptance.Tests.csproj
 - Soarscore.sln
 - test_fetch_comp.py
-- GroupSpotsPropertyTests
+- .SeedDrawnCompetitionAsync
 - Soarscore.Infrastructure.Tests.csproj
-- .DrawnCompetitionAsync
+- IClassFixture
 - Competition rules for RC soaring
 - Competition Rules — Generally Applicable (all contest types)
 - GsClient
@@ -225,28 +225,28 @@
 - Plan
 - Ranking & tie-breaks
 - Deferred decisions
-- B.1.2 Classification of model aircraft
+- .LoadAsync
 - Story — NZ NDC seed classes: X5J (Class O), F5J NDC, F5K NDC
 - Soarscore.Application
 - Compliance check
 - BindIdentity
 - test_mine_catalogue.py
-- CapturePolicyMode
-- Dispatcher
+- CapturePolicy
+- CompetitionId
 - .BuildCompetition
 - ProtectScoringTeamSteps
 - Story — Paper-convention encodings: an entered 0 on landing scores zero; a flight that reaches the horn earns no landing
-- BindParameterDecideTests
+- ResolvedTask
 - C.18 SAFETY
 - .GetEntry_shows_amended_measurement_with_current_value_and_history
 - 5.5.1 GENERAL RULES
-- .CompareAsync
+- NumberOrParam
 - Plan — Per-round parameter bindings
 - Remove `Flight.LaunchAt`
 - Precision & storage
 - Plan
 - Soarscore.Architecture.Tests.csproj
-- SystemClock
+- PublishClassDefinition
 - Soarscore.Application.Tests.csproj
 - ResultTests
 - AdditionalFullRound
@@ -267,15 +267,15 @@
 - Soarscore.Infrastructure.csproj
 - PerTaskGroupSizesDecideTests
 - DrawProtectionPropertyTests
-- AnnulEntryDecideTests
+- FakePeopleQuery
 - Story — Permitted scopes on PenaltyDefinition (adoption-time scope hardening)
 - Story — Teams grain in the parallel-run comparison
-- GroupId
+- AssigningSpotsSteps
 - Story — Ranking's secondary key: RawScore tie-break
 - Story — F5J Christchurch parallel-run witness (the guaranteed divergence)
 - Story — GliderScore webmine tool (read-only online comp acquisition)
-- PublishedClassDefinition
-- CaptureMeasurementDecideTests
+- ContactDetails
+- IdentityLinked
 - LayerRuleTests
 - LADR-0003 — Library choices
 - .New
@@ -284,17 +284,17 @@
 - C.19.1 Penalties imposed by the Contest Director
 - C.7 CONTEST OFFICIALS
 - .BuildDrawnCompetition
-- .ScoreGroup
+- ScoreFloorTests
 - Story — Coverage: normalisation is per group, not per round
 - .PostAsync
 - Build Performance Baseline & Optimization
 - Story - The landing tape as a declared reading scale
-- DocumentCompetitionsQuery
-- DispatcherAuthorizationTests
-- Round
+- ICompetitionsQuery
+- ICurrentUser
+- TaskRound
 - Work items
-- HttpRequestMessage
-- CaptureMeasurement
+- UnresolvedParameterException
+- .Exact
 - F3B.1 GENERAL RULES
 - reflight-aggregate-destination.md
 - .BuildGroups
@@ -327,34 +327,34 @@
 - opencode.json
 - Story — Tape-measure scale: a generic distance-marked instrument so every contest declares how landing was measured
 - .DefinitionWith
-- AcceptanceFixture
+- Normalisation
 - Corpus.cs
 - Story — Smaller items
 - .mcp.json
 - graphify.js
 - PilotGroupSummaryDocument
 - RecordingAGliderscoreFixtureSteps
-- .AppendScenarioAsync
+- .HandleAsync
 - .Apply
-- RankingEnginePropertyTests
+- TieBreakDirective
 - tech-debt.md
 - extract.py
 - Story — f3j-international parallel-run re-triage
-- NZ Soaring — Generally Applicable Rules
+- 00-nz-general-rules.md
 - Story — Minimum score floor: a negative raw score records zero where the class states it
 - AuthzOutcome
-- CorpusCoverageTests
+- .ActiveSlugs
 - TapeView
 - Story — Turn-around cap and window-sum plausibility warnings (field readout)
 - Story — Signed-width piecewise bands (the FAI F5K below-NLH bonus)
 - ProtectScoringTeamPropertyTests
-- .A_brand_new_user_without_a_token_email_signs_in_via_userinfo
+- Soarscore.Application.Tests.Common.Competitions
 - Story — webmine agent-skill wrapper
 - 7 New Zealand Electric Classes
 - AuthenticationEventStoreTests
-- FakeEventStore
+- .BuildWorld
 - NZ Class N — ALES 123 Open (Altitude Limited Electric Soaring)
-- .HandleAsync
+- CompetitionRosterView
 - When
 - .SeedCompetition
 - GS ledger modes — strict/ledgered, per-entry disposition, corpus divergence report
@@ -368,17 +368,17 @@
 - ClassAgnosticismTests
 - ScoringServicePropertyTests
 - 00-general-rules.md
-- RegisterCompetitorHandler
+- WithdrawCompetitorHandler
 - IProjection
 - Workflow
 - DeclaredTeamResult
 - C# Refactoring (behavior-preserving)
-- .BuildDispatcher
+- RegisterPerson
 - ClassDefinitionPublished
 - F5J — RC Electric Powered Thermal Duration Gliders
 - .DefinitionWith
 - F5 Electric Soaring — Generally Applicable Rules
-- Dispatcher.cs
+- .Apply
 - F3J.10 SCORING
 - PhaseDefinition
 - Plan
@@ -397,20 +397,20 @@
 - .SeedOneFlownEntry
 - Story — Establish an executable GliderScore corpus manifest
 - FakeServiceProvider
-- F3K.11 DEFINITIONS OF TASKS
-- TapeAmendmentDecideTests
+- JasperFxEventStore
+- MetricAbsenceSemanticsPropertyTests
 - NZ Class P — ALES Radian (or similar 2 m all-foam electric glider)
-- .ReadStreamAsync
-- EndpointRouteBuilderExtensions
-- DrawPhase
+- DrawAcceptancePropertyTests
+- .AddSoarscoreInfrastructure
+- WhoAmI
 - PostgresFixture
-- CapturePolicyEventJsonTests
+- FisherEventStore
 - .ClassHMetrics
 - Story stub - f3j-international-flyoff parallel-run witness
 - Story stub - F5J non-mandated instrument disclosure
 - ParallelRunSteps
-- 5 F3K – RADIO CONTROL HAND LAUNCH GLIDERS
-- FakeEventStore
+- F3K.11 DEFINITIONS OF TASKS
+- LinkSignInHandler
 - ClassDefinitionSummary
 - items
 - Soarscore
@@ -421,7 +421,7 @@
 - FakeClock
 - FakeTransport
 - .CompetitionAdopting
-- SeedF5K
+- SeedF5KNdc
 - Story — Make accepted GliderScore differences precise and executable
 - required
 - corpus-registry.schema.json
@@ -432,31 +432,31 @@
 - TapeDocument
 - Story — CORS for the NdcScore companion SPA
 - .Apply
-- .DrawnF3BRound
-- BestNFlights
+- FinaliseValidityPropertyTests
+- LookupTerm
 - Result
 - CompetitionResult
 - .LoadCurrentAsync
-- F3B — RC Multi-Task Gliders
+- .TwoRoundCompetitionAsync
 - Story — Make the F5K snapshot comparison complete
 - Story — Per-term score breakdown on the wire (per-flight, generic)
 - Story — Enforce the GliderScore corpus contract in CI
 - .ApplyAsync
 - EntryModelBasedFoldTests
-- .DecideForCompetitorMode
+- FakeCompetitionsQuery
 - 3 General definitions
-- ExpectedVersion
+- MartenEventStore
 - MSBuild anti-pattern catalog
-- .AppendAsync
+- .BuildDispatcher
 - SeedNzF3KNdc
 - Story — Per-task-round group sizes for multi-task draws (F3B)
 - SeedF3J
-- F3J.8 LAUNCHING
+- ExpectedVersion
 - OpenFlight
 - Soarscore.Application.csproj
 - Story — Tape catalogue on the wire (seed + serve)
-- FakeEventStore
-- F5L — RC Electric Thermal Gliders, RES
+- DrawPhase
+- OpKind
 - binlog-failure-analysis.md
 - ServingTheTapeCatalogueSteps
 - F5JSeed75mGateTests
@@ -475,10 +475,10 @@
 - CreateCompetitionPropertyTests
 - Story — NZ Class H seed class: Thermal 2 Metre
 - Optimizing MSBuild Incremental Builds
-- SeedingTheClassCatalogueSteps
+- F3B.2 RULES FOR MULTI-TASK CONTESTS
 - comparison
-- AdoptedRules
-- FindEntries
+- CompetitionDecidePropertyTests
+- .FindAsync
 - Story — New capture-policy modes: CompetitorsOnly and OwnEntryOnly
 - Story — Source an FAI-conformant F3K fixture (seed-definition parallel-run witness)
 - Architectural Patterns for .NET
@@ -486,9 +486,9 @@
 - Soarscore.Application.Queries.CompetitionClasses
 - schemaVersion
 - replay
-- TieBreakDirective
+- .ReadAllAsync
 - C# Expert
-- .Exact
+- BindParameterHandler
 - Diagnosing MSBuild Evaluation Performance
 - Story — Strengthen reconstructed GliderScore result oracles
 - .GivenTheF3BClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors
@@ -503,58 +503,71 @@
 - Story — Replay the F5K NI fixture under the canonical seed class
 - Story — Witness exceptional F5J scoring with the South Island seed run
 - Stub — christchurch teams method split (NbrForTeamScore≠3)
+- RegisterCompetitorPropertyTests
 - TapeCatalogueHost
 - evidenceLinks
-- DocumentClassLibraryQuery
+- .CreateCompetitionAsync
 - f3k-june-2020/ladder.py
 - Story — Secure automatic identity linking (email-ownership guard)
 - properties
-- FakeClassLibraryQuery
+- FakeClock
 - Story — Curate the second Nbr=3 team-standings witness
 - Story — OmitFromTeamScore=true witness fixture
 - Story stub - Jerilderie-2010 tape witness (50-f3j parallel run)
 - 4 F3J – RADIO CONTROLED THERMAL DURATION GLIDERS
-- NZ ALES — Generally Applicable Rules
-- CapturePolicy
+- .Load
+- ThrowOnCompetitorLookup
 - Additional MSBuild anti-patterns
-- ClassCorpusSeederHost
+- .Every_event_on_the_wire_carries_a_utc_recordedAt
 - Story — Widen the audit endpoint to person and class streams
 - MSBuild extension points
 - 5. Task level
-- SeedNzMNdc
-- Missing Error Handling Strategy
-- .Load
+- .AppendAsync
+- F3K.2 DEFINITION OF MODEL GLIDER
+- RoundingMode
 - Story — Bulk register from a pilot group
 - Story — Shared / club-visible pilot groups
 - Blocked — GS 06 follow-up: independent result-report acquisition (5 NZ fixtures)
 - Blocked — GS 11 follow-up: second Nbr=3 team-witness acquisition
 - Blocked — GS 12 follow-up: OmitFromTeamScore=true witness acquisition
-- MeasurementDigestPropertyTests
-- .When
+- PersonRoleAndIdentityPropertyTests
+- .AppendWithoutActorHeaderAsync
 - dotnet/skills Marketplace
-- ReflightRole
+- 6 New Zealand Slope Soaring Classes
 - CapturePolicyState
+- Competitor
+- Story — Internationalisation: multiple languages
 - Story — Draw view and meeting-frequency matrix (draw fairness read)
-- .ActiveSlugs
+- FixtureLoader
 - .NET Architecture
 - CorpusManifestEntry
-- .ConfigureDocumentStore
+- .ApplyAsync
+- ActorKind
 - Choosing a CopyToOutputDirectory Mode
 - OpenFlightDecideTests
+- EventKind
 - .NET Review
 - Official-DotNet/manifest.json
 - Techniques
 - .Write
 - MSBuild troubleshooting
-- .ApplyAsync
+- SeedF3B
+- TapeCorpus
+- Annulment
+- FlightResultState
+- .Decide_with_a_blank_location_fails_with_a_stable_code
+- Repository Explosion
+- PenaltyAccrual
 - Analyzing MSBuild failures with binary logs
 - Step 1: Establish a Performance Baseline
 - A recorded-at time on every event-log event
+- AccruedInfo
 - Architecture/manifest.json
 - Clean Architecture
 - Code-Review/manifest.json
 - RegistryParallelRun
 - Step 2: Artifacts Output Layout
+- TestActor
 - Domain-Driven Design (DDD)
 - CQRS (Command Query Responsibility Segregation)
 - csharp-expert/manifest.json
@@ -569,56 +582,55 @@
 - Leaky Abstractions
 - Over-Abstraction
 - code-review/manifest.json
-- .Publishing_then_optionally_retiring_preserves_identity_fields_and_models_RetiredAt_correctly
 
 ## God Nodes (most connected - your core abstractions)
 1. `CompetitorId` - 358 edges
-2. `CompetitionId` - 291 edges
+2. `CompetitionId` - 287 edges
 3. `ClassDefinition` - 262 edges
 4. `Soarscore.Domain.PublishedClassDefinition` - 259 edges
-5. `Soarscore.Domain.Competitions` - 251 edges
+5. `Soarscore.Domain.Competitions` - 252 edges
 6. `Soarscore.Domain.People` - 218 edges
 7. `Result` - 186 edges
-8. `Soarscore.SeedData` - 157 edges
-9. `Soarscore.Domain` - 138 edges
+8. `Soarscore.SeedData` - 158 edges
+9. `Soarscore.Domain` - 136 edges
 10. `Competition` - 132 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `FakeCompetitionsQuery` --references--> `CompetitionRef`  [EXTRACTED]
-  tests/Soarscore.Application.Tests/Common/Competitions/TestDoubles.cs → src/Soarscore.Application/Auth/CommandScopes.cs
 - `FakePeopleQuery` --references--> `Provider`  [EXTRACTED]
   tests/Soarscore.Application.Tests/Common/People/TestDoubles.cs → src/Soarscore.Application/Auth/CurrentUser.cs
 - `FakePeopleQuery` --references--> `Subject`  [EXTRACTED]
   tests/Soarscore.Application.Tests/Common/People/TestDoubles.cs → src/Soarscore.Application/Auth/CurrentUser.cs
 - `Row` --references--> `CompetitorId`  [EXTRACTED]
   tests/Soarscore.Domain.Tests/TeamClassificationPropertyTests.cs → src/Soarscore.Domain/Competitions/Competition.cs
-- `ResolvingATieBreakSteps` --references--> `Placing`  [EXTRACTED]
-  tests/Soarscore.Acceptance.Tests/Steps/ResolvingATieBreakSteps.cs → src/Soarscore.Domain/Competitions/Competition.cs
+- `MultiTaskDrawEventStoreTests` --references--> `TaskRef`  [EXTRACTED]
+  tests/Soarscore.Infrastructure.Tests/MultiTaskDrawEventStoreTests.cs → src/Soarscore.Domain/Competitions/Competition.cs
+- `GetCompetitionEventLogHandlerTests` --references--> `Events`  [EXTRACTED]
+  tests/Soarscore.Application.Tests/Queries/Competitions/GetCompetitionEventLogHandlerTests.cs → src/Soarscore.Domain/Competitions/Teams.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (558 total, 13 thin omitted)
+## Communities (569 total, 14 thin omitted)
 
-### Community 0 - "FlightOpened"
-Cohesion: 0.12
-Nodes (22): IDomainEvent, Amendment, At, By, Instrument, NewValue, Reason, DateTimeOffset (+14 more)
+### Community 0 - "GroupId"
+Cohesion: 0.03
+Nodes (77): CountsFor, FlightPlan, GroupId, DateTimeOffset, Defect, Func, ImmutableArray, Penalty (+69 more)
 
 ### Community 1 - "Soarscore.Domain.PublishedClassDefinition"
 Cohesion: 0.04
-Nodes (14): Soarscore.Domain.Scoring, Soarscore.Domain.Tests, Soarscore.Domain.Competitions, Soarscore.Application.Tests.Commands.Entries, Soarscore.Application.Tests.Common.Entries, Soarscore.SeedData, Soarscore.Application.Tests.Queries.Entries, Soarscore.Domain.Entries (+6 more)
+Nodes (15): Soarscore.Domain.Scoring, Soarscore.Domain.Tests, Soarscore.Domain.Competitions, Soarscore.Application.Tests.Commands.Entries, Soarscore.Application.Tests.Common.Entries, Soarscore.SeedData, Soarscore.Application.Tests.Queries.Entries, Soarscore.Domain.Entries (+7 more)
 
 ### Community 2 - ".NET Code Review Checklist"
 Cohesion: 0.04
 Nodes (45): 10. Testing, 11. Observability, 12. Documentation and Maintainability, 1. Correctness and Data Integrity, 2. Concurrency and Async, 3. Resource Lifecycle and Disposal, 4. Security, 5. Exception Handling (+37 more)
 
 ### Community 3 - "ReflightingForAMissedRoundSteps"
-Cohesion: 0.13
-Nodes (13): CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage, IReadOnlyList (+5 more)
+Cohesion: 0.09
+Nodes (22): Warnings, CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage (+14 more)
 
 ### Community 4 - ".InterpretAllFlights"
-Cohesion: 0.07
-Nodes (28): CaptureSlot, Class, PendingFlightDiagnostic, DateTimeOffset, Fact, Flight, Gen, ImmutableArray (+20 more)
+Cohesion: 0.10
+Nodes (20): CaptureSlot, PendingFlightDiagnostic, DateTimeOffset, Fact, Flight, Gen, ImmutableArray, IReadOnlyList (+12 more)
 
 ### Community 5 - "test_gsclient.py"
 Cohesion: 0.10
@@ -629,88 +641,88 @@ Cohesion: 0.09
 Nodes (22): As built (2026-08-26), Before starting — all discharged, Decisions settled during planning (2026-08-26), Execution plan, Known traps (pre-answered by planning — verified against the tree), Out of scope (deferrals restated), Pipeline shape (one feature per fixture, shared machinery), Plan (+14 more)
 
 ### Community 7 - "Soarscore.Domain"
-Cohesion: 0.05
-Nodes (17): Soarscore.Infrastructure.People, Soarscore.Application.Common.PilotGroups, Soarscore.Application.Commands.PilotGroups, Soarscore.Application.Tests.Commands.PilotGroups, Soarscore.Application.Queries.People, Soarscore.Application.Queries.PilotGroups, Soarscore.Domain.PilotGroups, Soarscore.Application.Auth (+9 more)
+Cohesion: 0.06
+Nodes (11): Soarscore.Application.Queries.People, Soarscore.Application.Auth, Soarscore.Application.Common.Entries, Soarscore.Application.Queries.Entries, Soarscore.Domain, Soarscore.Application.Common.Competitions, Soarscore.Application.Common.People, EntryLoader (+3 more)
 
 ### Community 8 - "CatalogueDrawPropertyTests"
 Cohesion: 0.13
-Nodes (14): MinPerGroupByRound, Selection, Sizes, TaskCount, DateTimeOffset, Dictionary, Fact, Field (+6 more)
+Nodes (14): MinPerGroupByRound, Selection, Sizes, MinPerGroup, TaskCount, DateTimeOffset, Dictionary, Fact (+6 more)
 
-### Community 9 - "NumberOrParam"
-Cohesion: 0.04
-Nodes (48): Bands, JsonConverter, Rows, JsonSerializerOptions, ClassDefinitionHashing, JsonSerializerOptions, Utf8JsonReader, Utf8JsonWriter (+40 more)
-
-### Community 10 - "DeclaredInstrument"
+### Community 9 - "SeedF5K"
 Cohesion: 0.05
-Nodes (41): ResolvedSchedule, Round, Builder, Func, IEnumerable, ImmutableArray, IReadOnlyList, Message (+33 more)
+Nodes (39): Bands, Rows, Band, Builder, ImmutableArray, Bands, Rows, ImmutableArray (+31 more)
+
+### Community 10 - "Advisory"
+Cohesion: 0.07
+Nodes (31): ResolvedSchedule, Round, Builder, IEnumerable, ImmutableArray, Message, Draw, CreatedAt (+23 more)
 
 ### Community 11 - "Competition"
-Cohesion: 0.05
-Nodes (35): DateOnly, DateTimeOffset, Defect, Penalty, PenaltyRecorded, ReflightRuling, Result, TaskRoundCoordinate (+27 more)
+Cohesion: 0.04
+Nodes (47): DateOnly, DateTimeOffset, Defect, Penalty, PenaltyRecorded, ReflightRuling, Result, TaskRoundCoordinate (+39 more)
 
 ### Community 12 - ".SeedWired"
-Cohesion: 0.10
-Nodes (31): CancellationToken, IEventStore, ImmutableArray, Task, CompetitionRosterEntry, CompetitionRosterView, GetCompetitionRoster, GetCompetitionRosterHandler (+23 more)
+Cohesion: 0.21
+Nodes (15): CancellationToken, IEventStore, ImmutableArray, Task, GetTeamRosters, GetTeamRostersHandler, ProtectionGroupRosterView, ScoringTeamMemberView (+7 more)
 
 ### Community 13 - ".Aggregate"
 Cohesion: 0.10
 Nodes (33): aggregate, dropped, DropPolicy, ApplyWhenResultsAtLeast, ApplyWhenRoundsCompletedAtLeast, Dimension, DropCount, TieBreak (+25 more)
 
 ### Community 14 - "F5JChristchurchTapeReadingExamplesTests"
-Cohesion: 0.16
-Nodes (17): FlownReading, Readings, CompetitionId, Competitor, EntryId, Fact, Group, HttpClient (+9 more)
-
-### Community 15 - ".Of"
 Cohesion: 0.07
-Nodes (20): ExpectedRawScore, AllOf, Children, ResolvedTask, ResolvedTiming, IReadOnlyDictionary, ArgumentException, Fact (+12 more)
+Nodes (33): BeforeTestRun, FlownReading, Readings, CompetitionId, Competitor, EntryId, Fact, Group (+25 more)
 
-### Community 16 - "ScoringTeamId"
+### Community 15 - ".Interpret"
+Cohesion: 0.12
+Nodes (8): ScoreTerm, Predicate, AllOf, Children, ResolvedTiming, ArgumentException, Fact, FlightInterpreterTests
+
+### Community 16 - ".New"
+Cohesion: 0.12
+Nodes (24): ProtectionGroupDefined, ProtectionGroupMemberAdded, ScoringTeamDefined, ScoringTeamMembershipAssigned, TeamClassificationConfigured, ProtectionGroup, Id, Name (+16 more)
+
+### Community 17 - "CapturingAScoreSteps"
 Cohesion: 0.09
-Nodes (28): ScoringTeamDefined, ScoringTeamMembershipAssigned, TeamClassificationConfigured, Guid, IFormatProvider, ProtectionGroup, Id, Name (+20 more)
-
-### Community 17 - "Then"
-Cohesion: 0.10
-Nodes (18): Then, CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage (+10 more)
+Nodes (17): CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage, List (+9 more)
 
 ### Community 18 - "ExactDivergenceContractTests"
 Cohesion: 0.08
-Nodes (26): Missing, Fact, InlineData, InvalidOperationException, JsonElement, List, Theory, ExactDivergenceContractTests (+18 more)
+Nodes (25): Missing, Fact, InlineData, InvalidOperationException, IReadOnlyList, JsonElement, List, Theory (+17 more)
 
-### Community 19 - ".MapQueries"
-Cohesion: 0.08
-Nodes (24): IReadOnlyList, WebApplication, QueryEndpoints, CancellationToken, IEventStore, ImmutableArray, Task, GetPendingTieBreaks (+16 more)
+### Community 19 - "ResolvingATieBreakSteps"
+Cohesion: 0.10
+Nodes (16): ImmutableArray, PendingTieBreaksView, PendingTieBreakView, Placing, CompetitionId, Dictionary, Given, Group (+8 more)
 
 ### Community 20 - ".CheckLimits"
 Cohesion: 0.15
 Nodes (9): IReadOnlyList, JsonSerializerOptions, List, ClassDefinitionIngestion, ClassDefinitionIngestionFixtures, Fact, ClassDefinitionIngestionPropertyTests, Fact (+1 more)
 
 ### Community 21 - "TapeLandingScaleProofTests"
-Cohesion: 0.15
-Nodes (9): ConditionalTerm, Else, DateTimeOffset, Dictionary, Fact, ImmutableArray, IReadOnlyList, TapeLandingScaleProofTests (+1 more)
+Cohesion: 0.12
+Nodes (12): ScaleMark, ConditionalTerm, Else, DateTimeOffset, Dictionary, Fact, ImmutableArray, InvalidOperationException (+4 more)
 
 ### Community 22 - "ClassDefinition"
-Cohesion: 0.07
-Nodes (39): Dictionary, HashSet, IEnumerable, ImmutableArray, List, Phase, Task, ClassDefinitionValidation (+31 more)
+Cohesion: 0.06
+Nodes (46): Dictionary, HashSet, IEnumerable, ImmutableArray, List, Phase, Task, ClassDefinitionValidation (+38 more)
 
 ### Community 23 - "MeasuredValue"
-Cohesion: 0.07
-Nodes (35): Exception, Parameter, AllowedValues, BoundAt, DefaultValue, Description, Kind, Label (+27 more)
+Cohesion: 0.10
+Nodes (28): ImmutableArray, Parameter, AllowedValues, BoundAt, DefaultValue, Description, Kind, Label (+20 more)
 
 ### Community 24 - "Soarscore.Domain.People"
 Cohesion: 0.05
-Nodes (11): Soarscore.Application.Tests, Soarscore.Domain.People, Soarscore.Application.Tests.Common.Competitions, Soarscore.Application.Tests.Auth, Soarscore.Application.Tests.Queries.Competitions, Soarscore.Application.Auth.Policies, Soarscore.Application.Tests.Commands.Competitions, Actor (+3 more)
+Nodes (14): Soarscore.Application.Tests, Soarscore.Domain.People, Soarscore.Application.Tests.Auth, Soarscore.Infrastructure.People, Soarscore.Application.Common.PilotGroups, Soarscore.Application.Commands.PilotGroups, Soarscore.Application.Tests.Commands.PilotGroups, Soarscore.Application.Queries.PilotGroups (+6 more)
 
 ### Community 25 - "Soarscore.Application.Commands.Competitions"
-Cohesion: 0.12
-Nodes (13): Soarscore.Infrastructure.Tests, Soarscore.Application.Commands.Competitions, Soarscore.Application.Commands.Entries, Soarscore.Acceptance.Tests, Soarscore.Application.Commands.People, Soarscore.Acceptance.Tests.Support, Soarscore.Application.Queries.Competitions, Soarscore.Application.Queries.Scoring (+5 more)
+Cohesion: 0.11
+Nodes (14): Soarscore.Infrastructure.Tests, Soarscore.Application.Commands.Competitions, Soarscore.Application.Commands.Entries, Soarscore.Acceptance.Tests, Soarscore.Application.Commands.People, Soarscore.Acceptance.Tests.Support, Soarscore.Application.Queries.Competitions, Soarscore.Application.Queries.Scoring (+6 more)
 
 ### Community 26 - "EntryCapturePropertyTests"
-Cohesion: 0.06
-Nodes (34): DecideActual, DecideFlightModel, DecideModel, FlagValue, FlightPlan, MetricIndex, NumericValue, Pick (+26 more)
+Cohesion: 0.07
+Nodes (30): DecideActual, DecideFlightModel, DecideModel, FlagValue, MetricIndex, NumericValue, Pick, PlannedCapture (+22 more)
 
-### Community 27 - "RecordCompetitionPenaltyDecideTests"
-Cohesion: 0.20
-Nodes (7): Competitor, DateTimeOffset, Fact, Gen, Penalty, PenaltyScope, RecordCompetitionPenaltyDecideTests
+### Community 27 - "CompetitorId"
+Cohesion: 0.08
+Nodes (18): Guid, CompetitorId, Group, CompetitorRefs, Id, Ordinal, EntryId, Fact (+10 more)
 
 ### Community 28 - "ClosingACompetitionSteps"
 Cohesion: 0.14
@@ -720,53 +732,53 @@ Nodes (12): CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpRe
 Cohesion: 0.12
 Nodes (19): TaskRoundState, Annulled, Complete, Drawn, InProgress, Competitors, DateTimeOffset, Fact (+11 more)
 
-### Community 30 - "FixtureModels.cs"
+### Community 30 - "GliderscoreFixture"
 Cohesion: 0.16
-Nodes (33): IReadOnlyList, IReadOnlyDictionary, IReadOnlyList, CompetitionFile, CompetitionIdentity, CompetitionScoring, CompPilotRow, CompPilotsTable (+25 more)
+Nodes (33): IReadOnlyDictionary, IReadOnlyList, CompetitionFile, CompetitionIdentity, CompetitionScoring, CompPilotRow, CompPilotsTable, DurFamilyRow (+25 more)
 
-### Community 31 - "Competition.cs"
-Cohesion: 0.07
-Nodes (28): Competitor, CompetitorNumber, Id, PersonRef, RegisteredAt, WithdrawnAt, Draw, CreatedAt (+20 more)
+### Community 31 - "Finalisation"
+Cohesion: 0.29
+Nodes (7): Finalisation, At, By, DeclaredResults, DeclaredTeamResults, Revision, FinalisationScope
 
 ### Community 32 - "DeclareInstrumentsHandler"
-Cohesion: 0.20
-Nodes (13): CancellationToken, IClock, IEventStore, ImmutableArray, Task, DeclareInstruments, DeclareInstrumentsHandler, DateTimeOffset (+5 more)
+Cohesion: 0.14
+Nodes (20): CancellationToken, IClock, IEventStore, ImmutableArray, Task, CorrectInstrumentDeclaration, CorrectInstrumentDeclarationHandler, CancellationToken (+12 more)
 
 ### Community 33 - ".ResolveTask"
 Cohesion: 0.13
 Nodes (16): HornCase, LandingTable, Metrics, Dictionary, Fact, Func, ImmutableArray, InlineData (+8 more)
 
-### Community 34 - "Comparator"
-Cohesion: 0.09
-Nodes (30): ConservationRow, DroppedCell, IEventStore, ImmutableArray, CompetitionScoreView, CompetitorFinalScoreView, StandingsCompared, Competition (+22 more)
+### Community 34 - "GrainMismatch"
+Cohesion: 0.08
+Nodes (39): Compared, ConservationRow, DroppedCell, OracleCount, IEventStore, ImmutableArray, CompetitionScoreView, CompetitorFinalScoreView (+31 more)
 
 ### Community 35 - "AuthSettings"
-Cohesion: 0.11
-Nodes (20): IConfiguration, IReadOnlyList, List, AuthMode, Mock, None, Oidc, AuthSettings (+12 more)
+Cohesion: 0.10
+Nodes (22): IConfiguration, IReadOnlyList, List, AuthMode, Mock, None, Oidc, AuthSettings (+14 more)
 
-### Community 36 - "CompetitionView"
-Cohesion: 0.13
-Nodes (15): Competition, ImmutableArray, CompetitionView, CompetitionId, Dictionary, EntryId, Given, Group (+7 more)
-
-### Community 37 - "AcceptingTheDrawSteps"
+### Community 36 - "ReflightingAGroupSteps"
 Cohesion: 0.15
-Nodes (10): CompetitionId, EntryId, Given, HttpClient, HttpResponseMessage, IReadOnlyList, List, Task (+2 more)
+Nodes (12): CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage, List (+4 more)
 
-### Community 38 - "ScoringACompetitionSteps"
-Cohesion: 0.11
-Nodes (12): CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage, IReadOnlyList (+4 more)
+### Community 37 - "PersonId"
+Cohesion: 0.08
+Nodes (18): Guid, IFormatProvider, PersonId, PersonIdentityRowDocument, CompetitionId, EntryId, Given, HttpClient (+10 more)
 
-### Community 39 - "AmendMeasurementDecideTests"
-Cohesion: 0.16
-Nodes (10): AmendmentFact, MeasurementDigest, DateTimeOffset, Fact, Gen, ImmutableArray, IReadOnlyList, AmendMeasurementDecideTests (+2 more)
-
-### Community 40 - "FakeClock"
-Cohesion: 0.15
-Nodes (23): CancellationToken, IClock, IEventStore, Task, AddProtectionGroupMemberHandler, CancellationToken, IClock, IEventStore (+15 more)
-
-### Community 41 - "ProtectedPair"
+### Community 38 - "Then"
 Cohesion: 0.12
-Nodes (23): CancellationToken, Competition, IEventStore, ImmutableArray, Task, DrawProtectionDiagnosticsView, DrawProtectionViolationView, GetDrawProtectionDiagnostics (+15 more)
+Nodes (13): Then, CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage (+5 more)
+
+### Community 39 - ".Of"
+Cohesion: 0.06
+Nodes (23): AmendmentFact, MeasurementDigest, DateTimeOffset, Fact, Gen, ImmutableArray, IReadOnlyList, AmendMeasurementDecideTests (+15 more)
+
+### Community 40 - "ProtectionGroupId"
+Cohesion: 0.10
+Nodes (35): CancellationToken, IClock, IEventStore, Task, AddProtectionGroupMember, AddProtectionGroupMemberHandler, CancellationToken, IClock (+27 more)
+
+### Community 41 - ".SeedCompetitionWithProtectedPair"
+Cohesion: 0.15
+Nodes (18): CancellationToken, Competition, IEventStore, ImmutableArray, Task, DrawProtectionDiagnosticsView, DrawProtectionViolationView, GetDrawProtectionDiagnostics (+10 more)
 
 ### Community 42 - "Plan — Capturing a score: the Entry write path and `entry_index`"
 Cohesion: 0.06
@@ -777,44 +789,44 @@ Cohesion: 0.06
 Nodes (32): Acceptance, Context, Dependency order, Finding 1 — `ScoreCompetition` is a shell, not a mis-typed method, Finding 2 — amendment resolution exists nowhere in the tree, Finding 3 — the engine speaks `string`, the domain speaks typed ids, Finding 4 — `RecordedPenalty` and `Penalty` do not have the same shape, Finding 5 — nothing ever marks a task-round `Complete`, so the leaderboard must derive its own field (+24 more)
 
 ### Community 44 - "PenaltyDefinition"
-Cohesion: 0.08
-Nodes (44): AccruedInfo, PenaltyScope, PenaltyDefinition, Accrual, Effects, ExclusionGroups, PermittedScopes, PenaltyEffectSpec (+36 more)
+Cohesion: 0.15
+Nodes (23): AccruedInfo, PenaltyScope, PenaltyDefinition, Accrual, Effects, ExclusionGroups, PermittedScopes, PenaltyEffectSpec (+15 more)
 
 ### Community 45 - "The Competition Class notation — draft spec"
 Cohesion: 0.07
 Nodes (27): 10. Findings F1–F15, 11. Findings F16–F21, 12. Findings F22–F23 — the F3F probe, 13. Findings F24–F27 — the NZ probe, 14. Finding F28 — the F3F re-check, 15. Findings F29–F30 — the model-sync pass, 16. Finding F31 — the recordedness predicate, 1. Three rules the notation obeys (+19 more)
 
 ### Community 46 - "FakeEntryQuery"
-Cohesion: 0.22
-Nodes (18): CancellationToken, IClock, IEventStore, Task, OpenEntryHandler, EntrySummary, EntryOpened, DateTimeOffset (+10 more)
+Cohesion: 0.24
+Nodes (15): CancellationToken, IClock, IEventStore, Task, OpenEntryHandler, EntrySummary, DateTimeOffset, Fact (+7 more)
 
 ### Community 47 - ".ScoreCompetition"
-Cohesion: 0.09
-Nodes (33): RoundOrdinal, ReflightSelection, BetterOf, NotPermitted, Replacement, ReflightRuling, At, By (+25 more)
+Cohesion: 0.11
+Nodes (29): RoundOrdinal, ReflightRuling, At, By, CompetitorRef, Reason, Selection, TaskRound (+21 more)
 
 ### Community 48 - "Refined plan"
 Cohesion: 0.09
 Nodes (21): API — `src/Soarscore.Api` (`Commands.cs` / `Queries.cs`, kebab-case), Application commands — `src/Soarscore.Application/Commands/Competitions/`, Application queries — derived in-handler from the Competition aggregate (no new read-model documents), Classification engine — new `src/Soarscore.Domain/Scoring/TeamClassification.cs`, Cross-reference (house rule 2 — done during refinement, 2026-09-02), Decide functions (`Competition.cs`, defect-chain style, own code prefixes), Decisions settled with the owner (2026-09-02), Domain model — all inside the Competition aggregate (+13 more)
 
-### Community 49 - "ICommandHandler"
+### Community 49 - "PilotGroupId"
 Cohesion: 0.05
-Nodes (75): Fixture, ICommandHandler, CancellationToken, IClock, IEventStore, PersonId, Task, AddPilotGroupMember (+67 more)
+Nodes (72): Fixture, CancellationToken, IClock, IEventStore, PersonId, Task, AddPilotGroupMember, AddPilotGroupMemberHandler (+64 more)
 
 ### Community 50 - "RecordingAReflightRulingSteps"
 Cohesion: 0.14
 Nodes (11): CompetitionId, EntryId, Given, Group, HttpClient, HttpResponseMessage, List, ProblemDetails (+3 more)
 
 ### Community 51 - ".SeedCompetition"
-Cohesion: 0.17
-Nodes (19): CancellationToken, IEventStore, ImmutableArray, Task, DrawMatrixDistributionEntry, DrawMatrixEntryView, DrawMatrixGroupView, DrawMatrixPilotView (+11 more)
+Cohesion: 0.15
+Nodes (23): CancellationToken, IEventStore, ImmutableArray, Task, DrawMatrixDistributionEntry, DrawMatrixEntryView, DrawMatrixGroupView, DrawMatrixPilotView (+15 more)
 
 ### Community 52 - "B.4 DEFINITIONS OF EXPRESSIONS"
-Cohesion: 0.07
-Nodes (28): B.4.10 Hand launching, B.4.11 Helicopter, B.4.12 Hot-air balloon, B.4.13 Jet reaction motor, B.4.14 Landing, B.4.15 Loading, B.4.16 Motor glider, B.4.17 Multi-rotor (+20 more)
+Cohesion: 0.04
+Nodes (47): B.1.1 General definition, B.1.2.1 Category F1 - Free Flight, B.1.2.2 Category F2 - Control Line Flight, B.1.2.3 Category F3 - Radio Controlled Flight, B.1.2.4 Category F4 - Scale Model Aircraft, B.1.2.5 Category F5 - Radio Control Electric Powered Aircraft, B.1.2.6 Category F7 - Radio Controlled Aerostats, B.1.2.7 Category F9 - Drone Sports (+39 more)
 
 ### Community 53 - "ScoringTeamsSteps"
 Cohesion: 0.11
-Nodes (19): Contributes, StandingsSnapshot, CompetitionId, Competitor, Dictionary, EntryId, Given, Group (+11 more)
+Nodes (19): A, Contributes, StandingsSnapshot, CompetitionId, Competitor, Dictionary, EntryId, Given (+11 more)
 
 ### Community 54 - "4. Binding class contract — deltas to `Steps/RecordingAGliderscoreFixtureSteps.cs`"
 Cohesion: 0.10
@@ -822,19 +834,19 @@ Nodes (19): 1. Ground truth established by planning, 2. Files, 3. The feature fi
 
 ### Community 55 - "Comparison"
 Cohesion: 0.13
-Nodes (14): Predicate, Comparator, EqualTo, GreaterOrEqual, GreaterThan, LessOrEqual, LessThan, Comparison (+6 more)
+Nodes (15): Comparator, EqualTo, GreaterOrEqual, GreaterThan, LessOrEqual, LessThan, Comparison, LeftMetricRef (+7 more)
 
 ### Community 56 - "CorpusReplayRegistry"
-Cohesion: 0.13
-Nodes (23): Lazy, ResolvedTables, Func, GroupNo, Instrument, IReadOnlyDictionary, IReadOnlyList, IReadOnlySet (+15 more)
+Cohesion: 0.16
+Nodes (21): Lazy, GroupNo, Instrument, IReadOnlyDictionary, IReadOnlyList, IReadOnlySet, JsonSerializerOptions, Parameter (+13 more)
 
 ### Community 57 - "Scoring Service Build Plan"
 Cohesion: 0.07
 Nodes (26): Dependency Graph, Design Rules Every Agent Must Uphold, File Layout, Issue Tracking, Open Issues, Overview, Parallelism Summary, Scoring Service Build Plan (+18 more)
 
-### Community 58 - "FakePeopleQuery"
-Cohesion: 0.10
-Nodes (38): Soarscore.Infrastructure.Auth, IReadOnlyList, AuthBootstrap, CallerAccessToken, Token, CancellationToken, Task, IUserInfoProvider (+30 more)
+### Community 58 - ".Handler"
+Cohesion: 0.13
+Nodes (22): Soarscore.Infrastructure.Auth, CallerAccessToken, Token, CancellationToken, Task, IUserInfoProvider, UserInfoLookupException, UserInfoResult (+14 more)
 
 ### Community 59 - "Plan (2026-09-07)"
 Cohesion: 0.12
@@ -845,12 +857,12 @@ Cohesion: 0.08
 Nodes (25): 1. `TaskRoundState.InProgress` stays unreachable — but `TaskRoundReopened` is added, 2. Finalisation is competition-scope only this thread, Before starting — done, Out of scope — deliberately, Plan — Task-round lifecycle: `TaskRoundCompleted` / `TaskRoundReopened` / `TaskRoundAnnulled` / `Finalised`, Risks, The governing principle: the system does not order score capture, Three decisions taken up front (+17 more)
 
 ### Community 61 - "LandingTapeDeclaredScaleSteps"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (13): CompetitionId, Dictionary, EntryId, Given, Group, HttpClient, HttpResponseMessage, ImmutableArray (+5 more)
 
-### Community 62 - ".SeedPerson"
-Cohesion: 0.14
-Nodes (23): CancellationToken, IClock, IEventStore, PersonId, Task, GrantRole, GrantRoleHandler, CancellationToken (+15 more)
+### Community 62 - "RoleGranted"
+Cohesion: 0.17
+Nodes (19): CancellationToken, Task, CancellationToken, IClock, IEventStore, PersonId, Task, RevokeRole (+11 more)
 
 ### Community 63 - "FakeCurrentUser"
 Cohesion: 0.07
@@ -860,13 +872,13 @@ Nodes (44): ICommandPolicy, AuthzOutcome, CancellationToken, ICurrentUser, IServ
 Cohesion: 0.08
 Nodes (24): Acceptance, Appendix A — the deferred follow-on: per-round parameter bindings, Context, Dependency order, Governing documents, Out of scope (deliberately), Phase A — Domain, Phase B — Application (+16 more)
 
-### Community 65 - "ProtectScoringTeamCommandHandlerTests"
-Cohesion: 0.24
-Nodes (12): CancellationToken, DateTimeOffset, ExpectedVersion, Fact, FakeEventStore, Guid, IReadOnlyList, RecordedEvent (+4 more)
+### Community 65 - "FakeEventStore"
+Cohesion: 0.18
+Nodes (16): Guid, List, DateTimeOffset, Fact, FakeEventStore, Store, Task, ProtectScoringTeamCommandHandlerTests (+8 more)
 
 ### Community 66 - "TaskDefinition"
-Cohesion: 0.07
-Nodes (42): TaskDefinition, Flights, FlightValidWhen, FloorAtZero, Group, Metrics, Name, Normalise (+34 more)
+Cohesion: 0.06
+Nodes (52): TaskDefinition, Flights, FlightValidWhen, FloorAtZero, Group, Metrics, Name, Normalise (+44 more)
 
 ### Community 67 - "Story — Normalisation lower clamp (floor NormalisedScore at 0)"
 Cohesion: 0.11
@@ -892,9 +904,9 @@ Nodes (7): Competitors, DateTimeOffset, Fact, ImmutableArray, InlineData, Theory
 Cohesion: 0.15
 Nodes (4): Fact, InlineData, Theory, PhaseDrawnDecideTests
 
-### Community 73 - ".New"
-Cohesion: 0.06
-Nodes (48): Guid, IFormatProvider, PersonId, DateTimeOffset, Defect, ImmutableArray, IReadOnlyList, Result (+40 more)
+### Community 73 - "PilotGroup"
+Cohesion: 0.08
+Nodes (23): DateTimeOffset, Defect, ImmutableArray, IReadOnlyList, Result, PilotGroup, DeletedAt, Id (+15 more)
 
 ### Community 74 - "Plan — The CD's choices: `BindParameter`"
 Cohesion: 0.09
@@ -908,21 +920,21 @@ Nodes (22): A model gap this plan closes before WI-1, not silently, Context, Dep
 Cohesion: 0.06
 Nodes (32): As built (2026-08-28), Before starting, D1 — Replay mechanics per fixture, D2 — Divergence citation register (new token N1), D3 — F5J class-definition authoring spec (comps 45, 135, 121), D4 — F3K class-definition authoring spec (comps 17, 54), D5 — ReplayDriver / ReplaySteps widening (WI-1, exhaustive; shared files), D6 — The G4 comparator-property step (new Then, shared file, WI-1) (+24 more)
 
-### Community 77 - "ScoringTeamCommandHandlerTests"
-Cohesion: 0.11
-Nodes (27): CancellationToken, IClock, IEventStore, Task, AssignScoringTeamMembershipHandler, CancellationToken, IClock, IEventStore (+19 more)
+### Community 77 - "ScoringTeamId"
+Cohesion: 0.08
+Nodes (34): IParsable, CancellationToken, IClock, IEventStore, Task, AssignScoringTeamMembership, AssignScoringTeamMembershipHandler, CancellationToken (+26 more)
 
 ### Community 78 - "TeamClassificationPropertyTests"
 Cohesion: 0.15
 Nodes (17): Memberships, Random, Row, Teams, Fact, Gen, IEnumerable, ImmutableArray (+9 more)
 
-### Community 79 - ".New"
-Cohesion: 0.07
-Nodes (26): EventKind, phaseCount, roundsPerPhase, targetPhase, targetTaskRound, taskRoundsPerRound, ArgumentException, DateTimeOffset (+18 more)
+### Community 79 - "CompetitionReplaceTaskRoundPropertyTests"
+Cohesion: 0.15
+Nodes (12): EventKind, phaseCount, roundsPerPhase, targetPhase, targetTaskRound, taskRoundsPerRound, Dictionary, Gen (+4 more)
 
-### Community 80 - "TaskRoundCompleted"
-Cohesion: 0.11
-Nodes (20): minRounds, minTasks, outcomes, RoundOutcome, TaskRoundCompleted, taskRefs, DateTimeOffset, Fact (+12 more)
+### Community 80 - ".DrawnF3J"
+Cohesion: 0.25
+Nodes (5): DateTimeOffset, Fact, InlineData, Theory, TaskRoundLifecycleDecideTests
 
 ### Community 81 - "RankingEngineOutcomePropertyTests"
 Cohesion: 0.15
@@ -933,28 +945,28 @@ Cohesion: 0.09
 Nodes (21): Before starting — done, Decisions settled before planning (user, 2026-08-24), Findings from reading the tree, Out of scope — deliberately, Plan, Planner's calls — flag for veto when this plan is reviewed, Property-based invariants (named now, per CLAUDE.md), Reflight-scoring rulings (+13 more)
 
 ### Community 83 - "GroupScoreView"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (18): CancellationToken, Entry, IEventStore, ImmutableArray, ImmutableDictionary, IReadOnlyDictionary, IReadOnlyList, Task (+10 more)
 
-### Community 84 - "IStoreFixture"
-Cohesion: 0.05
-Nodes (59): CancellationToken, IClock, IEventStore, ImmutableArray, Task, FinaliseCompetition, FinaliseCompetitionHandler, CancellationToken (+51 more)
+### Community 84 - "ICommandHandler"
+Cohesion: 0.09
+Nodes (34): ICommandHandler, CancellationToken, IClock, IEventStore, ImmutableArray, Task, FinaliseCompetition, FinaliseCompetitionHandler (+26 more)
 
 ### Community 85 - "Story — Model tie-break policy as class data"
 Cohesion: 0.10
 Nodes (19): Adoption checks 17–19 (the inventory grows by three), Decisions (pre-answered during flesh-out 2026-08-30; D1, D8, D10 and the, Engine design, Invariant T — the property, named here per CLAUDE.md (goes verbatim into, Known traps (pre-answered — do not reopen inside this story), Out of scope (restated for sign-off), Record (close-out 2026-08-30), Story invariant for sign-off (+11 more)
 
 ### Community 86 - ".Validate"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (7): IReadOnlyList, ConstantTerm, Value, SingleFlight, Fact, ClassDefinitionValidationTests, ClassDefinitionFixtures
 
 ### Community 87 - "Core Principles"
 Cohesion: 0.10
 Nodes (20): Access is strictly via an REST based API, Append only immutable log as state storage (Event Sourced), Commands and Queries only, Core-owned invariants, Core Principles, CQRS pattern to cleanly seperate Reads from Writes, Domain Driven Design, Functional-Like as a Core Princple (+12 more)
 
-### Community 88 - "EventLogStreamView"
-Cohesion: 0.10
-Nodes (19): ConcurrentDictionary, JsonDerivedTypeAttribute, CancellationToken, Task, IReadOnlyDictionary, Type, EventLogNames, EventLogSummariser (+11 more)
+### Community 88 - ".StreamView"
+Cohesion: 0.13
+Nodes (13): ConcurrentDictionary, JsonDerivedTypeAttribute, IReadOnlyDictionary, Type, EventLogNames, EventLogSummariser, EventName, DateTimeOffset (+5 more)
 
 ### Community 89 - "RC Soaring Competitions — Key Concepts"
 Cohesion: 0.06
@@ -966,19 +978,19 @@ Nodes (20): Context, Dependency order, Governing documents, Out of scope (delibe
 
 ### Community 91 - "DivergenceEntry"
 Cohesion: 0.07
-Nodes (20): Given, IReadOnlyList, Task, Then, When, HarnessSelfCheckSteps, Task, When (+12 more)
+Nodes (22): Given, IReadOnlyList, Task, Then, When, HarnessSelfCheckSteps, Task, When (+14 more)
 
-### Community 92 - "ContactDetails"
-Cohesion: 0.04
-Nodes (53): PeopleProjection, DateTimeOffset, Defect, ImmutableArray, ImmutableHashSet, Result, ClubAffiliation, ClubName (+45 more)
+### Community 92 - "Person"
+Cohesion: 0.09
+Nodes (16): DateTimeOffset, Defect, ImmutableArray, ImmutableHashSet, Result, Person, Club, Contact (+8 more)
 
 ### Community 93 - "PrescribeDrawDecideTests"
-Cohesion: 0.18
-Nodes (10): PrescribedGroup, PrescribedRound, PrescribedTaskRound, DateTimeOffset, Dictionary, Fact, ImmutableArray, IReadOnlyList (+2 more)
+Cohesion: 0.16
+Nodes (12): IReadOnlyList, PrescribedGroup, PrescribedRound, PrescribedTaskRound, FakeEventStore, Store, DateTimeOffset, Fact (+4 more)
 
 ### Community 94 - "PilotGroupSummary"
 Cohesion: 0.08
-Nodes (37): IQuery, IQueryHandler, IEventStore, GetClassDefinitionEventLog, GetClassDefinitionEventLogHandler, IEventStore, PersonId, GetPersonEventLog (+29 more)
+Nodes (44): CancellationToken, IReadOnlyList, Task, FindMyPilotGroups, FindMyPilotGroupsHandler, CancellationToken, IEventStore, IReadOnlyList (+36 more)
 
 ### Community 95 - "Work items"
 Cohesion: 0.11
@@ -1004,21 +1016,21 @@ Nodes (19): Context, Dependency order, Governing documents, Out of scope (delibe
 Cohesion: 0.09
 Nodes (30): assignments_of(), _convertible_record_sets(), _expected_assignment(), make_record(), composite, given, parametrize, settings (+22 more)
 
-### Community 101 - "GliderscoreFixture"
-Cohesion: 0.11
-Nodes (29): Kept, ReflightRows, SlotCapture, GliderscoreFixture, ScoresRow, Dictionary, GroupNo, HttpClient (+21 more)
+### Community 101 - "ReplayDriver"
+Cohesion: 0.10
+Nodes (28): Kept, ReflightRows, SlotCapture, ScoresRow, Dictionary, GroupNo, HttpClient, IEnumerable (+20 more)
 
 ### Community 102 - ".Fixture"
 Cohesion: 0.21
 Nodes (10): ActualResult, Dictionary, Fact, InlineData, InvalidOperationException, IReadOnlyList, List, Theory (+2 more)
 
 ### Community 103 - "F3F.1 GENERAL RULES"
-Cohesion: 0.10
-Nodes (20): 2 F3F - RADIO CONTROL SLOPE SOARING GLIDERS, F3F.1.10 Safety, F3F.1.11 Judging, F3F.1.12 Scoring, F3F.1.13 Classification, F3F.1.14 Team Classification, F3F.1.15 Organisation of the Contest, F3F.1.16 Changes (+12 more)
+Cohesion: 0.11
+Nodes (19): F3F.1.10 Safety, F3F.1.11 Judging, F3F.1.12 Scoring, F3F.1.13 Classification, F3F.1.14 Team Classification, F3F.1.15 Organisation of the Contest, F3F.1.16 Changes, F3F.1.17 Weather Conditions and interruptions (+11 more)
 
 ### Community 104 - "OidcPinnedUserInfoTests"
-Cohesion: 0.15
-Nodes (15): IAsyncLifetime, Program, StubUserInfo, ApiAsm, Dictionary, HttpClient, IReadOnlyList, IWebHostBuilder (+7 more)
+Cohesion: 0.11
+Nodes (21): IAsyncLifetime, StubUserInfo, ApiAsm, CancellationToken, Dictionary, Fact, Func, HttpClient (+13 more)
 
 ### Community 105 - "Plan — Class-definition adoption steel thread: `Validate()` and `PublishClassDefinition`"
 Cohesion: 0.11
@@ -1028,9 +1040,9 @@ Nodes (18): Context, Dependency order, Governing documents, Out of scope (delibe
 Cohesion: 0.08
 Nodes (23): Before starting — resolved at scoping (2026-08-30), Cross-references checked (housekeeping rule 2), D-A1 — Aggregate-scoped Zero* acts at the task-round stage, through the existing raw-stage engine path, D-A2 — Anchoring: the Zero* record must name the task-round it zeroes, D-A3 — A Zero* record with no `TaskRound` coordinate cannot be anchored: refused at record time, refused loudly at score time, D-A4 — Mixed-effect definitions act in both stages; that is the rule, not a double-count, D-B1 — `ApplyRawPenalties` surfaces a Disqualify flag; the raw stage's return type grows, D-B2 — The flag is flag-only: no score change, OR-accumulated through the walk (+15 more)
 
-### Community 107 - "CompetitionId"
-Cohesion: 0.03
-Nodes (127): ClassCorpusSeederHost, ConfigurationManager, ICommand, IHttpMaxRequestBodySizeFeature, IOptionsMonitor, IParsable, RequestCaller, User (+119 more)
+### Community 107 - ".Build"
+Cohesion: 0.04
+Nodes (63): ClassCorpusSeederHost, ConfigurationManager, ICommand, IHttpMaxRequestBodySizeFeature, IOptionsMonitor, WebApplication, CommandEndpoints, IReadOnlyList (+55 more)
 
 ### Community 108 - "Story — Entry-scoped point-deduction penalties are inert"
 Cohesion: 0.10
@@ -1053,8 +1065,8 @@ Cohesion: 0.11
 Nodes (18): 5.5.12.10 Landing, 5.5.12.11.1 Scoring of the Flight Time, 5.5.12.11.2 Scoring of the Landing, 5.5.12.11 Scoring, 5.5.12.12 Final Classification, 5.5.12.13 Additional Information, 5.5.12.1 General Rules, 5.5.12.2 Definition of a Radio-Controlled Glider (+10 more)
 
 ### Community 113 - ".SetUpAsync"
-Cohesion: 0.14
-Nodes (23): CancellationToken, Competition, Entry, Group, IEventStore, ImmutableArray, IReadOnlyDictionary, IReadOnlySet (+15 more)
+Cohesion: 0.41
+Nodes (6): Fact, Group, List, SuppressMessage, Task, TaskRoundRecordingEventStoreTests
 
 ### Community 114 - ".Classify"
 Cohesion: 0.07
@@ -1078,19 +1090,19 @@ Nodes (17): C.15.10 Multiple Classes (combined Championships – Cancellation of
 
 ### Community 119 - "TapeDefinition"
 Cohesion: 0.07
-Nodes (30): ImmutableArray, SeedTapeMeasure, Definition, Marks, ImmutableArray, SeedTapeNzAlesM10M, Definition, Marks (+22 more)
+Nodes (26): ImmutableArray, SeedTapeMeasure, Definition, Marks, ImmutableArray, SeedTapeNzAlesM10M, Definition, Marks (+18 more)
 
 ### Community 120 - "Plan — Create-competition steel thread: `CreateCompetition`"
 Cohesion: 0.12
 Nodes (16): Context, Dependency order, Governing documents, Out of scope (deliberately), Phase A — `competitions` read model, Phase B — `CreateCompetition` write path, Phase C — Api and end-to-end verification, Plan — Create-competition steel thread: `CreateCompetition` (+8 more)
 
-### Community 121 - ".SeedCompetition"
-Cohesion: 0.19
-Nodes (13): CancellationToken, DateTimeOffset, ExpectedVersion, Fact, FakeEventStore, Guid, IReadOnlyList, PersonId (+5 more)
+### Community 121 - "RegisterCompetitorHandler"
+Cohesion: 0.12
+Nodes (24): CancellationToken, IClock, IEventStore, Task, RegisterCompetitorHandler, CancellationToken, Task, CancellationToken (+16 more)
 
 ### Community 122 - ".Normalise"
-Cohesion: 0.10
-Nodes (24): NormalisationDirection, HigherIsBetter, LowerIsBetter, RoundingMode, Ceiling, HalfUp, Truncate, Normalisation (+16 more)
+Cohesion: 0.23
+Nodes (7): Rounding, Dictionary, ImmutableArray, ImmutableDictionary, NormalisationEngine, Fact, NormalisationEngineTests
 
 ### Community 123 - "2. Findings"
 Cohesion: 0.15
@@ -1102,7 +1114,7 @@ Nodes (14): CountLetters, Echo, CancellationToken, Dictionary, Fact, InvalidOper
 
 ### Community 125 - "PersonRole"
 Cohesion: 0.04
-Nodes (48): ClaimsPrincipal, Actor, CancellationToken, IReadOnlyList, PersonId, SuppressMessage, Task, HttpCurrentUser (+40 more)
+Nodes (44): ClaimsPrincipal, Actor, CancellationToken, IReadOnlyList, PersonId, SuppressMessage, Task, HttpCurrentUser (+36 more)
 
 ### Community 126 - "Rule map — topic × class"
 Cohesion: 0.12
@@ -1121,8 +1133,8 @@ Cohesion: 0.18
 Nodes (12): Competitors, DateTimeOffset, Dictionary, Entries, Fact, ImmutableArray, ImmutableDictionary, IReadOnlyDictionary (+4 more)
 
 ### Community 130 - "ScoreTerm"
-Cohesion: 0.08
-Nodes (27): ISet, AllFlights, Predicate, ScoreTerm, Dictionary, ImmutableArray, IReadOnlySet, SuppressMessage (+19 more)
+Cohesion: 0.11
+Nodes (20): ISet, Predicate, ScoreTerm, Dictionary, ImmutableArray, IReadOnlySet, SuppressMessage, FlightMetricResolution (+12 more)
 
 ### Community 131 - "Story — Protect a scoring team in the draw (engine composite)"
 Cohesion: 0.06
@@ -1140,37 +1152,37 @@ Nodes (12): UndefinedRequiresRuling, TieBreakFlyoff, Competitors, DateTimeOffset
 Cohesion: 0.13
 Nodes (14): Before starting, Handoff notes (read this before any sub-agent task), Hunt log (WI-2A — 2026-09-03), Move 1 — f3j-international GS team-ladder oracle + comparison, Move 2 — Grow the corpus with team-bearing comps, Move 3 (2026-09-07) — rule-5 team framing amendment, Refined plan, Story — Team-parity fixtures: validate team results against GliderScore (+6 more)
 
-### Community 135 - "IClassFixture"
-Cohesion: 0.18
-Nodes (14): IClassFixture, CancellationToken, IClock, IEventStore, Task, AppendReflightGroupHandler, CancellationToken, Fact (+6 more)
+### Community 135 - ".DrawnCompetitionAsync"
+Cohesion: 0.20
+Nodes (12): CancellationToken, IClock, IEventStore, Task, AppendReflightGroupHandler, CancellationToken, Fact, List (+4 more)
 
 ### Community 136 - ".SeedAsync"
-Cohesion: 0.14
-Nodes (18): EventStore, CancellationToken, IDispatcher, IReadOnlyList, Task, ClassCorpusSeedEntry, ClassCorpusSeeder, ClassCorpusSeedReport (+10 more)
+Cohesion: 0.10
+Nodes (25): EventStore, CancellationToken, IConfiguration, ILogger, IServiceScopeFactory, LoggerMessage, Task, ClassCorpusSeederHost (+17 more)
 
 ### Community 137 - ".SeedScoredTeamCompetition"
-Cohesion: 0.16
-Nodes (17): CancellationToken, IEventStore, ImmutableArray, Task, ScoreTeamStandings, ScoreTeamStandingsHandler, TeamStandingsView, AdoptedRules (+9 more)
+Cohesion: 0.15
+Nodes (18): CancellationToken, IEventStore, ImmutableArray, Task, ScoreTeamStandings, ScoreTeamStandingsHandler, TeamStandingsView, StandingsSnapshot (+10 more)
 
 ### Community 138 - "TeamClassificationEngineTests"
-Cohesion: 0.38
-Nodes (3): Fact, Result, TeamClassificationEngineTests
+Cohesion: 0.33
+Nodes (6): TeamClassificationConfiguration, Enabled, Method, Fact, Result, TeamClassificationEngineTests
 
 ### Community 139 - ".LoadCurrentAsync"
 Cohesion: 0.26
 Nodes (10): CancellationToken, Guid, IDocumentOperations, IDocumentSession, IEvent, IReadOnlyList, Task, FisherPersonSummaryProjection (+2 more)
 
-### Community 140 - "GetCompetition"
+### Community 140 - "SystemClock"
 Cohesion: 0.10
-Nodes (25): CancellationToken, IEventStore, Task, GetCompetition, GetCompetitionHandler, DateTimeOffset, Fact, Task (+17 more)
+Nodes (34): CancellationToken, Competition, IEventStore, ImmutableArray, Task, CompetitionView, GetCompetition, GetCompetitionHandler (+26 more)
 
 ### Community 141 - "Story — Operational tie-break resolution: record the outcome, re-rank"
 Cohesion: 0.08
 Nodes (25): Command — `src/Soarscore.Application/Commands/Competitions/RecordTieBreakOutcome.cs` (new), Decisions, Design, Engine — `src/Soarscore.Domain/Scoring/RankingEngine.cs`, Event — `src/Soarscore.Domain/Competitions/CompetitionEvents.cs`, Fold + decide — `src/Soarscore.Domain/Competitions/Competition.cs`, Invariant O — the property, named here per CLAUDE.md (goes verbatim into the, Out of scope (+17 more)
 
 ### Community 142 - "F3G.1 GENERAL RULES"
-Cohesion: 0.08
-Nodes (24): 3 F3G - RADIO CONTROLLED MULTI-TASK GLIDERS WITH ELECTRIC, F3G.1.10 Organisation of Contests, F3G.1.11 Safety Rules, F3G.1.12 Weather Conditions/Interruptions, F3G.1.1 Definition of a Radio-Controlled Glider with Electric Motor, F3G.1.2 Characteristics data of Radio-Controlled Gliders F3G, F3G.1.3 Technical equipment, F3G.1.4 General requirements (+16 more)
+Cohesion: 0.15
+Nodes (13): F3G.1.10 Organisation of Contests, F3G.1.11 Safety Rules, F3G.1.12 Weather Conditions/Interruptions, F3G.1.1 Definition of a Radio-Controlled Glider with Electric Motor, F3G.1.2 Characteristics data of Radio-Controlled Gliders F3G, F3G.1.3 Technical equipment, F3G.1.4 General requirements, F3G.1.5 Competitors and Helpers (+5 more)
 
 ### Community 143 - "Gliderscore Jet DB — Schema Analysis and Indicative Domain Mapping"
 Cohesion: 0.15
@@ -1181,8 +1193,8 @@ Cohesion: 0.15
 Nodes (12): Before starting, Export format — resolved from source 2026-08-25, Ranking oracle — decided 2026-08-25 (hybrid), Sequencing, Story — Gliderscore golden-fixture pipeline, What, Why it matters, WI-1 — Extraction tool (+4 more)
 
 ### Community 145 - ".SeedCompetition"
-Cohesion: 0.27
-Nodes (11): CancellationToken, IEventStore, Task, RecordCompetitionPenalty, RecordCompetitionPenaltyHandler, DateTimeOffset, Fact, FakeEventStore (+3 more)
+Cohesion: 0.14
+Nodes (22): CancellationToken, IEventStore, Task, RecordCompetitionPenalty, RecordCompetitionPenaltyHandler, Penalty, By, CompetitorRef (+14 more)
 
 ### Community 146 - "Pre-requisites (sub-agent dispatchable — gate WI-1–4)"
 Cohesion: 0.12
@@ -1197,7 +1209,7 @@ Cohesion: 0.19
 Nodes (18): _assignment_sort_key(), check_draw_completeness(), _common_fields(), convert_records(), _decode_duration_slots(), _decode_f3k_slots(), _decode_f5k_flights(), _decode_passthrough() (+10 more)
 
 ### Community 149 - "TurnaroundWindowPlausibilityPropertyTests"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (13): Shape, ScoreTermRefs, ImmutableArray, WindowPlausibility, Bindings, ClassDef, DateTimeOffset, Fact (+5 more)
 
 ### Community 150 - "CLAUDE.md — Soarscore"
@@ -1209,8 +1221,8 @@ Cohesion: 0.39
 Nodes (9): cmd_check_links(), cmd_find(), cmd_show(), cmd_toc(), die(), norm_ref(), fai-rule.sh script, volume_file() (+1 more)
 
 ### Community 152 - "FinaliseDecideTests"
-Cohesion: 0.13
-Nodes (12): DeclaredResult, Aggregate, CompetitorRef, Placing, Promoted, DateTimeOffset, Fact, ImmutableArray (+4 more)
+Cohesion: 0.16
+Nodes (7): DateTimeOffset, Fact, ImmutableArray, InlineData, Theory, FinaliseDecideTests, OneTeamResult
 
 ### Community 153 - "MultiTaskDrawPropertyTests"
 Cohesion: 0.18
@@ -1220,9 +1232,9 @@ Nodes (10): Groupings, DateTimeOffset, Dictionary, Fact, Field, Gen, IEnumerable
 Cohesion: 0.20
 Nodes (16): Decimal, dec(), main(), Emulate GS's RoundNumber(v, d=1) = Int(Nbr + 0.5*10^-d) floor semantics through…, Exact-decimal half-up round to 1 dp., require(), round_gs_binary64_emulation(), round_half_up_decimal() (+8 more)
 
-### Community 155 - ".EvaluateTerm"
-Cohesion: 0.47
-Nodes (5): ImmutableArray, IReadOnlyDictionary, FlightInterpreter, Intrinsic, TermContribution
+### Community 155 - "DeclaredInstrument"
+Cohesion: 0.14
+Nodes (17): DeclaredInstrument, Instrument, Metric, Scale, ImmutableArray, IReadOnlyDictionary, FlightInterpreter, Intrinsic (+9 more)
 
 ### Community 156 - "PART 5 – TECHNICAL REGULATIONS FOR RADIO"
 Cohesion: 0.17
@@ -1245,24 +1257,24 @@ Cohesion: 0.17
 Nodes (12): Duration time→points curve (`GetTimeScore` Case 1, `Scoring_MOD.vb:645–673`), F3K (`CalcRawScoreF3K`, `Scoring_MOD.vb:1467–1887`), F5K four-flights-in-four-columns packing and height bonus, Landing distance → points (`GetLandingBonus`, `Scoring_MOD.vb:726–803`), Per-family raw-score formulas (`Update_RawScore`, `Scoring_MOD.vb:137–244`; branch on `drv("TaskNo")` at :162), Raw score, Score pipeline and persistence, Unresolved (+4 more)
 
 ### Community 161 - "PersonSummary"
-Cohesion: 0.07
-Nodes (39): IServiceCollection, CancellationToken, IReadOnlyList, Task, FindPeople, FindPeopleHandler, CancellationToken, IReadOnlyList (+31 more)
+Cohesion: 0.12
+Nodes (21): CancellationToken, IReadOnlyList, Task, FindPeople, FindPeopleHandler, CancellationToken, IReadOnlyList, Task (+13 more)
 
 ### Community 162 - "GliderScore fixture extraction"
 Cohesion: 0.08
 Nodes (24): Adding a fixture, Deterministic row order, Differential gate result, GliderScore fixture extraction, How the corpus is consumed, Index contract (rule 5), Limitations, NZ master caveat and opt-in tolerant mode (+16 more)
 
 ### Community 163 - "CompetitionEvent"
-Cohesion: 0.06
-Nodes (46): CompetitionCompetitorProjection, DateTimeOffset, CompetitionCompetitorRow, DateTimeOffset, Group, Guid, ImmutableArray, IReadOnlyList (+38 more)
+Cohesion: 0.04
+Nodes (62): Action, Alice, Bob, EntryOne, EntryTwo, DateTimeOffset, CompetitionCompetitorRow, Func (+54 more)
 
 ### Community 164 - "test_csvparse.py"
 Cohesion: 0.10
 Nodes (22): assert_record_typed_equal(), _corrupted_documents(), default_line(), document(), _download_records(), composite, given, parametrize (+14 more)
 
 ### Community 165 - "RecordEntryPenaltyDecideTests"
-Cohesion: 0.08
-Nodes (34): CancellationToken, IEventStore, Task, RecordEntryPenalty, RecordEntryPenaltyHandler, Penalty, By, CompetitorRef (+26 more)
+Cohesion: 0.29
+Nodes (5): Fact, Gen, ImmutableArray, Penalty, RecordEntryPenaltyDecideTests
 
 ### Community 166 - "mine_catalogue.py"
 Cohesion: 0.08
@@ -1273,20 +1285,16 @@ Cohesion: 0.08
 Nodes (23): Context, Dependency order, Gate G0 — Glossary approval for `Pilot Group` (no code), Gate G0′ — Read-model siting decision (no code), Governing documents, Invariants this thread is really about, Out of scope (deliberately), Phase A — Domain (+15 more)
 
 ### Community 168 - "Enumerations.cs"
-Cohesion: 0.08
-Nodes (24): CapScope, PerFlight, PerTask, CompositionKind, ChooseFromCatalogue, FixedSequence, DropDimension, ByRound (+16 more)
-
-### Community 169 - "Entry"
-Cohesion: 0.05
-Nodes (41): DateTimeOffset, Defect, Func, ImmutableArray, Penalty, PenaltyRecorded, Result, Annulment (+33 more)
+Cohesion: 0.07
+Nodes (28): CapScope, PerFlight, PerTask, CompositionKind, ChooseFromCatalogue, FixedSequence, DropDimension, ByRound (+20 more)
 
 ### Community 170 - ".BuildDrawnCompetition"
 Cohesion: 0.23
 Nodes (9): Competitors, DateTimeOffset, Fact, ImmutableArray, InlineData, ReflightRuling, TaskRoundCoordinate, Theory (+1 more)
 
-### Community 171 - "CompetitorId"
-Cohesion: 0.06
-Nodes (42): Round2GroupRef, CancellationToken, IClock, IEventStore, Task, RecordReflightRulingHandler, CancellationToken, IClock (+34 more)
+### Community 171 - ".DrawnCompetitionAsync"
+Cohesion: 0.23
+Nodes (11): CancellationToken, IClock, IEventStore, Task, RecordReflightRulingHandler, CancellationToken, Fact, List (+3 more)
 
 ### Community 172 - "Soarscore — Users"
 Cohesion: 0.18
@@ -1304,9 +1312,9 @@ Nodes (18): 4.10 Timing, 4.11 Landing, 4.12 Precision Landings for Gliding event
 Cohesion: 0.18
 Nodes (12): CompetitionId, Given, HttpClient, HttpResponseMessage, List, ProblemDetails, Table, Task (+4 more)
 
-### Community 176 - "FakeEventStore"
-Cohesion: 0.13
-Nodes (18): FakeEventStore, People, Store, CancellationToken, Dictionary, ExpectedVersion, Guid, IReadOnlyList (+10 more)
+### Community 176 - "IDomainEvent"
+Cohesion: 0.12
+Nodes (22): IEventStore, IDomainEvent, FakeEventStore, People, Store, CancellationToken, Dictionary, ExpectedVersion (+14 more)
 
 ### Community 177 - "LADR-0002 — Competition Class definition: representation, ingestion and identity"
 Cohesion: 0.20
@@ -1360,17 +1368,17 @@ Nodes (4): $(SoarscoreTargetFramework), Microsoft.NET.Sdk, $(SoarscoreTargetFram
 Cohesion: 0.19
 Nodes (34): boolean_token_csv_bytes(), check_urls(), csv_member_name(), duration_csv_bytes(), fetch(), fixture_csv_bytes(), make_client(), make_zip_bytes() (+26 more)
 
-### Community 190 - "GroupSpotsPropertyTests"
-Cohesion: 0.04
-Nodes (55): DrawOp, OpKind, Ops, SpotBase, GroupSpotView, Op, DateTimeOffset, Fact (+47 more)
+### Community 190 - ".SeedDrawnCompetitionAsync"
+Cohesion: 0.05
+Nodes (47): OpKind, Ops, SpotBase, CancellationToken, Task, Competition, Entry, Group (+39 more)
 
 ### Community 191 - "Soarscore.Infrastructure.Tests.csproj"
 Cohesion: 0.20
 Nodes (9): $(SoarscoreTargetFramework), AwesomeAssertions, Fisher, Marten, Microsoft.NET.Test.Sdk, Testcontainers.PostgreSql, xunit.runner.visualstudio, xunit.v3 (+1 more)
 
-### Community 192 - ".DrawnCompetitionAsync"
-Cohesion: 0.20
-Nodes (15): CancellationToken, IClock, IEventStore, ImmutableArray, Task, RecordTieBreakOutcome, RecordTieBreakOutcomeHandler, TieBreakOutcomePlacing (+7 more)
+### Community 192 - "IClassFixture"
+Cohesion: 0.21
+Nodes (14): IClassFixture, CancellationToken, IClock, IEventStore, ImmutableArray, Task, RecordTieBreakOutcome, RecordTieBreakOutcomeHandler (+6 more)
 
 ### Community 193 - "Competition rules for RC soaring"
 Cohesion: 0.22
@@ -1385,8 +1393,8 @@ Cohesion: 0.13
 Nodes (12): classify_action(), GsClient, Exception, Read-only, rate-limited, auditable client for gliderscore.com., True iff action is exactly a read-only allowlisted ACTION (case-sensitive)., Raised for any attempt outside the read-only allowlist., Wraps OS/HTTP-level transport failures (never an allowlist refusal)., Default transport: one urllib.request round trip per request dict. (+4 more)
 
 ### Community 196 - "GroupConstraint"
-Cohesion: 0.27
-Nodes (8): GroupConstraint, MinEnforcement, MinPerGroup, MinValidResults, Dictionary, Fact, ImmutableArray, GroupConstraintHardnessTests
+Cohesion: 0.30
+Nodes (7): GroupConstraint, MinEnforcement, MinValidResults, Dictionary, Fact, ImmutableArray, GroupConstraintHardnessTests
 
 ### Community 197 - "C.13 REQUIREMENTS FOR ORGANISATION OF INTERNATIONAL EVENTS"
 Cohesion: 0.22
@@ -1440,17 +1448,17 @@ Nodes (9): Fly-off / preliminary-final override (note), `HiddenRanking` vs displ
 Cohesion: 0.15
 Nodes (12): Annulments and penalties, Authentication and authorisation, Competition class model, Decisions that have since been taken up, Deferred decisions, Draw, Event store, GliderScore replay harness (+4 more)
 
-### Community 210 - "B.1.2 Classification of model aircraft"
-Cohesion: 0.11
-Nodes (19): B.1.1 General definition, B.1.2.1 Category F1 - Free Flight, B.1.2.2 Category F2 - Control Line Flight, B.1.2.3 Category F3 - Radio Controlled Flight, B.1.2.4 Category F4 - Scale Model Aircraft, B.1.2.5 Category F5 - Radio Control Electric Powered Aircraft, B.1.2.6 Category F7 - Radio Controlled Aerostats, B.1.2.7 Category F9 - Drone Sports (+11 more)
+### Community 210 - ".LoadAsync"
+Cohesion: 0.04
+Nodes (54): IQuery, IQueryHandler, IReadOnlyList, WebApplication, QueryEndpoints, CancellationToken, Competition, IEventStore (+46 more)
 
 ### Community 211 - "Story — NZ NDC seed classes: X5J (Class O), F5J NDC, F5K NDC"
 Cohesion: 0.20
 Nodes (9): Before starting / cross-references (house rule 2), Completion note (2026-09-04), Interpretations made (no ruling requested; Pete may veto any), Plan, Related finding (out of scope here, filed in tech-debt), Rulebook defects found (left as written; NZMAA's to fix), Story — NZ NDC seed classes: X5J (Class O), F5J NDC, F5K NDC, What (+1 more)
 
 ### Community 212 - "Soarscore.Application"
-Cohesion: 0.04
-Nodes (33): Alias, Soarscore.Infrastructure.Competitions, Soarscore.Acceptance.Tests.Tapes, Soarscore.Application.Seeding, Soarscore.Application.Tests.Tapes, Soarscore.Infrastructure.CompetitionClasses, Soarscore.Application.Tapes, Soarscore.Api.Auth (+25 more)
+Cohesion: 0.06
+Nodes (21): Alias, Soarscore.Infrastructure.Competitions, Soarscore.Acceptance.Tests.Tapes, Soarscore.Application.Seeding, Soarscore.Application.Tests.Tapes, Soarscore.Infrastructure.CompetitionClasses, Soarscore.Application.Tapes, Soarscore.Api.Auth (+13 more)
 
 ### Community 213 - "Compliance check"
 Cohesion: 0.25
@@ -1464,13 +1472,13 @@ Nodes (15): CancellationToken, IClock, IEventStore, PersonId, Task, BindIdentity
 Cohesion: 0.12
 Nodes (22): build_page(), _documented_row(), fake_sleep(), FakeClock, FakeTransport, make_harness(), option(), _picker_scenarios() (+14 more)
 
-### Community 216 - "CapturePolicyMode"
-Cohesion: 0.19
-Nodes (11): CapturePolicyMode, AllowList, AnyRegisteredPerson, CompetitorsOnly, OrganisersOnly, OwnEntryOnly, DateTimeOffset, Fact (+3 more)
+### Community 216 - "CapturePolicy"
+Cohesion: 0.17
+Nodes (13): IReadOnlyList, CapturePolicy, CapturePolicyMode, AllowList, AnyRegisteredPerson, CompetitorsOnly, OrganisersOnly, OwnEntryOnly (+5 more)
 
-### Community 217 - "Dispatcher"
-Cohesion: 0.11
-Nodes (25): IServiceProvider, Dispatcher, GroupSpot, CancellationToken, Fact, PersonId, Task, DrawAcceptanceEventStoreTests (+17 more)
+### Community 217 - "CompetitionId"
+Cohesion: 0.07
+Nodes (52): ICompetitionScopedCommand, CancellationToken, IClock, IEventStore, Task, AcceptDraw, AcceptDrawHandler, CancellationToken (+44 more)
 
 ### Community 218 - ".BuildCompetition"
 Cohesion: 0.19
@@ -1484,9 +1492,9 @@ Nodes (12): Press, CompetitionId, Dictionary, Given, HttpClient, HttpResponseMes
 Cohesion: 0.17
 Nodes (11): Alternative homes considered and set aside, As built (2026-09-28, accepted to completed 2026-09-29 — commit pending), Before starting, Cross-reference (house rule 2), Design questions to settle, NdcScore's part once it lands, Plan, Story — Paper-convention encodings: an entered 0 on landing scores zero; a flight that reaches the horn earns no landing (+3 more)
 
-### Community 221 - "BindParameterDecideTests"
-Cohesion: 0.18
-Nodes (4): Fact, InlineData, Theory, BindParameterDecideTests
+### Community 221 - "ResolvedTask"
+Cohesion: 0.10
+Nodes (13): ExpectedRawScore, AllFlights, ResolvedTask, Bindings, ClassDef, Fact, IEnumerable, ImmutableArray (+5 more)
 
 ### Community 222 - "C.18 SAFETY"
 Cohesion: 0.25
@@ -1500,9 +1508,9 @@ Nodes (14): CancellationToken, DateTimeOffset, IEventStore, ImmutableArray, Task
 Cohesion: 0.25
 Nodes (8): 5.5.1.1 Definition of Electric Powered Motor Gliders, 5.5.1.2 Builder of the Model Aircraft, 5.5.1.3 General Characteristics of RC Electric Powered Motor Gliders F5, 5.5.1.4 Energy Limiter/Logger, 5.5.1.5 Procedure for Limiter and Logger Checking, 5.5.1.6 Number of Model Aircraft, 5.5.1.7 Competitor and Helper, 5.5.1 GENERAL RULES
 
-### Community 225 - ".CompareAsync"
-Cohesion: 0.25
-Nodes (9): Compared, OracleCount, HashSet, HttpClient, IReadOnlyList, List, Mismatches, Task (+1 more)
+### Community 225 - "NumberOrParam"
+Cohesion: 0.09
+Nodes (27): JsonConverter, JsonSerializerOptions, ClassDefinitionHashing, JsonSerializerOptions, Utf8JsonReader, Utf8JsonWriter, DecimalAsStringConverter, SoarscoreEventJson (+19 more)
 
 ### Community 226 - "Plan — Per-round parameter bindings"
 Cohesion: 0.25
@@ -1524,9 +1532,9 @@ Nodes (8): Execution waves for sub-agents, Plan, WI-1 — RawScore composition, 
 Cohesion: 0.25
 Nodes (7): TngTech.ArchUnitNET.xUnitV3, $(SoarscoreTargetFramework), AwesomeAssertions, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, xunit.v3, Microsoft.NET.Sdk
 
-### Community 231 - "SystemClock"
-Cohesion: 0.06
-Nodes (60): Hash, SystemCurrentUser, Actor, Email, EmailVerified, IsAuthenticated, Name, PersonId (+52 more)
+### Community 231 - "PublishClassDefinition"
+Cohesion: 0.07
+Nodes (52): Hash, SystemCurrentUser, Actor, Email, EmailVerified, IsAuthenticated, Name, PersonId (+44 more)
 
 ### Community 232 - "Soarscore.Application.Tests.csproj"
 Cohesion: 0.25
@@ -1557,12 +1565,12 @@ Cohesion: 0.23
 Nodes (9): CancellationToken, Task, DirectoryNotFoundException, Fact, InlineData, InvalidOperationException, Task, Theory (+1 more)
 
 ### Community 239 - "ReadingScale"
-Cohesion: 0.14
-Nodes (8): ReadingScale, Marks, OffScaleReading, ReadingSet, Unit, ScaleMark, InvalidOperationException, TapeMapping
+Cohesion: 0.20
+Nodes (6): ReadingScale, Marks, OffScaleReading, ReadingSet, Unit, TapeMapping
 
 ### Community 240 - ".EnsurePersonAsync"
-Cohesion: 0.20
-Nodes (12): CancellationToken, ILogger, IServiceScopeFactory, LoggerMessage, PersonId, SuppressMessage, Task, MockPersonaSeederHost (+4 more)
+Cohesion: 0.08
+Nodes (23): IEndpointRouteBuilder, IResult, RouteHandlerBuilder, CancellationToken, ILogger, IServiceScopeFactory, LoggerMessage, PersonId (+15 more)
 
 ### Community 241 - "f5j-christchurch-2019/ladder.py"
 Cohesion: 0.38
@@ -1573,20 +1581,20 @@ Cohesion: 0.29
 Nodes (7): C.20.1.1 Complaints prior to an event, C.20.1.2 Complaints during an event, C.20.1 Complaints, C.20.2 Protests, C.20.3 Time limit for lodging protests, C.20.4 Appeals, C.20 COMPLAINTS AND PROTESTS
 
 ### Community 243 - "CompetitionSummary"
-Cohesion: 0.24
-Nodes (14): PersonRef, DateOnly, CompetitionSummary, CancellationToken, DateOnly, IReadOnlyList, Task, FindCompetitions (+6 more)
+Cohesion: 0.29
+Nodes (11): DateOnly, CompetitionSummary, CancellationToken, DateOnly, IReadOnlyList, Task, FindCompetitions, FindCompetitionsHandler (+3 more)
 
 ### Community 244 - "ScoreTaskRoundHandlerTests"
-Cohesion: 0.21
-Nodes (14): Competition, DateTimeOffset, Fact, FakeEventStore, Group, GroupRef, ImmutableArray, IReadOnlyList (+6 more)
+Cohesion: 0.22
+Nodes (14): Competitors, Competition, DateTimeOffset, Fact, FakeEventStore, Group, GroupRef, ImmutableArray (+6 more)
 
 ### Community 245 - "5.5.2 CONTEST RULES"
 Cohesion: 0.29
 Nodes (7): 5.5.2.1 Definition of an Official Flight, 5.5.2.2 Cancelling of a Flight and Disqualification, 5.5.2.3 Organisation of the Contest, 5.5.2.4 Organisation of Starts, 5.5.2.5 Processing of Energy Limiters, 5.5.2.6 Judging, 5.5.2 CONTEST RULES
 
 ### Community 246 - "AuthAcceptanceFixture"
-Cohesion: 0.13
-Nodes (15): AfterTestRun, ApiAsm, Dictionary, HttpClient, IReadOnlyList, IWebHostBuilder, PostgreSqlContainer, SemaphoreSlim (+7 more)
+Cohesion: 0.06
+Nodes (34): DbPath, Factory, HttpContent, HttpRequestMessage, Key, Program, ApiAsm, Fact (+26 more)
 
 ### Community 247 - "Normalisation"
 Cohesion: 0.29
@@ -1601,16 +1609,16 @@ Cohesion: 0.29
 Nodes (6): Microsoft.Data.Sqlite, Npgsql, $(SoarscoreTargetFramework), Fisher, Marten, Microsoft.NET.Sdk
 
 ### Community 250 - "PerTaskGroupSizesDecideTests"
-Cohesion: 0.20
-Nodes (8): C, DateTimeOffset, Fact, Field, Gen, ImmutableArray, Rounds, PerTaskGroupSizesDecideTests
+Cohesion: 0.18
+Nodes (9): C, B, DateTimeOffset, Fact, Field, Gen, ImmutableArray, Rounds (+1 more)
 
 ### Community 251 - "DrawProtectionPropertyTests"
-Cohesion: 0.13
-Nodes (16): BigSecond, MaxPairwise, MaxRoundViolations, PairCount, DateTimeOffset, Dictionary, Fact, Field (+8 more)
+Cohesion: 0.12
+Nodes (17): BigSecond, MaxPairwise, MaxRoundViolations, PairCount, ProtectedPair, DateTimeOffset, Dictionary, Fact (+9 more)
 
-### Community 252 - "AnnulEntryDecideTests"
-Cohesion: 0.25
-Nodes (7): Annulment, DateTimeOffset, Fact, Gen, ImmutableArray, AnnulEntryDecideTests, Fact
+### Community 252 - "FakePeopleQuery"
+Cohesion: 0.28
+Nodes (13): IReadOnlyList, AuthBootstrap, LinkSignIn, DateTimeOffset, Fact, FakeEventStore, Guid, IEventStore (+5 more)
 
 ### Community 253 - "Story — Permitted scopes on PenaltyDefinition (adoption-time scope hardening)"
 Cohesion: 0.11
@@ -1620,9 +1628,9 @@ Nodes (17): Before starting, D-1 — Field shape: `PenaltyScope[]?`, exactly as 
 Cohesion: 0.10
 Nodes (20): Acceptance criteria, Before starting, Completion (2026-10-03), Current delivery contract, Implementation outline, Plan, Prior detailed proposal (2026-09-13; revalidate against the contract above), Requirements and verification (+12 more)
 
-### Community 255 - "GroupId"
-Cohesion: 0.10
-Nodes (17): IFormatProvider, GroupId, EntryId, HttpClient, HttpResponseMessage, IReadOnlyList, List, Task (+9 more)
+### Community 255 - "AssigningSpotsSteps"
+Cohesion: 0.14
+Nodes (14): Spots, EntryId, HttpClient, HttpResponseMessage, IReadOnlyList, List, Task, AssigningSpotsSteps (+6 more)
 
 ### Community 256 - "Story — Ranking's secondary key: RawScore tie-break"
 Cohesion: 0.13
@@ -1636,13 +1644,13 @@ Nodes (18): Before starting, Blocker (2026-09-10 — parks the story; WI-3 measu
 Cohesion: 0.20
 Nodes (9): As built (2026-08-27), Before starting, Confidentiality, Open questions carried forward, Plan, Story — GliderScore webmine tool (read-only online comp acquisition), Validation of the mining approach (source cross-reference, 2026-08-26), What (+1 more)
 
-### Community 259 - "PublishedClassDefinition"
+### Community 259 - "ContactDetails"
 Cohesion: 0.14
-Nodes (12): CancellationToken, IEventStore, Task, ClassDefinitionLoader, DateTimeOffset, Guid, PublishedClassDefinition, ContentHash (+4 more)
+Nodes (18): ClubAffiliation, ClubName, MembershipNumber, ContactDetails, Email, HomeCity, Phone, PersonRegistered (+10 more)
 
-### Community 260 - "CaptureMeasurementDecideTests"
-Cohesion: 0.32
-Nodes (3): Fact, ImmutableArray, CaptureMeasurementDecideTests
+### Community 260 - "IdentityLinked"
+Cohesion: 0.20
+Nodes (11): IdentityLink, DateTimeOffset, ClubAffiliationChanged, ContactDetailsChanged, IdentityLinked, PersonEvent, PersonRenamed, RoleRevoked (+3 more)
 
 ### Community 261 - "LayerRuleTests"
 Cohesion: 0.47
@@ -1651,10 +1659,6 @@ Nodes (3): Architecture, Fact, LayerRuleTests
 ### Community 262 - "LADR-0003 — Library choices"
 Cohesion: 0.33
 Nodes (5): Choices, Closed — `System.Text.Json` and the class-definition hierarchy, Deliberately not used, LADR-0003 — Library choices, Open
-
-### Community 263 - ".New"
-Cohesion: 0.27
-Nodes (4): ProtectionGroupDefined, ProtectionGroupMemberAdded, Fact, ProtectScoringTeamDecideTests
 
 ### Community 264 - "NZ Class H — Thermal 2 Metre"
 Cohesion: 0.20
@@ -1673,11 +1677,11 @@ Cohesion: 0.33
 Nodes (6): C.7.1 FAI Jury, C.7.2 FAI Jury at World and Continental Championships & WAG, C.7.3 FAI Jury at Open International, C.7.4 World Cup Board, C.7.5 Contest officials, C.7 CONTEST OFFICIALS
 
 ### Community 268 - ".BuildDrawnCompetition"
-Cohesion: 0.17
-Nodes (10): GroupRef, Competitors, DateTimeOffset, Fact, IEnumerable, ImmutableArray, InlineData, IReadOnlyList (+2 more)
+Cohesion: 0.19
+Nodes (9): Competitors, DateTimeOffset, Fact, IEnumerable, ImmutableArray, InlineData, IReadOnlyList, Theory (+1 more)
 
-### Community 269 - ".ScoreGroup"
-Cohesion: 0.14
+### Community 269 - "ScoreFloorTests"
+Cohesion: 0.15
 Nodes (14): Refs, GroupResult, Warnings, DateTimeOffset, Dictionary, Entries, Fact, Gen (+6 more)
 
 ### Community 270 - "Story — Coverage: normalisation is per group, not per round"
@@ -1685,8 +1689,8 @@ Cohesion: 0.33
 Nodes (5): As built — notes, Deferred, Story — Coverage: normalisation is per group, not per round, What, Why it mattered
 
 ### Community 271 - ".PostAsync"
-Cohesion: 0.07
-Nodes (26): HttpContent, Fact, HttpResponseMessage, Task, LinkSignInEmptyBodyTests, LinkSignInView, CompetitionId, EntryId (+18 more)
+Cohesion: 0.09
+Nodes (19): CompetitionId, EntryId, Given, Task, CapturePolicySteps, Pete, Dictionary, Given (+11 more)
 
 ### Community 272 - "Build Performance Baseline & Optimization"
 Cohesion: 0.09
@@ -1696,33 +1700,33 @@ Nodes (22): Benefits, Binary Log for All Investigations, Build Performance Basel
 Cohesion: 0.09
 Nodes (22): Code anchors (re-verify before implementation), Cross-story contract, Field evidence for decision 8 (2026-09-10, from the f3j-international parallel run), Implementation boundaries, Jerilderie evidence retained from the first plan, New domain concept - approved in principle, wording for review, Owner decisions (2026-09-08, superseding the earlier set), Owner follow-ups (2026-09-09, on branch `docs/tape-reading-scale-wording`) (+14 more)
 
-### Community 274 - "DocumentCompetitionsQuery"
-Cohesion: 0.33
-Nodes (6): CancellationToken, DateOnly, IDocumentSessionFactory, IReadOnlyList, Task, DocumentCompetitionsQuery
+### Community 274 - "ICompetitionsQuery"
+Cohesion: 0.18
+Nodes (11): CancellationToken, DateOnly, IReadOnlyList, Task, ICompetitionsQuery, CancellationToken, DateOnly, IDocumentSessionFactory (+3 more)
 
-### Community 275 - "DispatcherAuthorizationTests"
-Cohesion: 0.17
-Nodes (14): Handler, SpyRegisterPersonHandler, AuthorizationPipeline, CancellationToken, Dispatcher, Fact, FakeEventStore, PersonId (+6 more)
+### Community 275 - "ICurrentUser"
+Cohesion: 0.08
+Nodes (31): Handler, SpyRegisterPersonHandler, AuthorizationPipeline, ICurrentUser, Actor, Email, EmailVerified, IsAuthenticated (+23 more)
 
-### Community 276 - "Round"
-Cohesion: 0.13
-Nodes (14): ImmutableArray, ImmutableDictionary, PairwiseCoOccurrence, PairwiseCoOccurrenceEntry, Round, IsCompleteOrAnnulled, IsFullyFlown, Ordinal (+6 more)
+### Community 276 - "TaskRound"
+Cohesion: 0.10
+Nodes (20): ImmutableArray, ImmutableDictionary, PairwiseCoOccurrence, PairwiseCoOccurrenceEntry, Round, IsCompleteOrAnnulled, IsFullyFlown, Ordinal (+12 more)
 
 ### Community 277 - "Work items"
 Cohesion: 0.10
 Nodes (19): Decisions settled during planning (2026-08-31, owner-confirmed), Execution plan — how an agent with sub-agents runs this, Findings from reading the tree (verified 2026-08-31), Out of scope (deferrals restated, untouched), Plan, Rules check (fai-rules, 2026-08-31), Story — Lane/spot assignment for drawn groups, What (+11 more)
 
-### Community 278 - "HttpRequestMessage"
-Cohesion: 0.20
-Nodes (12): DbPath, Factory, HttpRequestMessage, Key, ApiAsm, Fact, IWebHostBuilder, Task (+4 more)
-
-### Community 279 - "CaptureMeasurement"
+### Community 278 - "UnresolvedParameterException"
 Cohesion: 0.13
-Nodes (21): CancellationToken, IClock, IEventStore, Task, CaptureMeasurementHandler, Competition, TaskResolver, DateTimeOffset (+13 more)
+Nodes (10): Exception, UnresolvedParameterException, ParameterName, DateTimeOffset, Fact, Ref, BindParameterPropertyTests, Fact (+2 more)
+
+### Community 279 - ".Exact"
+Cohesion: 0.03
+Nodes (87): Soarscore.Application.Tests.Common, CancellationToken, IClock, IEventStore, Task, AmendMeasurementHandler, CancellationToken, IClock (+79 more)
 
 ### Community 280 - "F3B.1 GENERAL RULES"
-Cohesion: 0.08
-Nodes (24): 1 F3B – RADIO CONTROL MULTI-TASK GLIDERS, F3B.1.10 Safety Rules, F3B.1.11 Weather Conditions / Interruptions, F3B.1.1 Definition of a Radio-Controlled Glider, F3B.1.2 Prefabrication of F3B Model Aircraft, F3B.1.3 Characteristics of Radio-Controlled Gliders F3B, F3B.1.4 Competitors and Helpers, F3B.1.5 Definition of an Attempt (+16 more)
+Cohesion: 0.17
+Nodes (12): F3B.1.10 Safety Rules, F3B.1.11 Weather Conditions / Interruptions, F3B.1.1 Definition of a Radio-Controlled Glider, F3B.1.2 Prefabrication of F3B Model Aircraft, F3B.1.3 Characteristics of Radio-Controlled Gliders F3B, F3B.1.4 Competitors and Helpers, F3B.1.5 Definition of an Attempt, F3B.1.6 Definition of the Official Flight (+4 more)
 
 ### Community 281 - "reflight-aggregate-destination.md"
 Cohesion: 0.09
@@ -1741,16 +1745,16 @@ Cohesion: 0.24
 Nodes (11): IJasperFxProjection, CancellationToken, Guid, IDocumentOperations, IDocumentSession, IEvent, IReadOnlyList, Task (+3 more)
 
 ### Community 285 - "TaskRoundRecordingPropertyTests"
-Cohesion: 0.11
-Nodes (26): GenEntry, GenFlight, Noise, PlacedEntry, Competition, DateTimeOffset, Entry, Fact (+18 more)
+Cohesion: 0.19
+Nodes (15): GenEntry, GenFlight, Noise, DateTimeOffset, Gen, ImmutableArray, GenEntry, GenFlight (+7 more)
 
 ### Community 286 - "Plan"
 Cohesion: 0.14
 Nodes (13): Before starting, Gate inventory (verified against the tree 2026-09-10; cite before relying), Plan, SHOULD-vs-shall classification (via the `fai-rules` skill; verbatim verbs), Story stub — SHOULD-level minima warn, don't refuse, Warning-carriage design (recommended; alternatives rejected below), What, Why it matters (+5 more)
 
 ### Community 287 - ".Rank"
-Cohesion: 0.23
-Nodes (7): ImmutableArray, List, RankingEngine, TieBreakContext, Display, Fact, RankingEngineTests
+Cohesion: 0.26
+Nodes (7): BestDroppedScore, EqualPlaces, ImmutableArray, TieBreakContext, Display, Fact, RankingEngineTests
 
 ### Community 288 - "Story — Resolve GliderScore scoring arithmetic from source"
 Cohesion: 0.40
@@ -1773,8 +1777,8 @@ Cohesion: 0.22
 Nodes (8): Before starting (residual items for the builder), Build plan (WI-1 .. WI-4), Completion note (2026-08-30), Rulebook findings (verified against the corpus this session), Rulings (2026-08-30 — Pete; these supersede the story's earlier, Story — NZ F3K NDC seed class, What, Why it matters
 
 ### Community 293 - ".Select"
-Cohesion: 0.27
-Nodes (4): Result, Score, Fact, ReflightSelectorTests
+Cohesion: 0.25
+Nodes (5): IReadOnlyList, Result, Score, Fact, ReflightSelectorTests
 
 ### Community 294 - "f5j-nz-south-island/ladder.py"
 Cohesion: 0.27
@@ -1789,8 +1793,8 @@ Cohesion: 0.29
 Nodes (6): Column migration (GS 04 Step 5), Competitions, Complete-result oracle coverage (GS 02, 2026-10-01), Diversity wanted, GliderScore fixture corpus index, Standing skip reasons
 
 ### Community 297 - "SigningInSteps"
-Cohesion: 0.10
-Nodes (18): LinkSignInView, PersonIdView, Task, IntegrationsSteps, Given, Guid, HttpResponseMessage, IReadOnlyList (+10 more)
+Cohesion: 0.09
+Nodes (20): LinkSignInView, PersonIdView, IReadOnlyList, Task, IntegrationsSteps, WhoAmIView, Given, Guid (+12 more)
 
 ### Community 298 - ".BuildDrawnCompetition"
 Cohesion: 0.19
@@ -1848,9 +1852,9 @@ Nodes (5): Before starting, Plan sketch (grows here), Story — Tape-measure sca
 Cohesion: 0.37
 Nodes (4): DateTimeOffset, Fact, ImmutableArray, ShouldMinimaWarnTests
 
-### Community 312 - "AcceptanceFixture"
-Cohesion: 0.13
-Nodes (15): BeforeTestRun, AfterTestRun, ApiAsm, HttpClient, IWebHostBuilder, PostgreSqlContainer, SemaphoreSlim, ServiceProvider (+7 more)
+### Community 312 - "Normalisation"
+Cohesion: 0.17
+Nodes (15): NormalisationDirection, HigherIsBetter, LowerIsBetter, Normalisation, Direction, Round, WinnerScore, TaskResultState (+7 more)
 
 ### Community 313 - "Corpus.cs"
 Cohesion: 0.50
@@ -1864,17 +1868,17 @@ Nodes (12): CancellationToken, Guid, IDocumentOperations, IDocumentSession, IEve
 Cohesion: 0.13
 Nodes (17): EnteredRow, CompetitionId, Dictionary, EntryId, GeneratedRegex, Given, GroupNo, HashSet (+9 more)
 
-### Community 319 - ".AppendScenarioAsync"
-Cohesion: 0.10
-Nodes (33): Alice, Bob, EntryOne, EntryTwo, First, Second, CancellationToken, IEventStore (+25 more)
+### Community 319 - ".HandleAsync"
+Cohesion: 0.12
+Nodes (29): First, Second, CancellationToken, IEventStore, Task, CompetitionEventLogView, GetCompetitionEventLog, GetCompetitionEventLogHandler (+21 more)
 
 ### Community 320 - ".Apply"
 Cohesion: 0.30
 Nodes (4): CompetitionProjection, Fact, Fact, CompetitionProjectionTests
 
-### Community 321 - "RankingEnginePropertyTests"
-Cohesion: 0.21
-Nodes (13): FinalCompetitorScore, Cells, Disq, Fact, Gen, ImmutableArray, ImmutableDictionary, IReadOnlyList (+5 more)
+### Community 321 - "TieBreakDirective"
+Cohesion: 0.13
+Nodes (20): ClassificationRounds, QualifyingPosition, SourcePhaseOrdinal, TieBreakDirective, UndefinedRequiresRuling, List, RankingEngine, FinalCompetitorScore (+12 more)
 
 ### Community 323 - "extract.py"
 Cohesion: 0.24
@@ -1884,9 +1888,9 @@ Nodes (14): encode(), extract_table(), _install_tolerant_parser_patch(), load_re
 Cohesion: 0.14
 Nodes (13): Before starting, Plan, Scope guards and standing constraints, Settled decisions (2026-09-10, proposed — owner may veto any before WI-1), Story — f3j-international parallel-run re-triage, Testing approach, Verified ground truth (2026-09-10, planning simulation — re-verify counts at curation), What (+5 more)
 
-### Community 325 - "NZ Soaring — Generally Applicable Rules"
-Cohesion: 0.25
-Nodes (8): 1. Scope and the FAI classes, 2. Official flight and repeat attempts (`NZ.3.6`, `NZ.3.7`), 3. Landing (`NZ.4.11`–`NZ.4.13`), 4. Contests (`NZ.4.14`), 5. Altitude limiters (`NZ.4.17`), 6. What this rulebook does not state, NZ Soaring — Generally Applicable Rules, Source references
+### Community 325 - "00-nz-general-rules.md"
+Cohesion: 0.14
+Nodes (14): 1. Scope and the FAI classes, 2. Official flight and repeat attempts (`NZ.3.6`, `NZ.3.7`), 3. Landing (`NZ.4.11`–`NZ.4.13`), 4. Contests (`NZ.4.14`), 5. Altitude limiters (`NZ.4.17`), 6. What this rulebook does not state, NZ Soaring — Generally Applicable Rules, Source references (+6 more)
 
 ### Community 326 - "Story — Minimum score floor: a negative raw score records zero where the class states it"
 Cohesion: 0.17
@@ -1896,9 +1900,9 @@ Nodes (11): Alternative homes considered and set aside, As built (2026-09-27), B
 Cohesion: 0.23
 Nodes (9): CancellationToken, IServiceProvider, Task, AuthzOutcome, IAuthorizationPipeline, ICommandPolicy, IReadOnlyDictionary, Type (+1 more)
 
-### Community 328 - "CorpusCoverageTests"
-Cohesion: 0.24
-Nodes (7): Seed, Slug, Fact, GeneratedRegex, HashSet, Regex, CorpusCoverageTests
+### Community 328 - ".ActiveSlugs"
+Cohesion: 0.18
+Nodes (9): Seed, Slug, Fact, GeneratedRegex, HashSet, Regex, CorpusCoverageTests, Given (+1 more)
 
 ### Community 330 - "TapeView"
 Cohesion: 0.16
@@ -1916,9 +1920,9 @@ Nodes (6): Blast-radius audit (all 12 `T.Piecewise` call sites), Completion note
 Cohesion: 0.12
 Nodes (19): Scenario, ImmutableArray, ProtectScoringTeamDecision, Events, GroupRef, Competitors, DateTimeOffset, Fact (+11 more)
 
-### Community 334 - ".A_brand_new_user_without_a_token_email_signs_in_via_userinfo"
-Cohesion: 0.22
-Nodes (7): CancellationToken, Fact, Func, HttpResponseMessage, Task, StubUserInfo, Next
+### Community 334 - "Soarscore.Application.Tests.Common.Competitions"
+Cohesion: 0.12
+Nodes (3): Soarscore.Application.Tests.Common.Competitions, Soarscore.Application.Tests.Queries.Competitions, Soarscore.Application.Tests.Commands.Competitions
 
 ### Community 335 - "Story — webmine agent-skill wrapper"
 Cohesion: 0.40
@@ -1929,28 +1933,28 @@ Cohesion: 0.20
 Nodes (10): 7.1 Class E – 7 X 7 Thermal Electric Duration, 7.2 Class E2 – Thermal Electric Duration Precision Gliders, 7.3 Speed 400 Pylon Racing – Provisional Rules, 7.4 Class M – ALES 200 (Altitude Limited Electric Soaring), 7.5 Class N – ALES Open (Altitude Limited Electric Soaring), 7.6 Class O – X5J Unlimited, 7.7 Class P – ALES Radian (or similar 2m All Foam Electric Glider), 7.8 Class Q – NZ F5K (Hand Launch Electric Glider) (+2 more)
 
 ### Community 337 - "AuthenticationEventStoreTests"
-Cohesion: 0.32
+Cohesion: 0.34
 Nodes (7): DateTimeOffset, Fact, PersonId, Task, AuthenticationEventStoreTests, PostgresAuthenticationEventStoreTests, SqliteAuthenticationEventStoreTests
 
-### Community 338 - "FakeEventStore"
-Cohesion: 0.18
-Nodes (13): CancellationToken, Dictionary, ExpectedVersion, Guid, IReadOnlyDictionary, IReadOnlyList, List, RecordedEvent (+5 more)
+### Community 338 - ".BuildWorld"
+Cohesion: 0.12
+Nodes (19): PlacedEntry, Competition, Entry, Fact, Group, IReadOnlyDictionary, IReadOnlyList, List (+11 more)
 
 ### Community 339 - "NZ Class N — ALES 123 Open (Altitude Limited Electric Soaring)"
 Cohesion: 0.20
 Nodes (10): 1. Pilot assignment to groups (the draw), 2. Launch (`NZ.7.5(e)`, `(g)`, `(h)`), 3. Data the timer / helper collects, 4. The task (`NZ.7.5(d)`), 5. Score (`NZ.7.5(j)`), 6. Rounds, 7. Re-flights (`NZ.7.5(i)`), 8. What is not stated (+2 more)
 
-### Community 340 - ".HandleAsync"
-Cohesion: 0.16
-Nodes (17): CancellationToken, IClock, IEventStore, Task, AnnulEntryHandler, CancellationToken, DateTimeOffset, ExpectedVersion (+9 more)
+### Community 340 - "CompetitionRosterView"
+Cohesion: 0.18
+Nodes (16): CancellationToken, IEventStore, ImmutableArray, Task, CompetitionRosterEntry, CompetitionRosterView, GetCompetitionRoster, GetCompetitionRosterHandler (+8 more)
 
 ### Community 341 - "When"
-Cohesion: 0.07
-Nodes (21): AfterScenario, Warnings, When, CompetitionId, Given, HttpResponseMessage, List, Task (+13 more)
+Cohesion: 0.11
+Nodes (17): AfterScenario, When, CompetitionId, Fact, Task, CompetitionRosterTests, Pete, Tama (+9 more)
 
 ### Community 342 - ".SeedCompetition"
-Cohesion: 0.22
-Nodes (11): DateTimeOffset, Fact, FakeEventStore, Guid, InlineData, List, People, Store (+3 more)
+Cohesion: 0.26
+Nodes (9): DateTimeOffset, Fact, FakeEventStore, InlineData, People, Store, Task, Theory (+1 more)
 
 ### Community 343 - "GS ledger modes — strict/ledgered, per-entry disposition, corpus divergence report"
 Cohesion: 0.25
@@ -1969,16 +1973,16 @@ Cohesion: 0.20
 Nodes (8): CompetitionId, EntryId, Given, HttpClient, List, Task, SeeingWhatIsRecordedSteps, Client
 
 ### Community 347 - "LookupRow"
-Cohesion: 0.14
-Nodes (16): ImmutableArray, Result, ComposedReadingScale, Awards, Tape, ReadingAward, TapeComposition, LookupRow (+8 more)
+Cohesion: 0.17
+Nodes (12): ImmutableArray, Result, ComposedReadingScale, Awards, Tape, ReadingAward, TapeComposition, LookupRow (+4 more)
 
 ### Community 348 - "1 Soaring General Rules"
 Cohesion: 0.22
 Nodes (9): 1.1 Preface, 1.2 F3J – RC Thermal Gliders, 1.3 F3B – RC Multitask Gliders, 1.4 F5B – RC Electric powered Motor Gliders, 1.5 F3F – RC Slope Soaring Gliders, 1.6 F3K – RC Hand Launch Gliders, 1.7 F5J – RC Electric powered Thermal Duration Gliders, 1.8 F5K – RC Electric powered Hand Launch Gliders (+1 more)
 
 ### Community 349 - "NZMAA Flying Rules, Section 5: Soaring — October 2024 Rev 3.0 (extracted source text)"
-Cohesion: 0.15
-Nodes (13): 2.1 F3F – RC Slope Soaring Gliders, 2.2 F3K – RC Hand Launch Gliders, 2.3 FAI F3K NDC Tasks, 2.4 F5J – RC Electric powered Thermal Duration Gliders, 2.5 F5K – RC Electric Powered Hand Launch Gliders, 2 NDC Rules for FAI Events, 6.1 Definition, 6.2 Class F – Slope Soaring – Closed Circuit Distance (+5 more)
+Cohesion: 0.29
+Nodes (7): 2.1 F3F – RC Slope Soaring Gliders, 2.2 F3K – RC Hand Launch Gliders, 2.3 FAI F3K NDC Tasks, 2.4 F5J – RC Electric powered Thermal Duration Gliders, 2.5 F5K – RC Electric Powered Hand Launch Gliders, 2 NDC Rules for FAI Events, NZMAA Flying Rules, Section 5: Soaring — October 2024 Rev 3.0 (extracted source text)
 
 ### Community 350 - "TurnaroundWindowWarningsSteps"
 Cohesion: 0.15
@@ -1989,44 +1993,44 @@ Cohesion: 0.27
 Nodes (5): Fact, GeneratedRegex, IEnumerable, Regex, ClassAgnosticismTests
 
 ### Community 352 - "ScoringServicePropertyTests"
-Cohesion: 0.11
-Nodes (18): Scope, InfractionType, SubjectIndex, ArgumentException, DateTimeOffset, Fact, CapturePolicyFoldTests, Competitors (+10 more)
+Cohesion: 0.14
+Nodes (15): Scope, InfractionType, SubjectIndex, Competitors, DateTimeOffset, Dictionary, Entries, Fact (+7 more)
 
 ### Community 353 - "00-general-rules.md"
-Cohesion: 0.28
-Nodes (3): CIAM General Rules — 2026 Edition (extracted source text), F3 Radio Control Soaring — 2025 Edition v2 (extracted source text), F5 Radio Control Electric Powered Motor Gliders — 2026 Edition 2 (extracted source text)
+Cohesion: 0.08
+Nodes (25): 1. Pilot assignment to groups (the draw), 2. Data the timer / helper collects, 3. Group score — three partial scores (`F3B.2.6`), 4. Round score (`F3B.2.7`), 5. Final classification (`F3B.2.8`), 6. Re-flights (`F3B.1.5`, `F3B.1.11`), F3B — RC Multi-Task Gliders, Penalty schedule (+17 more)
 
-### Community 354 - "RegisterCompetitorHandler"
-Cohesion: 0.10
-Nodes (27): CancellationToken, IClock, IEventStore, Task, RegisterCompetitorHandler, CancellationToken, IClock, IEventStore (+19 more)
+### Community 354 - "WithdrawCompetitorHandler"
+Cohesion: 0.22
+Nodes (12): CancellationToken, IClock, IEventStore, Task, WithdrawCompetitor, WithdrawCompetitorHandler, DateTimeOffset, Fact (+4 more)
 
 ### Community 355 - "IProjection"
-Cohesion: 0.18
-Nodes (13): IProjection, PersonIdentityProjection, IDocumentOperations, IDocumentSession, ClassDefinitionSummaryProjection, FisherClassDefinitionSummaryProjection, MartenClassDefinitionSummaryProjection, DocumentStore (+5 more)
+Cohesion: 0.15
+Nodes (15): IProjection, PersonIdentityProjection, IDocumentOperations, IDocumentSession, ClassDefinitionSummaryProjection, FisherClassDefinitionSummaryProjection, MartenClassDefinitionSummaryProjection, DocumentStore (+7 more)
 
 ### Community 356 - "Workflow"
 Cohesion: 0.10
 Nodes (19): Common pitfalls, Inputs / Prerequisites, Prerequisites, Purpose, setup-local-sdk, Step 10 — Create team install scripts, Step 11 — Verify SDK resolution, Step 12 — Summarize and explain cleanup (+11 more)
 
 ### Community 357 - "DeclaredTeamResult"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (21): DeclaredTeamContributor, CompetitorRef, Placing, Score, DeclaredTeamResult, BestIndividualPlacing, Contributors, Name (+13 more)
 
 ### Community 358 - "C# Refactoring (behavior-preserving)"
 Cohesion: 0.11
 Nodes (16): C# refactoring operation catalog (detail), Contents, "Modernize" is defined by the repo's analyzer config, not personal taste, Operation catalog, C# Refactoring (behavior-preserving), Consolidate toward the existing source of truth, Cross-boundary hazards (only when it touches a boundary), Decisions that change the edit (+8 more)
 
-### Community 359 - ".BuildDispatcher"
-Cohesion: 0.07
-Nodes (43): IClock, PersonId, ISelfPersonCommand, PersonRef, CancellationToken, IClock, IEventStore, PersonId (+35 more)
+### Community 359 - "RegisterPerson"
+Cohesion: 0.06
+Nodes (51): PersonId, ISelfPersonCommand, PersonRef, CancellationToken, IClock, IEventStore, PersonId, Task (+43 more)
 
 ### Community 360 - "ClassDefinitionPublished"
-Cohesion: 0.18
-Nodes (11): DateTimeOffset, ClassDefinitionEvent, ClassDefinitionPublished, ClassDefinitionRetired, Fact, ClassDefinitionEventJsonTests, ArgumentException, Fact (+3 more)
+Cohesion: 0.08
+Nodes (26): IDomainEvent, CancellationToken, IEventStore, Task, ClassDefinitionLoader, ClassDefinitionProjection, DateTimeOffset, ClassDefinitionEvent (+18 more)
 
 ### Community 361 - "F5J — RC Electric Powered Thermal Duration Gliders"
-Cohesion: 0.25
-Nodes (8): 1. Pilot assignment to groups (the draw), 2. Data the timer / helper collects, 3. Group score (`5.5.11.12`), 4. Round score, 5. Final classification (`5.5.11.13`), 6. Re-flights (`5.5.11.6`), F5J — RC Electric Powered Thermal Duration Gliders, Source references
+Cohesion: 0.12
+Nodes (16): 1. Pilot assignment to groups (the draw), 2. Data the timer / helper collects, 3. Group score (`5.5.11.12`), 4. Round score, 5. Final classification (`5.5.11.13`), 6. Re-flights (`5.5.11.6`), F5J — RC Electric Powered Thermal Duration Gliders, Source references (+8 more)
 
 ### Community 362 - ".DefinitionWith"
 Cohesion: 0.20
@@ -2036,17 +2040,17 @@ Nodes (10): DateTimeOffset, Fact, ImmutableArray, IReadOnlyList, List, Shape, Be
 Cohesion: 0.29
 Nodes (7): 1. Pilot assignment to groups (the draw), 2. Data the timer / helper collects, 3. Group score, 4. Round & final score, 5. Re-flights, F5 Electric Soaring — Generally Applicable Rules, Source references
 
-### Community 364 - "Dispatcher.cs"
-Cohesion: 0.26
-Nodes (7): CancellationToken, Task, Type, ICommand, ICommandHandler, IQuery, IQueryHandler
+### Community 364 - ".Apply"
+Cohesion: 0.22
+Nodes (4): PeopleProjection, ArgumentException, Fact, PeopleProjectionTests
 
 ### Community 365 - "F3J.10 SCORING"
 Cohesion: 0.17
 Nodes (12): F3J.10.10 Group Winner, F3J.10.11 Corrected Score, F3J.10.1 Flight Timing, F3J.10.2 Flight Time Recording, F3J.10.3 Overflying of the Working Time, F3J.10.4 Long Overflying, F3J.10.5 Landing Evaluation, F3J.10.6 Landing distance Measuring (+4 more)
 
 ### Community 366 - "PhaseDefinition"
-Cohesion: 0.05
-Nodes (45): closure, ClosureKind, ImmutableArray, PhaseDefinition, Drops, Ordinal, Promotion, Rounds (+37 more)
+Cohesion: 0.06
+Nodes (38): closure, ClosureKind, PhaseDefinition, Drops, Ordinal, Promotion, Rounds, Tasks (+30 more)
 
 ### Community 367 - "Plan"
 Cohesion: 0.15
@@ -2077,8 +2081,8 @@ Cohesion: 0.18
 Nodes (10): Citations (closed set), Closed vocabularies, Evidence bar, Fixture → seed parallel-run mapping, Fixture-to-seed coverage (generated, GS 04 Step 4), Pairs, Row schema, Runnability gates (+2 more)
 
 ### Community 374 - "Actor"
-Cohesion: 0.10
-Nodes (22): PersonId, Actor, Anonymous, System, ActorKind, Anonymous, Machine, Person (+14 more)
+Cohesion: 0.14
+Nodes (14): PersonId, Actor, Anonymous, System, Actor, JsonSerializerOptions, SuppressMessage, ActorJson (+6 more)
 
 ### Community 375 - "Plan"
 Cohesion: 0.17
@@ -2109,40 +2113,40 @@ Cohesion: 0.17
 Nodes (11): Acceptance criteria, Before starting, Completion, Debt reconciliation, Implementation outline, Old-to-new field record, Proof (existing behaviour, all active modes), Story — Establish an executable GliderScore corpus manifest (+3 more)
 
 ### Community 382 - "FakeServiceProvider"
-Cohesion: 0.36
-Nodes (6): IServiceProvider, Type, Dictionary, FakeServiceProvider, Dictionary, FakeServiceProvider
+Cohesion: 0.23
+Nodes (9): IServiceProvider, Type, Dictionary, Type, FakeServiceProvider, Dictionary, FakeServiceProvider, Dictionary (+1 more)
 
-### Community 383 - "F3K.11 DEFINITIONS OF TASKS"
-Cohesion: 0.13
-Nodes (15): F3K.11.10 Task J (Three last flights), F3K.11.11 Task K (Increasing time by 30 seconds, “Big Ladder”), F3K.11.12 Task L (One flight), F3K.11.13 Fly-off Task M (Increasing time by 2 minutes “Huge Ladder”), F3K.11.14 Task N (Best flight), F3K.11.1 Task A (Last flight), F3K.11.2 Task B (Next to last and last flight), F3K.11.3 Task C (All up, last down) (+7 more)
+### Community 383 - "JasperFxEventStore"
+Cohesion: 0.18
+Nodes (11): CancellationToken, Exception, Guid, IDocumentReadOperations, IDocumentSessionFactory, IDocumentSessionOperations, IEventStoreOperations, IQueryEventStore (+3 more)
 
-### Community 384 - "TapeAmendmentDecideTests"
-Cohesion: 0.37
-Nodes (3): Fact, ImmutableArray, TapeAmendmentDecideTests
+### Community 384 - "MetricAbsenceSemanticsPropertyTests"
+Cohesion: 0.19
+Nodes (8): Class, Task, Fact, Gen, Metric, Value, AbsenceShape, MetricAbsenceSemanticsPropertyTests
 
 ### Community 385 - "NZ Class P — ALES Radian (or similar 2 m all-foam electric glider)"
 Cohesion: 0.18
 Nodes (11): 1. Pilot assignment to groups (the draw) — **and the open problem**, 2. Launch (`NZ.7.7(e)(iv)`, `(vi)`, `(vii)`), 3. Data the timer / helper collects, 4. The task (`NZ.7.7(e)(iii)`), 5. Score (`NZ.7.7(e)(ix)`), 6. Rounds, 7. Re-flights (`NZ.7.7(e)(viii)`), 8. A defect in the rule text — `NZ.7.7(e)(x)` (+3 more)
 
-### Community 386 - ".ReadStreamAsync"
-Cohesion: 0.29
-Nodes (6): CancellationToken, DateOnly, DateTimeOffset, IReadOnlyList, RecordedEvent, Task
+### Community 386 - "DrawAcceptancePropertyTests"
+Cohesion: 0.12
+Nodes (16): DrawOp, DateTimeOffset, Gen, List, DrawAcceptancePropertyTests, DrawOp, Accept, Register (+8 more)
 
-### Community 387 - "EndpointRouteBuilderExtensions"
-Cohesion: 0.21
-Nodes (5): IEndpointRouteBuilder, IResult, RouteHandlerBuilder, EndpointRouteBuilderExtensions, Func
+### Community 387 - ".AddSoarscoreInfrastructure"
+Cohesion: 0.13
+Nodes (13): IServiceCollection, DateTimeOffset, IClock, UtcNow, IDocumentSessionFactory, DocumentEntryQuery, IConfiguration, IDocumentSessionFactory (+5 more)
 
-### Community 388 - "DrawPhase"
-Cohesion: 0.42
-Nodes (5): IReadOnlyList, DrawPhase, Fact, JsonSerializerOptions, DrawPhaseJsonTests
+### Community 388 - "WhoAmI"
+Cohesion: 0.35
+Nodes (10): CancellationToken, IReadOnlyList, PersonId, Task, CurrentUserView, WhoAmI, WhoAmIHandler, Fact (+2 more)
 
 ### Community 389 - "PostgresFixture"
 Cohesion: 0.03
-Nodes (65): PostgresBindParameterEventStoreTests, SqliteBindParameterEventStoreTests, PostgresCatalogueDrawEventStoreTests, SqliteCatalogueDrawEventStoreTests, PostgresCompetitionEventLogEventStoreTests, SqliteCompetitionEventLogEventStoreTests, PostgresCompetitorEventStoreTests, SqliteCompetitorEventStoreTests (+57 more)
+Nodes (71): PostgresBindParameterEventStoreTests, SqliteBindParameterEventStoreTests, PostgresCatalogueDrawEventStoreTests, SqliteCatalogueDrawEventStoreTests, PostgresCompetitionEventLogEventStoreTests, SqliteCompetitionEventLogEventStoreTests, PostgresCompetitorEventStoreTests, SqliteCompetitorEventStoreTests (+63 more)
 
-### Community 390 - "CapturePolicyEventJsonTests"
-Cohesion: 0.29
-Nodes (6): Action, DateTimeOffset, Fact, InlineData, Theory, CapturePolicyEventJsonTests
+### Community 390 - "FisherEventStore"
+Cohesion: 0.16
+Nodes (9): SqliteException, Exception, Guid, IDocumentReadOperations, IDocumentSessionOperations, IDocumentStore, IEventStoreOperations, IQueryEventStore (+1 more)
 
 ### Community 391 - ".ClassHMetrics"
 Cohesion: 0.36
@@ -2157,20 +2161,20 @@ Cohesion: 0.33
 Nodes (5): Before starting, Decided (2026-09-09, interim), Story stub - F5J non-mandated instrument disclosure, What, Why it matters
 
 ### Community 394 - "ParallelRunSteps"
-Cohesion: 0.10
-Nodes (19): Task, Then, When, ParallelRunSteps, SuppressMessage, GsLedgerMode, Ledgered, Strict (+11 more)
+Cohesion: 0.11
+Nodes (17): Task, Then, When, ParallelRunSteps, SuppressMessage, GsLedgerMode, Ledgered, Strict (+9 more)
 
-### Community 395 - "5 F3K – RADIO CONTROL HAND LAUNCH GLIDERS"
-Cohesion: 0.05
-Nodes (38): 5 F3K – RADIO CONTROL HAND LAUNCH GLIDERS, F3K.10.1 Final score, F3K.10.2 Resolution of a tie, F3K.10.3 Fly-off, F3K.10.4 Team Classification, F3K.10 SCORING, F3K.1.1 Timekeepers, F3K.1.2 Helper (+30 more)
+### Community 395 - "F3K.11 DEFINITIONS OF TASKS"
+Cohesion: 0.04
+Nodes (46): 5 F3K – RADIO CONTROL HAND LAUNCH GLIDERS, F3K.10.1 Final score, F3K.10.2 Resolution of a tie, F3K.10.3 Fly-off, F3K.10.4 Team Classification, F3K.10 SCORING, F3K.11.10 Task J (Three last flights), F3K.11.11 Task K (Increasing time by 30 seconds, “Big Ladder”) (+38 more)
 
-### Community 396 - "FakeEventStore"
-Cohesion: 0.10
-Nodes (27): CancellationToken, IEventStore, Task, Version, EntryLoader, IDomainEvent, Competition, Dictionary (+19 more)
+### Community 396 - "LinkSignInHandler"
+Cohesion: 0.41
+Nodes (7): CancellationToken, IClock, IEventStore, PersonId, Task, LinkSignInHandler, LinkSignInResult
 
 ### Community 397 - "ClassDefinitionSummary"
-Cohesion: 0.17
-Nodes (13): DateTimeOffset, Guid, ClassDefinitionProjection, ClassDefinitionSummary, CancellationToken, IReadOnlyList, Task, FindClassDefinitions (+5 more)
+Cohesion: 0.06
+Nodes (40): DateTimeOffset, Guid, ClassDefinitionSummary, CancellationToken, IReadOnlyList, Task, FindClassDefinitions, FindClassDefinitionsHandler (+32 more)
 
 ### Community 398 - "items"
 Cohesion: 0.33
@@ -2200,9 +2204,9 @@ Nodes (4): Before starting, Story — F5K 5.5.10.13 ii: launch altitude not reco
 Cohesion: 0.27
 Nodes (6): DateTimeOffset, Fact, ImmutableArray, InlineData, Theory, BackToBackWarnTests
 
-### Community 407 - "SeedF5K"
-Cohesion: 0.13
-Nodes (15): ImmutableArray, SeedF5K, Catalogue, Definition, FlightMetrics, LaunchAltitude, LaunchBands, LaunchPenaltyOnlyBands (+7 more)
+### Community 407 - "SeedF5KNdc"
+Cohesion: 0.14
+Nodes (11): ImmutableArray, SeedF5KNdc, Catalogue, Definition, FlightMetrics, FlightValidWhen, LaunchAdjustment, TaskA (+3 more)
 
 ### Community 408 - "Story — Make accepted GliderScore differences precise and executable"
 Cohesion: 0.20
@@ -2229,8 +2233,8 @@ Cohesion: 0.17
 Nodes (14): Mutation, DateTimeOffset, Fact, IReadOnlyList, Rounds, Mutation, DeleteMember, DuplicateMember (+6 more)
 
 ### Community 414 - ".New"
-Cohesion: 0.06
-Nodes (35): FieldOp, Competition, DateOnly, CompetitionCreated, DrawAccepted, Fact, InlineData, Theory (+27 more)
+Cohesion: 0.04
+Nodes (59): FieldOp, Competition, DateOnly, CompetitionCreated, CaptureMeasurement, Fact, ImmutableArray, Competition (+51 more)
 
 ### Community 415 - "TapeDocument"
 Cohesion: 0.16
@@ -2244,17 +2248,17 @@ Nodes (6): Before starting, Plan — as built, Story — CORS for the NdcScore c
 Cohesion: 0.40
 Nodes (4): EntryProjection, DateTimeOffset, Fact, EntryProjectionTests
 
-### Community 418 - ".DrawnF3BRound"
-Cohesion: 0.32
-Nodes (5): DateTimeOffset, Fact, Field, ImmutableArray, MultiTaskRoundDecideTests
-
-### Community 419 - "BestNFlights"
+### Community 418 - "FinaliseValidityPropertyTests"
 Cohesion: 0.15
-Nodes (14): TargetAssignment, AnyOrder, InOrder, None, ImmutableArray, BestNFlights, Count, RankByMetric (+6 more)
+Nodes (13): minRounds, minTasks, outcomes, RoundOutcome, taskRefs, DateTimeOffset, Gen, rounds (+5 more)
+
+### Community 419 - "LookupTerm"
+Cohesion: 0.14
+Nodes (15): ImmutableArray, ExactlyNInOrder, Count, Targets, TargetValues, LookupTerm, MetricRef, Rows (+7 more)
 
 ### Community 420 - "Result"
-Cohesion: 0.03
-Nodes (84): IEquatable, IEventStore, CancellationToken, IClock, IEventStore, PersonId, Task, ChangePersonContactDetailsHandler (+76 more)
+Cohesion: 0.05
+Nodes (53): IEquatable, CancellationToken, DateTimeOffset, Guid, IReadOnlyList, Task, RecordedEvent, IReadOnlyList (+45 more)
 
 ### Community 421 - "CompetitionResult"
 Cohesion: 0.22
@@ -2264,9 +2268,9 @@ Nodes (9): FinalRankingKind, LastPhaseReplaces, SinglePhase, SplitByPromotion, I
 Cohesion: 0.26
 Nodes (10): CancellationToken, Guid, IDocumentOperations, IDocumentSession, IEvent, IReadOnlyList, Task, CompetitionSummaryProjection (+2 more)
 
-### Community 423 - "F3B — RC Multi-Task Gliders"
-Cohesion: 0.22
-Nodes (9): 1. Pilot assignment to groups (the draw), 2. Data the timer / helper collects, 3. Group score — three partial scores (`F3B.2.6`), 4. Round score (`F3B.2.7`), 5. Final classification (`F3B.2.8`), 6. Re-flights (`F3B.1.5`, `F3B.1.11`), F3B — RC Multi-Task Gliders, Penalty schedule (+1 more)
+### Community 423 - ".TwoRoundCompetitionAsync"
+Cohesion: 0.23
+Nodes (9): Round2GroupRef, CancellationToken, Fact, List, Task, PostgresReflightDestinationEventStoreTests, ReflightDestinationEventStoreTests, Ct (+1 more)
 
 ### Community 424 - "Story — Make the F5K snapshot comparison complete"
 Cohesion: 0.22
@@ -2288,25 +2292,25 @@ Nodes (9): CancellationToken, IDocumentOperations, IDocumentSession, IEvent, IRe
 Cohesion: 0.05
 Nodes (43): actual, CompetitorModel, Actual, Model, FlightModel, MeasurementModel, model, Fact (+35 more)
 
-### Community 429 - ".DecideForCompetitorMode"
-Cohesion: 0.19
-Nodes (10): CaptureMeasurement, DateTimeOffset, Dictionary, Fact, IReadOnlyList, Message, PersonId, Type (+2 more)
+### Community 429 - "FakeCompetitionsQuery"
+Cohesion: 0.12
+Nodes (17): PersonRef, CompetitionRef, DateTimeOffset, Dictionary, IReadOnlyList, Message, PersonId, Type (+9 more)
 
 ### Community 430 - "3 General definitions"
 Cohesion: 0.22
 Nodes (9): 3.1 Definitions, 3.2 Characteristics, 3.3 Radio Control Transmitter, 3.4 Number of Models, Ownership and Operation, 3.5 Ballasting, 3.6 Official Flight, 3.7 Flight Annulment, 3.8 Transmitter Control (+1 more)
 
-### Community 431 - "ExpectedVersion"
-Cohesion: 0.05
-Nodes (30): PostgresException, SqliteException, ExpectedVersion, Any, IsAny, IsExact, IsNoStream, NoStream (+22 more)
+### Community 431 - "MartenEventStore"
+Cohesion: 0.16
+Nodes (9): PostgresException, Exception, Guid, IDocumentReadOperations, IDocumentSessionOperations, IDocumentStore, IEventStoreOperations, IQueryEventStore (+1 more)
 
 ### Community 432 - "MSBuild anti-pattern catalog"
 Cohesion: 0.12
 Nodes (16): AP-01: Exec for operations with built-in tasks, AP-02: Unquoted string comparisons, AP-03: Hardcoded absolute paths, AP-04: Restating SDK defaults, AP-05: Redundant file lists in SDK-style projects, AP-06: Package DLL HintPaths instead of package references, AP-07: Build-only packages exposed to consumers, AP-08: Copy-pasted shared properties (+8 more)
 
-### Community 433 - ".AppendAsync"
-Cohesion: 0.42
-Nodes (6): CancellationToken, ExpectedVersion, Guid, IReadOnlyList, RecordedEvent, StaleReadEventStore
+### Community 433 - ".BuildDispatcher"
+Cohesion: 0.49
+Nodes (6): Dispatcher, Fact, FakeClock, FakeEventStore, Task, PublishClassDefinitionTests
 
 ### Community 434 - "SeedNzF3KNdc"
 Cohesion: 0.22
@@ -2317,28 +2321,28 @@ Cohesion: 0.17
 Nodes (11): Command, Completion record (2026-10-09), Constraints (binding), Contract, Dependency order, GliderScore / prescribe-draw precedent (checked, not assumed), Semantics (normative), Story — Per-task-round group sizes for multi-task draws (F3B) (+3 more)
 
 ### Community 436 - "SeedF3J"
-Cohesion: 0.07
-Nodes (21): SeedF3B, Definition, TaskA, TaskB, TaskC, ImmutableArray, SeedF3J, Definition (+13 more)
+Cohesion: 0.22
+Nodes (7): ImmutableArray, SeedF3J, Definition, FlightMetrics, FlyoffTaskD, LandingRows, TaskD
 
-### Community 437 - "F3J.8 LAUNCHING"
-Cohesion: 0.25
-Nodes (8): F3J.8.1 Start Direction, F3J.8.2 Launching, F3J.8.3 Launching Procedure, F3J.8.4 Launching Area, F3J.8.5 Launching Device, F3J.8.6 Early Start, F3J.8.7 Towlines, F3J.8 LAUNCHING
+### Community 437 - "ExpectedVersion"
+Cohesion: 0.17
+Nodes (12): ExpectedVersion, Any, IsAny, IsExact, IsNoStream, NoStream, Version, Kind (+4 more)
 
 ### Community 438 - "OpenFlight"
-Cohesion: 0.15
-Nodes (17): CancellationToken, IClock, IEventStore, Task, OpenFlightHandler, DateTimeOffset, Fact, FakeEventStore (+9 more)
+Cohesion: 0.13
+Nodes (21): CancellationToken, IClock, IEventStore, Task, OpenFlightHandler, CancellationToken, DateTimeOffset, ExpectedVersion (+13 more)
 
 ### Community 440 - "Story — Tape catalogue on the wire (seed + serve)"
 Cohesion: 0.17
 Nodes (11): Acceptance, Alternatives considered and set aside, Before starting, Cross-reference (house rule 2), Follow-up (not this story), Plan, Recommendation — Option A (read-only), not Option B, Story — Tape catalogue on the wire (seed + serve) (+3 more)
 
-### Community 441 - "FakeEventStore"
-Cohesion: 0.08
-Nodes (41): CancellationToken, IClock, IEventStore, Task, DrawPhaseHandler, ImmutableArray, Members, Store (+33 more)
+### Community 441 - "DrawPhase"
+Cohesion: 0.10
+Nodes (30): CancellationToken, IClock, IEventStore, Task, DrawPhaseHandler, AdoptedRules, CancellationToken, DateTimeOffset (+22 more)
 
-### Community 442 - "F5L — RC Electric Thermal Gliders, RES"
-Cohesion: 0.25
-Nodes (8): 1. Pilot assignment to groups (the draw), 2. Data the timer / helper collects, 3. Group score (`5.5.12.11`), 4. Round score, 5. Final classification (`5.5.12.12`), 6. Re-flights (`5.5.12.9`), F5L — RC Electric Thermal Gliders, RES, Source references
+### Community 442 - "OpKind"
+Cohesion: 0.17
+Nodes (12): OpKind, AnnulRound, EmptyList, InvalidSpot, MissingMember, RepeatedCompetitor, RepeatedSpot, UnknownCompetitor (+4 more)
 
 ### Community 444 - "ServingTheTapeCatalogueSteps"
 Cohesion: 0.27
@@ -2408,21 +2412,21 @@ Nodes (8): Completion note (2026-09-27), Out of scope / follow-ups, Owner decisi
 Cohesion: 0.14
 Nodes (14): Additional Diagnostic Techniques, Common Fixes, Common Mistakes to Avoid, Diagnosing "Why Did This Rebuild?", FileWrites and Clean Build, How MSBuild Incremental Build Works, Making Custom Targets Incremental, Optimizing MSBuild Incremental Builds (+6 more)
 
-### Community 461 - "SeedingTheClassCatalogueSteps"
-Cohesion: 0.36
-Nodes (4): Given, IReadOnlyList, Task, SeedingTheClassCatalogueSteps
+### Community 461 - "F3B.2 RULES FOR MULTI-TASK CONTESTS"
+Cohesion: 0.18
+Nodes (11): F3B.2.10 Site, F3B.2.1 Definition, F3B.2.2 Launching, F3B.2.3 Task A - Duration, F3B.2.4 Task B - Distance, F3B.2.5 Task C - Speed, F3B.2.6 Partial Scores, F3B.2.7 Total Score (+3 more)
 
 ### Community 462 - "comparison"
 Cohesion: 0.29
 Nodes (7): grains, additionalProperties, properties, required, type, comparison, grains
 
-### Community 464 - "AdoptedRules"
-Cohesion: 0.10
-Nodes (19): CancellationToken, IClock, IEventStore, Task, AssignGroupSpotsHandler, AdoptedRules, AdoptedAt, Definition (+11 more)
+### Community 464 - "CompetitionDecidePropertyTests"
+Cohesion: 0.43
+Nodes (4): DateOnly, Fact, Gen, CompetitionDecidePropertyTests
 
-### Community 465 - "FindEntries"
-Cohesion: 0.42
-Nodes (8): CancellationToken, IReadOnlyList, Task, FindEntries, FindEntriesHandler, Fact, Task, FindEntriesHandlerTests
+### Community 465 - ".FindAsync"
+Cohesion: 0.27
+Nodes (11): CancellationToken, IReadOnlyList, Task, FindEntries, FindEntriesHandler, CancellationToken, IReadOnlyList, Task (+3 more)
 
 ### Community 466 - "Story — New capture-policy modes: CompetitorsOnly and OwnEntryOnly"
 Cohesion: 0.18
@@ -2442,7 +2446,7 @@ Nodes (7): 1. Pilot assignment to groups (the draw), 2. Data the timer / helper 
 
 ### Community 470 - "Soarscore.Application.Queries.CompetitionClasses"
 Cohesion: 0.08
-Nodes (9): Soarscore.Application.Tests.Common.CompetitionClasses, Soarscore.Application.Tests.Commands.CompetitionClasses, Soarscore.Application.Common.CompetitionClasses, Soarscore.Application.Tests.Seeding, Soarscore.Application.Queries.CompetitionClasses, Soarscore.Application.Tests.Queries.CompetitionClasses, Fact, ClassDefinitionHashingTests (+1 more)
+Nodes (8): Soarscore.Application.Tests.Common.CompetitionClasses, Soarscore.Application.Tests.Commands.CompetitionClasses, Soarscore.Application.Common.CompetitionClasses, Soarscore.Application.Tests.Seeding, Soarscore.Application.Queries.CompetitionClasses, Soarscore.Application.Tests.Queries.CompetitionClasses, PostgresClassDefinitionEventStoreTests, SqliteClassDefinitionEventStoreTests
 
 ### Community 471 - "schemaVersion"
 Cohesion: 0.29
@@ -2452,17 +2456,17 @@ Nodes (7): type, properties, entries, schemaVersion, const, description, type
 Cohesion: 0.29
 Nodes (7): parallelRun, replay, roundParameterBinds, syntheticSlots, additionalProperties, properties, type
 
-### Community 473 - "TieBreakDirective"
-Cohesion: 0.39
-Nodes (7): BestDroppedScore, ClassificationRounds, EqualPlaces, QualifyingPosition, SourcePhaseOrdinal, TieBreakDirective, UndefinedRequiresRuling
+### Community 473 - ".ReadAllAsync"
+Cohesion: 0.20
+Nodes (7): CancellationToken, IReadOnlyList, Task, IEvent, CancellationToken, IReadOnlyList, Task
 
 ### Community 474 - "C# Expert"
 Cohesion: 0.15
 Nodes (12): Boundaries and Failure Handling, C# Expert, Installed but not discovered, Observable Completion Criteria, Purpose, Routing Contract, Step 1: Classify the Prompt, Step 2: Detect the Solution Type (+4 more)
 
-### Community 475 - ".Exact"
-Cohesion: 0.12
-Nodes (22): CancellationToken, IClock, IEventStore, Task, BindParameterHandler, CancellationToken, Task, AdoptedRules (+14 more)
+### Community 475 - "BindParameterHandler"
+Cohesion: 0.20
+Nodes (15): CancellationToken, IClock, IEventStore, Task, BindParameterHandler, ParameterBound, AdoptedRules, DateTimeOffset (+7 more)
 
 ### Community 476 - "Diagnosing MSBuild Evaluation Performance"
 Cohesion: 0.15
@@ -2478,7 +2482,7 @@ Nodes (9): CompetitionId, Given, HttpClient, Table, Task, Then, When, PerTaskGro
 
 ### Community 479 - "Architectural Anti-Patterns in .NET"
 Cohesion: 0.17
-Nodes (12): Anemic Domain Model, Architectural Anti-Patterns in .NET, Premature Microservices, Problem: Distributed Monolith, Problem: Logic in Services, Data in Entities, Problem: One Repository Per Entity, References, Repository Explosion (+4 more)
+Nodes (12): Anemic Domain Model, Architectural Anti-Patterns in .NET, Missing Error Handling Strategy, Premature Microservices, Problem: Distributed Monolith, Problem: Inconsistent Error Handling, Problem: Logic in Services, Data in Entities, References (+4 more)
 
 ### Community 480 - "Story — UI prerequisite: competition roster read for non-organisers"
 Cohesion: 0.33
@@ -2520,6 +2524,10 @@ Nodes (8): Acceptance criteria, Before starting, Completion (2026-10-04), Implem
 Cohesion: 0.40
 Nodes (4): Scope, Stub — christchurch teams method split (NbrForTeamScore≠3), What, Why it matters
 
+### Community 490 - "RegisterCompetitorPropertyTests"
+Cohesion: 0.24
+Nodes (7): DateTimeOffset, Fact, FakeEventStore, Gen, Index, IsBogus, RegisterCompetitorPropertyTests
+
 ### Community 491 - "TapeCatalogueHost"
 Cohesion: 0.28
 Nodes (8): IHostedService, CancellationToken, IConfiguration, ILogger, IServiceScopeFactory, LoggerMessage, Task, TapeCatalogueHost
@@ -2528,9 +2536,9 @@ Nodes (8): IHostedService, CancellationToken, IConfiguration, ILogger, IServiceS
 Cohesion: 0.50
 Nodes (4): description, items, type, evidenceLinks
 
-### Community 493 - "DocumentClassLibraryQuery"
-Cohesion: 0.38
-Nodes (5): CancellationToken, IDocumentSessionFactory, IReadOnlyList, Task, DocumentClassLibraryQuery
+### Community 493 - ".CreateCompetitionAsync"
+Cohesion: 0.53
+Nodes (4): Fact, PersonId, Task, DrawPhaseEventStoreTests
 
 ### Community 494 - "f3k-june-2020/ladder.py"
 Cohesion: 0.52
@@ -2544,9 +2552,9 @@ Nodes (5): Before starting, Completion note (2026-10-19) — closed stale, no co
 Cohesion: 0.20
 Nodes (10): properties, description, type, oracleRef, slug, sourceRef, description, type (+2 more)
 
-### Community 497 - "FakeClassLibraryQuery"
-Cohesion: 0.44
-Nodes (5): FakeClassLibraryQuery, Dispatcher, Fact, Task, FindClassDefinitionsTests
+### Community 497 - "FakeClock"
+Cohesion: 0.20
+Nodes (10): IClock, DateTimeOffset, FakeClock, UtcNow, DateTimeOffset, FakeClock, UtcNow, DateTimeOffset (+2 more)
 
 ### Community 498 - "Story — Curate the second Nbr=3 team-standings witness"
 Cohesion: 0.29
@@ -2561,24 +2569,24 @@ Cohesion: 0.29
 Nodes (6): Before starting, Delivery and acceptance (2026-10-01 refinement), Progress 2026-10-04 — non-gated work complete, pair still unrunnable (owner gate holds), Story stub - Jerilderie-2010 tape witness (50-f3j parallel run), What, Why it matters
 
 ### Community 501 - "4 F3J – RADIO CONTROLED THERMAL DURATION GLIDERS"
-Cohesion: 0.06
-Nodes (36): 4 F3J – RADIO CONTROLED THERMAL DURATION GLIDERS, F3J.11.2 Fly-off Working Time, F3J.11.3 Fly-off Scoring, F3J.11.4 Final Placing, F3J.11.5 Ranking for International Team Classification, F3J.11 FINAL CLASSIFICATION, F3J.12.1 for details., F3J.12 WEATHER CONDITIONS AND INTERRUPTIONS (+28 more)
+Cohesion: 0.05
+Nodes (44): 4 F3J – RADIO CONTROLED THERMAL DURATION GLIDERS, F3J.11.2 Fly-off Working Time, F3J.11.3 Fly-off Scoring, F3J.11.4 Final Placing, F3J.11.5 Ranking for International Team Classification, F3J.11 FINAL CLASSIFICATION, F3J.12.1 for details., F3J.12 WEATHER CONDITIONS AND INTERRUPTIONS (+36 more)
 
-### Community 502 - "NZ ALES — Generally Applicable Rules"
-Cohesion: 0.33
-Nodes (6): 1. The shared shape, 2. Data the timer / helper collects, 3. What is *not* scoring data, 4. Re-flights, NZ ALES — Generally Applicable Rules, Source references
+### Community 502 - ".Load"
+Cohesion: 0.24
+Nodes (6): RegistryParallelRun, RegistryRoundBind, RegistrySyntheticSlots, ResolvedTables, Func, RegistryReplay
 
-### Community 503 - "CapturePolicy"
-Cohesion: 0.16
-Nodes (12): CancellationToken, DateOnly, IReadOnlyList, Task, ICompetitionsQuery, IReadOnlyList, CapturePolicy, CancellationToken (+4 more)
+### Community 503 - "ThrowOnCompetitorLookup"
+Cohesion: 0.32
+Nodes (5): CancellationToken, DateOnly, IReadOnlyList, PersonId, ThrowOnCompetitorLookup
 
 ### Community 504 - "Additional MSBuild anti-patterns"
 Cohesion: 0.18
 Nodes (11): Additional MSBuild anti-patterns, AP-16: Exec for string or path operations, AP-17: Updating an item before it exists, AP-18: Apparently redundant transitive project references, AP-19: Side effects during evaluation, AP-20: Platform-specific Exec without a platform contract, AP-21: An early property condition reads TargetFramework too soon, AP-22: Project instances with path-neutral global properties (+3 more)
 
-### Community 505 - "ClassCorpusSeederHost"
-Cohesion: 0.32
-Nodes (7): CancellationToken, IConfiguration, ILogger, IServiceScopeFactory, LoggerMessage, Task, ClassCorpusSeederHost
+### Community 505 - ".Every_event_on_the_wire_carries_a_utc_recordedAt"
+Cohesion: 0.25
+Nodes (7): CompetitionId, Fact, InlineData, Task, Theory, CompetitionEventLogRecordedAtTests, Pete
 
 ### Community 506 - "Story — Widen the audit endpoint to person and class streams"
 Cohesion: 0.33
@@ -2592,13 +2600,17 @@ Nodes (11): Creating your own extension point, CustomBefore / CustomAfter hooks,
 Cohesion: 0.40
 Nodes (5): 5. Task level, Flight selection, Metric references, Predicates, Score terms
 
-### Community 509 - "SeedNzMNdc"
-Cohesion: 0.50
-Nodes (3): SeedNzMNdc, Definition, TaskD
+### Community 509 - ".AppendAsync"
+Cohesion: 0.42
+Nodes (6): CancellationToken, ExpectedVersion, Guid, IReadOnlyList, RecordedEvent, StaleReadEventStore
 
-### Community 510 - "Missing Error Handling Strategy"
-Cohesion: 0.67
-Nodes (3): Missing Error Handling Strategy, Problem: Inconsistent Error Handling, Solution
+### Community 510 - "F3K.2 DEFINITION OF MODEL GLIDER"
+Cohesion: 0.29
+Nodes (7): F3K.2.1 Specifications, F3K.2.2 Losing a part of the model glider, F3K.2.3 Change of model glider, F3K.2.4 Retrieving of model glider, F3K.2.5 Radio frequencies, F3K.2.6 Ballast, F3K.2 DEFINITION OF MODEL GLIDER
+
+### Community 511 - "RoundingMode"
+Cohesion: 0.29
+Nodes (5): RoundingMode, Ceiling, HalfUp, Truncate, Metric
 
 ### Community 512 - "Story — Bulk register from a pilot group"
 Cohesion: 0.40
@@ -2620,45 +2632,65 @@ Nodes (4): Acceptance, Blocked — GS 11 follow-up: second Nbr=3 team-witness ac
 Cohesion: 0.40
 Nodes (4): Acceptance, Blocked — GS 12 follow-up: OmitFromTeamScore=true witness acquisition, Scope, Unblock routes (in order)
 
-### Community 517 - "MeasurementDigestPropertyTests"
-Cohesion: 0.67
-Nodes (3): DateTimeOffset, Gen, MeasurementDigestPropertyTests
+### Community 517 - "PersonRoleAndIdentityPropertyTests"
+Cohesion: 0.43
+Nodes (4): DateTimeOffset, Fact, Gen, PersonRoleAndIdentityPropertyTests
+
+### Community 518 - ".AppendWithoutActorHeaderAsync"
+Cohesion: 0.38
+Nodes (4): CancellationToken, Guid, IReadOnlyList, Task
 
 ### Community 519 - "dotnet/skills Marketplace"
 Cohesion: 0.20
 Nodes (9): Codex CLI, Common Exact Skill Routes, Copilot CLI and Claude Code, Cursor, dotnet/skills Marketplace, Individual Skill Fallback, Marketplace Identity, Plugin Catalog (+1 more)
 
-### Community 520 - "ReflightRole"
-Cohesion: 0.11
-Nodes (16): CountsFor, Role, ReflightRole, Entitled, Filler, Original, IReadOnlyList, ReflightSelector (+8 more)
+### Community 520 - "6 New Zealand Slope Soaring Classes"
+Cohesion: 0.33
+Nodes (6): 6.1 Definition, 6.2 Class F – Slope Soaring – Closed Circuit Distance, 6.3 Class G1 and G2 – Slope Soaring – Pylon Racing, 6.4 Class G3 – Slope Soaring Combat, 6.5 Class L – Dynamic Soaring Speed – Provisional rules, 6 New Zealand Slope Soaring Classes
 
 ### Community 521 - "CapturePolicyState"
-Cohesion: 0.14
-Nodes (14): IDictionary, CompetitionId, EntryId, HttpResponseMessage, IReadOnlyList, CapturePolicyState, CompetitionId, Competitors (+6 more)
+Cohesion: 0.15
+Nodes (13): IDictionary, CompetitionId, EntryId, HttpResponseMessage, IReadOnlyList, CapturePolicyState, CompetitionId, Competitors (+5 more)
+
+### Community 522 - "Competitor"
+Cohesion: 0.33
+Nodes (6): Competitor, CompetitorNumber, Id, PersonRef, RegisteredAt, WithdrawnAt
+
+### Community 523 - "Story — Internationalisation: multiple languages"
+Cohesion: 0.40
+Nodes (4): Before starting, Story — Internationalisation: multiple languages, What, Why it matters
 
 ### Community 524 - "Story — Draw view and meeting-frequency matrix (draw fairness read)"
 Cohesion: 0.15
 Nodes (12): Constraints (binding), Contract, Dependency order, GliderScore precedent (checked, not assumed), Query, Response, Semantics (normative), Story — Draw view and meeting-frequency matrix (draw fairness read) (+4 more)
 
-### Community 525 - ".ActiveSlugs"
-Cohesion: 0.21
-Nodes (7): IndexRow, Given, IReadOnlyList, JsonSerializerOptions, List, FixtureLoader, IndexRow
+### Community 525 - "FixtureLoader"
+Cohesion: 0.19
+Nodes (7): IndexRow, JsonSerializerOptions, List, FixtureLoader, IndexRow, JsonSerializerOptions, ParallelRunLedgerLoader
 
 ### Community 526 - ".NET Architecture"
 Cohesion: 0.22
 Nodes (6): Deliver, .NET Architecture, References, Trigger On, Validate, Workflow
 
 ### Community 527 - "CorpusManifestEntry"
-Cohesion: 0.13
-Nodes (15): RegistryDocument, RegistryEntry, RegistryMode, RegistryParallelRun, RegistryReplay, RegistryRoundBind, RegistrySlot, RegistrySyntheticSlots (+7 more)
+Cohesion: 0.18
+Nodes (11): RegistryDocument, RegistryEntry, RegistryMode, RegistryReplay, RegistrySlot, List, CorpusManifestEntry, CorpusManifestMode (+3 more)
 
-### Community 528 - ".ConfigureDocumentStore"
-Cohesion: 0.17
-Nodes (9): DocumentStore, FisherConfig, CancellationToken, IEvent, IReadOnlyList, PersonId, Task, PersonIdentityProjection (+1 more)
+### Community 528 - ".ApplyAsync"
+Cohesion: 0.29
+Nodes (6): CancellationToken, IEvent, IReadOnlyList, PersonId, Task, PersonIdentityProjection
+
+### Community 529 - "ActorKind"
+Cohesion: 0.40
+Nodes (5): ActorKind, Anonymous, Machine, Person, System
 
 ### Community 530 - "Choosing a CopyToOutputDirectory Mode"
 Cohesion: 0.22
 Nodes (9): Choosing a CopyToOutputDirectory Mode, Globally Softening `Always` with `$(SkipUnchangedFilesOnCopyAlways)`, How the Modes Flow Through the Build, `IfDifferent`: Copy When Different, in Either Direction, Overview, Quick Decision Guide, Verify the Choice, Version Requirement (+1 more)
+
+### Community 532 - "EventKind"
+Cohesion: 0.40
+Nodes (5): EventKind, Annul, AppendGroup, Complete, Reopen
 
 ### Community 533 - ".NET Review"
 Cohesion: 0.25
@@ -2680,9 +2712,29 @@ Nodes (4): AfterTestRun, SuppressMessage, CorpusDivergenceReport, CorpusDivergen
 Cohesion: 0.29
 Nodes (7): 1. Troubleshoot build issues, 2. Diagnose and improve build performance, 3. Review build authoring, Completion, MSBuild troubleshooting, Shared evidence and safety, Start with the task and evidence
 
-### Community 541 - ".ApplyAsync"
+### Community 538 - "SeedF3B"
 Cohesion: 0.40
-Nodes (4): CancellationToken, IEvent, IReadOnlyList, Task
+Nodes (5): SeedF3B, Definition, TaskA, TaskB, TaskC
+
+### Community 539 - "TapeCorpus"
+Cohesion: 0.50
+Nodes (4): ImmutableArray, SeedTape, TapeCorpus, All
+
+### Community 540 - "Annulment"
+Cohesion: 0.50
+Nodes (4): Annulment, At, By, Reason
+
+### Community 541 - "FlightResultState"
+Cohesion: 0.50
+Nodes (4): FlightResultState, NoResult, Pending, Valid
+
+### Community 543 - "Repository Explosion"
+Cohesion: 0.67
+Nodes (3): Problem: One Repository Per Entity, Repository Explosion, Solution
+
+### Community 544 - "PenaltyAccrual"
+Cohesion: 0.67
+Nodes (3): PenaltyAccrual, OncePerAttempt, PerOccurrence
 
 ### Community 545 - "Analyzing MSBuild failures with binary logs"
 Cohesion: 0.33
@@ -2695,6 +2747,10 @@ Nodes (6): Cold Build (First Build), No-Op Build (Nothing Changed), Recording Ba
 ### Community 547 - "A recorded-at time on every event-log event"
 Cohesion: 0.33
 Nodes (5): A recorded-at time on every event-log event, Before starting, What, Why it matters, Work items
+
+### Community 548 - "AccruedInfo"
+Cohesion: 0.67
+Nodes (3): AccruedInfo, HasDisqualify, TotalDeduction
 
 ### Community 549 - "Architecture/manifest.json"
 Cohesion: 0.40
@@ -2715,6 +2771,10 @@ Nodes (4): RegistryLandingInstrument, RegistryScoredWindow, RegistrySkipBinds, R
 ### Community 553 - "Step 2: Artifacts Output Layout"
 Cohesion: 0.40
 Nodes (5): Before vs After, Benefits, Customizing, Enabling Artifacts Output, Step 2: Artifacts Output Layout
+
+### Community 554 - "TestActor"
+Cohesion: 0.67
+Nodes (3): TestActor, CurrentUser, Value
 
 ### Community 561 - "Domain-Driven Design (DDD)"
 Cohesion: 0.50
@@ -2764,29 +2824,25 @@ Nodes (3): Leaky Abstractions, Problem: Infrastructure Concerns Leak Upward, Sol
 Cohesion: 0.67
 Nodes (3): Over-Abstraction, Problem: Unnecessary Interfaces, Solution
 
-### Community 583 - ".Publishing_then_optionally_retiring_preserves_identity_fields_and_models_RetiredAt_correctly"
-Cohesion: 0.40
-Nodes (4): DateTimeOffset, Fact, Gen, ClassDefinitionProjectionPropertyTests
-
 ## Knowledge Gaps
-- **3341 isolated node(s):** `name`, `title`, `description`, `links`, `version` (+3336 more)
+- **3346 isolated node(s):** `name`, `title`, `description`, `links`, `version` (+3341 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ClassDefinition` connect `ClassDefinition` to `ReflightingForAMissedRoundSteps`, `.InterpretAllFlights`, `CatalogueDrawPropertyTests`, `NumberOrParam`, `.Of`, `ScoringTeamId`, `Then`, `.MapQueries`, `.CheckLimits`, `TapeLandingScaleProofTests`, `MeasuredValue`, `RecordCompetitionPenaltyDecideTests`, `ClosingACompetitionSteps`, `.New`, `FixtureModels.cs`, `Competition.cs`, `DeclareInstrumentsHandler`, `CompetitionView`, `AcceptingTheDrawSteps`, `ScoringACompetitionSteps`, `PenaltyDefinition`, `FakeEntryQuery`, `.ScoreCompetition`, `RecordingAReflightRulingSteps`, `ScoringTeamsSteps`, `LandingTapeDeclaredScaleSteps`, `TaskDefinition`, `.Publishing_then_optionally_retiring_preserves_identity_fields_and_models_RetiredAt_correctly`, `.CompetitionAdopting`, `ScoringTeamCommandHandlerTests`, `.New`, `IStoreFixture`, `.Validate`, `PrescribeDrawDecideTests`, `DrawAcceptanceDecideTests`, `GliderscoreFixture`, `CompetitionId`, `.SetUpAsync`, `.SeedCompetition`, `.BuildCompetition`, `.BuildDrawnCompetition`, `IClassFixture`, `.SeedAsync`, `GetCompetition`, `.SeedCompetition`, `TurnaroundWindowPlausibilityPropertyTests`, `FinaliseDecideTests`, `MultiTaskDrawPropertyTests`, `CompetitionEvent`, `RecordEntryPenaltyDecideTests`, `Entry`, `.BuildDrawnCompetition`, `CompetitorId`, `SeedF3K`, `GroupSpotsPropertyTests`, `.DrawnCompetitionAsync`, `ClassDefinitionValidationPropertyTests`, `CapturePolicyMode`, `Dispatcher`, `ProtectScoringTeamSteps`, `BindParameterDecideTests`, `SystemClock`, `ScoreTaskRoundHandlerTests`, `PerTaskGroupSizesDecideTests`, `PublishedClassDefinition`, `.ScoreGroup`, `.PostAsync`, `CaptureMeasurement`, `.BuildDrawnCompetition`, `MultiTaskDrawEventStoreTests`, `.DefinitionWith`, `Corpus.cs`, `.Apply`, `AuthenticationEventStoreTests`, `When`, `SeeingWhatIsRecordedSteps`, `TurnaroundWindowWarningsSteps`, `ScoringServicePropertyTests`, `RegisterCompetitorHandler`, `DeclaredTeamResult`, `ClassDefinitionPublished`, `.DefinitionWith`, `PhaseDefinition`, `.SeedOneFlownEntry`, `ParallelRunSteps`, `.CompetitionAdopting`, `SeedF5K`, `PrescribeDrawPropertyTests`, `.New`, `CompetitionResult`, `EntryModelBasedFoldTests`, `SeedNzF3KNdc`, `SeedF3J`, `OpenFlight`, `FakeEventStore`, `CreateCompetitionPropertyTests`, `SeedingTheClassCatalogueSteps`, `AdoptedRules`, `.Exact`, `SeedNzMNdc`, `.Load`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
-- **Why does `CompetitorId` connect `CompetitorId` to `FlightOpened`, `ReflightingForAMissedRoundSteps`, `ReflightRole`, `CapturePolicyState`, `DeclaredInstrument`, `Competition`, `.SeedWired`, `CatalogueDrawPropertyTests`, `F5JChristchurchTapeReadingExamplesTests`, `ScoringTeamId`, `Then`, `.MapQueries`, `OpenFlightDecideTests`, `EntryCapturePropertyTests`, `RecordCompetitionPenaltyDecideTests`, `ClosingACompetitionSteps`, `.New`, `Competition.cs`, `Comparator`, `CompetitionView`, `AcceptingTheDrawSteps`, `ScoringACompetitionSteps`, `AmendMeasurementDecideTests`, `FakeClock`, `ProtectedPair`, `FakeEntryQuery`, `.ScoreCompetition`, `RecordingAReflightRulingSteps`, `.SeedCompetition`, `ScoringTeamsSteps`, `LandingTapeDeclaredScaleSteps`, `ProtectScoringTeamCommandHandlerTests`, `TaskDefinition`, `PrescribingADrawSteps`, `.UndrawnF3J`, `ScoringTeamCommandHandlerTests`, `TeamClassificationPropertyTests`, `GroupScoreView`, `IStoreFixture`, `EventLogStreamView`, `PrescribeDrawDecideTests`, `DrawAcceptanceDecideTests`, `GliderscoreFixture`, `CompetitionId`, `.SetUpAsync`, `.Classify`, `.BuildCompetition`, `.BuildDrawnCompetition`, `IClassFixture`, `.SeedScoredTeamCompetition`, `TeamClassificationEngineTests`, `GetCompetition`, `.SeedCompetition`, `TurnaroundWindowPlausibilityPropertyTests`, `FinaliseDecideTests`, `MultiTaskDrawPropertyTests`, `CompetitionEvent`, `RecordEntryPenaltyDecideTests`, `Entry`, `.BuildDrawnCompetition`, `DrawingACatalogueChoicePhaseSteps`, `GroupSpotsPropertyTests`, `.DrawnCompetitionAsync`, `Dispatcher`, `.BuildCompetition`, `ProtectScoringTeamSteps`, `.GetEntry_shows_amended_measurement_with_current_value_and_history`, `ScoreTaskRoundHandlerTests`, `DrawProtectionPropertyTests`, `AnnulEntryDecideTests`, `GroupId`, `CaptureMeasurementDecideTests`, `.New`, `.BuildDrawnCompetition`, `.ScoreGroup`, `.PostAsync`, `Round`, `.BuildGroups`, `TaskRoundRecordingPropertyTests`, `PhaseDrawPropertyTests`, `.BuildDrawnCompetition`, `MultiTaskDrawEventStoreTests`, `.DefinitionWith`, `RecordingAGliderscoreFixtureSteps`, `.AppendScenarioAsync`, `ProtectScoringTeamPropertyTests`, `CapturePolicyPolicyTests`, `SeeingWhatIsRecordedSteps`, `TurnaroundWindowWarningsSteps`, `ScoringServicePropertyTests`, `RegisterCompetitorHandler`, `DeclaredTeamResult`, `.DefinitionWith`, `.SeedOneFlownEntry`, `TapeAmendmentDecideTests`, `FakeEventStore`, `PrescribeDrawPropertyTests`, `.New`, `.DrawnF3BRound`, `.ApplyAsync`, `.DecideForCompetitorMode`, `FakeEventStore`, `FindEntries`, `.GivenTheF3BClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
-- **Why does `CompetitionId` connect `CompetitionId` to `FlightOpened`, `TapeAmendmentDecideTests`, `.ReadStreamAsync`, `DrawPhase`, `CaptureMeasurementDecideTests`, `IClassFixture`, `.SeedScoredTeamCompetition`, `Competition`, `GetCompetition`, `.SeedWired`, `FakeEventStore`, `.SeedCompetition`, `DocumentCompetitionsQuery`, `.MapQueries`, `OpenFlightDecideTests`, `CaptureMeasurement`, `EntryCapturePropertyTests`, `.New`, `Competition.cs`, `DeclareInstrumentsHandler`, `Comparator`, `CompetitionEvent`, `RecordEntryPenaltyDecideTests`, `.LoadCurrentAsync`, `AmendMeasurementDecideTests`, `FakeClock`, `ProtectedPair`, `Entry`, `CompetitorId`, `.ApplyAsync`, `.DecideForCompetitorMode`, `FakeEntryQuery`, `MultiTaskDrawEventStoreTests`, `.SeedCompetition`, `OpenFlight`, `FakeEventStore`, `.AppendScenarioAsync`, `.DrawnCompetitionAsync`, `ProtectScoringTeamCommandHandlerTests`, `ScoringTeamCommandHandlerTests`, `.New`, `FindEntries`, `GroupScoreView`, `IStoreFixture`, `.SeedCompetition`, `CapturePolicyPolicyTests`, `Dispatcher`, `.Exact`, `.GetEntry_shows_amended_measurement_with_current_value_and_history`, `RegisterCompetitorHandler`, `GliderscoreFixture`, `SystemClock`, `.SetUpAsync`, `CompetitionSummary`, `ScoreTaskRoundHandlerTests`, `AnnulEntryDecideTests`, `CapturePolicy`, `.SeedCompetition`, `.SeedOneFlownEntry`, `GroupId`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `ClassDefinition` connect `ClassDefinition` to `GroupId`, `ReflightingForAMissedRoundSteps`, `.InterpretAllFlights`, `CatalogueDrawPropertyTests`, `SeedF5K`, `Competition`, `.Aggregate`, `F5JChristchurchTapeReadingExamplesTests`, `.New`, `CapturingAScoreSteps`, `.CheckLimits`, `TapeLandingScaleProofTests`, `MeasuredValue`, `SeedF3B`, `CompetitorId`, `ClosingACompetitionSteps`, `.New`, `GliderscoreFixture`, `DeclareInstrumentsHandler`, `ReflightingAGroupSteps`, `PersonId`, `Then`, `.Of`, `PenaltyDefinition`, `FakeEntryQuery`, `.ScoreCompetition`, `RecordingAReflightRulingSteps`, `ScoringTeamsSteps`, `LandingTapeDeclaredScaleSteps`, `TaskDefinition`, `.CompetitionAdopting`, `ScoringTeamId`, `CompetitionReplaceTaskRoundPropertyTests`, `ICommandHandler`, `.Validate`, `PrescribeDrawDecideTests`, `DrawAcceptanceDecideTests`, `ReplayDriver`, `.Build`, `.SetUpAsync`, `RegisterCompetitorHandler`, `.BuildCompetition`, `.BuildDrawnCompetition`, `.DrawnCompetitionAsync`, `.SeedAsync`, `SystemClock`, `.SeedCompetition`, `TurnaroundWindowPlausibilityPropertyTests`, `FinaliseDecideTests`, `MultiTaskDrawPropertyTests`, `DeclaredInstrument`, `CompetitionEvent`, `.BuildDrawnCompetition`, `.DrawnCompetitionAsync`, `SeedF3K`, `.SeedDrawnCompetitionAsync`, `IClassFixture`, `ClassDefinitionValidationPropertyTests`, `.LoadAsync`, `CapturePolicy`, `CompetitionId`, `ProtectScoringTeamSteps`, `ResolvedTask`, `PublishClassDefinition`, `ScoreTaskRoundHandlerTests`, `PerTaskGroupSizesDecideTests`, `ScoreFloorTests`, `.PostAsync`, `UnresolvedParameterException`, `.Exact`, `.BuildDrawnCompetition`, `MultiTaskDrawEventStoreTests`, `.DefinitionWith`, `Corpus.cs`, `.Apply`, `AuthenticationEventStoreTests`, `When`, `SeeingWhatIsRecordedSteps`, `TurnaroundWindowWarningsSteps`, `ScoringServicePropertyTests`, `WithdrawCompetitorHandler`, `DeclaredTeamResult`, `ClassDefinitionPublished`, `.DefinitionWith`, `PhaseDefinition`, `.SeedOneFlownEntry`, `MetricAbsenceSemanticsPropertyTests`, `DrawAcceptancePropertyTests`, `ParallelRunSteps`, `ClassDefinitionSummary`, `.CompetitionAdopting`, `SeedF5KNdc`, `PrescribeDrawPropertyTests`, `.New`, `CompetitionResult`, `.TwoRoundCompetitionAsync`, `EntryModelBasedFoldTests`, `.BuildDispatcher`, `SeedNzF3KNdc`, `SeedF3J`, `OpenFlight`, `DrawPhase`, `CreateCompetitionPropertyTests`, `CompetitionDecidePropertyTests`, `BindParameterHandler`, `RegisterCompetitorPropertyTests`, `.CreateCompetitionAsync`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `CompetitorId` connect `CompetitorId` to `GroupId`, `ReflightingForAMissedRoundSteps`, `CatalogueDrawPropertyTests`, `CapturePolicyState`, `Advisory`, `Competition`, `.SeedWired`, `Competitor`, `F5JChristchurchTapeReadingExamplesTests`, `.New`, `CapturingAScoreSteps`, `ResolvingATieBreakSteps`, `OpenFlightDecideTests`, `EntryCapturePropertyTests`, `ClosingACompetitionSteps`, `.New`, `GrainMismatch`, `ReflightingAGroupSteps`, `PersonId`, `Then`, `.Of`, `ProtectionGroupId`, `.SeedCompetitionWithProtectedPair`, `FakeEntryQuery`, `.ScoreCompetition`, `RecordingAReflightRulingSteps`, `.SeedCompetition`, `ScoringTeamsSteps`, `LandingTapeDeclaredScaleSteps`, `FakeEventStore`, `PrescribingADrawSteps`, `.UndrawnF3J`, `ScoringTeamId`, `TeamClassificationPropertyTests`, `GroupScoreView`, `ICommandHandler`, `.StreamView`, `PrescribeDrawDecideTests`, `DrawAcceptanceDecideTests`, `ReplayDriver`, `.Build`, `.SetUpAsync`, `.Classify`, `RegisterCompetitorHandler`, `.BuildCompetition`, `.BuildDrawnCompetition`, `.DrawnCompetitionAsync`, `.SeedScoredTeamCompetition`, `TeamClassificationEngineTests`, `SystemClock`, `.SeedCompetition`, `MultiTaskDrawPropertyTests`, `CompetitionEvent`, `RecordEntryPenaltyDecideTests`, `.BuildDrawnCompetition`, `.DrawnCompetitionAsync`, `DrawingACatalogueChoicePhaseSteps`, `.SeedDrawnCompetitionAsync`, `IClassFixture`, `.LoadAsync`, `CompetitionId`, `.BuildCompetition`, `ProtectScoringTeamSteps`, `.GetEntry_shows_amended_measurement_with_current_value_and_history`, `PublishClassDefinition`, `ScoreTaskRoundHandlerTests`, `DrawProtectionPropertyTests`, `AssigningSpotsSteps`, `.New`, `.BuildDrawnCompetition`, `ScoreFloorTests`, `.PostAsync`, `TaskRound`, `.Exact`, `.BuildGroups`, `PhaseDrawPropertyTests`, `.BuildDrawnCompetition`, `MultiTaskDrawEventStoreTests`, `.DefinitionWith`, `RecordingAGliderscoreFixtureSteps`, `ProtectScoringTeamPropertyTests`, `.BuildWorld`, `CompetitionRosterView`, `When`, `CapturePolicyPolicyTests`, `SeeingWhatIsRecordedSteps`, `TurnaroundWindowWarningsSteps`, `ScoringServicePropertyTests`, `WithdrawCompetitorHandler`, `DeclaredTeamResult`, `.DefinitionWith`, `.SeedOneFlownEntry`, `PrescribeDrawPropertyTests`, `.New`, `.TwoRoundCompetitionAsync`, `.ApplyAsync`, `FakeCompetitionsQuery`, `DrawPhase`, `.FindAsync`, `.GivenTheF3BClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors`, `.CreateCompetitionAsync`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **Why does `Result` connect `Result` to `Soarscore.Domain.PublishedClassDefinition`, `WhoAmI`, `FisherEventStore`, `.DrawnCompetitionAsync`, `.SeedScoredTeamCompetition`, `Advisory`, `LinkSignInHandler`, `ClassDefinitionSummary`, `SystemClock`, `.SeedWired`, `.SeedCompetition`, `ICurrentUser`, `ClassDefinition`, `.Exact`, `DeclareInstrumentsHandler`, `PersonSummary`, `ProtectionGroupId`, `.SeedCompetitionWithProtectedPair`, `.DrawnCompetitionAsync`, `FakeCompetitionsQuery`, `FakeEntryQuery`, `MartenEventStore`, `IDomainEvent`, `PilotGroupId`, `.SeedCompetition`, `OpenFlight`, `DrawPhase`, `.SeedDrawnCompetitionAsync`, `RoleGranted`, `IClassFixture`, `.HandleAsync`, `FakeEventStore`, `TapeView`, `ScoringTeamId`, `.FindAsync`, `.LoadAsync`, `GroupScoreView`, `ICommandHandler`, `CompetitionRosterView`, `BindIdentity`, `CompetitionId`, `.ReadAllAsync`, `BindParameterHandler`, `PilotGroupSummary`, `.GetEntry_shows_amended_measurement_with_current_value_and_history`, `WithdrawCompetitorHandler`, `PublishClassDefinition`, `RegisterPerson`, `ClassDefinitionPublished`, `.Build`, `.EnsurePersonAsync`, `CompetitionSummary`, `RegisterCompetitorHandler`, `DispatcherTests`, `.AppendAsync`, `JasperFxEventStore`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `CompetitionId` (e.g. with `.ApplyAsync()` and `.LoadCurrentAsync()`) actually correct?**
   _`CompetitionId` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `title`, `description` to the rest of the system?**
-  _3341 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `FlightOpened` be split into smaller, more focused modules?**
-  _Cohesion score 0.11613475177304965 - nodes in this community are weakly interconnected._
+  _3346 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `GroupId` be split into smaller, more focused modules?**
+  _Cohesion score 0.03491746780337384 - nodes in this community are weakly interconnected._
 - **Should `Soarscore.Domain.PublishedClassDefinition` be split into smaller, more focused modules?**
-  _Cohesion score 0.036913362880213706 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.03695518723143033 - nodes in this community are weakly interconnected._
