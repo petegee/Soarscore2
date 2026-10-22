@@ -6,7 +6,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copy project files first for better layer caching on restore
-COPY Directory.Build.props Directory.Packages.props ./
+COPY Directory.Build.props Directory.Packages.props .editorconfig ./
+COPY build/AssemblyAttributes.cs build/
 COPY src/Soarscore.Domain/Soarscore.Domain.csproj src/Soarscore.Domain/
 COPY src/Soarscore.Application/Soarscore.Application.csproj src/Soarscore.Application/
 COPY src/Soarscore.Infrastructure/Soarscore.Infrastructure.csproj src/Soarscore.Infrastructure/
