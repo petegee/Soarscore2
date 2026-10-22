@@ -5,6 +5,8 @@
 #   build/check-inspections.sh                  # check
 #   build/check-inspections.sh --update-baseline  # accept the current findings
 # Needs a prior `dotnet build`; no IDE required. Settings come from .editorconfig.
+# Limit: Rider's solution-wide analysis warnings (e.g. TypeWithSuspiciousEqualityIsUsedInRecord)
+# are not reported by inspectcode; those only show in Rider's Problems tab.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

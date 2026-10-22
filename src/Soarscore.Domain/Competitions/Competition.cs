@@ -358,6 +358,9 @@ public sealed record Group
     public required int Ordinal { get; init; }
 
     /// <summary>2..* — the drawn allocation. See the type doc comment.</summary>
+    // Group is never compared by value (no test, set or dictionary key relies on it);
+    // ImmutableArray equality is by array reference, which is fine for that use.
+    // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global
     public required ImmutableArray<CompetitorId> CompetitorRefs { get; init; }
 
     /// <summary>
@@ -371,6 +374,7 @@ public sealed record Group
     /// withdrawal after assignment leaves the entry recorded, reading as
     /// vacant on the read side (D4).
     /// </summary>
+    // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global
     public ImmutableArray<GroupSpot> Spots { get; init; } = [];
 }
 
