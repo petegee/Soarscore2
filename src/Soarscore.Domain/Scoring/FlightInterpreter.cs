@@ -217,27 +217,35 @@ public static class FlightInterpreter
         }
 
         if (binding is null)
+        {
             throw new ArgumentException(
                 $"Measurement '{term.MetricRef}' names instrument '{instrument}', which this competition " +
                 "declares nothing for — a reading names a declared instrument or none, never an arbitrary one.", nameof(term));
+        }
 
         if (binding.Metric != term.MetricRef)
+        {
             throw new ArgumentException(
                 $"Instrument '{instrument}' is declared for metric '{binding.Metric}', not '{term.MetricRef}'.", nameof(term));
+        }
 
         string? unit = null;
         metricUnits?.TryGetValue(term.MetricRef, out unit);
         var composed = TapeComposition.Compose(binding.Scale, unit, term.Rows);
         if (composed.IsFailure)
+        {
             throw new ArgumentException(
                 $"Instrument '{instrument}' cannot score metric '{term.MetricRef}': " +
                 $"that side of the tape cannot score this class [{composed.Code}]: {composed.Message}", nameof(term));
+        }
 
         var reading = GetNumberMetric(term.MetricRef, metrics);
         var award = composed.Value.Resolve(reading);
         if (award.IsFailure)
+        {
             throw new ArgumentException(
                 string.Create(CultureInfo.InvariantCulture, $"Reading {reading} is not on instrument '{instrument}'s reading set [{award.Code}]."), nameof(term));
+        }
 
         return new TermContribution(MetricConsumed: reading, Points: award.Value);
     }
@@ -325,12 +333,16 @@ public static class FlightInterpreter
     private static decimal GetNumberMetric(string metricRef, IReadOnlyDictionary<string, MeasuredValue> metrics)
     {
         if (!metrics.TryGetValue(metricRef, out var value))
+        {
             throw new ArgumentException(
                 $"Metric '{metricRef}' referenced by a score term is not in the measurements dictionary.", nameof(metrics));
+        }
 
         if (value.Kind != MeasuredKind.Number)
+        {
             throw new ArgumentException(
                 $"Metric '{metricRef}' is a {value.Kind}, but a Number metric was expected.", nameof(metrics));
+        }
 
         return value.Number ?? throw new ArgumentException(
             $"Metric '{metricRef}' has no Number value.", nameof(metrics));

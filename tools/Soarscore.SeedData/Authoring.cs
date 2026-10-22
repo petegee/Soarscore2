@@ -233,7 +233,7 @@ internal static class ScoreTerm
         string metric, ImmutableArray<Band> bands, NumberOrParam? origin = null) =>
         new() { MetricRef = metric, Origin = origin, Bands = bands };
 
-    /// <summary>An omitted <c>else</c> contributes 0 to the sum (notation §7.2).</summary>
+    /// <summary>An omitted <see langword="else"/> contributes 0 to the sum (notation §7.2).</summary>
     public static ConditionalTerm When(Domain.PublishedClassDefinition.Predicate when, Domain.PublishedClassDefinition.ScoreTerm then, Domain.PublishedClassDefinition.ScoreTerm? otherwise = null) =>
         new() { When = when, Then = then, Else = otherwise };
 }

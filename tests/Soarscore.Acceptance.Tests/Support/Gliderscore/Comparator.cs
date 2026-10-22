@@ -1369,8 +1369,8 @@ public static class Comparator
     // ------------------------------------------------------------ conservation
 
     /// <summary>
-    /// WI-5 self-check 2 — conservation, per competitor, EXACTLY:
-    ///
+    /// <para>WI-5 self-check 2 — conservation, per competitor, EXACTLY:</para>
+    /// <para>
     ///   Σ our grain-2 normalised cells        (every /task-round-result row,
     ///                                         destination-keyed per the entry's
     ///                                         CountsFor ?? own round)
@@ -1378,15 +1378,18 @@ public static class Comparator
     /// − aggregate-penalty deductions         (PenaltyEngine over the subject-filtered
     ///                                         competition penalties — f3k's −100s)
     /// == the competitor's /competition-result Score,
-    ///
+    /// </para>
+    /// <para>
     /// with the Disqualified flags agreeing. See this file's header for why it
     /// is stated purely over our data (ledgered phantom cells stand on neither
     /// side) and what it catches.
-    ///
+    /// </para>
+    /// <para>
     /// literal-record-f3k-sample-comp.md WI-4 — the literal-record placings
     /// step derives the same identity per competitor from
     /// <see cref="ConservationByCompetitor"/>; this referee asserts it
     /// independently.
+    /// </para>
     /// </summary>
     /// <remarks>
     /// gs_02 — the pure conservation verdict over precomputed rows, shared by
@@ -1409,6 +1412,7 @@ public static class Comparator
                 row.ActualDisqualified))];
 
     /// <summary>
+    /// <para>
     /// One competitor's conservation figures — the same state collapse
     /// <see cref="BreaksOf"/> referees (competition loaded from the
     /// event store, the /task-round-result rows arranged destination-aware
@@ -1417,20 +1421,23 @@ public static class Comparator
     /// exposed per competitor for the literal-record placings step's
     /// Dropped/Penalty/witness arms
     /// (kanban/completed/literal-record-f3k-sample-comp.md WI-4).
-    ///
+    /// </para>
+    /// <para>
     /// DroppedRoundOrdinals are the engine's dropped cells' round ordinals
     /// mapped to fixture RoundNos through the outcome's RoundOrdinalByRoundNo
     /// inverse — ascending, distinct. They are the wrong-round-drop witness
     /// the sum identity cannot give: every dropped candidate in
     /// f3k-sample-comp is a zero cell, so a wrong-round zero drop still
     /// conserves.
-    ///
+    /// </para>
+    /// <para>
     /// gs_02 — DroppedCells carries the same dropped set per fixture RoundNo
     /// with each round's dropped VALUE (rounds ascending; rounds with no
     /// dropped cell contribute nothing). The complete-result discards grain
     /// reads it as the ACTUAL alongside the placing/total read paths; the
     /// EXPECTED identities and values always come from the fixture oracle,
     /// never from here.
+    /// </para>
     /// </summary>
     internal sealed record ConservationRow(
         CompetitorId Competitor,
@@ -1654,17 +1661,20 @@ public static class Comparator
     // ------------------------------------------------------------- team grain
 
     /// <summary>
+    /// <para>
     /// The ONE overlap predicate both team stages share (teams-mvp.md WI-9,
     /// grow-corpus-team-parity-fixtures.md WI-1D): the fixture declared team
     /// scoring active (UseTeams=true, populated team numbers) with the MVP's
     /// own method (NbrForTeamScore == 3). A different NbrForTeamScore is a
     /// different method — T1-ledgered, never emulated — and for those
     /// fixtures neither team stage runs at all.
-    ///
+    /// </para>
+    /// <para>
     /// Internal (not private): the parallel-run comparator reuses this ONE
     /// predicate verbatim for its gated teams grain
     /// (gs_10_teams-grain-parallel-comparison.md) — one overlap definition
     /// across both harnesses, never two.
+    /// </para>
     /// </summary>
     internal static bool TeamGrainOverlap(GliderscoreFixture fixture) =>
         fixture.Competition.Triage?.UseTeams == true
@@ -1672,11 +1682,13 @@ public static class Comparator
         && fixture.Entries.CompPilots.Rows.Any(r => (r.Team ?? 0) > 0);
 
     /// <summary>
+    /// <para>
     /// teams-mvp.md WI-9 — the team grain. Runs ONLY where
     /// <see cref="TeamGrainOverlap"/> holds, which IS the MVP's fixed
     /// three-contributor method (decision 8); a UseTeams=false fixture
     /// computes no team scores in GS either, so nothing overlaps there.
-    ///
+    /// </para>
+    /// <para>
     /// When this grain was written the corpus carried no GliderScore
     /// team-standings output (the transcripts' Team column is display-only),
     /// so the oracle here is the MVP classification contract itself
@@ -1695,6 +1707,7 @@ public static class Comparator
     /// team classification. Team membership is not an input to any
     /// individual score (WI-9 property 1), so neither grain can disturb the
     /// three above.
+    /// </para>
     /// </summary>
     /// <returns>The mismatches, plus the derived standings when a comparison
     /// ran (null when the grain was skipped) — the report's TeamsCompared.</returns>
@@ -1899,17 +1912,20 @@ public static class Comparator
     }
 
     /// <summary>
+    /// <para>
     /// grow-corpus-team-parity-fixtures.md WI-1D — the GS team-ladder grain,
     /// beside the team grain above: our derived standings against the
     /// fixture's expected-teams.json (the reconstructed GliderScore team
     /// ladder, transcript-verified on f3j-international). Runs on the SAME
     /// overlap predicate as the team grain, so an overlap fixture compares
     /// against BOTH oracles — see that grain's doc comment for the split.
-    ///
+    /// </para>
+    /// <para>
     /// GUARD: where the overlap holds, the oracle is REQUIRED — a
     /// team-bearing overlap fixture without one is a curation bug, not a
     /// skip, so the guard throws before anything is compared.
-    ///
+    /// </para>
+    /// <para>
     /// Per oracle standing (keyed by team number): the standing universes
     /// agree; the total compares exact-decimal; the place compares against
     /// the rank string's numeric part with "=n" place-GROUP membership
@@ -1920,6 +1936,7 @@ public static class Comparator
     /// surfaces as a plain mismatch: verify the transcription, then escalate
     /// — no ledger entry can reach this grain (T1 means NbrForTeamScore ≠ 3,
     /// and the grain does not run then).
+    /// </para>
     /// </summary>
     /// <returns>The mismatches, plus how many oracle standings were actually
     /// compared — the report's LadderStandingsCompared.</returns>

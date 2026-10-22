@@ -67,11 +67,11 @@ public sealed class HarnessSelfCheckSteps
     public void ThenBothReplaysCompareExactAtAllThreeGrains()
     {
         this.firstReport.AllGrainsExact.Should().BeTrue(
-            $"the FIRST replay must compare exact at all three grains modulo the ledger."
+            "the FIRST replay must compare exact at all three grains modulo the ledger."
             + $"{Environment.NewLine}{this.firstReport.DiffTable()}");
 
         this.secondReport.AllGrainsExact.Should().BeTrue(
-            $"the SECOND replay must compare exact at all three grains modulo the ledger."
+            "the SECOND replay must compare exact at all three grains modulo the ledger."
             + $"{Environment.NewLine}{this.secondReport.DiffTable()}");
     }
 

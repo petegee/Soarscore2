@@ -1147,7 +1147,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 {
                     violations.Add(
                         $"{named}: a T1-cited entry discloses an unrun team comparison without witnessing "
-                        + $"numeric equality or a computed mismatch — expected kind 'unsupportedComparison', "
+                        + "numeric equality or a computed mismatch — expected kind 'unsupportedComparison', "
                         + $"found '{kind}'");
                 }
 
@@ -1221,7 +1221,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             if (t1Count != 1)
             {
                 violations.Add(
-                    $"expected exactly one documentary T1 entry excusing the declared team method "
+                    "expected exactly one documentary T1 entry excusing the declared team method "
                     + $"(UseTeams=true, NbrForTeamScore={declaredMethod} — the grain does not run; "
                     + $"teams-mvp.md owner decision 8), found {t1Count}");
             }
@@ -1257,7 +1257,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     violations.Add(
                         $"grain '{entry.Grain}' (round {entry.Round?.ToString(CultureInfo.InvariantCulture) ?? "any"}, "
                         + $"group {entry.Group?.ToString(CultureInfo.InvariantCulture) ?? "any"}, pilot {IdentityPilotNo(entry)}): "
-                        + $"expected the committed entry to excuse a real divergence of the unledgered run "
+                        + "expected the committed entry to excuse a real divergence of the unledgered run "
                         + $"({unledgeredMismatches.Count} mismatch(es) carried), found none — "
                         + "an extra divergence beyond the excused set");
                 }

@@ -98,7 +98,7 @@ public sealed class ParallelRunSteps
         // triaged set. A Mismatch in either direction fails here with the
         // full report — classification is never done by editing the ledger.
         runReport.TriagedSetMatches.Should().BeTrue(
-            $"the parallel-run claim is 'the differences are exactly the triaged set'; "
+            "the parallel-run claim is 'the differences are exactly the triaged set'; "
             + $"compared raw {runReport.RawCellsCompared}/{runReport.OracleCells} oracle cells, normalised "
             + $"{runReport.NormalisedCellsCompared}/{runReport.OracleCells}, ranking {runReport.RankingPilotsCompared} pilots, "
             + $"teams {runReport.TeamStandingsCompared}/{runReport.OracleTeamStandings} standings."
@@ -137,7 +137,7 @@ public sealed class ParallelRunSteps
         runReport.ComputedDifferences
             .Where(mismatch => mismatch.Grain == "ranking")
             .Should().BeEmpty(
-                $"the final placings must match the GS oracle exactly for all "
+                "the final placings must match the GS oracle exactly for all "
                 + $"{runReport.RankingPilotsCompared} pilots — the product of the parallel run."
                 + $"{Environment.NewLine}{runReport.Render()}");
     }
@@ -163,8 +163,8 @@ public sealed class ParallelRunSteps
             .ToList();
 
         untriagedOrUncited.Should().BeEmpty(
-            $"every ledgered difference must be a triaged rulebook-vs-local-practice difference "
-            + $"(kind 1 local variation or kind 2 seed-class authoring gap) with a citation; "
+            "every ledgered difference must be a triaged rulebook-vs-local-practice difference "
+            + "(kind 1 local variation or kind 2 seed-class authoring gap) with a citation; "
             + $"{runLedger.Pair.Fixture} carries {untriagedOrUncited.Count} without one.");
     }
 
@@ -290,7 +290,7 @@ public sealed class ParallelRunSteps
                 + $"{Environment.NewLine}{runReport.Render()}");
 
         runReport.TeamStandingsCompared.Should().Be(runReport.OracleTeamStandings,
-            $"the teams grain must compare every GS team standing through to completion "
+            "the teams grain must compare every GS team standing through to completion "
             + $"(oracle carries {runReport.OracleTeamStandings}) — a short count is a skipped standing, "
             + "never parity."
             + $"{Environment.NewLine}{runReport.Render()}");

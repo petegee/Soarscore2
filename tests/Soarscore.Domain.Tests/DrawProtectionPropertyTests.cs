@@ -180,7 +180,7 @@ public class DrawProtectionPropertyTests
         InfeasibleInput.Sample(t =>
         {
             var field = Field(t.FieldSize);
-            var minPerGroup = 2;
+            const int minPerGroup = 2;
             var groupCount = t.FieldSize / minPerGroup; // ≥ 2 for fieldSize ≥ 4
 
             // One protection group with one member more than there are drawn

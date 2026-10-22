@@ -135,7 +135,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
     private static List<string> GroupSizeShape(Competition competition) =>
         [.. OrderedRounds(competition)
             .SelectMany(OrderedTaskRounds)
-            .Select(t => string.Join(",", t.Groups.Select(g => g.CompetitorRefs.Length)))];
+            .Select(t => string.Join(',', t.Groups.Select(g => g.CompetitorRefs.Length)))];
 
     // ---- capture helpers --------------------------------------------------
 

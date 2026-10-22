@@ -202,12 +202,16 @@ public static class ParameterResolver
         var value = ResolveBindingOrDefault(parameterName, bindings, declaredParameters);
 
         if (value.Kind != MeasuredKind.Number)
+        {
             throw new UnresolvedParameterException(parameterName,
                 $"Parameter '{parameterName}' is bound as {value.Kind}, but Number was expected.");
+        }
 
         if (value.Number is null)
+        {
             throw new UnresolvedParameterException(parameterName,
                 $"Parameter '{parameterName}' is bound but has no Number value.");
+        }
 
         return value.Number.Value;
     }
@@ -220,12 +224,16 @@ public static class ParameterResolver
         var value = ResolveBindingOrDefault(parameterName, bindings, declaredParameters);
 
         if (value.Kind != MeasuredKind.Flag)
+        {
             throw new UnresolvedParameterException(parameterName,
                 $"Parameter '{parameterName}' is bound as {value.Kind}, but Flag was expected.");
+        }
 
         if (value.Flag is null)
+        {
             throw new UnresolvedParameterException(parameterName,
                 $"Parameter '{parameterName}' is bound but has no Flag value.");
+        }
 
         return value.Flag.Value;
     }

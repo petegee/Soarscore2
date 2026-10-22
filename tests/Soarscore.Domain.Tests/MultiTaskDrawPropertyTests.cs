@@ -220,7 +220,7 @@ public class MultiTaskDrawPropertyTests
         [.. drawn.Rounds
             .SelectMany(r => r.TaskRounds.Select(tr =>
                 $"{r.Ordinal}.{tr.Ordinal}:{tr.TaskRef}:" +
-                string.Join(";", tr.Groups.Select(g => string.Join(",", g.CompetitorRefs.Select(c => c.Value))))))];
+                string.Join(';', tr.Groups.Select(g => string.Join(',', g.CompetitorRefs.Select(c => c.Value))))))];
 
     // ------------------------------------------- property 5: corpus-generic
 

@@ -104,7 +104,7 @@ public sealed class CorsPreflightSmokeTests
     [Fact]
     public async Task The_SOARSCORE_CORS_ORIGINS_alias_is_honoured_comma_separated()
     {
-        var otherOrigin = "https://ndcscore.example";
+        const string otherOrigin = "https://ndcscore.example";
         var (factory, dbPath) = Factory(("SOARSCORE_CORS_ORIGINS", $"{SpaOrigin},{otherOrigin}"));
         try
         {
@@ -165,7 +165,9 @@ public sealed class CorsPreflightSmokeTests
         {
             if (entry.Key is string key
                 && key.StartsWith("Soarscore__Cors__Origins", StringComparison.OrdinalIgnoreCase))
+            {
                 Environment.SetEnvironmentVariable(key, null);
+            }
         }
 
         return (new CorsSmokeFactory(dbPath, settings), dbPath);

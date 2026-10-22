@@ -46,8 +46,8 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         view.Value.Streams[0].Kind.Should().Be("competition");
         view.Value.Streams[0].Events.Select(e => e.Name).Should().Equal("competitionCreated", "competitorRegistered", "competitorRegistered", "phaseDrawn", "drawAccepted", "taskRoundCompleted");
         view.Value.Streams.Skip(1).Select(s => s.StreamId).Should().Equal(entryOne.Value, entryTwo.Value);
-        view.Value.Streams[1].Label.Should().Be($"Alice Atkins (#1) — task-round 0.1.1");
-        view.Value.Streams[2].Label.Should().Be($"Bob Brown (#2) — task-round 0.1.2");
+        view.Value.Streams[1].Label.Should().Be("Alice Atkins (#1) — task-round 0.1.1");
+        view.Value.Streams[2].Label.Should().Be("Bob Brown (#2) — task-round 0.1.2");
         view.Value.Streams[1].Events.Select(e => e.Name).Should().Equal("entryOpened", "flightOpened", "measurementCaptured");
         view.Value.Streams[1].Events[0].Summary.Should().Be("Alice Atkins (#1) entered task-round 0.1.1");
         view.Value.Streams[1].Events[2].Summary.Should().Be("Flight 1: flightTime = 47.3 (on stopwatch)");

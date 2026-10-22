@@ -106,7 +106,9 @@ public class PhaseAggregatorPropertyTests
 
                 if (droppedForTask.Count > 0 && keptForTask.Count > 0
                     && droppedForTask.Max() > keptForTask.Min())
+                {
                     return false;
+                }
             }
 
             return true;

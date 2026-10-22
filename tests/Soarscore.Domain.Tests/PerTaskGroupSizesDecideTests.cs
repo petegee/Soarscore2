@@ -200,8 +200,8 @@ public class PerTaskGroupSizesDecideTests
     }
 
     private static string ShapeOf(PhaseDrawn drawn) =>
-        string.Join(";", drawn.Rounds.Select(r => string.Join("/", r.TaskRounds.Select(tr =>
-            string.Join(",", tr.Groups.Select(g => g.CompetitorRefs.Length).Order())))));
+        string.Join(';', drawn.Rounds.Select(r => string.Join('/', r.TaskRounds.Select(tr =>
+            string.Join(',', tr.Groups.Select(g => g.CompetitorRefs.Length).Order())))));
 
     [Fact]
     public void Round_major_R2_example_pins_task_index_ordering()
@@ -265,7 +265,7 @@ public class PerTaskGroupSizesDecideTests
             var competition = CompetitionAdopting(SeedF3B.Definition, t.Field);
             var drawn = competition.DrawPhase(t.Rounds, [], Now, targetGroupSizes: [.. sizes]);
 
-            drawn.IsSuccess.Should().BeTrue($"{drawn.Code} (sizes [{string.Join(",", sizes.Select(s => s?.ToString(CultureInfo.InvariantCulture) ?? "null"))}])");
+            drawn.IsSuccess.Should().BeTrue($"{drawn.Code} (sizes [{string.Join(',', sizes.Select(s => s?.ToString(CultureInfo.InvariantCulture) ?? "null"))}])");
             drawn.Value.Rounds.Length.Should().Be(t.Rounds);
 
             for (var k = 0; k < sizes.Length; k++)

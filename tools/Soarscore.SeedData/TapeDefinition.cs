@@ -98,8 +98,11 @@ internal sealed class TapeMarks
         if (upTo <= 0)
             throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"tape-mark: UpTo must be positive, was {upTo}."));
         if (upTo <= this.marks[^1].UpTo)
+        {
             throw new InvalidOperationException(
                 string.Create(CultureInfo.InvariantCulture, $"tape-mark: marks must ascend, was {this.marks[^1].UpTo} then {upTo}."));
+        }
+
         this.marks.Add(new TapeMark(upTo, reading));
         return this;
     }
@@ -118,8 +121,11 @@ internal sealed class TapeMarks
         if (readings.Distinct().Count() != readings.Length)
             throw new InvalidOperationException("tape-mark: readings must be distinct — inversion needs them.");
         if (offTapeReading is not null && readings.Contains(offTapeReading.Value))
+        {
             throw new InvalidOperationException(
                 string.Create(CultureInfo.InvariantCulture, $"tape-mark: off-tape reading {offTapeReading} repeats a mark's reading."));
+        }
+
         return this.marks.ToImmutable();
     }
 }

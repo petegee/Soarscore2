@@ -95,15 +95,19 @@ public static class WindowPlausibility
         // (guaranteed here by the n > 1 gate), where zero turn-around time is
         // physically impossible; exactly at the turn-around cap is clean.
         if (flightTimeSum > w || flightTimeSum == w)
+        {
             return new ScoreWarning(
                 WindowSumExceeded,
                 string.Create(CultureInfo.InvariantCulture, $"Entry {competitorRef} in group {groupName}: flight-time sum {flightTimeSum}s reaches the {w}s working time (task {taskCode})"));
+        }
 
         var cap = w - n;
         if (flightTimeSum > cap)
+        {
             return new ScoreWarning(
                 TurnaroundCapExceeded,
                 string.Create(CultureInfo.InvariantCulture, $"Entry {competitorRef} in group {groupName}: flight-time sum {flightTimeSum}s exceeds the turn-around cap {cap}s (working time {w}s minus {n} flights, task {taskCode})"));
+        }
 
         return null;
     }
@@ -139,11 +143,15 @@ public static class WindowPlausibility
     {
         if (resolvedTask.Flights is BestNFlights bn
             && !bn.TargetValues.IsDefaultOrEmpty && bn.TargetValues.Length > 0)
+        {
             return SumOf(bn.TargetValues);
+        }
 
         if (resolvedTask.Flights is ExactlyNInOrder en
             && !en.TargetValues.IsDefaultOrEmpty && en.TargetValues.Length > 0)
+        {
             return SumOf(en.TargetValues);
+        }
 
         var perFlight = 0m;
         var anyFlightTimeTerm = false;

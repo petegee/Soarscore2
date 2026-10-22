@@ -47,15 +47,20 @@ public static class PredicateEvaluator
         IReadOnlyDictionary<string, MeasuredValue> measurements)
     {
         if (!measurements.TryGetValue(comp.LeftMetricRef, out var left))
+        {
             throw new ArgumentException(
                 $"Predicate references metric '{comp.LeftMetricRef}' which is not in the measurements dictionary.", nameof(measurements));
+        }
 
         MeasuredValue right;
         if (comp.RightMetricRef is not null)
         {
             if (!measurements.TryGetValue(comp.RightMetricRef, out var r))
+            {
                 throw new ArgumentException(
                     $"Predicate references metric '{comp.RightMetricRef}' which is not in the measurements dictionary.", nameof(measurements));
+            }
+
             right = r;
         }
         else if (comp.RightValue is not null)
@@ -70,8 +75,10 @@ public static class PredicateEvaluator
 
         // Both sides must be the same kind
         if (left.Kind != right.Kind)
+        {
             throw new ArgumentException(
                 $"Comparison between {left.Kind} (left: '{comp.LeftMetricRef}') and {right.Kind} (right) is not supported.", nameof(measurements));
+        }
 
         return left.Kind switch
         {
@@ -104,8 +111,10 @@ public static class PredicateEvaluator
         // Only EqualTo is meaningful for flags. The adoption check prevents other
         // operators on flags from reaching production, but we guard at runtime.
         if (op != Comparator.EqualTo)
+        {
             throw new ArgumentException(
                 $"Comparator {op} is not supported for Flag metrics. Only EqualTo is valid for flags.", nameof(op));
+        }
 
         return left == right;
     }

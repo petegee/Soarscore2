@@ -399,7 +399,7 @@ public class IsRecordedPredicatePropertyTests
     }
 
     private static string Describe(IReadOnlyList<CaptureSlot> plans) =>
-        string.Join("|", plans.Select(p =>
+        string.Join('|', plans.Select(p =>
             $"{(p.Time is null ? "·" : "t")}{(p.HeightMissing ? "·" : "h")}{(p.Landing is null ? "·" : "d")}"));
 
     /// <summary>

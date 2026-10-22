@@ -471,6 +471,7 @@ public static class ParallelRunComparator
     // -------------------------------------------------------- teams grain
 
     /// <summary>
+    /// <para>
     /// gs_10 — the gated teams grain (see the file header for the contract).
     /// The gate is the parity path's ONE overlap predicate
     /// (<see cref="Comparator.TeamGrainOverlap"/>, shared verbatim): where it
@@ -478,7 +479,8 @@ public static class ParallelRunComparator
     /// unrun comparison is explicit, never counted as parity). Where it opens
     /// the GS team-ladder oracle is REQUIRED (the ladder grain's guard):
     /// a team-bearing overlap pair without one throws, never skips.
-    ///
+    /// </para>
+    /// <para>
     /// Both sides are read through public surfaces with the shared fixture
     /// identity mapping (the ladder grain's bridges): the seed-run's derived
     /// standings from GET /competition-team-result (a pure read-model over
@@ -489,6 +491,7 @@ public static class ParallelRunComparator
     /// source other than the MVP's bestThreeScoreSum over
     /// competitionFinalAggregate contributes one run-broken row, never
     /// silent (a defect, never a triaged difference).
+    /// </para>
     /// </summary>
     /// <returns>The ledger-shaped rows, how many oracle standings were
     /// compared through to completion, and the oracle standing count.</returns>
@@ -700,18 +703,21 @@ public static class ParallelRunComparator
     }
 
     /// <summary>
+    /// <para>
     /// The P4 verification: the run must have run under the ledger's disclosed
     /// provenance. Publication proof (the adoption content hash), the actual
     /// bindings vs the ledger's binding block, the adopted definition's seed
     /// identity, and every metric-mapping disclosure against the adopted seed
     /// class's own declared whenNotRecorded — the proof that the disclosed
     /// values are seed-declared and engine-resolved, never harness-emitted.
-    ///
+    /// </para>
+    /// <para>
     /// f5j-christchurch-parallel-run-witness.md WI-2 item 6 widens four
     /// places, all additive and null-tolerant (ledgers without them verify
     /// exactly as before): number-valued metric mappings, derived-metric
     /// declarations, the scored-window round-count check, and the declared
     /// reading-scale match.
+    /// </para>
     /// </summary>
     private static List<string> CheckProvenance(
         GliderscoreFixture fixture,
@@ -724,7 +730,7 @@ public static class ParallelRunComparator
         if (string.IsNullOrEmpty(outcome.DefinitionContentHash))
         {
             breaks.Add(
-                $"the replay outcome carries no definition content hash — the seed class was not published "
+                "the replay outcome carries no definition content hash — the seed class was not published "
                 + "through /publish-class-definition (WI-1's publication proof).");
         }
 
@@ -740,7 +746,7 @@ public static class ParallelRunComparator
         if (outcome.ParallelRunBindings is null)
         {
             breaks.Add(
-                $"the replay outcome carries no parallel-run bindings — the run was not a parallel-run "
+                "the replay outcome carries no parallel-run bindings — the run was not a parallel-run "
                 + "replay, so the ledger's binding provenance cannot be verified.");
         }
         else

@@ -141,7 +141,7 @@ public static class ReflightSelector
             return Result<decimal>.Failure(
                 "score.reflightShapeUnsupported",
                 $"A competitor holds {candidates.Count} live entries for one task-round. "
-                + $"Expected one, or an Original paired with one reflight role (roles seen: "
+                + "Expected one, or an Original paired with one reflight role (roles seen: "
                 + $"{string.Join(", ", candidates.Select(c => c.Role))}).");
         }
 

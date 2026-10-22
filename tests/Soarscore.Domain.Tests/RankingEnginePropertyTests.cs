@@ -274,7 +274,9 @@ public class RankingEnginePropertyTests
                 while (j < ordered.Count
                        && ordered[j].Score == ordered[i].Score
                        && ordered[j].PreDrop == ordered[i].PreDrop)
+                {
                     j++;
+                }
 
                 for (var k = i; k < j; k++)
                     expected[ordered[k].Ref] = place;

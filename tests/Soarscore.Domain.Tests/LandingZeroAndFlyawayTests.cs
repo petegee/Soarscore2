@@ -37,8 +37,11 @@ public class LandingZeroAndFlyawayTests
     private static decimal DirectAward(IReadOnlyList<LookupRow> rows, decimal d)
     {
         foreach (var row in rows)
+        {
             if (row.UpTo is null || d <= row.UpTo.Value)
                 return row.Points;
+        }
+
         throw new InvalidOperationException("Lookup rows cover every distance; unreachable.");
     }
 
@@ -53,12 +56,17 @@ public class LandingZeroAndFlyawayTests
     {
         var builder = ImmutableArray.CreateBuilder<LandingTable>();
         foreach (var seed in Corpus.All)
+        {
             foreach (var phase in seed.Definition.Phases)
+            {
                 foreach (var task in phase.Tasks)
                 {
                     Collect(task.Code, task.Score, builder, seed.FileName);
                     Collect(task.Code, task.ScoreNormalised, builder, seed.FileName);
                 }
+            }
+        }
+
         return builder.ToImmutable();
 
         static void Collect(string taskCode, ImmutableArray<ScoreTerm> terms,
@@ -93,7 +101,9 @@ public class LandingZeroAndFlyawayTests
                 return i;
             if (task.Score[i] is ConditionalTerm conditional
                 && conditional.Then is LookupTerm then && then.MetricRef == "landingDistance")
+            {
                 return i;
+            }
         }
         throw new InvalidOperationException($"Task {task.Code} scores no landingDistance term.");
     }
@@ -294,7 +304,10 @@ public class LandingZeroAndFlyawayTests
                 ["touchedByCompetitor"] = MeasuredValue.Of(false),
                 ["landedWithin75m"] = MeasuredValue.Of(true),
             })
+            {
                 entry = MetricAbsenceFixtures.Capture(entry, 1, name, value, task.Metrics);
+            }
+
             return entry;
         }
 
@@ -332,7 +345,9 @@ public class LandingZeroAndFlyawayTests
             ["touchedByCompetitor"] = MeasuredValue.Of(false),
             ["landedWithin75m"] = MeasuredValue.Of(true),
         })
+        {
             entry = MetricAbsenceFixtures.Capture(entry, 1, name, value, declared.Metrics);
+        }
 
         var flight = FlightMetricResolution.InterpretAllFlights(entry, task).Single();
         flight.Result.State.Should().Be(FlightResultState.Pending);
@@ -501,7 +516,9 @@ public class LandingZeroAndFlyawayTests
             ["touchedByCompetitor"] = MeasuredValue.Of(false),
             ["landedWithin75m"] = MeasuredValue.Of(true),
         })
+        {
             entry = MetricAbsenceFixtures.Capture(entry, 1, name, value, task.Metrics);
+        }
 
         var row = MetricAbsenceFixtures.Score(task, definition, entry).Results[MetricAbsenceFixtures.RowKey(0)];
         row.State.Should().Be(TaskResultState.Valid);
@@ -522,9 +539,11 @@ public class LandingZeroAndFlyawayTests
         tables.Should().NotBeEmpty("the corpus has landing tables to pin");
 
         foreach (var table in tables)
+        {
             table.Lookup.Rows[0].Should().Be(
                 new LookupRow(0, 0),
                 $"{table.FileName}/{table.TaskCode}: the leading row is the paper-zero convention");
+        }
 
         (from cents in Gen.Int[1, 2500]
          select cents / 100m)
@@ -626,9 +645,11 @@ public class LandingZeroAndFlyawayTests
                     landing.Should().Be(horn.TopLanding, $"{horn.Label}: s={s} below the horn keeps the landing");
                 flight.Should().Be(horn.ExpectedFlight(s), $"{horn.Label}: s={s} flight term");
                 if (horn.FlightNeverExceedsLandedTerm)
+                {
                     flight.Should().BeLessThanOrEqualTo(
                         horn.ExpectedFlight(horn.W - 1),
                         $"{horn.Label}: s={s} flight term never exceeds the landed W−1 term");
+                }
             });
 
             Total(horn.Task, horn.Metrics(horn.W)).Should().BeLessThanOrEqualTo(

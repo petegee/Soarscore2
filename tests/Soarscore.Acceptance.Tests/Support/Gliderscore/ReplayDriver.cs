@@ -274,13 +274,15 @@ public sealed class ReplayDriver(HttpClient client)
     // ------------------------------------------- WI-1 item 2 parameter binds
 
     /// <summary>
+    /// <para>
     /// seed-definition-parallel-run.md WI-1 item 2 — the seed class's
     /// parameters bound from the comp's ACTUAL config, before /prescribe-draw.
     /// Every value is derived from the fixture's data or recorded as an
     /// explicitly unexercised choice — never tuned to make GS's numbers come
     /// out (the story's anti-goal); this record is the provenance WI-2's
     /// ledger block cites.
-    ///
+    /// </para>
+    /// <para>
     /// Binding rules, per seed parameter:
     ///   no default      ⇒ MUST be bound — the engine cannot resolve an
     ///                     unbound parameter (prescription resolves
@@ -299,7 +301,8 @@ public sealed class ReplayDriver(HttpClient client)
     ///   anything else   ⇒ the declared default governs; the harness binds
     ///                     nothing (a defaulted parameter is the class
     ///                     author's rulebook-faithful choice).
-    ///
+    /// </para>
+    /// <para>
     /// Derivations for the ales pair (ales-sample-comp ↔ 80-nz-m-ales200):
     ///   groupSize  = 10 — the largest ACTUAL group size in the realised draw
     ///              (the fixture draws one group of ten per round; R1–R3/G1).
@@ -317,7 +320,8 @@ public sealed class ReplayDriver(HttpClient client)
     ///              assertion about this club's practice.
     ///   targetTime = 600 — the comp's actual durTargetTime (the announced
     ///              10-minute target the fixture ran under).
-    ///
+    /// </para>
+    /// <para>
     /// Derivations for the f5k pair (f5k-ni-round-2 ↔ 40-f5k.json, gs_07):
     ///   minRounds  = 6  — the rounds actually flown (the oracle's scored
     ///              window R1–R6; R7–R10 are prescribed-but-unentered per the
@@ -331,6 +335,7 @@ public sealed class ReplayDriver(HttpClient client)
     ///   nlh binds nothing — the seed's default (60) is the announced value:
     ///              every F5KData row carries RefHeight 60 (TaskByRound guard).
     ///   carryPenalties binds nothing — the standing KNOWN-UNEXERCISED SKIP.
+    /// </para>
     /// </summary>
     private static List<(string Parameter, decimal Value)> DeriveParallelRunBindings(
         GliderscoreFixture fixture, ClassDefinition seed, IReadOnlyList<ScoresRow> drawnRows)
@@ -931,11 +936,13 @@ public sealed class ReplayDriver(HttpClient client)
     // ------------------------------------------------- WI-9 decision-8 mapping
 
     /// <summary>
+    /// <para>
     /// teams-mvp.md WI-9 — decision 8's GliderScore adapter mapping,
     /// compatibility boundary only. GS's one integer Team field is split into
     /// the two independent concepts Soarscore models, exactly as the owner
     /// settled it:
-    ///
+    /// </para>
+    /// <para>
     ///   UseTeams=true  ⇒ each competitor's team number n maps to a
     ///                    scoring-team membership in a team named "Team {n}"
     ///                    with Contributes = !OmitFromTeamScore;
@@ -946,7 +953,8 @@ public sealed class ReplayDriver(HttpClient client)
     ///                    UseTeamProtection=false leaves it scoring-only;
     ///   UseTeams=false ⇒ NEITHER membership (the switch is the master: a
     ///                    populated Team column alone maps to nothing).
-    ///
+    /// </para>
+    /// <para>
     /// Team 0 is GS's own unassigned sentinel and maps to nothing. The team-
     /// classification configuration is only switched on when the fixture's
     /// declared method IS the MVP's — NbrForTeamScore == 3 — because
@@ -958,11 +966,13 @@ public sealed class ReplayDriver(HttpClient client)
     /// the fixture's divergences.json. A NbrForTeamScore under UseTeams=false
     /// is an inert knob — GS computes no team scores at all — so it is not a
     /// divergence (f3j-international-flyoff witnesses exactly that shape).
-    ///
+    /// </para>
+    /// <para>
     /// All names are minted fresh per replay ("Team {n}"), GS's numbering is
     /// preserved in the name so the rosters stay readable against the fixture,
     /// and every command is a pure function of the fixture data — the WI-5
     /// determinism check (identical command counts across replays) holds.
+    /// </para>
     /// </summary>
     private async Task MapGliderscoreTeamsAsync(
         GliderscoreFixture fixture,
@@ -1216,6 +1226,7 @@ public sealed class ReplayDriver(HttpClient client)
         fixture.Competition.Identity.GsCompClass.StartsWith("F5K", StringComparison.Ordinal);
 
     /// <summary>
+    /// <para>
     /// Duration family (WI-3 capture map). A row counts as flown iff it
     /// carries a packed-mmss flight time — verified for every duration fixture
     /// so far that non-flown rows are all-zero across every Scores column.
@@ -1225,7 +1236,8 @@ public sealed class ReplayDriver(HttpClient client)
     /// an observed fact of the flight, not missing data. D4's "only non-zero
     /// inputs" letter gives way here; its intent (placeholders stay
     /// flight-less, nothing is manufactured) does not.
-    ///
+    /// </para>
+    /// <para>
     ///   flightTime           — Time1Mins decoded Fix-style ("500.0" = 300 s,
     ///                          Handoff §3); captured when non-zero.
     ///   landingDistance      — metres; ALWAYS captured for a flown slot. The
@@ -1238,7 +1250,8 @@ public sealed class ReplayDriver(HttpClient client)
     ///                          pre-normalisation — expressed in the class
     ///                          definition as a −1 rate term over this metric.
     /// Laps is ignored (trap 6); Time2* would mean two timekeepers (trap 5).
-    ///
+    /// </para>
+    /// <para>
     /// WI-1 item 3 — the declared-metrics gate reads the PUBLISHED definition
     /// (the seed class in parallel-run mode): a metric the seed does not
     /// declare is not captured, even when the fixture's own definition would
@@ -1247,6 +1260,7 @@ public sealed class ReplayDriver(HttpClient client)
     /// either — its absence resolves through the seed's declared
     /// whenNotRecorded values at scoring time, never through a
     /// harness-fabricated measurement.
+    /// </para>
     /// </summary>
     private static List<SlotCapture>? CaptureDurationInputs(
         GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument = null)
@@ -1342,11 +1356,13 @@ public sealed class ReplayDriver(HttpClient client)
     // ------------------------------------------------------- F3K capture map
 
     /// <summary>
+    /// <para>
     /// The per-round GS task schedule (WI-4; f5k-fixture-from-server-db.md WI-3
     /// widens it to the F5K family): F3KTaskByRound's / F5KTaskandRefHeightByRound's
     /// round → task code. Empty for every non-catalogue fixture — their phases
     /// are FixedSequence over one task and prescribe a null TaskRef.
-    ///
+    /// </para>
+    /// <para>
     /// The F5K arm also guards the per-round NLH (RefHeight): every row must
     /// equal the class definition's nlh parameter default. All ten rows are 60
     /// in f5k-ni-round-2 = the default, so no per-round binding is needed (the
@@ -1354,6 +1370,7 @@ public sealed class ReplayDriver(HttpClient client)
     /// fixture whose NLH varies per round is a loud widening gate here, not a
     /// silent mis-score — the NLH is the origin of every launch band in the
     /// class, so a divergent round would re-price every flight in it.
+    /// </para>
     /// </summary>
     // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record Given prescribes the same schedule.
     internal static IReadOnlyDictionary<int, string> TaskByRound(GliderscoreFixture fixture)
@@ -1389,6 +1406,7 @@ public sealed class ReplayDriver(HttpClient client)
     }
 
     /// <summary>
+    /// <para>
     /// The F3K slot-column capture map, PER GS TASK CODE (trap 6). GS packs up
     /// to seven inputs into one Scores row — ScrArr(0..6) = Laps, Time1Mins,
     /// Time1Secs, Time2Mins, Time2Secs, Landing, FlightScoreDeduction
@@ -1397,7 +1415,8 @@ public sealed class ReplayDriver(HttpClient client)
     /// was derived from that Select Case and PROVEN against expected-scores.json
     /// before this harness trusted it: replaying decode → per-task cap /
     /// ladder-clamp → sum reproduces all 90 oracle RawScore cells exactly.
-    ///
+    /// </para>
+    /// <para>
     ///   G    'Best5 2:00max' — five time slots, each clamped at 120 s;
     ///   A(1) 'L1 5max in 10m' — the Laps slot alone (packed), clamped at 300 s;
     ///   F    'Best3 3:00max' — three time slots, each clamped at 180 s;
@@ -1407,7 +1426,8 @@ public sealed class ReplayDriver(HttpClient client)
     ///        13 R4: Landing 145→105, Deduction 200→120);
     ///   C(3) 'AllUp 3:00*5' — five time slots, each clamped at 180 s;
     ///   X    'NoTaskSet' — placeholder rounds 6–9, nothing ever captured.
-    ///
+    /// </para>
+    /// <para>
     /// nz-fixture-replay-scenarios.md D5 item 2 widens the map to the full
     /// 16-code catalogue the NZ fixtures' schedules name (story Verified
     /// ground truth, "F3K task catalogue" — proven cell-exact, 417/417 across
@@ -1429,11 +1449,13 @@ public sealed class ReplayDriver(HttpClient client)
     ///        240/180/120/60 (comp 17 R5 P76 slots [221,60,120,166] → sorted
     ///        [221,166,120,60] → 567; D5 item 3 — see the capture policy);
     ///   L    — one flight from the Laps slot (packed), uncapped.
-    ///
+    /// </para>
+    /// <para>
     /// GS's working-window reduction (1 s per flown flight, D5) and its
     /// violation-zeroing are NOT expressible in our timing model — but they
     /// never bite this fixture's recorded data: every recorded slot set fits
     /// inside its reduced window with margin, so no cell needs ledgering.
+    /// </para>
     /// </summary>
     // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps resolve the same slot columns.
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> F3KSlotMap =
@@ -1607,6 +1629,7 @@ public sealed class ReplayDriver(HttpClient client)
     // -------------------------------------------------------- F5K capture map
 
     /// <summary>
+    /// <para>
     /// The F5K slot capture map, PER GS TASK CODE (f5k-fixture-from-server-db.md
     /// WI-3; trap 6 precedent). GS packs each launch of an F5K round into one
     /// structured Flight1..4 string on the Scores row, in THREE coexisting
@@ -1617,7 +1640,8 @@ public sealed class ReplayDriver(HttpClient client)
     /// TimPts/HgtVal/HgtPts/NbrFlts/NbrFltsPlty/LdgOut/LdgOutPlty/LateLdg/
     /// LateLdgPlty/OutOfFld/MotorReStart/HitPerson/Sfty/SftyPlty/FltPts).
     /// DecodeF5KFlightString parses case-insensitively over both key layouts.
-    ///
+    /// </para>
+    /// <para>
     /// What each capture feeds (the authored class definition's metrics):
     ///   flightTime            — FTM/FltTim, packed mmss (400 = 240 s, 47 = 47 s).
     ///                           Never pre-clamped: tasks A/D clamp to the
@@ -1635,13 +1659,15 @@ public sealed class ReplayDriver(HttpClient client)
     ///                           this fixture, so flightValidWhen passes.
     ///   overflewLandingWindow — LLN/LateLdg, the late-landing flag; never true
     ///                           here (its LLP payload is 0 on every row).
-    ///
+    /// </para>
+    /// <para>
     /// NOF/NbrFlts is NOT a capture: it is task B's launch COUNT, handled by
     /// padding (CaptureF5BLastFlight). NFP/LOP/LLP/SFP are GS's own point
     /// payloads — the class definition recomputes each from the captured
     /// metrics, so reading them would bypass the engine this harness exists to
     /// exercise (the curation-time verification proved GS's own payloads
     /// identical to that recompute on all 80 flight strings / 30 scored cells).
+    /// </para>
     /// </summary>
     private static List<SlotCapture>? CaptureF5KInputs(GliderscoreFixture fixture, ScoresRow row)
     {

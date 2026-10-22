@@ -74,8 +74,11 @@ public class TapeCompositionPropertyTests
 
              // Identity: each reading resolves to itself.
              foreach (var mark in tape.Marks)
+             {
                  TapeComposition.Resolve(tape, "m", rows, mark.Reading).Value
                      .Should().Be(mark.Reading);
+             }
+
              TapeComposition.Resolve(tape, "m", rows, 0m).Value.Should().Be(0m);
 
              // Fidelity: every in-band distance agrees with the direct award.

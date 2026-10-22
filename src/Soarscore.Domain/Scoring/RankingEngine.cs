@@ -281,7 +281,9 @@ public static class RankingEngine
                             && match.PlacesByCompetitor[slice[m].CompetitorRef]
                                 == match.PlacesByCompetitor[slice[n].CompetitorRef]
                             && CompareDormant(slice[m], slice[n]) == 0)
+                        {
                             n++;
+                        }
 
                         for (var k = m; k < n; k++)
                             placings[slice[k].CompetitorRef] = place;

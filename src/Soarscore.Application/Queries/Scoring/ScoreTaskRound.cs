@@ -368,7 +368,10 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         if (flight.Metrics.TryGetValue("flight.sequence", out var seq)
             && seq.Kind == MeasuredKind.Number
             && seq.Number.HasValue)
+        {
             return (int)seq.Number.Value;
+        }
+
         return position + 1;
     }
 }

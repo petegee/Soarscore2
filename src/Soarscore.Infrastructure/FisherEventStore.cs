@@ -51,8 +51,8 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
     /// <remarks>
     /// Established by spiking Fisher directly: against a stream holding one
     /// event, <c>Append(id, 1, …)</c> succeeds and <c>Append(id, 2, …)</c>
-    /// throws <c>EventStreamUnexpectedMaxEventIdException("expected 2 but was
-    /// 1")</c>. On Marten the same two calls behave the other way round. See
+    /// throws <code>EventStreamUnexpectedMaxEventIdException("expected 2 but was
+    /// 1")</code>. On Marten the same two calls behave the other way round. See
     /// JasperFxEventStore.cs's header — this is the divergence that made this
     /// member abstract.
     /// </remarks>

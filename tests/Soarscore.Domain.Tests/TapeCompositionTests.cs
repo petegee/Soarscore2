@@ -161,8 +161,11 @@ public class TapeCompositionTests
         // upper bound, the last mark's end plus one for the terminal band).
         var lastUpTo = tape.Marks[^1].UpTo;
         foreach (var mark in tape.Marks)
+        {
             TapeComposition.Resolve(tape, unit, lookup.Rows, mark.Reading).Value
                 .Should().Be(DirectAward(lookup.Rows, mark.UpTo), $"reading {mark.Reading}");
+        }
+
         TapeComposition.Resolve(tape, unit, lookup.Rows, tape.OffScaleReading!.Value).Value
             .Should().Be(DirectAward(lookup.Rows, lastUpTo + 1m), "off-the-tape reading");
 
@@ -189,8 +192,11 @@ public class TapeCompositionTests
 
         var lastUpTo = tape.Marks[^1].UpTo;
         foreach (var mark in tape.Marks)
+        {
             TapeComposition.Resolve(tape, unit, lookup.Rows, mark.Reading).Value
                 .Should().Be(DirectAward(lookup.Rows, mark.UpTo), $"reading {mark.Reading}");
+        }
+
         TapeComposition.Resolve(tape, unit, lookup.Rows, tape.OffScaleReading!.Value).Value
             .Should().Be(DirectAward(lookup.Rows, lastUpTo + 1m), "off-the-tape reading");
 
@@ -280,8 +286,10 @@ public class TapeCompositionTests
         composed.Value.Awards.Should().HaveCount(tape.Marks.Length);
 
         foreach (var mark in tape.Marks)
+        {
             TapeComposition.Resolve(tape, unit, nzM.Rows, mark.Reading).Value
                 .Should().Be(DirectAward(nzM.Rows, mark.UpTo), $"reading {mark.Reading}");
+        }
     }
 
     [Fact]
@@ -299,8 +307,10 @@ public class TapeCompositionTests
         composed.Value.Awards.Should().HaveCount(tape.Marks.Length + 1);
 
         foreach (var mark in tape.Marks)
+        {
             TapeComposition.Resolve(tape, unit, nzM.Rows, mark.Reading).Value
                 .Should().Be(DirectAward(nzM.Rows, mark.UpTo), $"reading {mark.Reading}");
+        }
     }
 
     [Fact]

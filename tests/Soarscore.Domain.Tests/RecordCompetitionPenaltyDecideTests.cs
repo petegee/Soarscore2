@@ -216,7 +216,7 @@ public class RecordCompetitionPenaltyDecideTests
     public void RecordPenalty_succeeds_carrying_the_payload_into_the_event()
     {
         var (competition, competitorRef) = SeedCompetition();
-        var by = "the contest director";
+        const string by = "the contest director";
         var coordinate = new TaskRoundCoordinate(0, 1, 1);
         var penalty = CompetitionPenalty(competitorRef) with { By = by, TaskRound = coordinate };
 

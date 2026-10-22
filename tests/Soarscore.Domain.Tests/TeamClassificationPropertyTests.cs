@@ -239,8 +239,10 @@ public class TeamClassificationPropertyTests
                 standing.Members.Select(m => m.CompetitorRef.ToString())
                     .Should().BeEquivalentTo(teamMemberRefs);
                 foreach (var member in standing.Members)
+                {
                     if (!presentRefs.Contains(member.CompetitorRef.ToString()))
                         member.State.Should().Be(TeamContributionState.NoScoreYet);
+                }
             }
 
             // Adding the remaining results recomputes: contributors and
@@ -259,8 +261,10 @@ public class TeamClassificationPropertyTests
             {
                 AssertStandingEvidence(standing, fullIndividual, memberships);
                 foreach (var member in standing.Members)
+                {
                     if (fullRefs.Contains(member.CompetitorRef.ToString()))
                         member.State.Should().NotBe(TeamContributionState.NoScoreYet);
+                }
             }
         });
     }

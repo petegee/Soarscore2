@@ -71,6 +71,36 @@ resharper_wrap_chained_method_calls = chop_always
 resharper_wrap_before_first_method_call = true
 resharper_wrap_after_dot_in_method_calls = false
 
+# Rider-only style hints declined: matters of taste with no behavioural effect, and
+# rewriting hundreds of sites for them is churn. (Decided 2026-10-22.)
+#   Target-typed `new(...)` is accepted house style, so no "missing type specification".
+#   Loops stay loops (see above), including the "another GetEnumerator" variants.
+#   `if` shapes (invert / to return / to switch), local-function placement, pattern
+#   merging, method groups, raw strings, constants and parentheses are left to the author.
+resharper_arrange_object_creation_when_type_not_evident_highlighting = none
+resharper_foreach_can_be_partly_converted_to_query_using_another_get_enumerator_highlighting = none
+resharper_foreach_can_be_converted_to_query_using_another_get_enumerator_highlighting = none
+resharper_for_can_be_converted_to_query_highlighting = none
+resharper_merge_into_pattern_highlighting = none
+resharper_merge_into_logical_pattern_highlighting = none
+resharper_merge_sequential_checks_highlighting = none
+resharper_invert_if_highlighting = none
+resharper_move_local_function_after_jump_statement_highlighting = none
+resharper_convert_if_statement_to_return_statement_highlighting = none
+resharper_convert_if_statement_to_switch_statement_highlighting = none
+resharper_convert_if_statement_to_switch_expression_highlighting = none
+resharper_convert_closure_to_method_group_highlighting = none
+resharper_inline_temporary_variable_highlighting = none
+resharper_use_raw_string_highlighting = none
+resharper_tail_recursive_call_highlighting = none
+resharper_class_never_instantiated_local_highlighting = none
+resharper_class_never_instantiated_global_highlighting = none
+resharper_arrange_redundant_parentheses_highlighting = none
+resharper_redundant_lambda_signature_parentheses_highlighting = none
+resharper_convert_to_constant_local_highlighting = none
+resharper_convert_to_auto_property_highlighting = none
+resharper_convert_to_auto_property_when_possible_highlighting = none
+
 # LINQ: a loop is not rewritten as a query just because it can be; `foreach` with
 # a body of statements reads better than a chained query, and the "partly
 # convertible" variant has no clean target. Rider inspections only.
@@ -191,6 +221,41 @@ dotnet_diagnostic.MA0003.severity = none
 # are micro-optimisations that obscure the intent on collections this small.
 # (Decided 2026-10-22.)
 dotnet_diagnostic.MA0031.severity = none
+
+# Roslynator / Meziantou style suggestions declined (all `suggestion` level, so none
+# affect the build; this keeps them out of the IDE). (Decided 2026-10-22.)
+#   RCS1123  Add parentheses when necessary: `a * b + c` reads fine without them.
+#   RCS1205  Order named arguments: an out-of-order named argument is often
+#            deliberate (it follows the reader's logic, not the parameter list).
+#   MA0038 / MA0018  Deprecated duplicates of CA1822 / CA1000, which are enforced.
+#   RCS1163  Unused parameter: duplicates S1172, which is enforced.
+#   RCS1146  Use conditional access: `x?.Y == true` is harder to read than the
+#            explicit null check it replaces.
+#   MA0071   Avoid redundant else: the explicit else keeps parallel branches parallel.
+#   MA0036 / MA0053  Make static / sealed: `Program` must stay a non-static partial
+#            class for WebApplicationFactory, and test doubles are subclassed.
+#   RCS1032 RCS1058 RCS1077 RCS1085 RCS1089 RCS1196 RCS1212 RCS1235 RCS1047 MA0078:
+#            one-off micro-style rewrites (ConvertAll for Select/ToList, compound
+#            assignment, auto-property for a deliberately explicit backing field, ...).
+dotnet_diagnostic.RCS1123.severity = none
+dotnet_diagnostic.RCS1205.severity = none
+dotnet_diagnostic.MA0038.severity = none
+dotnet_diagnostic.MA0018.severity = none
+dotnet_diagnostic.RCS1163.severity = none
+dotnet_diagnostic.RCS1146.severity = none
+dotnet_diagnostic.MA0071.severity = none
+dotnet_diagnostic.MA0036.severity = none
+dotnet_diagnostic.MA0053.severity = none
+dotnet_diagnostic.RCS1032.severity = none
+dotnet_diagnostic.RCS1058.severity = none
+dotnet_diagnostic.RCS1077.severity = none
+dotnet_diagnostic.RCS1085.severity = none
+dotnet_diagnostic.RCS1089.severity = none
+dotnet_diagnostic.RCS1196.severity = none
+dotnet_diagnostic.RCS1212.severity = none
+dotnet_diagnostic.RCS1235.severity = none
+dotnet_diagnostic.RCS1047.severity = none
+dotnet_diagnostic.MA0078.severity = none
 
 # S3358 Nested ternaries are banned; use if/switch. (Decided 2026-10-21.)
 dotnet_diagnostic.S3358.severity = warning

@@ -123,7 +123,7 @@ public class RecordEntryPenaltyDecideTests
     [Fact]
     public void RecordPenalty_succeeds_round_tripping_the_payload_into_the_event()
     {
-        var by = "the scorer";
+        const string by = "the scorer";
         var penalty = FlightPenalty() with { By = by };
 
         var result = SampleEntry().RecordPenalty(penalty, SamplePenaltyDefinitions);

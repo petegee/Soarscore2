@@ -359,15 +359,15 @@ public static class CorpusReplayRegistry
     {
         RequireEqual(
             FallbackRoundParameterBinds, resolved.RoundBinds,
-            (list) => string.Join(",", list.Select(b => $"{b.Parameter}@{b.RoundNo}={b.Value}")),
+            (list) => string.Join(',', list.Select(b => $"{b.Parameter}@{b.RoundNo}={b.Value}")),
             "roundParameterBinds", path);
         RequireEqual(
             FallbackPrescriptionOnlySlots, resolved.PrescriptionOnly,
-            (list) => string.Join(",", list.Select(s => $"{s.RoundNo}/{s.GroupNo}/{s.PilotNo}")),
+            (list) => string.Join(',', list.Select(s => $"{s.RoundNo}/{s.GroupNo}/{s.PilotNo}")),
             "syntheticSlots.prescriptionOnly", path);
         RequireEqual(
             FallbackFlightLessSlots, resolved.FlightLess,
-            (list) => string.Join(",", list.Select(s => $"{s.RoundNo}/{s.GroupNo}/{s.PilotNo}")),
+            (list) => string.Join(',', list.Select(s => $"{s.RoundNo}/{s.GroupNo}/{s.PilotNo}")),
             "syntheticSlots.flightLess", path);
         RequireEqual(
             FallbackScoredWindowRounds, resolved.ScoredWindows,
@@ -385,8 +385,8 @@ public static class CorpusReplayRegistry
         {
             throw new InvalidOperationException(
                 $"Corpus registry '{path}' field parallelRun.skipParityRoundBinds "
-                + $"is [{string.Join(",", resolvedSkips)}] but the migrated code tables declare "
-                + $"[{string.Join(",", fallbackSkips)}] — update corpus-registry.json and the fallback together.");
+                + $"is [{string.Join(',', resolvedSkips)}] but the migrated code tables declare "
+                + $"[{string.Join(',', fallbackSkips)}] — update corpus-registry.json and the fallback together.");
         }
     }
 

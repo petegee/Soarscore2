@@ -64,8 +64,11 @@ public class TapeLandingScaleProofTests
     private static decimal DirectAward(IReadOnlyList<LookupRow> rows, decimal d)
     {
         foreach (var row in rows)
+        {
             if (row.UpTo is null || d <= row.UpTo.Value)
                 return row.Points;
+        }
+
         throw new InvalidOperationException("Lookup rows cover every distance; unreachable.");
     }
 
@@ -73,8 +76,11 @@ public class TapeLandingScaleProofTests
     private static decimal ReadingOf(ReadingScale scale, decimal d)
     {
         foreach (var mark in scale.Marks)
+        {
             if (d <= mark.UpTo)
                 return mark.Reading;
+        }
+
         return scale.OffScaleReading!.Value;
     }
 
@@ -478,8 +484,10 @@ public class TapeLandingScaleProofTests
                 $"{file} boundaries lie on centimetre marks: {composed.Code} {composed.Message}");
             composed.Value.Awards.Should().HaveCount(scale.Marks.Length + 1);
             foreach (var mark in scale.Marks)
+            {
                 composed.Value.Resolve(mark.Reading).Value.Should().Be(
                     DirectAward(rows, mark.UpTo), $"{file} reading {mark.Reading}");
+            }
         }
 
         var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
@@ -513,7 +521,9 @@ public class TapeLandingScaleProofTests
              var subset = bounds.Where((_, i) => i % t.dropEvery != 0).ToArray();
              var verdict = TapeComposition.Compose(Scale(), "m", Rows(subset));
              if (subset.All(bounds.Contains))
+             {
                  verdict.IsSuccess.Should().BeTrue("every class boundary is a tape boundary");
+             }
              else
              {
                  verdict.IsSuccess.Should().BeFalse();

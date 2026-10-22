@@ -330,7 +330,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         var competitorIds = new List<CompetitorId>();
         for (var i = 0; i < 6; i++)
         {
-            competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-payoff-{competitionName.Replace(" ", "-", StringComparison.Ordinal)}-{i}@example.com"));
+            competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-payoff-{competitionName.Replace(' ', '-')}-{i}@example.com"));
         }
 
         var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);

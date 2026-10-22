@@ -259,9 +259,14 @@ public class TurnaroundWindowPlausibilityPropertyTests
             .ToImmutableArray();
         var sum = 0m;
         foreach (var flight in result.Selection!.Flights)
+        {
             foreach (var i in indices)
+            {
                 if (flight.TermContributions.TryGetValue(i, out var c))
                     sum += c.MetricConsumed;
+            }
+        }
+
         return sum;
     }
 

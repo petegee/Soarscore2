@@ -340,7 +340,9 @@ public class NormalisationEnginePropertyTests
 
             if (!results.Keys.ToHashSet()
                     .SetEquals(group.PreNormalisationScores.Keys))
+            {
                 return false;
+            }
 
             return keyed.TrueForAll(k =>
                 group.PreNormalisationScores[k.Key] == results[k.Key].RawScore);
@@ -372,7 +374,9 @@ public class NormalisationEnginePropertyTests
 
             if (!results.Keys.ToHashSet()
                     .SetEquals(group.PreNormalisationScores.Keys))
+            {
                 return false;
+            }
 
             return keyed.TrueForAll(k =>
                 group.PreNormalisationScores[k.Key] == group.Results[k.Key].RawScore);

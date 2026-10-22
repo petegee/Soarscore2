@@ -80,7 +80,7 @@ public sealed partial class ReplaySteps
         var replayReport = Report();
 
         replayReport.RawMismatches.Should().BeEmpty(
-            $"grain 1 (raw, pre-normalisation vs GS RawScore) must match with no tolerance; "
+            "grain 1 (raw, pre-normalisation vs GS RawScore) must match with no tolerance; "
             + $"compared {replayReport.RawCellsCompared} of {replayReport.OracleCells} oracle cells."
             + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
@@ -91,7 +91,7 @@ public sealed partial class ReplaySteps
         var replayReport = Report();
 
         replayReport.NormalisedMismatches.Should().BeEmpty(
-            $"grain 2 (normalised, /task-round-result vs GS NormalisedScore) must match with no tolerance; "
+            "grain 2 (normalised, /task-round-result vs GS NormalisedScore) must match with no tolerance; "
             + $"compared {replayReport.NormalisedCellsCompared} of {replayReport.OracleCells} oracle cells."
             + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
@@ -102,7 +102,7 @@ public sealed partial class ReplaySteps
         var replayReport = Report();
 
         replayReport.RankingMismatches.Should().BeEmpty(
-            $"grain 3 (ranking, /competition-result placings vs the oracle rank strings) must match "
+            "grain 3 (ranking, /competition-result placings vs the oracle rank strings) must match "
             + $"for all {replayReport.RankingPilotsCompared} pilots."
             + $"{Environment.NewLine}{replayReport.DiffTable()}");
     }
@@ -414,7 +414,7 @@ public sealed partial class ReplaySteps
             .ToList();
 
         unattributed.Should().BeEmpty(
-            $"every ledgered divergence must cite an arithmetic-story divergence ID; "
+            "every ledgered divergence must cite an arithmetic-story divergence ID; "
             + $"{Fixture.Slug} carries {unattributed.Count} without one.");
     }
 

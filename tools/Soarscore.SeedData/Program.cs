@@ -185,7 +185,10 @@ static string FindRepoRoot()
     while (directory is not null
            && !(Directory.Exists(Path.Combine(directory.FullName, ".git"))
                 || File.Exists(Path.Combine(directory.FullName, ".git"))))
+    {
         directory = directory.Parent;
+    }
+
     return directory?.FullName
            ?? throw new InvalidOperationException("Could not find the repository root; pass it as the first argument.");
 }

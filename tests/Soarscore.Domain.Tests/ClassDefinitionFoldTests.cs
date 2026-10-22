@@ -18,7 +18,7 @@ public class ClassDefinitionFoldTests
     public void Published_creates_the_projection_from_an_empty_stream()
     {
         var publishedAt = DateTimeOffset.UtcNow;
-        var hash = SampleHash;
+        const string hash = SampleHash;
         var @event = new ClassDefinitionPublished(hash, SampleDefinition, publishedAt);
 
         var projection = PublishedClassDefinition.PublishedClassDefinition.Apply(null, @event);
@@ -33,7 +33,7 @@ public class ClassDefinitionFoldTests
     [Fact]
     public void Retired_sets_RetiredAt_and_leaves_everything_else_untouched()
     {
-        var hash = SampleHash;
+        const string hash = SampleHash;
         var published = PublishedClassDefinition.PublishedClassDefinition.Apply(null, new ClassDefinitionPublished(hash, SampleDefinition, DateTimeOffset.UtcNow));
         var retiredAt = DateTimeOffset.UtcNow.AddDays(1);
 
@@ -56,7 +56,7 @@ public class ClassDefinitionFoldTests
     [Fact]
     public void A_full_event_stream_folds_in_order_to_the_expected_final_state()
     {
-        var hash = SampleHash;
+        const string hash = SampleHash;
         var publishedAt = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
         var retiredAt = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
 
