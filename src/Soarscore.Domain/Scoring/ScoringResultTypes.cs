@@ -109,8 +109,9 @@ public enum TaskResultState { Valid, NoResult }
 /// <summary>One Entry's result for one task.</summary>
 public sealed record TaskResult(
     TaskResultState State,
-    SelectedFlights? Selection,  // null when NoResult
-    decimal RawScore,            // summed + clamped + rounded
+    // Selection is null when NoResult; RawScore is summed + clamped + rounded.
+    SelectedFlights? Selection,
+    decimal RawScore,
     // Flag-only Disqualify marker, set only by the raw-stage engine path
     // (PenaltyEngine.ApplyRawPenalties) for Disqualify effects on
     // Flight/Entry-scoped records — no arithmetic change: state stays Valid
