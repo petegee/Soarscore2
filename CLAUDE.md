@@ -146,6 +146,12 @@ Backing detail: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-centralis
 
 ## Key constraints
 
+- **Static analysis is a gate, not advice.** Before declaring C# work done, run
+  `build/check-inspections.sh` (after a build). It covers the Rider-only
+  inspections the compiler never reports. `.editorconfig` is the record of every
+  settled rule: before declining or suppressing a finding, read the matching
+  entry, and record any new decline there with a dated reason. Never add
+  `SuppressMessage`, `#pragma` or `ReSharper disable` without a justification.
 - **Trust model:** club-level tool for a small, trusted NZ group. **Auth is
   required** (owner decision 2026-09-14, replacing the original "no auth"
   stance): people register via social login through an external OIDC provider;
@@ -267,6 +273,11 @@ Each transition is gated by a sub-agent, not self-review alone:
   completes. The review must run the **`code-review`** skill over the story's
   diff and the **`official-dotnet`** skill's guidance as a checklist, and report
   both; each finding is fixed or recorded as above.
+  It must also run `build/check-inspections.sh`, list every suppression and every
+  new `.editorconfig` `none` entry the diff adds and judge each justification, and
+  check what analysers cannot: Domain stays BCL-only, culture-invariant formatting
+  in `src`/`tools`, no class-specific branching, cancellation tokens passed
+  through, and that the Postgres acceptance run happened.
 - **While implementing** — the implementing agent uses the **`official-dotnet`**
   skill for all C# / .NET work in the story, not only at review time.
 

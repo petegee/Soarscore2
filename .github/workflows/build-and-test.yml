@@ -28,6 +28,11 @@ jobs:
       - name: Format and style drift guard
         run: dotnet format Soarscore.sln --verify-no-changes --no-restore
 
+      # Rider/ReSharper inspections the compiler build never sees, plus every
+      # analyser, at HINT level, against build/inspection-baseline.json.
+      - name: Inspection gate
+        run: build/check-inspections.sh
+
       - name: Emit seed corpus JSON
         run: dotnet run --project tools/Soarscore.SeedData --configuration Release --no-build
 
