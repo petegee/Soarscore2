@@ -167,8 +167,7 @@ public class CompetitionModelBasedFoldTests
     [Fact]
     public void Random_event_sequences_fold_to_the_structurally_matching_reference_model()
     {
-        Check.SampleModelBased(
-            Initial,
+        Initial.SampleModelBased(
             [RegisterCompetitor, WithdrawCompetitor, RecordPenalty, RulesAmendedOp, ParameterBoundOp, FinalisedOp],
             StructurallyEqual);
     }

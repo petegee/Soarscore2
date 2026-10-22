@@ -54,13 +54,7 @@ public static class NormalisationEngine
         var validCount = validEntries.Count;
 
         // 2. Check group annulment (Issue #5).
-        var isAnnulled = false;
-        if (task.Group is not null
-            && task.Group.MinValidResults.HasValue
-            && validCount < task.Group.MinValidResults.Value)
-        {
-            isAnnulled = true;
-        }
+        var isAnnulled = task.Group is { MinValidResults: { } minValidResults } && validCount < minValidResults;
 
         // 3. No normalisation? Raw scores pass through.
         if (task.Normalise is null)

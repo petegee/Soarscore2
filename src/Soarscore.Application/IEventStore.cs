@@ -39,10 +39,10 @@ public readonly record struct ExpectedVersion
     public bool IsExact => this.kind == Kind.Exact;
 
     /// <summary>No concurrency check — the caller does not care what else has happened to the stream.</summary>
-    public static ExpectedVersion Any { get; } = new(Kind.Any, default);
+    public static ExpectedVersion Any { get; } = new(Kind.Any, 0);
 
     /// <summary>The stream must not already exist — the shape of every aggregate's first append.</summary>
-    public static ExpectedVersion NoStream { get; } = new(Kind.NoStream, default);
+    public static ExpectedVersion NoStream { get; } = new(Kind.NoStream, 0);
 
     /// <summary>The stream must be at exactly this version — the shape of every mutation, per the WI-6 handler template.</summary>
     public static ExpectedVersion Exact(long version) => new(Kind.Exact, version);

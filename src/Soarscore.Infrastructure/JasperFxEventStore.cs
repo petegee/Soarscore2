@@ -81,11 +81,11 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
         // an IEvent argument as-is rather than rewrapping it, so the same
         // stamped list is portable across backends. The per-store difference
         // is configuration only (MartenConfig.cs / FisherConfig.cs).
-        var stamped = events.Select(e =>
+        var stamped = events.Select<IDomainEvent, object>(e =>
         {
             var wrapped = eventOperations.BuildEvent(e);
             wrapped.SetHeader(ActorJson.HeaderKey, ActorJson.Serialize(actor));
-            return (object)wrapped;
+            return wrapped;
         }).ToList();
 
         if (expected.IsNoStream)

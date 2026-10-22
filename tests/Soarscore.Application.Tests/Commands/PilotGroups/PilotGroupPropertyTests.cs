@@ -162,7 +162,7 @@ public class PilotGroupPropertyTests
             foreach (var groupId in groups)
             {
                 var folded = FoldGroup(store, groupId);
-                folded.Members.Should().OnlyContain(m => pool.Contains(m));
+                folded.Members.Should().OnlyContain(m => pool.AsEnumerable().Contains(m));
                 folded.Members.Distinct().Count().Should().Be(folded.Members.Length);
             }
         });
@@ -255,7 +255,7 @@ public class PilotGroupPropertyTests
             {
                 var folded = FoldGroup(store, groupId);
                 folded.Owner.Should().Be(creator);
-                folded.Members.Should().OnlyContain(m => pool.Contains(m));
+                folded.Members.Should().OnlyContain(m => pool.AsEnumerable().Contains(m));
                 folded.Members.Distinct().Count().Should().Be(folded.Members.Length);
             }
 

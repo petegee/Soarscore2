@@ -102,7 +102,7 @@ public sealed record ParallelRunParameterBinding(string Parameter, decimal Value
 /// metric-absence machinery declares stay expressible. The comparator verifies
 /// it against the ADOPTED definition, so the disclosure and the seed cannot
 /// drift apart silently. (Before WI-2 this was bool; the ales ledger's
-/// <c>true</c> deserialises into the widened type unchanged.)
+/// <see langword="true"/> deserialises into the widened type unchanged.)
 /// </summary>
 public sealed record ParallelRunMetricMapping(
     string Metric,

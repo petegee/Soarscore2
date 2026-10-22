@@ -194,7 +194,7 @@ public class PrescribeDrawDecideTests
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
         var field = EligibleField(competition);
 
-        var result = competition.PrescribeDraw([MakeRound(null, field.ToArray())], "CD", Now);
+        var result = competition.PrescribeDraw([MakeRound(null, [.. field])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.taskRoundsRequired");
@@ -355,7 +355,7 @@ public class PrescribeDrawDecideTests
         var competition = CompetitionAdopting(SeedF3J.Definition, 12);
         var field = EligibleField(competition);
 
-        var result = competition.PrescribeDraw([MakeRound("D", field.ToArray())], "CD", Now);
+        var result = competition.PrescribeDraw([MakeRound("D", [.. field])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.taskSelectionNotPermitted");
@@ -368,7 +368,7 @@ public class PrescribeDrawDecideTests
         var competition = CompetitionAdopting(SeedF3K.Definition, 10);
         var field = EligibleField(competition);
 
-        var result = competition.PrescribeDraw([MakeRound(null, field.ToArray())], "CD", Now);
+        var result = competition.PrescribeDraw([MakeRound(null, [.. field])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.taskSelectionRequired");
@@ -424,7 +424,7 @@ public class PrescribeDrawDecideTests
         var competition = CompetitionAdopting(SeedF3K.Definition, 10);
         var field = EligibleField(competition);
 
-        var result = competition.PrescribeDraw([MakeRound("Z", field.ToArray())], "CD", Now);
+        var result = competition.PrescribeDraw([MakeRound("Z", [.. field])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.taskNotInCatalogue");
@@ -458,7 +458,7 @@ public class PrescribeDrawDecideTests
         var competition = CompetitionAdopting(SeedF3K.Definition, 4);
         var field = EligibleField(competition);
 
-        var result = competition.PrescribeDraw([MakeRound("A", field.ToArray())], "CD", Now);
+        var result = competition.PrescribeDraw([MakeRound("A", [.. field])], "CD", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("prescribeDraw.fieldTooSmall");

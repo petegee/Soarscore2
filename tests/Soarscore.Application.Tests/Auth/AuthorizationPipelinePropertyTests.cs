@@ -309,8 +309,7 @@ public class AuthorizationPipelinePropertyTests
         var policy = state switch
         {
             Unlinked => new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []),
-            AllowListed => new CapturePolicy(CapturePolicyMode.AllowList, [ListOwner]),
-            Competitor => new CapturePolicy(CapturePolicyMode.AllowList, [ListOwner]),
+            AllowListed or Competitor => new CapturePolicy(CapturePolicyMode.AllowList, [ListOwner]),
             _ => new CapturePolicy(CapturePolicyMode.OrganisersOnly, []),
         };
 

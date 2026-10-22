@@ -15,7 +15,7 @@ namespace Soarscore.Application.Tests.Queries.CompetitionClasses;
 public class ClassDefinitionProjectionPropertyTests
 {
     private static readonly Gen<ClassDefinition> AnyCorpusDefinition =
-        Gen.OneOfConst(Corpus.All.Select(c => c.Definition).ToArray());
+        Gen.OneOfConst([.. Corpus.All.Select(c => c.Definition)]);
 
     /// <summary>A syntactically hash-shaped string (64 hex chars) — ClassDefinitionStreamId.From needs at least 16 bytes to derive a Guid from.</summary>
     private static readonly Gen<string> AnyHash =

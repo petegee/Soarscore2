@@ -121,7 +121,7 @@ public class FinaliseCompetitionPropertyTests
         Metrics = MetricDefs,
         Flights = new LastFlight(),
         Timing = new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
-        Score = [.. MetricNames.Select(n => (ScoreTerm)new RateTerm { MetricRef = n, Rate = 1 })],
+        Score = [.. MetricNames.Select<string, ScoreTerm>(n => new RateTerm { MetricRef = n, Rate = 1 })],
     };
 
     private static ClassDefinition MakeClassDefinition() => new()

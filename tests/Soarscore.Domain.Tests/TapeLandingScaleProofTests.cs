@@ -536,7 +536,7 @@ public class TapeLandingScaleProofTests
                  // tape boundary, while gaps >= 0.1 keep the table ascending.
                  var victim = t.perturbIndex % subset.Length;
                  var nearMiss = subset.ToArray();
-                 nearMiss[victim] = nearMiss[victim] + 0.05m;
+                 nearMiss[victim] += 0.05m;
                  var refusal = TapeComposition.Compose(Scale(), "m", Rows(nearMiss));
                  refusal.IsSuccess.Should().BeFalse("a near-miss boundary must refuse, not approximate");
                  refusal.Code.Should().Be("tapeComposition.straddledBand");

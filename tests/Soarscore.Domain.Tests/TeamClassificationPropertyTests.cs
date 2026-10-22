@@ -103,7 +103,7 @@ public class TeamClassificationPropertyTests
             });
         }
 
-        return (Teams(scenario.TeamCount), memberships.ToImmutableArray());
+        return (Teams(scenario.TeamCount), [.. memberships]);
     }
 
     /// <summary>The expected contributors, computed independently of the engine.</summary>

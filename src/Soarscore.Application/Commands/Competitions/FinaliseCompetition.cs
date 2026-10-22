@@ -128,7 +128,7 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
                 // from placings altogether, and DeclaredResult.Placing is not
                 // nullable. The declared aggregate still records what they
                 // scored, so nothing is lost.
-                Placing = result.Placings.TryGetValue(s.CompetitorRef, out var placing) ? placing : 0,
+                Placing = result.Placings.GetValueOrDefault(s.CompetitorRef),
 
                 // Always false, per decision 2: promotion is phase-scope
                 // finalisation's job, and no second phase can be drawn yet.

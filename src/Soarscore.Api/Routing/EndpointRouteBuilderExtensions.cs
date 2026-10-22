@@ -128,8 +128,7 @@ internal static class EndpointRouteBuilderExtensions
         // no policy row is a wiring bug, and the WI-10 totality test should
         // make it unreachable — a 400 would read as the caller's fault).
         "auth.notAuthenticated" => StatusCodes.Status401Unauthorized,
-        "auth.forbidden" => StatusCodes.Status403Forbidden,
-        "auth.capturePolicy.denied" => StatusCodes.Status403Forbidden,
+        "auth.forbidden" or "auth.capturePolicy.denied" => StatusCodes.Status403Forbidden,
         // ss_capture-policy-modes.md WI-2 (D10 step 8): the own-entry refusal
         // is an authorisation refusal like the rest of the capture-policy
         // family — 403 with the existing auth.* ProblemDetails shape (title is

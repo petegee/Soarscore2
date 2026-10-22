@@ -97,10 +97,8 @@ public class LandingZeroAndFlyawayTests
     {
         for (var i = 0; i < task.Score.Length; i++)
         {
-            if (task.Score[i] is LookupTerm lookup && lookup.MetricRef == "landingDistance")
-                return i;
-            if (task.Score[i] is ConditionalTerm conditional
-                && conditional.Then is LookupTerm then && then.MetricRef == "landingDistance")
+            if (task.Score[i] is LookupTerm { MetricRef: "landingDistance" }
+                or ConditionalTerm { Then: LookupTerm { MetricRef: "landingDistance" } })
             {
                 return i;
             }
@@ -113,9 +111,7 @@ public class LandingZeroAndFlyawayTests
         for (var i = 0; i < task.Score.Length; i++)
         {
             var term = task.Score[i] is ConditionalTerm conditional ? conditional.Then : task.Score[i];
-            if (term is RateTerm rate && rate.MetricRef == "flightTime")
-                return i;
-            if (term is PiecewiseTerm piecewise && piecewise.MetricRef == "flightTime")
+            if (term is RateTerm { MetricRef: "flightTime" } or PiecewiseTerm { MetricRef: "flightTime" })
                 return i;
         }
         throw new InvalidOperationException($"Task {task.Code} scores no flightTime term.");

@@ -35,7 +35,7 @@ public class ScoringServiceZeroRoutingTests
     // captured values (100 per multiplier unit), so expected numbers stay
     // readable in the assertions below.
     private static readonly ImmutableArray<ScoreTerm> ScoreTerms =
-        [.. MetricNames.Select(n => (ScoreTerm)new RateTerm { MetricRef = n, Rate = 1 })];
+        [.. MetricNames.Select<string, ScoreTerm>(n => new RateTerm { MetricRef = n, Rate = 1 })];
 
     private static TaskDefinition MakeTask() => new()
     {
@@ -83,7 +83,7 @@ public class ScoringServiceZeroRoutingTests
     // pipeline (F20). Shape-alike, not the seed class (D-A4).
     private static readonly ImmutableArray<PenaltyDefinition> NonConformingWinchDefs =
     [
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "nonConformingWinch",
             Effects =
@@ -99,7 +99,7 @@ public class ScoringServiceZeroRoutingTests
     // of D-A4's two-stage arithmetic).
     private static readonly ImmutableArray<PenaltyDefinition> PureZeroDefs =
     [
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "motorRestart",
             Effects = [new PenaltyEffectSpec(PenaltyEffect.ZeroFlight)],

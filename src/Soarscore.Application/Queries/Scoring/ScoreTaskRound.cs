@@ -304,9 +304,7 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         IReadOnlyDictionary<string, ImmutableArray<ScoreWarning>>? warningsByKey,
         string key)
     {
-        if (warningsByKey is null)
-            return [];
-        if (!warningsByKey.TryGetValue(key, out var warnings) || warnings.IsDefaultOrEmpty)
+        if (warningsByKey is null || !warningsByKey.TryGetValue(key, out var warnings) || warnings.IsDefaultOrEmpty)
             return [];
         return [.. warnings.Select(w => new ScoreWarningView(w.Code, w.Message))];
     }

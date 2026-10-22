@@ -477,7 +477,7 @@ public class EntryCapturePropertyTests
     [Fact]
     public void Decide_and_fold_agree()
     {
-        Check.SampleModelBased(DecideInitial, [DecideOpenFlight, DecideCaptureMeasurement], DecideStructurallyEqual);
+        DecideInitial.SampleModelBased([DecideOpenFlight, DecideCaptureMeasurement], DecideStructurallyEqual);
     }
 
     private static bool DecideStructurallyEqual(DecideActual actual, DecideModel model)

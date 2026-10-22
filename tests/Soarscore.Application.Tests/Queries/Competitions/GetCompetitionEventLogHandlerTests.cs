@@ -330,7 +330,7 @@ public class GetCompetitionEventLogHandlerTests
             new CompetitionCreated(
                 CompetitionId.New(), "Nationals", "Taupo", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13), "1",
                 BuildAdoptedRules(), Now),
-            ..Enumerable.Range(0, extra).Select(i => (CompetitionEvent)new CompetitorRegistered(
+            ..Enumerable.Range(0, extra).Select<int, CompetitionEvent>(i => new CompetitorRegistered(
                 new Competitor
                 {
                     Id = CompetitorId.New(),

@@ -180,8 +180,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
             {
                 var value = metric.Name switch
                 {
-                    "flightTime" => MeasuredValue.Of(flightTimes[i]),
-                    "targetTime" => MeasuredValue.Of(flightTimes[i]),
+                    "flightTime" or "targetTime" => MeasuredValue.Of(flightTimes[i]),
                     "launchAltitude" => MeasuredValue.Of(60m),
                     _ when metric.Kind == MeasuredKind.Number => MeasuredValue.Of(0m),
                     _ => MeasuredValue.Of(false),

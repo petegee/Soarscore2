@@ -216,7 +216,7 @@ public class ClassDefinitionValidationPropertyTests
     // -------------------------------------------------- totality / non-throwing
 
     private static readonly Gen<ClassDefinition> AnyCorpusDefinition =
-        Gen.OneOfConst(Corpus.All.Select(c => c.Definition).ToArray());
+        Gen.OneOfConst([.. Corpus.All.Select(c => c.Definition)]);
 
     private static readonly Gen<Func<ClassDefinition, ClassDefinition>> ClearFinalRanking =
         Gen.Const<Func<ClassDefinition, ClassDefinition>>(d => d with { FinalRanking = null });

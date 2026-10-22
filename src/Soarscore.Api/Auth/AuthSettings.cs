@@ -60,8 +60,7 @@ internal sealed record AuthSettings
         var rawMode = configuration["Soarscore:Auth:Mode"];
         var mode = rawMode switch
         {
-            null or "" => AuthMode.None,
-            "none" => AuthMode.None,
+            null or "" or "none" => AuthMode.None,
             "mock" => AuthMode.Mock,
             "oidc" => AuthMode.Oidc,
             _ => throw new InvalidOperationException(

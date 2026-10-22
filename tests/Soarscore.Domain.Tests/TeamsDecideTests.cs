@@ -50,7 +50,7 @@ public class TeamsDecideTests
     internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors) UndrawnF3J()
     {
         var competition = CompetitionAdopting(SeedF3J.Definition, 3);
-        return (competition, competition.Competitors.Select(c => c.Id).ToImmutableArray());
+        return (competition, [.. competition.Competitors.Select(c => c.Id)]);
     }
 
     /// <summary>F3J adopted, twelve competitors, one round of the preliminary drawn — the live-phase fixture.</summary>

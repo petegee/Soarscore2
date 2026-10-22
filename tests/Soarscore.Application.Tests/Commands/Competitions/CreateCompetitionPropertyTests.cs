@@ -21,7 +21,7 @@ namespace Soarscore.Application.Tests.Commands.Competitions;
 public class CreateCompetitionPropertyTests
 {
     private static readonly Gen<ClassDefinition> AnyCorpusDefinition =
-        Gen.OneOfConst(Corpus.All.Select(c => c.Definition).ToArray());
+        Gen.OneOfConst([.. Corpus.All.Select(c => c.Definition)]);
 
     private static readonly Gen<(string Name, string Location, int OffsetDays, int DurationDays)> AnyValidCreation =
         from name in Gen.OneOfConst("Nationals", "Club Champs", "Regionals", "Test Fly")

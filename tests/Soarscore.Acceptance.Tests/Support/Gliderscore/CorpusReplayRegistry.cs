@@ -299,23 +299,20 @@ public static class CorpusReplayRegistry
 
             if (replay.RoundParameterBinds is { Count: > 0 })
             {
-                roundBinds[entry.Slug] = replay.RoundParameterBinds
-                    .Select(b => (b.Parameter, b.RoundNo, b.Value))
-                    .ToList();
+                roundBinds[entry.Slug] = [.. replay.RoundParameterBinds
+                    .Select(b => (b.Parameter, b.RoundNo, b.Value))];
             }
 
             if (replay.SyntheticSlots?.PrescriptionOnly is { Count: > 0 })
             {
-                prescriptionOnly[entry.Slug] = replay.SyntheticSlots.PrescriptionOnly
-                    .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))
-                    .ToList();
+                prescriptionOnly[entry.Slug] = [.. replay.SyntheticSlots.PrescriptionOnly
+                    .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))];
             }
 
             if (replay.SyntheticSlots?.FlightLess is { Count: > 0 })
             {
-                flightLess[entry.Slug] = replay.SyntheticSlots.FlightLess
-                    .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))
-                    .ToList();
+                flightLess[entry.Slug] = [.. replay.SyntheticSlots.FlightLess
+                    .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))];
             }
 
             if (replay.ParallelRun?.ScoredWindowAssertion is { } window)

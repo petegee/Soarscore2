@@ -155,12 +155,12 @@ public static class WindowPlausibility
 
         var perFlight = 0m;
         var anyFlightTimeTerm = false;
-        for (var i = 0; i < resolvedTask.Score.Length; i++)
+        foreach (var term in resolvedTask.Score)
         {
-            if (ScoreTermRefs.GetTermMetricRef(resolvedTask.Score[i]) != "flightTime")
+            if (ScoreTermRefs.GetTermMetricRef(term) != "flightTime")
                 continue;
             anyFlightTimeTerm = true;
-            var cap = TryGetPerFlightCap(resolvedTask.Score[i]);
+            var cap = TryGetPerFlightCap(term);
             if (cap is null)
                 return null;
             perFlight += cap.Value;

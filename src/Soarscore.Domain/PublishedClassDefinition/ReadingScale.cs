@@ -371,9 +371,7 @@ public static class TapeComposition
     {
         foreach (var row in awardRows)
         {
-            if (row.UpTo is null)
-                return row.Points;
-            if (distance is { } d && d <= row.UpTo.Value)
+            if (row.UpTo is null || distance <= row.UpTo)
                 return row.Points;
         }
 

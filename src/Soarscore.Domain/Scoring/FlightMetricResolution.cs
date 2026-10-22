@@ -182,8 +182,8 @@ public static class FlightMetricResolution
         // value for one of those metrics.
         foreach (var metric in task.Metrics)
         {
-            if (metric.WhenNotRecorded is { } assumed && !metrics.ContainsKey(metric.Name))
-                metrics[metric.Name] = assumed;
+            if (metric.WhenNotRecorded is { } assumed)
+                metrics.TryAdd(metric.Name, assumed);
         }
 
         // Tier 3 first: an absent referenced metric the task does not declare

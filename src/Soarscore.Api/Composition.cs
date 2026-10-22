@@ -397,7 +397,7 @@ internal static class Composition
                 // scale (a ≤ 256 KiB payload, ≤ 8 rounds/day) makes the double
                 // parse unmeasurable; doing it here keeps LADR-0002 §4's bound
                 // exactly while the shared options stay at the default.
-                using var buffered = new MemoryStream();
+                await using var buffered = new MemoryStream();
                 await context.Request.Body.CopyToAsync(buffered, context.RequestAborted);
                 var body = buffered.ToArray();
                 try

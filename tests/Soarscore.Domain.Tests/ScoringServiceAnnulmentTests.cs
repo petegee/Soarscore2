@@ -27,7 +27,7 @@ public class ScoringServiceAnnulmentTests
         [.. MetricNames.Select(n => new MetricDefinition { Name = n, Kind = MeasuredKind.Number })];
 
     private static readonly ImmutableArray<ScoreTerm> ScoreTerms =
-        [.. MetricNames.Select(n => (ScoreTerm)new RateTerm { MetricRef = n, Rate = 1 })];
+        [.. MetricNames.Select<string, ScoreTerm>(n => new RateTerm { MetricRef = n, Rate = 1 })];
 
     private static TaskDefinition MakeTask() => new()
     {

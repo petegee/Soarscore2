@@ -101,6 +101,43 @@ resharper_convert_to_constant_local_highlighting = none
 resharper_convert_to_auto_property_highlighting = none
 resharper_convert_to_auto_property_when_possible_highlighting = none
 
+# Remaining Rider-only taste hints, declined with the rest. (Decided 2026-10-22.)
+#   Auto-property with private setter / extension blocks (C# 14) / primary-constructor
+#   parameters: the house style keeps `this.`-qualified fields and static extension
+#   methods. The `if` -> ?: / ?? / method-call / return / || family, a redundant `else`,
+#   a negated-pattern merge, invoking a static test helper as an extension method, and
+#   switches over an enum without a default are left to the author.
+resharper_convert_to_auto_property_with_private_setter_highlighting = none
+resharper_convert_to_extension_block_highlighting = none
+resharper_replace_with_primary_constructor_parameter_highlighting = none
+resharper_convert_if_statement_to_conditional_ternary_expression_highlighting = none
+resharper_convert_if_statement_to_method_call_highlighting = none
+resharper_convert_if_statement_to_method_call_with_assignment_highlighting = none
+resharper_convert_if_statement_to_null_coalescing_assignment_highlighting = none
+resharper_convert_if_statement_to_null_coalescing_in_method_call_highlighting = none
+resharper_convert_if_statement_to_null_coalescing_in_method_call_with_assignment_highlighting = none
+resharper_convert_if_statement_to_return_conditional_highlighting = none
+resharper_convert_if_statement_to_return_method_call_with_conditional_highlighting = none
+resharper_convert_if_statement_to_return_method_call_with_null_coalescing_highlighting = none
+resharper_convert_if_statement_to_return_null_coalescing_highlighting = none
+resharper_convert_if_to_or_expression_highlighting = none
+resharper_merge_into_negated_pattern_highlighting = none
+resharper_redundant_if_else_block_highlighting = none
+resharper_invoke_as_extension_method_highlighting = none
+resharper_switch_expression_handles_some_known_enum_values_with_exception_in_default_highlighting = none
+resharper_switch_statement_for_enum_misses_default_section_highlighting = none
+resharper_switch_statement_handles_some_known_enum_values_with_default_highlighting = none
+resharper_switch_statement_missing_some_enum_cases_no_default_highlighting = none
+resharper_use_deconstruction_highlighting = none
+resharper_use_null_propagation_highlighting = none
+resharper_use_object_or_collection_initializer_highlighting = none
+resharper_use_with_expression_to_copy_record_highlighting = none
+resharper_separate_local_functions_with_jump_statement_highlighting = none
+resharper_member_can_be_made_static_global_highlighting = none
+resharper_member_can_be_made_static_local_highlighting = none
+resharper_replace_with_single_assignment_false_highlighting = none
+resharper_convert_switch_statement_to_switch_expression_highlighting = none
+
 # LINQ: a loop is not rewritten as a query just because it can be; `foreach` with
 # a body of statements reads better than a chained query, and the "partly
 # convertible" variant has no clean target. Rider inspections only.

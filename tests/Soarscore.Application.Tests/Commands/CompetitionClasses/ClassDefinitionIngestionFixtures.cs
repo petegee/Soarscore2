@@ -52,7 +52,7 @@ internal static class ClassDefinitionIngestionFixtures
 
     public static ClassDefinition DefinitionWithScoreTerms(int count)
     {
-        var terms = Enumerable.Range(0, count).Select(_ => (ScoreTerm)new ConstantTerm { Value = 1 }).ToImmutableArray();
+        var terms = Enumerable.Range(0, count).Select<int, ScoreTerm>(_ => new ConstantTerm { Value = 1 }).ToImmutableArray();
         var task = MinimalTask("A") with { Score = terms };
         return BaseDefinition(task);
     }

@@ -32,7 +32,7 @@ public class ScoringServicePropertyTests
     // captured values, so a fold-order bug would show up directly as a wrong
     // total rather than needing a more elaborate oracle.
     private static readonly ImmutableArray<ScoreTerm> ScoreTerms =
-        [.. MetricNames.Select(n => (ScoreTerm)new RateTerm { MetricRef = n, Rate = 1 })];
+        [.. MetricNames.Select<string, ScoreTerm>(n => new RateTerm { MetricRef = n, Rate = 1 })];
 
     private static TaskDefinition MakeTask() => new()
     {
@@ -377,9 +377,8 @@ public class ScoringServicePropertyTests
 
             // Partition oracle: for each competitor, the deduction is exactly what
             // their own penalties alone would produce.
-            for (var i = 0; i < competitors.Count; i++)
+            foreach (var subject in competitors)
             {
-                var subject = competitors[i];
                 var ownPenalties = penalties
                     .Where(p => p.CompetitorRef == subject)
                     .GroupBy(p => p.InfractionType)

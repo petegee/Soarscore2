@@ -38,7 +38,7 @@ public class ScoreFloorTests
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
 
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
-        [new MetricDefinition { Name = "value", Kind = MeasuredKind.Number }];
+        [new() { Name = "value", Kind = MeasuredKind.Number }];
 
     private static readonly IReadOnlyDictionary<string, MeasuredValue> EmptyBindings =
         new Dictionary<string, MeasuredValue>();
@@ -321,15 +321,15 @@ public class ScoreFloorTests
 
         var refs = new List<string>();
         var entries = ImmutableDictionary<string, Entry>.Empty;
-        for (var i = 0; i < values.Length; i++)
+        foreach (var value in values)
         {
             var competitor = CompetitorId.New();
             refs.Add(competitor.ToString());
-            entries = entries.Add(competitor.ToString(), EntryWithValue(groupRef, competitor, values[i]));
+            entries = entries.Add(competitor.ToString(), EntryWithValue(groupRef, competitor, value));
         }
 
         var group = ScoringService.ScoreGroup("group", task, classDef, entries, EmptyBindings);
-        return (group, refs.ToArray());
+        return (group, [.. refs]);
     }
 
     [Fact]

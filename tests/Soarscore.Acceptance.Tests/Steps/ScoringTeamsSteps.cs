@@ -620,7 +620,7 @@ public sealed class ScoringTeamsSteps
                 (null, null) => 0,
                 (null, _) => 1,
                 (_, null) => -1,
-                (var x, var y) => x.Value.CompareTo(y.Value),
+                var (x, y) => x.Value.CompareTo(y.Value),
             };
             if (c != 0)
             {

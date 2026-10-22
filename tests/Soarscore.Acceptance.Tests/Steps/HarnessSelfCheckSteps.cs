@@ -129,7 +129,7 @@ public sealed class HarnessSelfCheckSteps
         // ledger carried, the entries that witness nothing of the seeded
         // mismatch are exactly the ones reported unwitnessed.
         report.UnwitnessedLedgerEntries.Should().BeEquivalentTo(
-            this.subtractedLedger.Where(d => !Comparator.LedgerWitnesses(d, this.seededMismatch)).ToList(),
+            [.. this.subtractedLedger.Where(d => !Comparator.LedgerWitnesses(d, this.seededMismatch))],
             "unwitnessed = ledger entries whose divergence no longer fires");
     }
 
