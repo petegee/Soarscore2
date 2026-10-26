@@ -1,7 +1,3 @@
 {
-  "$schema": "https://opencode.ai/config.json",
-  "plugin": [
-    ".opencode/plugins/graphify.js",
-    ".opencode/plugins/test-lock.js"
-  ]
+  "$schema": "https://opencode.ai/config.json"
 }
