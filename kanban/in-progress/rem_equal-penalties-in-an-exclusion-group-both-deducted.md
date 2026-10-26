@@ -1,6 +1,6 @@
 # Story — Deduct only one penalty when equal penalties share an exclusion group
 
-**Raised:** 2026-10-27 (retrospective QA verify of
+**Started:** 2026-10-27 · **Raised:** 2026-10-27 (retrospective QA verify of
 `kanban/completed/scoring-service-plan.md` at 3f85b182; reproduced by probe on
 master c6d5c55) · **Refined:** 2026-10-27
 
