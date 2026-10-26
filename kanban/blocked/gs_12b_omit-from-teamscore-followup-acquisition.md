@@ -1,6 +1,6 @@
 # Blocked — GS 12 follow-up: OmitFromTeamScore=true witness acquisition
 
-**Raised:** 2026-10-04 · **Parent:** `kanban/in-progress/gs_12_omit-from-teamscore-witness.md` (hunt pass 2026-10-04)
+**Raised:** 2026-10-04 · **Parent:** `kanban/blocked/gs_12_omit-from-teamscore-witness.md` (hunt pass 2026-10-04)
 
 ## Scope
 

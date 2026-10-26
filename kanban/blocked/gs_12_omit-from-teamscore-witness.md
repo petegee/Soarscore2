@@ -2,6 +2,10 @@
 
 **Started:** 2026-10-04 · **Raised:** 2026-09-03
 
+**Parked:** 2026-10-26 (owner). **Blocked on:** external evidence — no suitable
+source was acquirable in-session (see the hunt/acquisition state below). **Unblocks
+when:** the evidence named there is acquired; then move back to `in-progress/`.
+
 **Sequence:** GS 12/13 · Milestone 3: targeted team witnesses
 **Refined:** 2026-10-01 · **Renamed from:** `omit-from-teamscore-witness.md`.
 **Dependencies:** Acquisition can start independently, and one suitable source
@@ -69,9 +73,9 @@ unexercised; the corpus index must disclose the gap until it is witnessed.
 **Gate state: UNTICKED — no live calls made.** `tests/GliderscoreFixtures/webmine/README.md`
 §Permission state still reads "**No live use yet**". `gliderscore.com` untouched
 throughout (no catalogue mine, no fetch; web-search result snippets only —
-no page fetched). GS 08 hunt work parked in `kanban/in-progress/gs_08*`
+no page fetched). GS 08 hunt work parked in `kanban/blocked/gs_08*`
 (plus untracked `gs_08` dir) was not touched; GS 11 files
-(`kanban/in-progress/gs_11*`, `kanban/blocked/gs_11b*`) and GS 06 files were
+(`kanban/blocked/gs_11*`, `kanban/blocked/gs_11b*`) and GS 06 files were
 used as read-only reference only.
 
 **Constraint re-verified from code (not assumed): the `OmitFromTeamScore`

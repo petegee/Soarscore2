@@ -5,6 +5,10 @@
 **Dependencies:** Acquisition can start immediately; consume the richer oracle
 contract from `gs_02_complete-result-oracles.md` when incorporating reports.
 
+**Parked:** 2026-10-26 (owner). **Blocked on:** external evidence — no suitable
+source was acquirable in-session (see the hunt/acquisition state below). **Unblocks
+when:** the evidence named there is acquired; then move back to `in-progress/`.
+
 ## What
 
 Seek independently observed GS result reports for the seven fixtures whose final

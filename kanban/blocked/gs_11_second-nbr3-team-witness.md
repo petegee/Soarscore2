@@ -2,6 +2,10 @@
 
 **Started:** 2026-10-04 · **Raised:** 2026-09-07
 
+**Parked:** 2026-10-26 (owner). **Blocked on:** external evidence — no suitable
+source was acquirable in-session (see the hunt/acquisition state below). **Unblocks
+when:** the evidence named there is acquired; then move back to `in-progress/`.
+
 **Sequence:** GS 11/13 · Milestone 3: targeted team witnesses
 **Refined:** 2026-10-01 · **Renamed from:** `second-nbr3-team-witness.md`.
 **Dependencies:** Acquisition can start independently. Incorporation uses GS 02
@@ -73,7 +77,7 @@ latent second witness if multi-task rounds ever land.
 
 **Gate state: UNTICKED — no live calls made.** `tests/GliderscoreFixtures/webmine/README.md`
 §Permission state still reads "**No live use yet**". `gliderscore.com` untouched
-throughout. GS 08 hunt work parked in `kanban/in-progress/gs_08/` (untracked) was
+throughout. GS 08 hunt work parked in `kanban/blocked/gs_08/` (untracked) was
 not touched; GS 06 follow-up in `kanban/blocked/` used as read-only reference only.
 
 **Constraint re-verified from code (not assumed): `NbrForTeamScore` is visible

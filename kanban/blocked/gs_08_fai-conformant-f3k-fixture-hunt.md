@@ -7,6 +7,10 @@ Replay uses GS 02 complete-result and GS 03 exact-difference contracts, plus
 GS 04 registry/coverage tooling when available.
 **Renamed from:** `fai-conformant-f3k-fixture-hunt.md` (originally raised 2026-08-29).
 
+**Parked:** 2026-10-26 (owner). **Blocked on:** external evidence — no suitable
+source was acquirable in-session (see the hunt/acquisition state below). **Unblocks
+when:** the evidence named there is acquired; then move back to `in-progress/`.
+
 ## Current delivery contract
 
 The original discovery and acquisition proposal below are retained as context.

@@ -1,6 +1,6 @@
 # Blocked — GS 06 follow-up: independent result-report acquisition (5 NZ fixtures)
 
-**Raised:** 2026-10-04 · **Parent:** `kanban/in-progress/gs_06_independent-result-report-acquisition.md` (acquisition pass 2026-10-04)
+**Raised:** 2026-10-04 · **Parent:** `kanban/blocked/gs_06_independent-result-report-acquisition.md` (acquisition pass 2026-10-04)
 
 ## Scope
 
