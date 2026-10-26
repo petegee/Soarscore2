@@ -41,8 +41,11 @@ data-driven **Competition Class** definition the system reads and interprets.
   on adoption; a Competition cannot exist holding an invalid one.
 - **No imposed ordering on score capture** — the contest is never gated on
   scores being up to date; results derive from what is present.
-- **Immutable event log as audit** — no auth, no sign-off; club-scale trust
-  model (≤ ~20 pilots, 1–2 day events).
+- **Immutable event log as audit** — no score sign-off; every mutation is
+  recorded. Auth is required (social login via an external OIDC provider);
+  Organisers can do everything, and a competitor's powers come from the
+  competition's capture policy, not a role hierarchy. Club-scale trust model
+  (≤ ~65 pilots, ≤ ~16 rounds, 1–2 day events).
 
 ## Repository layout
 
@@ -115,6 +118,66 @@ docker run -e SOARSCORE_STORE=postgres \
 ```
 
 A maintained instance is deployed to Fly.io (see `fly.toml`).
+
+## Working on a story
+
+Development is agent-assisted, in Claude Code or opencode. Both read
+[`AGENTS.md`](AGENTS.md) (the binding rules) and the skills in `.claude/skills/`,
+and offer the same commands. Work is tracked as stories on the `kanban/` board.
+
+One-time setup per clone, to install the pre-commit hook (it checks board
+citations and refreshes `graphify-out/` when C# is staged):
+
+```sh
+git config core.hooksPath build/git-hooks
+```
+
+### 1. Create — `/product-owner new <title>`
+
+Writes a stub in `kanban/backlog/` — What, Why it matters (naming the user from
+`docs/users.md` it serves), Before starting — after cross-checking the idea
+against the users, NFRs, rules and `kanban/deferred-decisions.md`. It stops and
+asks if it finds a conflict or a concept the glossary does not have.
+
+### 2. Flesh out — `/product-owner refine <story>`
+
+Adds **Decisions**, a **Test plan** (test-first yes/no with the reason, named
+invariants, Gherkin scenario titles), **Work items** and observable **Acceptance
+criteria**. Optionally `/end-user <story>` walks it through a contest day as the
+Organiser, Contest Director, Scorer and Pilot. Open questions come to you; the
+named invariants become the property tests, so review them carefully.
+
+### 3. Implement — `/start-story <story>`
+
+1. Moves the story to `in-progress/` and commits.
+2. **Architect** and **Product Owner** subagents audit it in parallel; work
+   continues only if both are clean, otherwise it stops for you.
+3. On a test-first story:
+   - **Contract** — the public signatures, bodies throwing
+     `NotImplementedException`; committed.
+   - **Red** — the **QA** subagent writes the property and BDD tests; they are
+     checked to fail for the right reason, committed and locked
+     (`build/test-lock.sh`). Hooks refuse edits to locked tests.
+   - **Green** — the developer implements until they pass. A locked test that
+     looks wrong comes back to you; only you approve `build/test-lock.sh unlock`.
+4. Otherwise the developer writes tests alongside the code.
+5. Ends with build, tests on both stores, `dotnet format --verify-no-changes`
+   and `build/check-inspections.sh`; the green work is left uncommitted for you.
+
+### 4. Sign off — `/finish-story <story>`
+
+**Code Reviewer**, **QA** (verify) and **Product Owner** (accept) subagents run
+in parallel (plus the **Architect** if the story added an aggregate, event, port
+or project reference). You decide each finding: fix now, or record it as a
+backlog stub or `tech-debt.md` item. It then reconciles `tech-debt.md` and
+`deferred-decisions.md`, unlocks the tests, moves the story to `completed/` and
+makes one `Complete <story>` commit with each gate's verdict. Pushing is yours.
+
+### Also
+
+- Small changes — a typo, a one-line fix, a lint cleanup — need no story.
+- A story stuck on something outside it is parked to `blocked/` with what would
+  unblock it; the lane folder is the story's status.
 
 ## Documentation
 
