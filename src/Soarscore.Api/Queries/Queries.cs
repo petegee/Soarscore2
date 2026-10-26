@@ -46,6 +46,9 @@ internal static class QueryEndpoints
 
         app.MapQuery<FindEntries, IReadOnlyList<EntrySummary>>("/entries");
         app.MapQuery<GetEntry, EntryView>("/entry");
+        // ui_task-round-entries-read.md WI-3: one task-round's Entries as
+        // EntryView, one consistent read for the Score area's polled page.
+        app.MapQuery<GetTaskRoundEntries, IReadOnlyList<EntryView>>("/task-round-entries");
 
         app.MapQuery<GetTaskRoundRecording, TaskRoundRecordingView>("/task-round-recording");
 

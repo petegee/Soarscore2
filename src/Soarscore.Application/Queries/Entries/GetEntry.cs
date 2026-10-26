@@ -3,13 +3,8 @@
 // entry_index read model) and People/GetPerson.cs (record struct bound via
 // [AsParameters], EntryId.Parse above).
 //
-// Per-measurement fields follow the settled decisions: value is the
-// MeasurementDigest effective value (latest-by-At, last-appended tiebreak),
-// instrument is Measurement.EffectiveInstrument (last-appended restatement),
-// original is the initial capture Value, amendments ride in stream order.
-// Flights ascend by Sequence (the fold already holds that; sorted
-// defensively), measurements keep capture order, empty flights included.
-// Annulment is the full ruling or null; penalties are out of scope.
+// The Entry -> EntryView projection lives in EntryViewBuilder, shared with
+// GetTaskRoundEntries (kanban/in-progress/ui_task-round-entries-read.md WI-1).
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Entries;
@@ -62,42 +57,6 @@ public sealed class GetEntryHandler(IEventStore eventStore) : IQueryHandler<GetE
             return Result<EntryView>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
         }
 
-        var entry = loaded.Value.Entry;
-
-        var flights = entry.Flights
-            .OrderBy(f => f.Sequence)
-            .Select(flight =>
-            {
-                // The canonical amendment resolution (MeasurementDigest):
-                // value follows latest-by-At, instrument follows
-                // EffectiveInstrument. Resolved once per flight, not
-                // re-derived per measurement.
-                var resolved = MeasurementDigest.Resolve(flight);
-                var measurements = flight.Measurements
-                    .Select(m => new EntryMeasurementView(
-                        m.Metric,
-                        resolved.Metrics[m.Metric],
-                        m.Value,
-                        m.EffectiveInstrument,
-                        m.CapturedAt,
-                        m.Amendments))
-                    .ToImmutableArray();
-                return new EntryFlightView(flight.Sequence, measurements);
-            })
-            .ToImmutableArray();
-
-        return Result<EntryView>.Success(new EntryView(
-            entry.Id,
-            entry.CompetitionRef,
-            entry.PhaseOrdinal,
-            entry.RoundOrdinal,
-            entry.TaskRoundOrdinal,
-            entry.GroupRef,
-            entry.CompetitorRef,
-            entry.Role,
-            entry.CountsForRoundOrdinal,
-            entry.Reason,
-            entry.Annulment,
-            flights));
+        return Result<EntryView>.Success(EntryViewBuilder.From(loaded.Value.Entry));
     }
 }

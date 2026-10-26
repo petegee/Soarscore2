@@ -79,7 +79,16 @@ phones poll at once (the scale ceiling is ≤ ~65 pilots, `AGENTS.md`).
   per call for the group ordinals and competitor numbers. That is one extra
   stream fold, which stays inside D1. An Entry whose group or competitor isn't
   found in the Competition is a data defect: the read fails with the usual
-  defect result and does not guess an order. `/entries` keeps its current
+  defect result and does not guess an order.
+  *(Corrected 2026-10-26, start-story audit, owner-approved:)* the Competition
+  is loaded only when the index returns at least one Entry, so D4's empty list
+  never depends on the Competition existing. Each Entry's group is looked up in
+  its own task-round (phase, round, task-round by ordinal, then `Groups` by
+  `GroupRef`). A missing Competition stream, task-round, group or competitor
+  while Entries exist fails with `taskRoundEntries.inconsistent`, carrying a
+  `Defect` that names the EntryId and the missing ref. That code maps to `500`
+  (not 400, which would blame the caller; not a `.notFound` suffix, which maps
+  to 404). `/entries` keeps its current
   unordered behaviour.
 - **D6 Keep the optional `GroupRef` filter** (a Scorer's view of their own
   group). It's one predicate and the UI hand-over names it.
@@ -97,6 +106,11 @@ phones poll at once (the scale ceiling is ≤ ~65 pilots, `AGENTS.md`).
   measurements, and annulled Entries):
   - *Equivalence:* every element of the result equals `GetEntry(element.Id)`
     field for field, including amendments, annulment and empty flights.
+    *(Corrected 2026-10-26:)* "equals" is structural equality with strict
+    ordering of `Flights`, `Measurements` and `Amendments`
+    (`BeEquivalentTo(…, o => o.WithStrictOrdering())`), because record `==`
+    compares `ImmutableArray` by reference. Compare against
+    `GetEntryHandler`'s output, never against the shared view builder.
   - *Completeness:* the result's ids, as a multiset, equal exactly the
     `FindEntries` ids for the same competition, phase, round and task-round (and
     group, when given). No Entry is missing and none is duplicated.
@@ -113,16 +127,25 @@ phones poll at once (the scale ceiling is ≤ ~65 pilots, `AGENTS.md`).
     succeeds with an empty list.
 - **Unit test:** an Entry whose group or competitor is missing from the
   Competition gives a defect failure (D5), not a partial or reordered list.
+  *(Corrected 2026-10-26:)* the code is `taskRoundEntries.inconsistent`; a
+  missing Competition stream while Entries exist gives the same code.
 - **Store-backed:** one `Infrastructure.Tests` case, run on both backends, that
   writes a task-round through the real store and checks the Equivalence
-  invariant over HTTP-shaped results. This covers the "both stores" acceptance
-  criterion.
+  invariant. *(Corrected 2026-10-26:)* handler-level, not HTTP-shaped —
+  `Infrastructure.Tests` does not reference the Api. It calls
+  `GetTaskRoundEntriesHandler` and `GetEntryHandler` with the real
+  `IEventStore` and `IEntryQuery` from `IStoreFixture`. The over-the-wire side
+  (status, `[]`, 401) is the acceptance scenarios', run on both stores. Together
+  these cover the "both stores" acceptance criterion.
 - **Scenarios** (`tests/Soarscore.Acceptance.Tests/Features/CapturingAScore.feature`):
   - "A scorer sees every pilot's flights in the task-round in one read"
   - "A corrected flight time shows its correction in the task-round read"
   - "An annulled entry still appears in the task-round read"
   - "A scorer reads only their own group's entries"
   - "Anyone signed in may read a task-round's entries; an anonymous caller may not"
+    *(2026-10-26:)* the acceptance support has only an anonymous POST helper
+    (`tests/Soarscore.Acceptance.Tests/Support/AuthApi.cs`); QA adds the GET
+    counterpart in this story.
 
 ## Work items
 
@@ -133,11 +156,23 @@ phones poll at once (the scale ceiling is ≤ ~65 pilots, `AGENTS.md`).
   its handler. The handler resolves through `IEntryQuery.FindAsync`, folds each
   stream through `EntryLoader`, projects with WI-1's function, loads the
   Competition once, and orders the result per D5. It returns an empty list per
-  D4.
+  D4. *(Corrected 2026-10-26:)* in this order: find at the coordinate and
+  group; if nothing, return `[]` without loading the Competition; otherwise
+  load it once and resolve each Entry per D5's corrected note.
 - **WI-3** Map `/task-round-entries` in `Queries.cs` and add `AuthenticatedPolicy`
-  in `CommandPolicyTable` (the D4 default, like `/entry`).
+  in `CommandPolicyTable` (the authenticated-by-default query policy —
+  authentication story D4 — like `/entry`). *(Corrected 2026-10-26:)* also
+  register the handler in `src/Soarscore.Api/Composition.cs` and map
+  `taskRoundEntries.inconsistent` to `500` in `StatusCodeFor`
+  (`src/Soarscore.Api/Routing/EndpointRouteBuilderExtensions.cs`).
 - **WI-4** Add the endpoint to `src/Soarscore.Api/wwwroot/integrators-guide.html`
-  beside `/entries` and `/entry`.
+  beside `/entries` and `/entry`. *(Corrected 2026-10-26: `/entry` is not in
+  the guide.)* Add it to the query table beside `/entries`, and say that an
+  unmatched coordinate or group returns `200 []`, unlike `/task-round-result`,
+  which refuses it (404 for an unknown competition, 400 for an unknown phase,
+  round, task-round or group). Add `taskRoundEntries.inconsistent` → 500 to the
+  guide's failure-status list and code table, described like
+  `auth.policyMissing`: a data-defect alarm to report, not a caller error.
 
 ## Acceptance criteria
 

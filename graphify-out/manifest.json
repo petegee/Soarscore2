@@ -12,15 +12,15 @@
     "semantic_hash": ""
   },
   ".opencode/opencode.json": {
-    "mtime": 1787688232.4610674,
-    "seen": 1790634485.2631054,
-    "ast_hash": "e5f74d14a81702b55bdf53b33ec991d7",
+    "mtime": 1792998559.579433,
+    "seen": 1792999418.2144966,
+    "ast_hash": "5fc4c3ee6b7021786c69de2027704cb5",
     "semantic_hash": ""
   },
   ".opencode/plugins/graphify.js": {
-    "mtime": 1787687949.5203118,
-    "seen": 1790634485.263107,
-    "ast_hash": "3ea725724bc8ebe483c9f13d6aa1124f",
+    "mtime": 1792998559.348433,
+    "seen": 1792999418.214499,
+    "ast_hash": "6d94fef854b9bbd98f4d4159263c0c2a",
     "semantic_hash": ""
   },
   "Soarscore.sln": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Composition.cs": {
-    "mtime": 1792629397.7181087,
-    "seen": 1792630211.5753653,
-    "ast_hash": "80a274cde119df75c0b5257737cb848c",
+    "mtime": 1792999141.693465,
+    "seen": 1792999418.214799,
+    "ast_hash": "33697caea0f6ba62d553c8a210772820",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Program.cs": {
@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Queries/Queries.cs": {
-    "mtime": 1792552939.0981467,
-    "seen": 1792553084.2869692,
-    "ast_hash": "a7559a3b105a201b3f27b9b74f9ee481",
+    "mtime": 1792999141.693297,
+    "seen": 1792999418.214819,
+    "ast_hash": "8528cb3a7b1989c26432cc878420c564",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Routing/EndpointRouteBuilderExtensions.cs": {
-    "mtime": 1792629397.6829278,
-    "seen": 1792630211.575405,
-    "ast_hash": "b62d26c7026ed3da399781e6db2d0bbc",
+    "mtime": 1792999141.6936607,
+    "seen": 1792999418.2148209,
+    "ast_hash": "fe79e5115e36d676ce3c0d6d03f2a6a3",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Soarscore.Api.csproj": {
@@ -336,8 +336,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Entries/EntryCollector.cs": {
-    "mtime": 1792546543.4617317,
-    "seen": 1792552451.3123512,
+    "mtime": 1792997419.2871854,
+    "seen": 1792999418.2169719,
     "ast_hash": "c3a8763dde24457dbe43db732c22fa7a",
     "semantic_hash": ""
   },
@@ -402,8 +402,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.cs": {
-    "mtime": 1792621729.3772244,
-    "seen": 1792628848.2691793,
+    "mtime": 1792997419.2871854,
+    "seen": 1792999418.2173471,
     "ast_hash": "e7cfa2fe0d2df9b6b8ffb47cc0718eaf",
     "semantic_hash": ""
   },
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/Competition.cs": {
-    "mtime": 1792625226.1347997,
-    "seen": 1792628848.2694604,
-    "ast_hash": "ecb6d8dc9e5d5adc4a9978409ea125e2",
+    "mtime": 1792634435.7502775,
+    "seen": 1792999418.2175207,
+    "ast_hash": "c1c66b2ea568f9819fa9b9c973751633",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringResultTypes.cs": {
-    "mtime": 1792614319.5442483,
-    "seen": 1792628848.2700317,
-    "ast_hash": "5288f807c43bb16c17d835707b6fa3bf",
+    "mtime": 1792631031.9555874,
+    "seen": 1792999418.2182395,
+    "ast_hash": "ca638d985e2cf4fb40d743e71f8c27ef",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringService.cs": {
@@ -1758,8 +1758,8 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/TaskRoundRecordingEventStoreTests.cs": {
-    "mtime": 1792548899.8823004,
-    "seen": 1792552451.3201933,
+    "mtime": 1792997419.2871854,
+    "seen": 1792999418.229041,
     "ast_hash": "76fe8fe159fa34af5985b576e7e8ece8",
     "semantic_hash": ""
   },
@@ -1878,15 +1878,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/build-and-test.yml": {
-    "mtime": 1792551601.4535532,
-    "seen": 1792552451.3212013,
-    "ast_hash": "13678dac9049c9211077c8111524bfc0",
+    "mtime": 1792994694.349956,
+    "seen": 1792999418.2302303,
+    "ast_hash": "43609a42d52d281d7b93dec6a36db894",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1792554874.5087926,
-    "seen": 1792628848.2864158,
-    "ast_hash": "31407ce89cfa4c01caa6f314983f5a19",
+    "mtime": 1792994622.9351194,
+    "seen": 1792999418.2302384,
+    "ast_hash": "d4b490e0f633d73883621a1a358da8cd",
     "semantic_hash": ""
   },
   "docs/aggregate-roots.md": {
@@ -2064,9 +2064,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/smaller-items.md": {
-    "mtime": 1792371508.3023658,
-    "seen": 1792379831.4538481,
-    "ast_hash": "fcb38e6aeb44c92292bf203ec5e73245",
+    "mtime": 1792994704.7402976,
+    "seen": 1792999418.2311797,
+    "ast_hash": "68b98389ea4e29a51ad017cb1647c6f2",
     "semantic_hash": ""
   },
   "kanban/completed/amend-a-measurement.md": {
@@ -2232,15 +2232,15 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1792452794.2326643,
-    "seen": 1792464683.555907,
-    "ast_hash": "89c150268502a53bd02ca55317bc7cef",
+    "mtime": 1792994758.262555,
+    "seen": 1792999418.2330751,
+    "ast_hash": "971d1f8aabca1bc5a8b045be56b01438",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1792553066.7458603,
-    "seen": 1792553084.3063521,
-    "ast_hash": "2f1fef837c9235b88dc9684d1762aeaf",
+    "mtime": 1792997419.2871854,
+    "seen": 1792999418.2330787,
+    "ast_hash": "285dd97e0eb41dee0bf233d4a107c40b",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/README.md": {
@@ -2250,9 +2250,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/index.md": {
-    "mtime": 1792371657.4224606,
-    "seen": 1792379831.4556308,
-    "ast_hash": "2d97000e261a8e043adf47a623c29cce",
+    "mtime": 1792998701.6574857,
+    "seen": 1792999418.2331467,
+    "ast_hash": "97ff1e650d44068ec1e721ce47cf4bba",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/README.md": {
@@ -2760,9 +2760,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/webmine-agent-skill-wrapper.md": {
-    "mtime": 1787779202.8109057,
-    "seen": 1790634485.264259,
-    "ast_hash": "4be134f2b5e5b8686fadd99c83c80515",
+    "mtime": 1792994704.7420046,
+    "seen": 1792999418.2311845,
+    "ast_hash": "703dca204f4719ad62155ce597d1397a",
     "semantic_hash": ""
   },
   "kanban/completed/gliderscore-webmine-tool.md": {
@@ -3828,9 +3828,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/parallel-run-mapping.md": {
-    "mtime": 1792371657.4229183,
-    "seen": 1792379831.4556317,
-    "ast_hash": "6b09853605bf454f23a68bceeb2d961a",
+    "mtime": 1792998701.6572638,
+    "seen": 1792999418.233148,
+    "ast_hash": "4dac6120fbcdee6c79969e60a2688ee1",
     "semantic_hash": ""
   },
   "kanban/completed/literal-record-replay-scenarios.md": {
@@ -4044,9 +4044,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/f5j-non-mandated-instrument-disclosure.md": {
-    "mtime": 1789331555.4264145,
-    "seen": 1790634485.2642338,
-    "ast_hash": "35cdd90265f9c88907e9a0922a2a74cb",
+    "mtime": 1792994704.7344007,
+    "seen": 1792999418.2311645,
+    "ast_hash": "1eebbc7181cb455603579899f10272d3",
     "semantic_hash": ""
   },
   "kanban/completed/operational-tie-break-resolution.md": {
@@ -4098,9 +4098,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/f3j-international-flyoff-parallel-run-witness.md": {
-    "mtime": 1792371516.9693801,
-    "seen": 1792379831.4537578,
-    "ast_hash": "e768f72cf8449542d53d96376f92de94",
+    "mtime": 1792994704.7338498,
+    "seen": 1792999418.2311623,
+    "ast_hash": "150bd3976a05192fa384fd1bfd3bf024",
     "semantic_hash": ""
   },
   "kanban/completed/gs-ledger-modes.md": {
@@ -4200,9 +4200,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1792545023.5948286,
-    "seen": 1792552451.3212044,
-    "ast_hash": "c263cecfce1eec050415f9c6a357f9fe",
+    "mtime": 1792997441.1416833,
+    "seen": 1792999418.23024,
+    "ast_hash": "50ce6791bd08fc02b37694ff1ac9b387",
     "semantic_hash": ""
   },
   "kanban/completed/competition-event-log-endpoint.md": {
@@ -4230,9 +4230,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Auth/CommandPolicyTable.cs": {
-    "mtime": 1792552939.0974872,
-    "seen": 1792553084.2873838,
-    "ast_hash": "1707005c05bcbce466480644f08380a4",
+    "mtime": 1792999141.6935835,
+    "seen": 1792999418.2150435,
+    "ast_hash": "aa0cae21083a027b70c75cc07fce77b4",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Auth/CommandScopes.cs": {
@@ -4566,45 +4566,45 @@
     "semantic_hash": ""
   },
   "kanban/backlog/auth0-client-registration-automation.md": {
-    "mtime": 1790049564.5017266,
-    "seen": 1790634485.2642252,
-    "ast_hash": "0d85e1134c8565900a87b7bfd7c4ec50",
+    "mtime": 1792994704.730404,
+    "seen": 1792999418.231155,
+    "ast_hash": "150075341bbf1e0f100b88ae4d910fe7",
     "semantic_hash": ""
   },
   "kanban/backlog/invite-email-delivery.md": {
-    "mtime": 1790049564.5017266,
-    "seen": 1790634485.2642407,
-    "ast_hash": "6ee789fb427d8c3b4240b883d57a008c",
+    "mtime": 1792994704.7358012,
+    "seen": 1792999418.231172,
+    "ast_hash": "1f582c9828e5de1ed0a7a62e630f2d75",
     "semantic_hash": ""
   },
   "kanban/backlog/public-read-surface.md": {
-    "mtime": 1790049564.5017266,
-    "seen": 1790634485.2642465,
-    "ast_hash": "5457d61fbd8e99d279a81d210a700fae",
+    "mtime": 1792994704.7362154,
+    "seen": 1792999418.231174,
+    "ast_hash": "e0af2220c881ccc3e44bf9289d676c10",
     "semantic_hash": ""
   },
   "kanban/backlog/scoped-read-policies-for-integrations.md": {
-    "mtime": 1792553061.9573522,
-    "seen": 1792553084.3043032,
-    "ast_hash": "52685710baf3381bf3e46d3944b2f61b",
+    "mtime": 1792994704.7368047,
+    "seen": 1792999418.2311752,
+    "ast_hash": "c2a0b7d4de155f036453beaed50648bc",
     "semantic_hash": ""
   },
   "kanban/backlog/self-service-competitor-actions.md": {
-    "mtime": 1792186197.552469,
-    "seen": 1792186563.4870949,
-    "ast_hash": "63adaf0e20b9e6a99c2d8d4857b439e7",
+    "mtime": 1792994704.7371814,
+    "seen": 1792999418.2311764,
+    "ast_hash": "3bd992310ac12aa976611ed8fa8b23f9",
     "semantic_hash": ""
   },
   "kanban/backlog/token-exchange-federation.md": {
-    "mtime": 1790049564.5027268,
-    "seen": 1790634485.2642565,
-    "ast_hash": "da13a713b873773a805b6e3fe2e48406",
+    "mtime": 1792994704.7406857,
+    "seen": 1792999418.2311811,
+    "ast_hash": "905059c7b71d4fc5bf24c9feddca30ea",
     "semantic_hash": ""
   },
   "kanban/backlog/unlink-identity-and-account-recovery.md": {
-    "mtime": 1792371520.2093854,
-    "seen": 1792379831.4538658,
-    "ast_hash": "a39fa096a0da5c5017c8c61a56523faa",
+    "mtime": 1792994704.7408576,
+    "seen": 1792999418.2311826,
+    "ast_hash": "b98e13f7b444b31523de4a32188fa6d3",
     "semantic_hash": ""
   },
   "kanban/completed/authentication-and-authorisation.md": {
@@ -4626,15 +4626,15 @@
     "semantic_hash": ""
   },
   "kanban/backlog/f5j-start-height-reset-to-dashes.md": {
-    "mtime": 1792371520.2083852,
-    "seen": 1792379831.4537766,
-    "ast_hash": "8cefca0428acfae0ae25c4ef6952ffcb",
+    "mtime": 1792994715.1210253,
+    "seen": 1792999418.231166,
+    "ast_hash": "cc30183214cc5321ecd422dc2762bab3",
     "semantic_hash": ""
   },
   "kanban/backlog/f5k-altitude-not-recorded-reflight.md": {
-    "mtime": 1792371520.2173853,
-    "seen": 1792379831.4537776,
-    "ast_hash": "cab29b424223a4ddd0e29a8164194203",
+    "mtime": 1792994715.1211607,
+    "seen": 1792999418.2311683,
+    "ast_hash": "2c27961ad4001885f25d13b319e9c1b4",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/IsRecordedPredicatePropertyTests.cs": {
@@ -5022,9 +5022,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/christchurch-teams-method-split.md": {
-    "mtime": 1790991598.3283339,
-    "seen": 1792186563.486924,
-    "ast_hash": "9441b207b0d816071662f6a831528aa8",
+    "mtime": 1792994704.732226,
+    "seen": 1792999418.2311602,
+    "ast_hash": "10af58688cff8a93397acf3d1a3888aa",
     "semantic_hash": ""
   },
   "kanban/completed/ci-seed-corpus-drift-guard.md": {
@@ -5178,9 +5178,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Entries/GetEntry.cs": {
-    "mtime": 1792538677.5564988,
-    "seen": 1792539831.7222908,
-    "ast_hash": "7d744f638cfd44dc5aab13eaaea56b2b",
+    "mtime": 1792999141.693216,
+    "seen": 1792999418.2170372,
+    "ast_hash": "019aae906ad4caf6bc0cefa3e2de6c27",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/PilotGroups/FindMyPilotGroups.cs": {
@@ -5424,33 +5424,33 @@
     "semantic_hash": ""
   },
   "kanban/backlog/bulk-register-from-group.md": {
-    "mtime": 1792186200.777473,
-    "seen": 1792186563.4869225,
-    "ast_hash": "3cc2d090fece73cfac4a6caa0b5e7ce7",
+    "mtime": 1792994704.7316484,
+    "seen": 1792999418.2311575,
+    "ast_hash": "79c07b6ee70667cbddbbf5562236ef1f",
     "semantic_hash": ""
   },
   "kanban/backlog/shared-pilot-groups.md": {
-    "mtime": 1792186200.7782967,
-    "seen": 1792186563.4870956,
-    "ast_hash": "b5a058f1a4dfd29fc9dd7543af91537c",
+    "mtime": 1792994704.7385013,
+    "seen": 1792999418.231178,
+    "ast_hash": "e812abaab382ee80c6d0f4c3b8820ec7",
     "semantic_hash": ""
   },
   "kanban/blocked/gs_06b_result-report-followup-acquisition.md": {
-    "mtime": 1791081215.1124105,
-    "seen": 1792186563.4871671,
-    "ast_hash": "35c27f5a51ef980a51ceebdb93ae43f9",
+    "mtime": 1792998701.6570585,
+    "seen": 1792999418.2311883,
+    "ast_hash": "fa0c3d1fe90d094b399fee8bc8eb5049",
     "semantic_hash": ""
   },
   "kanban/blocked/gs_11b_second-nbr3-followup-acquisition.md": {
-    "mtime": 1791082274.2951486,
-    "seen": 1792186563.4871683,
-    "ast_hash": "2268052655f48aedbced94d50c71fb98",
+    "mtime": 1792998701.6568353,
+    "seen": 1792999418.2311916,
+    "ast_hash": "e9747f2a3698b414b423af47bcb6a5b4",
     "semantic_hash": ""
   },
   "kanban/blocked/gs_12b_omit-from-teamscore-followup-acquisition.md": {
-    "mtime": 1791082421.5661716,
-    "seen": 1792186563.4871697,
-    "ast_hash": "52795602bc76d4ca8bfaefae1e59846a",
+    "mtime": 1792998701.6566815,
+    "seen": 1792999418.2311938,
+    "ast_hash": "7d3a006c7068c7a8564125ebc245d09e",
     "semantic_hash": ""
   },
   "kanban/completed/gs_07_f5k-canonical-seed-parallel-run.md": {
@@ -5487,36 +5487,6 @@
     "mtime": 1791238441.9636288,
     "seen": 1792186563.488585,
     "ast_hash": "63621100a586285db5b228457f0148c8",
-    "semantic_hash": ""
-  },
-  "kanban/in-progress/gs_06_independent-result-report-acquisition.md": {
-    "mtime": 1791081222.5699894,
-    "seen": 1792186563.4887872,
-    "ast_hash": "3295b9417483a565fd93ea70a623fbf5",
-    "semantic_hash": ""
-  },
-  "kanban/in-progress/gs_08_fai-conformant-f3k-fixture-hunt.md": {
-    "mtime": 1792371657.410913,
-    "seen": 1792379831.455525,
-    "ast_hash": "b4b58833e116729bd999ed71bfbd7390",
-    "semantic_hash": ""
-  },
-  "kanban/in-progress/gs_11_second-nbr3-team-witness.md": {
-    "mtime": 1791082269.5141428,
-    "seen": 1792186563.4887898,
-    "ast_hash": "52af176f6224f4de785892f9dc7e3429",
-    "semantic_hash": ""
-  },
-  "kanban/in-progress/gs_12_omit-from-teamscore-witness.md": {
-    "mtime": 1791082415.6971855,
-    "seen": 1792186563.4887915,
-    "ast_hash": "a9218427be0fbf049f7ec4feaa47c67d",
-    "semantic_hash": ""
-  },
-  "kanban/in-progress/gs_13_jerilderie-2010-tape-witness.md": {
-    "mtime": 1791082633.234688,
-    "seen": 1792186563.4887927,
-    "ast_hash": "2e216c9ac64a8ab4e233a02e19b047e9",
     "semantic_hash": ""
   },
   "kanban/completed/pilot-groups.md": {
@@ -5675,214 +5645,10 @@
     "ast_hash": "0383b7052beba1c95d104568ebc2c060",
     "semantic_hash": ""
   },
-  ".claude/skills/Architecture/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.310428,
-    "ast_hash": "6afe20223f48c4a1ec30eafb3b7b0522",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Architecture/skills/architecture/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3104298,
-    "ast_hash": "959b0e444fb53750123d878f0079b8da",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Code-Review/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.310431,
-    "ast_hash": "264fca8e4d21c4ac44dea77244d83213",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Code-Review/skills/code-review/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3104322,
-    "ast_hash": "959b0e444fb53750123d878f0079b8da",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3104334,
-    "ast_hash": "6d1bc648f567379d50f637ff85e2d258",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/csharp-expert/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3104346,
-    "ast_hash": "7e5263c7067a1a070afeee222d99d9c0",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/csharp-refactoring/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3104367,
-    "ast_hash": "71e38146c623c9a74105db9735c96b56",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3104384,
-    "ast_hash": "7e5263c7067a1a070afeee222d99d9c0",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/setup-local-sdk/manifest.json": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3104393,
-    "ast_hash": "7e5263c7067a1a070afeee222d99d9c0",
-    "semantic_hash": ""
-  },
   "global.json": {
     "mtime": 1792544560.577914,
     "seen": 1792552451.310645,
     "ast_hash": "aa09c62a4065785641d58dedb15f9305",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Architecture/skills/architecture/SKILL.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211136,
-    "ast_hash": "9529d3b48259ffdeb37f5e15d3e64bd3",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Architecture/skills/architecture/references/anti-patterns.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211148,
-    "ast_hash": "661f2695534babc978a6f8279806896b",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Architecture/skills/architecture/references/patterns.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.321116,
-    "ast_hash": "98b2587400d727893a2c88305688d28a",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Code-Review/agents/dotnet-review/AGENT.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.321117,
-    "ast_hash": "53018248c28fdacbc2e0390f079fbb10",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Code-Review/skills/code-review/SKILL.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211174,
-    "ast_hash": "335be0e24309e830fe03eba086626181",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Code-Review/skills/code-review/references/checklist.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.321118,
-    "ast_hash": "f70041a23e819b0bd1768daae5be7481",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Code-Review/skills/code-review/references/patterns.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.321119,
-    "ast_hash": "599d4b8d03108cef44318f910da4bb84",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/csharp-expert/SKILL.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211195,
-    "ast_hash": "c7f2ef7c462b2ab5464cd798d657c23e",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/csharp-expert/references/dotnet-skills-marketplace.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211203,
-    "ast_hash": "cfb52ad28a44b13c86290314ed543dab",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/csharp-refactoring/SKILL.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211215,
-    "ast_hash": "65ff8cabe4218b05143c761c088d8c90",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/csharp-refactoring/references/operation-catalog.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211226,
-    "ast_hash": "9a3b96da8bb253181000cdbcd30f00bb",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/SKILL.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211231,
-    "ast_hash": "dfa19342a145629a109317160edceba6",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/antipatterns/additional-antipatterns.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211238,
-    "ast_hash": "6cdf98d367a55352a3e42c3500a78a4d",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/antipatterns/incremental-build-inputs-outputs.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211246,
-    "ast_hash": "682aef38b0ca7b98e90b02bc642df659",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/antipatterns/private-assets.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211253,
-    "ast_hash": "f966f76312fa2ee25211526de5d4b4e2",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/binlog-failure-analysis.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211262,
-    "ast_hash": "32b91a21a0f86d87a8c09a1dddb6ae17",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/binlog-generation.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211272,
-    "ast_hash": "d5659f19ba2d6b09006cdfc84ff581d6",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/build-perf-baseline.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.321128,
-    "ast_hash": "8ec95891a2ab1e9a83b7b73a7d4bfa88",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/build-perf-diagnostics.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211286,
-    "ast_hash": "5e4ed291081443270bc4af96aa2c952d",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/copy-to-output-directory.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211296,
-    "ast_hash": "02f6460c7222145daebc04c37024e9df",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/eval-performance.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211303,
-    "ast_hash": "cbdd35a8c8e501a8a46079271466d3dd",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/extension-points.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.321131,
-    "ast_hash": "1871b2cc5a1a56d321d75830cd0152c9",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/incremental-build.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211317,
-    "ast_hash": "84519c9c6e974fb992a2a51944bebf3c",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/msbuild/references/msbuild-antipatterns.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211322,
-    "ast_hash": "bc417b085344a220a222e13b1b7e234b",
-    "semantic_hash": ""
-  },
-  ".claude/skills/Official-DotNet/skills/setup-local-sdk/SKILL.md": {
-    "mtime": 1792472307.0,
-    "seen": 1792552451.3211331,
-    "ast_hash": "b43a0afb0ac99b6f64cbe9cedb617ad6",
     "semantic_hash": ""
   },
   "kanban/completed/event-log-recorded-at.md": {
@@ -5928,9 +5694,327 @@
     "semantic_hash": ""
   },
   "kanban/backlog/internationalisation-multiple-languages.md": {
-    "mtime": 1792622941.0167007,
-    "seen": 1792628848.2880933,
-    "ast_hash": "c734acc07ea3a8b8f4587d92ed1fcfeb",
+    "mtime": 1792994704.7356055,
+    "seen": 1792999418.2311704,
+    "ast_hash": "572dbac0eaac8053a928c4849f66b7fa",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1792994687.2209706,
+    "seen": 1792999418.2143588,
+    "ast_hash": "380cf126a264cce863e55a1441de62db",
+    "semantic_hash": ""
+  },
+  ".opencode/plugins/test-lock.js": {
+    "mtime": 1792998559.4654331,
+    "seen": 1792999418.2145014,
+    "ast_hash": "fdc94a29087072b348c93a1561f4220a",
+    "semantic_hash": ""
+  },
+  "dotnet-tools.json": {
+    "mtime": 1792630922.0891688,
+    "seen": 1792999418.2146194,
+    "ast_hash": "b273bed75f3ab47926da0c6fe5c17ef0",
+    "semantic_hash": ""
+  },
+  "src/Soarscore.Application/Queries/Entries/EntryViewBuilder.cs": {
+    "mtime": 1792999128.3486748,
+    "seen": 1792999418.217015,
+    "ast_hash": "71bc4abd81648b1dcf5be1bc58fe2c92",
+    "semantic_hash": ""
+  },
+  "src/Soarscore.Application/Queries/Entries/GetTaskRoundEntries.cs": {
+    "mtime": 1792999165.5608673,
+    "seen": 1792999418.2170386,
+    "ast_hash": "044cb9ea35102122aae117f030cde84d",
+    "semantic_hash": ""
+  },
+  ".claude/agents/architect.md": {
+    "mtime": 1792994532.1380432,
+    "seen": 1792999418.2301311,
+    "ast_hash": "38eb0955cd4e33a123855bd8136a076a",
+    "semantic_hash": ""
+  },
+  ".claude/agents/code-reviewer.md": {
+    "mtime": 1792994532.1378982,
+    "seen": 1792999418.2301326,
+    "ast_hash": "633232f55b1e4a398d0165b76de9b1fa",
+    "semantic_hash": ""
+  },
+  ".claude/agents/end-user.md": {
+    "mtime": 1792994532.1380737,
+    "seen": 1792999418.2301335,
+    "ast_hash": "a41da8a14cad552c4750263ab78f7da8",
+    "semantic_hash": ""
+  },
+  ".claude/agents/product-owner.md": {
+    "mtime": 1792994584.289044,
+    "seen": 1792999418.2301342,
+    "ast_hash": "8817eb4d8144a416834699a325e3b0ab",
+    "semantic_hash": ""
+  },
+  ".claude/agents/qa.md": {
+    "mtime": 1792994532.1379812,
+    "seen": 1792999418.2301347,
+    "ast_hash": "118aac02338abcdc550e06c6f05b5878",
+    "semantic_hash": ""
+  },
+  ".claude/skills/architect/SKILL.md": {
+    "mtime": 1792994440.1893103,
+    "seen": 1792999418.2301354,
+    "ast_hash": "bf4731e146d7dd379894fed13f28521e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/code-reviewer/SKILL.md": {
+    "mtime": 1792994501.0994868,
+    "seen": 1792999418.2301364,
+    "ast_hash": "3d712639349f25eeca2197089cda13c4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/csharp-expert/SKILL.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2301373,
+    "ast_hash": "c7f2ef7c462b2ab5464cd798d657c23e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/csharp-expert/references/dotnet-skills-marketplace.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2301424,
+    "ast_hash": "cfb52ad28a44b13c86290314ed543dab",
+    "semantic_hash": ""
+  },
+  ".claude/skills/csharp-refactoring/SKILL.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2301435,
+    "ast_hash": "65ff8cabe4218b05143c761c088d8c90",
+    "semantic_hash": ""
+  },
+  ".claude/skills/csharp-refactoring/references/operation-catalog.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2301445,
+    "ast_hash": "9a3b96da8bb253181000cdbcd30f00bb",
+    "semantic_hash": ""
+  },
+  ".claude/skills/developer/SKILL.md": {
+    "mtime": 1792994736.5227077,
+    "seen": 1792999418.2301455,
+    "ast_hash": "bb0134db11ee19cb0cb5fcb12bbc9aef",
+    "semantic_hash": ""
+  },
+  ".claude/skills/end-user/SKILL.md": {
+    "mtime": 1792994501.1802638,
+    "seen": 1792999418.2301466,
+    "ast_hash": "367b5445b3a77562adc37c32ad5fcc34",
+    "semantic_hash": ""
+  },
+  ".claude/skills/finish-story/SKILL.md": {
+    "mtime": 1792994744.8484993,
+    "seen": 1792999418.2302148,
+    "ast_hash": "31ca161884187818b280fb0107459042",
+    "semantic_hash": ""
+  },
+  ".claude/skills/kanban/SKILL.md": {
+    "mtime": 1792994408.6845524,
+    "seen": 1792999418.230216,
+    "ast_hash": "9b869a80a3fb95d70cd39dfb57d850e1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/SKILL.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302165,
+    "ast_hash": "dfa19342a145629a109317160edceba6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/antipatterns/additional-antipatterns.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302172,
+    "ast_hash": "6cdf98d367a55352a3e42c3500a78a4d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/antipatterns/incremental-build-inputs-outputs.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.230218,
+    "ast_hash": "682aef38b0ca7b98e90b02bc642df659",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/antipatterns/private-assets.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302184,
+    "ast_hash": "f966f76312fa2ee25211526de5d4b4e2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/binlog-failure-analysis.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302194,
+    "ast_hash": "32b91a21a0f86d87a8c09a1dddb6ae17",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/binlog-generation.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.23022,
+    "ast_hash": "d5659f19ba2d6b09006cdfc84ff581d6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/build-perf-baseline.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302208,
+    "ast_hash": "8ec95891a2ab1e9a83b7b73a7d4bfa88",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/build-perf-diagnostics.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302217,
+    "ast_hash": "5e4ed291081443270bc4af96aa2c952d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/copy-to-output-directory.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302222,
+    "ast_hash": "02f6460c7222145daebc04c37024e9df",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/eval-performance.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302234,
+    "ast_hash": "cbdd35a8c8e501a8a46079271466d3dd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/extension-points.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302241,
+    "ast_hash": "1871b2cc5a1a56d321d75830cd0152c9",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/incremental-build.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.230225,
+    "ast_hash": "84519c9c6e974fb992a2a51944bebf3c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/msbuild/references/msbuild-antipatterns.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302258,
+    "ast_hash": "bc417b085344a220a222e13b1b7e234b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/product-owner/SKILL.md": {
+    "mtime": 1792994584.2869468,
+    "seen": 1792999418.2302268,
+    "ast_hash": "fd39550d290aefb615f11fc4abaa1197",
+    "semantic_hash": ""
+  },
+  ".claude/skills/qa/SKILL.md": {
+    "mtime": 1792994501.0124428,
+    "seen": 1792999418.2302275,
+    "ast_hash": "fb73b9d0ccd88bd74f9dc6b2b1c05a5a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/setup-local-sdk/SKILL.md": {
+    "mtime": 1792472307.0,
+    "seen": 1792999418.2302282,
+    "ast_hash": "b43a0afb0ac99b6f64cbe9cedb617ad6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/start-story/SKILL.md": {
+    "mtime": 1792994590.2151957,
+    "seen": 1792999418.230229,
+    "ast_hash": "19ba4ae8b931904c463322cdd7de781c",
+    "semantic_hash": ""
+  },
+  ".opencode/agents/architect.md": {
+    "mtime": 1792994532.138296,
+    "seen": 1792999418.2302313,
+    "ast_hash": "a8e534e2a1ac3eb7593bd42fe170c88a",
+    "semantic_hash": ""
+  },
+  ".opencode/agents/code-reviewer.md": {
+    "mtime": 1792994532.1381338,
+    "seen": 1792999418.230232,
+    "ast_hash": "895e358341c4ff63570488cc03ff991d",
+    "semantic_hash": ""
+  },
+  ".opencode/agents/end-user.md": {
+    "mtime": 1792994532.1383405,
+    "seen": 1792999418.2302327,
+    "ast_hash": "e517d3c07ddebfbdf4e44c38ffcbf518",
+    "semantic_hash": ""
+  },
+  ".opencode/agents/product-owner.md": {
+    "mtime": 1792994584.2896438,
+    "seen": 1792999418.2302334,
+    "ast_hash": "3ded9605748ff62da9a3a0d0462f78be",
+    "semantic_hash": ""
+  },
+  ".opencode/agents/qa.md": {
+    "mtime": 1792994539.2275472,
+    "seen": 1792999418.2302341,
+    "ast_hash": "4b421b27a01db7717ae07a938dd22228",
+    "semantic_hash": ""
+  },
+  ".opencode/commands/end-user.md": {
+    "mtime": 1792994783.770996,
+    "seen": 1792999418.2302349,
+    "ast_hash": "b3e86661985872e58e49bba5b4a5a764",
+    "semantic_hash": ""
+  },
+  ".opencode/commands/finish-story.md": {
+    "mtime": 1792994783.7708282,
+    "seen": 1792999418.2302353,
+    "ast_hash": "702953566eceeddb045a73d330afc134",
+    "semantic_hash": ""
+  },
+  ".opencode/commands/product-owner.md": {
+    "mtime": 1792994783.7705119,
+    "seen": 1792999418.230236,
+    "ast_hash": "c753ddfd0dd7c6383ab8a3d2bc36f3a8",
+    "semantic_hash": ""
+  },
+  ".opencode/commands/start-story.md": {
+    "mtime": 1792994783.7711217,
+    "seen": 1792999418.2302368,
+    "ast_hash": "082a547cf0c7bcedcd8c82f316376f9e",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1792994806.321729,
+    "seen": 1792999418.2302375,
+    "ast_hash": "3b2b2c531d0781ed72de14e5885eca84",
+    "semantic_hash": ""
+  },
+  "kanban/blocked/gs_06_independent-result-report-acquisition.md": {
+    "mtime": 1792998701.594972,
+    "seen": 1792999418.2311862,
+    "ast_hash": "434b15a195178261832437002828000d",
+    "semantic_hash": ""
+  },
+  "kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md": {
+    "mtime": 1792998701.6144505,
+    "seen": 1792999418.2311893,
+    "ast_hash": "573133c9953aa518774c5202d7f98b2a",
+    "semantic_hash": ""
+  },
+  "kanban/blocked/gs_11_second-nbr3-team-witness.md": {
+    "mtime": 1792998701.6564207,
+    "seen": 1792999418.2311902,
+    "ast_hash": "ec0a38b5934b42d0acf7efea41d5ca72",
+    "semantic_hash": ""
+  },
+  "kanban/blocked/gs_12_omit-from-teamscore-witness.md": {
+    "mtime": 1792998701.6569688,
+    "seen": 1792999418.2311924,
+    "ast_hash": "0d06be20d45aaca2492ad0d9b009a42b",
+    "semantic_hash": ""
+  },
+  "kanban/blocked/gs_13_jerilderie-2010-tape-witness.md": {
+    "mtime": 1792994758.28103,
+    "seen": 1792999418.2311947,
+    "ast_hash": "ef9086fb30e9cc55432cc3c30780c8a2",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/ui_task-round-entries-read.md": {
+    "mtime": 1792999073.0694532,
+    "seen": 1792999418.2330773,
+    "ast_hash": "003c0b0bde5cba3f4d4fd9687ea613b6",
     "semantic_hash": ""
   }
 }

@@ -126,6 +126,9 @@ public static class CommandPolicyTable
         [typeof(GetTeamRosters)] = new AuthenticatedPolicy(),
         [typeof(FindEntries)] = new AuthenticatedPolicy(),
         [typeof(GetEntry)] = new AuthenticatedPolicy(),
+        // ui_task-round-entries-read.md WI-3: the authenticated-by-default
+        // query policy, like GetEntry — the same views, batched.
+        [typeof(GetTaskRoundEntries)] = new AuthenticatedPolicy(),
         // Security review 2026-09-16, D4 deviation: the roster carries every
         // pilot's contact details and roles — organiser-only.
         [typeof(FindPeople)] = new OrganiserPolicy(),

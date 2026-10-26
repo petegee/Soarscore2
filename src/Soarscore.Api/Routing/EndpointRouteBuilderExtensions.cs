@@ -155,6 +155,10 @@ internal static class EndpointRouteBuilderExtensions
         // a caller fault, so 502 rather than the 400 default bucket.
         "auth.signIn.identityLookupFailed" => StatusCodes.Status502BadGateway,
         "auth.policyMissing" => StatusCodes.Status500InternalServerError,
+        // ui_task-round-entries-read.md D5: an Entry the Competition cannot
+        // place is a data defect, not the caller's fault — 500 like
+        // auth.policyMissing, never the 400 default.
+        "taskRoundEntries.inconsistent" => StatusCodes.Status500InternalServerError,
         "eventStore.streamAlreadyExists" => StatusCodes.Status409Conflict,
         "eventStore.concurrencyConflict" => StatusCodes.Status409Conflict,
         "eventStore.uniqueConstraintViolation" => StatusCodes.Status409Conflict,

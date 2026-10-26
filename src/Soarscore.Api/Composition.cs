@@ -190,6 +190,7 @@ internal static class Composition
         builder.Services.AddScoped<ICommandHandler<RecordEntryPenalty, EntryId>, RecordEntryPenaltyHandler>();
         builder.Services.AddScoped<IQueryHandler<FindEntries, IReadOnlyList<EntrySummary>>, FindEntriesHandler>();
         builder.Services.AddScoped<IQueryHandler<GetEntry, EntryView>, GetEntryHandler>();
+        builder.Services.AddScoped<IQueryHandler<GetTaskRoundEntries, IReadOnlyList<EntryView>>, GetTaskRoundEntriesHandler>();
 
         // pilot-groups.md WI-7 — an organiser's pilot-group working sets:
         // five commands plus the picker-list and single-group queries.
