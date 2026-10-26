@@ -1,4 +1,4 @@
-// GetTaskRoundEntries — kanban/in-progress/ui_task-round-entries-read.md WI-2.
+// GetTaskRoundEntries — kanban/completed/ui_task-round-entries-read.md WI-2.
 //
 // Every Entry of one task-round in GET /entry's EntryView shape, in one read:
 // the Score area's task-round page polls this instead of /entries plus one
@@ -9,8 +9,8 @@
 // A filter that matches nothing is an empty list, never a not-found (D4) —
 // so the Competition is loaded only once the index has returned an Entry.
 // The result is in a total, stable order (D5): group Ordinal, competitor
-// number, ReflightRole, EntryId. An Entry whose Competition, task-round,
-// group or competitor cannot be resolved is a data defect:
+// number, ReflightRole, EntryId. An Entry whose stream, Competition,
+// task-round, group or competitor cannot be resolved is a data defect:
 // taskRoundEntries.inconsistent, never a guessed order.
 
 using System.Globalization;
@@ -67,12 +67,21 @@ public sealed class GetTaskRoundEntriesHandler(IEventStore eventStore, IEntryQue
         var keyed = new List<(int GroupOrdinal, int CompetitorNumber, EntryView View)>(summaries.Count);
         var defects = new List<Defect>();
 
-        foreach (var summary in summaries)
+        foreach (var summaryId in summaries.Select(s => s.Id))
         {
-            var loaded = await EntryLoader.LoadAsync(eventStore, summary.Id, cancellationToken);
+            var loaded = await EntryLoader.LoadAsync(eventStore, summaryId, cancellationToken);
             if (loaded.IsFailure)
             {
-                return Result<IReadOnlyList<EntryView>>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
+                if (loaded.Code != EntryNotFoundCode)
+                {
+                    return Result<IReadOnlyList<EntryView>>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
+                }
+
+                // An index row with no stream is the same index/stream defect
+                // as a missing Competition — never entry.notFound's 404 on a
+                // filter route.
+                defects.Add(Defect(summaryId, "its stream is empty"));
+                continue;
             }
 
             var entry = loaded.Value.Entry;
@@ -118,6 +127,8 @@ public sealed class GetTaskRoundEntriesHandler(IEventStore eventStore, IEntryQue
     }
 
     private const string CompetitionNotFoundCode = "competition.notFound";
+
+    private const string EntryNotFoundCode = "entry.notFound";
 
     private static Defect Defect(EntryId entryId, string problem) =>
         new(InconsistentCode, $"entries/{entryId}", $"Entry {entryId}: {problem}.");

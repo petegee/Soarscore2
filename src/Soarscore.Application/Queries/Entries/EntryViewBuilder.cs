@@ -1,6 +1,6 @@
 // The one Entry -> EntryView projection, shared by GET /entry and
 // GET /task-round-entries so both build the view one way
-// (kanban/in-progress/ui_task-round-entries-read.md WI-1). Moved out of
+// (kanban/completed/ui_task-round-entries-read.md WI-1). Moved out of
 // GetEntryHandler unchanged.
 //
 // Per-measurement fields follow the settled decisions: value is the

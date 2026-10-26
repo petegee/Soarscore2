@@ -527,9 +527,9 @@ entry stream — version, name, human summary;
 <td><code>/task-round-entries</code></td>
 <td>Every entry of one task-round with its flights and measurements
 (value, original, instrument, amendments) and any annulment, in one
-consistent read: competitionRef, phaseOrdinal, roundOrdinal,
+call: competitionRef, phaseOrdinal, roundOrdinal,
 taskRoundOrdinal, optional groupRef. Ordered by group, then competitor
-number, then reflight role. A coordinate or group that matches nothing
+number, then reflight role, then entry id. A coordinate or group that matches nothing
 returns <strong>200</strong> <code>[]</code> — unlike
 <code>/task-round-result</code>, which refuses it (404 for an unknown
 competition, 400 for an unknown phase, round, task-round or
@@ -649,8 +649,8 @@ work around it; report it.</td>
 <td><code>taskRoundEntries.inconsistent</code></td>
 <td><strong>500</strong></td>
 <td>A data-defect alarm: <code>/task-round-entries</code> found an entry
-its competition cannot place (no such group in its task-round, or no
-such competitor). <code>extensions.defects</code> names each entry. Not
+its competition cannot place (no stream, no such group in its
+task-round, or no such competitor). <code>extensions.defects</code> names each entry. Not
 a fault in your request — report it.</td>
 </tr>
 <tr>

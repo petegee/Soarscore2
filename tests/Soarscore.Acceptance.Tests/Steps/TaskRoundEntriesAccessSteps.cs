@@ -1,4 +1,4 @@
-// kanban/in-progress/ui_task-round-entries-read.md — the access half of
+// kanban/completed/ui_task-round-entries-read.md — the access half of
 // Features/CapturingAScore.feature's task-round read: anyone signed in may
 // read a task-round's entries (the authenticated-by-default query policy, like
 // GET /entry); an anonymous caller may not. Driven over real HTTP against the

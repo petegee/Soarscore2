@@ -1,4 +1,4 @@
-// kanban/in-progress/ui_task-round-entries-read.md — the Test plan's unit
+// kanban/completed/ui_task-round-entries-read.md — the Test plan's unit
 // test (D5, corrected 2026-10-26): an Entry the Competition cannot place is a
 // data defect. The read fails with taskRoundEntries.inconsistent, carrying a
 // Defect that names the EntryId and the missing ref — never a partial list,

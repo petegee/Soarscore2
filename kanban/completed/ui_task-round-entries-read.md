@@ -25,6 +25,10 @@ a minute from each phone. Every Scorer at the field may have the page open. The
 UI can't cache what it captured to cut the reads, because its law 7 makes the
 server the source of truth. Separate reads can also straddle a capture, but one
 read is one consistent snapshot.
+*(Corrected 2026-10-27, finish-story review, owner-approved:)* the read is one
+call, not one snapshot. The handler reads the index, the Competition and each
+stream in separate sessions, so a capture committed mid-read can show on some
+Entries and not others. A true snapshot is recorded in `kanban/tech-debt.md`.
 
 Nothing is broken at club scale. This matters before a large event, when many
 phones poll at once (the scale ceiling is ≤ ~65 pilots, `AGENTS.md`).

@@ -121,7 +121,7 @@ Feature: Capturing a score
     And the scorer opens flight 2 again
     Then the second open is refused as a duplicated launch
 
-  # kanban/in-progress/ui_task-round-entries-read.md — the Score area's
+  # kanban/completed/ui_task-round-entries-read.md — the Score area's
   # task-round page reads every Entry of a task-round, with its flights, in
   # one call instead of one call per Entry.
 

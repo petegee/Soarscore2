@@ -1,4 +1,4 @@
-// kanban/in-progress/ui_task-round-entries-read.md — the Test plan's
+// kanban/completed/ui_task-round-entries-read.md — the Test plan's
 // store-backed case (corrected 2026-10-26: handler-level, not HTTP-shaped —
 // this project does not reference the Api). A task-round is written through
 // the real write handlers into the real store, then GetTaskRoundEntriesHandler

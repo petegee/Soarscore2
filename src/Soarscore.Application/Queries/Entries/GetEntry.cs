@@ -4,7 +4,7 @@
 // [AsParameters], EntryId.Parse above).
 //
 // The Entry -> EntryView projection lives in EntryViewBuilder, shared with
-// GetTaskRoundEntries (kanban/in-progress/ui_task-round-entries-read.md WI-1).
+// GetTaskRoundEntries (kanban/completed/ui_task-round-entries-read.md WI-1).
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Entries;

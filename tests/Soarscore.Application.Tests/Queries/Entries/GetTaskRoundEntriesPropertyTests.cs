@@ -1,4 +1,4 @@
-// kanban/in-progress/ui_task-round-entries-read.md — the Test plan's seven
+// kanban/completed/ui_task-round-entries-read.md — the Test plan's seven
 // named invariants for GetTaskRoundEntries, as CsCheck properties driven
 // through the real handler over FakeEventStore + FakeEntryQuery (no store, no
 // HTTP):

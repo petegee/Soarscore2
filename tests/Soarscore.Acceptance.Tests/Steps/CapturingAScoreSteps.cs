@@ -445,7 +445,7 @@ public sealed class CapturingAScoreSteps
 
     // ------------------------------------- the task-round read (one call)
     //
-    // kanban/in-progress/ui_task-round-entries-read.md. Every read goes over
+    // kanban/completed/ui_task-round-entries-read.md. Every read goes over
     // real HTTP to GET /task-round-entries and is compared with what the
     // scorer captured and with GET /entry for the same Entry.
 

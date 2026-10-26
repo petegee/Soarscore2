@@ -214,3 +214,12 @@ the discharging story and git history are the record.
   (widen-audit-endpoint-to-person-and-class-streams) have no route-level/acceptance test of the
   `includePayload` query-string binding, no unit test of the summariser branches beyond
   `RoleGranted`/`ClassDefinitionRetired`, and `wwwroot/integrators-guide.html` does not mention them.
+- [ ] `/task-round-entries` is one call, not one snapshot. `GetTaskRoundEntriesHandler`
+  (`src/Soarscore.Application/Queries/Entries/GetTaskRoundEntries.cs`) reads
+  `entry_index`, the Competition and each Entry stream (up to ~65) one at a
+  time, each in its own store session, so a capture that commits mid-read can
+  show on some Entries and not others. A true snapshot needs a port change
+  (one session or transaction across the reads). Before a large event, also
+  measure the load of many phones polling it every 15 s; parallel stream reads
+  or one session are the levers. (`kanban/completed/ui_task-round-entries-read.md`
+  finish-story review.)
