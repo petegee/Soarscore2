@@ -43,7 +43,9 @@ must follow the rules. Today a pilot with two equal safety infractions in one
 attempt loses double. In F3K that is 200 instead of 100, which changes totals
 and can change places, in five seed classes including two NZ ones.
 
-## Decisions (proposed — owner to confirm)
+## Decisions (owner, 2026-10-27)
+
+D1–D3 approved by the owner as written below.
 
 - **D1 — Which tied penalty survives.** The first in the class definition's
   declaration order. This keeps the result deterministic and independent of
@@ -55,8 +57,7 @@ and can change places, in five seed classes including two NZ ones.
   single-penalty clause is a reading, not something the rule states. The seed
   already reads it that way; this story doesn't revisit it. The fix does change
   F3J's object + space-not-left case from 600 to 300, which is what that reading
-  means. **Owner: confirm, or say the reading should change** (that would be a
-  separate seed story).
+  means. The owner confirmed the reading stands.
 - **D3 — Scope stays per Entry.** The rules say "per flight attempt". The engine
   applies exclusion per Entry, because a recorded penalty carries no flight
   coordinate (`Shared.cs:41`, `ScoringService.cs:789-793` groups Flight- and
