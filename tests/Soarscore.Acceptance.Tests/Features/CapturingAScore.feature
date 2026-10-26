@@ -120,3 +120,66 @@ Feature: Capturing a score
     And the scorer opens flight 2
     And the scorer opens flight 2 again
     Then the second open is refused as a duplicated launch
+
+  # kanban/in-progress/ui_task-round-entries-read.md — the Score area's
+  # task-round page reads every Entry of a task-round, with its flights, in
+  # one call instead of one call per Entry.
+
+  Scenario: A scorer sees every pilot's flights in the task-round in one read
+    Given a published F5J class definition
+    And a competition adopting it with 12 registered competitors
+    And a drawn preliminary phase of 3 rounds
+    When the scorer records a flight time for every competitor drawn in round 1
+    And the scorer records a flight time for every competitor drawn in round 2
+    And the scorer reads the entries of round 1's task-round
+    Then the read holds every entry of round 1 and nothing from round 2
+    And each pilot's entry shows the flight time captured for them
+    And each entry reads exactly as the single-entry read shows it
+    And the entries come in group order, then competitor number
+    And the read of round 3's task-round is an empty list
+
+  Scenario: A corrected flight time shows its correction in the task-round read
+    Given a published F5J class definition
+    And a competition adopting it with 6 registered competitors
+    And a drawn preliminary phase of 1 round
+    When the scorer records a full F5J flight for competitor 1 with a flight time of 4120 seconds
+    And the scorer corrects the flight time to 412 seconds
+    And the scorer records a full F5J flight for competitor 2 with a flight time of 500 seconds
+    And the scorer reads the entries of round 1's task-round
+    Then competitor 1's flight time reads 412 in the task-round read, with the original 4120 and the correction beside it
+    And each entry reads exactly as the single-entry read shows it
+
+  Scenario: An annulled entry still appears in the task-round read
+    Given a published F5J class definition
+    And a competition adopting it with 6 registered competitors
+    And a drawn preliminary phase of 1 round
+    When the scorer opens an entry for competitor 3 in round 1, group 1
+    And the scorer opens a flight
+    And the scorer captures flightTime of 412 seconds
+    And the jury annuls the entry for a recorded reason
+    And the scorer opens an entry for competitor 4 in round 1, group 1
+    And the scorer reads the entries of round 1's task-round
+    Then the task-round read holds 2 entries
+    And competitor 3's entry in the task-round read carries the recorded annulment and still holds its flight time of 412
+
+  Scenario: A scorer reads only their own group's entries
+    Given a published F5J class definition
+    And a competition adopting it with 12 registered competitors
+    And a drawn preliminary phase of 1 round
+    When the scorer records a flight time for every competitor drawn in round 1
+    And the scorer reads the entries of round 1's task-round for group 2
+    Then the read holds exactly group 2's entries, in competitor number order
+    And reading round 1's task-round for a group the competition does not have is an empty list
+
+  Scenario: Anyone signed in may read a task-round's entries; an anonymous caller may not
+    Given Pete has signed in
+    And FieldRig has signed in
+    And an F5J competition Pete created with 2 registered competitors
+    And the organiser drew a preliminary phase of 2 rounds and accepted it
+    And an entry opened for competitor 1 in round 1, group 1 with its first flight open
+    When Tama reads the entries of round 1's task-round
+    Then the read returns that entry
+    When FieldRig reads the entries of round 1's task-round
+    Then the read returns that entry
+    When an anonymous caller reads the entries of round 1's task-round
+    Then the read is refused as not signed in

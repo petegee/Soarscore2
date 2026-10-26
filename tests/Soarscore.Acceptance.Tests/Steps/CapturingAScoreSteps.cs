@@ -51,6 +51,12 @@ public sealed class CapturingAScoreSteps
     // Populated by the refused-penalty scenario's When step, read by its Then.
     private HttpResponseMessage? rawResponse;
 
+    // ui_task-round-entries-read.md: what the "every competitor drawn" step
+    // recorded, keyed by EntryId — the round, group and flight time each
+    // Entry must read back with — and the task-round read under test.
+    private readonly Dictionary<EntryId, (int Round, GroupId Group, CompetitorId Competitor, int FlightTime)> recorded = [];
+    private HttpResponseMessage? taskRoundRead;
+
     // ---------------------------------------------------------------- Given
 
     [Given("^a published (.+) class definition$")]
@@ -435,6 +441,199 @@ public sealed class CapturingAScoreSteps
     {
         this.rawResponse!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
         (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("openFlight.duplicateSequence");
+    }
+
+    // ------------------------------------- the task-round read (one call)
+    //
+    // kanban/in-progress/ui_task-round-entries-read.md. Every read goes over
+    // real HTTP to GET /task-round-entries and is compared with what the
+    // scorer captured and with GET /entry for the same Entry.
+
+    [When(@"^the scorer records a flight time for every competitor drawn in round (\d+)$")]
+    public async Task WhenTheScorerRecordsAFlightTimeForEveryCompetitorDrawnInRound(int roundOrdinal)
+    {
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var taskRound = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal).TaskRounds.Single();
+
+        foreach (var group in taskRound.Groups)
+        {
+            foreach (var competitorRef in group.CompetitorRefs)
+            {
+                // A distinct time per pilot and round, so a read that mixed
+                // two pilots' flights up could not pass.
+                var flightTime = (roundOrdinal * 100) + 200 + this.competitors.IndexOf(competitorRef);
+                this.entryId = await ApiClient.PostCommandAsync<EntryId>(
+                    Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, group.Id, competitorRef));
+                await WhenTheScorerOpensAFlight();
+                await WhenTheScorerCapturesFlightTimeOfSeconds(flightTime);
+                this.recorded[this.entryId] = (roundOrdinal, group.Id, competitorRef, flightTime);
+            }
+        }
+    }
+
+    [When(@"^the scorer reads the entries of round (\d+)'s task-round$")]
+    public async Task WhenTheScorerReadsTheEntriesOfRoundsTaskRound(int roundOrdinal)
+    {
+        this.taskRoundRead = await GetTaskRoundEntriesRawAsync(roundOrdinal, null);
+    }
+
+    [When(@"^the scorer reads the entries of round (\d+)'s task-round for group (\d+)$")]
+    public async Task WhenTheScorerReadsTheEntriesOfRoundsTaskRoundForGroup(int roundOrdinal, int groupOrdinal)
+    {
+        this.taskRoundRead = await GetTaskRoundEntriesRawAsync(roundOrdinal, await ResolveGroupIdAsync(roundOrdinal, groupOrdinal));
+    }
+
+    [Then(@"^the read holds every entry of round (\d+) and nothing from round (\d+)$")]
+    public async Task ThenTheReadHoldsEveryEntryOfRoundAndNothingFromRound(int roundOrdinal, int otherRoundOrdinal)
+    {
+        var entries = await TaskRoundEntriesAsync();
+
+        this.recorded.Values.Should().Contain(r => r.Round == otherRoundOrdinal, "the other round must have entries for this to mean anything");
+        entries.Select(e => e.Id).Should().BeEquivalentTo(
+            this.recorded.Where(r => r.Value.Round == roundOrdinal).Select(r => r.Key),
+            "one read returns every entry of the task-round, each exactly once");
+        entries.Should().OnlyContain(e => e.RoundOrdinal == roundOrdinal && e.CompetitionRef == this.competitionId);
+    }
+
+    [Then("^each pilot's entry shows the flight time captured for them$")]
+    public async Task ThenEachPilotsEntryShowsTheFlightTimeCapturedForThem()
+    {
+        foreach (var entry in await TaskRoundEntriesAsync())
+        {
+            var expected = this.recorded[entry.Id];
+            entry.CompetitorRef.Should().Be(expected.Competitor);
+            entry.GroupRef.Should().Be(expected.Group);
+            entry.Flights.Should().ContainSingle()
+                .Which.Measurements.Should().ContainSingle(m => m.Metric == "flightTime")
+                .Which.Value.Should().Be(MeasuredValue.Of(expected.FlightTime));
+        }
+    }
+
+    [Then("^each entry reads exactly as the single-entry read shows it$")]
+    public async Task ThenEachEntryReadsExactlyAsTheSingleEntryReadShowsIt()
+    {
+        var entries = await TaskRoundEntriesAsync();
+        entries.Should().NotBeEmpty();
+
+        foreach (var entry in entries)
+        {
+            var single = await ApiClient.GetAsync<EntryView>(Client, new Uri($"/entry?id={entry.Id.Value}", UriKind.RelativeOrAbsolute));
+            entry.Should().BeEquivalentTo(single, o => o.ComparingRecordsByMembers().WithStrictOrdering());
+        }
+    }
+
+    [Then("^the entries come in group order, then competitor number$")]
+    public async Task ThenTheEntriesComeInGroupOrderThenCompetitorNumber()
+    {
+        var entries = await TaskRoundEntriesAsync();
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var groupOrdinals = view.Competition.Phases.SelectMany(p => p.Rounds).SelectMany(r => r.TaskRounds)
+            .SelectMany(t => t.Groups).ToDictionary(g => g.Id, g => g.Ordinal);
+        var numbers = view.Competition.Competitors.ToDictionary(c => c.Id, c => c.CompetitorNumber);
+
+        entries.Select(e => e.GroupRef).Distinct().Should().HaveCountGreaterThan(1, "the order is only visible across several groups");
+        entries.Select(e => e.Id).Should().Equal(
+            entries
+                .OrderBy(e => groupOrdinals[e.GroupRef])
+                .ThenBy(e => numbers[e.CompetitorRef])
+                .ThenBy(e => (int)e.Role)
+                .ThenBy(e => e.Id.Value)
+                .Select(e => e.Id),
+            "a phone's list must never reshuffle between polls");
+    }
+
+    [Then(@"^the read of round (\d+)'s task-round is an empty list$")]
+    public async Task ThenTheReadOfRoundsTaskRoundIsAnEmptyList(int roundOrdinal)
+    {
+        await ShouldBeAnEmptyListAsync(await GetTaskRoundEntriesRawAsync(roundOrdinal, null));
+    }
+
+    [Then(@"^competitor (\d+)'s flight time reads (\d+) in the task-round read, with the original (\d+) and the correction beside it$")]
+    public async Task ThenCompetitorsFlightTimeReadsInTheTaskRoundReadWithTheOriginalAndTheCorrection(
+        int competitorOrdinal, int corrected, int original)
+    {
+        var entry = (await TaskRoundEntriesAsync()).Should()
+            .ContainSingle(e => e.CompetitorRef == this.competitors[competitorOrdinal - 1]).Subject;
+        var measurement = entry.Flights.Should().ContainSingle().Subject
+            .Measurements.Should().ContainSingle(m => m.Metric == "flightTime").Subject;
+
+        measurement.Value.Should().Be(MeasuredValue.Of(corrected));
+        measurement.Original.Should().Be(MeasuredValue.Of(original));
+        var amendment = measurement.Amendments.Should().ContainSingle().Subject;
+        amendment.NewValue.Should().Be(MeasuredValue.Of(corrected));
+        amendment.Reason.Should().Be("mistyped the flight time");
+        amendment.By.Should().Be("the contest director");
+    }
+
+    [Then(@"^the task-round read holds (\d+) entries$")]
+    public async Task ThenTheTaskRoundReadHoldsEntries(int count)
+    {
+        (await TaskRoundEntriesAsync()).Should().HaveCount(count);
+    }
+
+    [Then(@"^competitor (\d+)'s entry in the task-round read carries the recorded annulment and still holds its flight time of (\d+)$")]
+    public async Task ThenCompetitorsEntryInTheTaskRoundReadCarriesTheRecordedAnnulment(int competitorOrdinal, int flightTime)
+    {
+        var entry = (await TaskRoundEntriesAsync()).Should()
+            .ContainSingle(e => e.CompetitorRef == this.competitors[competitorOrdinal - 1]).Subject;
+
+        entry.Annulment.Should().NotBeNull("an annulled entry is returned with its ruling, never filtered out");
+        entry.Annulment!.Reason.Should().Be("the competitor re-flew under protest");
+        entry.Annulment.By.Should().Be("the jury");
+        entry.Flights.Should().ContainSingle()
+            .Which.Measurements.Should().ContainSingle(m => m.Metric == "flightTime")
+            .Which.Value.Should().Be(MeasuredValue.Of(flightTime));
+    }
+
+    [Then(@"^the read holds exactly group (\d+)'s entries, in competitor number order$")]
+    public async Task ThenTheReadHoldsExactlyGroupsEntriesInCompetitorNumberOrder(int groupOrdinal)
+    {
+        var groupId = await ResolveGroupIdAsync(1, groupOrdinal);
+        var entries = await TaskRoundEntriesAsync();
+
+        entries.Select(e => e.Id).Should().BeEquivalentTo(
+            this.recorded.Where(r => r.Value.Round == 1 && r.Value.Group == groupId).Select(r => r.Key));
+        this.recorded.Values.Should().Contain(r => r.Group != groupId, "another group must have entries for the filter to mean anything");
+
+        var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var numbers = view.Competition.Competitors.ToDictionary(c => c.Id, c => c.CompetitorNumber);
+        entries.Select(e => numbers[e.CompetitorRef]).Should().BeInAscendingOrder();
+
+        // D6: the group read is the whole task-round's read, restricted.
+        var unfiltered = await ReadEntriesAsync(await GetTaskRoundEntriesRawAsync(1, null));
+        entries.Select(e => e.Id).Should().Equal(unfiltered.Where(e => e.GroupRef == groupId).Select(e => e.Id));
+    }
+
+    [Then(@"^reading round (\d+)'s task-round for a group the competition does not have is an empty list$")]
+    public async Task ThenReadingRoundsTaskRoundForAGroupTheCompetitionDoesNotHaveIsAnEmptyList(int roundOrdinal)
+    {
+        await ShouldBeAnEmptyListAsync(await GetTaskRoundEntriesRawAsync(roundOrdinal, GroupId.New()));
+    }
+
+    private async Task<HttpResponseMessage> GetTaskRoundEntriesRawAsync(int roundOrdinal, GroupId? groupId)
+    {
+        var url = $"/task-round-entries?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1"
+            + (groupId is { } g ? $"&groupRef={g.Value}" : string.Empty);
+        return await Client.GetAsync(new Uri(url, UriKind.RelativeOrAbsolute), TestContext.Current.CancellationToken);
+    }
+
+    private async Task<List<EntryView>> TaskRoundEntriesAsync() =>
+        await ReadEntriesAsync(this.taskRoundRead ?? throw new InvalidOperationException("No task-round read was made."));
+
+    private static async Task<List<EntryView>> ReadEntriesAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, body);
+        return System.Text.Json.JsonSerializer.Deserialize<List<EntryView>>(body, ApiClient.Options)!;
+    }
+
+    private static async Task ShouldBeAnEmptyListAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, "a filter that matches nothing is an empty list, not a refusal (D4): {0}", body);
+        using var document = System.Text.Json.JsonDocument.Parse(body);
+        document.RootElement.ValueKind.Should().Be(System.Text.Json.JsonValueKind.Array);
+        document.RootElement.GetArrayLength().Should().Be(0);
     }
 
     // --------------------------------------------------------------- helpers

@@ -30,6 +30,18 @@ public static class AuthApi
         return await AuthAcceptanceFixture.Client.PostAsJsonAsync(path, command, ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
     }
 
+    /// <summary>
+    /// The GET counterpart of <see cref="PostAnonymousAsync"/>
+    /// (ui_task-round-entries-read.md): a query with no bearer token at all,
+    /// for the scenarios proving a read is closed to anonymous callers.
+    /// </summary>
+    public static async Task<HttpResponseMessage> GetAnonymousAsync(string path)
+    {
+        await AuthAcceptanceFixture.EnsureInitializedAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.RelativeOrAbsolute));
+        return await AuthAcceptanceFixture.Client.SendAsync(request, Xunit.TestContext.Current.CancellationToken);
+    }
+
 
     public static async Task<HttpResponseMessage> GetAsync(string bearer, string url)
     {
