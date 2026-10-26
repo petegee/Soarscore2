@@ -1,6 +1,6 @@
 # Story — OmitFromTeamScore=true witness fixture
 
-**Status:** In-Progress (2026-10-04) · **Raised:** 2026-09-03 · **Started:** 2026-10-04
+**Started:** 2026-10-04 · **Raised:** 2026-09-03
 
 **Sequence:** GS 12/13 · Milestone 3: targeted team witnesses
 **Refined:** 2026-10-01 · **Renamed from:** `omit-from-teamscore-witness.md`.

@@ -1,25 +1,9 @@
 # Tech debt
 
-Residual technical debt identified or intentionally deferred while implementing a feature.
-See CLAUDE.md house-keeping rule 5.
+Residual technical debt identified or intentionally deferred while implementing a feature
+(AGENTS.md house-keeping rule 5). Open items only: delete an item when it is discharged —
+the discharging story and git history are the record.
 
-- [x] Repo-root finders fail in linked worktrees. Every corpus lookup walked up
-  from `AppContext.BaseDirectory` testing `Directory.Exists(<root>/.git)`, but a
-  worktree's `.git` is a *file* (gitdir pointer), so the walk ran past the
-  worktree root to `/` — the documented pre-existing baseline of 9
-  `CatalogueDrawPropertyTests` + 1 `SeedCorpusIngestionTests` failures (and 6
-  BDD `SeedDefinitionLoader` failures per store) whenever tests ran from any
-  linked worktree. Found again — this time as a hard blocker, not a baseline —
-  on `api-cors` (2026-09-14), the first story worked in a worktree by design.
-  **Discharged by `kanban/completed/cors-for-ndcscore-spa.md` WI-4**: all five
-  finders (`AcceptanceFixture.cs`, `SeedingTheClassCatalogueSteps.cs`,
-  `CatalogueDrawPropertyTests.cs`, `SeedCorpusIngestionTests.cs`,
-  `ClassCorpusSeederTests.cs`) plus `tools/Soarscore.SeedData/Program.cs`'s
-  `FindRepoRoot` now accept `.git` as file-or-directory; every suite passes
-  green from the worktree host, no baseline failures remain. The duplication
-  of the helper itself is still debt: one `FindSeedJsonDirectory` shared by
-  the test projects would prevent the next divergence — see the separate
-  checklist entry below.
 - [ ] `FindSeedJsonDirectory` is copy-pasted across five test/tool sites.
   Fixed for worktrees simultaneously by
   `kanban/completed/cors-for-ndcscore-spa.md` WI-4, but as five separate
@@ -28,32 +12,6 @@ See CLAUDE.md house-keeping rule 5.
   `SeedCorpusIngestionTests.cs`, `ClassCorpusSeederTests.cs`). Consolidate
   into one shared helper (e.g. in a common test-support package or the
   SeedData tool) the next time any of them needs changing.
-- [x] Duplicate `TaskRoundState` enums. Two public enums share the name with different
-  members: `Soarscore.Domain.Competitions` (`Competition.cs:105` — `Drawn`, `InProgress`,
-  `Complete`, `Annulled`) and `Soarscore.Domain.Scoring` (`PhaseAggregator.cs:34` —
-  `Complete`, `Annulled`). They compile because the namespaces differ. Identified while
-  planning `kanban/completed/capture-a-score-steel-thread-plan.md`; discharged by
-  `kanban/completed/scoring-steel-thread-plan.md` WI-3, exactly as predicted — the mapping is
-  lossy in one direction and the adapter filters, rather than collapsing the enums. The
-  conversion lives in `ScoringService.ScoreCompetition`
-  (`src/Soarscore.Domain/Scoring/ScoringService.cs`), one `Competitions.TaskRoundState`
-  → `Scoring.TaskRoundState` mapping per task-round, per finding 5's rule: a task-round
-  enters the walk only when at least one Entry exists for it (an unflown task-round is
-  omitted from `RoundData` entirely, never mapped to `Complete`); among task-rounds with
-  entries, the Competition side's `Annulled` maps to `Scoring.TaskRoundState.Annulled`
-  and everything else (`Drawn`, `InProgress`, `Complete`) maps to
-  `Scoring.TaskRoundState.Complete` — `Drawn`/`InProgress` are reachable inputs only
-  because nothing yet transitions a task-round to `Complete` on the Competition side
-  (`TaskRoundCompleted` has no decide function); the entries-present test is what
-  the leaderboard means "provisional, over rounds flown so far" instead of that.
-  **Superseded 2026-08-18 by `kanban/completed/task-round-lifecycle.md` WI-4**, which
-  gave `TaskRoundCompleted` a decide function and so made `Complete` a state the
-  mapping can actually receive. The catch-all `else` is gone: the switch is now total
-  over all four write-side states. `Drawn`/`InProgress` still map to
-  `Scoring.TaskRoundState.Complete`, but as the provisional leaderboard's deliberate
-  choice — score what has been captured so far — rather than as an artefact of an
-  unreachable event. The entries-present filter is unchanged and still carries the
-  "provisional, over rounds flown so far" meaning.
 - [ ] `Competition.OpenEntry`'s inline task walk vs. `TaskResolver`. WI-8
   (kanban/completed/capture-a-score-steel-thread-plan.md) extracted the
   phase→round→task-round→task traversal into
@@ -64,51 +22,6 @@ See CLAUDE.md house-keeping rule 5.
   `Competition.cs` while other work may have been in-flight against it.
   Repointing it would remove the last duplicate copy of this traversal, per
   the plan's own note that "there is no third copy... worth writing".
-- [x] WI-13's scenario 3 (`tests/Soarscore.Acceptance.Tests/Features/CapturingAScore.feature`,
-  "A launch before the working time is recorded, not refused") publishes a
-  hand-authored, single-task F3K-shaped `ClassDefinition`
-  (`Support/AcceptanceF3KShape.cs`) instead of the real corpus F3K
-  (`Corpus.All`, `10-f3k`, `SeedF3K.Definition`). The real F3K's own phases
-  are `CompositionKind.ChooseFromCatalogue` with more than one task, which
-  `Competition.DrawPhase` explicitly rejects
-  (`drawPhase.unsupportedRoundComposition`) — catalogue-choice rounds are
-  `capture-a-score-steel-thread-plan.md`'s own documented, out-of-scope gap
-  ("Still gated, and not by this thread: Catalogue-choice rounds... still the
-  only thing between F3K/F5K and a draw"), so the real corpus definition
-  cannot reach a drawn phase at all today. The stand-in reuses F3K's real
-  task-D numbers (10-minute fixed working time, 2 launches, flightTime
-  truncated to 0.1 s per F3K.7) restructured as the sole task on a
-  `FixedSequence` phase. Once catalogue-choice draws land, retarget this
-  scenario at the real corpus F3K and delete `AcceptanceF3KShape.cs`.
-  Discharged by `kanban/completed/catalogue-choice-draws-plan.md` WI-7: the
-  scenario now draws the real corpus F3K's preliminary phase naming task D
-  (and three other distinct tasks) for its four rounds via a Gherkin table,
-  and `AcceptanceF3KShape.cs` is deleted.
-- [x] Round-scoped `ParameterBinding`'s freeze rule is an approximation, not the
-  rule the plan actually wanted. `kanban/completed/per-round-parameter-bindings-plan.md`
-  decided (2026-08-16, user-confirmed) to freeze a round-scoped bind once the
-  target round's `TaskRound.State` leaves `Drawn` — the only signal available
-  inside `Competition`, which holds no live flight data
-  (`src/Soarscore.Domain/Competitions/Competition.cs`'s own design note). The
-  intent was "not after that round's first flight"; nothing today transitions a
-  `TaskRound` to `InProgress` on the first `Entry` opened against it (the same
-  gap the `TaskRoundState` tech-debt item above already names), so a
-  round-scoped rebind is still silently accepted for a round mid-flight, right
-  up until `TaskRoundCompleted`/`TaskRoundAnnulled` lands. Closing this
-  properly needs either a domain event marking a task-round `InProgress` on
-  first `Entry`, or a deliberate decision that the approximation is good
-  enough for a club-scale event.
-  **Discharged 2026-08-18 by `kanban/completed/task-round-lifecycle.md` WI-9**, and by
-  neither of those two routes. A `TaskRoundInProgress` event was considered and
-  rejected (that plan's decision 1: it would make `OpenEntryHandler` append to two
-  streams on the highest-volume write path, for a signal already derivable, that
-  nothing would read). Instead `Competition.BindParameter` takes a trailing
-  `bool roundHasEntries`, which `BindParameterHandler` resolves from `IEntryQuery` —
-  and only for a genuinely round-scoped bind, so the unscoped path takes no extra
-  query. The freeze is now `State != Drawn || roundHasEntries`, with a second defect
-  code `competition.parameter.roundInProgress` for the new half. The aggregate
-  boundary holds: `Competition` receives an already-resolved fact, exactly as it
-  receives an already-resolved `AdoptedRules`, and still holds no live flight data.
 - [ ] `FisherEventStore.ReadAllAsync` reads the whole log to return one page.
   `kanban/completed/multi-backend-deployment.md` WI-2. Fisher has no
   `QueryAllRawEvents()` — the LINQ-over-the-event-log surface Marten's
@@ -158,94 +71,6 @@ See CLAUDE.md house-keeping rule 5.
   on the NZ master, so stored config cannot prove scoring-time behaviour).
   Unify to the structured shape if any consumer ever needs machine-readable
   effective knobs corpus-wide.
-- [x] `FlightInterpreter.EvaluatePiecewise` scores below-origin bonus bands as
-  deductions. The walk integrates each band's rate over the UNSIGNED width of its
-  overlap with `[0, metric − origin]`, so a bonus on the below-origin side needs a
-  POSITIVE rate under the current engine. `SeedF5K.cs`'s `LaunchBands` therefore
-  mis-scores the FAI F5K launch bonus (`5.5.10.4`: "+0.5 points per meter bonus"
-  below the NLH) as a −0.5/m deduction: `Below(0, -0.5m)` at 10 m below the NLH
-  yields −5, and no test covers a below-origin launch (`FlightInterpreterTests`
-  exercises +15 m and exactly-at-NLH only). Found 2026-09-04 during the NZ NDC
-  seed work (`kanban/completed/nz-ndc-seed-classes.md`), which encodes
-  `SeedF5kNdc`'s symmetric NZ.7.8(hh)(ii)ands with positive below-origin rates —
-  correct under the evaluator as it is — and locks them in
-  `NzNdcSeedArithmeticTests`. Two fixes are possible: signed-width integration in
-  the engine (then `SeedF5K` is correct as written and `SeedF5kNdc`'s below bands
-  must flip sign) or flipping `SeedF5K`'s rate sign. Either way, write the failing
-  test first; the NZ arithmetic tests are the tripwire that catches whichever
-  convention moves.
-  **Discharged 2026-09-04 by
-  `kanban/completed/signed-width-piecewise-integration.md`**, by the signed-width
-  route. The drill found the notation doc had documented signed semantics all
-  along ("a negative rate over a negative portion is what makes a low launch a
-  bonus", `docs/competition-class-notation.md`) — the engine never implemented
-  it. `EvaluatePiecewise` now multiplies the accumulated rate × width by the
-  walk direction, `SeedF5K` is correct as written (no data change), and
-  `SeedF5kNdc`'s below bands flipped to negative rates with the NZ.7.8(hh)
-  table passing unchanged — the tripwire fired on exactly the bonus rows
-  between the engine fix and the seed flip, as designed. The failing-test-first
-  prescription was followed: the two new `FlightInterpreterTests` below-origin
-  cases went red before the engine change.
-- [x] `SeedF5K.cs` / `40-f5k.json` tasks A and D lack `RankByMetric = "flightTime"`.
-  `BestNFlights` with `targets: AnyOrder` ranks candidates by SCORE when
-  `RankByMetric` is null (Poker semantics, F3K.11.5) and by the named metric when
-  set (longest-flights semantics, F3K.11.8). GS pairs any-order targets with the
-  LONGEST flights (desc-time ↔ desc-target, proven cell-exact by WI-2's TPT
-  verification), so the seed's A ("1,2,3,4 in any order") and D ("3,3,4 in any
-  order") fall into the wrong pairing whenever a flight's height bonus/penalty
-  reorders it against the time ranking — witnessed on real data by
-  `f5k-ni-round-2` (R4G2 P102, R5G1 P82, R5G2 P102; 3 of 15 A/D rows, e.g. 516
-  vs GS 526). The fixture's authored `class-definition.json` was corrected at
-  WI-3 replay triage (`rankByMetric: flightTime` on A and D; the NZ seed
-  `85d-nz-f5k-ndc.json` already carries it for task A), but the FAI seed still
-  carries the gap — `SeedF5K.cs` TaskA/TaskD need `RankByMetric = "flightTime"`
-  and `40-f5k.json` regenerating, plus a domain test pinning desc-time pairing
-  on a score/time-reordered row.
-  **Discharged 2026-09-06.** `SeedF5K.cs` TaskA and TaskD now carry
-  `RankByMetric = "flightTime"` (D restates it because `with` replaces the
-  whole `Flights` object); `40-f5k.json` regenerated via the SeedData tool,
-  all four ADR-0002 integrity checks passing. Pinned by
-  `FlightSelectorTests.F5K_TaskA_any_order_targets_pair_by_longest_flight_not_best_score`,
-  written failing-first against the real seed Task A: a 240 s flight at
-  NLH+50 (score 110, below a clean 180 s flight's 180) selects and pairs
-  first under desc-time ranking (raw 465) but drops to third and takes the
-  120 target under the old score ranking (raw 345). Fast loop green (Domain
-  691, Application 276, Architecture 7, Infrastructure non-Storage 72); BDD
-  acceptance green on both stores (73/73 each).
-- [x] `FlightSelector`'s validWhen gate vs `FlightInterpreter`'s per-flight
-  zeroing — conflicting semantics, unwitnessed. `FlightInterpreter.Interpret`
-  zeroes a flight failing `flightValidWhen` but leaves it selected and counted
-  ("zero points for that flight only", 5.5.10.12 flight penalty b — the reading
-  `SeedF5K.cs` documents, with Task B's last flight staying last). But
-  `FlightSelector.SelectAndScore` step 4 re-evaluates `task.ValidWhen` over the
-  SELECTED flights and returns NoResult for the whole cell if ANY of them fails —
-  overriding the per-flight zeroing with an all-or-nothing gate. No corpus
-  fixture witnesses the difference yet (the F5K flight-zeroing flag OOF is never
-  true in `f5k-ni-round-2`; landedInPilotArea is a scored −10 term, not the
-  validWhen flag). Found 2026-09-04 during `kanban/completed/f5k-fixture-from-server-db.md`
-  WI-3. Decide which reading 5.5.10.12 means, align the two sites, and cover it
-  with a domain test before a fixture witnesses a zeroed flight.
-  **Discharged 2026-09-10.** 5.5.10.12 flight penalty b confirmed flight-scoped
-  from the verbatim rule text (the safety-penalty block's "zero (0) for the
-  round" wording scopes differently, adjacent in the same section); the
-  combination semantics decided once in the core over class data —
-  `FlightSelector.SelectAndScore` step 4 now judges `task.ValidWhen` over
-  countable selected flights only (countable = passed `flightValidWhen`), so a
-  zeroed flight never trips the task gate and a countable gate failure still
-  voids the cell; `ClampAndRecompute` re-applies the flight gate so a target
-  clamp cannot un-zero a zeroed flight. Single-gate behaviour byte-identical
-  (F3B-C/F3F still NoResult; the F3K late-landing LastFlight still Valid 0,
-  stays selected, predecessor not promoted). Pinned by eight pipeline tests in
-  `tests/Soarscore.Domain.Tests/FlightZeroingTaskGateTests.cs` (all pass).
-  Story, with the verbatim citation and the three recorded decisions:
-  `kanban/completed/flight-zeroing-vs-task-gate.md`. Fast loop green (Domain
-  783, Application 309, Architecture 7, Infrastructure non-Storage 76; the 10
-  residual failures are the documented pre-existing baseline — 9
-  `CatalogueDrawPropertyTests` + 1 `SeedCorpusIngestionTests` worktree
-  repo-root detection); BDD acceptance run on both stores (sqlite 80/6 of 86,
-  postgres 80/6 of 86 — the same six pre-existing worktree root-detection
-  failures in `SeedDefinitionLoader` on each, reproduced identical on the
-  stashed baseline, unrelated to the change).
 - [ ] Per-round F5K NLH parameter bindings — `ReplayDriver` binds parameters
   per-slug with fixture-specific data (f3j precedent); `f5k-ni-round-2` needed
   no binding only because all ten rounds share NLH 60 (the driver guards loudly
@@ -369,12 +194,6 @@ See CLAUDE.md house-keeping rule 5.
   generated from the OpenAPI document, so it drifts silently. Either regenerate
   it from `/openapi/v1.json` or delete the endpoint list and point at the
   served document — the point is that it must stop being a hand-kept copy.
-- [x] Analyser/style backlog. Meziantou, Sonar and Roslynator analysers were added
-  to `Directory.Build.props`; every rule that fired was either fixed and enforced,
-  declined with a reason, or locally suppressed with a justification — all recorded in
-  `.editorconfig`. Instance fields no longer carry a `_` prefix (`this.`-qualified);
-  `dotnet format --verify-no-changes` is clean. The one rule still parked is `MA0051`
-  — see the next entry.
 - [ ] 19 methods in `src/` exceed the 100-line `MA0051` limit. The analyser limit was
   raised from 60 to 100 (`.editorconfig`, decided 2026-10-21) and the rule is declined
   for `tests/`; these remain, held at `suggestion` so they do not block the build, until

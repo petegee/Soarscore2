@@ -1,6 +1,6 @@
 # Story — Bulk register from a pilot group
 
-**Status:** Backlog · **Raised:** 2026-10-17 (WI-9 of
+**Raised:** 2026-10-17 (WI-9 of
 `kanban/completed/pilot-groups.md`)
 
 ## What

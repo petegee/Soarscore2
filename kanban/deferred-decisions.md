@@ -10,6 +10,21 @@ here, carrying the reasoning across.
 
 Drained from `gap.md` (deleted 2026-08-16); decisions dated where the record has a date.
 
+**Contents** — read only the section you need:
+`sed -n '/^## Draw$/,/^## /p' kanban/deferred-decisions.md`
+
+- Event store
+- Draw
+- Task-round lifecycle and finalisation
+- Competition class model
+- GliderScore replay harness
+- Teams
+- Pilot groups
+- Score capture and corrections
+- Annulments and penalties
+- Authentication and authorisation
+- Decisions that have since been taken up
+
 ## Event store
 
 - **`IEventStore.ReadAllAsync` stays, and stays per-store.** **Decided 2026-08-16**
@@ -212,7 +227,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   catalogue comparison excludes the convention row — the physical tape has
   no 0 m mark; d==0 composition divergence asserted deterministically).
   Revisit with the tape-measure-scale story or
-  `kanban/in-progress/gs_13_jerilderie-2010-tape-witness.md`. Do not add an engine
+  `kanban/blocked/gs_13_jerilderie-2010-tape-witness.md`. Do not add an engine
   zero-branch, do not "fix" the tape-path first-band award at 0, and do not
   drop the convention row to reunify them.
 

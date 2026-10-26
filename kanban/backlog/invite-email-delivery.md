@@ -1,6 +1,6 @@
 # Story — Invite email delivery (organiser invite → email)
 
-**Status:** Backlog · **Raised:** 2026-09-16 (WI-11 of
+**Raised:** 2026-09-16 (WI-11 of
 `kanban/completed/authentication-and-authorisation.md`, decision D7)
 
 ## What

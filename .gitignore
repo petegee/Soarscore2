@@ -29,3 +29,6 @@ src/Soarscore.Api/appsettings.Development.json
 # Data Source=soarscore.db on first run
 src/Soarscore.Api/*.db
 src/Soarscore.Api/*.db-*
+
+# Red-phase test lock (build/test-lock.sh) — per working copy, never committed
+.test-lock

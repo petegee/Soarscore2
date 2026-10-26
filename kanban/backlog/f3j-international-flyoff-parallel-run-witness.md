@@ -1,6 +1,5 @@
 # Story stub - f3j-international-flyoff parallel-run witness
 
-**Status:** Backlog
 **Raised:** 2026-09-10 — from the `f3j-international` re-triage work: the
 fly-off phase is dormant on the 16-round fixture (the fly-off never draws), so
 the seed's phase-2 behaviour went unexercised; the mapping table's

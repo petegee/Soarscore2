@@ -1,6 +1,6 @@
 # Story — F5K 5.5.10.13 ii: launch altitude not recorded ⇒ re-flight entitlement
 
-**Status:** Backlog (raised 2026-09-22, corpus sweep of `kanban/completed/add-recorded-predicate.md` WI-4 item 4)
+**Raised:** 2026-09-22 (corpus sweep of `kanban/completed/add-recorded-predicate.md` WI-4 item 4)
 
 ## What
 

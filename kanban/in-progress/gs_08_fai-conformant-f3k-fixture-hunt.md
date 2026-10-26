@@ -1,6 +1,6 @@
 # Story — Source an FAI-conformant F3K fixture (seed-definition parallel-run witness)
 
-**Status:** In-Progress (2026-10-03) · **Refined:** 2026-10-01
+**Started:** 2026-10-03 · **Refined:** 2026-10-01
 **Sequence:** GS 08/13 · Milestone 3: targeted seed witnesses
 **Dependencies:** Semantic investigation/acquisition can start independently.
 Replay uses GS 02 complete-result and GS 03 exact-difference contracts, plus

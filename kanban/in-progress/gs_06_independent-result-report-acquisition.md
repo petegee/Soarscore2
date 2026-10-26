@@ -1,6 +1,6 @@
 # Story — Strengthen reconstructed GliderScore result oracles
 
-**Status:** In-Progress · **Raised:** 2026-10-01 · **Started:** 2026-10-04
+**Raised:** 2026-10-01 · **Started:** 2026-10-04
 **Sequence:** GS 06/13 · Milestone 2: independent result evidence
 **Dependencies:** Acquisition can start immediately; consume the richer oracle
 contract from `gs_02_complete-result-oracles.md` when incorporating reports.

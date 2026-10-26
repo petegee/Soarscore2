@@ -1,6 +1,6 @@
 # Story — Smaller items
 
-**Status:** Backlog — a holding list, not a thread · **Raised:** 2026-08-16
+A holding list, not a thread · **Raised:** 2026-08-16
 
 Items too small to be a story of their own. Take one opportunistically when a thread is
 already touching that file; none of them justifies a trip on its own. Drained from

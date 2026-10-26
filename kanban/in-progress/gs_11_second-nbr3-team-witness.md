@@ -1,6 +1,6 @@
 # Story — Curate the second Nbr=3 team-standings witness
 
-**Status:** In-Progress (2026-10-04) · **Raised:** 2026-09-07
+**Started:** 2026-10-04 · **Raised:** 2026-09-07
 
 **Sequence:** GS 11/13 · Milestone 3: targeted team witnesses
 **Refined:** 2026-10-01 · **Renamed from:** `second-nbr3-team-witness.md`.

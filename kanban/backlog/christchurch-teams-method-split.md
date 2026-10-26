@@ -1,6 +1,6 @@
 # Stub — christchurch teams method split (NbrForTeamScore≠3)
 
-**Status:** Backlog · **Raised:** 2026-10-03 (house rule 6 stub from
+**Raised:** 2026-10-03 (house rule 6 stub from
 `kanban/completed/gs_10_teams-grain-parallel-comparison.md` WI-4 — never
 silent scope growth)
 **Sequence:** unscheduled · after GS 10

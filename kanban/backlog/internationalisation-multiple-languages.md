@@ -1,6 +1,6 @@
 # Story — Internationalisation: multiple languages
 
-**Status:** Backlog · **Raised:** 2026-10-22 (owner request — "a key feature")
+**Raised:** 2026-10-22 (owner request — "a key feature")
 
 ## What
 

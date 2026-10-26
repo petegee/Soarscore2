@@ -1,6 +1,6 @@
 # Story — Auth0 client registration automation (Management API)
 
-**Status:** Backlog · **Raised:** 2026-09-16 (WI-11 of
+**Raised:** 2026-09-16 (WI-11 of
 `kanban/completed/authentication-and-authorisation.md`, decision D12)
 
 ## What

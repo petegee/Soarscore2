@@ -1,6 +1,6 @@
 # Blocked — GS 11 follow-up: second Nbr=3 team-witness acquisition
 
-**Status:** Blocked · **Raised:** 2026-10-04 · **Parent:** `kanban/in-progress/gs_11_second-nbr3-team-witness.md` (hunt pass 2026-10-04)
+**Raised:** 2026-10-04 · **Parent:** `kanban/in-progress/gs_11_second-nbr3-team-witness.md` (hunt pass 2026-10-04)
 
 ## Scope
 

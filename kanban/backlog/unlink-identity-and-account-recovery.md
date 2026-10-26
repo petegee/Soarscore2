@@ -1,6 +1,6 @@
 # Story — Unlink identity and account recovery
 
-**Status:** Backlog · **Raised:** 2026-09-16 (WI-11 of
+**Raised:** 2026-09-16 (WI-11 of
 `kanban/completed/authentication-and-authorisation.md`, D12's forward note
 and WI-11's stub list)
 

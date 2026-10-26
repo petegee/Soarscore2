@@ -1,6 +1,6 @@
 # Story — Scoped read policies for integrations (per-client read scoping)
 
-**Status:** Backlog · **Raised:** 2026-09-16 (WI-11 of
+**Raised:** 2026-09-16 (WI-11 of
 `kanban/completed/authentication-and-authorisation.md`, decision D12)
 
 ## What

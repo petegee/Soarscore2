@@ -1,6 +1,5 @@
 # Story stub - F5J non-mandated instrument disclosure
 
-**Status:** Backlog
 **Raised:** 2026-09-09 — WI-0 owner question Q1 of
 `kanban/completed/tape-points-landing-seeds.md` (the landing tape as a
 declared reading scale), decided log-only; reporting surface deferred here.

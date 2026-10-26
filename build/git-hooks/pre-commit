@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Installed by: git config core.hooksPath build/git-hooks
+# 1. Fails the commit on a stale kanban citation (build/check-citations.sh).
+# 2. When C# code is staged, refreshes graphify-out/ (AST-only, ~15 s) and stages it,
+#    so the graph lands in the same commit instead of a separate "refresh" commit.
+#    Skip with SOARSCORE_SKIP_GRAPHIFY=1.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+build/check-citations.sh
+
+if [ -z "${SOARSCORE_SKIP_GRAPHIFY:-}" ] && command -v graphify >/dev/null \
+   && git diff --cached --name-only --diff-filter=ACMRD | grep -qE '^(src|tests|tools)/.*\.cs$'; then
+  graphify update . >/dev/null
+  git add graphify-out
+fi

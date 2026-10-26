@@ -1,6 +1,6 @@
 # Story — webmine agent-skill wrapper
 
-**Status:** Backlog · **Raised:** 2026-08-27
+**Raised:** 2026-08-27
 
 Split out of `kanban/completed/gliderscore-webmine-tool.md` WI-5 ("agent skill
 wrapper — separate small story if it grows").
