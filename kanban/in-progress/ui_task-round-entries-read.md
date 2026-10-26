@@ -3,6 +3,7 @@
 **Raised:** 2026-10-26 (from the SoarscoreUI repo's blocked story
 `ss_batched-entry-read`, blocked on this engine change; engine observed at `master` @ `b81e6d0`)
 **Started:** 2026-10-26
+**Red commit:** 9bab385
 
 ## What
 

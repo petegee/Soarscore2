@@ -12,7 +12,6 @@ using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Domain.Scoring;
 
 namespace Soarscore.Application.Queries.Entries;
 

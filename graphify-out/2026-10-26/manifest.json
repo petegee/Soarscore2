@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/CapturingAScoreSteps.cs": {
-    "mtime": 1792622698.70477,
-    "seen": 1792628848.2791317,
-    "ast_hash": "de150b4fc9d441d7998cfe6be0772cb8",
+    "mtime": 1793000099.9458594,
+    "seen": 1793001286.9200287,
+    "ast_hash": "4b41ac7e6414243034af58b9c72e99d0",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ClosingACompetitionSteps.cs": {
@@ -4536,9 +4536,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/AuthApi.cs": {
-    "mtime": 1792622698.61669,
-    "seen": 1792628848.2791824,
-    "ast_hash": "4f010d0490c33657f9c59c1114d10f5f",
+    "mtime": 1793000115.8528767,
+    "seen": 1793001286.9205298,
+    "ast_hash": "7685896851d496741d3852adfa43ebb2",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/CapturePolicyState.cs": {
@@ -6015,6 +6015,30 @@
     "mtime": 1792999073.0694532,
     "seen": 1792999418.2330773,
     "ast_hash": "003c0b0bde5cba3f4d4fd9687ea613b6",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/Steps/TaskRoundEntriesAccessSteps.cs": {
+    "mtime": 1793000134.2887373,
+    "seen": 1793001286.9204528,
+    "ast_hash": "ac04d6022df7c451107cb34752d61a87",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Queries/Entries/GetTaskRoundEntriesHandlerTests.cs": {
+    "mtime": 1792999940.8243785,
+    "seen": 1793001286.9224575,
+    "ast_hash": "3d21279ebc297a5b33223cdfe0c79f08",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Queries/Entries/GetTaskRoundEntriesPropertyTests.cs": {
+    "mtime": 1793000554.1769369,
+    "seen": 1793001286.9224584,
+    "ast_hash": "f4a5e001d77933fd50bad20183465f54",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Infrastructure.Tests/TaskRoundEntriesEventStoreTests.cs": {
+    "mtime": 1793000029.1966913,
+    "seen": 1793001286.9252062,
+    "ast_hash": "df143f8752f9318b91998eeb7907f973",
     "semantic_hash": ""
   }
 }
