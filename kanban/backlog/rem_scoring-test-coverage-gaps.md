@@ -56,7 +56,7 @@ guard lets class-specific logic into the core (NFR-1, NFR-2) unnoticed.
 - Item 4: check `fai-rules` for F3B/F3F; if no rule backs the predicate, ask
   the owner whether it stays as a CD decision.
 - The F3K equal-penalty defect is a separate bug story:
-  `kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`.
+  `kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`.
 
 ## Decisions (owner, 2026-10-27)
 

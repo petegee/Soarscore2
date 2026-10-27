@@ -1,60 +1,253 @@
-# Story — Penalty suppressed in every group leaves a group with no survivor
+# Story — A group deducts less than its largest contribution when its winner loses another group
 
 **Raised:** 2026-10-27 (discovered during architect audit of
-`kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`
-at D4)
+`kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`
+at D4) · **Refined:** 2026-10-28
 
 ## What
 
-A pre-existing, tie-unrelated bug in the conjunctive exclusion rule. A
-definition that belongs to multiple groups and is **strictly dominated** in
-*every* group it belongs to is suppressed from all of them. That can leave a
-group with no surviving penalty at all — the group deducts 0 instead of its
-largest contribution.
+A pre-existing boundary in the conjunctive exclusion rule. `PenaltyEngine.ResolveExclusion`
+(`src/Soarscore.Domain/Scoring/PenaltyEngine.cs:247-312`) suppresses a penalty
+definition only when it is the chosen winner in *every* exclusion group it
+belongs to. A definition that is dominated in one group is therefore suppressed
+from *all* of them — including a group where it was the largest — and that group
+can be left with no survivor at all, deducting 0 instead of its largest
+contribution.
 
-Worked example (F3F-like geometry):
-- Group A = {X, Y}; Group B = {X, Y, Z}.
-- Accrued: X = 100, Y = 100, Z = 500.
-- X and Y are max in A (100) but lose B strictly (Z = 500). Conjunctive rule:
-  a penalty survives only if it is the max in *every* group it belongs to. X and
-  Y fail B → both suppressed. Group A now has no survivor → A deducts 0.
-  Total = 500 (Z only). Pilot is under-penalised by 100.
+Two shapes, both live at HEAD:
 
-This is distinct from the tie bug (this story's fix). It exists today and is not
-fixed by the tie-break change.
+- **Strictly dominated** — a definition that belongs to several groups and is
+  strictly dominated in *every* one of them is suppressed everywhere. Worked
+  example (F3F-like geometry): Group A = {X, Y}; Group B = {X, Y, Z};
+  accrued X = 100, Y = 100, Z = 500. X and Y are the max in A (100) but lose
+  B strictly (Z = 500). Conjunctive rule: X and Y fail B → both suppressed.
+  Group A has no survivor → A deducts 0. Total = 500 (Z only). The pilot is
+  under-penalised by 100.
+- **Tie-induced** — a definition that wins one group by tie-break and is the
+  sole maximum in another gets suppressed (the other group's tie-break went to
+  a different member), leaving the other group with no survivor, deducting 0
+  despite its largest contribution. The tie fix in
+  `rem_equal-penalties-in-an-exclusion-group-both-deducted.md` (D1) widens
+  this shape: before it, tied members both survived, so no tie could suppress a
+  group's other winner. The existing `EX-2` example (pB×3 vs pC in
+  `PenaltyEnginePropertyTests.cs`) already exhibits it — `overlapGroup`'s 300
+  (pC) is lost because pC loses the `tieGroup` tie.
+
+The engine is class-generic (core law, NFR-1/NFR-2): the question is not
+whether a particular class is wrong, but whether the conjunctive "max in every
+group" suppression rule itself is what the sport's rules require.
+
+**Users served:** Contest Director (publishes results that must follow the
+rulebook, `docs/users.md` §2 — "Trustworthy, final results they can lock,
+publish and stand behind"), Scorer (records the raw infraction; the system
+applies the penalty arithmetic — `docs/users.md` §3), Pilot (fair placings — a
+missed deduction changes totals and can change places).
 
 ## Why it matters
 
-A pilot with a genuine safety infraction in one group could walk away with zero
-deduction because that same infraction is dominated in another group. In F3F
-geometry this is plausible: `person contact` (1000) ∈ `contact` + `safetyMax`;
-if a new penalty in `contact` scored >1000, person contact would be strictly
-dominated in `contact` and lose `safetyMax` too — leaving `safetyMax` with no
-survivor.
+A pilot with a genuine safety infraction in one group can walk away with zero
+deduction for that group because the same infraction is dominated in another
+group. In F3F geometry this is plausible: `person contact` (1000) sits in both
+`contact` and `safetyMax`; if a larger infraction ever appeared in `contact`,
+person contact would be strictly dominated there and lose `safetyMax` too —
+leaving `safetyMax` with no survivor. Whether that is a *bug* or an *accepted
+consequence of the group model* is the decision this story exists to take (D1).
 
-## Scope
+## Before starting (kanban rule 8 — re-verify premises)
 
-- No rule change — the conjunctive "max in every group" is what the engine
-  implements and the rules imply.
-- Fix would change the suppression rule from conjunctive to something else, or
-  add a "group floor" that guarantees at least one survivor per group. That is a
-  separate design decision.
-- No seed class changes; the stub documents the boundary so the new EX-1b
-  property in `rem_equal-penalties...` has a backlog item to point at.
+- `PenaltyEngine.ResolveExclusion` (`PenaltyEngine.cs:247-312`) implements the
+  conjunctive rule: a definition survives iff it is the chosen winner (max,
+  tie-broken by declaration order) in every group it belongs to. `internal
+  static`, called from both stages (`:88` raw, `:170` aggregate).
+- `EX-1b` (`tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs`,
+  `EX1b_OverlappingGroups_conjunctive_max_rule` + the
+  `EX1b_Classify_ties_and_overlapping_group_boundary_are_produced_by_the_generator`
+  visibility test) already pins the conjunctive behaviour and its
+  `Classify` tags the boundary (`OverlappingGroupBoundary`).
+- Adoption check 16 (`ClassDefinitionValidation.cs:456-479`,
+  `CheckExclusionGroupsAreDeductOnly`) requires every member of an exclusion
+  group to be DeductPoints-only — so suppression never touches Zero* or
+  Disqualify.
+- `PenaltyDefinition.ExclusionGroups` (`ClassDefinition.cs:90-100`) is a list,
+  modelling exclusion as pairwise rather than an equivalence class (F28).
+- The in-progress per-attempt story
+  (`kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`)
+  splits penalty sets by attempt; this story's suppression runs over whatever
+  accrued set the engine receives, so it composes with either stage.
+- F3F seed (`tools/Soarscore.SeedData/SeedF3F.cs:114-132`) declares
+  `safetyPlaneCrossing` (PerOccurrence, 100, group `safetyMax`),
+  `safetyAreaObjectContact` (100, group `contact`), and
+  `safetyAreaPersonContact` (1000, groups `contact` + `safetyMax`). The cap
+  story (`kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md`) may change the
+  crossings' accrued value; if it lands, re-check the worked example's numbers.
+- Rule text: F3K.4.3 ("only the highest applies", `docs/rules/f3k.md:57-59`),
+  F3J.2.4 c (`docs/rules/f3j.md`), F3F.1.10 (source doc
+  `docs/rules/source-docs/f3-soaring-2025.md:722-740`). None of these states
+  cross-group behaviour; the group structure is the class's encoding of the rule
+  (NFR-1).
+
+## Cross-reference check (house rule 2)
+
+| Source | Check | Result |
+|---|---|---|
+| `docs/users.md` §2, §3 | Contest Director needs trustworthy penalty results; Scorer records raw infractions, the system applies the arithmetic | ⚠️ Open — D1: does the boundary (a group deducting 0) violate "trustworthy results"? Depends on the rule reading |
+| `docs/users.md` §4 (Pilot) | Fair placings | ⚠️ Open — D1: under-penalisation changes totals and can change places |
+| NFR-1 | All class variance in the class model, not core code | ✅ The conjunctive rule is generic; if a fix is approved it must stay generic (no branch on class) |
+| NFR-2 | Additive-only extension | ✅ If a fix lands, it is a change to exclusion semantics shared by all classes, not a per-class edit; existing definitions keep their shape |
+| NFR-3 | Headless core, no UX | ✅ No UI or device assumption |
+| NFR-4 | No imposed ordering on capture | ✅ Suppression is arithmetic over the recorded set; no temporal gate |
+| `docs/rules/` (F3K.4.3, F3J.2.4 c, F3F.1.10) | "only the highest applies" within a group | ⚠️ Open — WI-2: the rules constrain within a single group; whether a dominated penalty still applies in its *other* group is not stated. Needs a `fai-rules` ruling |
+| Glossary "Penalty" | Penalty records the infraction; cost and application defined by class rules | ✅ No new concept; "exclusion group" is already the class's term for competing penalties |
+| `deferred-decisions.md` (Annulments and penalties) | No conflicting settled decision | ✅ Clean (searched "exclusion", "dominance", "conjunctive") |
+| `kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — suppression runs over whatever accrued set it receives |
+| `kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md` | Cap may change crossings' accrued value | ⚠️ Interacts — re-verify the worked example if the cap lands first |
+
+**No new domain concept needed** — "exclusion group", "suppression" and
+"contribution" are already in the model and glossary. If the owner approves a
+rule change that needs a new concept (e.g. a "group floor"), that lands as a
+separate story with its own glossary/class-diagram reconciliation (house rule 7).
+
+## Decisions (proposed — D1 open for the owner)
+
+D1 is an open question for the owner; D2/D3 are only relevant if D1 chooses a
+fix. D4 is a standing guard.
+
+- **D1 — Accept the boundary, or change the rule (OPEN, needs `fai-rules`
+  ruling + owner decision).** Does the product accept that a group may deduct 0
+  when its largest contribution is dominated in another group, or does it want
+  the suppression rule changed?
+  - **Option A (recommended): accept the boundary as documented.** The
+    conjunctive "max in every group" is the engine's consistent reading of
+    "only the highest applies", and the rules only constrain within a single
+    group — nothing in `docs/rules/` states that a dominated penalty must still
+    apply in its other group. Under-penalisation in the dominance case is an
+    accepted consequence of the group model, not a rule violation. The boundary
+    stays pinned by `EX-1b` and the new example tests (WI-4) so any future
+    change is visible. No engine change; no seed class change.
+  - **Option B: change the rule.** Either (i) per-group independent winners with
+    deduplication by penalty identity (each group deducts its own max unless
+    that penalty is strictly dominated in *that same* group), or (ii) a "group
+    floor" forcing every group to deduct at least its largest contribution.
+    Both change totals and need architect review (the dedup/over-penalisation
+    risk: a penalty could be deducted once via one group while a larger penalty
+    in another group also deducts, double-counting the same infraction across
+    groups). This does *not* ship in this story — it opens a separate backlog
+    story (WI-5) so the replay impact and the rule interpretation are argued on
+    their own terms.
+  Recommendation: **A**, because the rules' wording is per-group and the engine's
+  reading is internally consistent; changing it would need a rulebook clause
+  that does not exist today, and would silently re-score existing fixtures. If
+  the owner picks B, WI-2's `fai-rules` ruling must first state which shape
+  (i) or (ii) the rule implies.
+
+- **D2 — If Option B: which fix shape (only if D1 chooses B).** Per-group
+  independent winners (i) vs group floor (ii). The architect must settle the
+  dedup rule: a multi-group penalty that wins one group but loses another is
+  deducted once via the group it wins, and the losing group's next candidate
+  (if any) is *not* auto-promoted (otherwise the same infraction is counted
+  twice). Settle before implementation; do not bundle into this story.
+
+- **D3 — Documentation of the conjunctive semantics (only if Option A).** If
+  the boundary is accepted, the conjunctive rule becomes a stated property of
+  exclusion groups: `docs/competition-class-notation.md` (exclusion-group
+  section) and `docs/soaring-domain-class-diagram.md` (PenaltyDefinition) gain
+  one sentence each stating that a definition survives only if it is the chosen
+  winner in *every* group it belongs to, and that a group left with no survivor
+  deducts 0. Structural change and docs are one change (house rule 7); owner
+  approval required before editing docs.
+
+- **D4 — Standing guard.** Whatever D1 decides, `ResolveExclusion` stays
+  single-pass and order-independent, and both stages keep sharing it. No
+  per-class branching (core law, NFR-1).
+
+## Test plan
+
+- **Test-first: no on the default (Option A) path.** This story adds
+  regression/documentation tests that pass on the current engine and records a
+  decision; there is no production code change for them to go red against. The
+  `EX-1b` property (already in
+  `rem_equal-penalties-in-an-exclusion-group-both-deducted.md`) is the red/green
+  pin for the *tie* bug and is untouched. **If the owner approves Option B,
+  that work is a separate story and is test-first: yes** (new property + example
+  tests fail on master because of the missing floor, pass after it).
+- **Invariants** (CsCheck / example tests in
+  `tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs` and
+  `PenaltyEnginePropertyTests.cs`):
+  - **CD-1 Strictly dominated suppression:** a definition that is strictly
+    dominated in every group it belongs to is suppressed from all of them; a
+    group whose members are all suppressed deducts 0. Pinned by an example
+    test using the worked example above (X = 100, Y = 100, Z = 500).
+  - **CD-2 Tie-induced group hole:** a definition that wins one group by
+    tie-break and is the sole maximum in another is suppressed, leaving the
+    other group with no survivor and a 0 deduction despite its largest
+    contribution. Already exhibited by the `EX-2` example (pB×3 vs pC); add a
+    named example test that states the 0 explicitly.
+  - **CD-3 Conjunctive rule:** a definition survives iff it is the chosen
+    winner (max, tie-broken by declaration order) in every group it belongs to
+    — the `ExpectedDeduction` oracle already encodes this; the new example
+    tests make the boundary legible.
+  - **CD-4 Stage parity:** raw and aggregate stages agree on the surviving set
+    (modulo the D4 floor) for the boundary cases.
+  - **CD-5 Order independence:** the deduction is independent of recording order
+    for the boundary cases.
+  - **Generator visibility:** extend the `Classify` labels in
+    `PenaltyEnginePropertyTests.cs` (or add a sibling property) so a sample
+    stream visibly contains both boundary shapes (`StrictlyDominated` and
+    `TieInducedHole`), alongside the existing `OverlappingGroupBoundary`.
+- **Scenarios:** none added at the acceptance level by this story. The
+  boundary is an engine-level semantic, pinned by the domain tests above and by
+  `EX-1b`. Adding a BDD scenario that asserts "a group deducts 0" would enshrine
+  a possibly-unwanted behaviour as user-facing; if the owner approves Option B,
+  the rule-change story adds its own scenario then. If the owner wants the
+  boundary surfaced to the Contest Director (e.g. as a warning on the results),
+  that is a separate read-side story, not this one.
 
 ## Work items
 
-- **WI-1** Add the EX-1b property in `rem_equal-penalties...` (already done in
-  that story) — it pins the current conjunctive behaviour with `Classify`
-  visibility.
-- **WI-2** Design decision: does the product accept this boundary as-is
-  (documented), or does it want a rule change (e.g. "at least one survivor per
-  group")? Take to owner with the EX-1b evidence.
-- **WI-3** If rule change: implement, add property for "group floor", re-run
-  replays.
+- **WI-1** (already done, reference only) — `EX-1b` property in
+  `rem_equal-penalties-in-an-exclusion-group-both-deducted.md` pins the
+  conjunctive behaviour with `Classify` visibility. No new work; cited as the
+  evidence for D1.
+- **WI-2** `fai-rules` ruling on D1: confirm against F3K.4.3, F3J.2.4 c and
+  F3F.1.10 whether the rules require a group to always deduct its largest
+  contribution, or whether conjunctive suppression across groups is the intended
+  reading. Record the ruling (or "silent — needs clarification") here. **Blocks
+  WI-3.**
+- **WI-3** Owner decision on D1 (WI-2's ruling in hand): accept the boundary
+  (Option A) or open a rule-change story (Option B). Record the decision and
+  date in this file. **Blocks WI-4 / WI-5.**
+- **WI-4** If Option A: add the named example tests for the strictly-dominated
+  and tie-induced shapes in `PenaltyEngineTests.cs` (CD-1, CD-2), with the
+  rule cited in each test name or comment; add CD-4/CD-5 coverage and the
+  `Classify` visibility (CD-1/CD-2 labels) in `PenaltyEnginePropertyTests.cs`.
+  No engine change; no seed class change.
+- **WI-5** If Option A: reconcile docs (D3) — one sentence each in
+  `docs/competition-class-notation.md` and `docs/soaring-domain-class-diagram.md`
+  stating the conjunctive semantics. Owner approval required before editing docs
+  (house rules 4, 7); commit as one change with WI-4.
+- **WI-6** If Option B: do *not* implement here. Open a new backlog stub
+  (`rem_penalty-cross-group-dominance-rule-change.md`) carrying D2's design
+  question, the architect review, the property (test-first: yes), the
+  implementation, and the replay re-run. This story closes as "decision taken:
+  open rule-change story" and is moved to `completed/`.
+- **WI-7** Re-run the GliderScore replay scenarios on both stores (PostgreSQL
+  and SQLite) to confirm no fixture total changes (expected: none on either
+  path, since this story changes no arithmetic). If one changes, stop and take
+  it to the owner.
 
 ## Acceptance criteria
 
-- EX-1b in `rem_equal-penalties...` passes and its `Classify` shows the
-  overlapping-group boundary.
-- Owner decision recorded (accept boundary or open rule-change story).
+- WI-2's `fai-rules` ruling is recorded in this file (a sentence, with the
+  rule refs it rests on, or "silent — needs clarification").
+- WI-3's owner decision is recorded in this file with a date (Option A or
+  Option B), and the file's status reflects it.
+- If Option A: CD-1…CD-5 are satisfied, with the new example tests passing and
+  citing their rule, and the `Classify` output visibly producing both boundary
+  shapes. All existing Domain/Application/Infrastructure/Acceptance tests pass
+  on PostgreSQL and SQLite.
+- If Option A: no seed class definition changes; docs changes (WI-5) present
+  only with owner approval recorded.
+- If Option B: this story closes with a pointer to the new rule-change stub
+  (WI-6), and no code changes land under this story's name.
+- GliderScore replay scenarios pass unchanged on both stores (WI-7), or a
+  changed one is taken to the owner.

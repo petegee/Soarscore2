@@ -43,6 +43,19 @@ pins (verified still true on master 1d90739):
    their refusals run); "builds a field from the group" reads the local pilot
    list, not the group's members from the API.
 
+Premises re-verified against master baa3bfb (2026-10-28, kanban rule 8): every
+cited file exists. Existing (extend, do not recreate): `PilotGroupMemberSetPropertyTests`
+(Domain), `PilotGroupPropertyTests` (Application — containment and owner-isolation
+methods), `PilotGroupEventStoreTests` (Infrastructure). Not yet present (create):
+`PilotGroupUniqueNamePropertyTests`, `PilotGroupConcurrencyPropertyTests`,
+`PilotGroupReplayPropertyTests`. The mapping assertion is also new — there is no
+`CommandPolicyTableTests` file to extend (closest existing: `PolicyTableTotalityTests`
+in Architecture.Tests and `AuthorizationPipelinePropertyTests` /
+`DispatcherAuthorizationTests` in Application.Tests). `RenamePilotGroupHandler` still
+has no people-query pre-read; `RecordingEventStore.CorruptNextAppendVersion` still
+overwrites the expected version; the BDD "builds a field from the group" step still
+fans out over the local pilot list.
+
 ---
 
 ## Why it matters
@@ -137,11 +150,11 @@ would ship green.
 |-----------|-----------|-----------------|
 | `UniqueNamePerOwner` | `PilotGroupUniqueNamePropertyTests` (Domain) + store-backed (Infrastructure) | Two organisers A, B; pool of 1–65 names; sequences of create/rename; assert index violation on exact duplicate, coexistence on case-different; handler pre-read fires `nameTaken` before race. |
 | `MemberSetIntegrity` | `PilotGroupMemberSetPropertyTests` (Domain) — **extends WI-2** | Pool 1–65 `PersonId`s; 0–100 ops (add/remove/rename/delete) with deliberate repetition; assert distinctness, correct rejection codes, post-delete mutation refusal, rename invariance. |
-| `ReferentialContainment` | `PilotGroupContainmentPropertyTests` (Application) — **extends WI-5** | Seed N (1–65) real `PersonRegistered` streams; fire create/add sequences mixing real + bogus ids; assert no bogus member ever accepted, every bogus rejection is `unknownPerson`. |
-| `OwnerIsolation` | `PilotGroupOwnerIsolationPropertyTests` (Application) — **extends WI-5** | Two stub principals A, B; interleaved commands/queries; assert B never alters A's groups, `FindPilotGroupsByOwnerAsync(B)` never contains A's rows, cross-owner rejection is `auth.forbidden` only. **Uses `DocumentPeopleQuery` via `IStoreFixture`**, not fold-rebuilt fake. |
+| `ReferentialContainment` | `PilotGroupPropertyTests` (Application, containment method) — **extends WI-5** | Seed N (1–65) real `PersonRegistered` streams; fire create/add sequences mixing real + bogus ids; assert no bogus member ever accepted, every bogus rejection is `unknownPerson`. |
+| `OwnerIsolation` | `PilotGroupPropertyTests` (Application, owner-isolation method) — **extends WI-5** | Two stub principals A, B; interleaved commands/queries; assert B never alters A's groups, `FindPilotGroupsByOwnerAsync(B)` never contains A's rows, cross-owner rejection is `auth.forbidden` only. **Uses `DocumentPeopleQuery` via `IStoreFixture`**, not fold-rebuilt fake. |
 | `OptimisticConcurrency` | `PilotGroupConcurrencyPropertyTests` (Application) | Two handlers race on same group id with `ExpectedVersion.Exact`; verify loser gets `concurrencyConflict`. **New**: `RecordingEventStore.VerifyExpectedVersion` mode asserts handler sends `Exact`, not `Any`. |
 | `ReplayFidelity` | `PilotGroupReplayPropertyTests` (Infrastructure, `IStoreFixture`) | Generate full histories (create → rename × n → add/remove × m → delete → name reuse); drop-and-replay; assert row state matches final folded state. Run on **both backends** (PostgreSQL `Category=Storage` + SQLite). |
-| `PolicyMapping` | `CommandPolicyTablePilotGroupsTests` (Architecture/Application) | Assert exact policy per message key; fail if any maps to `AuthenticatedPolicy` or `None`. |
+| `PolicyMapping` | `PilotGroupPolicyMappingTests` (Architecture/Application) | Assert exact policy per message key; fail if any maps to `AuthenticatedPolicy` or `None`. |
 
 ### Gherkin scenario titles (user-recognisable, under `tests/Soarscore.Acceptance.Tests/Features/PilotGroups.feature`)
 
@@ -170,11 +183,11 @@ would ship green.
 |----|-------------|-------|------------|
 | WI-1 | **`UniqueNamePerOwner` property test (Domain)** — new `PilotGroupUniqueNamePropertyTests` in `tests/Soarscore.Domain.Tests`. Generates two organisers, name pool, create/rename sequences; asserts index violation on exact duplicate, case-different coexistence, handler pre-read `nameTaken` on create **and rename**. | Domain | — |
 | WI-2 | **`MemberSetIntegrity` property test (Domain)** — extend existing `PilotGroupMemberSetPropertyTests` (from original WI-2) with: pool 1–65, creates start with 0–65 members, ops include `Classify` (rename/delete), 0–100 ops. Assert distinctness, correct codes, post-delete refusal, rename invariance. Header comment: owner-scoped uniqueness not asserted here (cross-stream). | Domain | WI-1 (same generator infrastructure) |
-| WI-3 | **`ReferentialContainment` property test (Application)** — extend `PilotGroupContainmentPropertyTests` (from original WI-5) with real `PersonRegistered` streams via `IStoreFixture`, mixed real/bogus ids. Assert no bogus member accepted, all bogus rejections are `unknownPerson`. Header: total distinct members across owner's groups need not be bounded by N (many-to-many). | Application | WI-1 (needs `FindPilotGroupsByOwnerAsync` port) |
-| WI-4 | **`OwnerIsolation` property test (Application)** — extend `PilotGroupOwnerIsolationPropertyTests` (from original WI-5) using **real projection** (`DocumentPeopleQuery` via `IStoreFixture`), not fold-rebuilt `FakePeopleQuery`. Two principals A, B; interleaved commands/queries; assert cross-owner `auth.forbidden` only, B's queries never contain A's rows. | Application | WI-3 |
+| WI-3 | **`ReferentialContainment` property test (Application)** — extend `PilotGroupPropertyTests` (containment method, from original WI-5) with real `PersonRegistered` streams, mixed real/bogus ids. Assert no bogus member accepted, all bogus rejections are `unknownPerson`. Header: total distinct members across owner's groups need not be bounded by N (many-to-many). **Note:** the real-projection variant needs `IStoreFixture`, which only exists in Infrastructure.Tests — relocate to Infrastructure.Tests or keep the fake-backed variant in Application.Tests (flag for owner/developer). | Application | WI-1 (needs `FindPilotGroupsByOwnerAsync` port) |
+| WI-4 | **`OwnerIsolation` property test (Application)** — extend `PilotGroupPropertyTests` (owner-isolation method, from original WI-5) using **real projection** (`DocumentPeopleQuery` via `IStoreFixture`), not fold-rebuilt `FakePeopleQuery`. Two principals A, B; interleaved commands/queries; assert cross-owner `auth.forbidden` only, B's queries never contain A's rows. **Note:** `IStoreFixture` lives in Infrastructure.Tests — relocate this property test there (or split into a store-backed suite); Application.Tests cannot host it as written. | Application | WI-3 |
 | WI-5 | **`OptimisticConcurrency` property test (Application)** — new `PilotGroupConcurrencyPropertyTests`. Two handlers race on same group with `ExpectedVersion.Exact`; verify `concurrencyConflict`. Add `RecordingEventStore.VerifyExpectedVersion` mode that fails if handler sends `ExpectedVersion.Any`. | Application | WI-1 (needs handler loading) |
 | WI-6 | **`ReplayFidelity` property test (Infrastructure)** — new `PilotGroupReplayPropertyTests` against `IStoreFixture`. Generate full histories (create → rename × n → add/remove × m → delete → name reuse); drop-and-replay; assert row state = final folded state. **Run on both backends** (PostgreSQL `Category=Storage` + SQLite). | Infrastructure | WI-1 (needs event types, projection) |
-| WI-7 | **`PolicyMapping` test (Architecture/Application)** — extend `CommandPolicyTableTests` to assert exact policy per pilot-group message key: five commands → `OrganiserPolicy`, two queries → `AuthenticatedPolicy`. Fail if any maps to `AuthenticatedPolicy` or `None`. | Architecture | — |
+| WI-7 | **`PolicyMapping` test (Architecture/Application)** — new `PilotGroupPolicyMappingTests` (no existing `CommandPolicyTableTests` file; closest existing are `PolicyTableTotalityTests` in Architecture.Tests and `AuthorizationPipelinePropertyTests` / `DispatcherAuthorizationTests` in Application.Tests) asserting exact policy per pilot-group message key: five commands → `OrganiserPolicy`, two queries → `AuthenticatedPolicy`. Fail if any maps to `AuthenticatedPolicy` or `None`. | Architecture | — |
 | WI-8 | **BDD scenarios (Acceptance)** — extend `PilotGroups.feature` with the **bold** scenarios from the Test Plan above. Run on both stores via `SOARSCORE_TEST_STORE`. | Acceptance | WI-6 (replay scenarios need explicit-delete proof) |
 | WI-9 | **Housekeeping** — update `kanban/tech-debt.md` if any new debt found; add follow-up backlog stubs per house rule 6 (none expected — this is test-only); reconcile `kanban/deferred-decisions.md` if any decision changes (none expected). | — | WI-8 |
 
@@ -202,6 +215,7 @@ would ship green.
 - [ ] Re-verify each premise in the original story against the tree (kanban rule 8); file:line citations are from 2026-10-27.
 - [ ] **Resolve owner question** on rename case-sensitivity (Decision D4).
 - [ ] Confirm no `src/` changes are intended — this is a test-coverage story only.
+- [ ] **Resolve the WI-3/WI-4 layer placement** — `IStoreFixture` and `DocumentPeopleQuery` live in Infrastructure.Tests, so the real-projection containment/owner-isolation property tests belong there (or stay fake-backed in Application.Tests). Decide before authoring.
 
 ---
 

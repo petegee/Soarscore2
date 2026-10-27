@@ -9,7 +9,13 @@ the post-b81e6d0 QA standard; mutants run for real in a throwaway clone)
 ## What
 
 Tests only — no `src/` change unless a new test exposes a real defect (Item 4
-is a real defect; see Decisions). Verified still true on master 9a50f0c:
+is a real defect; see Decisions). Premises re-verified against master baa3bfb
+(2026-10-28, kanban rule 8): every cited file exists; `CapturePolicyPolicyTests`
+and `AuthorizationPipelinePropertyTests` already exist (extend, do not recreate);
+`CommandPolicyTableTests`, `PersonLinkIdentityCaseTests`, and the store-backed
+concurrency tests do not yet exist (create). `Parallelism.cs` and the inert
+top-level `"Auth"` block are still present. `HttpCurrentUser` lower-cases the
+provider at line 96; `Person.LinkIdentity` and `BindIdentity` keep it as given.
 
 1. **Policy-table rows are unpinned.** The enforcement-totality property
    (`AuthorizationPipelinePropertyTests`) asserts only the anonymous arm and the
@@ -20,12 +26,12 @@ is a real defect; see Decisions). Verified still true on master 9a50f0c:
    `BindIdentity` flip is a privilege escalation (any signed-in user binds an
    identity to the organiser's person). Only `GrantRole` is pinned, by one BDD
    scenario.
-2. **Capture-policy temporal blindness is generated only at round 1.** Noise
-   rows are fixed at phase 0 / round 1 / task round 1; round state (completed,
-   annulled, reopened) is never varied. A mutant that denies a capture when
-   another entry sits in a later round survives the property and every BDD
-   feature. Master added `CompetitorsOnly` / `OwnEntryOnly` cases but the noise
-   is still round 1.
+2. **Capture-policy temporal blindness covers only round 1 for noise.** Noise
+   rows are pinned to phase 0 / round 1 / task round 1, so a mutant that denies
+   a capture because another entry sits in a later round survives the property
+   and every BDD feature. The target entry's coordinates *are* varied, but the
+   noise never is. `EntrySummary` carries no task-round state, so "round state"
+   is not a dimension the property can or should vary (NFR-4).
 3. **Planned scenarios missing:** "the machine can read results" (D4,
    Authenticated queries) — `Integrations.feature` reads only `/who-am-i`; and a
    late capture for an *earlier round* — `CapturePolicy.feature`'s late-capture
@@ -68,7 +74,7 @@ organiser's person.
 
 ---
 
-## Decisions
+## Decisions (owner, 2026-10-27)
 
 ### D1 — Item 4 (provider case normalisation) is fixed **in this story** as a `src/` change
 **Rationale:** The defect is real and the fix is localised — normalise the provider to lowercase at bind/link time (in `Person.LinkIdentity` decide and `BindIdentity` handler), matching `HttpCurrentUser`'s resolution. This is a one-line behavioural alignment, not a feature. Splitting it out would leave a live defect unaddressed while this story's tests are written against the *fixed* behaviour. Owner approval required per house rule 4 (glossary/diagram not touched — no new concept).
@@ -93,8 +99,8 @@ organiser's person.
 | # | Invariant name | Scope | Precise statement |
 |---|---|---|---|
 | I1 | **Policy-table row pinning** | `AuthorizationPipeline` | For every `(MessageType, PolicyKind)` entry in `CommandPolicyTable.Table`, and for every principal state in {anonymous, authenticated-unlinked, competitor, organiser, allow-listed, system}, `AuthorizeAsync` returns the *expected* verdict (Allow/Deny + exact code) — not merely "an Allow or a Deny". The expected verdict per cell is derived from the §Per-command policy table in `authentication-and-authorisation.md`. |
-| I2 | **Capture-policy temporal blindness — all round states** | `CapturePolicyPolicy` | The capture decision for a `(principal, competition, target entry)` triple is invariant under any insertion, removal or reordering of **other entries** in the competition's index, **across all phase/round/task-round combinations** (0–2, 1–16, 1–5) and **all round states** (Open, Completed, Annulled, Reopened). The policy reads configuration and the principal only — never task-round state. |
-| I3 | **Capture-policy temporal blindness — competitor modes, all round states** | `CapturePolicyPolicy` | For `CompetitorsOnly` and `OwnEntryOnly`, the decision is invariant under the same noise operations as I2, and the target entry's `ReflightRole` (Original/Entitled/Filler) does not affect the outcome (Decision 3: any own entry). |
+| I2 | **Capture-policy temporal blindness — coordinate coverage** | `CapturePolicyPolicy` | The capture decision for a `(principal, competition, target entry)` triple is invariant under any insertion, removal or reordering of **other entries** in the competition's index. The target entry's and every noise entry's `PhaseOrdinal` (0–2), `RoundOrdinal` (1–16) and `TaskRoundOrdinal` (1–5) are generated **independently**, so noise can land in a later round than the target; the outcome must not move. `EntrySummary` carries no task-round state and the policy never reads one (NFR-4) — there is nothing to vary. |
+| I3 | **Capture-policy temporal blindness — competitor modes, coordinate coverage** | `CapturePolicyPolicy` | For `CompetitorsOnly` and `OwnEntryOnly`, the decision is invariant under the same noise operations as I2 with the same independent coordinate generation, and the target entry's `ReflightRole` (Original/Entitled/Filler) does not affect the outcome (Decision 3: any own entry). |
 | I4 | **Identity provider case normalisation** | `HttpCurrentUser`, `BindIdentity`, `Person.LinkIdentity` | For any provider string `P`, the triple `(P.ToLowerInvariant(), subject, personId)` is the *only* key that can ever be written to the identity index and the *only* key that can ever resolve a sign-in. Binding `P1` and `P2` where `P1.ToLowerInvariant() == P2.ToLowerInvariant()` to different persons is rejected at bind time. |
 | I5 | **Sign-in retry — exact version conflict** | `LinkSignIn` handler | When the first `AppendAsync` fails with `eventStore.uniqueConstraintViolation` on the identity index, the handler re-resolves the person via `FindIdentityAsync` **exactly once** and retries the append with the *new* expected version; a second violation propagates. The retry path is exercised against the real event store. |
 | I6 | **Concurrent sign-in — store-backed** | `LinkSignIn` handler | Two concurrent `LinkSignIn` requests for the same `(provider, subject)` against the real store: one succeeds (person created + linked), the other resolves the now-existing person and returns it (idempotent). No 500, no duplicate person. |
@@ -130,10 +136,10 @@ organiser's person.
 |---|---|---|---|
 | WI-1 | **Pin every policy-table row per principal state** — extend `AuthorizationPipelinePropertyTests.The_pipeline_is_total_and_denies_anonymous_across_the_whole_table` to assert the *exact expected verdict* per `(MessageType, principal state)` cell, using the §Per-command policy table as the oracle. Add a companion unit test `CommandPolicyTableTests` that asserts the table's mapping matches the documented table (so a row flip fails the unit test before the property). | `tests/Soarscore.Application.Tests/Auth/AuthorizationPipelinePropertyTests.cs`, new `tests/Soarscore.Application.Tests/Auth/CommandPolicyTableTests.cs` | Property fails on a flipped row; unit test fails on a missing/extra row. |
 | WI-2 | **Negative BDD scenarios for organiser-only commands** — in `Roles.feature`, add scenarios: competitor attempts `/bind-identity`, `/revoke-role`, `/configure-capture-policy`, `/create-competition` → all 403 `auth.forbidden`. | `tests/Soarscore.Acceptance.Tests/Features/Roles.feature`, step bindings | All four scenarios green on both stores. |
-| WI-3 | **Capture-policy temporal blindness — full round-state coverage** — extend `AuthorizationPipelinePropertyTests.The_capture_decision_is_invariant_under_arbitrary_captured_data_states` and `The_competitor_mode_decisions_are_invariant_under_arbitrary_captured_data_states` to generate `PhaseOrdinal ∈ [0,2]`, `RoundOrdinal ∈ [1,16]`, `TaskRoundOrdinal ∈ [1,5]`, and vary the *target* entry's round state via the index row's metadata (the `EntrySummary` carries no state today — the property seeds noise rows across all combinations; the target entry's coordinates are the only thing the policy reads). Add a unit test `CapturePolicyPolicyTests` that exercises the policy against an `EntrySummary` whose coordinates are round 5 while noise is in round 1. | `tests/Soarscore.Application.Tests/Auth/AuthorizationPipelinePropertyTests.cs`, `tests/Soarscore.Application.Tests/Auth/CapturePolicyPolicyTests.cs` | Mutant that denies when `target.RoundOrdinal > 1` is killed. |
+| WI-3 | **Capture-policy temporal blindness — full round-state coverage** — extend `AuthorizationPipelinePropertyTests.The_capture_decision_is_invariant_under_arbitrary_captured_data_states` and `The_competitor_mode_decisions_are_invariant_under_arbitrary_captured_data_states` to generate `PhaseOrdinal ∈ [0,2]`, `RoundOrdinal ∈ [1,16]`, `TaskRoundOrdinal ∈ [1,5]`, and vary the *target* entry's round state via the index row's metadata (`EntrySummary` carries no state at all — the policy reads only the target's coordinates; noise rows must vary independently so a later-round noise entry is actually generated). Extend the existing `CapturePolicyPolicyTests` (already present) with a case that exercises the policy against an `EntrySummary` whose coordinates are round 5 while noise is in round 1 — the mutant that denies when `target.RoundOrdinal > 1` must fail it. | `tests/Soarscore.Application.Tests/Auth/AuthorizationPipelinePropertyTests.cs`, `tests/Soarscore.Application.Tests/Auth/CapturePolicyPolicyTests.cs` | Mutant that denies when `target.RoundOrdinal > 1` is killed. |
 | WI-4 | **Late capture for earlier round — BDD** — in `CapturePolicy.feature`, add scenario: entry opened in round 1, captures arrive while round 3 is current, all measurements accepted. Add scenario: entry in annulled task-round, capture arrives → recorded (NFR-4: reopening). | `tests/Soarscore.Acceptance.Tests/Features/CapturePolicy.feature`, step bindings | Scenarios green on both stores. |
 | WI-5 | **Machine reads results — BDD** — in `Integrations.feature`, add scenarios: machine token (bound + allow-listed) calls `/competition/{id}`, `/competition/{id}/draw-matrix`, `/competition/{id}/task-round-recording`, `/competition/{id}/roster` → 200 with data. | `tests/Soarscore.Acceptance.Tests/Features/Integrations.feature`, step bindings | Scenarios green on both stores. |
-| WI-6 | **Provider case normalisation — src fix + tests** — in `Person.LinkIdentity` decide and `BindIdentity` handler, normalise `provider` to `ToLowerInvariant()` before the unique-index check. Add property test: `Gen.String` for provider, assert `FindIdentityAsync(provider, subject)` resolves the same person regardless of casing. Add BDD scenario in `SigningIn.feature`: organiser binds `Google-OAuth2`, competitor signs in as `google-oauth2` → 409 `auth.signIn.explicitLinkRequired` (person already has a link). | `src/Soarscore.Domain/People/Person.cs` (decide), `src/Soarscore.Application/Commands/People/BindIdentityHandler.cs`, `tests/Soarscore.Domain.Tests/PersonLinkIdentityCaseTests.cs` (new), `tests/Soarscore.Acceptance.Tests/Features/SigningIn.feature` | Property: casing round-trip holds. BDD: case mismatch rejected. No duplicate identity rows possible. |
+| WI-6 | **Provider case normalisation — src fix + tests** — in `Person.LinkIdentity` decide and `BindIdentity` handler, normalise `provider` to `ToLowerInvariant()` before the unique-index check. Add property test: `Gen.String` for provider, assert `FindIdentityAsync(provider, subject)` resolves the same person regardless of casing. Add BDD scenario in `SigningIn.feature`: an organiser binds `Google-OAuth2` to one person and a second bind of the case-variant `google-oauth2` to another person is rejected (409, unique identity conflict) — no duplicate identity row is created. | `src/Soarscore.Domain/People/Person.cs` (decide), `src/Soarscore.Application/Commands/People/BindIdentity.cs`, `tests/Soarscore.Domain.Tests/PersonLinkIdentityCaseTests.cs` (new), `tests/Soarscore.Acceptance.Tests/Features/SigningIn.feature` | Property: casing round-trip holds. BDD: case mismatch rejected. No duplicate identity rows possible. |
 | WI-7 | **Sign-in retry — exact version conflict** — add unit test `LinkSignInHandlerTests.ConcurrentUniqueViolationRetriesOnce` that forces the store adapter to throw `uniqueConstraintViolation` on first append, then succeeds on retry with the re-resolved person. Use the real `JasperFxEventStore`/`FisherEventStore` via `IStoreFixture` (store-backed). | `tests/Soarscore.Application.Tests/Commands/People/LinkSignInHandlerTests.cs` | Test green on both `postgres` and `sqlite` (`Category=Storage`). |
 | WI-8 | **Concurrent sign-in — store-backed** — add store-backed test `LinkSignInHandlerTests.ConcurrentSignInCreatesOnePerson` that fires two `LinkSignIn` commands in parallel against the real store; asserts one person created, both return same `PersonId`. | `tests/Soarscore.Application.Tests/Commands/People/LinkSignInHandlerTests.cs` | Test green on both stores; no flakes under stress (run 50×). |
 | WI-9 | **Per-collection serialisation — replace Parallelism.cs** — introduce xunit.v3 collection fixtures: `AuthCollection` (serialises `SigningIn.feature`, `Roles.feature`, `CapturePolicy.feature`, `Integrations.feature`) and `CoreCollection` (none-mode features, parallel). Remove `Parallelism.cs`. | `tests/Soarscore.Acceptance.Tests/Parallelism.cs` (delete), new `tests/Soarscore.Acceptance.Tests/Collections/AuthCollection.cs`, `CoreCollection.cs`, update feature `Collection` traits | Full acceptance suite green; auth features run sequentially, core features run in parallel; total suite time ≤ current time. |
@@ -162,10 +168,17 @@ All criteria are observable through the test suite or the API.
 
 ## Before starting (updated)
 
-- Re-verify each premise against the tree (kanban rule 8); citations are from 2026-10-27.
-- Owner approval required for D1 (provider normalisation `src/` change) and D2 (delete inert config).
-- D4 (per-collection serialisation) is a test-infrastructure refactor; verify no feature is left without a collection trait.
-- Already fixed on master, not in scope: `email_verified` gating of LinkSignIn/bootstrap, and the Production-oidc static-key guard.
+- Premises re-verified against master baa3bfb on 2026-10-28 (kanban rule 8): all
+  `file:line` citations hold. The only stale wording was the "new file" claim for
+  `CapturePolicyPolicyTests` and `AuthorizationPipelinePropertyTests` — both
+  already exist, so WI-1 and WI-3 *extend* them rather than create them. WI-3
+  wording corrected; WI-1's `CommandPolicyTableTests` is genuinely new.
+- Owner approval required for D1 (provider normalisation `src/` change) and D2
+  (delete inert config) before the dependent WIs start (house rule 4).
+- D4 (per-collection serialisation) is a test-infrastructure refactor: verify no
+  feature is left without a collection trait.
+- Already fixed on master, not in scope: `email_verified` gating of
+  LinkSignIn/bootstrap, and the Production-oidc static-key guard.
 
 ---
 
