@@ -6,6 +6,8 @@ QA standard)
 
 **Refined:** 2026-10-27
 
+**Started:** 2026-10-28
+
 ---
 
 ## What
