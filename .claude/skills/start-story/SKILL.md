@@ -39,18 +39,19 @@ Run subagents **architect** and **product-owner** in parallel, each with:
 
 ## 3. Branch on the Test plan
 
-**Test-first: no** → go to step 6 and implement with the `developer` skill,
-writing tests alongside the code.
+**Test-first: no** → go to step 6; the **developer** writes tests alongside
+the code.
 
 **Test-first: yes** → steps 4–6.
 
-## 4. Contract (you, with the `developer` skill)
+## 4. Contract (subagent **developer**)
 
-Add only the public surface the tests will be written against: command, query
+Run subagent **developer** with: "contract step for
+`kanban/in-progress/<story>.md` — the architect audit listed these contract
+types: …". It adds only the public surface the tests will be written against: command, query
 and event records, handler and decide-function signatures, endpoint mappings —
-bodies `throw new NotImplementedException()`. Use the Architect audit's list of
-contract types. Build must be green; existing tests must still pass. Commit:
-`<story>: contract`.
+bodies `throw new NotImplementedException()`. Check its report yourself: build
+green, existing tests still pass. Commit: `<story>: contract`.
 
 ## 5. Red (subagent **qa**, author mode)
 
@@ -63,13 +64,17 @@ contract types. Build must be green; existing tests must still pass. Commit:
    `build/test-lock.sh lock <that sha>` and add `**Red commit:** <sha>` to the
    story (it goes in with the green work).
 
-## 6. Green (you, with the `developer` skill)
+## 6. Green (subagent **developer**)
 
-Implement the work items until every red test passes, without editing locked
-tests (`build/test-lock.sh status`). If a locked test looks wrong, stop and ask
-the owner; only they approve `build/test-lock.sh unlock`.
+Run subagent **developer** with: "green step for
+`kanban/in-progress/<story>.md` — implement the work items until every test
+passes" (on a test-first story, add: "the red tests are locked at `<sha>`"). It
+must not edit locked tests (`build/test-lock.sh status`); if it reports a locked
+test as wrong, stop and ask the owner — only they approve
+`build/test-lock.sh unlock`.
 
-Finish with the `developer` skill's "Before you say done" list, including both
-acceptance-store runs and `build/test-lock.sh check`. Do not commit the green
+Then confirm its report yourself: run the `developer` skill's "Before you say
+done" list, including both acceptance-store runs and `build/test-lock.sh
+check`. Send anything failing back to **developer**. Do not commit the green
 work yet unless the owner asks; report what is done and suggest
 `/finish-story <story>`.

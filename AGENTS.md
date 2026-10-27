@@ -131,7 +131,7 @@ moving, citing or completing a story. A story is worked through:
 |---|---|---|
 | Product Owner | `product-owner` | `product-owner` (audit / accept) |
 | Architect | `architect` | `architect` (audit / review) |
-| Developer | `developer` (+ `csharp-expert`, `csharp-refactoring`, `msbuild`) | — the main session |
+| Developer | `developer` (+ `csharp-expert`, `csharp-refactoring`, `msbuild`) | `developer` (contract / green) |
 | QA | `qa` | `qa` (author / verify) |
 | Code Reviewer | `code-reviewer` | `code-reviewer` |
 | End User | `end-user` | `end-user` |
