@@ -254,3 +254,119 @@ the access policy is guarded by a mapping test, optimistic concurrency is
 verified against the actual version the handler sends, and the BDD suite
 documents the user-visible flows including cross-organiser isolation and
 concurrency — all without changing a line of production code.
+
+---
+
+## Audit (2026-10-28, /start-story at master 606165c)
+
+Premises re-checked against the tree (kanban rule 8). All five gaps are real:
+`RenamePilotGroupHandler` has no pre-read (`RenamePilotGroup.cs:31-52`); the
+seven policy rows exist (`CommandPolicyTable.cs:98-102,144-145`) and
+`PolicyTableTotalityTests` only asserts presence; `CorruptNextAppendVersion`
+(`PilotGroupCommandHandlerTests.cs:42-48`) overwrites the expected version;
+`PoolSize = Gen.Int[1, 8]` and no `Classify` in
+`PilotGroupMemberSetPropertyTests` / `PilotGroupPropertyTests`; the
+drop-and-replay test creates only (`PilotGroupEventStoreTests.cs`, no rename or
+delete); no add/remove member ever succeeds over HTTP; the field-building step
+iterates the local `this.pilots` list (`PilotGroupsSteps.cs`).
+
+Two gap-4 claims are slightly overstated and are corrected here: the
+*containment* property test does create groups with members (it is the
+Domain member-set test and the Application owner-isolation test that always
+start from `[]`), and "no `Classify`" means no classification dimension in the
+generators, not a missing `Classify` type.
+
+**New evidence (probe, SQLite, discarded after reading).** Renaming group A
+onto group B's name, through the shipped append path with
+`ExpectedVersion.Exact(1)`, returns `eventStore.uniqueConstraintViolation` (409,
+`EndpointRouteBuilderExtensions.cs:164`) and leaves both rows unchanged
+(`first=One, second=Two`). So the index *does* arbitrate an update today; what
+is missing is the friendly `pilotGroup.nameTaken` (also 409,
+`EndpointRouteBuilderExtensions.cs:181`) and a test that pins either.
+
+### Architect verdict
+
+- **Core law — clean.** No work item needs class-specific code; pilot groups are
+  class-agnostic and no scoring, draw or capture path is touched (NFR-1, NFR-2
+  untouched).
+- **Dependencies and LADRs — clean.** No new project reference. WI-6's
+  drop-and-replay stays with LADR-0001 (inline projections only, §4.10 replay);
+  LADR-0002/-0003/-0004 are not in play.
+- **House rule 7 — clean.** No new aggregate, event or glossary term; the
+  `Pilot Group` entry and `aggregate-roots.md` §5 already cover the concept.
+- **Problem A3 — WI-1 is put in the wrong layer.** `UniqueNamePerOwner` is a
+  cross-stream invariant that `PilotGroup.Create`/`Rename` deliberately does
+  *not* check (`PilotGroup.cs:144-148,215-218`); a Domain property test can only
+  assert the **negation** (duplicate names across streams are accepted). As
+  written the test is vacuous or wrong. → **Fix:** WI-1 becomes an
+  Application-layer property test (`PilotGroupUniqueNamePropertyTests` in
+  `tests/Soarscore.Application.Tests`, over the real handlers with a fake
+  `IPeopleQuery` that mirrors the projection), plus a store-backed
+  rename-collision case added to `PilotGroupEventStoreTests`. The Domain gains
+  nothing here.
+- **Problem A4 — WI-3/WI-4 layer contradiction.** AC3/AC4 say "Application"
+  while the work items say "relocate to Infrastructure.Tests" because
+  `IStoreFixture` and `DocumentPeopleQuery` live only in
+  `tests/Soarscore.Infrastructure.Tests` / `src/Soarscore.Infrastructure`.
+  → **Fix:** split cleanly — Application keeps the fake-backed handler
+  properties; Infrastructure gains the real-projection listing assertions
+  (store-backed, both backends). AC3/AC4 name the project they are proved in.
+- **Problem A5 — the BDD concurrency scenario is not deterministic.** No command
+  on the wire carries an expected version (`RenamePilotGroup(PilotGroupId,
+  string)`), so a conflict needs two genuinely concurrent HTTP requests, and
+  "one succeeds, one conflicts" would be flaky. → **Fix:** drop it from
+  `PilotGroups.feature`; WI-5's handler property is the pin.
+- **Problem A6 — the BDD replay scenario is not expressible.** No API command
+  (or acceptance helper) drops and rebuilds a projection; a BDD scenario can
+  never observe replay. → **Fix:** drop it; WI-6's
+  `IStoreFixture.RebuildProjectionAsync` test is the pin.
+- **Problem A7 — the second-organiser scenario has no persona.** `AuthActors`
+  has one organiser (Pete); Tama is a Competitor, so his 403 would come from
+  `OrganiserPolicy` at the pipeline, not from the handler's owner check — it
+  would prove WI-7, not owner isolation. → **Fix:** add a fourth persona as an
+  organiser in `AuthAcceptanceFixture` (test support only, index 4,
+  `Roles__0=Organiser`, plus the two env names in its `CaptureEnvironment`
+  list), and assert that persona's mutation is refused 403 `auth.forbidden`
+  *after* passing the policy.
+- **Note (no decision):** `RecordingEventStore.VerifyExpectedVersion` must keep
+  accepting `ExpectedVersion.NoStream` — `CreatePilotGroupHandler` legitimately
+  sends it (`CreatePilotGroup.cs:85`). Only `Any` is the defect D7 targets, and
+  only on the four mutation handlers.
+
+AUDIT: PROBLEMS (5)
+
+### Product Owner verdict
+
+- **Premises — clean** (with the two wording corrections above). Every work item
+  traces to one of the five gaps; nothing is scope creep.
+- **Conflicts — clean.** `docs/users.md` §Organiser (master data, "configured
+  correctly and quickly"), NFR-1…NFR-4, `docs/rules/` (pilot groups appear in no
+  rulebook), the glossary's `Pilot Group` entry and
+  `kanban/deferred-decisions.md` §Pilot groups (bulk registration still refused)
+  are all consistent with the story as written. The cross-reference table
+  (§Cross-reference check) holds.
+- **Problem P1 (owner decision) — the story contradicts itself on `src/`
+  changes.** `What`, D3 and AC9 say "tests only, no `src/` change", while D4 and
+  AC1 require a name-uniqueness **pre-read inside `RenamePilotGroupHandler`** —
+  a `src/` change. Only one of the two can hold. This is the story's own open
+  question (§Owner question) and it is still unanswered. → Owner decides; both
+  options are set out in the report.
+- **Problem P2 (owner decision) — the rename-collision error code is
+  unspecified,** and it follows from P1. Today it is 409
+  `eventStore.uniqueConstraintViolation` (probe above); the friendly alternative
+  is 409 `pilotGroup.nameTaken`. The bold scenario "renames onto their own
+  existing group name → refused" cannot be written until this is chosen.
+- **Problem P3 — AC1 is not achievable as stated.** "property test passes on
+  both backends" cannot hold for a Domain test (architect A3). Same fix.
+- **Problem P4 — AC3/AC4 name the wrong project** (architect A4). Same fix.
+- **Problem P5 — two promised scenarios are not observable** through the API or
+  the acceptance harness (architect A5, A6). Removing them leaves the Test plan
+  honest; the invariants stay pinned at handler/infrastructure level.
+- **Acceptance criteria** are otherwise observable (API responses, test names,
+  a git-diff check).
+
+AUDIT: PROBLEMS (5)
+
+**Stopped at the gate:** P1 and P2 need an owner decision before a contract can
+be written, so no contract, red tests or implementation follow in this commit.
+The story stays in `kanban/in-progress/`.
