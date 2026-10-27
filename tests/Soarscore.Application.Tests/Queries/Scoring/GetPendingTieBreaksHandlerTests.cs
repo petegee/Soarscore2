@@ -3,17 +3,12 @@
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
-using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Application.Tests.Common.Competitions;
-using Soarscore.Application.Tests.Common.Entries;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
-using Soarscore.Domain.Scoring;
 using Xunit;
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
@@ -67,7 +62,7 @@ public class GetPendingTieBreaksHandlerTests
         // Draw one phase, one round, one group with all 5 (F5L groupSize = field)
         var groupId = GroupId.New();
         var taskCode = classDefinition.Phases[0].Tasks[0].Code;
-        var taskRound = new TaskRound { Ordinal = 1, State = Domain.Competitions.TaskRoundState.Drawn, TaskRef = taskCode, Groups = [new Group { Id = groupId, Ordinal = 1, CompetitorRefs = competitors.ToImmutable() }] };
+        var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = taskCode, Groups = [new Group { Id = groupId, Ordinal = 1, CompetitorRefs = competitors.ToImmutable() }] };
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         var phaseDrawn = new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now);
@@ -85,7 +80,7 @@ public class GetPendingTieBreaksHandlerTests
             By = "CD",
             At = Now,
             PhaseOrdinal = 0,
-            RoundOrdinal = null
+            RoundOrdinal = null,
         };
         var paramBound = new ParameterBound(paramBinding);
         await store.AppendAsync(competitionId.Value, ExpectedVersion.Any, TestActor.Value, [paramBound], TestContext.Current.CancellationToken);
@@ -149,7 +144,7 @@ public class GetPendingTieBreaksHandlerTests
 
         var tie = result.Value.Ties.Single();
         tie.PhaseOrdinal.Should().Be(0);
-        tie.CompetitorRefs.Should().BeEquivalentTo(new[] { competitors[1], competitors[2] });
+        tie.CompetitorRefs.Should().BeEquivalentTo([competitors[1], competitors[2]]);
         tie.SharedPlace.Should().Be(2); // The tie is at place 2, not place 1
         tie.Directive.Should().BeOfType<UndefinedRequiresRuling>();
     }

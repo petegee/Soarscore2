@@ -76,6 +76,9 @@ public sealed class ResolvingATieBreakSteps
     /// <summary>Leaderboard snapshot (score + placing per competitor) taken when the tie is engineered.</summary>
     private readonly Dictionary<CompetitorId, (decimal Score, int? Placing)> baseline = [];
 
+    /// <summary>The entry opened for each competitor, by ref — amendments target the open entry's flight.</summary>
+    private readonly Dictionary<CompetitorId, EntryId> entryIdsByCompetitor = [];
+
     // ---------------------------------------------------------------- Given
 
     [Given(@"^an F5L tie-break competition of (\d+) competitors drawn for (one|four) rounds?$")]
@@ -334,6 +337,15 @@ public sealed class ResolvingATieBreakSteps
         pendingTieBreaks.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(this.tiedPair);
     }
 
+    [Then("^the leaderboard is unchanged and the tie still pends over the original pair$")]
+    public Task ThenTheLeaderboardIsUnchangedAndTheTieStillPendsOverTheOriginalPair()
+    {
+        // Trap 3 (union), S1: an outcome naming a SUPERSET of the halted
+        // group's refs never matches it (FindMatchingOutcome requires exact
+        // key-set equality) — the same inertness the shared step pins.
+        return ThenTheLeaderboardIsUnchangedAndTheTieStillPends();
+    }
+
     [Then("^the tie-break leaderboard computes$")]
     public async Task ThenTheTieBreakLeaderboardComputes()
     {
@@ -514,11 +526,33 @@ public sealed class ResolvingATieBreakSteps
     {
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef));
+        this.entryIdsByCompetitor[competitorRef] = entryId;
 
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
 
         await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(flightTime));
         await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(100m)); // beyond the last row -> Rest(0)
+    }
+
+    /// <summary>
+    /// Opens an entry, opens its one flight, and captures the F3F speed task's
+    /// courseTime plus its four compliance predicates (SeedF3F.cs validity) —
+    /// the raw result IS the elapsed time and the direction inverts it, so
+    /// identical times tie.
+    /// </summary>
+    private async Task CaptureF3FFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal courseTime)
+    {
+        var entryId = await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef));
+        this.entryIdsByCompetitor[competitorRef] = entryId;
+
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
+
+        await CaptureAsync(entryId, "courseTime", MeasuredValue.Of(courseTime));
+        await CaptureAsync(entryId, "modelIntact", MeasuredValue.Of(true));
+        await CaptureAsync(entryId, "clearedPlaneWithin5s", MeasuredValue.Of(true));
+        await CaptureAsync(entryId, "seenEnteringCourse", MeasuredValue.Of(true));
+        await CaptureAsync(entryId, "flownWithinRules", MeasuredValue.Of(true));
     }
 
     /// <summary>
@@ -557,51 +591,34 @@ public sealed class ResolvingATieBreakSteps
                 [
                     new TieBreakOutcomePlacing(this.tiedPair[0], 1),
                     new TieBreakOutcomePlacing(this.tiedPair[1], 2),
-                    new TieBreakOutcomePlacing(this.competitors[2], 3)
+                    new TieBreakOutcomePlacing(this.competitors[2], 3),
                 ],
                 "Superset probe",
                 "the contest director"));
         this.refusedOutcome = response;
     }
 
-    [When("^the second tied competitor is disqualified$")]
-    public async Task WhenTheSecondTiedCompetitorIsDisqualified()
+    [When("^the third tied competitor is disqualified$")]
+    public async Task WhenTheThirdTiedCompetitorIsDisqualified()
     {
-        // DQ the second tied competitor via a competition-scoped penalty
-        await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/record-penalty",
-            new RecordCompetitionPenalty(this.competitionId, "Disqualification", PenaltyScope.Competition, this.tiedPair[1], null, "the contest director"));
+        // F3F declares the only Disqualify infraction in the corpus
+        // (prohibitedTelemetry, F3F.1.2); the competition-scoped record
+        // flags the competitor and the ranking drops them.
+        var response = await ApiClient.PostCommandRawAsync(
+            Client,
+            "/record-competition-penalty",
+            new RecordCompetitionPenalty(this.competitionId, "prohibitedTelemetry", PenaltyScope.Competition, this.competitors[2], null, "the contest director"));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [When("^the first tied competitor is disqualified$")]
     public async Task WhenTheFirstTiedCompetitorIsDisqualified()
     {
-        await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/record-penalty",
-            new RecordCompetitionPenalty(this.competitionId, "Disqualification", PenaltyScope.Competition, this.tiedPair[0], null, "the contest director"));
-    }
-
-    [Given(@"^an F5L tie-break competition of (\d+) competitors drawn for one round$")]
-    public async Task GivenAnF5LTieBreakCompetitionDrawnForOneRound(int competitorCount)
-    {
-        await SetupCompetitionAsync("60-f5l.json", competitorCount, "tiebreak-f5l", $"Tie-Break F5L {Guid.NewGuid():N}");
-
-        await ApiClient.PostCommandAsync<CompetitionId>(
-            Client, "/bind-parameter",
-            new BindParameter(this.competitionId, "groupSize", MeasuredValue.Of(competitorCount), "The contest director"));
-
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, 1));
-        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
-
-        var group = await ResolveGroupAsync(roundOrdinal: 1);
-        group.CompetitorRefs.Should().HaveCount(competitorCount);
-    }
-
-    [Given("^the round 1 field flies with the first two tied on top$")]
-    public async Task GivenTheRound1FieldFliesWithTheFirstTwoTiedOnTop()
-    {
-        await FlyF5LRoundAsync(1);
-        await SnapshotLeaderboardAsync();
+        var response = await ApiClient.PostCommandRawAsync(
+            Client,
+            "/record-competition-penalty",
+            new RecordCompetitionPenalty(this.competitionId, "prohibitedTelemetry", PenaltyScope.Competition, this.tiedPair[0], null, "the contest director"));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Given("^the round 1 field flies with NO tie on top$")]
@@ -616,6 +633,29 @@ public sealed class ResolvingATieBreakSteps
             [this.tiedPair[0]] = 310m,  // distinct
             [this.tiedPair[1]] = 300m,  // distinct
             [this.competitors[2]] = 270m,
+            [this.competitors[3]] = 240m,
+        };
+
+        foreach (var competitorRef in group.CompetitorRefs)
+        {
+            await CaptureF5LFlightAsync(1, group.Id, competitorRef, times[competitorRef]);
+        }
+        await SnapshotLeaderboardAsync();
+    }
+
+    [Given("^the round 1 field flies with the first three tied on top$")]
+    public async Task GivenTheRound1FieldFliesWithTheFirstThreeTiedOnTop()
+    {
+        var group = await ResolveGroupAsync(1);
+        group.CompetitorRefs.Should().HaveCount(4);
+
+        // Three-way tie on top (300s each), one outsider below — the dense
+        // numbering scenario's field.
+        var times = new Dictionary<CompetitorId, decimal>
+        {
+            [this.tiedPair[0]] = 300m,
+            [this.tiedPair[1]] = 300m,
+            [this.competitors[2]] = 300m,
             [this.competitors[3]] = 240m,
         };
 
@@ -683,8 +723,38 @@ public sealed class ResolvingATieBreakSteps
         await RecordOutcomeAsync(new UndefinedRequiresRuling(), this.tiedPair[0], this.tiedPair[1], "First pair resolved");
     }
 
-    [When("^the CD records a ruling with dense numbering placing the first two at 1 and the third at 2$")]
-    public async Task WhenTheCdRecordsARulingWithDenseNumberingPlacingTheFirstTwoAt1AndTheThirdAt2()
+    [When("^the CD records a ruling for the top two competitors$")]
+    public async Task WhenTheCdRecordsARulingForTheTopTwoCompetitors()
+    {
+        // I14: the outcome is recorded BEFORE any tie exists — it becomes
+        // effective when the tie later forms.
+        await RecordOutcomeAsync(new UndefinedRequiresRuling(), this.tiedPair[0], this.tiedPair[1], "Recorded before the tie existed");
+    }
+
+    [When("^the CD attempts to record a ruling placing the first two at 1 and the third at 2$")]
+    public async Task WhenTheCdAttemptsToRecordARulingPlacingTheFirstTwoAt1AndTheThirdAt2()
+    {
+        // [1,1,2] breaks the skip-ahead convention (after a 2-way tie at
+        // place 1 the next place is 3) — the decide refuses it.
+        var response = await ApiClient.PostCommandRawAsync(
+            Client,
+            "/record-tie-break-outcome",
+            new RecordTieBreakOutcome(
+                this.competitionId,
+                0,
+                new UndefinedRequiresRuling(),
+                [
+                    new TieBreakOutcomePlacing(this.tiedPair[0], 1),
+                    new TieBreakOutcomePlacing(this.tiedPair[1], 1),
+                    new TieBreakOutcomePlacing(this.competitors[2], 2),
+                ],
+                "Dense numbering [1,1,2]",
+                "the contest director"));
+        this.refusedOutcome = response;
+    }
+
+    [When("^the CD records a ruling placing the first two at 1 and the third at 3$")]
+    public async Task WhenTheCdRecordsARulingPlacingTheFirstTwoAt1AndTheThirdAt3()
     {
         var response = await ApiClient.PostCommandRawAsync(
             Client,
@@ -696,9 +766,9 @@ public sealed class ResolvingATieBreakSteps
                 [
                     new TieBreakOutcomePlacing(this.tiedPair[0], 1),
                     new TieBreakOutcomePlacing(this.tiedPair[1], 1),
-                    new TieBreakOutcomePlacing(this.competitors[2], 2)
+                    new TieBreakOutcomePlacing(this.competitors[2], 3),
                 ],
-                "Dense numbering [1,1,2]",
+                "Skip-ahead numbering [1,1,3]",
                 "the contest director"));
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         this.recordedFirst = this.tiedPair[0];
@@ -716,7 +786,39 @@ public sealed class ResolvingATieBreakSteps
         tie.Directive.Should().BeOfType<UndefinedRequiresRuling>();
     }
 
-    [Then(@"^two ties pend at different shared places$")]
+    [Then(@"^one tie pends over the remaining two sharing place (\d+)$")]
+    public void ThenOneTiePendsOverTheRemainingTwoSharingPlace(int sharedPlace)
+    {
+        // Trap 4 through the API (domain I3): the outcome named the trio; the
+        // DQ of one member reshapes the group to the remaining two, the
+        // outcome stops matching, and they re-pend at the shared place.
+        this.pending.Should().NotBeNull();
+        this.pending!.Ties.Should().ContainSingle();
+
+        var tie = this.pending.Ties.Single();
+        tie.PhaseOrdinal.Should().Be(0);
+        tie.CompetitorRefs.Should().BeEquivalentTo([this.tiedPair[0], this.tiedPair[1]]);
+        tie.SharedPlace.Should().Be(sharedPlace);
+        tie.Directive.Should().BeOfType<ClassificationRounds>();
+    }
+
+    [Then(@"^one tie pends over the tied trio sharing place (\d+)$")]
+    public void ThenOneTiePendsOverTheTiedTrioSharingPlace(int sharedPlace)
+    {
+        // The recorded outcome named the pair; a third competitor joining the
+        // tie changes the group's ref set, so the outcome stops matching and
+        // the trio re-pends.
+        this.pending.Should().NotBeNull();
+        this.pending!.Ties.Should().ContainSingle();
+
+        var tie = this.pending.Ties.Single();
+        tie.PhaseOrdinal.Should().Be(0);
+        tie.CompetitorRefs.Should().BeEquivalentTo([this.tiedPair[0], this.tiedPair[1], this.competitors[2]]);
+        tie.SharedPlace.Should().Be(sharedPlace);
+        tie.Directive.Should().BeOfType<UndefinedRequiresRuling>();
+    }
+
+    [Then("^two ties pend at different shared places$")]
     public void ThenTwoTiesPendAtDifferentSharedPlaces()
     {
         this.pending.Should().NotBeNull();
@@ -734,25 +836,28 @@ public sealed class ResolvingATieBreakSteps
 
         pendingTieBreaks.Ties.Should().ContainSingle();
         // The second pair should be the remaining pending
-        pendingTieBreaks.Ties.Single().CompetitorRefs.Should().BeEquivalentTo(new[] { this.competitors[2], this.competitors[3] });
+        pendingTieBreaks.Ties.Single().CompetitorRefs.Should().BeEquivalentTo([this.competitors[2], this.competitors[3]]);
     }
 
-    [Then("^the leaderboard places the first two at 1 and the third at 2$")]
-    public async Task ThenTheLeaderboardPlacesTheFirstTwoAt1AndTheThirdAt2()
+    [Then("^the leaderboard places the first two at 1 and the third at 3$")]
+    public async Task ThenTheLeaderboardPlacesTheFirstTwoAt1AndTheThirdAt3()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
             Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         view.Scores.Single(s => s.CompetitorRef == this.tiedPair[0]).Placing.Should().Be(1);
         view.Scores.Single(s => s.CompetitorRef == this.tiedPair[1]).Placing.Should().Be(1);
-        view.Scores.Single(s => s.CompetitorRef == this.competitors[2]).Placing.Should().Be(2);
+        view.Scores.Single(s => s.CompetitorRef == this.competitors[2]).Placing.Should().Be(3);
     }
 
     [Then("^finalisation succeeds declaring the tied pair at places 1 and 2$")]
     public async Task ThenFinalisationSucceedsDeclaringTheTiedPairAtPlaces1And2()
     {
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
-        var finalisation = view.Competition.Finalisations.Should().ContainSingle().Subject;
+
+        // Re-finalisation appends a second Finalisation (S7); the assertion
+        // reads the most recent one.
+        var finalisation = view.Competition.Finalisations.Last();
 
         var leaderboard = await ApiClient.GetAsync<CompetitionScoreView>(
             Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
@@ -771,17 +876,26 @@ public sealed class ResolvingATieBreakSteps
     [When("^the round 1 field is amended so the top two are now tied$")]
     public async Task WhenTheRound1FieldIsAmendedSoTheTopTwoAreNowTied()
     {
-        var group = await ResolveGroupAsync(1);
-        // Amend the second competitor's flight time to match the first
-        await CaptureF5LFlightAsync(1, group.Id, this.tiedPair[1], 310m);
+        // Amend the still-open entry's captured flightTime to match the
+        // first competitor — /amend-measurement, not a re-opened entry.
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/amend-measurement",
+            new AmendMeasurement(
+                this.entryIdsByCompetitor[this.tiedPair[1]], 1, "flightTime", MeasuredValue.Of(310m),
+                "the first flight was mistyped", "the contest director"));
     }
 
-    [When("^the second tied competitor's score is amended to tie the first again$")]
-    public async Task WhenTheSecondTiedCompetitorsScoreIsAmendedToTieTheFirstAgain()
+    [When("^the third competitor's score is amended to join the tie$")]
+    public async Task WhenTheThirdCompetitorsScoreIsAmendedToJoinTheTie()
     {
-        var group = await ResolveGroupAsync(1);
-        // Amend to tie again (300s each)
-        await CaptureF5LFlightAsync(1, group.Id, this.tiedPair[1], 300m);
+        // The outcome was recorded over the original pair; a THIRD competitor
+        // joining the tie changes the group's ref set, so the outcome stops
+        // matching and the larger tie surfaces as pending again.
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/amend-measurement",
+            new AmendMeasurement(
+                this.entryIdsByCompetitor[this.competitors[2]], 1, "flightTime", MeasuredValue.Of(300m),
+                "the third flight was mistyped", "the contest director"));
     }
 
     [When("^the CD finalises the competition again$")]
@@ -791,63 +905,170 @@ public sealed class ResolvingATieBreakSteps
             Client, "/finalise-competition", new FinaliseCompetition(this.competitionId, "CD Jane"));
     }
 
-    [Then(@"^one tie pends over the tied pair sharing place (\d+) under a ruling directive$")]
-    public void ThenOneTiePendsOverTheTiedPairSharingPlaceUnderARulingDirective(int sharedPlace)
+    [When("^the CD records a fly-off outcome leaving the two tied on the fly-off score$")]
+    public async Task WhenTheCdRecordsAFlyOffOutcomeLeavingTheTwoTiedOnTheFlyOffScore()
     {
-        this.pending.Should().NotBeNull();
-        this.pending!.Ties.Should().ContainSingle();
-
-        var tie = this.pending.Ties.Single();
-        tie.PhaseOrdinal.Should().Be(0);
-        tie.CompetitorRefs.Should().BeEquivalentTo(this.tiedPair);
-        tie.SharedPlace.Should().Be(sharedPlace);
-        tie.Directive.Should().BeOfType<UndefinedRequiresRuling>();
-    }
-
-    [Given("^the qualifying phase places the second competitor ahead of the first$")]
-    public async Task GivenTheQualifyingPhasePlacesTheSecondCompetitorAheadOfTheFirst()
-    {
-        // The QualifyingPosition is derived from a prior phase's ranking.
-        // In our test setup with a single phase, we simulate this by recording
-        // a tie-break outcome for a "qualifying" phase (phaseOrdinal 0) that
-        // places the second competitor ahead, then the fly-off (also phase 0)
-        // leaves them tied again, so the dormant QualifyingPosition rung decides.
-        // This is a bit of a hack since we don't have multi-phase yet, but it
-        // exercises the comparator direction.
-
-        // Record a prior-phase ruling that puts the second competitor ahead
-        await ApiClient.PostCommandRawAsync(
+        // The fly-off itself left the pair with identical scores: the outcome
+        // records them at the SAME place ([1,1], a well-formed 2-way tie).
+        // No dormant comparator rung follows F3K's fly-off, so the recorded
+        // tie settles them at the shared place (the F3J stance). The
+        // comparator direction for prior-phase figures is single-phase-
+        // unreachable (D9) and stays with the RankingEngine domain tests.
+        var response = await ApiClient.PostCommandRawAsync(
             Client,
             "/record-tie-break-outcome",
             new RecordTieBreakOutcome(
                 this.competitionId,
                 0,
-                new UndefinedRequiresRuling(),
-                [new TieBreakOutcomePlacing(this.tiedPair[1], 1), new TieBreakOutcomePlacing(this.tiedPair[0], 2)],
-                "Qualifying phase ruling",
+                new TieBreakFlyoff(),
+                [
+                    new TieBreakOutcomePlacing(this.tiedPair[0], 1),
+                    new TieBreakOutcomePlacing(this.tiedPair[1], 1),
+                ],
+                "Fly-off flown, scores tied",
                 "the contest director"));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        this.recordedFirst = this.tiedPair[0];
     }
 
-    [When("^the CD records a fly-off outcome leaving the two tied on the fly-off score$")]
-    public async Task WhenTheCdRecordsAFlyOffOutcomeLeavingTheTwoTiedOnTheFlyOffScore()
-    {
-        await RecordOutcomeAsync(new TieBreakFlyoff(), this.tiedPair[0], this.tiedPair[1], "Fly-off flown, scores tied");
-        // The outcome leaves them tied at place 1 on the fly-off, so dormant
-        // QualifyingPosition rung should separate them.
-    }
-
-    [Then("^the leaderboard places the second competitor ahead \\(better qualifying position wins\\)$")]
-    public async Task ThenTheLeaderboardPlacesTheSecondCompetitorAheadBetterQualifyingPositionWins()
+    [Then("^the leaderboard places the tied pair shared at place 1$")]
+    public async Task ThenTheLeaderboardPlacesTheTiedPairSharedAtPlace1()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
             Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
-        var first = view.Scores.Single(s => s.CompetitorRef == this.tiedPair[1]); // second competitor
-        var second = view.Scores.Single(s => s.CompetitorRef == this.tiedPair[0]); // first competitor
+        view.Scores.Single(s => s.CompetitorRef == this.tiedPair[0]).Placing.Should().Be(1);
+        view.Scores.Single(s => s.CompetitorRef == this.tiedPair[1]).Placing.Should().Be(1);
+    }
 
-        first.Disqualified.Should().BeFalse();
-        second.Disqualified.Should().BeFalse();
-        first.Placing.Should().Be(1);
-        second.Placing.Should().Be(2);
+    // --------------------------------------------------- F3F trap-4 scenarios
+    //
+    // F3F is the corpus's only class with a Disqualify infraction
+    // (prohibitedTelemetry, F3F.1.2) AND a recordable halt (ClassificationRounds,
+    // F3F.1.13) — the trap-4 reshaping (domain test Dq_reshapes_group_outcome_inert)
+    // is only reachable through the API here.
+
+    [Given(@"^an F3F tie-break competition of (\d+) competitors drawn for one round$")]
+    public async Task GivenAnF3FTieBreakCompetitionDrawnForOneRound(int competitorCount)
+    {
+        await SetupCompetitionAsync("70-f3f.json", competitorCount, "tiebreak-f3f", $"Tie-Break F3F {Guid.NewGuid():N}");
+
+        // F3F's only parameter is recorded-only (SeedF3F.cs: nothing reads
+        // it); bound before flying at its declared point so the log is whole.
+        await ApiClient.PostCommandAsync<CompetitionId>(
+            Client, "/bind-parameter",
+            new BindParameter(this.competitionId, "reflightAfterNPilots", MeasuredValue.Of(5m), "The contest director"));
+
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, 1));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
+
+        var group = await ResolveGroupAsync(roundOrdinal: 1);
+        group.CompetitorRefs.Should().HaveCount(competitorCount);
+    }
+
+    [Given("^the F3F round 1 field flies with the first three tied on top$")]
+    public async Task GivenTheF3FRound1FieldFliesWithTheFirstThreeTiedOnTop()
+    {
+        var group = await ResolveGroupAsync(1);
+
+        // F3F is LowerIsBetter (Rate on courseTime): identical times tie on
+        // top; the rest of the field flies distinctly below.
+        var tied = new HashSet<CompetitorId> { this.tiedPair[0], this.tiedPair[1], this.competitors[2] };
+        var times = this.competitors.ToDictionary(
+            c => c,
+            c => tied.Contains(c) ? 30.0m : 33.0m + this.competitors.IndexOf(c));
+
+        foreach (var competitorRef in group.CompetitorRefs)
+        {
+            await CaptureF3FFlightAsync(1, group.Id, competitorRef, times[competitorRef]);
+        }
+        await SnapshotLeaderboardAsync();
+    }
+
+    [Given("^the F3F round 1 field flies with the first two tied on top$")]
+    public async Task GivenTheF3FRound1FieldFliesWithTheFirstTwoTiedOnTop()
+    {
+        var group = await ResolveGroupAsync(1);
+
+        var tied = new HashSet<CompetitorId> { this.tiedPair[0], this.tiedPair[1] };
+        var times = this.competitors.ToDictionary(
+            c => c,
+            c => tied.Contains(c) ? 30.0m : 33.0m + this.competitors.IndexOf(c));
+
+        foreach (var competitorRef in group.CompetitorRefs)
+        {
+            await CaptureF3FFlightAsync(1, group.Id, competitorRef, times[competitorRef]);
+        }
+        await SnapshotLeaderboardAsync();
+    }
+
+    [When("^the CD records a classification-rounds outcome placing the three 1, 2 and 3$")]
+    public async Task WhenTheCdRecordsAClassificationRoundsOutcomePlacingTheThree123()
+    {
+        var response = await ApiClient.PostCommandRawAsync(
+            Client,
+            "/record-tie-break-outcome",
+            new RecordTieBreakOutcome(
+                this.competitionId,
+                0,
+                new ClassificationRounds(),
+                [
+                    new TieBreakOutcomePlacing(this.tiedPair[0], 1),
+                    new TieBreakOutcomePlacing(this.tiedPair[1], 2),
+                    new TieBreakOutcomePlacing(this.competitors[2], 3),
+                ],
+                "Classification rounds flown",
+                "the contest director"));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        this.recordedFirst = this.tiedPair[0];
+    }
+
+    [When("^the CD records a classification-rounds outcome placing the pair 1 and 2$")]
+    public async Task WhenTheCdRecordsAClassificationRoundsOutcomePlacingThePair12()
+    {
+        var response = await ApiClient.PostCommandRawAsync(
+            Client,
+            "/record-tie-break-outcome",
+            new RecordTieBreakOutcome(
+                this.competitionId,
+                0,
+                new ClassificationRounds(),
+                [
+                    new TieBreakOutcomePlacing(this.tiedPair[0], 1),
+                    new TieBreakOutcomePlacing(this.tiedPair[1], 2),
+                ],
+                "Classification rounds flown",
+                "the contest director"));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        this.recordedFirst = this.tiedPair[0];
+    }
+
+    [Then("^the leaderboard places the three at places 1, 2 and 3$")]
+    public async Task ThenTheLeaderboardPlacesTheThreeAtPlaces123()
+    {
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(
+            Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+        view.Scores.Single(s => s.CompetitorRef == this.tiedPair[0]).Placing.Should().Be(1);
+        view.Scores.Single(s => s.CompetitorRef == this.tiedPair[1]).Placing.Should().Be(2);
+        view.Scores.Single(s => s.CompetitorRef == this.competitors[2]).Placing.Should().Be(3);
+    }
+
+    [Then("^the survivor is placed first and the disqualified competitor is flagged and unplaced$")]
+    public async Task ThenTheSurvivorIsPlacedFirstAndTheDisqualifiedCompetitorIsFlaggedAndUnplaced()
+    {
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(
+            Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+        // RankingEngine drops disqualified competitors from the ranking
+        // entirely: the survivor inherits place 1 outright, the DQ'd
+        // competitor is flagged and carries no placing.
+        var survivor = view.Scores.Single(s => s.CompetitorRef == this.tiedPair[1]);
+        survivor.Placing.Should().Be(1);
+        survivor.Disqualified.Should().BeFalse();
+
+        var disqualified = view.Scores.Single(s => s.CompetitorRef == this.tiedPair[0]);
+        disqualified.Disqualified.Should().BeTrue();
+        disqualified.Placing.Should().BeNull();
     }
 }

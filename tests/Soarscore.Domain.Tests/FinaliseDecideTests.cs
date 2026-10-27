@@ -175,13 +175,14 @@ public class FinaliseDecideTests
             {
                 PhaseOrdinal = 0,
                 Directive = tieBreakDirective,
-                Placings = ImmutableArray.Create(
+                Placings =
+                [
                     new TieBreakOutcomePlacing(competitors[0], 1),
-                    new TieBreakOutcomePlacing(competitors[1], 2)
-                ),
+                    new TieBreakOutcomePlacing(competitors[1], 2),
+                ],
                 Reason = "Post-finalisation ruling",
                 By = "CD Jane",
-                At = Later
+                At = Later,
             });
         outcomeResult.IsSuccess.Should().BeTrue();
         competition = competition.Apply(outcomeResult.Value);

@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ScoringACompetitionSteps.cs": {
-    "mtime": 1792622698.61669,
-    "seen": 1792628848.279165,
-    "ast_hash": "7ddbb28c7b86fa1441dd3132d4490802",
+    "mtime": 1793074384.9738934,
+    "seen": 1793075126.871566,
+    "ast_hash": "716686809557ff90e528545072424fe4",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/SeeingWhatIsRecordedSteps.cs": {
@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs": {
-    "mtime": 1792620851.3768294,
-    "seen": 1792628848.2818842,
-    "ast_hash": "cab5bd9c04c357b09f51ccc9902fca7c",
+    "mtime": 1793073968.947891,
+    "seen": 1793075126.8752446,
+    "ast_hash": "56806ecb762c59f7958f411cd525e4a3",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PersonDecideTests.cs": {
@@ -2778,9 +2778,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs": {
-    "mtime": 1792556539.5733514,
-    "seen": 1792628848.2818825,
-    "ast_hash": "47ecb1b6e92f15aae8b63b215d154f24",
+    "mtime": 1793074875.2371454,
+    "seen": 1793075126.8752427,
+    "ast_hash": "d4f41c17889f5594e2b22a48166023b9",
     "semantic_hash": ""
   },
   "kanban/completed/entry-scoped-deduct-points-penalties-inert.md": {

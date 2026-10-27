@@ -6,8 +6,6 @@ using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Common.Competitions;
 using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Tests.Common.Competitions;
-using Soarscore.Application.Tests.Common.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -66,7 +64,7 @@ public class RecordTieBreakOutcomeHandlerTests
         // Draw one phase, one round, one group with all 4
         var groupId = GroupId.New();
         var taskCode = classDefinition.Phases[0].Tasks[0].Code;
-        var taskRound = new TaskRound { Ordinal = 1, State = Domain.Competitions.TaskRoundState.Drawn, TaskRef = taskCode, Groups = [new Group { Id = groupId, Ordinal = 1, CompetitorRefs = competitors.ToImmutable() }] };
+        var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = taskCode, Groups = [new Group { Id = groupId, Ordinal = 1, CompetitorRefs = competitors.ToImmutable() }] };
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         var phaseDrawn = new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now);
@@ -84,7 +82,7 @@ public class RecordTieBreakOutcomeHandlerTests
             By = "CD",
             At = Now,
             PhaseOrdinal = 0,
-            RoundOrdinal = null
+            RoundOrdinal = null,
         };
         var paramBound = new ParameterBound(paramBinding);
         await store.AppendAsync(competitionId.Value, ExpectedVersion.Any, TestActor.Value, [paramBound], TestContext.Current.CancellationToken);
@@ -94,9 +92,10 @@ public class RecordTieBreakOutcomeHandlerTests
             competitionId,
             0,
             new UndefinedRequiresRuling(),
-            ImmutableArray.Create(
+            [
                 new TieBreakOutcomePlacing(competitors[0], 1),
-                new TieBreakOutcomePlacing(competitors[1], 2)),
+                new TieBreakOutcomePlacing(competitors[1], 2),
+            ],
             "Pre-emptive ruling",
             "the contest director");
 
@@ -160,7 +159,7 @@ public class RecordTieBreakOutcomeHandlerTests
         // Draw
         var groupId = GroupId.New();
         var taskCode = classDefinition.Phases[0].Tasks[0].Code;
-        var taskRound = new TaskRound { Ordinal = 1, State = Domain.Competitions.TaskRoundState.Drawn, TaskRef = taskCode, Groups = [new Group { Id = groupId, Ordinal = 1, CompetitorRefs = competitors.ToImmutable() }] };
+        var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = taskCode, Groups = [new Group { Id = groupId, Ordinal = 1, CompetitorRefs = competitors.ToImmutable() }] };
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = Now, Status = "drawn" };
         var phaseDrawn = new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], Now);
@@ -178,7 +177,7 @@ public class RecordTieBreakOutcomeHandlerTests
             By = "CD",
             At = Now,
             PhaseOrdinal = 0,
-            RoundOrdinal = null
+            RoundOrdinal = null,
         };
         var paramBound = new ParameterBound(paramBinding);
         await store.AppendAsync(competitionId.Value, ExpectedVersion.Any, TestActor.Value, [paramBound], TestContext.Current.CancellationToken);
@@ -245,16 +244,17 @@ public class RecordTieBreakOutcomeHandlerTests
         var firstFinalisation = loaded1.Value.Competition.Finalisations.Single();
         var tiedResults = firstFinalisation.DeclaredResults.Where(r => competitors[0].Equals(r.CompetitorRef) || competitors[1].Equals(r.CompetitorRef)).ToList();
         tiedResults.Should().HaveCount(2);
-        tiedResults.All(r => r.Placing == 1).Should().BeTrue("First finalisation should have shared place 1");
+        tiedResults.TrueForAll(r => r.Placing == 1).Should().BeTrue("First finalisation should have shared place 1");
 
         // NOW: Record outcome AFTER finalisation
         var command = new RecordTieBreakOutcome(
             competitionId,
             0,
             new UndefinedRequiresRuling(),
-            ImmutableArray.Create(
+            [
                 new TieBreakOutcomePlacing(competitors[0], 1),
-                new TieBreakOutcomePlacing(competitors[1], 2)),
+                new TieBreakOutcomePlacing(competitors[1], 2),
+            ],
             "Post-finalisation ruling",
             "the contest director");
 

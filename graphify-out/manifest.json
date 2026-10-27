@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/PenaltyEngine.cs": {
-    "mtime": 1792620851.3756342,
-    "seen": 1792628848.2699459,
-    "ast_hash": "1973f72de1853a54898547040f6c068a",
+    "mtime": 1793075240.1042867,
+    "seen": 1793086470.980389,
+    "ast_hash": "5c46878e4e8e9a5a40a85fda81bdccfc",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/PhaseAggregator.cs": {
@@ -1416,9 +1416,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/FinaliseDecideTests.cs": {
-    "mtime": 1793072922.5504231,
-    "seen": 1793073246.1054566,
-    "ast_hash": "9e683f1c006ed4440a0e2041ab9220ee",
+    "mtime": 1793082600.9081647,
+    "seen": 1793086470.9901154,
+    "ast_hash": "c3b6758f651310f74e2b087a1be2c53f",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/FinaliseValidityPropertyTests.cs": {
@@ -4008,9 +4008,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ResolvingATieBreakSteps.cs": {
-    "mtime": 1793068807.4304495,
-    "seen": 1793073246.0990548,
-    "ast_hash": "986267c86ee2a72a222afad84ebc59a2",
+    "mtime": 1793085853.8530445,
+    "seen": 1793086470.9868846,
+    "ast_hash": "b8b1a4f4c53fe9f7077351349380a7d6",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/RankingEngineOutcomePropertyTests.cs": {
@@ -6054,15 +6054,15 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/Competitions/RecordTieBreakOutcomeHandlerTests.cs": {
-    "mtime": 1793073204.9995446,
-    "seen": 1793073246.1015704,
-    "ast_hash": "aad6cc10994a2f645a7829d436c1089c",
+    "mtime": 1793083018.9973886,
+    "seen": 1793086470.9881454,
+    "ast_hash": "606b159a22f83224fe41079ed321a224",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Queries/Scoring/GetPendingTieBreaksHandlerTests.cs": {
-    "mtime": 1793073199.4874477,
-    "seen": 1793073246.1039188,
-    "ast_hash": "33869106109c4d690630c9f3fa27aee6",
+    "mtime": 1793082881.271693,
+    "seen": 1793086470.9893434,
+    "ast_hash": "669b70b5f46ee0a767ec4e03e3485c08",
     "semantic_hash": ""
   },
   ".claude/agents/developer.md": {
@@ -6114,9 +6114,9 @@
     "semantic_hash": ""
   },
   "kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md": {
-    "mtime": 1793073209.967632,
-    "seen": 1793073246.1185567,
-    "ast_hash": "05bdcdbe86fe2ce52f1c3acbf9f27c49",
+    "mtime": 1793075144.7506819,
+    "seen": 1793086471.001002,
+    "ast_hash": "91f7646c49ee259f150e3cf8531e4e27",
     "semantic_hash": ""
   },
   "kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md": {

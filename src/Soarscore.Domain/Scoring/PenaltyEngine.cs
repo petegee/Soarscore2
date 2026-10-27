@@ -82,7 +82,10 @@ public static class PenaltyEngine
         if (contributions.Count == 0)
             return new RawPenaltyApplication(result, Disqualified: false);
 
-        var surviving = ResolveExclusion(contributions);
+        // Declaration order for tie-breaking in exclusion groups (D1).
+        var declarationOrder = BuildDeclarationOrder(definitions);
+
+        var surviving = ResolveExclusion(contributions, declarationOrder);
 
         // D-B3: the Disqualify accrual must be known BEFORE the Zero* scan so
         // the early-out below can carry the flag — a Zero* + Disqualify
@@ -160,8 +163,11 @@ public static class PenaltyEngine
         if (contributions.Count == 0)
             return new PenaltyApplication(Deduction: 0m, Disqualified: false);
 
+        // Declaration order for tie-breaking in exclusion groups (D1).
+        var declarationOrder = BuildDeclarationOrder(definitions);
+
         // Exclusion-group suppression (single-pass).
-        var surviving = ResolveExclusion(contributions);
+        var surviving = ResolveExclusion(contributions, declarationOrder);
 
         // Sum deductions from surviving DeductPoints effects.
         var totalDeduction = 0m;
@@ -233,11 +239,14 @@ public static class PenaltyEngine
     /// <summary>
     /// Compute which penalty definitions survive exclusion-group suppression.
     /// Single-pass: compute per-group winners from original contributions,
-    /// then a definition survives only if it is the max winner in EVERY
-    /// exclusion group it belongs to.
+    /// then a definition survives only if it is the chosen winner in EVERY
+    /// exclusion group it belongs to. When multiple definitions tie at a
+    /// group's max contribution, the one declared first in the class
+    /// definition (lowest declaration-order index) wins (D1).
     /// </summary>
     internal static HashSet<PenaltyDefinition> ResolveExclusion(
-        Dictionary<PenaltyDefinition, AccruedInfo> contributions)
+        Dictionary<PenaltyDefinition, AccruedInfo> contributions,
+        Dictionary<PenaltyDefinition, int> declarationOrder)
     {
         // Only consider definitions that are in at least one exclusion group
         // and have a non-zero contribution.
@@ -264,29 +273,30 @@ public static class PenaltyEngine
             }
         }
 
-        // For each group, find the max contribution.
-        var groupMax = new Dictionary<string, decimal>();
+        // For each group, find the max contribution and choose the winner
+        // among ties using declaration order (lowest index wins).
+        var groupWinner = new Dictionary<string, PenaltyDefinition>();
+
         foreach (var (name, list) in groups)
         {
-            groupMax[name] = list.Max(x => x.Contribution);
+            var max = list.Max(x => x.Contribution);
+            var tied = list.Where(x => x.Contribution == max).ToList();
+
+            // Choose the winner: first in declaration order among tied.
+            var winner = tied
+                .OrderBy(x => declarationOrder.GetValueOrDefault(x.Def, int.MaxValue))
+                .First().Def;
+
+            groupWinner[name] = winner;
         }
 
         // A definition survives only if, in EVERY group it belongs to,
-        // its contribution is the max for that group (and max > 0).
+        // it is the chosen winner for that group.
         var suppressed = new HashSet<PenaltyDefinition>();
 
-        foreach (var (def, info) in active)
+        foreach (var def in active.Where(x => x.Key.ExclusionGroups.Any(g => !groupWinner[g].Equals(x.Key))))
         {
-            foreach (var groupName in def.ExclusionGroups)
-            {
-                var max = groupMax[groupName];
-                if (info.TotalDeduction < max)
-                {
-                    // This definition is NOT the max in this group → suppressed.
-                    suppressed.Add(def);
-                    break;
-                }
-            }
+            suppressed.Add(def.Key);
         }
 
         // All non-excluded definitions survive, plus any definitions not in
@@ -302,6 +312,21 @@ public static class PenaltyEngine
     }
 
     // --------------------------------------------------------- private
+
+    /// <summary>
+    /// Build a map from penalty definition to its declaration order index.
+    /// Lower index = declared earlier = wins ties.
+    /// </summary>
+    private static Dictionary<PenaltyDefinition, int> BuildDeclarationOrder(
+        ImmutableArray<PenaltyDefinition> definitions)
+    {
+        var order = new Dictionary<PenaltyDefinition, int>();
+        for (var i = 0; i < definitions.Length; i++)
+        {
+            order[definitions[i]] = i;
+        }
+        return order;
+    }
 
     private static Dictionary<string, PenaltyDefinition> BuildDefinitionLookup(
         ImmutableArray<PenaltyDefinition> definitions)
