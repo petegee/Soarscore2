@@ -113,6 +113,33 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
    glossary, `aggregate-roots.md`, the class diagram (and `users.md` / NFRs
    where touched) and this file's repository map — proposed to the owner first.
 
+## Talking to the owner
+
+Every question, report or finding put to the owner — from any persona, skill or
+subagent — is:
+
+- **Simple and clear** — plain language, short sentences; jargon only where it
+  is the sport's own word (glossary terms).
+- **Forward-facing** — lead with the decision or the next step, not the history
+  of how you got there. Recommend an option and say why in one line.
+- **Self-contained** — cite the ref (`WI-3`, `NFR-4`, `F3K.10.2`,
+  `kanban/backlog/<story>.md`, `file:line`) *and* restate in a sentence what it
+  says, so the owner can answer without opening anything.
+- **Grounded in a worked example** — show what each option means on a real
+  contest day, with names and numbers.
+
+For example, not "WI-4 conflicts with NFR-4 — gate or not?" but:
+
+> **Should a missing score hold up the round's results?** WI-4 of the
+> round-results story publishes a round's results only once every
+> pilot has a score; NFR-4 says the contest must never wait on scores being up
+> to date. Say Group B finishes round 3 but Sam's Scorer hasn't entered his
+> flight yet. **Option A (recommended):** publish now — Sam shows "awaiting
+> score" and everyone else's places update; they shift again when Sam's 9:42
+> arrives. **Option B:** hold round 3 until Sam's score lands — nobody sees a
+> provisional order, but the whole field waits on one phone. A follows NFR-4; B
+> would need NFR-4 changed.
+
 ## The board and the story lifecycle
 
 `kanban/` is the single source of truth for planned, in-flight and done work;
