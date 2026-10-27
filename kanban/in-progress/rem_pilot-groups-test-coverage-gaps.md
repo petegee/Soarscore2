@@ -12,9 +12,9 @@ QA standard)
 
 ## What
 
-Tests only — no `src/` change unless a new test exposes a real defect. The
-retrospective gate found behaviour the Pilot Groups story promised but no test
-pins (verified still true on master 1d90739):
+Tests only — **no `src/` change at all** (owner decision, 2026-10-28, Option A;
+see §Owner decision). The retrospective gate found behaviour the Pilot Groups
+story promised but no test pins (verified still true on master 1d90739):
 
 1. **Invariant 1 (owner-scoped name uniqueness) has no property test.** Renaming
    a group onto a name the owner already uses is untested at every layer
@@ -87,24 +87,32 @@ would ship green.
 
 ---
 
-## Owner question (must resolve before work starts)
+## Owner decision (2026-10-28) — Option A: the story stays test-only
 
-> **Name uniqueness case-sensitivity at the handler:** The store's unique index on
-> `(Owner, Name)` uses exact-ordinal (case-sensitive) collation on both backends
-> (WI-6 verify: `"NZ Pilots"` vs `"nz pilots"` coexist). The handler pre-read in
-> `CreatePilotGroupHandler` does `g.Name == command.Name` (ordinal, case-sensitive).
-> `RenamePilotGroupHandler` has **no pre-read** — it relies entirely on the index.
+> **Question:** should `RenamePilotGroupHandler` gain a name-uniqueness pre-read
+> so a rename collision fails with the friendly `pilotGroup.nameTaken`, as
+> create does?
 >
-> **Question:** Is rename collision meant to be case-sensitive at the handler too
-> (so a pre-read would use ordinal equality), or should the handler normalise
-> (e.g. `StringComparer.OrdinalIgnoreCase`) to give a friendly failure before the
-> index race? The original plan (§96–98) says "exact ordinal match, case-sensitive
-> — stated so nobody 'fixes' it later" for *creation*; it is silent on rename.
+> **Decision: no.** Rename collision keeps returning **409
+> `eventStore.uniqueConstraintViolation`** — the index is the arbiter and it
+> already refuses the update (probe evidence in §Audit). The story adds no
+> `src/` change; AC1/AC9 are rewritten to the test-only form, and the rename
+> scenario pins the store's code, not a friendly one.
 >
-> **Proposed resolution:** Keep case-sensitive everywhere (creation, rename, index)
-> — consistent with the "exact ordinal match" statement and the store behaviour.
-> Add a handler pre-read for rename using ordinal equality so the friendly
-> `pilotGroup.nameTaken` fires before the index race. **Owner to confirm.**
+> **Case-sensitivity:** unchanged and confirmed — exact ordinal, case-sensitive
+> everywhere (create pre-read, rename, index). `"NZ Pilots"` and `"nz pilots"`
+> remain two different names, pinned by test.
+>
+> **Why:** the invariant that matters is "no organiser holds two live groups
+> with the same name", not which 409 the client sees; every client resolves both
+> by renaming. Option B would have bought a nicer code for a `src/` change and a
+> race window that still falls through to the store's code.
+
+The other audit findings are resolved mechanically in the sections below: WI-1
+and WI-6 leave Domain for the layers that can observe them (the uniqueness
+index lives in a store, not an aggregate), the WI-3/WI-4 layer split is fixed,
+and the two BDD scenarios that cannot be expressed on the wire are dropped in
+favour of store-backed proofs.
 
 ---
 
@@ -112,14 +120,17 @@ would ship green.
 
 | # | Decision | Rationale |
 |---|----------|-----------|
-| D1 | **Test-first: yes** for all domain behaviour gaps (invariants 1–4). Property tests are the only way to pin invariants that unit tests miss. | Domain behaviour (uniqueness, containment, isolation, concurrency) must be pinned by property tests — unit tests only cover happy paths and known error codes. |
-| D2 | **Test-first: no** for BDD/replay gaps (gap 5). These are scenario coverage additions against existing behaviour, not new invariants. | The behaviour is already implemented and unit/property tested; BDD scenarios document user-visible flows. |
-| D3 | **No `src/` changes unless a test exposes a real defect.** If a test reveals a bug (e.g. rename collision not refused), that item becomes a fix — raise with owner before widening scope. | House rule 6: scope stays put. A defect is a separate concern. |
-| D4 | **Case-sensitive rename pre-read** (pending owner confirmation above). If owner chooses case-insensitive friendly check, the pre-read uses `OrdinalIgnoreCase` but the index remains case-sensitive — the race still surfaces as 409. | Consistency with creation path and store behaviour; friendly failure before race. |
-| D5 | **Property generator scale:** member pool `Gen.Int[1, 65]` (matching `docs/users.md` scale ceiling), creates start with 0–65 members drawn from pool, operations include `Classify` (rename/delete), sequences up to 100 ops. | Matches real contest scale (≤ 65 pilots) and exercises all decide branches. |
-| D6 | **Owner isolation property test uses real projection** (`DocumentPeopleQuery` via `IStoreFixture`), not `FakePeopleQuery` rebuilt from folds. | The projection is the authority for listing; fold-rebuilt fakes miss index/delete behaviour. |
-| D7 | **Concurrency test verifies `ExpectedVersion.Exact`** is sent by the handler. `RecordingEventStore` gets a `VerifyExpectedVersion` mode that fails if `ExpectedVersion.Any` is used. | Catches the "handler sends Any" defect the current test misses. |
-| D8 | **Policy table test pins exact policy per message:** the five commands → `OrganiserPolicy`, the two queries → `AuthenticatedPolicy`. Totality test already exists; this adds a mapping assertion. | Prevents `AuthenticatedPolicy` regression that would open commands to competitors. |
+| D1 | **Test-first: yes** for the invariants (1–6). They are pinned by property tests at the layer that can observe them — Application for handler-composed behaviour, Infrastructure for store/index/projection behaviour, Architecture for the policy table. | Domain behaviour (uniqueness, containment, isolation, concurrency) must be pinned by property tests — unit tests only cover happy paths and known error codes. |
+| D2 | **Test-first: no** for the BDD additions (gap 5). These are scenario coverage additions against existing behaviour, not new invariants. | The behaviour is already implemented and property tested; BDD scenarios document user-visible flows. |
+| D3 | **No `src/` changes.** (Was "unless a test exposes a real defect"; owner decision 2026-10-28 removes the exception — a defect found now becomes its own backlog story, not a widening of this one.) | House rule 6: scope stays put. Option A keeps the story test-only. |
+| D4 | **Rename collision stays un-friendly and untouched:** no pre-read in `RenamePilotGroupHandler`; the `(Owner, Name)` index refuses a rename onto a taken name as 409 `eventStore.uniqueConstraintViolation`, and the tests pin exactly that code. Case-sensitive (exact ordinal) everywhere, as create and the index already are. | Owner decision 2026-10-28, Option A. The index already arbitrates the update (probe: `success=False code=eventStore.uniqueConstraintViolation`, both rows unchanged). |
+| D5 | **Property generator scale:** member pool `Gen.Int[1, 65]` (matching `docs/users.md` scale ceiling), create-time member arrays 0–65 drawn from the pool, operations include rename/delete (`Classify`-labelled), sequences up to 100 ops. Store-backed properties use a small iteration count (each sample is a real append + replay round trip). | Matches real contest scale (≤ 65 pilots) and exercises every decide branch, while keeping the store suite's runtime bounded. |
+| D6 | **Owner isolation is proved in two places, each where the authority lives:** Application.Tests proves every cross-owner *command* is refused `auth.forbidden` (fake-backed, many samples); Infrastructure.Tests proves the *listing* through the real projection (`DocumentPeopleQuery` over `IStoreFixture`), because `IStoreFixture` and `DocumentPeopleQuery` exist only there. | Application.Tests cannot host `IStoreFixture`; a fold-rebuilt `FakePeopleQuery` is not the listing's authority. Splitting names both, instead of pretending one project holds both. |
+| D7 | **Concurrency test records the version the handler sends.** `RecordingEventStore` gains a recording mode (what `ExpectedVersion` actually went out) that fails if a mutation handler sends `ExpectedVersion.Any`. `NoStream` stays legitimate for create. Two handlers that both load version *v* then append: the second gets `eventStore.concurrencyConflict`, delete-vs-edit included. | Catches the "handler sends Any" defect the corrupting double hides. |
+| D8 | **Policy table test pins exact policy per message:** the five commands → `OrganiserPolicy`, the two queries → `AuthenticatedPolicy`. Totality test already exists; this adds a mapping assertion. | Prevents an `AuthenticatedPolicy` regression that would open commands to competitors. |
+| D9 | **Two promised BDD scenarios are dropped** — concurrency (no expected version on the wire) and replay (no API rebuilds a projection). Both invariants are pinned at the handler and store-backed layers instead. | Neither can be expressed deterministically through HTTP; a flaky scenario is worse than none. |
+| D10 | **The second-persona scenario is rewritten to what it proves:** Tama is a *Competitor*, so his refusal is `OrganiserPolicy` at the pipeline (403), not the handler's owner check. Owner isolation of a *second organiser* is proved in Application.Tests (D6) instead of inventing a persona. | The audit's A7: the original scenario would have proved the policy table, mislabelled as owner isolation. |
+
 
 ---
 
@@ -127,55 +138,90 @@ would ship green.
 
 ### Test-first justification
 
-- **Invariants 1–4 (gaps 1–4):** **Yes** — these are domain invariants that only property tests can meaningfully cover. Unit tests check known inputs; property tests check the invariant holds across all generated sequences.
-- **Gap 5 (replay/BDD):** **No** — these are scenario coverage additions for behaviour already implemented. The scenarios document user-visible flows; they don't define new invariants.
+- **Invariants 1–6:** **Yes** — each is a domain invariant that only a property
+  test can cover across generated sequences, at the layer that can observe it.
+- **Gap 5 (BDD):** **No** — scenario coverage additions for behaviour already
+  implemented and property tested. The scenarios document user-visible flows;
+  they don't define new invariants.
 
 ### Named invariants (one per line, each gets a property test)
 
-1. **`UniqueNamePerOwner`** — No organiser ever holds two live groups with the same name (exact ordinal, case-sensitive). The unique index on `(Owner, Name)` is the arbiter; handler pre-reads give friendly `pilotGroup.nameTaken` on create and rename.
+1. **`UniqueNamePerOwner`** — No organiser ever holds two live groups with the
+   same name (exact ordinal, case-sensitive). Create's pre-read gives the
+   friendly `pilotGroup.nameTaken`; the `(Owner, Name)` index refuses a create
+   **and a rename** onto a taken name as `eventStore.uniqueConstraintViolation`.
+   **Layer: Application** (handler sequences) **+ Infrastructure** (the index).
 
-2. **`MemberSetIntegrity`** — A group's members are always distinct `PersonId`s. Adding a present member is refused (`pilotGroup.memberAlreadyPresent`); removing an absent one is refused (`pilotGroup.memberNotFound`). The set is invariant under renames and across delete (history kept, mutations refused).
+2. **`MemberSetIntegrity`** — A group's members are always distinct `PersonId`s.
+   Adding a present member is refused (`pilotGroup.memberAlreadyPresent`);
+   removing an absent one is refused (`pilotGroup.memberNotFound`). The set is
+   invariant under renames and across delete (history kept, mutations refused).
 
-3. **`ReferentialContainment`** — Every `MemberRef` in every group is a registered person. The handler's cross-aggregate read (`IPeopleQuery.FindByIdsAsync` / `PersonLoader`) enforces this; `Person` is never deleted so the read is sound.
+3. **`ReferentialContainment`** — Every `MemberRef` in every group is a
+   registered person. The handler's cross-aggregate bulk read enforces this;
+   `Person` is never deleted so the read is sound.
 
-4. **`OwnerIsolation`** — Only the owning organiser can see or mutate a group. Every cross-owner command is refused with `auth.forbidden` (store untouched); every cross-owner query returns empty/forbidden. The policy table contributes `OrganiserPolicy` (commands) and `AuthenticatedPolicy` (queries); the handler resolves the owner check.
+4. **`OwnerIsolation`** — Only the owning organiser can mutate a group: every
+   cross-owner command is refused `auth.forbidden` with the store untouched
+   (Application). The owner-scoped listing never returns another organiser's
+   rows, through the **real projection** (Infrastructure). The policy table adds
+   that only an organiser reaches the handlers at all (Architecture).
 
-5. **`OptimisticConcurrency`** — Two concurrent edits to the same group (including delete-vs-edit) contend on `ExpectedVersion.Exact`; the loser receives `eventStore.concurrencyConflict`. The handler **must** send `ExpectedVersion.Exact(folded.Version)` — `ExpectedVersion.Any` is a defect.
+5. **`OptimisticConcurrency`** — Every mutation handler sends
+   `ExpectedVersion.Exact(folded.Version)` — `ExpectedVersion.Any` is a defect —
+   and the loser of a load-then-append race (including delete-vs-edit) receives
+   `eventStore.concurrencyConflict`.
 
-6. **`ReplayFidelity`** — Drop-and-replay of the `people` read model reconstructs identical `PilotGroupSummary` rows for all histories including: created → renamed → members added/removed → deleted → name reused. Deleted groups are absent; renamed groups reflect the final name; member sets reflect the final state.
+6. **`PolicyMapping`** — The seven pilot-group messages map exactly:
+   `CreatePilotGroup`, `RenamePilotGroup`, `AddPilotGroupMember`,
+   `RemovePilotGroupMember`, `DeletePilotGroup` → `OrganiserPolicy`;
+   `GetPilotGroup`, `FindMyPilotGroups` → `AuthenticatedPolicy`. No other
+   mapping is allowed.
 
-7. **`PolicyMapping`** — The seven pilot-group messages map exactly: `CreatePilotGroup`, `RenamePilotGroup`, `AddPilotGroupMember`, `RemovePilotGroupMember`, `DeletePilotGroup` → `OrganiserPolicy`; `GetPilotGroup`, `FindMyPilotGroups` → `AuthenticatedPolicy`. No other mapping is allowed.
+> `ReplayFidelity` is kept as a named **store-backed** property (invariant 7
+> below) rather than an invariant on its own, because it asserts the same final
+> state as 1–3 through the read model rather than new behaviour.
+
+7. **`ReplayFidelity`** — Drop-and-replay of the `people` read model
+   reconstructs identical pilot-group rows for histories that include
+   create → rename × n → add/remove × m → delete → name reuse: deleted groups
+   absent, renames reflected, member sets final. **Infrastructure only**, both
+   backends, bounded iterations.
 
 ### Property test specifications
 
-| Invariant | Test file | Generator notes |
-|-----------|-----------|-----------------|
-| `UniqueNamePerOwner` | `PilotGroupUniqueNamePropertyTests` (Domain) + store-backed (Infrastructure) | Two organisers A, B; pool of 1–65 names; sequences of create/rename; assert index violation on exact duplicate, coexistence on case-different; handler pre-read fires `nameTaken` before race. |
-| `MemberSetIntegrity` | `PilotGroupMemberSetPropertyTests` (Domain) — **extends WI-2** | Pool 1–65 `PersonId`s; 0–100 ops (add/remove/rename/delete) with deliberate repetition; assert distinctness, correct rejection codes, post-delete mutation refusal, rename invariance. |
-| `ReferentialContainment` | `PilotGroupPropertyTests` (Application, containment method) — **extends WI-5** | Seed N (1–65) real `PersonRegistered` streams; fire create/add sequences mixing real + bogus ids; assert no bogus member ever accepted, every bogus rejection is `unknownPerson`. |
-| `OwnerIsolation` | `PilotGroupPropertyTests` (Application, owner-isolation method) — **extends WI-5** | Two stub principals A, B; interleaved commands/queries; assert B never alters A's groups, `FindPilotGroupsByOwnerAsync(B)` never contains A's rows, cross-owner rejection is `auth.forbidden` only. **Uses `DocumentPeopleQuery` via `IStoreFixture`**, not fold-rebuilt fake. |
-| `OptimisticConcurrency` | `PilotGroupConcurrencyPropertyTests` (Application) | Two handlers race on same group id with `ExpectedVersion.Exact`; verify loser gets `concurrencyConflict`. **New**: `RecordingEventStore.VerifyExpectedVersion` mode asserts handler sends `Exact`, not `Any`. |
-| `ReplayFidelity` | `PilotGroupReplayPropertyTests` (Infrastructure, `IStoreFixture`) | Generate full histories (create → rename × n → add/remove × m → delete → name reuse); drop-and-replay; assert row state matches final folded state. Run on **both backends** (PostgreSQL `Category=Storage` + SQLite). |
-| `PolicyMapping` | `PilotGroupPolicyMappingTests` (Architecture/Application) | Assert exact policy per message key; fail if any maps to `AuthenticatedPolicy` or `None`. |
+| Invariant | Test file | Project | Generator notes |
+|-----------|-----------|---------|-----------------|
+| `UniqueNamePerOwner` | `PilotGroupUniqueNamePropertyTests` (new) | Application | Two owners, name pool 1–65 from a small name alphabet so collisions are frequent; sequences of create/rename (0–100 ops) with `Classify("created" \| "nameTaken")`; assert no owner ever holds two live groups with the same exact name, every collision is `pilotGroup.nameTaken`, and case-different names coexist. |
+| `UniqueNamePerOwner` (arbiter) | `PilotGroupEventStoreTests` (extend) | Infrastructure | Rename onto a taken name → `eventStore.uniqueConstraintViolation`, both rows unchanged; case-different rename succeeds. **Both backends.** |
+| `MemberSetIntegrity` | `PilotGroupMemberSetPropertyTests` (extend) | Domain | Pool 1–65 `PersonId`s; create with 0–65 generated members; 0–100 ops (add/remove/rename/delete) with deliberate repetition; `Classify` on each resolved branch; assert distinctness, correct rejection codes, post-delete refusal, rename invariance. |
+| `ReferentialContainment` | `PilotGroupPropertyTests` (extend, containment method) | Application | Pool 1–65 real `PersonRegistered` streams; create/add sequences mixing real + bogus ids; assert no bogus member ever accepted and every bogus rejection is `unknownPerson`. |
+| `OwnerIsolation` (commands) | `PilotGroupPropertyTests` (extend, owner-isolation method) | Application | Two principals A, B; interleaved commands; assert every cross-owner attempt is `auth.forbidden` and no append lands. Fake-backed — the handler is the authority for the refusal. |
+| `OwnerIsolation` (listing) | `PilotGroupEventStoreTests` (extend) | Infrastructure | Two organisers, groups through the real handlers; `FindPilotGroupsByOwnerAsync` returns only the owner's rows through `DocumentPeopleQuery`, both backends. |
+| `OptimisticConcurrency` | `PilotGroupConcurrencyPropertyTests` (new) | Application | Two handlers load the same version, then append in sequence; assert the second is `eventStore.concurrencyConflict`; `RecordingEventStore` records the `ExpectedVersion` sent and fails on `Any` (never on `NoStream` for create); delete-vs-edit included. |
+| `ReplayFidelity` | `PilotGroupReplayPropertyTests` (new) | Infrastructure | Generated full histories (bounded iterations — each sample is a real store round trip); drop-and-replay; assert rows equal the final folded state. **Both backends.** |
+| `PolicyMapping` | `PilotGroupPolicyMappingTests` (new) | Architecture | Assert exact policy type per message key; fail if any command maps to `AuthenticatedPolicy`/`None`, or any query to `OrganiserPolicy`/`None`. |
 
 ### Gherkin scenario titles (user-recognisable, under `tests/Soarscore.Acceptance.Tests/Features/PilotGroups.feature`)
 
-- Organiser creates a pilot group and sees it in their list
-- Organiser renames a pilot group to a new unique name
-- **Organiser tries to rename a group onto their own existing group name → refused**
-- **Second organiser cannot see first organiser's groups over HTTP**
-- **Second organiser cannot mutate first organiser's group over HTTP → 403**
-- Organiser adds a registered person to their group
-- Organiser tries to add a person already in the group → refused
-- Organiser tries to add an unknown person → refused
-- Organiser removes a person from their group
-- Organiser tries to remove a person not in the group → refused
-- Organiser deletes a group and the name becomes reusable
-- Organiser builds a competition field by registering competitors from their pilot group (competition payload contains no group reference)
-- **Concurrent edits to the same group by the same organiser → one succeeds, one gets concurrency conflict**
-- **Deleted group does not appear in organiser's list after replay**
+Kept from the original feature: builds a competition field from a pilot group;
+a second persona sees none of the first organiser's groups.
 
-> **Bold** = new scenarios not covered by the original BDD feature.
+- **An organiser adds a member to their group over HTTP and sees them in it**
+- **An organiser removes a member from their group over HTTP**
+- **An organiser cannot rename a group onto a name they already use → refused**
+  (409 `eventStore.uniqueConstraintViolation` — the index is the arbiter, D4)
+- **A competitor cannot create or change a pilot group → 403**
+  (this proves `OrganiserPolicy`, D10 — not owner isolation)
+- **The field is built from the group's members as the API returns them**
+  (replaces "reads the local pilot list")
+
+Dropped (D9): "Concurrent edits … → one succeeds, one gets concurrency
+conflict" and "Deleted group does not appear in organiser's list after replay" —
+neither can be expressed on the wire; both invariants live in
+`PilotGroupConcurrencyPropertyTests` (Application) and
+`PilotGroupReplayPropertyTests` (Infrastructure).
+
 
 ---
 
@@ -183,15 +229,15 @@ would ship green.
 
 | WI | Description | Layer | Depends on |
 |----|-------------|-------|------------|
-| WI-1 | **`UniqueNamePerOwner` property test (Domain)** — new `PilotGroupUniqueNamePropertyTests` in `tests/Soarscore.Domain.Tests`. Generates two organisers, name pool, create/rename sequences; asserts index violation on exact duplicate, case-different coexistence, handler pre-read `nameTaken` on create **and rename**. | Domain | — |
-| WI-2 | **`MemberSetIntegrity` property test (Domain)** — extend existing `PilotGroupMemberSetPropertyTests` (from original WI-2) with: pool 1–65, creates start with 0–65 members, ops include `Classify` (rename/delete), 0–100 ops. Assert distinctness, correct codes, post-delete refusal, rename invariance. Header comment: owner-scoped uniqueness not asserted here (cross-stream). | Domain | WI-1 (same generator infrastructure) |
-| WI-3 | **`ReferentialContainment` property test (Application)** — extend `PilotGroupPropertyTests` (containment method, from original WI-5) with real `PersonRegistered` streams, mixed real/bogus ids. Assert no bogus member accepted, all bogus rejections are `unknownPerson`. Header: total distinct members across owner's groups need not be bounded by N (many-to-many). **Note:** the real-projection variant needs `IStoreFixture`, which only exists in Infrastructure.Tests — relocate to Infrastructure.Tests or keep the fake-backed variant in Application.Tests (flag for owner/developer). | Application | WI-1 (needs `FindPilotGroupsByOwnerAsync` port) |
-| WI-4 | **`OwnerIsolation` property test (Application)** — extend `PilotGroupPropertyTests` (owner-isolation method, from original WI-5) using **real projection** (`DocumentPeopleQuery` via `IStoreFixture`), not fold-rebuilt `FakePeopleQuery`. Two principals A, B; interleaved commands/queries; assert cross-owner `auth.forbidden` only, B's queries never contain A's rows. **Note:** `IStoreFixture` lives in Infrastructure.Tests — relocate this property test there (or split into a store-backed suite); Application.Tests cannot host it as written. | Application | WI-3 |
-| WI-5 | **`OptimisticConcurrency` property test (Application)** — new `PilotGroupConcurrencyPropertyTests`. Two handlers race on same group with `ExpectedVersion.Exact`; verify `concurrencyConflict`. Add `RecordingEventStore.VerifyExpectedVersion` mode that fails if handler sends `ExpectedVersion.Any`. | Application | WI-1 (needs handler loading) |
-| WI-6 | **`ReplayFidelity` property test (Infrastructure)** — new `PilotGroupReplayPropertyTests` against `IStoreFixture`. Generate full histories (create → rename × n → add/remove × m → delete → name reuse); drop-and-replay; assert row state = final folded state. **Run on both backends** (PostgreSQL `Category=Storage` + SQLite). | Infrastructure | WI-1 (needs event types, projection) |
-| WI-7 | **`PolicyMapping` test (Architecture/Application)** — new `PilotGroupPolicyMappingTests` (no existing `CommandPolicyTableTests` file; closest existing are `PolicyTableTotalityTests` in Architecture.Tests and `AuthorizationPipelinePropertyTests` / `DispatcherAuthorizationTests` in Application.Tests) asserting exact policy per pilot-group message key: five commands → `OrganiserPolicy`, two queries → `AuthenticatedPolicy`. Fail if any maps to `AuthenticatedPolicy` or `None`. | Architecture | — |
-| WI-8 | **BDD scenarios (Acceptance)** — extend `PilotGroups.feature` with the **bold** scenarios from the Test Plan above. Run on both stores via `SOARSCORE_TEST_STORE`. | Acceptance | WI-6 (replay scenarios need explicit-delete proof) |
-| WI-9 | **Housekeeping** — update `kanban/tech-debt.md` if any new debt found; add follow-up backlog stubs per house rule 6 (none expected — this is test-only); reconcile `kanban/deferred-decisions.md` if any decision changes (none expected). | — | WI-8 |
+| WI-1 | **`UniqueNamePerOwner` property test (Application)** — new `PilotGroupUniqueNamePropertyTests` in `tests/Soarscore.Application.Tests/Commands/PilotGroups`. Two owners, a small name alphabet (so collisions are frequent), create/rename sequences; asserts no owner ever holds two live groups with the same exact name, collisions refuse `pilotGroup.nameTaken`, case-different names coexist. The fake `IPeopleQuery` mirrors the projection's `(Owner, Name)` rows. *Not in Domain: the decide deliberately accepts cross-stream duplicates (`PilotGroup.cs:144-148`), so a Domain property could only assert the negation.* | Application | — |
+| WI-2 | **`MemberSetIntegrity` property test (Domain)** — extend `PilotGroupMemberSetPropertyTests`: pool 1–65, create with 0–65 generated members (the existing `Create(id, owner, name, members, at)` overload), 0–100 ops including rename/delete, `Classify` labels per resolved branch. Assert distinctness, correct codes, post-delete refusal, rename invariance. | Domain | — |
+| WI-3 | **`ReferentialContainment` property test (Application)** — extend `PilotGroupPropertyTests` containment method: pool 1–65 real `PersonRegistered` streams, creates/adds mixing real and bogus ids; assert no bogus member is ever accepted and every bogus refusal is `unknownPerson`. Fake-backed (the handler is the authority for containment). | Application | WI-1 (shared pool generator) |
+| WI-4 | **`OwnerIsolation` — commands (Application) and listing (Infrastructure).** Application: extend the owner-isolation property test — every cross-owner command is `auth.forbidden`, no append lands, `Classify`-labelled. Infrastructure: extend `PilotGroupEventStoreTests` with a two-organiser listing through the **real** `DocumentPeopleQuery` (owner A's rows never appear in B's list, both backends). `IStoreFixture` exists only in Infrastructure.Tests, so the listing half lives there (D6). | Application + Infrastructure | WI-1 |
+| WI-5 | **`OptimisticConcurrency` property test (Application)** — new `PilotGroupConcurrencyPropertyTests`. Replace the trivially-true `Stale_version_surfaces_concurrencyConflict` (it overwrites the version, so `Any` survives) with a `RecordingEventStore` that **records** the `ExpectedVersion` actually sent: assert `Exact(folded version)` for every mutation and never `Any` (`NoStream` stays legitimate for create); two handlers that both load version *v* then append → the second gets `eventStore.concurrencyConflict`, delete-vs-edit included. | Application | WI-1 |
+| WI-6 | **`UniqueNamePerOwner` arbiter + `ReplayFidelity` (Infrastructure)** — extend `PilotGroupEventStoreTests`: rename onto a taken name → `eventStore.uniqueConstraintViolation` with both rows unchanged; case-different rename succeeds. New `PilotGroupReplayPropertyTests` over `IStoreFixture`: generated histories (create → rename × n → add/remove × m → delete → name reuse), drop-and-replay, rows equal the final folded state, bounded iterations. **Both backends.** | Infrastructure | WI-1 |
+| WI-7 | **`PolicyMapping` test (Architecture)** — new `PilotGroupPolicyMappingTests` in `tests/Soarscore.Architecture.Tests`, asserting the exact policy type per pilot-group message: five commands → `OrganiserPolicy`, two queries → `AuthenticatedPolicy`. Fail on any other mapping, including `None`. | Architecture | — |
+| WI-8 | **BDD scenarios (Acceptance)** — extend `PilotGroups.feature` + `PilotGroupsSteps.cs`: add-member success, remove-member success, rename-onto-taken-name → 409 `eventStore.uniqueConstraintViolation`, competitor → 403 (proves `OrganiserPolicy`), and build the field from the group's members **as the API returns them**. Run on both stores via `SOARSCORE_TEST_STORE`. | Acceptance | WI-6 (rename-collision code proven), WI-7 (403 shape) |
+| WI-9 | **Housekeeping** — `kanban/tech-debt.md` / `kanban/deferred-decisions.md` unchanged unless something new is discharged; no `src/` change (AC9). | — | WI-8 |
 
 ---
 
@@ -199,25 +245,25 @@ would ship green.
 
 | # | Criterion | Verified by |
 |---|-----------|-------------|
-| AC1 | `UniqueNamePerOwner` property test passes on both backends; handler pre-read fires `pilotGroup.nameTaken` on create **and rename** before index race. | WI-1 (Domain) + WI-6 (Infrastructure store-backed) |
+| AC1 | `UniqueNamePerOwner` is pinned where it lives: the Application property test proves no owner ever holds two live groups with the same exact name (`pilotGroup.nameTaken` on create) and that case-different names coexist; the Infrastructure test proves the index refuses a **rename** onto a taken name as 409 `eventStore.uniqueConstraintViolation`, on both backends. | WI-1 (Application) + WI-6 (Infrastructure) |
 | AC2 | `MemberSetIntegrity` property test passes; generators cover pool 1–65, initial members 0–65, ops include rename/delete, 0–100 ops. | WI-2 (Domain) |
-| AC3 | `ReferentialContainment` property test passes using real `PersonRegistered` streams via `IStoreFixture`; no bogus member ever accepted. | WI-3 (Application) |
-| AC4 | `OwnerIsolation` property test passes using **real projection** (`DocumentPeopleQuery` via `IStoreFixture`); cross-owner rejection is `auth.forbidden` only. | WI-4 (Application) |
-| AC5 | `OptimisticConcurrency` property test passes; `RecordingEventStore.VerifyExpectedVersion` mode confirms handler sends `ExpectedVersion.Exact`, not `Any`. | WI-5 (Application) |
+| AC3 | `ReferentialContainment` property test passes (Application, fake-backed) using real `PersonRegistered` streams; no bogus member ever accepted, every bogus refusal is `unknownPerson`. | WI-3 (Application) |
+| AC4 | `OwnerIsolation` is proved twice, each in the project that can observe it: every cross-owner command refused `auth.forbidden` with no append (Application); the owner-scoped listing through the **real** `DocumentPeopleQuery` returns only the owner's rows (Infrastructure, both backends). | WI-4 (Application + Infrastructure) |
+| AC5 | `OptimisticConcurrency` property test passes; `RecordingEventStore` records the `ExpectedVersion` actually sent and asserts `Exact`, never `Any`; the loser of a load-then-append race (delete-vs-edit included) gets `eventStore.concurrencyConflict`. | WI-5 (Application) |
 | AC6 | `ReplayFidelity` property test passes on **both backends** (PostgreSQL `Category=Storage` + SQLite); histories with delete/rename/reuse reconstruct correctly. | WI-6 (Infrastructure) |
 | AC7 | `PolicyMapping` test passes; seven messages map exactly as specified; totality test still green. | WI-7 (Architecture) |
-| AC8 | All **bold** BDD scenarios in `PilotGroups.feature` pass on both stores via `SOARSCORE_TEST_STORE`. | WI-8 (Acceptance) |
-| AC9 | **No `src/` files changed** unless a test exposed a real defect (which would be raised with owner as a separate fix). | Git diff — `src/` untouched |
-| AC10 | Full test suite green: `dotnet test` (all projects), `dotnet format --verify-no-changes`, `build/check-inspections.sh`. | CI gate |
+| AC8 | All new BDD scenarios in `PilotGroups.feature` pass on both stores via `SOARSCORE_TEST_STORE`. | WI-8 (Acceptance) |
+| AC9 | **No `src/` files changed at all** (owner decision, Option A). | Git diff — `src/` untouched |
+| AC10 | Full test suite green: build, all five test projects, `dotnet format --verify-no-changes`, `build/check-inspections.sh`, `build/check-citations.sh`. | CI gate |
 
 ---
 
 ## Before starting
 
-- [ ] Re-verify each premise in the original story against the tree (kanban rule 8); file:line citations are from 2026-10-27.
-- [ ] **Resolve owner question** on rename case-sensitivity (Decision D4).
-- [ ] Confirm no `src/` changes are intended — this is a test-coverage story only.
-- [ ] **Resolve the WI-3/WI-4 layer placement** — `IStoreFixture` and `DocumentPeopleQuery` live in Infrastructure.Tests, so the real-projection containment/owner-isolation property tests belong there (or stay fake-backed in Application.Tests). Decide before authoring.
+- [x] Re-verify each premise in the original story against the tree (kanban rule 8) — done 2026-10-28 at master 606165c; results in §Audit.
+- [x] **Resolve owner question** on rename case-sensitivity — owner chose Option A (2026-10-28): no pre-read, index arbiter, exact ordinal everywhere.
+- [x] Confirm no `src/` changes are intended — confirmed, and D3 now has no exception.
+- [x] **Resolve the WI-3/WI-4 layer placement** — split: commands fake-backed in Application.Tests, real-projection listing and replay in Infrastructure.Tests (D6).
 
 ---
 
@@ -226,21 +272,21 @@ would ship green.
 - Bulk registration from a group (deferred decision in `kanban/deferred-decisions.md` §Pilot groups)
 - Shared/club-visible groups (ownership-model change, needs trust-model check)
 - Group use in self-service entry (separate story)
-- Any `src/` behaviour change — only if a test exposes a defect, raised separately
+- Any `src/` behaviour change at all — a defect found by these tests becomes its own backlog story (D3, Option A)
 
 ---
 
 ## Dependency order
 
 ```
-WI-1 ── first (domain property, no deps)
-WI-2 ─┐ extends WI-1 generator infra
-WI-3 ─┘ needs WI-1 (port signature) + IStoreFixture
-WI-4 ── needs WI-3 (real projection)
-WI-5 ── needs WI-1 (handler loading)
-WI-6 ── needs WI-1 (event types, projection) + both backends
+WI-1 ── first (Application property, shared generator)
+WI-2 ── independent (Domain property)
+WI-3 ── needs WI-1 (shared pool generator)
+WI-4 ── needs WI-1 (Application half); Infrastructure half needs WI-6's fixture shape
+WI-5 ── needs WI-1 (handler construction shape)
+WI-6 ── independent of WI-1 (store-backed; new property class)
 WI-7 ── independent (policy table only)
-WI-8 ── needs WI-6 (replay scenarios), WI-7 (policy scenarios)
+WI-8 ── needs WI-6 (rename-collision code proven), WI-7 (403 shape)
 WI-9 ── needs WI-8
 ```
 
@@ -249,11 +295,12 @@ WI-9 ── needs WI-8
 ## What this unlocks
 
 The Organiser's reliance on pilot groups being private and uniquely named is now
-pinned by property tests at every layer (domain, application, infrastructure),
-the access policy is guarded by a mapping test, optimistic concurrency is
-verified against the actual version the handler sends, and the BDD suite
-documents the user-visible flows including cross-organiser isolation and
-concurrency — all without changing a line of production code.
+pinned by property tests at every layer that can observe it (domain, application,
+infrastructure), the access policy is guarded by a mapping test, optimistic
+concurrency is verified against the actual version the handler sends, and the
+BDD suite documents the user-visible flows including a competitor's refusal and
+building a field from the group as the API returns it — all without changing a
+line of production code.
 
 ---
 
@@ -370,3 +417,30 @@ AUDIT: PROBLEMS (5)
 **Stopped at the gate:** P1 and P2 need an owner decision before a contract can
 be written, so no contract, red tests or implementation follow in this commit.
 The story stays in `kanban/in-progress/`.
+
+### Resolution (2026-10-28, owner decision — see §Owner decision)
+
+**P1/P2 → Option A:** the story stays test-only; rename collision keeps 409
+`eventStore.uniqueConstraintViolation` and the tests pin that code. D4, AC1, AC9
+and the rename scenario were rewritten to the test-only form.
+
+Mechanical fixes, all applied above:
+
+- **A3/P3** — WI-1 is no longer a Domain test. `UniqueNamePerOwner` is pinned in
+  Application.Tests (handler sequences, many samples) and in
+  `PilotGroupEventStoreTests` (the index refusing a *rename*, both backends).
+  AC1 now says exactly that.
+- **A4/P4** — D6 splits the work: cross-owner *commands* stay fake-backed in
+  Application.Tests (the handler is the authority); the *listing* runs through
+  the real `DocumentPeopleQuery` in Infrastructure.Tests. AC4 names both
+  projects.
+- **A5/A6/P5** — D9 drops the concurrency and replay BDD scenarios; WI-5 and
+  WI-6 pin those invariants at the handler and store layers instead.
+- **A7/P7** — D10 rewrites the second-persona scenario to what it proves: a
+  competitor is refused 403 by `OrganiserPolicy`. Owner isolation between two
+  organisers stays in the Application property test, which needs no persona.
+
+Re-audit after these edits: the four clean items (core law, dependencies/LADRs,
+house rule 7, premises) are unaffected; every problem above has a named fix in
+the plan, so the gate is clear to proceed to contract.
+
