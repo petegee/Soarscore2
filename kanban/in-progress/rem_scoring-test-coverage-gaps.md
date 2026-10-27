@@ -293,3 +293,33 @@ AUDIT: PROBLEMS (5)
    bound by the WI-6 property test. **Option B:** keep `drop_worst_bounds` only,
    rewritten as a Contest Director scenario over a flown phase (needs a full
    competition fixture for one bound).
+
+## Owner decisions (2026-10-28)
+
+All three decided: **Option A** on every question above, and the mechanical
+corrections applied per the audit's own fixes.
+
+1. **WI-7 and AC6 dropped** — `Classify` does not exist in the scoring engine;
+   `RankingEngine.Rank` and `TeamClassificationEngine.Classify` already have
+   dedicated property tests covering the ranking behaviour twice over.
+2. **`taskNotDeclared` refusals: one handler-level example per query, built
+   from a fabricated `PhaseDrawn` event and commented as defence-in-depth;
+   "API level" dropped from AC1 for those two codes.** Five handler+API
+   refusals, two defensive. (Option A.)
+3. **The three non-user scenarios dropped** (`Scoring/flight_interpreter_naming.feature`,
+   `Architecture/class_agnosticism.feature`, `Scoring/drop_worst_bounds.feature`) —
+   the rename is proved by the build, the scan by `ClassAgnosticismTests`, the
+   bound by the WI-6 property test.
+
+Mechanical corrections applied (no owner decision needed, audit P-4/P-5):
+- A-1: WI-3's matching rule stated explicitly as the caseless substring rule
+  over `f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5` against `src/` with
+  comments stripped, keeping the "scan reaches the real tree" guard.
+- P-4: red proof is mutation-based (apply the swallow/last-N mutant, show the
+  new test fail, revert); Decision 5's rename is verified by the build.
+- P-5: WI-9 added for the text-scan limit `deferred-decisions.md` entry.
+- Premise drift corrected: WI-1/WI-2 extend the existing
+  `ScoreTaskRoundHandlerTests` / `TaskRoundRecordingHandlerTests`; the endpoint
+  is `GET /task-round-result`; WI-5 reduced to the two tests (the rationale is
+  already in `SeedF3B.cs` / `SeedF3F.cs`); `taskRoundNotFound` already has one
+  refusal test.
