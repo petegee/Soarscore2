@@ -45,10 +45,11 @@ public class RecordEntryPenaltyDecideTests
     private static Entry SampleEntry() =>
         Entry.Create(new EntryOpened(
             SampleId, SampleCompetition, 1, 1, 1,
-            SampleGroup, SampleCompetitor, ReflightRole.Original, DateTimeOffset.UtcNow));
+            SampleGroup, SampleCompetitor, ReflightRole.Original, DateTimeOffset.UtcNow))
+            .Apply(new FlightOpened(1, DateTimeOffset.UtcNow)); // Open flight 1 for Flight-scoped penalties
 
     private static Penalty FlightPenalty() =>
-        new() { InfractionType = "motorRestartInFlight", Scope = PenaltyScope.Flight };
+        new() { InfractionType = "motorRestartInFlight", Scope = PenaltyScope.Flight, FlightSequence = 1 };
 
     // ------------------------------------------------------------------- FAILURES
 
@@ -172,7 +173,7 @@ public class RecordEntryPenaltyDecideTests
     [Fact]
     public void RecordPenalty_outside_the_permitted_scopes_fails_with_a_stable_code()
     {
-        var penalty = FlightPenalty() with { Scope = PenaltyScope.Entry };
+        var penalty = FlightPenalty() with { Scope = PenaltyScope.Entry, FlightSequence = null };
 
         var result = SampleEntry().RecordPenalty(penalty, FlightOnlyPermittedDefinitions);
 
@@ -194,6 +195,9 @@ public class RecordEntryPenaltyDecideTests
     // P-ScopeGate (Entry half): over scopes {Flight, Entry} × permitted sets
     // {null, [Flight], [Entry], [Flight, Entry]}, a record succeeds IFF the
     // definition's PermittedScopes is null or contains the recorded scope.
+    // Each record carries a well-formed FlightSequence payload for its scope
+    // (WI-1: kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md)
+    // so the scope gate — not the FlightSequence validation — decides.
     [Fact]
     public void P_ScopeGate_success_iff_permitted_scopes_is_null_or_contains_the_recorded_scope()
     {
@@ -220,8 +224,15 @@ public class RecordEntryPenaltyDecideTests
                     PermittedScopes = permitted,
                 });
 
-            var result = SampleEntry().RecordPenalty(
-                new Penalty { InfractionType = "motorRestartInFlight", Scope = scope }, definitions);
+            // A Flight-scoped record names its attempt (SampleEntry has flight 1
+            // opened); an Entry-scoped record carries none.
+            var penalty = new Penalty
+            {
+                InfractionType = "motorRestartInFlight",
+                Scope = scope,
+                FlightSequence = scope == PenaltyScope.Flight ? 1 : null,
+            };
+            var result = SampleEntry().RecordPenalty(penalty, definitions);
 
             var shouldSucceed = permitted is null || permitted.Value.Contains(scope);
             result.IsSuccess.Should().Be(shouldSucceed);
@@ -232,6 +243,53 @@ public class RecordEntryPenaltyDecideTests
         });
     }
 
+    // ==================================== WI-2 FlightSequence validation (this story)
+    // Invariants 5 and 6 (Test plan):
+    //   FlightSequenceRequiredForFlightScope — a Flight-scoped penalty without a
+    //   valid FlightSequence is refused; an Entry-scoped penalty with one is refused.
+    //   FlightSequenceMustExist — the FlightSequence must match an opened flight.
+
+    [Fact]
+    public void A_flight_scoped_penalty_without_a_flight_sequence_is_refused()
+    {
+        var result = SampleEntry().RecordPenalty(
+            FlightPenalty() with { FlightSequence = null }, SamplePenaltyDefinitions);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("recordPenalty.flightSequenceRequired");
+    }
+
+    [Fact]
+    public void A_flight_scoped_penalty_with_a_non_positive_flight_sequence_is_refused()
+    {
+        var result = SampleEntry().RecordPenalty(
+            FlightPenalty() with { FlightSequence = 0 }, SamplePenaltyDefinitions);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("recordPenalty.flightSequenceRequired");
+    }
+
+    [Fact]
+    public void A_flight_scoped_penalty_on_an_unopened_flight_sequence_is_refused()
+    {
+        // SampleEntry has only flight 1 opened; sequence 2 has not happened yet.
+        var result = SampleEntry().RecordPenalty(
+            FlightPenalty() with { FlightSequence = 2 }, SamplePenaltyDefinitions);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("recordPenalty.flightNotOpened");
+    }
+
+    [Fact]
+    public void An_entry_scoped_penalty_carrying_a_flight_sequence_is_refused()
+    {
+        var result = SampleEntry().RecordPenalty(
+            FlightPenalty() with { Scope = PenaltyScope.Entry }, SamplePenaltyDefinitions);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("recordPenalty.flightSequenceForbidden");
+    }
+
     // ======================================================================= PROPERTY TESTS — P3
     // Penalties are append-only: for any sequence of n successful RecordPenalty
     // calls, the folded Penalties.Length == n and every payload is present in
@@ -239,7 +297,13 @@ public class RecordEntryPenaltyDecideTests
 
     private static readonly Gen<Penalty> EntryPenaltyGen =
         from byValue in Gen.OneOfConst(null, "the scorer", "the CD")
-        select new Penalty { InfractionType = "motorRestartInFlight", Scope = PenaltyScope.Flight, By = byValue };
+        select new Penalty
+        {
+            InfractionType = "motorRestartInFlight",
+            Scope = PenaltyScope.Flight,
+            FlightSequence = 1, // SampleEntry has flight 1 opened (WI-1, this story)
+            By = byValue,
+        };
 
     [Fact]
     public void Penalties_are_append_only()

@@ -232,6 +232,7 @@ classDiagram
     class Penalty {
         +string infractionType
         +PenaltyScope scope
+        +int? flightSequence
     }
 
     class ReflightRuling {

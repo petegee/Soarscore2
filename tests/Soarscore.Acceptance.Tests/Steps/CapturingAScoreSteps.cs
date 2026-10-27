@@ -248,7 +248,7 @@ public sealed class CapturingAScoreSteps
     {
         this.rawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/record-entry-penalty",
-            new RecordEntryPenalty(this.entryId, "madeUp", PenaltyScope.Flight, null));
+            new RecordEntryPenalty(this.entryId, "madeUp", PenaltyScope.Flight, 1, null));
     }
 
     // ----------------------------------------------------------------- Then

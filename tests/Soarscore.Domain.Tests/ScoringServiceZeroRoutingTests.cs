@@ -238,7 +238,7 @@ public class ScoringServiceZeroRoutingTests
         // stringified CompetitorRef (here built directly — ScoreGroup's
         // parameter is the surface under test).
         var taskRoundPenalties = ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>.Empty
-            .Add(subject.ToString(), [new RecordedPenalty("motorRestart", 1)]);
+            .Add(subject.ToString(), [new RecordedPenalty("motorRestart", null, 1)]);
 
         var group = ScoringService.ScoreGroup(
             "group", task, classDef, entries, EmptyBindings, taskRoundPenalties);

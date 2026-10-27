@@ -45,6 +45,14 @@ public sealed record Penalty
     public required PenaltyScope Scope { get; init; }
 
     /// <summary>
+    /// The flight attempt (launch sequence number) this penalty was observed on.
+    /// Required when <see cref="Scope"/> is <see cref="PenaltyScope.Flight"/>.
+    /// Forbidden for all other scopes. This makes the implementation match the
+    /// glossary: "attached to ... a particular flight" (soaring-domain-glossary.md).
+    /// </summary>
+    public int? FlightSequence { get; init; }
+
+    /// <summary>
     /// Who recorded the infraction, when the client supplies it — optional,
     /// never required (clients are not forced to collect it; recorded, never
     /// enforced on anyone's role). Mirrors <see cref="Entries.Annulment.By"/> /

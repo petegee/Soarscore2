@@ -7,6 +7,7 @@ using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Xunit;
+using ScoringTypes = Soarscore.Domain.Scoring;
 
 namespace Soarscore.Domain.Tests;
 
@@ -396,7 +397,7 @@ public class ScoreFloorTests
             Tasks = [],
         };
         var rounds = Enumerable.Range(1, 3).Select(i => new RoundData(i,
-            [new TaskRoundData(1, "T", Scoring.TaskRoundState.Complete)])).ToImmutableArray();
+            [new TaskRoundData(1, "T", ScoringTypes.TaskRoundState.Complete)])).ToImmutableArray();
         var allScores = rounds.ToDictionary(
             r => $"r{r.RoundOrdinal}",
             r => new TaskRoundScore("T", r.RoundOrdinal, 1, 0m));

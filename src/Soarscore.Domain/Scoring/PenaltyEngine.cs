@@ -2,6 +2,8 @@
 // amended per D1: kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-1;
 // raw-stage Disqualify flag per
 // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2.
+// per-attempt exclusion groups per
+// kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md (WI-4, WI-5).
 //
 // Applies penalties at both pipeline stages, with exclusion-group semantics and
 // accrual. The stage follows the RECORDED SCOPE of each penalty record (D1):
@@ -13,6 +15,13 @@
 // to final assembly (D-B2). Exclusion-group suppression is single-pass:
 // compute all accrued contributions first, suppress, then apply survivors. The
 // result does not depend on evaluation order.
+//
+// Per-attempt semantics (WI-4, WI-5):
+// - OncePerAttempt accrues once per distinct FlightSequence (null = Entry scope)
+// - PerOccurrence accrues per occurrence across all FlightSequences
+// - Exclusion groups are resolved independently per FlightSequence, and only
+//   the surviving per-sequence contributions are charged: a definition
+//   suppressed on one attempt still deducts on another where it wins.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -77,15 +86,12 @@ public static class PenaltyEngine
         var defLookup = BuildDefinitionLookup(definitions);
 
         // D2: same accrual path as the aggregate stage.
-        var contributions = Accrue(penalties, defLookup);
+        var (contributions, flightSequenceContributions) = Accrue(penalties, defLookup);
 
         if (contributions.Count == 0)
             return new RawPenaltyApplication(result, Disqualified: false);
 
-        // Declaration order for tie-breaking in exclusion groups (D1).
-        var declarationOrder = BuildDeclarationOrder(definitions);
-
-        var surviving = ResolveExclusion(contributions, declarationOrder);
+        var surviving = ResolveExclusion(flightSequenceContributions);
 
         // D-B3: the Disqualify accrual must be known BEFORE the Zero* scan so
         // the early-out below can carry the flag — a Zero* + Disqualify
@@ -121,14 +127,11 @@ public static class PenaltyEngine
         // flagging: exclusion groups admit only all-DeductPoints definitions
         // (adoption check 16, D-B4).
 
-        var totalDeduction = 0m;
-        foreach (var (def, info) in contributions)
-        {
-            if (!surviving.Contains(def))
-                continue;
-
-            totalDeduction += info.TotalDeduction;
-        }
+        // Sum the surviving per-sequence contributions — a definition suppressed
+        // on one attempt is not charged for it.
+        var totalDeduction = flightSequenceContributions
+            .Where(kv => surviving.Contains(kv.Key))
+            .Sum(kv => kv.Value.TotalDeduction);
 
         // Subtracted pre-normalisation (feeds winner finding); floored per D4 —
         // HigherIsBetter analogue of FAI General §6 / C.19. State stays Valid,
@@ -158,30 +161,21 @@ public static class PenaltyEngine
 
         var defLookup = BuildDefinitionLookup(definitions);
 
-        var contributions = Accrue(penalties, defLookup);
+        var (contributions, flightSequenceContributions) = Accrue(penalties, defLookup);
 
         if (contributions.Count == 0)
             return new PenaltyApplication(Deduction: 0m, Disqualified: false);
 
-        // Declaration order for tie-breaking in exclusion groups (D1).
-        var declarationOrder = BuildDeclarationOrder(definitions);
+        // Exclusion-group suppression (single-pass, per flight sequence).
+        var surviving = ResolveExclusion(flightSequenceContributions);
 
-        // Exclusion-group suppression (single-pass).
-        var surviving = ResolveExclusion(contributions, declarationOrder);
-
-        // Sum deductions from surviving DeductPoints effects.
-        var totalDeduction = 0m;
-        var disqualified = false;
-
-        foreach (var (def, info) in contributions)
-        {
-            if (!surviving.Contains(def))
-                continue;
-
-            totalDeduction += info.TotalDeduction;
-            if (info.HasDisqualify)
-                disqualified = true;
-        }
+        // Sum the surviving per-sequence contributions — a definition suppressed
+        // on one attempt is not charged for it.
+        var survivingApplications = flightSequenceContributions
+            .Where(kv => surviving.Contains(kv.Key))
+            .ToArray();
+        var totalDeduction = survivingApplications.Sum(kv => kv.Value.TotalDeduction);
+        var disqualified = survivingApplications.Any(kv => kv.Value.HasDisqualify);
 
         return new PenaltyApplication(
             Deduction: totalDeduction,
@@ -193,140 +187,167 @@ public static class PenaltyEngine
     /// Shared accrual for both pipeline stages (D2 — identical accrual and
     /// exclusion semantics at raw and aggregate):
     /// kanban/completed/entry-scoped-deduct-points-penalties-inert.md#wi-1.
+    /// <para>
     /// Matches penalties to definitions via the lookup and computes the total
     /// accrued contribution per definition, also tracking which definitions
     /// have a Disqualify effect.
+    /// </para>
+    /// <para>
+    /// Returns two structures:
+    /// 1. contributions: total accrued per definition (for Zero* scan, Disqualify flag, total deduction sum)
+    /// 2. flightSequenceContributions: per (definition, FlightSequence) contributions for exclusion resolution
+    /// </para>
     /// </summary>
-    private static Dictionary<PenaltyDefinition, AccruedInfo> Accrue(
-        ImmutableArray<RecordedPenalty> penalties,
-        Dictionary<string, PenaltyDefinition> defLookup)
+    private static (Dictionary<PenaltyDefinition, AccruedInfo> Contributions,
+                    Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual> FlightSequenceContributions)
+        Accrue(
+            ImmutableArray<RecordedPenalty> penalties,
+            Dictionary<string, PenaltyDefinition> defLookup)
     {
-        // Match penalties to definitions, compute total accrued contribution per definition.
-        // Also track which definitions have a Disqualify effect.
+        // contributions: per-definition totals (used for Zero* scan, Disqualify flag)
         var contributions = new Dictionary<PenaltyDefinition, AccruedInfo>();
 
-        foreach (var penalty in penalties)
+        // flightSequenceContributions: per (definition, FlightSequence) for exclusion resolution
+        // Key: (PenaltyDefinition, FlightSequence) — FlightSequence is null for Entry-scoped
+        // Value: accrual info for that specific flight sequence
+        var flightSequenceContributions = new Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual>();
+
+        // Group penalties by (InfractionType, FlightSequence) — the same
+        // coordinate GetEntryPenalties groups by, so a RecordedPenalty's
+        // FlightSequence is its attempt coordinate.
+        var penaltiesByTypeAndSequence = penalties
+            .GroupBy(p => (p.InfractionType, p.FlightSequence))
+            .ToDictionary(g => g.Key, g => g.ToImmutableArray());
+
+        foreach (var ((infractionType, flightSequence), penaltyGroup) in penaltiesByTypeAndSequence)
         {
-            if (!defLookup.TryGetValue(penalty.InfractionType, out var def))
+            if (!defLookup.TryGetValue(infractionType, out var def))
                 continue;
 
-            if (!contributions.TryGetValue(def, out var info))
+            // Ensure definition entry exists in contributions
+            if (!contributions.TryGetValue(def, out var defInfo))
             {
-                info = new AccruedInfo();
-                contributions[def] = info;
+                defInfo = new AccruedInfo();
+                contributions[def] = defInfo;
             }
+
+            // Compute per-flight-sequence accrual
+            var fsAccrual = new FlightSequenceAccrual();
+
+            // Total occurrence count for this (infractionType, FlightSequence)
+            var totalOccurrences = penaltyGroup.Sum(p => p.OccurrenceCount);
 
             foreach (var effect in def.Effects)
             {
                 if (effect.Effect == PenaltyEffect.DeductPoints && effect.Points.HasValue)
                 {
+                    // OncePerAttempt: points once per distinct FlightSequence (including null
+                    // for Entry-scoped — its own evaluation scope, never mixed with a flight
+                    // attempt's). PerOccurrence: points × total occurrences for this
+                    // (infractionType, FlightSequence) group, summed across groups.
                     var contribution = def.Accrual == PenaltyAccrual.PerOccurrence
-                        ? effect.Points.Value * penalty.OccurrenceCount
-                        : effect.Points.Value;  // OncePerAttempt
+                        ? effect.Points.Value * totalOccurrences
+                        : effect.Points.Value;
 
-                    info.TotalDeduction += contribution;
+                    fsAccrual.TotalDeduction += contribution;
+                    defInfo.TotalDeduction += contribution;
                 }
                 else if (effect.Effect == PenaltyEffect.Disqualify)
                 {
-                    info.HasDisqualify = true;
+                    fsAccrual.HasDisqualify = true;
+                    defInfo.HasDisqualify = true;
                 }
             }
+
+            flightSequenceContributions[(def, flightSequence)] = fsAccrual;
         }
 
-        return contributions;
+        return (contributions, flightSequenceContributions);
     }
 
     /// <summary>
-    /// Compute which penalty definitions survive exclusion-group suppression.
-    /// Single-pass: compute per-group winners from original contributions,
-    /// then a definition survives only if it is the chosen winner in EVERY
-    /// exclusion group it belongs to. When multiple definitions tie at a
-    /// group's max contribution, the one declared first in the class
-    /// definition (lowest declaration-order index) wins (D1).
+    /// Compute which (definition, FlightSequence) contributions survive
+    /// exclusion-group suppression. Single-pass, per evaluation scope: for each
+    /// FlightSequence (including null for Entry-scoped — its own evaluation
+    /// scope, never mixed with a flight attempt's), compute per-group winners
+    /// from that scope's contributions, then a (definition, sequence) pair
+    /// survives only if its definition is the max winner in EVERY exclusion
+    /// group it belongs to for that sequence. A definition suppressed on one
+    /// attempt still applies on another where it wins.
     /// </summary>
-    internal static HashSet<PenaltyDefinition> ResolveExclusion(
-        Dictionary<PenaltyDefinition, AccruedInfo> contributions,
-        Dictionary<PenaltyDefinition, int> declarationOrder)
+    internal static HashSet<(PenaltyDefinition Def, int? FlightSequence)> ResolveExclusion(
+        Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual> flightSequenceContributions)
     {
-        // Only consider definitions that are in at least one exclusion group
-        // and have a non-zero contribution.
-        var active = contributions
-            .Where(kv => kv.Key.ExclusionGroups.Length > 0 && kv.Value.TotalDeduction > 0)
-            .ToList();
+        // Group contributions by FlightSequence (null = Entry-scoped evaluation scope)
+        var byFlightSequence = flightSequenceContributions
+            .ToLookup(kv => kv.Key.FlightSequence, kv => (kv.Key.Def, kv.Value));
 
-        if (active.Count == 0)
-            return [.. contributions.Keys];  // all survive
+        // Surviving (definition, FlightSequence) pairs — the caller sums exactly
+        // these contributions, so a definition suppressed on one attempt is not
+        // charged for it.
+        var surviving = new HashSet<(PenaltyDefinition Def, int? FlightSequence)>();
 
-        // Build per-group view: groupName → list of (definition, contribution)
-        var groups = new Dictionary<string, List<(PenaltyDefinition Def, decimal Contribution)>>();
-
-        foreach (var (def, info) in active)
+        foreach (var scope in byFlightSequence)
         {
-            foreach (var groupName in def.ExclusionGroups)
+            var contributions = scope.ToDictionary(x => x.Def, x => x.Value);
+
+            // Only consider definitions that are in at least one exclusion group
+            // and have a non-zero contribution FOR THIS SCOPE.
+            var active = contributions
+                .Where(kv => kv.Key.ExclusionGroups.Length > 0 && kv.Value.TotalDeduction > 0)
+                .ToList();
+
+            if (active.Count == 0)
             {
-                if (!groups.TryGetValue(groupName, out var list))
+                // No exclusion group active for this scope — every definition
+                // contributing here survives.
+                foreach (var def in contributions.Keys)
                 {
-                    list = [];
-                    groups[groupName] = list;
+                    surviving.Add((def, scope.Key));
                 }
-                list.Add((def, info.TotalDeduction));
+                continue;
             }
-        }
 
-        // For each group, find the max contribution and choose the winner
-        // among ties using declaration order (lowest index wins).
-        var groupWinner = new Dictionary<string, PenaltyDefinition>();
+            // Per-group view: groupName → list of (definition, contribution) for this scope
+            var groups = new Dictionary<string, List<(PenaltyDefinition Def, decimal Contribution)>>();
+            foreach (var (def, info) in active)
+            {
+                foreach (var groupName in def.ExclusionGroups)
+                {
+                    if (!groups.TryGetValue(groupName, out var list))
+                    {
+                        groups[groupName] = list = [];
+                    }
+                    list.Add((def, info.TotalDeduction));
+                }
+            }
 
-        foreach (var (name, list) in groups)
-        {
-            var max = list.Max(x => x.Contribution);
-            var tied = list.Where(x => x.Contribution == max).ToList();
+            // For each group, find the max contribution for this scope.
+            var groupMax = groups.ToDictionary(g => g.Key, g => g.Value.Max(x => x.Contribution));
 
-            // Choose the winner: first in declaration order among tied.
-            var winner = tied
-                .OrderBy(x => declarationOrder.GetValueOrDefault(x.Def, int.MaxValue))
-                .First().Def;
+            // A definition survives for this scope only if, in EVERY group it
+            // belongs to, its contribution is the max for that group. Definitions
+            // not in any exclusion group (or with no contribution here) survive
+            // unconditionally.
+            foreach (var (def, info) in contributions)
+            {
+                if (def.ExclusionGroups.Length == 0 || info.TotalDeduction == 0)
+                {
+                    surviving.Add((def, scope.Key));
+                    continue;
+                }
 
-            groupWinner[name] = winner;
-        }
-
-        // A definition survives only if, in EVERY group it belongs to,
-        // it is the chosen winner for that group.
-        var suppressed = new HashSet<PenaltyDefinition>();
-
-        foreach (var def in active.Where(x => x.Key.ExclusionGroups.Any(g => !groupWinner[g].Equals(x.Key))))
-        {
-            suppressed.Add(def.Key);
-        }
-
-        // All non-excluded definitions survive, plus any definitions not in
-        // any exclusion group survive unconditionally.
-        var surviving = new HashSet<PenaltyDefinition>();
-        foreach (var (def, _) in contributions)
-        {
-            if (!suppressed.Contains(def))
-                surviving.Add(def);
+                if (def.ExclusionGroups.All(groupName => info.TotalDeduction == groupMax[groupName]))
+                {
+                    surviving.Add((def, scope.Key));
+                }
+            }
         }
 
         return surviving;
     }
 
     // --------------------------------------------------------- private
-
-    /// <summary>
-    /// Build a map from penalty definition to its declaration order index.
-    /// Lower index = declared earlier = wins ties.
-    /// </summary>
-    private static Dictionary<PenaltyDefinition, int> BuildDeclarationOrder(
-        ImmutableArray<PenaltyDefinition> definitions)
-    {
-        var order = new Dictionary<PenaltyDefinition, int>();
-        for (var i = 0; i < definitions.Length; i++)
-        {
-            order[definitions[i]] = i;
-        }
-        return order;
-    }
 
     private static Dictionary<string, PenaltyDefinition> BuildDefinitionLookup(
         ImmutableArray<PenaltyDefinition> definitions)
@@ -339,8 +360,15 @@ public static class PenaltyEngine
         return lookup;
     }
 
-    /// <summary>Accrued information for one penalty definition.</summary>
+    /// <summary>Accrued information for one penalty definition (overall totals).</summary>
     internal sealed class AccruedInfo
+    {
+        public decimal TotalDeduction { get; set; }
+        public bool HasDisqualify { get; set; }
+    }
+
+    /// <summary>Accrued information for one penalty definition on one flight sequence.</summary>
+    internal sealed class FlightSequenceAccrual
     {
         public decimal TotalDeduction { get; set; }
         public bool HasDisqualify { get; set; }

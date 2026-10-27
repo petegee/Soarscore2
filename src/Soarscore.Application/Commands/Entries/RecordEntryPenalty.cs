@@ -5,6 +5,8 @@
 // with CompetitorRef/TaskRound null: the Entry is its own subject and
 // coordinate, and the decide function rejects any other shape. No TaskResolver —
 // penalties are task-agnostic, and no IClock — Penalty carries no At (decision 2).
+// WI-1 (kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
+// FlightSequence is required for Flight-scoped penalties.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -15,7 +17,7 @@ using Soarscore.Domain.Entries;
 namespace Soarscore.Application.Commands.Entries;
 
 public sealed record RecordEntryPenalty(
-    EntryId EntryRef, string InfractionType, PenaltyScope Scope, string? By) : ICommand<EntryId>;
+    EntryId EntryRef, string InfractionType, PenaltyScope Scope, int? FlightSequence, string? By) : ICommand<EntryId>;
 
 public sealed class RecordEntryPenaltyHandler(IEventStore eventStore, ICurrentUser currentUser)
     : ICommandHandler<RecordEntryPenalty, EntryId>
@@ -43,6 +45,7 @@ public sealed class RecordEntryPenaltyHandler(IEventStore eventStore, ICurrentUs
         {
             InfractionType = command.InfractionType,
             Scope = command.Scope,
+            FlightSequence = command.FlightSequence,
             By = command.By,
         };
 
