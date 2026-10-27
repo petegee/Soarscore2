@@ -4,6 +4,8 @@
 `kanban/completed/ui_protect-scoring-team.md` at 735ad933, judged by the
 post-b81e6d0 QA standard; mutants run for real in a throwaway clone)
 
+**Started:** 2026-10-28
+
 ## What
 
 Tests only — no `src/` change unless a new test exposes a real defect.
