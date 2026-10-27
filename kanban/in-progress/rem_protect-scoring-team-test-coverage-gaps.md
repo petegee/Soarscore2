@@ -144,6 +144,25 @@ All observable through tests (no `src/` changes):
 
 ---
 
+## Contract
+
+**No public surface is added or changed** — the story is test-only (D7). The
+contract the red tests are written against is the existing one, listed here so
+the red phase has something to bind to:
+
+| Kind | Signature / shape | Where |
+|---|---|---|
+| Decide | `Result<ProtectScoringTeamDecision> Competition.ProtectScoringTeam(ScoringTeamId teamRef, ProtectionGroupId newGroupId, DateTimeOffset at)` | `src/Soarscore.Domain/Competitions/Competition.cs:3453` |
+| Decision | `ProtectScoringTeamDecision { ProtectionGroupId GroupRef; ImmutableArray<CompetitionEvent> Events }` | `src/Soarscore.Domain/Competitions/Teams.cs:178` |
+| Advisories | `Result<T>.Advisories`; code `protectScoringTeam.memberSkippedWithdrawn`, one subject of kind `competitor` per advisory | `Competition.cs:3511` |
+| Events | `ProtectionGroupDefined(ProtectionGroup, at)`, `ProtectionGroupMemberAdded(ProtectionGroupMembership, at)` — define first, then adds | `CompetitionEvents.cs` |
+| Refusal codes | `protectScoringTeam.drawExists` → `.teamNotFound` → `.noLiveMembers` (that precedence) | `Competition.cs:3463`, `:3667` |
+| Fixture seed | `CompetitorRegistered(Competitor, at)` carrying a chosen `CompetitorNumber` — the A3 shuffled-number fixture | `CompetitionEvents.cs:83` |
+| HTTP (BDD) | `POST /protect-scoring-team`, `GET /competition-teams`, `/competition-event-log`, `/draw-matrix`, `/draw-diagnostics` — unchanged | `src/Soarscore.Api` |
+
+The contract commit therefore contains no `src/` change: existing tests must
+stay green, which they do.
+
 ## Audit
 
 Audited 2026-10-28 at 606165c (the branch's base), by Architect and Product
