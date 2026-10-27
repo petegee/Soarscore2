@@ -136,3 +136,160 @@ guard lets class-specific logic into the core (NFR-1, NFR-2) unnoticed.
 7. **WI-8:** The test method is renamed; the test still passes and its name matches the asserted total score (699).
 
 All acceptance criteria are observable through test runs (`dotnet test`) and API calls (`GET /score-task-round`, `GET /task-round-recording`). No `src/` changes are required unless a test exposes a real defect.
+
+## Audit (2026-10-28, master 606165c)
+
+Two audits, both report-only. Three of the problems below need an owner
+decision before any test is written; they are collected at the end of this
+section. Nothing has been implemented.
+
+### Architect
+
+- **Core law** — clean. Every work item is a test or a seed comment; nothing
+  puts a class name, class id or class branch into `src/`. One constraint the
+  plan does not state: WI-3's planted sample (`isF5J`, `StartsWith("f5")`) must
+  be written to a temporary directory *outside* `src/`, and the scan must become
+  a pure function over explicit file paths — otherwise the sample is itself a
+  class name inside the tree the scan reads, and the self-test proves nothing.
+- **Layers** — clean. Domain property tests in `Soarscore.Domain.Tests`,
+  handler/fake tests in `Soarscore.Application.Tests`, the scan in
+  `Soarscore.Architecture.Tests`, HTTP scenarios in `Soarscore.Acceptance.Tests`.
+  No new dependency points outward.
+- **LADRs** — clean. LADR-0003 already settles CsCheck and Reqnroll for these
+  jobs; LADR-0001 (inline projections, no async daemon) is untouched.
+- **Aggregates and house rule 7** — clean. No new aggregate, event, term or
+  concept, so no glossary, class-diagram or `AGENTS.md` reconciliation.
+- **Contract** — identifiable but empty: the tests target the *existing* public
+  surface (`ScoreTaskRound`, `GetTaskRoundRecording`, `FlightSelector`,
+  `PhaseAggregator`, `ClassAgnosticismTests`) and two seed definitions. There is
+  no new command, query, event or handler signature, so the contract commit can
+  only record those signatures in this file.
+- **A-1 problem: WI-3's matching rule is under-specified and, as written, cannot
+  catch the two examples the plan demands.** Decision 2 and WI-3 ask for class
+  tokens *inside identifiers* and *case-insensitively inside string literals*,
+  but invariant `ClassAgnosticism_scan_catches_class_token_in_identifier` gives
+  `f3kHelper` (all lowercase) — which case-sensitive identifier matching misses —
+  and WI-3's self-test plants `StartsWith("f5")`, which needs the bare family
+  prefix `f5`, a token the plan never lists. Measured on this tree with comments
+  stripped, a caseless substring rule over
+  `f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5` finds **zero** matches
+  in `src/`, so the stricter rule is safe today. The residual risk is English
+  words: `ALES` as a caseless substring also matches `NullCoalescing` and
+  `scales` (both in `src/` comments today, stripped before matching) and
+  `radian` matches `radians` in any future angle code.
+  → **Proposed fix:** one stated rule — caseless, substring, no word boundaries,
+  over exactly `f3b, f3f, f3j, f3k, f5j, f5k, f5l, nzmaa, ales, radian` plus the
+  bare prefixes `f3` and `f5`; comments stripped first; the existing
+  `The_scan_reaches_real_source_files` guard kept as the "the scan is reading the
+  real tree" check. Zero current offenders, so the scan stays green.
+
+AUDIT: PROBLEMS (1)
+
+### Product Owner
+
+- **Premises re-checked (kanban rule 8):**
+  - Item 1 — true for `ScoreTaskRound` (no test asserts any of its three
+    refusals). Overstated for `TaskRoundRecording`: one refusal is already
+    asserted at store level in
+    `tests/Soarscore.Infrastructure.Tests/TaskRoundRecordingEventStoreTests.cs:342-352`
+    (`An_unknown_task_round_is_refused`, `taskRoundNotFound` only). The other
+    two codes and the handler level are genuinely uncovered.
+  - Item 2 — true. `ClassAgnosticismTests.ClassNames()`
+    (`ClassAgnosticismTests.cs:105`) is `\bF3B\b|…` — whole-word and
+    case-sensitive, so `isF5J`, `f3kHelper` and `StartsWith("f5")` all pass.
+  - Item 3 — true, and worse than stated: `FlightSelectorPropertyTests` has no
+    `ExactlyNInOrder` case at all, and `SelectExactlyN`
+    (`FlightSelector.cs:203-207`) takes the first N, so a last-N mutant survives
+    every suite. F3K.11.11/K and F3K.11.13/M say "Exactly 5/3 flights … in
+    order", so first-N is the rule-backed behaviour.
+  - Item 4 — half stale: `SeedF3B.cs:146-150` and `SeedF3F.cs:64-68` already
+    carry the mis-capture rationale word for word, so WI-5 is only the two
+    tests. The predicate itself is `Predicate.GreaterThan("courseTime", 0)` as
+    claimed, and no rule clause contradicts it (F3B.2.5.g, F3F.1.6.e are
+    recorded through `courseCompleted`).
+  - Item 5 — true: the drop-worst generators are capped at
+    `Gen.Int[2, 6]` (`PhaseAggregatorPropertyTests.cs:26,70,139,173`) and the
+    ByTask cases hard-code two task codes; `FlightInterpreterTests.cs:21` is
+    `F3B_TaskA_601s_with_landing_scores_599` and asserts 699.
+  - Citations drift: `ScoreTaskRoundHandlerTests.cs` and
+    `TaskRoundRecordingHandlerTests.cs` already exist (WI-1/WI-2 say "new"), and
+    the score endpoint is `GET /task-round-result`
+    (`src/Soarscore.Api/Queries/Queries.cs:55`), not `/score-task-round` as the
+    closing paragraph says.
+- **Scope — P-1 problem: WI-7 rests on a false premise.** There is no
+  `Classify` in the scoring engine. The only `Classify` is
+  `TeamClassificationEngine.Classify` (team standings, `TeamClassification.cs:150`),
+  covered by `TeamClassificationPropertyTests` (338 lines); competitor
+  classification is `RankingEngine.Rank`, covered by `RankingEnginePropertyTests`
+  (Invariant T: placings realise the full tie-break ladder, equal ladders share
+  a place), `RankingEngineTieBreakOutcomeTests` and
+  `RankingEngineOutcomePropertyTests`. Acceptance criterion 6 cannot be
+  satisfied by new work. Needs the owner (see below).
+- **Conflict — P-2 problem: `taskNotDeclared` is unreachable through any public
+  path.** AC1 demands it "at both handler and API level", but the draw refuses a
+  task code outside the phase catalogue
+  (`Competition.cs:1885-1891`, `taskNotInCatalogue`) and the adopted definition
+  never changes (`RulesAmended` only appends an audit record,
+  `Competition.cs:737-742`), so no real competition can hold a
+  `TaskRound.TaskRef` the definition does not declare. A handler test can reach
+  the branch only by appending a hand-built `PhaseDrawn` event that no decide
+  function would emit; an HTTP test cannot reach it at all. Needs the owner.
+- **Test plan — P-3 problem: three scenarios are not user journeys.**
+  `Scoring/flight_interpreter_naming.feature` asserts the name of a test method;
+  `Architecture/class_agnosticism.feature` asserts a source scan;
+  `Scoring/drop_worst_bounds.feature` asserts a property-test bound. None has an
+  actor from `docs/users.md` or an API call, and Reqnroll scenarios here drive
+  real HTTP against a real store. Under the `qa` skill, a scenario is a moment a
+  user recognises. Needs the owner.
+- **Test plan — P-4 problem: "test-first = YES" cannot go red on shipped
+  behaviour.** Every item tests code that already exists, so no new test can
+  fail on an assertion before implementation. The honest red proof is
+  mutation-based: apply the swallow-`taskNotDeclared` / last-N mutant, watch the
+  new test fail, revert. Process note, no owner decision; recorded so the red
+  commit is not mistaken for a failing-behaviour commit. Decision 5's
+  "test-first = YES for test rename" is likewise not a red phase — a rename has
+  no failing state and is verified by the build.
+- **Missing work — P-5: Decision 2's `deferred-decisions.md` entry has no work
+  item.** Decision 2 requires the text-scan limit (`Tasks[0].Code == "D"` cannot
+  be caught by a scan) recorded under **Competition class model**; that section
+  (`kanban/deferred-decisions.md:206`) has no such entry and no WI carries it.
+  → **Proposed fix:** add WI-9, which executes an already-taken decision, so no
+  new approval is needed.
+- **Users, NFRs, rules, glossary** — clean. The work serves the Scorer and the
+  Contest Director (`docs/users.md`); nothing gates the contest on scores being
+  current (NFR-4); F3K's "exactly N flights in order" backs first-N selection;
+  no new vocabulary.
+
+AUDIT: PROBLEMS (5)
+
+### Problems for the owner
+
+1. **Drop WI-7 (`Classify`), or re-point it?** WI-7 asks for a `Classify`
+   property test that does not exist because the method does not; the ranking
+   behaviour it describes is already covered twice over. In contest terms:
+   nothing the Contest Director sees would change either way — this is one fewer
+   work item, not a scoring decision. **Option A (recommended):** drop WI-7 and
+   acceptance criterion 6 — the coverage is already there and stronger.
+   **Option B:** re-point it at the `PhaseAggregator.Aggregate` →
+   `RankingEngine.Rank` composition as a permutation property; real work, small
+   value.
+2. **How should the two `taskNotDeclared` refusals be covered?** No competition
+   can hold a task the class does not declare, so the guard is defence in depth.
+   In contest terms: a Scorer asking for `GET /task-round-result` can see a
+   clear refusal for an unknown round or group, but the "task not declared"
+   refusal can only be produced from a record the domain itself refuses to
+   write. **Option A (recommended):** one handler-level example per query,
+   built from a fabricated `PhaseDrawn` event and commented as such, and drop
+   "API level" from AC1 for those two codes — five API-and-handler refusals plus
+   two defence-in-depth ones. **Option B:** drop the two `taskNotDeclared`
+   invariants as unreachable code. **Option C:** leave AC1 as written; it cannot
+   be met.
+3. **Drop the three non-user scenarios from the Test plan?** A Gherkin scenario
+   about a test method's name, a source scan and a property bound reads as a
+   fake scenario in a suite whose whole job is the HTTP surface. **Option A
+   (recommended):** drop `Scoring/flight_interpreter_naming.feature`,
+   `Architecture/class_agnosticism.feature` and `Scoring/drop_worst_bounds.feature`;
+   the rename is proved by the build, the scan by `ClassAgnosticismTests`, the
+   bound by the WI-6 property test. **Option B:** keep `drop_worst_bounds` only,
+   rewritten as a Contest Director scenario over a flown phase (needs a full
+   competition fixture for one bound).
