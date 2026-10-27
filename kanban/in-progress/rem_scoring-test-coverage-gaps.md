@@ -5,6 +5,8 @@
 `kanban/completed/scoring-steel-thread-plan.md` at 96608da5, judged by the
 post-b81e6d0 QA standard; mutants run for real against master c6d5c55)
 
+**Started:** 2026-10-28
+
 ## What
 
 Tests only — no `src/` change unless a new test exposes a real defect. Most of
