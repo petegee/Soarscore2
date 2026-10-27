@@ -5,6 +5,10 @@
 // declares motorRestartInFlight (ZeroFlight, Flight scope). Covers the
 // payload round-trip, the domain codes surfaced unchanged, and the concurrency
 // append.
+//
+// WI-1 (kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
+// a Flight-scoped penalty must name an opened flight, so the seed opens flight 1
+// and every command carries FlightSequence 1.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -70,6 +74,12 @@ public class RecordEntryPenaltyHandlerTests
         var opened = competition.OpenEntry(EntryId.New(), 0, 1, 1, groupRef, competitor.Id, ReflightRole.Original, Now).Value;
         store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
+        // WI-1 (rem_penalty-exclusion-is-per-entry-not-per-attempt.md): a
+        // Flight-scoped penalty must name an opened flight, so the seed opens
+        // flight 1 — every command in this file points at it.
+        store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value,
+            [new FlightOpened(1, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+
         return (store, opened.Id);
     }
 
@@ -80,17 +90,18 @@ public class RecordEntryPenaltyHandlerTests
         var handler = new RecordEntryPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
-            new RecordEntryPenalty(entryId, "motorRestartInFlight", PenaltyScope.Flight, "the scorer"),
+            new RecordEntryPenalty(entryId, "motorRestartInFlight", PenaltyScope.Flight, 1, "the scorer"),
             TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().Be(entryId);
 
         var stream = store.Streams[entryId.Value];
-        stream.Should().HaveCount(2); // EntryOpened + PenaltyRecorded
-        var recorded = stream[1].Should().BeOfType<Domain.Entries.PenaltyRecorded>().Subject;
+        stream.Should().HaveCount(3); // EntryOpened + FlightOpened (seed) + PenaltyRecorded
+        var recorded = stream[2].Should().BeOfType<Domain.Entries.PenaltyRecorded>().Subject;
         recorded.Penalty.InfractionType.Should().Be("motorRestartInFlight");
         recorded.Penalty.Scope.Should().Be(PenaltyScope.Flight);
+        recorded.Penalty.FlightSequence.Should().Be(1);
         recorded.Penalty.By.Should().Be("the scorer");
         recorded.Penalty.CompetitorRef.Should().BeNull();
         recorded.Penalty.TaskRound.Should().BeNull();
@@ -103,7 +114,7 @@ public class RecordEntryPenaltyHandlerTests
         var handler = new RecordEntryPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
-            new RecordEntryPenalty(EntryId.New(), "motorRestartInFlight", PenaltyScope.Flight, null),
+            new RecordEntryPenalty(EntryId.New(), "motorRestartInFlight", PenaltyScope.Flight, 1, null),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();
@@ -117,7 +128,7 @@ public class RecordEntryPenaltyHandlerTests
         var handler = new RecordEntryPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
-            new RecordEntryPenalty(entryId, "madeUp", PenaltyScope.Flight, null),
+            new RecordEntryPenalty(entryId, "madeUp", PenaltyScope.Flight, 1, null),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();
@@ -129,16 +140,18 @@ public class RecordEntryPenaltyHandlerTests
     {
         var (store, entryId) = SeedEntryUnderF5K();
 
-        // Another scorer opened a flight for real between this handler's read
-        // and its append.
+        // Another scorer opened flight 2 for real between this handler's read
+        // and its append. The stale read still sees EntryOpened + FlightOpened(1),
+        // so the decide succeeds — the conflict is the append's Exact(2) against
+        // the stream's real version 3.
         await store.AppendAsync(
-            entryId.Value, ExpectedVersion.Exact(1), TestActor.Value, [new FlightOpened(1, Now)], TestContext.Current.CancellationToken);
+            entryId.Value, ExpectedVersion.Exact(2), TestActor.Value, [new FlightOpened(2, Now)], TestContext.Current.CancellationToken);
 
-        var staleReadStore = new StaleReadEventStore(store, entryId.Value, visibleCount: 1);
+        var staleReadStore = new StaleReadEventStore(store, entryId.Value, visibleCount: 2);
         var handler = new RecordEntryPenaltyHandler(staleReadStore, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
-            new RecordEntryPenalty(entryId, "motorRestartInFlight", PenaltyScope.Flight, null),
+            new RecordEntryPenalty(entryId, "motorRestartInFlight", PenaltyScope.Flight, 1, null),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();

@@ -16,6 +16,7 @@ using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Xunit;
+using ScoringTypes = Soarscore.Domain.Scoring;
 
 namespace Soarscore.Domain.Tests;
 
@@ -285,9 +286,9 @@ public class ReflightDestinationPropertyTests
                 ["3|1|2"] = new("T", 3, 1, round3),
             };
             var rounds = ImmutableArray.Create(
-                new RoundData(1, [new TaskRoundData(1, "T", Scoring.TaskRoundState.Complete)]),
-                new RoundData(2, [new TaskRoundData(1, "T", Scoring.TaskRoundState.Complete)]),
-                new RoundData(3, [new TaskRoundData(1, "T", Scoring.TaskRoundState.Complete)]));
+                new RoundData(1, [new TaskRoundData(1, "T", ScoringTypes.TaskRoundState.Complete)]),
+                new RoundData(2, [new TaskRoundData(1, "T", ScoringTypes.TaskRoundState.Complete)]),
+                new RoundData(3, [new TaskRoundData(1, "T", ScoringTypes.TaskRoundState.Complete)]));
             var phase = new PhaseDefinition
             {
                 Ordinal = 1,

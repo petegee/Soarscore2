@@ -783,14 +783,17 @@ public static class ScoringService
 
     /// <summary>
     /// Extract Flight/Entry-scoped penalties from an Entry, grouped by
-    /// infraction type and counted — one recorded Penalty is one occurrence
-    /// (finding 4).
+    /// infraction type and flight sequence (for Flight scope) — one recorded
+    /// Penalty is one occurrence (finding 4). Flight-scoped penalties are
+    /// grouped per flight attempt; Entry-scoped penalties (null FlightSequence)
+    /// form their own group. This implements per-attempt exclusion-group
+    /// semantics (kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md).
     /// </summary>
     private static ImmutableArray<RecordedPenalty> GetEntryPenalties(Entry entry) =>
         [.. entry.Penalties
             .Where(p => p.Scope is PenaltyScope.Flight or PenaltyScope.Entry)
-            .GroupBy(p => p.InfractionType)
-            .Select(g => new RecordedPenalty(g.Key, g.Count()))];
+            .GroupBy(p => (p.InfractionType, p.FlightSequence))
+            .Select(g => new RecordedPenalty(g.Key.InfractionType, g.Key.FlightSequence, g.Count()))];
 
     /// <summary>
     /// The per-competitor map of aggregate-scoped Zero* penalties that anchor to
@@ -864,7 +867,7 @@ public static class ScoringService
             .ToImmutableDictionary(
                 g => g.Key,
                 g => g.GroupBy(p => p.InfractionType)
-                    .Select(t => new RecordedPenalty(t.Key, t.Count()))
+                    .Select(t => new RecordedPenalty(t.Key, null, t.Count())) // Aggregate-scoped penalties have no FlightSequence
                     .ToImmutableArray());
 
         return Result<ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>>.Success(map);
@@ -885,5 +888,5 @@ public static class ScoringService
             .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
             .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
             .GroupBy(p => p.InfractionType)
-            .Select(g => new RecordedPenalty(g.Key, g.Count()))];
+            .Select(g => new RecordedPenalty(g.Key, null, g.Count()))]; // Aggregate-scoped penalties have no FlightSequence
 }

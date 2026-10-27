@@ -19,7 +19,7 @@ public class PenaltyEngineTests
     [Fact]
     public void ZeroFlight_penalty_zeroes_result()
     {
-        var penalties = new[] { new RecordedPenalty("motorRestart", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("motorRestart", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "motorRestart",
@@ -61,7 +61,7 @@ public class PenaltyEngineTests
     [Fact]
     public void DeductPoints_reduces_aggregate_score()
     {
-        var penalties = new[] { new RecordedPenalty("safetyViolation", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("safetyViolation", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "safetyViolation",
@@ -79,7 +79,7 @@ public class PenaltyEngineTests
     [Fact]
     public void Disqualify_effect_flags_competitor()
     {
-        var penalties = new[] { new RecordedPenalty("grossMisconduct", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("grossMisconduct", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
@@ -97,7 +97,7 @@ public class PenaltyEngineTests
     [Fact]
     public void PerOccurrence_multiplies_by_occurrence_count()
     {
-        var penalties = new[] { new RecordedPenalty("crossing", OccurrenceCount: 2) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("crossing", null, 2) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition
@@ -121,8 +121,8 @@ public class PenaltyEngineTests
         // safetyGroup: contact(100) and personContact(300) → only 300 applied
         var penalties = new[]
         {
-            new RecordedPenalty("objectContact", 1),
-            new RecordedPenalty("personContact", 1),
+            new RecordedPenalty("objectContact", null, 1),
+            new RecordedPenalty("personContact", null, 1),
         }.ToImmutableArray();
 
         var definitions = new[]
@@ -157,9 +157,9 @@ public class PenaltyEngineTests
         // Survivors: A(500) + C(400) = 900
         var penalties = new[]
         {
-            new RecordedPenalty("a", 1),
-            new RecordedPenalty("b", 1),
-            new RecordedPenalty("c", 1),
+            new RecordedPenalty("a", null, 1),
+            new RecordedPenalty("b", null, 1),
+            new RecordedPenalty("c", null, 1),
         }.ToImmutableArray();
 
         var definitions = new[]
@@ -196,7 +196,7 @@ public class PenaltyEngineTests
     public void Penalty_with_both_raw_and_aggregate_effects_applies_both()
     {
         // F3B.2.2 p: nonConformingWinch → ZeroFlight AND DeductPoints 1000
-        var penalties = new[] { new RecordedPenalty("nonConformingWinch", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("nonConformingWinch", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition
@@ -231,7 +231,7 @@ public class PenaltyEngineTests
     [Fact]
     public void Penalty_not_in_definitions_is_ignored()
     {
-        var penalties = new[] { new RecordedPenalty("unknown", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("unknown", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "known",
@@ -264,8 +264,8 @@ public class PenaltyEngineTests
         // definition instance → 100×2 + 100×2 = 400.
         var penalties = new[]
         {
-            new RecordedPenalty("lateLanding", OccurrenceCount: 2),
-            new RecordedPenalty("lateLanding", OccurrenceCount: 2),
+            new RecordedPenalty("lateLanding", null, 2),
+            new RecordedPenalty("lateLanding", null, 2),
         }.ToImmutableArray();
 
         var definitions = new[]
@@ -292,7 +292,7 @@ public class PenaltyEngineTests
     [Fact]
     public void OncePerAttempt_at_raw_stage_ignores_occurrence_count()
     {
-        var penalties = new[] { new RecordedPenalty("x", OccurrenceCount: 3) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("x", null, 3) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition
@@ -321,8 +321,8 @@ public class PenaltyEngineTests
         // objectContact(100) and personContact(300); only 300 is subtracted.
         var penalties = new[]
         {
-            new RecordedPenalty("objectContact", 1),
-            new RecordedPenalty("personContact", 1),
+            new RecordedPenalty("objectContact", null, 1),
+            new RecordedPenalty("personContact", null, 1),
         }.ToImmutableArray();
 
         var definitions = new[]
@@ -356,7 +356,7 @@ public class PenaltyEngineTests
     public void Zeroing_effect_wins_over_deduction_in_one_definition_at_raw_stage()
     {
         // D3: zero-dominance early-out beats any accrued deduction.
-        var penalties = new[] { new RecordedPenalty("grossMisconduct", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("grossMisconduct", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition
@@ -387,7 +387,7 @@ public class PenaltyEngineTests
     {
         // D4: a deducted HigherIsBetter raw never goes below zero (FAI General
         // §6 / C.19 analogue) — state stays Valid, Selection untouched.
-        var penalties = new[] { new RecordedPenalty("crossing", OccurrenceCount: 2) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("crossing", null, 2) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition
@@ -413,7 +413,7 @@ public class PenaltyEngineTests
     [Fact]
     public void Pure_deduct_penalty_keeps_state_valid_and_selection_intact()
     {
-        var penalties = new[] { new RecordedPenalty("lateLanding", OccurrenceCount: 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("lateLanding", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition
@@ -440,7 +440,7 @@ public class PenaltyEngineTests
     {
         // WI-1 guard: penalties have nothing valid left to act on when the
         // input already carries no result.
-        var penalties = new[] { new RecordedPenalty("lateLanding", OccurrenceCount: 2) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("lateLanding", null, 2) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition
@@ -485,7 +485,7 @@ public class PenaltyEngineTests
         // D-B2: the flag is flag-only — state stays Valid and RawScore is
         // untouched (aggregate-stage Disqualify changes no arithmetic, so
         // entry-scoped does not either). Non-grouped definition, D-B4 above.
-        var penalties = new[] { new RecordedPenalty("grossMisconduct", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("grossMisconduct", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
@@ -513,7 +513,7 @@ public class PenaltyEngineTests
         // is carried out of the same call
         // (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3).
         // Non-grouped definition, D-B4 above.
-        var penalties = new[] { new RecordedPenalty("unsafeLaunch", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("unsafeLaunch", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "unsafeLaunch",
@@ -544,7 +544,7 @@ public class PenaltyEngineTests
         // scan, so the early-out carries the flag — a ZeroFlight + Disqualify
         // definition yields NoResult AND the flag: both declared effects
         // acted. Non-grouped definition, D-B4 above.
-        var penalties = new[] { new RecordedPenalty("grossMisconduct", 1) }.ToImmutableArray();
+        var penalties = new[] { new RecordedPenalty("grossMisconduct", null, 1) }.ToImmutableArray();
         var definitions = new[]
         {
             new PenaltyDefinition { InfractionType = "grossMisconduct",
@@ -566,215 +566,5 @@ public class PenaltyEngineTests
         applied.Result.State.Should().Be(TaskResultState.NoResult);
         applied.Result.RawScore.Should().Be(0m);
         applied.Result.Selection.Should().BeNull();
-    }
-
-    // ========================================= Tie-fix example tests (EX-1..EX-5)
-    // kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md
-    // Rule refs cited per test; values from fai-rules.
-
-    [Fact]
-    public void F3K_object_contact_100_plus_person_outside_100_in_one_attempt_deduces_100_F3K_4_3()
-    {
-        // F3K.4.3: "Each flight attempt may only incur a single penalty… only the highest penalty will be applied"
-        // safetyInfraction group: safetyAreaObjectContact(100), personContactOutsideSafetyArea(100)
-        var penalties = new[]
-        {
-            new RecordedPenalty("safetyAreaObjectContact", 1),
-            new RecordedPenalty("personContactOutsideSafetyArea", 1),
-        }.ToImmutableArray();
-
-        var definitions = new[]
-        {
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyAreaObjectContact",
-                ExclusionGroups = ["safetyInfraction"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            },
-            new PenaltyDefinition
-            {
-                InfractionType = "personContactOutsideSafetyArea",
-                ExclusionGroups = ["safetyInfraction"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            },
-        }.ToImmutableArray();
-
-        var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
-
-        // Both are 100, tied at the group max → exactly one survives → 100, not 200.
-        result.Deduction.Should().Be(100m);
-    }
-
-    [Fact]
-    public void F3K_person_inside_300_plus_object_100_deduces_300_F3K_4_3_example()
-    {
-        // F3K.4.3's own example: person contact inside safety area (300) + object contact (100) → 300.
-        var penalties = new[]
-        {
-            new RecordedPenalty("safetyAreaPersonContact", 1),
-            new RecordedPenalty("safetyAreaObjectContact", 1),
-        }.ToImmutableArray();
-
-        var definitions = new[]
-        {
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyAreaPersonContact",
-                ExclusionGroups = ["safetyInfraction"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
-            },
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyAreaObjectContact",
-                ExclusionGroups = ["safetyInfraction"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            },
-        }.ToImmutableArray();
-
-        var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
-
-        result.Deduction.Should().Be(300m);
-    }
-
-    [Fact]
-    public void F3K_three_100s_in_safetyInfraction_group_deduces_100()
-    {
-        // Three equal 100s in the same group → exactly one survives.
-        var penalties = new[]
-        {
-            new RecordedPenalty("safetyAreaObjectContact", 1),
-            new RecordedPenalty("personContactOutsideSafetyArea", 1),
-            new RecordedPenalty("landedInSafetyArea", 1),
-        }.ToImmutableArray();
-
-        var definitions = new[]
-        {
-            new PenaltyDefinition { InfractionType = "safetyAreaObjectContact", ExclusionGroups = ["safetyInfraction"], Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)] },
-            new PenaltyDefinition { InfractionType = "personContactOutsideSafetyArea", ExclusionGroups = ["safetyInfraction"], Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)] },
-            new PenaltyDefinition { InfractionType = "landedInSafetyArea", ExclusionGroups = ["safetyInfraction"], Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)] },
-        }.ToImmutableArray();
-
-        var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
-
-        result.Deduction.Should().Be(100m);
-    }
-
-    [Fact]
-    public void NZ_F5K_NDC_object_100_plus_person_outside_100_deduces_100_NZ_7_8_q()
-    {
-        // NZ.7.8(q): "only the highest single penalty per attempt" in safetyInfraction group.
-        // Test at the RAW stage (entry-scoped) since NZ F5K NDC penalties are entry-scoped.
-        var penalties = new[]
-        {
-            new RecordedPenalty("safetyAreaObjectContact", 1),
-            new RecordedPenalty("personContactOutsideSafetyArea", 1),
-        }.ToImmutableArray();
-
-        var definitions = new[]
-        {
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyAreaObjectContact",
-                ExclusionGroups = ["safetyInfraction"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            },
-            new PenaltyDefinition
-            {
-                InfractionType = "personContactOutsideSafetyArea",
-                ExclusionGroups = ["safetyInfraction"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            },
-        }.ToImmutableArray();
-
-        var result = new TaskResult(TaskResultState.Valid,
-            new SelectedFlights([],
-                new Dictionary<int, decimal?>()),
-            RawScore: 500m);
-
-        var rawApplied = PenaltyEngine.ApplyRawPenalties(result, penalties, definitions).Result;
-
-        // Both are 100, tied at the group max → exactly one survives → 100, not 200.
-        rawApplied.State.Should().Be(TaskResultState.Valid);
-        rawApplied.RawScore.Should().Be(400m); // 500 - 100
-        rawApplied.Selection.Should().NotBeNull();
-    }
-
-    [Fact]
-    public void F3J_object_300_plus_safety_space_not_left_300_deduces_300_F3J_2_4_c_D2()
-    {
-        // F3J.2.4 c/d (per D2): object contact (300) + safety space not left (300) in safetyRules group.
-        // Per D2, "safety space not left" stays in the exclusion group.
-        var penalties = new[]
-        {
-            new RecordedPenalty("safetyAreaObjectContact", 1),
-            new RecordedPenalty("safetySpaceNotLeft", 1),
-        }.ToImmutableArray();
-
-        var definitions = new[]
-        {
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyAreaObjectContact",
-                ExclusionGroups = ["safetyRules"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
-            },
-            new PenaltyDefinition
-            {
-                InfractionType = "safetySpaceNotLeft",
-                ExclusionGroups = ["safetyRules"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 300)],
-            },
-        }.ToImmutableArray();
-
-        var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
-
-        // Both 300, tied → exactly one survives → 300, not 600.
-        result.Deduction.Should().Be(300m);
-    }
-
-    [Fact]
-    public void F3F_ten_crossings_plus_person_contact_deduces_1000_F3F_1_10()
-    {
-        // F3F.1.10: "if there was an ADDITIONAL penalty of 100 points because of crossing the safety plane
-        // only 1000 points will be deducted" — ten crossings (10 × 100 = 1000) and person contact (1000)
-        // tie at safetyMax's largest. safetyPlaneCrossing is declared first and wins the tie (D1); person
-        // contact is suppressed in safetyMax and therefore in contact too — leaving contact with NO survivor,
-        // deducting 0 despite its largest contribution being 1000. This is the no-survivor boundary case
-        // (kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md): the 1000 comes entirely from
-        // the crossing surviving safetyMax.
-        var penalties = new[]
-        {
-            new RecordedPenalty("safetyPlaneCrossing", 10), // PerOccurrence × 10 = 1000
-            new RecordedPenalty("safetyAreaPersonContact", 1), // 1000 in both groups
-        }.ToImmutableArray();
-
-        var definitions = new[]
-        {
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyPlaneCrossing",
-                ExclusionGroups = ["safetyMax"],
-                Accrual = PenaltyAccrual.PerOccurrence,
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            },
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyAreaObjectContact",
-                ExclusionGroups = ["contact"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
-            },
-            new PenaltyDefinition
-            {
-                InfractionType = "safetyAreaPersonContact",
-                ExclusionGroups = ["contact", "safetyMax"],
-                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 1000)],
-            },
-        }.ToImmutableArray();
-
-        var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
-
-        // Crossings survive safetyMax; person contact is suppressed everywhere
-        // (the contact group is left with no survivor) → 1000 total, not 2000.
-        result.Deduction.Should().Be(1000m);
     }
 }

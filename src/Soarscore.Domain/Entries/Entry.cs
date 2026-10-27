@@ -749,6 +749,34 @@ public sealed record Entry
                 + $"[{string.Join(", ", permitted)}]; {penalty.Scope} is not one of them.");
         }
 
+        // FlightSequence validation (WI-1: kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
+        // a Flight-scoped penalty must name the attempt it was observed on —
+        // the Scorer's launch sequence — and an Entry-scoped penalty must not
+        // carry one. The sequence is a label (NFR-4), not a temporal gate: a
+        // penalty may be recorded against an already-opened flight in any order.
+        if (penalty.Scope == PenaltyScope.Flight)
+        {
+            if (penalty.FlightSequence is not { } seq || seq < 1)
+            {
+                return Result<PenaltyRecorded>.Failure(
+                    "recordPenalty.flightSequenceRequired",
+                    "A Flight-scoped penalty must have a FlightSequence ≥ 1 — the launch sequence it was observed on.");
+            }
+
+            if (!Flights.Any(f => f.Sequence == seq))
+            {
+                return Result<PenaltyRecorded>.Failure(
+                    "recordPenalty.flightNotOpened",
+                    string.Create(CultureInfo.InvariantCulture, $"No flight with sequence {seq} has been opened on this Entry."));
+            }
+        }
+        else if (penalty.FlightSequence is not null) // Scope == Entry
+        {
+            return Result<PenaltyRecorded>.Failure(
+                "recordPenalty.flightSequenceForbidden",
+                "An Entry-scoped penalty must not carry a FlightSequence — it is not attached to any attempt.");
+        }
+
         if (penalty.By is not null && string.IsNullOrWhiteSpace(penalty.By))
         {
             return Result<PenaltyRecorded>.Failure(

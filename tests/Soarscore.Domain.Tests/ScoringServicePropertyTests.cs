@@ -382,7 +382,7 @@ public class ScoringServicePropertyTests
                 var ownPenalties = penalties
                     .Where(p => p.CompetitorRef == subject)
                     .GroupBy(p => p.InfractionType)
-                    .Select(g => new RecordedPenalty(g.Key, g.Count()))
+                    .Select(g => new RecordedPenalty(g.Key, null, g.Count()))
                     .ToImmutableArray();
 
                 var expected = PenaltyEngine.ApplyAggregatePenalties(100m, ownPenalties, AggregatePenaltyDefs);

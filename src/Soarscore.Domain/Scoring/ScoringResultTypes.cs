@@ -236,6 +236,7 @@ public sealed record RawPenaltyApplication(
 /// <summary>A recorded penalty against an Entry or Competition.</summary>
 public sealed record RecordedPenalty(
     string InfractionType,
+    int? FlightSequence,
     int OccurrenceCount
 );
 

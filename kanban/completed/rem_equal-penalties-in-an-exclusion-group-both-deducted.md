@@ -147,3 +147,79 @@ D1–D3 approved by the owner as written below.
 - All 13 GliderScore replay scenarios pass unchanged, or a changed one is
   taken to the owner (WI-3).
 - No seed class definition and no `docs/` file changes.
+
+## Close-out (2026-10-27/28, /finish-story)
+
+**Gates** (base `0b04bb9`, red `cc35d2f`, green `baa3bfb`):
+
+- Code Reviewer — REVIEW: FINDINGS (8): the fix is correct and well-proven;
+  findings on the test suite, all fixed or recorded below.
+- QA (verify) — VERIFY: REAL, QA: GAPS (3): red proven at `cc35d2f` (7 tests,
+  all over-deduction on a tie); green on both stores; WI-3 replays 13/13 on
+  both stores.
+- Product Owner — ACCEPT: NO (3) initially; accepts after the test fixes
+  below.
+
+**Findings fixed after the owner approved `test-lock.sh unlock`** (the locked
+test bodies were wrong or incomplete — three gates independently):
+
+- EX-1 asserted raw-vs-aggregate parity (EX-4's check) and passed at red; its
+  body now asserts the named invariant directly against an independent oracle
+  (`ExpectedDeduction`: per-group max, conjunctive survivors, never a sum).
+- AC3's `Classify` labels did not exist; added `Classify` +
+  `EX1b_Classify_ties_and_overlapping_group_boundary_are_produced_by_the_generator`
+  (ties and the D4 boundary are visibly produced).
+- EX-5 asserted `>= 225`; now exact (`225` with only ungrouped penalties) plus
+  a generator-level survival property.
+- Wrong tie-survivor comments corrected (F3F: crossings win by declaration
+  order; EX-2: pB wins both ties) — the F3F comment now names the no-survivor
+  boundary this fix opens (see the recorded stub below).
+- The scenario Then claimed a leaderboard arithmetic that is false (the
+  normalised leaderboard shows 200 lower, not 100); reworded to "reflects one
+  100-point deduction, not two" — the assertion itself was correct.
+- The step "the F3K class is published for scoring" published an F5J-derived
+  fixture class; renamed to say what it publishes.
+- `QualifyingPosition_direction_pinned` (bundled tie-break work) equalised
+  only Score, so the engine could correctly decide on the earlier
+  BestDroppedScore rung — ~3 of 4 runs red. Both rungs now equalised.
+
+**Gates re-run on the fixes (2026-10-28):**
+
+- Code Reviewer — REVIEW: CLEAN (0). One P2 nit recorded, not blocking: an
+  unchecked `groupWinner` indexer that cannot throw given how the groups are
+  built.
+- QA — VERIFY: REAL, QA: GAPS (1): EX-1's oracle closed the red-proof hole
+  (re-proven today: exactly the 8 tie-sensitive tests fail on the pre-fix
+  engine); one new gap — `EX1b_Classify` was flaky (7/20 runs: the D4
+  boundary needs two specific facts in one sampled set, ~1% of sets, and
+  CsCheck's default 100-iteration sample misses both in ~35% of streams).
+  Fixed: pinned hand-built tie/boundary cases through `Classify` (exact) plus
+  a sized generator stream (`iter: 2000`, miss probability < 0.1%); 10/10
+  deterministic runs, Domain suite 1103/1103.
+- Product Owner — ACCEPT: YES (after the debug leftovers a gate session left
+  in the tree were discarded and the EX1b gap was fixed).
+
+**Recorded follow-ups (house rules 5, 6):**
+
+- F3F cap gap: ≥11 crossings + person contact deducts 1100+ where F3F.1.10
+  caps at 1000 — new stub
+  `kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md`.
+- Cross-group dominance (D4) stub
+  `kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md` expanded
+  with the tie-induced shape this fix opens.
+- **Commit bookkeeping:** this story's contract (`b414afd`) and green
+  (`baa3bfb`) commits also carry the completed
+  `kanban/completed/rem_tie-break-outcome-test-coverage-gaps.md`
+  deliverables (its 11 BDD scenarios + steps, its handler/property tests, and
+  the `Competition.cs` re-finalisation behaviour change) — prior-session work
+  found uncommitted in the tree and swept in; its red commit `cc35d2f` is
+  clean. One story per commit going forward.
+- **Bookkeeping slip (recorded, not reworked):** a gate session applied the
+  owner-approved accept-gate fixes and the board refinements itself, landing
+  them as `606165c` ("accept-gate fixes", which also carries this story's
+  `git mv` to `completed/`) and `c4d691b` ("Board: refine the remaining
+  rem_* stories" — unrelated board work bundled with the stub expansions).
+  Both commits are sound in content but bundle work across stories; this
+  file's close-out, the EX1b determinism fix, and the stub additions land in
+  the `Complete` commit. Gate sessions are read-only; only the main session
+  edits and commits.

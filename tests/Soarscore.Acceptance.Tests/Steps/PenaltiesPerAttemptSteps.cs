@@ -1,0 +1,553 @@
+// kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md WI-9 — step
+// definitions for Features/PenaltiesPerAttempt.feature. Every step drives real HTTP
+// against the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
+// ScoringACompetitionSteps.cs established.
+//
+// The scenarios fly each class's all-flights task (both seeds' Task C: F3K's
+// "All up, last down" and F5K's "All up, 4 minutes maximum (3x)" — three launches,
+// every attempt summed), so a penalty on any attempt lands on the entry's raw and
+// the per-attempt exclusion/accrual is observable through the task-round result.
+// Flight times stay below each task's per-flight cap (F3K 180, F5K 240), so raw ==
+// the sum of flight times exactly, and every expected value below is computed from
+// that one fact. The unpenalised baseline per competitor is recorded at capture
+// time; the Then steps assert the penalty's exact arithmetic against it.
+//
+// F5K's MinPerGroup is a CD-decided parameter with no default (F12, SeedF5K.cs),
+// so its draw refuses until the parameter is bound — the draw step binds it. And
+// the F5K seed declares no launch-height penalty (the NLH bands are a scoring
+// term), so the fixture adds one: launchHeightExceeded, 50 points per occurrence,
+// no exclusion group — PerOccurrence across all flights sums occurrences (story
+// invariant 2), which is exactly what the scenario pins.
+
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.RegularExpressions;
+using AwesomeAssertions;
+using Microsoft.AspNetCore.Mvc;
+using Reqnroll;
+using Soarscore.Acceptance.Tests.Support;
+using Soarscore.Application.Commands.CompetitionClasses;
+using Soarscore.Application.Commands.Competitions;
+using Soarscore.Application.Commands.Entries;
+using Soarscore.Application.Commands.People;
+using Soarscore.Application.Queries.Competitions;
+using Soarscore.Application.Queries.Scoring;
+using Soarscore.Domain;
+using Soarscore.Domain.Competitions;
+using Soarscore.Domain.Entries;
+using Soarscore.Domain.People;
+using Soarscore.Domain.PublishedClassDefinition;
+using Soarscore.Domain.Scoring;
+using Soarscore.SeedData;
+
+namespace Soarscore.Acceptance.Tests.Steps;
+
+[Binding]
+public sealed partial class PenaltiesPerAttemptSteps
+{
+    private static HttpClient Client => AcceptanceFixture.Client;
+
+    // F3K seed — safetyAreaObjectContact (100) and safetyAreaPersonContact (300),
+    // both OncePerAttempt and joined by the safetyInfraction exclusion group
+    // (SeedF3K.cs Excluded). PermittedScopes null ⇒ any scope, which is what the
+    // dual-scope scenario's own fixture relies on too.
+    private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
+
+    private static readonly ClassDefinition F5KDefinition = Corpus.All.Single(c => c.FileName == "40-f5k").Definition;
+
+    private static readonly PenaltyDefinition LaunchHeightPerOccurrence = new()
+    {
+        InfractionType = "launchHeightExceeded",
+        Accrual = PenaltyAccrual.PerOccurrence,
+        Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 50m)],
+    };
+
+    private static readonly ClassDefinition F5KWithLaunchHeight = F5KDefinition with
+    {
+        Name = "RC Electric Thermal Duration, Multiple-Task (acceptance fixture: launchHeightExceeded)",
+        Version = "FAI F5 Electric 2026 ed.2 + acceptance launchHeightExceeded",
+        Penalties = [.. F5KDefinition.Penalties, LaunchHeightPerOccurrence],
+    };
+
+    private static readonly PenaltyDefinition DualScope = new()
+    {
+        InfractionType = "dualScope",
+        Accrual = PenaltyAccrual.OncePerAttempt,
+        PermittedScopes = [PenaltyScope.Flight, PenaltyScope.Entry],
+        Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 150m)],
+    };
+
+    private static readonly ClassDefinition F3KWithDualScope = F3KDefinition with
+    {
+        Name = "RC Hand-Launch Gliders (acceptance fixture: dualScope penalty)",
+        Version = "FAI F3 Soaring 2025 ed.2 + acceptance dualScope",
+        Penalties = [.. F3KDefinition.Penalties, DualScope],
+    };
+
+    private string? classContentHash;
+    private bool publishedClassIsF5K;
+
+    private CompetitionId competitionId;
+    private List<CompetitorId> competitors = [];
+    private GroupId groupId;
+
+    // competitorRef → (flight sequence → captured flight time) and the entry's
+    // unpenalised baseline, recorded by the flying Givens so the Then steps
+    // compute the expected deduction from the same fact the Given recorded.
+    private readonly Dictionary<CompetitorId, EntryId> entryIdByCompetitor = [];
+    private readonly Dictionary<CompetitorId, Dictionary<int, decimal>> flightTimesByCompetitor = [];
+    private readonly Dictionary<CompetitorId, decimal> entryBaselineByCompetitor = [];
+
+    private EntryId? originalEntryId;
+    private GroupId reflightGroupId;
+    private EntryId? reflightEntryId;
+
+    private HttpResponseMessage? lastResponse;
+
+    // ---------------------------------------------------------------- Given: class & competition
+
+    [Given("^the F3K class definition is published$")]
+    public async Task GivenTheF3KClassDefinitionIsPublished()
+    {
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(F3KDefinition));
+        this.publishedClassIsF5K = false;
+    }
+
+    [Given(@"^a published F5K class declaring a PerOccurrence launch-height penalty of (\d+) points per occurrence$")]
+    public async Task GivenAPublishedF5KClassDeclaringAPerOccurrenceLaunchHeightPenalty(decimal points)
+    {
+        points.Should().Be(50m, "the launch-height scenario's arithmetic (3 occurrences × 50 = 150) assumes this amount");
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(F5KWithLaunchHeight));
+        this.publishedClassIsF5K = true;
+    }
+
+    [Given(@"^a published class declaring a dual-scope penalty ""dualScope"" \(Flight and Entry, OncePerAttempt, (\d+) pts\)$")]
+    public async Task GivenAPublishedClassDeclaringADualScopePenalty(decimal points)
+    {
+        points.Should().Be(150m, "the dual-scope scenario's arithmetic (3 × 150 = 450) assumes this amount");
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(F3KWithDualScope));
+        this.publishedClassIsF5K = false;
+    }
+
+    [Given(@"^a competition is created adopting the class, with (\d+) registered competitors$")]
+    public async Task GivenACompetitionIsCreatedAdoptingItWithRegisteredCompetitors(int count)
+    {
+        // A unique slug per call — the F5K and dual-scope scenarios re-run this
+        // step after the Background already created one competition. Fresh
+        // scenario state each time: a new competition is a new field.
+        var slug = Guid.NewGuid().ToString("N")[..8];
+        this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
+            Client,
+            "/create-competition",
+            new CreateCompetition($"Penalties Per Attempt {slug}", "Taupo", new DateOnly(2026, 10, 27), new DateOnly(2026, 10, 28), this.classContentHash!));
+
+        this.competitors = [];
+        this.entryIdByCompetitor.Clear();
+        this.flightTimesByCompetitor.Clear();
+        this.entryBaselineByCompetitor.Clear();
+        this.originalEntryId = null;
+        this.reflightGroupId = default;
+        this.reflightEntryId = null;
+
+        for (var i = 0; i < count; i++)
+        {
+            var personId = await ApiClient.PostCommandAsync<PersonId>(
+                Client,
+                "/register-person",
+                new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = $"pilot-{slug}-{i}@soarscore.test" }, null));
+            var competitorId = await ApiClient.PostCommandAsync<CompetitorId>(
+                Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
+            this.competitors.Add(competitorId);
+        }
+
+        this.competitors.Should().HaveCount(count);
+    }
+
+    [Given("^the preliminary phase is drawn for a single round$")]
+    public async Task GivenThePreliminaryPhaseIsDrawnForASingleRound()
+    {
+        // F5K's MinPerGroup is a CD-decided parameter with no default (F12,
+        // SeedF5K.cs) — the draw refuses until it is bound, so the draw step
+        // binds it where the organiser would. Six is what makes a 6-pilot field
+        // draw to exactly one group.
+        if (this.publishedClassIsF5K)
+        {
+            await ApiClient.PostCommandAsync<CompetitionId>(
+                Client,
+                "/bind-parameter",
+                new BindParameter(this.competitionId, "minPerGroup", MeasuredValue.Of(6m), "the contest director"));
+        }
+
+        // Both classes here are catalogue-choice phases: the CD names the task
+        // for the round as part of the draw itself (DrawingACatalogueChoicePhase
+        // precedent). Task C — the three-launch all-flights task in both seeds.
+        await ApiClient.PostCommandAsync<CompetitionId>(
+            Client, "/draw-phase", new DrawPhase(this.competitionId, 1, ["C"]));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
+    }
+
+    [Given(@"^round (\d+)'s draw holds all (\d+) competitors in a single group$")]
+    public async Task GivenRoundsDrawHoldsAllCompetitorsInASingleGroup(int roundOrdinal, int count)
+    {
+        var view = await ApiClient.GetAsync<CompetitionView>(
+            Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+        var round = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == roundOrdinal);
+        round.TaskRounds.Should().ContainSingle();
+        round.TaskRounds.Single().Groups.Should().ContainSingle();
+        this.groupId = round.TaskRounds.Single().Groups.Single().Id;
+        round.TaskRounds.Single().Groups.Single().CompetitorRefs.Should().HaveCount(count);
+    }
+
+    // ---------------------------------------------------------------- Given: flying
+
+    [Given(@"^competitor (\d+) has flown (?:only )?flights? ([\d, and ]+) in the round$")]
+    public async Task GivenCompetitorHasFlownFlightsInTheRound(int competitorNumber, string flightList)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        foreach (var sequence in ParseFlightList(flightList))
+        {
+            await FlyAsync(competitorRef, sequence);
+        }
+    }
+
+    [Given(@"^competitor (\d+)'s original entry has flown flight (\d+)$")]
+    public async Task GivenCompetitorsOriginalEntryHasFlownFlight(int competitorNumber, int sequence)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var entryId = await FlyAsync(competitorRef, sequence);
+        this.originalEntryId = entryId;
+    }
+
+    [Given(@"^a reflight is granted for competitor (\d+)$")]
+    public async Task GivenAReflightIsGrantedForCompetitor(int competitorNumber)
+    {
+        // F3K's reflight rule needs a new group of at least four (F3K.9.6
+        // MinNewGroupSize 4): the entitled pilot plus three fillers drawn from
+        // the same task-round's field. Appending the group and opening the
+        // entitled pilot's entry into it is what "a reflight is granted" means
+        // here — the CD's allocation is the act (reflight-aggregate-destination
+        // D5), and the entitled entry is the re-flyer's official attempt.
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var fillers = this.competitors.Where(c => c != competitorRef).Take(3).ToImmutableArray();
+
+        this.reflightGroupId = await ApiClient.PostCommandAsync<GroupId>(
+            Client,
+            "/append-reflight-group",
+            new AppendReflightGroup(this.competitionId, 0, 1, 1, [competitorRef, .. fillers], "Safety area contact"));
+
+        this.reflightEntryId = await ApiClient.PostCommandAsync<EntryId>(
+            Client,
+            "/open-entry",
+            new OpenEntry(this.competitionId, 0, 1, 1, this.reflightGroupId, competitorRef, ReflightRole.Entitled));
+    }
+
+    [Given(@"^the reflight entry has flown flight (\d+)$")]
+    public async Task GivenTheReflightEntryHasFlownFlight(int sequence)
+    {
+        this.reflightEntryId.Should().NotBeNull("the reflight must be granted before its entry flies");
+
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(this.reflightEntryId!.Value, sequence));
+        await CaptureAsync(this.reflightEntryId.Value, sequence, "flightTime", MeasuredValue.Of(170m));
+    }
+
+    // ---------------------------------------------------------------- When: recording penalties
+
+    [When(@"^the CD records a ([a-zA-Z]+) penalty on flight (\d+) for competitor (\d+)$")]
+    public async Task WhenTheCdRecordsAPenaltyOnFlight(string infractionType, int flightSequence, int competitorNumber)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        await RecordEntryPenaltyAsync(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Flight, flightSequence);
+    }
+
+    [When(@"^the CD records a ([a-zA-Z]+) penalty with (\d+) occurrences? on flight (\d+) for competitor (\d+)$")]
+    public async Task WhenTheCdRecordsAPenaltyWithOccurrences(string infractionType, int occurrences, int flightSequence, int competitorNumber)
+    {
+        // Occurrences are separate records of the same infraction type on the
+        // same attempt — GetEntryPenalties groups them (ScoringService.cs), and
+        // PerOccurrence accrual multiplies the points by their count.
+        var competitorRef = this.competitors[competitorNumber - 1];
+        for (var i = 0; i < occurrences; i++)
+        {
+            await RecordEntryPenaltyAsync(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Flight, flightSequence);
+        }
+    }
+
+    [When(@"^the CD records an? ([a-zA-Z]+) penalty against competitor (\d+)'s entry$")]
+    public async Task WhenTheCdRecordsAPenaltyAgainstCompetitorsEntry(string infractionType, int competitorNumber)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        await RecordEntryPenaltyAsync(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Entry, null);
+    }
+
+    [When(@"^the CD records a ([a-zA-Z]+) penalty on flight (\d+) of the original entry for competitor (\d+)$")]
+    public async Task WhenTheCdRecordsAPenaltyOnFlightOfTheOriginalEntry(string infractionType, int flightSequence, int competitorNumber)
+    {
+        this.originalEntryId.Should().NotBeNull("the original entry must have flown first");
+        await RecordEntryPenaltyAsync(this.originalEntryId!.Value, infractionType, PenaltyScope.Flight, flightSequence);
+    }
+
+    [When(@"^the CD records a ([a-zA-Z]+) penalty on flight (\d+) of the reflight entry for competitor (\d+)$")]
+    public async Task WhenTheCdRecordsAPenaltyOnFlightOfTheReflightEntry(string infractionType, int flightSequence, int competitorNumber)
+    {
+        this.reflightEntryId.Should().NotBeNull("the reflight entry must have flown first");
+        await RecordEntryPenaltyAsync(this.reflightEntryId!.Value, infractionType, PenaltyScope.Flight, flightSequence);
+    }
+
+    [When(@"^the CD attempts to record a ([a-zA-Z]+) penalty on flight (\d+) for competitor (\d+)$")]
+    public async Task WhenTheCdAttemptsToRecordAPenaltyOnFlight(string infractionType, int flightSequence, int competitorNumber)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        this.lastResponse = await ApiClient.PostCommandRawAsync(
+            Client,
+            "/record-entry-penalty",
+            new RecordEntryPenalty(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Flight, flightSequence, "the contest director"));
+    }
+
+    [When(@"^the CD attempts to record a ([a-zA-Z]+) penalty without a flight sequence for competitor (\d+)$")]
+    public async Task WhenTheCdAttemptsToRecordAPenaltyWithoutAFlightSequence(string infractionType, int competitorNumber)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        this.lastResponse = await ApiClient.PostCommandRawAsync(
+            Client,
+            "/record-entry-penalty",
+            new RecordEntryPenalty(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Flight, null, "the contest director"));
+    }
+
+    // ---------------------------------------------------------------- Then: scoring
+
+    [Then(@"^competitor (\d+)'s total penalty deduction is (\d+) points$")]
+    public async Task ThenCompetitorsTotalPenaltyDeductionIs(int competitorNumber, decimal expectedDeduction)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var unpenalised = this.entryBaselineByCompetitor[competitorRef];
+
+        var row = await FetchRowAsync(competitorRef);
+        row.PreNormalisationScore.Should().Be(
+            unpenalised - expectedDeduction,
+            "the raw the engine applies penalties to is the entry's unpenalised total minus the surviving deductions");
+    }
+
+    [Then(@"^competitor (\d+)'s flight (\d+) and flight (\d+) scores are each penalised (\d+) points$")]
+    public async Task ThenCompetitorsFlightScoresAreEachPenalised(int competitorNumber, int flight1, int flight2, decimal expectedEach)
+    {
+        // "Each penalised" is the per-attempt claim: both attempts' penalties
+        // survive exclusion-group resolution, so the entry's raw is short by
+        // exactly two full charges (and two short of the clean baseline). A
+        // per-Entry engine would collapse them to one charge. The deduction
+        // lands on the entry's raw because the engine routes Flight-scoped
+        // records to the task-round stage (PenaltyEngine.ApplyRawPenalties),
+        // not to per-flight columns.
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var unpenalised = this.entryBaselineByCompetitor[competitorRef];
+
+        var row = await FetchRowAsync(competitorRef);
+        row.PreNormalisationScore.Should().Be(
+            unpenalised - (expectedEach * 2),
+            $"attempts {flight1} and {flight2} each charge {expectedEach} — the exclusion group resolves per attempt, not per entry");
+    }
+
+    [Then(@"^only the ([a-zA-Z]+) penalty on flight (\d+) is applied$")]
+    public async Task ThenOnlyThePenaltyOnFlightIsApplied(string infractionType, int flightSequence)
+    {
+        // The exclusion-group collapse within one attempt: two different safety
+        // infractions on the same flight leave only the highest (the 300-point
+        // person contact), so the raw is short by 300 — not the 400 a
+        // no-suppression engine would produce.
+        var competitorRef = this.competitors[0];
+        var unpenalised = this.entryBaselineByCompetitor[competitorRef];
+
+        var row = await FetchRowAsync(competitorRef);
+        row.PreNormalisationScore.Should().Be(
+            unpenalised - 300m,
+            $"on attempt {flightSequence} the safetyInfraction group collapses to its highest deduction; {infractionType} was suppressed");
+    }
+
+    [Then(@"^both the flight (\d+) and flight (\d+) penalties are applied$")]
+    public async Task ThenBothTheFlightPenaltiesAreApplied(int flight1, int flight2)
+    {
+        // Different attempts are independent exclusion scopes (story invariant
+        // 3): each attempt's highest penalty survives, so both charges land.
+        var competitorRef = this.competitors[0];
+        var unpenalised = this.entryBaselineByCompetitor[competitorRef];
+
+        var row = await FetchRowAsync(competitorRef);
+        row.PreNormalisationScore.Should().Be(
+            unpenalised - 400m,
+            $"attempts {flight1} and {flight2} each resolve their own safetyInfraction group — object contact (100) on one, person contact (300) on the other");
+    }
+
+    [Then(@"^competitor (\d+) receives exactly one ZeroRound penalty$")]
+    public async Task ThenCompetitorReceivesExactlyOneZeroRoundPenalty(int competitorNumber)
+    {
+        // The ZeroRound effect acts at the task-round stage (D-A1): the entry's
+        // TaskResult zeroes to NoResult — the whole round's score is zero for
+        // that competitor, whatever the number of flights they flew.
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var row = await FetchRowAsync(competitorRef);
+
+        row.State.Should().Be(TaskResultState.NoResult, "ZeroRound zeroes the entry's whole round score");
+        row.RawScore.Should().Be(0m);
+    }
+
+    [Then("^the penalty is not multiplied by the number of flights$")]
+    public async Task ThenThePenaltyIsNotMultipliedByTheNumberOfFlights()
+    {
+        // The multiplication check: one NoResult row for the competitor — not
+        // three (one per attempt). A per-attempt ZeroRound application that
+        // multiplied would still be NoResult, so the row count is the pin.
+        var views = await FetchAllGroupViewsAsync();
+        var rows = views.SelectMany(v => v.Results).Where(r => r.CompetitorRef == this.competitors[0]).ToImmutableArray();
+
+        rows.Should().ContainSingle("the entry-scoped penalty zeroes the entry once, not once per flight");
+        rows[0].State.Should().Be(TaskResultState.NoResult);
+    }
+
+    [Then(@"^competitor (\d+)'s total launch height deduction is (\d+) points \((\d+) occurrences × (\d+)\)$")]
+    public async Task ThenCompetitorsTotalLaunchHeightDeductionIs(int competitorNumber, decimal expectedTotal, int occurrences, decimal perOccurrence)
+    {
+        (occurrences * perOccurrence).Should().Be(expectedTotal, "the scenario states its own arithmetic");
+
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var unpenalised = this.entryBaselineByCompetitor[competitorRef];
+
+        var row = await FetchRowAsync(competitorRef);
+        row.PreNormalisationScore.Should().Be(
+            unpenalised - expectedTotal,
+            "PerOccurrence accrual charges points × total occurrences across all flights — 2 on flight 1 plus 1 on flight 2, summed");
+    }
+
+    [Then(@"^competitor (\d+)'s total penalty deduction is (\d+) points \((\d+) × (\d+)\)$")]
+    public async Task ThenCompetitorsTotalPenaltyDeductionIsWithBreakdown(int competitorNumber, decimal expectedTotal, int groups, decimal perGroup)
+    {
+        (groups * perGroup).Should().Be(expectedTotal, "the scenario states its own arithmetic");
+
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var unpenalised = this.entryBaselineByCompetitor[competitorRef];
+
+        var row = await FetchRowAsync(competitorRef);
+        row.PreNormalisationScore.Should().Be(
+            unpenalised - expectedTotal,
+            "three independent (infraction type, flight sequence) groups — flights 1 and 2 plus the Entry scope — each charge the full 150");
+    }
+
+    [Then(@"^both entries are penalised (\d+) points each$")]
+    public async Task ThenBothEntriesArePenalisedEach(decimal expectedEach)
+    {
+        // Rows are per Entry (ScoreTaskRound.cs): the original entry's row and
+        // the reflight entry's row each carry their own penalty deduction —
+        // and each entry's exclusion evaluation is its own scope.
+        this.originalEntryId.Should().NotBeNull();
+        this.reflightEntryId.Should().NotBeNull();
+
+        var views = await FetchAllGroupViewsAsync();
+        var rows = views.SelectMany(v => v.Results).Where(r => r.CompetitorRef == this.competitors[0]).ToImmutableArray();
+
+        rows.Should().HaveCount(2, "the original and the reflight are two live entries, so two rows");
+
+        var originalRow = rows.Single(r => r.Role == ReflightRole.Original);
+        var reflightRow = rows.Single(r => r.Role == ReflightRole.Entitled);
+
+        originalRow.PreNormalisationScore.Should().Be(170m - expectedEach, "the original entry's own deduction");
+        reflightRow.PreNormalisationScore.Should().Be(170m - expectedEach, "the reflight entry's own deduction");
+    }
+
+    [Then("^the original entry's penalty does not suppress the reflight entry's penalty$")]
+    public async Task ThenTheOriginalEntrysPenaltyDoesNotSuppressTheReflightEntrysPenalty()
+    {
+        // Each entry is its own exclusion evaluation scope, so the reflight's
+        // charge survived the original's — its raw is short by the reflight's
+        // own 100-point object contact, not restored to the unpenalised 170.
+        this.reflightEntryId.Should().NotBeNull();
+
+        var views = await FetchAllGroupViewsAsync();
+        var reflightRow = views.SelectMany(v => v.Results)
+            .Single(r => r.CompetitorRef == this.competitors[0] && r.Role == ReflightRole.Entitled);
+
+        reflightRow.PreNormalisationScore.Should().Be(
+            170m - 100m,
+            "the reflight entry's own flight 1 penalty applies in full — the original entry's penalty is not its own evaluation scope");
+    }
+
+    [Then(@"^the request is refused with error ""([^""]*)""$")]
+    public async Task ThenTheRequestIsRefusedWithError(string errorCode)
+    {
+        this.lastResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest, "the decide function refused the record");
+
+        var problem = await this.lastResponse.Content.ReadFromJsonAsync<ProblemDetails>(
+            ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
+        problem.Should().NotBeNull();
+        problem.Title.Should().Be(errorCode);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    /// <summary>Opens the competitor's Entry (if not already open), opens the
+    /// flight, and captures the flight time. For F5K the launch-altitude metric
+    /// is demanded (no assumption — SeedF5K.cs), so it is captured at the NLH
+    /// (60 m), where the launch bands score exactly zero; every other metric
+    /// the task declares is a recorded-exception flag that resolves to
+    /// compliance when absent.</summary>
+    private async Task<EntryId> FlyAsync(CompetitorId competitorRef, int sequence)
+    {
+        if (!this.entryIdByCompetitor.TryGetValue(competitorRef, out var entryId))
+        {
+            entryId = await ApiClient.PostCommandAsync<EntryId>(
+                Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, this.groupId, competitorRef));
+            this.entryIdByCompetitor[competitorRef] = entryId;
+        }
+
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId, sequence));
+        await CaptureAsync(entryId, sequence, "flightTime", MeasuredValue.Of(170m));
+        if (this.publishedClassIsF5K)
+        {
+            await CaptureAsync(entryId, sequence, "launchAltitude", MeasuredValue.Of(60m));
+        }
+
+        if (!this.flightTimesByCompetitor.TryGetValue(competitorRef, out var times))
+        {
+            times = [];
+            this.flightTimesByCompetitor[competitorRef] = times;
+        }
+        times[sequence] = 170m;
+        this.entryBaselineByCompetitor[competitorRef] = times.Values.Sum();
+
+        return entryId;
+    }
+
+    private static async Task CaptureAsync(EntryId entryId, int sequence, string metric, MeasuredValue value) =>
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/capture-measurement", new CaptureMeasurement(entryId, sequence, metric, value));
+
+    private static async Task RecordEntryPenaltyAsync(EntryId entryId, string infractionType, PenaltyScope scope, int? flightSequence) =>
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client,
+            "/record-entry-penalty",
+            new RecordEntryPenalty(entryId, infractionType, scope, flightSequence, "the contest director"));
+
+    private async Task<List<GroupScoreView>> FetchAllGroupViewsAsync()
+    {
+        var url = $"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1";
+        return await ApiClient.GetAsync<List<GroupScoreView>>(Client, new Uri(url, UriKind.RelativeOrAbsolute));
+    }
+
+    private async Task<CompetitorTaskResultView> FetchRowAsync(CompetitorId competitorRef)
+    {
+        var views = await FetchAllGroupViewsAsync();
+        var rows = views.SelectMany(v => v.Results).Where(r => r.CompetitorRef == competitorRef).ToImmutableArray();
+
+        rows.Should().ContainSingle("the scenario flies one entry per competitor");
+        return rows[0];
+    }
+
+    private static ImmutableArray<int> ParseFlightList(string flightList) =>
+        [.. DigitsRegex().Matches(flightList).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))];
+
+    [GeneratedRegex(@"\d+")]
+    private static partial Regex DigitsRegex();
+}
