@@ -1,7 +1,7 @@
 # Story — Apply single-penalty exclusion per flight attempt, not per Entry
 
 **Raised:** 2026-10-27 (found while refining
-`kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`)
+`kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`)
 
 **Refined:** 2026-10-27
 

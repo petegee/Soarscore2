@@ -189,7 +189,7 @@ public class PenaltyEnginePropertyTests
     }
 
     // ========================================= Tie-fix properties (EX-1..EX-5)
-    // kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md
+    // kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md
     // These properties extend the generator to produce ties and overlapping groups.
 
     private static PenaltyDefinition DeductWithGroups(
@@ -233,6 +233,158 @@ public class PenaltyEnginePropertyTests
             facts.Select(f => new RecordedPenalty(f.Type, f.Count)).ToImmutableArray());
 
     /// <summary>
+    /// Generator-coverage visibility (Test plan, "Make the coverage visible with
+    /// Classify"): classifies the recorded set against TieFixDefinitions over
+    /// the engine's own resolution path. Tie = any exclusion group whose max
+    /// accrued contribution is achieved by 2+ members (the case the fix
+    /// covers); GroupSizes = members per group; Boundary = a group left with
+    /// NO survivor — the pre-existing cross-group dominance hole (D4): a
+    /// definition that wins one group by tie-break and is the sole maximum in
+    /// another gets suppressed there, leaving that group with no survivor,
+    /// deducting 0 despite its largest contribution.
+    /// </summary>
+    private sealed record ClassifyResult(
+        ImmutableDictionary<string, int> GroupSizes,
+        bool Tie,
+        bool OverlappingGroupBoundary);
+
+    private static ClassifyResult Classify(ImmutableArray<RecordedPenalty> penalties)
+    {
+        // Accrue exactly as the engine does (pure DeductPoints definitions):
+        // PerOccurrence × count, OncePerAttempt once.
+        var accrued = new Dictionary<PenaltyDefinition, decimal>();
+        foreach (var penalty in penalties)
+        {
+            var def = TieFixDefinitions.FirstOrDefault(d => d.InfractionType == penalty.InfractionType);
+            if (def is null)
+                continue;  // uX — unmatched-record skip
+
+            var effect = def.Effects.Single();
+            var contribution = def.Accrual == PenaltyAccrual.PerOccurrence
+                ? effect.Points!.Value * penalty.OccurrenceCount
+                : effect.Points!.Value;
+            accrued[def] = accrued.GetValueOrDefault(def) + contribution;
+        }
+
+        var declarationOrder = TieFixDefinitions
+            .Select((def, i) => (def, i))
+            .ToDictionary(x => x.def, x => x.i);
+
+        // Per-group members with positive contributions, as ResolveExclusion sees them.
+        var groups = new Dictionary<string, List<(PenaltyDefinition Def, decimal Contribution)>>();
+        foreach (var (def, total) in accrued)
+        {
+            foreach (var groupName in def.ExclusionGroups)
+            {
+                if (total <= 0)
+                    continue;
+
+                if (!groups.TryGetValue(groupName, out var members))
+                    groups[groupName] = members = [];
+
+                members.Add((def, total));
+            }
+        }
+
+        var tie = false;
+        var groupWinner = new Dictionary<string, PenaltyDefinition>();
+
+        foreach (var (name, members) in groups)
+        {
+            var max = members.Max(m => m.Contribution);
+            var tied = members.Where(m => m.Contribution == max).ToList();
+
+            if (tied.Count > 1)
+                tie = true;
+
+            groupWinner[name] = tied
+                .OrderBy(m => declarationOrder[m.Def])
+                .First().Def;
+        }
+
+        // The surviving set comes from the engine's own conjunctive rule — a
+        // group whose winner is suppressed in another group is left with no survivor.
+        var contributions = accrued.ToDictionary(
+            kv => kv.Key,
+            kv => new PenaltyEngine.AccruedInfo { TotalDeduction = kv.Value });
+        var surviving = PenaltyEngine.ResolveExclusion(contributions, declarationOrder);
+
+        var groupSizes = groups.ToImmutableDictionary(kv => kv.Key, kv => kv.Value.Count);
+        return new ClassifyResult(
+            groupSizes,
+            tie,
+            groups.Keys.Any(g => !surviving.Contains(groupWinner[g])));
+    }
+
+    /// <summary>
+    /// Independent oracle for the exclusion semantics — never calls the engine.
+    /// Accrues per definition (PerOccurrence × count, OncePerAttempt once), picks
+    /// each group's winner as the first-declared member among those at the group's
+    /// max, and keeps a definition only if it wins EVERY group it belongs to (the
+    /// conjunctive rule). Returns the sum of the surviving contributions.
+    /// </summary>
+    private static decimal ExpectedDeduction(ImmutableArray<RecordedPenalty> penalties)
+    {
+        var accrued = new Dictionary<PenaltyDefinition, decimal>();
+        foreach (var penalty in penalties)
+        {
+            var def = TieFixDefinitions.FirstOrDefault(d => d.InfractionType == penalty.InfractionType);
+            if (def is null)
+                continue;  // uX — unmatched-record skip
+
+            var effect = def.Effects.Single();
+            var contribution = def.Accrual == PenaltyAccrual.PerOccurrence
+                ? effect.Points!.Value * penalty.OccurrenceCount
+                : effect.Points!.Value;
+            accrued[def] = accrued.GetValueOrDefault(def) + contribution;
+        }
+
+        var declarationOrder = TieFixDefinitions
+            .Select((def, i) => (def, i))
+            .ToDictionary(x => x.def, x => x.i);
+
+        var groups = new Dictionary<string, List<(PenaltyDefinition Def, decimal Contribution)>>();
+        foreach (var (def, total) in accrued)
+        {
+            if (total <= 0)
+                continue;
+
+            foreach (var groupName in def.ExclusionGroups)
+            {
+                if (!groups.TryGetValue(groupName, out var members))
+                    groups[groupName] = members = [];
+
+                members.Add((def, total));
+            }
+        }
+
+        var suppressed = new HashSet<PenaltyDefinition>();
+        foreach (var (def, total) in accrued)
+        {
+            if (total <= 0 || def.ExclusionGroups.Length == 0)
+                continue;
+
+            // Suppressed unless this definition is the first-declared member at
+            // the max of EVERY group it belongs to.
+            var winsEveryGroup = def.ExclusionGroups.All(groupName =>
+            {
+                var members = groups[groupName];
+                var max = members.Max(m => m.Contribution);
+                var tied = members.Where(m => m.Contribution == max).ToList();
+                return tied.Exists(m => m.Def.Equals(def))
+                    && tied.OrderBy(m => declarationOrder[m.Def]).First().Def.Equals(def);
+            });
+
+            if (!winsEveryGroup)
+                suppressed.Add(def);
+        }
+
+        return accrued
+            .Where(kv => !suppressed.Contains(kv.Key))
+            .Sum(kv => kv.Value);
+    }
+
+    /// <summary>
     /// EX-1: One deduction per group (single-group definitions).
     /// For definitions that each belong to a single exclusion group, a group's
     /// surviving deduction equals its largest single accrued contribution.
@@ -240,6 +392,8 @@ public class PenaltyEnginePropertyTests
     /// The generator produces: two-way ties (pB + pB2 at 100), three-way ties
     /// (pB + pB2 + pB3 at 100), PerOccurrence * n = OncePerAttempt ties (pB*3 = pC at 300),
     /// and overlapping group ties (pC vs oB at 300 in overlapGroup).
+    /// The oracle handles the whole vocabulary; for single-group definitions
+    /// it reduces exactly to the named invariant.
     /// </summary>
     [Fact]
     public void EX1_OneDeductionPerGroup_single_group_surviving_equals_largest_contribution()
@@ -251,17 +405,22 @@ public class PenaltyEnginePropertyTests
         {
             var (raw, penalties) = t;
 
-            var rawApplied = PenaltyEngine.ApplyRawPenalties(
-                ValidResult(raw), penalties, TieFixDefinitions).Result;
+            // The named invariant, asserted directly against an independent
+            // oracle: the deduction equals the surviving contributions under
+            // "each group deducts its max, never the sum of its members".
+            // An engine that summed a group (the bug) or deducted every tied
+            // member exceeds this total — so EX-1 fails on the pre-fix engine.
+            var expected = ExpectedDeduction(penalties);
 
             var aggregate = PenaltyEngine.ApplyAggregatePenalties(
                 raw, penalties, TieFixDefinitions);
+            aggregate.Deduction.Should().Be(expected);
 
-            // The aggregate deduction must equal the raw stage deduction (modulo floor).
-            // This implicitly tests that each group contributes its max, not a sum.
-            rawApplied.State.Should().Be(TaskResultState.Valid);
-            rawApplied.RawScore.Should().Be(Math.Max(0m, raw - aggregate.Deduction));
-            rawApplied.Selection.Should().NotBeNull();
+            // The raw stage mirrors the same total, floored at zero (D4 of
+            // the raw-stage story) — stage parity itself stays in EX-4.
+            var rawApplied = PenaltyEngine.ApplyRawPenalties(
+                ValidResult(raw), penalties, TieFixDefinitions).Result;
+            rawApplied.RawScore.Should().Be(Math.Max(0m, raw - expected));
         });
     }
 
@@ -288,6 +447,36 @@ public class PenaltyEnginePropertyTests
         // oB loses overlapGroup tie, contributes 0.
         // Total = 300, not 600.
         aggregate.Deduction.Should().Be(300m);
+    }
+
+    /// <summary>
+    /// EX-1b generator visibility: the tie-producing generator must actually
+    /// reach the hard cases. The sampled recorded sets, run through
+    /// <c>Classify</c>, must contain at least one tie (two members at a
+    /// group's max) and at least one overlapping-group boundary case (a group
+    /// whose winner is suppressed in another group it belongs to, deducting 0
+    /// despite its largest contribution). Asserted over the whole sample
+    /// stream, not per sample.
+    /// </summary>
+    [Fact]
+    public void EX1b_Classify_ties_and_overlapping_group_boundary_are_produced_by_the_generator()
+    {
+        var ties = 0;
+        var boundaries = 0;
+
+        TieRecordedSet.Sample(penalties =>
+        {
+            var classified = Classify(penalties);
+
+            if (classified.Tie)
+                ties++;
+
+            if (classified.OverlappingGroupBoundary)
+                boundaries++;
+        });
+
+        ties.Should().BeGreaterThan(0);
+        boundaries.Should().BeGreaterThan(0);
     }
 
     /// <summary>
@@ -327,9 +516,11 @@ public class PenaltyEnginePropertyTests
         var pBThree = new[] { new RecordedPenalty("pB", 3), new RecordedPenalty("pC", 1) }.ToImmutableArray();
         var pBThreeAgg = PenaltyEngine.ApplyAggregatePenalties(1000m, pBThree, TieFixDefinitions);
         // tieGroup max = 300 (pB*3), overlapGroup max = 300 (pC).
-        // pC wins overlapGroup tie (declaration order). pC also wins tieGroup (300 vs pB's 300).
-        // So only pC survives → 300.
-        // If tie were summed, it would be 600.
+        // Both groups tie between pB and pC; pB is declared FIRST (index 1 vs
+        // pC's 4), so pB wins both ties (D1's group-independent total order).
+        // pB survives; pC is suppressed (it loses tieGroup, so it loses
+        // overlapGroup too) → 300.
+        // If the tie were summed, it would be 600.
         pBThreeAgg.Deduction.Should().Be(300m);
     }
 
@@ -409,20 +600,42 @@ public class PenaltyEnginePropertyTests
     [Fact]
     public void EX5_UngroupedPenaltiesUntouched_always_deduct_full_amount()
     {
-        // Test through public API: pA and oC have no exclusion groups.
-        // They must always survive and contribute their full accrued amount.
+        // Only ungrouped definitions in the recorded set: the deduction is
+        // EXACTLY their full accrued contribution — no exclusion semantics
+        // can touch them, so partial suppression cannot hide behind a >=.
         var penalties = new[]
         {
             new RecordedPenalty("pA", 2),  // 50 * 2 = 100
             new RecordedPenalty("oC", 1),  // 125 * 1 = 125
-            new RecordedPenalty("pB", 1),  // 100 in tieGroup (should be suppressed if not max)
         }.ToImmutableArray();
 
         var aggregate = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, TieFixDefinitions);
 
-        // pA (100) + oC (125) = 225 must always be in the deduction.
-        // pB (100) may or may not survive depending on other penalties.
-        // But at minimum, ungrouped must contribute.
-        aggregate.Deduction.Should().BeGreaterThanOrEqualTo(225m);
+        aggregate.Deduction.Should().Be(225m);
+    }
+
+    [Fact]
+    public void EX5_UngroupedPenaltiesUntouched_survive_over_the_whole_generator()
+    {
+        // Over the whole generator: the ungrouped definitions (pA, oC) always
+        // contribute their full accrued amount, whatever the grouped
+        // penalties do — grouped survivors can only add on top (EX-1 pins
+        // the exact total).
+        TieRecordedSet.Sample(penalties =>
+        {
+            var ungrouped = TieFixDefinitions
+                .Where(d => d.ExclusionGroups.Length == 0)
+                .ToDictionary(d => d.InfractionType);
+
+            var expectedUngrouped = penalties
+                .Where(p => ungrouped.ContainsKey(p.InfractionType))
+                .Sum(p => ungrouped[p.InfractionType].Accrual == PenaltyAccrual.PerOccurrence
+                    ? ungrouped[p.InfractionType].Effects.Single().Points!.Value * p.OccurrenceCount
+                    : ungrouped[p.InfractionType].Effects.Single().Points!.Value);
+
+            var aggregate = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, TieFixDefinitions);
+
+            aggregate.Deduction.Should().BeGreaterThanOrEqualTo(expectedUngrouped);
+        });
     }
 }

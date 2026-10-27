@@ -80,10 +80,10 @@ Feature: Scoring a competition
     Then competitor 1's score is unchanged but they hold no placing
 
   Scenario: Two equal safety penalties in one attempt deduct only once
-    Given the F3K class is published for scoring
+    Given a scoring class with a safetyInfraction exclusion group is published
     And a competition is created adopting it, with 6 registered competitors
     And the preliminary phase is drawn for 1 round
     And round 1 is drawn as a single group holding all 6 competitors
     When every competitor flies, competitor 1 committing an object contact and a person contact outside the safety area
-    Then competitor 1's leaderboard score is 100 lower than their unpenalised score, not 200
+    Then competitor 1's leaderboard score reflects one 100-point deduction, not two
     And every other competitor's score is unchanged

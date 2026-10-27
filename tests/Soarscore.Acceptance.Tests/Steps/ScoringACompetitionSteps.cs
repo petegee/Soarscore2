@@ -114,10 +114,11 @@ public sealed class ScoringACompetitionSteps
         Penalties = [.. F5JDefinition.Penalties, ProhibitedTelemetryDisqualify],
     };
 
-    // WI-4 (this story): F3K safetyInfraction exclusion group on the F5J corpus
-    // class so the task machinery (single task per round, no catalogue selection)
-    // works unchanged. The safetyInfraction group has two 100-point penalties
-    // (object contact + person outside safety area) that tie at 100.
+    // WI-1 (this story): the F3K-style safetyInfraction exclusion group on the
+    // F5J corpus class so the task machinery (single task per round, no
+    // catalogue selection) works unchanged. The safetyInfraction group has two
+    // 100-point penalties (object contact + person outside safety area) that
+    // tie at 100.
     private static readonly PenaltyDefinition SafetyAreaObjectContact = new()
     {
         InfractionType = "safetyAreaObjectContact",
@@ -194,8 +195,8 @@ public sealed class ScoringACompetitionSteps
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
     }
 
-    [Given("^the F3K class is published for scoring$")]
-    public async Task GivenTheF3KClassIsPublishedForScoring()
+    [Given("^a scoring class with a safetyInfraction exclusion group is published$")]
+    public async Task GivenAScoringClassWithASafetyInfractionExclusionGroupIsPublished()
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JWithSafetyInfractionTie));
@@ -635,9 +636,9 @@ public sealed class ScoringACompetitionSteps
     }
 
     /// <summary>
-    /// F3K tie-fix scenario: competitor 1 gets two equal 100-point safety penalties
-    /// (object contact + person outside safety area) in the same attempt.
-    /// F3K.4.3: "Each flight attempt may only incur a single penalty… only the highest penalty will be applied"
+    /// safetyInfraction tie-fix scenario: competitor 1 gets two equal 100-point
+    /// safety penalties (object contact + person outside safety area) in the same
+    /// attempt. F3K.4.3: "Each flight attempt may only incur a single penalty… only the highest penalty will be applied"
     /// Both penalties are 100 points in the "safetyInfraction" exclusion group.
     /// The fix ensures exactly one survives → 100 total deduction, not 200.
     /// </summary>
@@ -662,7 +663,7 @@ public sealed class ScoringACompetitionSteps
         }
 
         // Record two equal 100-point safety penalties against competitor 1's Entry.
-        // Both are in the "safetyInfraction" exclusion group per F3K seed.
+        // Both are in the "safetyInfraction" exclusion group of the published class.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/record-entry-penalty",
             new RecordEntryPenalty(penalisedEntryId, "safetyAreaObjectContact", PenaltyScope.Entry, "the scorer"));
@@ -880,16 +881,19 @@ public sealed class ScoringACompetitionSteps
         }
     }
 
-    [Then("^competitor 1's leaderboard score is 100 lower than their unpenalised score, not 200$")]
-    public async Task ThenCompetitor1SLeaderboardScoreIs100LowerThanTheirUnpenalisedScoreNot200()
+    [Then("^competitor 1's leaderboard score reflects one 100-point deduction, not two$")]
+    public async Task ThenCompetitor1SLeaderboardScoreReflectsOne100PointDeductionNotTwo()
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
         foreach (var score in view.Scores)
         {
             score.Disqualified.Should().BeFalse();
-            // The expected score already has the 100-point deduction applied for the penalised competitor.
-            // If the bug were present (200 deduction), the score would be 100 lower than expected.
+            // The expected score already carries the single 100-point
+            // deduction (100 raw, doubled to 200 on the normalised
+            // leaderboard by the group's ×2). If the bug were present
+            // (200 deducted), the leaderboard score would be a further
+            // 200 lower.
             score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
         }
     }

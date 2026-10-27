@@ -408,10 +408,15 @@ public class RankingEngineOutcomePropertyTests
             if (positions[first.Ref] == positions[second.Ref])
                 return;
 
-            // Force a tie on Score and earlier rungs by equalising scores
+            // Force a tie on Score AND every earlier comparator rung: the only rung
+            // that can precede QualifyingPosition is BestDroppedScore, so both
+            // must be equalised — otherwise the engine correctly decides on
+            // the earlier rung and this property would not be testing the
+            // QualifyingPosition direction at all.
+            var sharedBestDropped = scores.First(s => s.CompetitorRef == first.Ref).BestDroppedScore;
             var tiedScores = scores.Select(s =>
                 s.CompetitorRef == first.Ref || s.CompetitorRef == second.Ref
-                    ? new FinalCompetitorScore(s.CompetitorRef, 1000m, s.PreDropScore, s.BestDroppedScore, s.Disqualified)
+                    ? new FinalCompetitorScore(s.CompetitorRef, 1000m, s.PreDropScore, sharedBestDropped, s.Disqualified)
                     : s).ToImmutableArray();
 
             // Verify the direction: lower QualifyingPosition (better placing) wins

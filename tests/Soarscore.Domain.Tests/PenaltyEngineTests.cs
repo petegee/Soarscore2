@@ -569,7 +569,7 @@ public class PenaltyEngineTests
     }
 
     // ========================================= Tie-fix example tests (EX-1..EX-5)
-    // kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md
+    // kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md
     // Rule refs cited per test; values from fai-rules.
 
     [Fact]
@@ -736,12 +736,12 @@ public class PenaltyEngineTests
     public void F3F_ten_crossings_plus_person_contact_deduces_1000_F3F_1_10()
     {
         // F3F.1.10: "if there was an ADDITIONAL penalty of 100 points because of crossing the safety plane
-        // only 1000 points will be deducted" — person contact (1000) in both "contact" and "safetyMax" groups
-        // supersedes crossings (100 each, PerOccurrence, in safetyMax) and object contact (100, OncePerAttempt, in contact).
-        // Ten crossings = 10 × 100 = 1000 in safetyMax. Person contact = 1000 in safetyMax AND contact.
-        // safetyMax: tie at 1000 (crossings vs person) → person wins (declaration order).
-        // contact: person (1000) vs object (100) → person wins.
-        // Result: person contact survives both groups → 1000 total.
+        // only 1000 points will be deducted" — ten crossings (10 × 100 = 1000) and person contact (1000)
+        // tie at safetyMax's largest. safetyPlaneCrossing is declared first and wins the tie (D1); person
+        // contact is suppressed in safetyMax and therefore in contact too — leaving contact with NO survivor,
+        // deducting 0 despite its largest contribution being 1000. This is the no-survivor boundary case
+        // (kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md): the 1000 comes entirely from
+        // the crossing surviving safetyMax.
         var penalties = new[]
         {
             new RecordedPenalty("safetyPlaneCrossing", 10), // PerOccurrence × 10 = 1000
@@ -773,8 +773,8 @@ public class PenaltyEngineTests
 
         var result = PenaltyEngine.ApplyAggregatePenalties(1000m, penalties, definitions);
 
-        // Person contact wins the tie in safetyMax (declaration order) and wins contact outright.
-        // Exactly one definition survives (person contact) → 1000, not 2000.
+        // Crossings survive safetyMax; person contact is suppressed everywhere
+        // (the contact group is left with no survivor) → 1000 total, not 2000.
         result.Deduction.Should().Be(1000m);
     }
 }
