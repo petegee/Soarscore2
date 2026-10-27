@@ -78,3 +78,12 @@ Feature: Scoring a competition
     And a competition adopting it, drawn, with competitor 1 having flown
     When the CD records that infraction against competitor 1's entry
     Then competitor 1's score is unchanged but they hold no placing
+
+  Scenario: Two equal safety penalties in one attempt deduct only once
+    Given the F3K class is published for scoring
+    And a competition is created adopting it, with 6 registered competitors
+    And the preliminary phase is drawn for 1 round
+    And round 1 is drawn as a single group holding all 6 competitors
+    When every competitor flies, competitor 1 committing an object contact and a person contact outside the safety area
+    Then competitor 1's leaderboard score is 100 lower than their unpenalised score, not 200
+    And every other competitor's score is unchanged

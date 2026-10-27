@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/Competition.cs": {
-    "mtime": 1792634435.7502775,
-    "seen": 1792999418.2175207,
-    "ast_hash": "c1c66b2ea568f9819fa9b9c973751633",
+    "mtime": 1793072834.5377083,
+    "seen": 1793073246.087372,
+    "ast_hash": "fb61cc3b4c09bc76f5b78332bfa56995",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
@@ -1416,9 +1416,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/FinaliseDecideTests.cs": {
-    "mtime": 1792556539.5672169,
-    "seen": 1792628848.281702,
-    "ast_hash": "87ea0c4c3bc4f11dce7967edaa33b2d4",
+    "mtime": 1793072922.5504231,
+    "seen": 1793073246.1054566,
+    "ast_hash": "9e683f1c006ed4440a0e2041ab9220ee",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/FinaliseValidityPropertyTests.cs": {
@@ -4008,27 +4008,27 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ResolvingATieBreakSteps.cs": {
-    "mtime": 1792622698.61669,
-    "seen": 1792628848.2791615,
-    "ast_hash": "878014fa23db664135820d620de9dfa4",
+    "mtime": 1793068807.4304495,
+    "seen": 1793073246.0990548,
+    "ast_hash": "986267c86ee2a72a222afad84ebc59a2",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/RankingEngineOutcomePropertyTests.cs": {
-    "mtime": 1792556443.7787244,
-    "seen": 1792628848.282147,
-    "ast_hash": "701ec74e4a64a35ffe85b35ada5984a2",
+    "mtime": 1793069254.1946015,
+    "seen": 1793073246.106894,
+    "ast_hash": "17ba6ff7dde771bd2d573d48b0738ebf",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/RankingEngineTieBreakOutcomeTests.cs": {
-    "mtime": 1792543105.167,
-    "seen": 1792552451.3194425,
-    "ast_hash": "ef9fd5d186b11fdb034ffd260fc544ea",
+    "mtime": 1793069126.7045486,
+    "seen": 1793073246.1069648,
+    "ast_hash": "0eb9b1caaba5a8a453e791ea3ea7a8b3",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/RecordTieBreakOutcomeDecideTests.cs": {
-    "mtime": 1792539673.772436,
-    "seen": 1792539831.7313144,
-    "ast_hash": "70e4eb4f2fee1246e2aff88fd95492f8",
+    "mtime": 1793072907.592725,
+    "seen": 1793073246.1070714,
+    "ast_hash": "5d7c8861944df2002198b61a6ebc1249",
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/TieBreakOutcomeEventStoreTests.cs": {
@@ -5916,9 +5916,9 @@
     "semantic_hash": ""
   },
   ".claude/skills/start-story/SKILL.md": {
-    "mtime": 1792994590.2151957,
-    "seen": 1792999418.230229,
-    "ast_hash": "19ba4ae8b931904c463322cdd7de781c",
+    "mtime": 1793071284.7541442,
+    "seen": 1793073246.1123474,
+    "ast_hash": "ef0aa3b5dcec81db4f0ea9a4a6a56c95",
     "semantic_hash": ""
   },
   ".opencode/agents/architect.md": {
@@ -5976,9 +5976,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1792994806.321729,
-    "seen": 1792999418.2302375,
-    "ast_hash": "3b2b2c531d0781ed72de14e5885eca84",
+    "mtime": 1793071554.5192099,
+    "seen": 1793073246.1126983,
+    "ast_hash": "a0fcbbb398d4539feae1cf8a7b78360a",
     "semantic_hash": ""
   },
   "kanban/blocked/gs_06_independent-result-report-acquisition.md": {
@@ -6051,6 +6051,78 @@
     "mtime": 1793045159.5307438,
     "seen": 1793047153.881758,
     "ast_hash": "3d6907c56de2c3811a5f5a7357933c5d",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Commands/Competitions/RecordTieBreakOutcomeHandlerTests.cs": {
+    "mtime": 1793073204.9995446,
+    "seen": 1793073246.1015704,
+    "ast_hash": "aad6cc10994a2f645a7829d436c1089c",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Queries/Scoring/GetPendingTieBreaksHandlerTests.cs": {
+    "mtime": 1793073199.4874477,
+    "seen": 1793073246.1039188,
+    "ast_hash": "33869106109c4d690630c9f3fa27aee6",
+    "semantic_hash": ""
+  },
+  ".claude/agents/developer.md": {
+    "mtime": 1793071271.6006596,
+    "seen": 1793073246.1110806,
+    "ast_hash": "4bcaa694df5ba29403c34f7b0f8a4b6c",
+    "semantic_hash": ""
+  },
+  ".opencode/agents/developer.md": {
+    "mtime": 1793071271.60307,
+    "seen": 1793073246.112459,
+    "ast_hash": "0a85c8d0afa4ab6ea2a126d3f83813e7",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/rem_auth-test-coverage-gaps.md": {
+    "mtime": 1793067121.5973778,
+    "seen": 1793073246.1145186,
+    "ast_hash": "a54703343a5da50536514ac2b7fe817b",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md": {
+    "mtime": 1793072606.1273036,
+    "seen": 1793073246.1145205,
+    "ast_hash": "30c90ab4e8fdba9606c880a763c3c8a0",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/rem_pilot-groups-test-coverage-gaps.md": {
+    "mtime": 1793067077.1408122,
+    "seen": 1793073246.1145222,
+    "ast_hash": "914a3f6284e9c30e46119ac7c00a7d14",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/rem_protect-scoring-team-test-coverage-gaps.md": {
+    "mtime": 1793066925.489117,
+    "seen": 1793073246.114524,
+    "ast_hash": "6de3d942e46248a91af11fcdfc0d68a7",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/rem_scoring-test-coverage-gaps.md": {
+    "mtime": 1793067055.9635434,
+    "seen": 1793073246.1145256,
+    "ast_hash": "ddafbd13cf1e613afcb82dde9c7cf6cb",
+    "semantic_hash": ""
+  },
+  "kanban/completed/rem_tie-break-outcome-test-coverage-gaps.md": {
+    "mtime": 1793067125.9574332,
+    "seen": 1793073246.117559,
+    "ast_hash": "352f0277121d3f7f4869d7e73ee09cc5",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md": {
+    "mtime": 1793073209.967632,
+    "seen": 1793073246.1185567,
+    "ast_hash": "05bdcdbe86fe2ce52f1c3acbf9f27c49",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md": {
+    "mtime": 1793073232.6951294,
+    "seen": 1793073246.1185582,
+    "ast_hash": "6b8109848d87932dc4bfb716a1b37ea3",
     "semantic_hash": ""
   }
 }

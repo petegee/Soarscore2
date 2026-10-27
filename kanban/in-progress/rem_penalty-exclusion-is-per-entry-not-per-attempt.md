@@ -111,6 +111,12 @@ flight coordinate to honour that.
    `Scope: Flight|Entry`; add `FlightSequence` there. Both updates are part of
    this story.
 
+8. **Existing `Penalty.TaskRound` field** — the `Penalty` record already has a
+   `TaskRoundCoordinate? TaskRound` field (line 70 of `Shared.cs`) used for
+   `TaskRound`/`Competition` scope penalties to record the reporting
+   coordinate (F3B.1.7.b). This field is unrelated to `FlightSequence`; it
+   remains unchanged and continues to serve aggregate-scoped penalties only.
+
 ## Test plan
 
 **Test-first: yes** — this is domain behaviour (scoring, penalties,
@@ -135,7 +141,11 @@ implementation.
 4. **`EntryScopedPenaltyUnaffected`** — Entry-scoped penalties (no flight
    sequence) continue to accrue once per Entry (`OncePerAttempt`) or per
    occurrence (`PerOccurrence`), and participate in exclusion groups at the
-   Entry level.
+   Entry level. **Flight-scoped and Entry-scoped penalties form independent
+   exclusion-group scopes**: an exclusion group evaluated for a given flight
+   attempt considers only Flight-scoped penalties on that attempt; Entry-scoped
+   penalties are evaluated separately at the Entry level and never suppress or
+   are suppressed by Flight-scoped penalties.
 
 5. **`FlightSequenceRequiredForFlightScope`** — Recording a Flight-scoped
    penalty without a valid `FlightSequence` is refused; recording an
@@ -193,7 +203,6 @@ implementation.
 | WI-8 | Property tests for invariants 1–7 (CsCheck) | `tests/Soarscore.Domain.Tests/Scoring/PenaltyEngineTests.cs` |
 | WI-9 | BDD scenarios (Reqnroll) for the 9 Gherkin titles | `tests/Soarscore.Acceptance.Tests/Features/PenaltiesPerAttempt.feature` + steps |
 | WI-10 | Update `tools/Soarscore.SeedData` to include `FlightSequence` in any test penalty data (if any) | `tools/Soarscore.SeedData/` (verify) |
-| WI-11 | Run full test suite (Domain, Application, Infrastructure, Acceptance) on both stores | — |
 
 ## Acceptance criteria
 
@@ -207,16 +216,9 @@ implementation.
 | AC-6 | Flight-scoped penalty recorded without FlightSequence → 400 error | BDD scenario "Flight-scoped penalty without FlightSequence is refused" |
 | AC-7 | Flight-scoped penalty on unopened FlightSequence → 400 error | BDD scenario "Penalty recorded on unopened flight sequence is refused" |
 | AC-8 | All existing Domain/Application/Infrastructure/Acceptance tests pass on PostgreSQL and SQLite | `dotnet test` (both stores) |
-| AC-9 | Glossary "Penalty" entry and class diagram reflect `FlightSequence` on Flight-scoped penalties | Visual inspection of `docs/` |
+| AC-9 | Glossary "Penalty" entry and class diagram reflect `FlightSequence` on Flight-scoped penalties | Automated check: `build/check-docs-updated.sh` verifies `FlightSequence` appears in both files |
 | AC-10 | No regression in aggregate-scoped (TaskRound/Competition) penalty behaviour | Existing penalty acceptance tests |
 
 ---
 
-**Owner question:** The story assumes `FlightSequence` is the correct coordinate.
-The `Flight` record already has `Sequence` (the launch label chosen by the
-Scorer). Is there any case where a Flight-scoped penalty should attach to
-something other than the Scorer's launch label? If the rules ever reference a
-different coordinate (e.g. "the first flight", "the last flight"), the class
-model already handles that via `FlightSelector` at scoring time — the penalty
-records *where it was observed* (the Scorer's sequence), and scoring selects
-which flight(s) count. Confirm this is the right interpretation.
+**Owner question:** The story assumes `FlightSequence` (the Scorer's launch label on each `Flight` record) is the correct coordinate for a Flight-scoped penalty. The rules speak of "each attempt" / "per attempt" — the Scorer's sequence number is the observable label for that attempt. Is there any case where a Flight-scoped penalty should attach to something *other* than the Scorer's launch label (e.g. "the first flight", "the last flight")? If the rules ever reference a different coordinate, the class model already handles that via `FlightSelector` at scoring time — the penalty records *where it was observed* (the Scorer's sequence), and scoring selects which flight(s) count. **Confirm this interpretation is correct.**
