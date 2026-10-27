@@ -267,6 +267,64 @@ neither can be expressed on the wire; both invariants live in
 
 ---
 
+## Contract (2026-10-28)
+
+**No production surface.** This is a test-only story: there is no command,
+query, event or handler signature to add, and no endpoint to map. Build green
+means "unchanged". The contract is therefore the **test surface** every work
+item is written against, fixed here so the red phase and the green phase cannot
+drift.
+
+| Element | Where | Shape |
+|---|---|---|
+| `PilotGroupUniqueNamePropertyTests` | `tests/Soarscore.Application.Tests/Commands/PilotGroups` | new class; drives `CreatePilotGroupHandler` + `RenamePilotGroupHandler`; 1 property (`UniqueNamePerOwner`). |
+| `PilotGroupConcurrencyPropertyTests` | same | new class; 2 properties (version discipline, load-then-append race). |
+| `PilotGroupMemberSetPropertyTests` | `tests/Soarscore.Domain.Tests` | existing class, same property name; generators widened. |
+| `PilotGroupPropertyTests` | `tests/Soarscore.Application.Tests/Commands/PilotGroups` | existing class, both properties kept; generators widened, coverage asserted. |
+| `PilotGroupEventStoreTests` | `tests/Soarscore.Infrastructure.Tests` | existing abstract suite (+ Postgres/SQLite subclasses); 3 tests added: rename collision, case-different rename, two-owner listing. |
+| `PilotGroupReplayPropertyTests` | `tests/Soarscore.Infrastructure.Tests` | new abstract suite over `IStoreFixture`, generated histories, bounded iterations, + Postgres/SQLite subclasses. |
+| `PilotGroupPolicyMappingTests` | `tests/Soarscore.Architecture.Tests` | new class; theory over the seven message types. |
+| `PilotGroups.feature` / `PilotGroupsSteps.cs` | `tests/Soarscore.Acceptance.Tests` | 3 new scenarios + 6 new steps. |
+
+**Test-only helper surface (new, in the test projects):**
+
+- `RecordingEventStore` (Application.Tests, new file) — decorator over
+  `FakeEventStore` recording `(Guid StreamId, ExpectedVersion Expected)` for
+  every append, exposing `IReadOnlyList<...> Appends` and
+  `void RequireAllExact()` / `void RequireNoAny()`. `NoStream` stays legal
+  (create).
+- `GatedEventStore` (Application.Tests, same file) — holds the first append
+  until released, so two handlers deterministically both read version *v*
+  before either writes. No sleeps, no retries.
+- `IndexSimulatingEventStore` (Application.Tests, unique-name file) — refuses an
+  append whose event would create a second live `(Owner, Name)` row with
+  `eventStore.uniqueConstraintViolation`. It models the index so the
+  Application property can state "no duplicate ever results"; the **real** index
+  is proved in Infrastructure.
+- `Coverage` counter (per test class, private) — `Hit(label)` during `Sample`,
+  `RequireReached(...)` after it. This is the "make the generator's coverage
+  visible" requirement: **CsCheck 4.9.1 has no `Classify`** (verified against
+  the package XML), so the label counter replaces it and additionally *asserts*
+  every branch was reached, which a printed classification would not.
+- `CsCheck` package reference added to `tests/Soarscore.Infrastructure.Tests`
+  (version already centrally pinned) so the replay property can generate
+  histories instead of replaying one hand-written case. Bounded iterations
+  because each sample is a real append + replay round trip.
+
+**Behaviour the tests are allowed to assert (no `src/` change):** rename
+collision → `eventStore.uniqueConstraintViolation` (owner decision, Option A);
+create collision → `pilotGroup.nameTaken`; deleted-group mutations →
+`pilotGroup.deleted`; double delete → `pilotGroup.alreadyDeleted`; cross-owner
+mutation → `auth.forbidden`; competitor mutation → `auth.forbidden` at the
+policy; loser of a version race → `eventStore.concurrencyConflict`.
+
+**Red-phase standard for a coverage story:** the behaviour already exists, so
+the proof that a test is not vacuous is a **mutation**: break the pinned
+behaviour in `src/` (never committed), watch the new test fail on its assertion,
+restore. Each test's mutation is recorded in the red-phase report and the story.
+
+---
+
 ## Out of scope (deliberately, per house rule 6)
 
 - Bulk registration from a group (deferred decision in `kanban/deferred-decisions.md` §Pilot groups)
