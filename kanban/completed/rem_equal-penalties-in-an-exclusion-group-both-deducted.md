@@ -64,7 +64,7 @@ D1–D3 approved by the owner as written below.
   coordinate (`Shared.cs:41`, `ScoringService.cs:789-793` groups Flight- and
   Entry-scoped penalties by infraction type). That is a separate gap with its
   own story:
-  `kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`.
+  `kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`.
 - **D4 — Pre-existing cross-group dominance hole.** A definition strictly
   dominated in every group it belongs to is suppressed from all of them, leaving
   a group with no survivor (e.g., X,Y ∈ {A,B} at 100; Z ∈ {B} at 500 → X,Y

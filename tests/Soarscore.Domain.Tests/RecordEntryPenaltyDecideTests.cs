@@ -196,7 +196,7 @@ public class RecordEntryPenaltyDecideTests
     // {null, [Flight], [Entry], [Flight, Entry]}, a record succeeds IFF the
     // definition's PermittedScopes is null or contains the recorded scope.
     // Each record carries a well-formed FlightSequence payload for its scope
-    // (WI-1: kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md)
+    // (WI-1: kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md)
     // so the scope gate — not the FlightSequence validation — decides.
     [Fact]
     public void P_ScopeGate_success_iff_permitted_scopes_is_null_or_contains_the_recorded_scope()

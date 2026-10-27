@@ -71,7 +71,7 @@ consequence of the group model* is the decision this story exists to take (D1).
 - `PenaltyDefinition.ExclusionGroups` (`ClassDefinition.cs:90-100`) is a list,
   modelling exclusion as pairwise rather than an equivalence class (F28).
 - The in-progress per-attempt story
-  (`kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`)
+  (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`)
   splits penalty sets by attempt; this story's suppression runs over whatever
   accrued set the engine receives, so it composes with either stage.
 - F3F seed (`tools/Soarscore.SeedData/SeedF3F.cs:114-132`) declares
@@ -99,7 +99,7 @@ consequence of the group model* is the decision this story exists to take (D1).
 | `docs/rules/` (F3K.4.3, F3J.2.4 c, F3F.1.10) | "only the highest applies" within a group | ⚠️ Open — WI-2: the rules constrain within a single group; whether a dominated penalty still applies in its *other* group is not stated. Needs a `fai-rules` ruling |
 | Glossary "Penalty" | Penalty records the infraction; cost and application defined by class rules | ✅ No new concept; "exclusion group" is already the class's term for competing penalties |
 | `deferred-decisions.md` (Annulments and penalties) | No conflicting settled decision | ✅ Clean (searched "exclusion", "dominance", "conjunctive") |
-| `kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — suppression runs over whatever accrued set it receives |
+| `kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — suppression runs over whatever accrued set it receives |
 | `kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md` | Cap may change crossings' accrued value | ⚠️ Interacts — re-verify the worked example if the cap lands first |
 
 **No new domain concept needed** — "exclusion group", "suppression" and

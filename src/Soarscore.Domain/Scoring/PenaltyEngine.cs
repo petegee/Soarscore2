@@ -3,7 +3,7 @@
 // raw-stage Disqualify flag per
 // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2.
 // per-attempt exclusion groups per
-// kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md (WI-4, WI-5).
+// kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md (WI-4, WI-5).
 //
 // Applies penalties at both pipeline stages, with exclusion-group semantics and
 // accrual. The stage follows the RECORDED SCOPE of each penalty record (D1):

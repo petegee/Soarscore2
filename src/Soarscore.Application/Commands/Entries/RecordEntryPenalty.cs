@@ -5,7 +5,7 @@
 // with CompetitorRef/TaskRound null: the Entry is its own subject and
 // coordinate, and the decide function rejects any other shape. No TaskResolver —
 // penalties are task-agnostic, and no IClock — Penalty carries no At (decision 2).
-// WI-1 (kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
+// WI-1 (kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
 // FlightSequence is required for Flight-scoped penalties.
 
 using Soarscore.Application.Auth;

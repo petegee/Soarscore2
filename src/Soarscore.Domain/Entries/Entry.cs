@@ -749,7 +749,7 @@ public sealed record Entry
                 + $"[{string.Join(", ", permitted)}]; {penalty.Scope} is not one of them.");
         }
 
-        // FlightSequence validation (WI-1: kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
+        // FlightSequence validation (WI-1: kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
         // a Flight-scoped penalty must name the attempt it was observed on —
         // the Scorer's launch sequence — and an Entry-scoped penalty must not
         // carry one. The sequence is a label (NFR-4), not a temporal gate: a
