@@ -461,6 +461,33 @@ public class PenaltyEnginePropertyTests
     [Fact]
     public void EX1b_Classify_ties_and_overlapping_group_boundary_are_produced_by_the_generator()
     {
+        // Pinned cases first (deterministic): the two shapes AC3 requires the
+        // generator's Classify output to show, hand-built against
+        // TieFixDefinitions.
+        // - Tie: pB and pB2 both accrue 100 in tieGroup — a 2-way tie at the
+        //   group's max.
+        Classify(
+        [
+            new RecordedPenalty("pB", 1),
+            new RecordedPenalty("pB2", 1),
+        ]).Tie.Should().BeTrue();
+
+        // - Overlapping-group boundary (D4, tie-induced shape): pB×3 (300)
+        //   ties pC (300) in tieGroup; pB is declared first and wins, so pC
+        //   is suppressed — leaving pC's other group (overlapGroup) with NO
+        //   survivor, deducting 0 despite its largest contribution.
+        Classify(
+        [
+            new RecordedPenalty("pB", 3),
+            new RecordedPenalty("pC", 1),
+        ]).OverlappingGroupBoundary.Should().BeTrue();
+
+        // The generator stream itself must also reach both shapes. Sized
+        // well above CsCheck's default 100 iterations: the boundary case
+        // needs a pC-count-1 fact AND a pB/pB2-count-3 fact in the same
+        // sampled set (~1% of sets), so a default sample misses both in
+        // ~35% of streams (QA verify measured 7/20 failures). At 2,000
+        // iterations the miss probability is < 0.1%.
         var ties = 0;
         var boundaries = 0;
 
@@ -473,7 +500,7 @@ public class PenaltyEnginePropertyTests
 
             if (classified.OverlappingGroupBoundary)
                 boundaries++;
-        });
+        }, iter: 2000);
 
         ties.Should().BeGreaterThan(0);
         boundaries.Should().BeGreaterThan(0);

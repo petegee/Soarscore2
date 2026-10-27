@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ScoringACompetitionSteps.cs": {
-    "mtime": 1793074384.9738934,
-    "seen": 1793075126.871566,
-    "ast_hash": "716686809557ff90e528545072424fe4",
+    "mtime": 1793090986.4724224,
+    "seen": 1793133690.2622757,
+    "ast_hash": "a76aefd5c214f758508fd3dcadcd9ea0",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/SeeingWhatIsRecordedSteps.cs": {
@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs": {
-    "mtime": 1793073968.947891,
-    "seen": 1793075126.8752446,
-    "ast_hash": "56806ecb762c59f7958f411cd525e4a3",
+    "mtime": 1793090761.4185472,
+    "seen": 1793133690.269626,
+    "ast_hash": "41e13612dfeda3ecc9dec8d9668e7682",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PersonDecideTests.cs": {
@@ -2778,9 +2778,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs": {
-    "mtime": 1793074875.2371454,
-    "seen": 1793075126.8752427,
-    "ast_hash": "d4f41c17889f5594e2b22a48166023b9",
+    "mtime": 1793133279.5335677,
+    "seen": 1793133690.2696233,
+    "ast_hash": "b9a349d708ebc423644ef4e515afd95d",
     "semantic_hash": ""
   },
   "kanban/completed/entry-scoped-deduct-points-penalties-inert.md": {
@@ -4014,9 +4014,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/RankingEngineOutcomePropertyTests.cs": {
-    "mtime": 1793069254.1946015,
-    "seen": 1793073246.106894,
-    "ast_hash": "17ba6ff7dde771bd2d573d48b0738ebf",
+    "mtime": 1793090993.355541,
+    "seen": 1793133690.2701302,
+    "ast_hash": "c3e0712ba56bfe9f4b5efa905ea5ed51",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/RankingEngineTieBreakOutcomeTests.cs": {
@@ -6078,21 +6078,21 @@
     "semantic_hash": ""
   },
   "kanban/backlog/rem_auth-test-coverage-gaps.md": {
-    "mtime": 1793067121.5973778,
-    "seen": 1793073246.1145186,
-    "ast_hash": "a54703343a5da50536514ac2b7fe817b",
+    "mtime": 1793129668.5321658,
+    "seen": 1793133690.2778943,
+    "ast_hash": "977217b43bfc12d60bc56f5ef1b44b81",
     "semantic_hash": ""
   },
   "kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md": {
-    "mtime": 1793072606.1273036,
-    "seen": 1793073246.1145205,
-    "ast_hash": "30c90ab4e8fdba9606c880a763c3c8a0",
+    "mtime": 1793130470.693419,
+    "seen": 1793133690.277899,
+    "ast_hash": "b5227170272abc6554956bc3df8a0ca4",
     "semantic_hash": ""
   },
   "kanban/backlog/rem_pilot-groups-test-coverage-gaps.md": {
-    "mtime": 1793067077.1408122,
-    "seen": 1793073246.1145222,
-    "ast_hash": "914a3f6284e9c30e46119ac7c00a7d14",
+    "mtime": 1793130659.1520207,
+    "seen": 1793133690.2779007,
+    "ast_hash": "9301af9586fc16214ff944777ab5e70d",
     "semantic_hash": ""
   },
   "kanban/backlog/rem_protect-scoring-team-test-coverage-gaps.md": {
@@ -6102,9 +6102,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/rem_scoring-test-coverage-gaps.md": {
-    "mtime": 1793067055.9635434,
-    "seen": 1793073246.1145256,
-    "ast_hash": "ddafbd13cf1e613afcb82dde9c7cf6cb",
+    "mtime": 1793090799.7292068,
+    "seen": 1793133690.277924,
+    "ast_hash": "492cc4c56be81f70ab622f89eb9a396f",
     "semantic_hash": ""
   },
   "kanban/completed/rem_tie-break-outcome-test-coverage-gaps.md": {
@@ -6113,16 +6113,22 @@
     "ast_hash": "352f0277121d3f7f4869d7e73ee09cc5",
     "semantic_hash": ""
   },
-  "kanban/in-progress/rem_equal-penalties-in-an-exclusion-group-both-deducted.md": {
-    "mtime": 1793075144.7506819,
-    "seen": 1793086471.001002,
-    "ast_hash": "91f7646c49ee259f150e3cf8531e4e27",
+  "kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md": {
+    "mtime": 1793090799.7292068,
+    "seen": 1793133690.2804375,
+    "ast_hash": "cff50aab2a207c92c266424a864ce90e",
     "semantic_hash": ""
   },
-  "kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md": {
-    "mtime": 1793073232.6951294,
-    "seen": 1793073246.1185582,
-    "ast_hash": "6b8109848d87932dc4bfb716a1b37ea3",
+  "kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md": {
+    "mtime": 1793130262.924133,
+    "seen": 1793133690.277897,
+    "ast_hash": "264f7ccdb6e8624975a2e39dad3768ea",
+    "semantic_hash": ""
+  },
+  "kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md": {
+    "mtime": 1793133651.2368226,
+    "seen": 1793133690.279785,
+    "ast_hash": "57017a5b81fdbf46ced5c4a51cc072f8",
     "semantic_hash": ""
   }
 }
