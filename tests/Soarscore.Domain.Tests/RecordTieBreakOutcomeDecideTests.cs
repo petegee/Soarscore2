@@ -269,6 +269,27 @@ public class RecordTieBreakOutcomeDecideTests
         result.IsSuccess.Should().BeTrue($"{result.Code}: {result.Message}");
     }
 
+    // ---------------------------------------------------------------- I5: Dense numbering
+
+    [Fact]
+    public void RecordTieBreakOutcome_accepts_dense_numbering_with_recorded_ties()
+    {
+        // I5: RecordTieBreakOutcome accepts placings with recorded ties using
+        // dense skip-ahead numbering (e.g. [1,1,3], [1,2,2,4]), not requiring
+        // strict 1..n. This test uses three competitors with placings [1,1,3]
+        // (two tied for 1st, next is 3rd due to skip-ahead).
+        var (competition, competitors) = BuildDrawnCompetition(SeedF3K.Definition);
+        // Add a third competitor to test 3-competitor dense numbering.
+        var thirdRegistered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);
+        competition = competition.Apply(thirdRegistered.Value);
+        var refs = ImmutableArray.Create(competitors[0], competitors[1], thirdRegistered.Value.Competitor.Id);
+
+        var result = competition.RecordTieBreakOutcome(
+            Outcome(new TieBreakFlyoff(), refs, [1, 1, 3]));
+
+        result.IsSuccess.Should().BeTrue($"{result.Code}: {result.Message}");
+    }
+
     // ------------------------------------------------------------------ fold tests
 
     [Fact]

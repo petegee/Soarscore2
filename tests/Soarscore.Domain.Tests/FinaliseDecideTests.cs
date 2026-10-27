@@ -26,6 +26,7 @@ namespace Soarscore.Domain.Tests;
 public class FinaliseDecideTests
 {
     private static readonly DateTimeOffset At = new(2026, 3, 14, 9, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Later = new(2026, 3, 14, 10, 0, 0, TimeSpan.Zero);
 
     private static readonly ImmutableArray<DeclaredResult> OneResult =
     [
@@ -137,17 +138,102 @@ public class FinaliseDecideTests
     }
 
     [Fact]
-    public void Finalise_against_an_already_finalised_competition_fails_with_a_stable_code()
+    public void Finalise_against_an_already_finalised_competition_with_no_new_outcomes_fails_with_a_stable_code()
     {
         var competition = DrawnF3J(rounds: 4, complete: 4);
         var first = competition.Finalise(OneResult, [], "CD Jane", At);
         first.IsSuccess.Should().BeTrue();
         competition = competition.Apply(first.Value);
 
+        // Re-finalisation with no new tie-break outcomes should still fail
         var result = competition.Finalise(OneResult, [], "CD Jane", At);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("finalise.alreadyFinalised");
+    }
+
+    [Fact]
+    public void Finalise_against_an_already_finalised_competition_with_new_tie_break_outcomes_succeeds()
+    {
+        // This test verifies the new re-finalisation behaviour:
+        // after a tie-break outcome is recorded post-finalisation,
+        // a new finalisation is allowed and appends updated results.
+        var (competition, competitors) = BuildDrawnF5KForTieBreak();
+
+        var first = competition.Finalise(OneResult, [], "CD Jane", At);
+        if (first.IsFailure)
+        {
+            throw new InvalidOperationException($"First Finalise failed: {first.Code} - {first.Message}");
+        }
+        first.IsSuccess.Should().BeTrue();
+        competition = competition.Apply(first.Value);
+
+        // Record a tie-break outcome after finalisation (using a later timestamp)
+        var tieBreakDirective = new TieBreakFlyoff();
+        var outcomeResult = competition.RecordTieBreakOutcome(
+            new TieBreakOutcome
+            {
+                PhaseOrdinal = 0,
+                Directive = tieBreakDirective,
+                Placings = ImmutableArray.Create(
+                    new TieBreakOutcomePlacing(competitors[0], 1),
+                    new TieBreakOutcomePlacing(competitors[1], 2)
+                ),
+                Reason = "Post-finalisation ruling",
+                By = "CD Jane",
+                At = Later
+            });
+        outcomeResult.IsSuccess.Should().BeTrue();
+        competition = competition.Apply(outcomeResult.Value);
+
+        // Re-finalisation should now succeed
+        var result = competition.Finalise(OneResult, [], "CD Jane", At);
+
+        result.IsSuccess.Should().BeTrue();
+        competition = competition.Apply(result.Value);
+        competition.Finalisations.Should().HaveCount(2);
+    }
+
+    /// <summary>F5K, 2 competitors, 1 phase drawn, round complete — minimal setup for tie-break test. minRounds parameter bound to 1.</summary>
+    private static (Competition Competition, ImmutableArray<CompetitorId> Competitors) BuildDrawnF5KForTieBreak()
+    {
+        var adoptedRules = new AdoptedRules
+        {
+            Definition = SeedF5K.Definition,
+            SourceClassId = "content-hash-abc123",
+            SourceVersion = SeedF5K.Definition.Version,
+            AdoptedAt = At,
+        };
+        var created = new CompetitionCreated(
+            CompetitionId.New(), "Tie-Break Finalise Test Comp", "Nowhere",
+            new DateOnly(2026, 9, 7), new DateOnly(2026, 9, 8),
+            "1.0.0", adoptedRules, At);
+
+        var competition = Competition.Create(created);
+
+        var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
+        for (var i = 0; i < 2; i++)
+        {
+            var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);
+            competition = competition.Apply(registered.Value);
+            competitors.Add(registered.Value.Competitor.Id);
+        }
+
+        // Bind minRounds parameter to 1 (F5K has no rulebook minimum)
+        var bound = competition.BindParameter("minRounds", MeasuredValue.Of(1m), "CD Jane", At);
+        bound.IsSuccess.Should().BeTrue();
+        competition = competition.Apply(bound.Value);
+
+        // Hand-build a drawn phase with one group (simulating a tie-break group)
+        var group = new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [competitors[0]] };
+        var taskCode = SeedF5K.Definition.Phases[0].Tasks[0].Code;
+        var taskRound = new TaskRound { Ordinal = 1, State = TaskRoundState.Drawn, TaskRef = taskCode, Groups = [group] };
+        var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
+        var draw = new Draw { CreatedAt = At, Status = "drawn" };
+        competition = competition.Apply(new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], At));
+        competition = competition.Apply(new TaskRoundCompleted(0, 1, 1, At));
+
+        return (competition, competitors.ToImmutable());
     }
 
     [Fact]

@@ -61,3 +61,90 @@ Feature: Resolving a tie-break
     When all four rounds are closed
     And the CD finalises the competition
     Then finalisation succeeds declaring the tied pair shared at place 1
+
+  # ---------------------------------------------------------------- WI-3 gaps: S1–S11
+
+  Scenario: A superset outcome is inert (trap 3 — union)
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with the first two tied on top
+    When the CD records a ruling for three competitors including the tied pair and an outsider
+    Then the leaderboard is unchanged and the tie still pends over the original pair
+
+  Scenario: A DQ reshapes the group and the outcome becomes inert (trap 4)
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with the first two tied on top
+    When the CD records a ruling putting the first tied competitor ahead
+    Then the leaderboard places the tied pair first and second in the recorded order
+    When the second tied competitor is disqualified
+    And the pending tie-breaks are requested
+    Then one tie pends over the remaining first competitor sharing place 1
+
+  Scenario: Resolving one tie group leaves another group still pending
+    Given an F5L tie-break competition of 6 competitors drawn for one round
+    And the round 1 field flies with two separate tied pairs at different scores
+    When the pending tie-breaks are requested
+    Then two ties pend at different shared places
+    When the CD records a ruling resolving the first tied pair
+    Then the first pair is resolved and the second pair still pends
+
+  Scenario: Dense numbering [1,1,2] is accepted and applied correctly
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with the first three tied on top
+    When the CD records a ruling with dense numbering placing the first two at 1 and the third at 2
+    Then the leaderboard places the first two at 1 and the third at 2
+    And no tie pends any longer
+
+  Scenario: Finalising after a recorded outcome declares resolved places
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with the first two tied on top
+    When the CD records a ruling putting the first tied competitor ahead
+    And the CD finalises the competition
+    Then finalisation succeeds declaring the tied pair at places 1 and 2
+
+  Scenario: Recording an outcome before the tie exists is accepted
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with NO tie on top
+    When the CD records a ruling for the top two competitors
+    And the round 1 field is amended so the top two are now tied
+    When the pending tie-breaks are requested
+    Then no tie pends any longer
+
+  Scenario: Recording an outcome after finalisation is accepted
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with the first two tied on top
+    When the CD finalises the competition
+    Then finalisation succeeds declaring the tied pair shared at place 1
+    When the CD records a ruling putting the first tied competitor ahead
+    And the CD finalises the competition again
+    Then finalisation succeeds declaring the tied pair at places 1 and 2
+
+  Scenario: A score amendment re-surfaces the tie as pending
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with the first two tied on top
+    When the CD records a ruling putting the first tied competitor ahead
+    Then the leaderboard places the tied pair first and second in the recorded order
+    When the second tied competitor's score is amended to tie the first again
+    And the pending tie-breaks are requested
+    Then one tie pends over the tied pair sharing place 1
+
+  Scenario: A DQ re-surfaces the tie as pending
+    Given an F5L tie-break competition of 4 competitors drawn for one round
+    And the round 1 field flies with the first two tied on top
+    When the CD records a ruling putting the first tied competitor ahead
+    Then the leaderboard places the tied pair first and second in the recorded order
+    When the first tied competitor is disqualified
+    And the pending tie-breaks are requested
+    Then one tie pends over the remaining competitor at place 2
+
+  Scenario: GetPendingTieBreaks returns SharedPlace ≠ 1
+    Given an F5L tie-break competition of 5 competitors drawn for one round
+    And the round 1 field flies with an outsider ahead and two tied at place 2
+    When the pending tie-breaks are requested
+    Then one tie pends over the tied pair sharing place 2 under a ruling directive
+
+  Scenario: QualifyingPosition direction: better prior placing wins
+    Given an F3K tie-break competition of 4 competitors drawn for six catalogue rounds
+    And every round is flown with the first two tied on top
+    And the qualifying phase places the second competitor ahead of the first
+    When the CD records a fly-off outcome leaving the two tied on the fly-off score
+    Then the leaderboard places the second competitor ahead (better qualifying position wins)

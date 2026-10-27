@@ -48,10 +48,11 @@ and can change places, in five seed classes including two NZ ones.
 D1–D3 approved by the owner as written below.
 
 - **D1 — Which tied penalty survives.** The first in the class definition's
-  declaration order. This keeps the result deterministic and independent of
-  recording order (the engine's existing "result does not depend on evaluation
-  order" promise, `PenaltyEngine.cs:13-15`). It isn't visible to any user (see
-  the correction above).
+  declaration order — a group-independent total order over definitions. This keeps
+  the result deterministic and independent of recording order (the engine's
+  existing "result does not depend on evaluation order" promise,
+  `PenaltyEngine.cs:13-15`). It isn't visible to any user (see the correction
+  above).
 - **D2 — F3J "safety space not left" stays in the exclusion group.**
   `docs/rules/f3j.md` notes that whether `F3J.2.4 d` falls inside the
   single-penalty clause is a reading, not something the rule states. The seed
@@ -63,43 +64,56 @@ D1–D3 approved by the owner as written below.
   coordinate (`Shared.cs:41`, `ScoringService.cs:789-793` groups Flight- and
   Entry-scoped penalties by infraction type). That is a separate gap with its
   own story:
-  `kanban/backlog/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`.
+  `kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`.
+- **D4 — Pre-existing cross-group dominance hole.** A definition strictly
+  dominated in every group it belongs to is suppressed from all of them, leaving
+  a group with no survivor (e.g., X,Y ∈ {A,B} at 100; Z ∈ {B} at 500 → X,Y
+  suppressed in B → A deducts 0). This is a separate pre-existing bug, not a tie
+  bug. It has its own backlog stub:
+  `kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md` (house
+  rule 6). This story's scope stops at the tie fix.
 
 ## Test plan
 
 - **Test-first: yes.** This is penalty arithmetic (domain behaviour). The new
   tests must fail on master because of the tie, and pass after the fix.
 - **Invariants** (CsCheck, `tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs`):
-  - **EX-1 One deduction per group:** for definitions that each belong to a
-    single exclusion group, a group's surviving deduction equals its largest
-    single accrued contribution. It is never a sum of members.
-  - **EX-2 Ties are neutral:** recording an extra penalty whose accrued
-    contribution equals its group's current largest never changes the deduction.
-  - **EX-3 Order independence:** the deduction doesn't depend on the order in
-    which penalties were recorded.
-  - **EX-4 Stage parity holds with ties:** for the same recorded set, the raw
-    stage's surviving deduction equals the aggregate stage's. The existing
-    property stays, and its generator now produces ties.
-  - **EX-5 Ungrouped penalties are untouched:** a definition in no exclusion
-    group always deducts its full accrued contribution.
-  - **Generator:** the current definitions (50/180/500/320/125) can never tie.
-    Add equal-valued definitions per group, a three-way tie, a
-    PerOccurrence × n that equals a OncePerAttempt value, and a definition in two
-    overlapping groups. Make the coverage visible with `Classify` (tie / no tie;
-    group sizes).
+    - **EX-1 One deduction per group (single-group definitions):** for definitions
+      that each belong to a single exclusion group, a group's surviving deduction
+      equals its largest single accrued contribution. It is never a sum of
+      members.
+    - **EX-1b Overlapping groups: conjunctive max rule:** for definitions in
+      multiple groups, a definition survives only if it is the maximum in every
+      group it belongs to. The generator's `Classify` tags this case and its
+      boundary (where a group's surviving deduction may be strictly less than its
+      largest contribution) so the pre-existing boundary is visible.
+    - **EX-2 Ties are neutral:** recording an extra penalty whose accrued
+      contribution equals its group's current largest never changes the deduction.
+    - **EX-3 Order independence:** the deduction doesn't depend on the order in
+      which penalties were recorded.
+    - **EX-4 Stage parity holds with ties:** for the same recorded set, the raw
+      stage's surviving deduction equals the aggregate stage's. The existing
+      property stays, and its generator now produces ties.
+    - **EX-5 Ungrouped penalties are untouched:** a definition in no exclusion
+      group always deducts its full accrued contribution.
+    - **Generator:** the current definitions (50/180/500/320/125) can never tie.
+      Add equal-valued definitions per group, a three-way tie, a
+      PerOccurrence × n that equals a OncePerAttempt value, and a definition in two
+      overlapping groups. Make the coverage visible with `Classify` (tie / no tie;
+      group sizes; overlapping-group boundary).
 - **Example tests** (`tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs`, rule
   cited in each test name or comment, values from `fai-rules`):
-  - F3K: object contact 100 + person outside 100 in one attempt → 100 (`F3K.4.3`).
-  - F3K: person inside 300 + object 100 → 300 (`F3K.4.3`'s own example).
-  - F3K: three 100s → 100.
-  - NZ F5K NDC: object 100 + person outside 100 → 100 (`NZ.7.8(q)`).
-  - F3J: object 300 + safety space not left 300 → 300 (`F3J.2.4 c`, per D2).
-  - F3F: ten crossings + person contact → 1000 (`F3F.1.10`).
+    - F3K: object contact 100 + person outside 100 in one attempt → 100 (`F3K.4.3`).
+    - F3K: person inside 300 + object 100 → 300 (`F3K.4.3`'s own example).
+    - F3K: three 100s → 100.
+    - NZ F5K NDC: object 100 + person outside 100 → 100 (`NZ.7.8(q)`).
+    - F3J: object 300 + safety space not left 300 → 300 (`F3J.2.4 c`, per D2).
+    - F3F: ten crossings + person contact → 1000 (`F3F.1.10`).
 - **Scenarios** (`tests/Soarscore.Acceptance.Tests/Features/ScoringACompetition.feature`,
   both stores):
-  - "Two equal safety penalties in one attempt deduct only once" — an F3K
-    competitor penalised for an object contact and a person contact outside the
-    safety area loses 100, not 200, and the leaderboard reflects it.
+    - "Two equal safety penalties in one attempt deduct only once" — an F3K
+      competitor penalised for an object contact and a person contact outside the
+      safety area loses 100, not 200, and the leaderboard reflects it.
 
 ## Work items
 
@@ -115,7 +129,8 @@ D1–D3 approved by the owner as written below.
   two groups can each suppress the other's winner, leaving a tied group with no
   survivor and the pilot under-penalised. The F3F example test and the
   overlapping-group generator case must cover this. Put the tie-break design to
-  the architect at `/start-story`.
+  the architect at `/start-story` (done: group-independent total order, D1).
+  **Note:** the pre-existing cross-group dominance hole (D4) is out of scope.
 - **WI-3** Re-run the GliderScore replay scenarios on both stores, and confirm
   no fixture changes total. If one does, stop and take it to the owner: that
   fixture would be recording a double deduction as GliderScore computed it.

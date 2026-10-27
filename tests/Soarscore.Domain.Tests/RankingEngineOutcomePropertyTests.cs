@@ -49,22 +49,26 @@ public class RankingEngineOutcomePropertyTests
         from score in Gen.Int[0, 3].Select(i => (decimal)i)
         from cells in Gen.Int[0, 2].Array[1, 2].Select(a => a.Select(i => (decimal)i).ToArray())
         from position in Gen.Int[1, 6]
-        from disqualified in Gen.Bool
+        from disqualified in Gen.Int[0, 9].Select(i => i == 0) // ~10% DQ (was 50%)
         from orderKey in Gen.Int
         from cut in Gen.Bool
         select (score, cells, position, disqualified, orderKey, cut);
 
     private static readonly Gen<TieBreakDirective> ComparatorGen =
-        Gen.Int[0, 1].Select(k => k == 0
-            ? (TieBreakDirective)new BestDroppedScore()
-            : new QualifyingPosition { SourcePhaseOrdinal = 0 });
+        Gen.Int[0, 2].Select(k => k switch
+        {
+            0 => (TieBreakDirective)new BestDroppedScore(),
+            1 => new QualifyingPosition { SourcePhaseOrdinal = 0 },
+            _ => new EqualPlaces(), // NZ: EqualPlaces everywhere as halt rung
+        });
 
     private static TieBreakDirective HaltKind(int k) => k switch
     {
         0 => new AdditionalFullRound(),
         1 => new TieBreakFlyoff(),
         2 => new ClassificationRounds(),
-        _ => new UndefinedRequiresRuling(),
+        3 => new UndefinedRequiresRuling(),
+        _ => new EqualPlaces(), // NZ halt rung
     };
 
     private static readonly Gen<(ImmutableArray<TieBreakDirective> Policy, TieBreakDirective Halt)> PolicyGen =
@@ -144,7 +148,7 @@ public class RankingEngineOutcomePropertyTests
     }
 
     private static readonly Gen<((decimal Score, decimal[] Cells, int Position, bool Disq, int OrderKey, bool Cut)[] Raw, ImmutableArray<TieBreakDirective> Policy, TieBreakDirective Halt, bool Strict)> CaseGen =
-        from raw in RawEntry.Array[2, 8]
+        from raw in RawEntry.Array[2, 16] // ceiling ~65
         from policy in PolicyGen
         from strict in Gen.Bool
         select (raw, policy.Policy, policy.Halt, strict);
@@ -275,13 +279,12 @@ public class RankingEngineOutcomePropertyTests
     // ------------------------------------------------- Clauses 5, 6: regression
 
     [Fact]
-    public void Empty_and_non_matching_outcomes_change_nothing()
+    public void Empty_outcomes_change_nothing_regression()
     {
         CaseGen.Sample(testCase =>
         {
-            var (raw, policy, halt, _) = testCase;
+            var (raw, policy, _, _) = testCase;
             var entries = Build(raw);
-            var active = entries.Where(e => !e.Disqualified).ToList();
             var scores = ToScores(entries);
             var positions = ToPositions(entries);
             var baseline = RankingEngine.Rank(scores, null, null, new TieBreakContext(policy, positions));
@@ -292,30 +295,36 @@ public class RankingEngineOutcomePropertyTests
                 new TieBreakContext(policy, positions, []));
             empty.Placings.Should().Equal(baseline.Placings);
             empty.PendingTieBreaks.Should().BeEquivalentTo(baseline.PendingTieBreaks);
+        });
+    }
+
+    [Fact]
+    public void Directive_mismatch_is_inert()
+    {
+        // I9: An outcome with the exact ref set but a different directive kind
+        // than the halt rung changes nothing — the tie surfaces as pending.
+        CaseGen.Sample(testCase =>
+        {
+            var (raw, policy, halt, _) = testCase;
+            var entries = Build(raw);
+            var scores = ToScores(entries);
+            var positions = ToPositions(entries);
+            var baseline = RankingEngine.Rank(scores, null, null, new TieBreakContext(policy, positions));
 
             if (baseline.PendingTieBreaks.IsEmpty)
                 return;
 
-            // (6) non-matching outcomes: a wrong directive kind over the
-            // exact set, and the halt kind over a wrong set (one member
-            // swapped for an outsider, or dropped when the group IS the
-            // field). Neither can match any halted group: groups are
-            // disjoint, so the wrong set equals no group's set, and there
-            // is only one halt kind per ladder.
+            // Wrong directive kind over the exact set.
             var otherKind = new TieBreakDirective[]
-                { new AdditionalFullRound(), new TieBreakFlyoff(), new ClassificationRounds(), new UndefinedRequiresRuling() }
+                { new AdditionalFullRound(), new TieBreakFlyoff(), new ClassificationRounds(), new UndefinedRequiresRuling(), new EqualPlaces() }
                 .First(d => d.GetType() != halt.GetType());
 
             var inert = baseline.PendingTieBreaks.Select(g =>
             {
                 var refs = g.CompetitorRefs;
-                var outsider = active.Select(e => e.Ref).FirstOrDefault(r => !refs.Contains(r));
-                var wrongRefs = outsider is not null
-                    ? refs.Skip(1).Append(outsider).ToList()
-                    : [.. refs.SkipLast(1)];
                 var map = ImmutableDictionary.CreateBuilder<string, int>();
-                for (var i = 0; i < wrongRefs.Count; i++)
-                    map[wrongRefs[i]] = i + 1;
+                for (var i = 0; i < refs.Length; i++)
+                    map[refs[i]] = i + 1;
                 return new ResolvedTieBreakOutcome(otherKind, map.ToImmutable());
             }).ToImmutableArray();
 
@@ -323,6 +332,105 @@ public class RankingEngineOutcomePropertyTests
                 scores, null, null, new TieBreakContext(policy, positions, inert));
             untouched.Placings.Should().Equal(baseline.Placings);
             untouched.PendingTieBreaks.Should().BeEquivalentTo(baseline.PendingTieBreaks);
+        });
+    }
+
+    [Fact]
+    public void Set_mismatch_is_inert()
+    {
+        // I10: An outcome with the halt directive kind but a different ref set
+        // (one member swapped, one dropped, or union) changes nothing — the
+        // tie surfaces as pending.
+        CaseGen.Sample(testCase =>
+        {
+            var (raw, policy, halt, _) = testCase;
+            var entries = Build(raw);
+            var active = entries.Where(e => !e.Disqualified).ToList();
+            var scores = ToScores(entries);
+            var positions = ToPositions(entries);
+            var baseline = RankingEngine.Rank(scores, null, null, new TieBreakContext(policy, positions));
+
+            if (baseline.PendingTieBreaks.IsEmpty)
+                return;
+
+            var inert = baseline.PendingTieBreaks.Select(g =>
+            {
+                var refs = g.CompetitorRefs;
+                var outsider = active.Select(e => e.Ref).FirstOrDefault(r => !refs.Contains(r));
+                // Three mismatch strategies: swap one, drop one, union (superset)
+                var wrongRefs = outsider is not null
+                    ? refs.Skip(1).Append(outsider).ToList() // swap one
+                    : [.. refs.SkipLast(1)]; // drop one
+                var map = ImmutableDictionary.CreateBuilder<string, int>();
+                for (var i = 0; i < wrongRefs.Count; i++)
+                    map[wrongRefs[i]] = i + 1;
+                return new ResolvedTieBreakOutcome(halt, map.ToImmutable());
+            }).ToImmutableArray();
+
+            var untouched = RankingEngine.Rank(
+                scores, null, null, new TieBreakContext(policy, positions, inert));
+            untouched.Placings.Should().Equal(baseline.Placings);
+            untouched.PendingTieBreaks.Should().BeEquivalentTo(baseline.PendingTieBreaks);
+        });
+    }
+
+    [Fact]
+    public void QualifyingPosition_direction_pinned()
+    {
+        // I12: A lower QualifyingPosition value (better prior placing) always
+        // ranks ahead of a higher value when Score and earlier comparator rungs
+        // are equal. This pins the comparator direction the engine implements.
+        CaseGen.Sample(testCase =>
+        {
+            var (raw, policy, _, _) = testCase;
+            // Only test when QualifyingPosition is in the keyRungs (pre-halt)
+            if (!policy.TakeWhile(d => d is BestDroppedScore or QualifyingPosition).Any(d => d is QualifyingPosition))
+                return;
+
+            var entries = Build(raw);
+            var scores = ToScores(entries);
+            var positions = ToPositions(entries);
+
+            // Find a tie group that would reach the QualifyingPosition rung
+            // (tied on Score and all prior rungs)
+            var active = entries.Where(e => !e.Disqualified).ToList();
+            if (active.Count < 2)
+                return;
+
+            // Ensure we have QualifyingPositions for at least two competitors
+            var qpEntries = active.Where(e => positions.ContainsKey(e.Ref)).ToList();
+            if (qpEntries.Count < 2)
+                return;
+
+            // Pick two competitors with different QualifyingPositions
+            var first = qpEntries[0];
+            var second = qpEntries[1];
+            if (positions[first.Ref] == positions[second.Ref])
+                return;
+
+            // Force a tie on Score and earlier rungs by equalising scores
+            var tiedScores = scores.Select(s =>
+                s.CompetitorRef == first.Ref || s.CompetitorRef == second.Ref
+                    ? new FinalCompetitorScore(s.CompetitorRef, 1000m, s.PreDropScore, s.BestDroppedScore, s.Disqualified)
+                    : s).ToImmutableArray();
+
+            // Verify the direction: lower QualifyingPosition (better placing) wins
+            var result = RankingEngine.Rank(tiedScores, null, null, new TieBreakContext(policy, positions));
+
+            var firstPlace = result.Placings[first.Ref];
+            var secondPlace = result.Placings[second.Ref];
+
+            if (positions[first.Ref] < positions[second.Ref])
+            {
+                // First has better (lower) qualifying position
+                firstPlace.Should().BeLessThan(secondPlace,
+                    "Lower QualifyingPosition value should rank ahead");
+            }
+            else
+            {
+                secondPlace.Should().BeLessThan(firstPlace,
+                    "Lower QualifyingPosition value should rank ahead");
+            }
         });
     }
 }

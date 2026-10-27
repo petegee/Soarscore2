@@ -203,4 +203,146 @@ public class RankingEngineTieBreakOutcomeTests
         result.Placings["Trailer"].Should().Be(5);
         result.PendingTieBreaks.Should().BeEmpty();
     }
+
+    // ---------------------------------------------------------------- I1–I5: surviving mutants
+
+    [Fact]
+    public void Superset_outcome_is_inert()
+    {
+        // I1: An outcome whose competitor-ref set is a STRICT SUPERSET of a
+        // halted group's refs does not match — the tie surfaces as pending.
+        // Trap 3 (union): outcome {A,B,C} against halted group {A,B}.
+        var scores = new[]
+        {
+            Score("A", 1000m, 1100m),
+            Score("B", 1000m, 1050m),
+            Score("C", 900m, 900m),
+        }.ToImmutableArray();
+
+        var context = Context(
+            [new AdditionalFullRound()],
+            [Outcome(new AdditionalFullRound(), ("A", 1), ("B", 2), ("C", 3))]);
+
+        var result = RankingEngine.Rank(scores, null, null, context);
+
+        // The superset outcome is inert: A and B still share place 1, pending.
+        result.Placings["A"].Should().Be(1);
+        result.Placings["B"].Should().Be(1);
+        result.Placings["C"].Should().Be(3);
+        result.PendingTieBreaks.Length.Should().Be(1);
+        result.PendingTieBreaks[0].CompetitorRefs.Should().BeEquivalentTo("A", "B");
+        result.PendingTieBreaks[0].Directive.Should().BeOfType<AdditionalFullRound>();
+    }
+
+    [Fact]
+    public void Subset_outcome_is_inert()
+    {
+        // I2: An outcome whose competitor-ref set is a STRICT SUBSET of a
+        // halted group's refs does not match — the tie surfaces as pending.
+        // Outcome {A} against halted group {A,B}.
+        var scores = new[]
+        {
+            Score("A", 1000m, 1100m),
+            Score("B", 1000m, 1050m),
+            Score("C", 900m, 900m),
+        }.ToImmutableArray();
+
+        var context = Context(
+            [new AdditionalFullRound()],
+            [Outcome(new AdditionalFullRound(), ("A", 1))]);
+
+        var result = RankingEngine.Rank(scores, null, null, context);
+
+        // The subset outcome is inert: A and B still share place 1, pending.
+        result.Placings["A"].Should().Be(1);
+        result.Placings["B"].Should().Be(1);
+        result.Placings["C"].Should().Be(3);
+        result.PendingTieBreaks.Length.Should().Be(1);
+        result.PendingTieBreaks[0].CompetitorRefs.Should().BeEquivalentTo("A", "B");
+    }
+
+    [Fact]
+    public void Dq_reshapes_group_outcome_inert()
+    {
+        // I3: If a recorded outcome's group later loses a member via DQ, the
+        // recomputed pending group is smaller and the outcome stops matching;
+        // the tie re-surfaces as pending for the remaining members.
+        // Trap 4: outcome recorded for {A,B,C}, then DQ C — {A,B} re-surfaces.
+        var scores = new[]
+        {
+            Score("A", 1000m, 1100m),
+            Score("B", 1000m, 1050m),
+            Score("C", 1000m, 1040m),
+            Score("D", 900m, 900m),
+        }.ToImmutableArray();
+
+        // First: outcome recorded for {A,B,C} — resolves them.
+        var context = Context(
+            [new AdditionalFullRound()],
+            [Outcome(new AdditionalFullRound(), ("A", 1), ("B", 2), ("C", 3))]);
+
+        var result = RankingEngine.Rank(scores, null, null, context);
+
+        result.Placings["A"].Should().Be(1);
+        result.Placings["B"].Should().Be(2);
+        result.Placings["C"].Should().Be(3);
+        result.Placings["D"].Should().Be(4);
+        result.PendingTieBreaks.Should().BeEmpty();
+
+        // Now: DQ C — score becomes disqualified, recompute ranking with same outcome.
+        var scoresWithDq = new[]
+        {
+            Score("A", 1000m, 1100m),
+            Score("B", 1000m, 1050m),
+            Score("C", 1000m, 1040m, disqualified: true),
+            Score("D", 900m, 900m),
+        }.ToImmutableArray();
+
+        var resultDq = RankingEngine.Rank(scoresWithDq, null, null, context);
+
+        // C is DQ'd, A and B are now tied again but the outcome {A,B,C} no longer
+        // matches the group {A,B} — so {A,B} surfaces as pending at place 1.
+        resultDq.Placings["A"].Should().Be(1);
+        resultDq.Placings["B"].Should().Be(1);
+        resultDq.Placings["D"].Should().Be(3); // C excluded from placings
+        resultDq.PendingTieBreaks.Length.Should().Be(1);
+        resultDq.PendingTieBreaks[0].CompetitorRefs.Should().BeEquivalentTo("A", "B");
+        resultDq.PendingTieBreaks[0].Directive.Should().BeOfType<AdditionalFullRound>();
+    }
+
+    [Fact]
+    public void Resolving_one_group_leaves_other_pending()
+    {
+        // I4: Resolving one pending tie group does not clear or alter other
+        // groups' PendingTieBreak entries — each group is matched and resolved
+        // independently.
+        var scores = new[]
+        {
+            Score("A", 1000m, 1100m),
+            Score("B", 1000m, 1050m),
+            Score("C", 900m, 900m),
+            Score("D", 900m, 900m),
+            Score("E", 800m, 800m),
+        }.ToImmutableArray();
+
+        // Two halted groups: {A,B} at place 1, {C,D} at place 3.
+        // Record outcome only for the first group (B first, A second).
+        var context = Context(
+            [new AdditionalFullRound()],
+            [Outcome(new AdditionalFullRound(), ("B", 1), ("A", 2))]);
+
+        var result = RankingEngine.Rank(scores, null, null, context);
+
+        // First group resolved: B=1, A=2.
+        result.Placings["B"].Should().Be(1);
+        result.Placings["A"].Should().Be(2);
+        // Second group {C,D} still pending at place 3.
+        result.Placings["C"].Should().Be(3);
+        result.Placings["D"].Should().Be(3);
+        result.Placings["E"].Should().Be(5);
+
+        result.PendingTieBreaks.Length.Should().Be(1);
+        result.PendingTieBreaks[0].CompetitorRefs.Should().BeEquivalentTo("C", "D");
+        result.PendingTieBreaks[0].Directive.Should().BeOfType<AdditionalFullRound>();
+    }
 }

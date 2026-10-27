@@ -2735,8 +2735,19 @@ public sealed record Competition
 
         if (Finalisations.Any(f => f.Scope == FinalisationScope.Competition))
         {
-            return Result<Finalised>.Failure(
-                "finalise.alreadyFinalised", "This competition has already been finalised.");
+            var lastFinalisation = Finalisations
+                .Where(f => f.Scope == FinalisationScope.Competition)
+                .MaxBy(f => f.At);
+
+            // Allow re-finalisation only if there are new tie-break outcomes
+            // recorded after the last finalisation.
+            var hasNewTieBreakOutcomes = lastFinalisation is not null && TieBreakOutcomes.Any(tbo => tbo.At > lastFinalisation.At);
+
+            if (!hasNewTieBreakOutcomes)
+            {
+                return Result<Finalised>.Failure(
+                    "finalise.alreadyFinalised", "This competition has already been finalised.");
+            }
         }
 
         // No round context: MinRounds is a phase-level datum, exactly as
