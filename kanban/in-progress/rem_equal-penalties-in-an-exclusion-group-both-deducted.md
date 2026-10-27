@@ -121,6 +121,7 @@ D1–D3 approved by the owner as written below.
   extended generator, the example tests and the scenario above. Prove each fails
   on master for the right reason: over-deduction on a tie, not a compile or
   fixture fault.
+  **Red commit:** cc35d2f
 - **WI-2** Fix `PenaltyEngine.ResolveExclusion` so that among contributions tied
   at a group's largest, exactly one survives (D1). The single-pass,
   order-independent shape stays, and both stages pick up the fix through the
