@@ -22,8 +22,8 @@
 // of how deep the access goes. Loading every row for the whole store and
 // filtering here in plain C# sidesteps the mismatch entirely, and is a
 // legitimate trade at this project's scale — a competition's entire
-// entry_index is at most a few hundred rows (≤20 pilots, ≤8 rounds/day,
-// docs/non-functional-requirements.md's Key constraints).
+// entry_index is at most about a thousand rows (≤65 pilots, ≤16 rounds,
+// AGENTS.md's Key constraints).
 //
 // That finding is about the *store* underneath, which is still Marten, not
 // about this adapter's types: the LINQ provider behind Query<T>() is the

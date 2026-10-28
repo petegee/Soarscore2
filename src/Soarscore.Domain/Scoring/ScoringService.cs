@@ -787,7 +787,7 @@ public static class ScoringService
     /// Penalty is one occurrence (finding 4). Flight-scoped penalties are
     /// grouped per flight attempt; Entry-scoped penalties (null FlightSequence)
     /// form their own group. This implements per-attempt exclusion-group
-    /// semantics (kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md).
+    /// semantics (kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md).
     /// </summary>
     private static ImmutableArray<RecordedPenalty> GetEntryPenalties(Entry entry) =>
         [.. entry.Penalties

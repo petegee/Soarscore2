@@ -49,7 +49,7 @@ change places in the F3F seed class.
   `safetyAreaObjectContact` (100, group `contact`),
   `safetyAreaPersonContact` (1000, groups `contact` + `safetyMax`).
 - The per-attempt exclusion story is in progress
-  (`kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`):
+  (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`):
   it splits Flight-scoped penalties by attempt. The cap must be applied to the
   accrued set the engine already receives, so it composes with either stage.
 - `F3F.1.10` verbatim (`docs/rules/source-docs/f3-soaring-2025.md:722-740`):
@@ -69,7 +69,7 @@ change places in the F3F seed class.
 | `docs/rules/` (F3F.1.10) | "only 1000 points will be deducted" | ⚠️ Open — see Decision D1: scope of the cap (per attempt / per Entry / competition total) must be confirmed against the rule before modelling |
 | Glossary "Penalty" | Penalty records the infraction; cost and application defined by class rules | ✅ Cap is part of "what it costs", defined by the class — consistent |
 | `deferred-decisions.md` | No conflicting settled decision | ✅ Clean (searched "cap", "penalty") |
-| `kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — cap applied in `Accrue` over whatever set it receives |
+| `kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — cap applied in `Accrue` over whatever set it receives |
 
 **No new domain concept needed for the glossary** — "cap" already exists in the
 glossary (score terms carry caps). The new item is an attribute on
@@ -223,3 +223,19 @@ architect/owner to confirm at `/start-story`.
   `docs/competition-class-notation.md` reconcile the new field (house rule 7),
   with owner approval recorded.
 - No other seed class definition changes (only F3F opts in).
+
+## Owner decision on D1 (2026-10-28)
+
+**The 1000-point cap binds per flight attempt — this is the story's Option B**
+(the decision was taken on the substance "cap at 1000 per attempt"; the labels
+in the decision prompt differed from the story's option labels, the substance
+is what governs).
+
+- The dependency named in Option B is satisfied: the per-attempt exclusion
+  story (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`)
+  has landed on master, so penalties accrue per `FlightSequence` and the cap
+  mechanism caps whatever set `Accrue` receives per attempt.
+- D2–D5 remain as proposed defaults for the `/start-story` audits to confirm
+  (nullable `MaxDeduction` on `PenaltyDefinition`, per-definition not
+  per-group, F3F opts in on `safetyPlaneCrossing` only, cap applies to
+  ungrouped definitions too).

@@ -10,7 +10,7 @@ namespace Soarscore.Domain.Tests.Scoring;
 /// <summary>
 /// Property tests for the per-attempt penalty invariants (WI-8).
 /// These tests express the seven named invariants from the Test Plan:
-/// kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md
+/// kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md
 /// <para>
 /// NOTE: These tests require the contract commit (WI-1..WI-5) which adds
 /// FlightSequence to Penalty and RecordedPenalty. They will fail to compile

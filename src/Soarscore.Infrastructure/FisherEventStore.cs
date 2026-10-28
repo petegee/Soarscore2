@@ -98,9 +98,9 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
     /// event at or after <paramref name="fromPosition"/> to return
     /// <paramref name="batchSize"/> of them. It is acceptable only because of
     /// what this method is for — LADR-0001 §4.10's replay path, which walks the
-    /// whole log by construction — and at this project's scale (≤20 pilots, ≤8
-    /// rounds/day, a season's log measured in thousands of events, and a store
-    /// that is a local file). It has no production callers today. If one
+    /// whole log by construction — and at this project's scale (≤65 pilots, ≤16
+    /// rounds, ≤8 rounds/day, a season's log measured in thousands of events, and
+    /// a store that is a local file). It has no production callers today. If one
     /// appears that pages a large log incrementally, this needs Fisher's
     /// <c>IAdvancedSql</c> and a hand-written ORDER BY / LIMIT instead.
     /// </remarks>

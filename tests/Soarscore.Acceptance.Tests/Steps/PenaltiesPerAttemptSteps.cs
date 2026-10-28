@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md WI-9 — step
+// kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md WI-9 — step
 // definitions for Features/PenaltiesPerAttempt.feature. Every step drives real HTTP
 // against the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
 // ScoringACompetitionSteps.cs established.

@@ -6,7 +6,7 @@
 // payload round-trip, the domain codes surfaced unchanged, and the concurrency
 // append.
 //
-// WI-1 (kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
+// WI-1 (kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
 // a Flight-scoped penalty must name an opened flight, so the seed opens flight 1
 // and every command carries FlightSequence 1.
 

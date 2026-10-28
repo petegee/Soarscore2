@@ -3,7 +3,7 @@
 // raw-stage Disqualify flag per
 // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2.
 // per-attempt exclusion groups per
-// kanban/in-progress/rem_penalty-exclusion-is-per-entry-not-per-attempt.md (WI-4, WI-5).
+// kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md (WI-4, WI-5).
 // Declaration-order tie-break among equal contributions per D1:
 // kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md.
 //
