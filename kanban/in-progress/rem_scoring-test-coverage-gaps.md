@@ -344,3 +344,50 @@ Red-phase checkpoint commit `20232d1` contains all tests written so far.
   `dotnet exec tests/Soarscore.Domain.Tests/bin/Debug/net10.0/Soarscore.Domain.Tests.dll -noColor -noLogo -displayName "*CourseTime*"`
   expecting the two zero-courseTime tests to fail and the `courseTime: 45m`
   control to pass; restore via `git checkout -- src/`.
+
+## Red-phase report (2026-10-28)
+
+Mutation proofs for the locked red tests, run in the
+`start-story-rem_scoring-test-coverage-gaps` worktree. Mutants were applied to
+`src/` (or `tools/`), the relevant test binary was run directly
+(`dotnet exec tests/<Project>/bin/Debug/net10.0/<Project>.dll` — the MTP
+`dotnet test` path reports "Zero tests ran" here), then `src/` was restored via
+`git checkout -- src/` and verified clean (`git status --porcelain | wc -l`
+= 0) after every proof. No mutant was committed.
+
+- **M5 — `courseTime > 0` validity gate (`PredicateEvaluator.cs`, the
+  predicate path feeding `NormalisationEngine.cs`).** Mutant:
+  `Comparator.GreaterThan => left > right` flipped to `left >= right`, so a
+  captured zero passes the gate and scores Valid. Direct binary run with
+  `-displayName "*CourseTime*"`: **Total 3, Failed 2** — both zero-courseTime
+  tests failed on their assertions (`Expected result.State to be
+  TaskResultState.NoResult, but found TaskResultState.Valid`:
+  `F3B_TaskC_captured_zero_course_time_yields_NoResult`,
+  `F3F_TaskS_captured_zero_course_time_yields_NoResult`) while the
+  `courseTime: 45m` control passed. A full-suite run with the same mutant
+  (Total 1108) killed 5 tests: the 2 expected plus 3 additional boundary
+  kills (`LandingZeroAndFlyawayTests.Horn_50_f3j_flyoff_900_is_a_flyaway`,
+  `Horn_50_f3j_prelim_600_is_a_flyaway`,
+  `MetricAbsenceSemanticsTests.Selection_a_partially_pending_entry_…`) —
+  collateral kills, not missed ones. Restored; clean.
+- **WI-1/WI-2 handler-refusal mutant (`ScoreTaskRoundHandler`,
+  `ScoreTaskRound.cs` phase-null arm).** Mutant: the
+  `scoreTaskRound.taskRoundNotFound` refusal (no phase with the queried
+  ordinal) replaced by `return Result<…>.Success([])` — refusal swallowed.
+  Direct binary run of `Soarscore.Application.Tests` (full suite, Total 647):
+  **Failed 1** — `ScoreTaskRoundHandlerTests.A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound`
+  failed on `result.IsFailure.Should().BeTrue()`
+  (ScoreTaskRoundHandlerTests.cs:908); all other tests passed. Restored; clean.
+- **WI-3 self-scan proof (`ClassAgnosticismTests` production scan).** Mutant:
+  planted the two leak shapes the law forbids into
+  `src/Soarscore.Domain/Scoring/FlightSelector.cs` as real code (comment-safe:
+  the scan strips comments) — `internal const bool isF5J` (identifier form)
+  and `internal const string F5FamilyPrefix = "f5"` (string-literal form).
+  Direct binary run of `Soarscore.Architecture.Tests` (Total 20): **Failed 1**
+  — `No_production_code_names_a_specific_competition_class` failed, reporting
+  the planted offender `Soarscore.Domain/Scoring/FlightSelector.cs:22 — 'F5J'`.
+  The scan is not vacuous: it reads the real tree and catches a leak in
+  identifier position. Restored; clean.
+
+All three proofs stand: each locked red test fails on its assertion when its
+target behaviour is broken, and passes on the unmutated tree.
