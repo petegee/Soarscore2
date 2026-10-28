@@ -39,25 +39,37 @@ change places in the F3F seed class.
 
 ## Before starting (kanban rule 8 — re-verify premises)
 
+*Re-verified 2026-10-28 at master 6dd7427 — all four substantive premises hold;
+three file:line citations had drifted and are corrected below (dates in brackets).*
+
 - `PenaltyDefinition` (`src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs:90-122`)
   has no ceiling field today; `Accrual` (OncePerAttempt/PerOccurrence) and
-  `ExclusionGroups` are the only penalty-shape data.
-- `PenaltyEngine.Accrue` (`PenaltyEngine.cs:200-237`) computes
-  `info.TotalDeduction` as `points × occurrenceCount` (PerOccurrence) or
-  `points` (OncePerAttempt); `ResolveExclusion` (`:247-312`) keeps the largest
-  accrued contribution per group.
-- F3F seed (`tools/Soarscore.SeedData/SeedF3F.cs:114-132`) declares
+  `ExclusionGroups` are the only penalty-shape data. **[Verified 2026-10-28 —
+  exact; `PermittedScopes` is the only other optional field, added null-omitted
+  like D2 proposes.]**
+- `PenaltyEngine.Accrue` (`PenaltyEngine.cs:201-266` **[was 200-237 — drifted,
+  corrected 2026-10-28]**) computes the accrued contribution as
+  `points × occurrenceCount` (PerOccurrence) or `points` (OncePerAttempt);
+  `ResolveExclusion` (`PenaltyEngine.cs:278-348` **[was 247-312 — drifted,
+  corrected 2026-10-28]**) keeps the largest accrued contribution per group,
+  per FlightSequence. Since the per-attempt story landed, `Accrue` returns
+  per-(definition, FlightSequence) accruals and both stages sum only the
+  surviving per-sequence contributions — the cap's clamp point.
+- F3F seed (`tools/Soarscore.SeedData/SeedF3F.cs:112-138` **[was 114-132 —
+  drifted, corrected 2026-10-28]**) declares
   `safetyPlaneCrossing` (PerOccurrence, 100, group `safetyMax`),
   `safetyAreaObjectContact` (100, group `contact`),
   `safetyAreaPersonContact` (1000, groups `contact` + `safetyMax`).
-- The per-attempt exclusion story is in progress
-  (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`):
-  it splits Flight-scoped penalties by attempt. The cap must be applied to the
-  accrued set the engine already receives, so it composes with either stage.
+- The per-attempt exclusion story **has landed** (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`):
+  it splits Flight-scoped penalties by attempt. **[Was "in progress" — landed on
+  master before this story started, corrected 2026-10-28; the §Owner decision
+  below already relies on this.]** The cap applies to the accrued set the
+  engine already receives, so it composes with either stage.
 - `F3F.1.10` verbatim (`docs/rules/source-docs/f3-soaring-2025.md:722-740`):
   crossings "penalised by 100 points each"; person contact "1000 points";
   "If there was an additional penalty of 100 points because of crossing the
-  safety plane only 1000 points will be deducted."
+  safety plane only 1000 points will be deducted." **[Verified 2026-10-28 —
+  exact wording confirmed in the source doc.]**
 
 ## Cross-reference check (house rule 2)
 
@@ -141,13 +153,18 @@ architect/owner to confirm at `/start-story`.
   and `PenaltyEngineTests.cs`):
   - **CAP-1 Per-definition cap:** for any `PenaltyDefinition` with
     `MaxDeduction = M`, its accrued `TotalDeduction` never exceeds M,
-    regardless of occurrence count or accrual mode.
+    regardless of occurrence count or accrual mode. **[Amended 2026-10-28 for
+    D1-B: the cap binds per flight attempt, so the invariant holds for each
+    per-(definition, FlightSequence) accrued contribution; a definition's
+    total across several attempts may legitimately exceed M when each
+    attempt's contribution is under M.]**
   - **CAP-2 Null cap = no cap:** when `MaxDeduction` is null, `TotalDeduction`
     equals today's value (occurrence count × points, or points). Existing
     behaviour is byte-identical.
   - **CAP-3 Group deduction bounded:** for an exclusion group whose members all
     declare `MaxDeduction`, the surviving deduction never exceeds the smallest
-    declared cap among them.
+    declared cap among them. **[Amended 2026-10-28 for D1-B: read per flight
+    attempt — each attempt's group survivor is bounded by the smallest cap.]**
   - **CAP-4 Cap does not change suppression:** capping a member's contribution
     does not by itself suppress another member; suppression still follows the
     largest *capped* contribution (EX-1/EX-1b semantics). Ties at the cap
@@ -165,7 +182,9 @@ architect/owner to confirm at `/start-story`.
 
 - **Example tests** (`tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs`, rule
   cited in each test name or comment):
-  - F3F: 11 crossings + person contact → 1000 (`F3F.1.10`, D1 Option A).
+  - F3F: 11 crossings + person contact → 1000 (`F3F.1.10`, D1 — **[label
+    amended 2026-10-28: owner chose Option B, per flight attempt; the example
+    records all infractions on one attempt, where A and B coincide]**).
   - F3F: 11 crossings alone → 1000 (capped, D4/D5).
   - F3F: 10 crossings + person contact → 1000 (tie at the cap, declaration
     order — already passing; regression guard).
@@ -241,3 +260,97 @@ is what governs).
   (nullable `MaxDeduction` on `PenaltyDefinition`, per-definition not
   per-group, F3F opts in on `safetyPlaneCrossing` only, cap applies to
   ungrouped definitions too).
+
+## Audit (2026-10-28, master 6dd7427)
+
+### Architect audit
+
+- **Core law — clean.** The cap is data on `PenaltyDefinition`
+  (`MaxDeduction`), read generically by `PenaltyEngine`; no engine branch on
+  F3F or any class. A class opts in purely by setting the field in its own
+  definition (NFR-1, NFR-2). The F3F seed change is data, not code.
+- **Layers — clean.** Field lives in Domain (`PublishedClassDefinition`), the
+  clamp in the Domain engine (`PenaltyEngine.Accrue`), the adoption check in
+  Application (`ClassDefinitionValidation` — the check-16/check-20 precedent),
+  the opt-in in `tools/Soarscore.SeedData`. No new dependency points outward;
+  Domain stays BCL-only.
+- **LADRs — clean.** LADR-0002 (class definition as data, additive optional
+  fields omitted when null — the `PermittedScopes` precedent at
+  `ClassDefinition.cs:108-121`) covers the representation exactly. No
+  deferred-decisions entry conflicts (re-checked "cap"/"penalty" in
+  `kanban/deferred-decisions.md` 2026-10-28 — the floor and score-sheet
+  entries are unrelated).
+- **House rule 7 — clean, no new concept.** "Cap" exists in the glossary for
+  score terms; `MaxDeduction` is an attribute on the existing
+  `PenaltyDefinition` entity, not a new aggregate, event or term. The
+  reconciliation is the two structure docs WI-2 names:
+  `docs/soaring-domain-class-diagram.md` (PenaltyDefinition block) and
+  `docs/competition-class-notation.md` (penalty grammar line + F3F example).
+  Owner approval is recorded in §Owner decision (2026-10-28), which confirms
+  the plan D2–D5 inclusive.
+- **Clamp point — mechanical correction to WI-3 (no owner input needed).**
+  Under D1-B the cap binds per flight attempt, so the clamp must apply to the
+  per-(definition, FlightSequence) accrual (`FlightSequenceAccrual
+.TotalDeduction`) inside `Accrue` — that is what `ResolveExclusion` compares
+  and what both stages sum. Clamping a per-definition total would implement
+  Option A and would contradict the owner's decision. The per-definition
+  `AccruedInfo.TotalDeduction` is dead arithmetic (only keys and
+  `HasDisqualify` are read from it), so one clamp point suffices; it is still
+  clamped for coherence with CAP-1's wording as observed through the engine's
+  outputs.
+- **Contract step identifiable — yes.** WI-2/WI-3/WI-4 name the public shape:
+  new optional field on `PenaltyDefinition` (Domain), clamp behaviour in
+  `PenaltyEngine` (Domain), adoption defect for non-positive values
+  (Application `ClassDefinitionValidation`, new check number after check-25),
+  seed data change (tools). Tests are written against those.
+
+`AUDIT: CLEAN`
+
+### Product-owner audit
+
+- **Premises — all verified (rule 8), three line drifts corrected above with
+  dated notes.** The "per-attempt story in progress" premise was stale (it has
+  landed); the story's own §Owner decision already relied on it landing, so
+  nothing built on the false premise.
+- **D1 — not re-opened.** Decided by the owner 2026-10-28 (§Owner decision):
+  the 1000-point cap binds **per flight attempt** (the story's Option B).
+  Dependency satisfied — the per-attempt exclusion story is in
+  `kanban/completed/`. WI-1 is discharged by that recorded decision; no
+  `fai-rules` re-ruling is needed.
+- **D2 — confirmed.** Nullable `MaxDeduction`, default null, null-omitted in
+  canonical JSON (WhenWritingNull) — identical adoption path to
+  `PermittedScopes`, which changed no seed hash when added. Null leaves every
+  existing definition byte-identical (CAP-2).
+- **D3 — confirmed.** Per-definition cap reuses the existing entity; a
+  group-level cap would be a new concept needing house-rule-7 owner approval.
+  With the clamp in `Accrue` (before `ResolveExclusion`), the group compares
+  capped contributions, so a group's survivor never exceeds the tightest cap
+  among its members (CAP-3/CAP-4).
+- **D4 — confirmed.** In the F3F seed only `safetyPlaneCrossing` can accrue
+  without bound (PerOccurrence × 100); `safetyAreaPersonContact` (1000) and
+  `safetyAreaObjectContact` (100) are OncePerAttempt fixed points — already
+  bounded. Other seed classes declare no unbounded accrual
+  (`SeedF3B.cs:183` is OncePerAttempt 300), and they do not opt in — CAP-2
+  keeps them unchanged.
+- **D5 — confirmed.** Clamping in `Accrue` is uniform over definitions; an
+  ungrouped definition's contribution is simply bounded (CAP-7). No
+  special-casing, no new concept.
+- **Test plan — testable.** Every invariant is observable black-box through
+  `ApplyAggregatePenalties` / `ApplyRawPenalties` (the deduction is the sum of
+  surviving per-sequence contributions) and record order via shuffle
+  generators, matching the existing property-test style; `ResolveExclusion`
+  is internal to Domain but `InternalsVisibleTo Soarscore.Domain.Tests` exists
+  (`Soarscore.Domain.csproj:16`) if a property needs it. CAP-1/CAP-3 amended
+  in place to per-attempt scope above — a mechanical consequence of D1-B, not
+  a new decision. The Worked example under Option B with all infractions on
+  one attempt gives the same 1000 the example asserts, so the examples stand.
+- **Cross-references — no conflicts.** `docs/users.md` §2/§3 served as the
+  story's table states; NFR-1..NFR-4 all clean; `F3F.1.10` verbatim confirmed
+  in the source doc; glossary unchanged.
+
+`AUDIT: CLEAN`
+
+**Decision: proceed.** D1 is settled by the owner; D2–D5 confirmed by both
+audits; no new owner decision required. WI-1 is discharged (recorded owner
+decision), WI-2's doc reconciliation proceeds under the approval recorded in
+§Owner decision.
