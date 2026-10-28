@@ -29,9 +29,10 @@ Two shapes, both live at HEAD:
   despite its largest contribution. The tie fix in
   `rem_equal-penalties-in-an-exclusion-group-both-deducted.md` (D1) widens
   this shape: before it, tied members both survived, so no tie could suppress a
-  group's other winner. The existing `EX-2` example (pB×3 vs pC in
-  `PenaltyEnginePropertyTests.cs`) already exhibits it — `overlapGroup`'s 300
-  (pC) is lost because pC loses the `tieGroup` tie.
+  group's other winner. *Dated correction 2026-10-28: the `EX-2` example was
+  deleted with the EX-1..EX-5 properties (commit `4c1eb602`); WI-4's named
+  example test exhibits the same pB×3 vs pC geometry — `overlapGroup`'s 300
+  (pC) lost because pC loses the `tieGroup` tie.*
 
 The engine is class-generic (core law, NFR-1/NFR-2): the question is not
 whether a particular class is wrong, but whether the conjunctive "max in every
@@ -133,7 +134,7 @@ fix. D4 is a standing guard.
     group — nothing in `docs/rules/` states that a dominated penalty must still
     apply in its other group. Under-penalisation in the dominance case is an
     accepted consequence of the group model, not a rule violation. The boundary
-    stays pinned by `EX-1b` and the new example tests (WI-4) so any future
+    stays pinned by the new example tests (WI-4) so any future
     change is visible. No engine change; no seed class change.
   - **Option B: change the rule.** Either (i) per-group independent winners with
     deduplication by penalty identity (each group deducts its own max unless
@@ -176,11 +177,12 @@ fix. D4 is a standing guard.
 - **Test-first: no on the default (Option A) path.** This story adds
   regression/documentation tests that pass on the current engine and records a
   decision; there is no production code change for them to go red against. The
-  `EX-1b` property (already in
-  `rem_equal-penalties-in-an-exclusion-group-both-deducted.md`) is the red/green
-  pin for the *tie* bug and is untouched. **If the owner approves Option B,
-  that work is a separate story and is test-first: yes** (new property + example
-  tests fail on master because of the missing floor, pass after it).
+  tie-bug red/green pin is WI-4's own example tests (this story) — *dated
+  correction 2026-10-28: the `EX-1b` property from
+  `rem_equal-penalties-in-an-exclusion-group-both-deducted.md` was deleted by
+  commit `4c1eb602` and no longer exists in the tree.* **If the owner approves
+  Option B, that work is a separate story and is test-first: yes** (new property
+  + example tests fail on master because of the missing floor, pass after it).
 - **Invariants** (CsCheck / example tests in
   `tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs` and
   `PenaltyEnginePropertyTests.cs`):
@@ -191,8 +193,9 @@ fix. D4 is a standing guard.
   - **CD-2 Tie-induced group hole:** a definition that wins one group by
     tie-break and is the sole maximum in another is suppressed, leaving the
     other group with no survivor and a 0 deduction despite its largest
-    contribution. Already exhibited by the `EX-2` example (pB×3 vs pC); add a
-    named example test that states the 0 explicitly.
+    contribution. Exhibited by WI-4's named example test (the pB×3 vs pC
+    geometry — the pre-existing `EX-2` example that first showed it was deleted
+    by commit `4c1eb602`).
   - **CD-3 Conjunctive rule:** a definition survives iff it is the chosen
     winner (max, tie-broken by declaration order) in every group it belongs to
     — *dated correction 2026-10-28: the `ExpectedDeduction` oracle was deleted
@@ -202,15 +205,19 @@ fix. D4 is a standing guard.
     (modulo the D4 floor) for the boundary cases.
   - **CD-5 Order independence:** the deduction is independent of recording order
     for the boundary cases.
-  - **Generator visibility:** extend the `Classify` labels in
-    `PenaltyEnginePropertyTests.cs` (or add a sibling property) so a sample
-    stream visibly contains both boundary shapes (`StrictlyDominated` and
-    `TieInducedHole`), alongside the existing `OverlappingGroupBoundary`.
-    *Dated correction 2026-10-28: no `Classify` machinery exists — WI-4 adds
-    the classifier from scratch.*
+  - **Generator visibility:** *Amended 2026-10-28 (as built, see Contract):* the
+    delivered design is a deterministic classifier pin, not a sampled label
+    stream — a test-side classifier over recorded sets
+    (`StrictlyDominatedHole`, `TieInducedHole`, `OverlappingGroupBoundary`,
+    `None`) over a boundary-capable vocabulary, one sampled property asserting
+    every classified case matches an independently re-derived deduction oracle,
+    and one deterministic fact pinning the classifier's labels on hand-built
+    boundary cases (no sampling flake). Nothing asserts the sampled stream
+    contains both shapes; a vocabulary drift that made them unsampleable would
+    fail the deterministic pin, not the sampler.
 - **Scenarios:** none added at the acceptance level by this story. The
-  boundary is an engine-level semantic, pinned by the domain tests above and by
-  `EX-1b`. Adding a BDD scenario that asserts "a group deducts 0" would enshrine
+  boundary is an engine-level semantic, pinned by the domain tests above
+  (WI-4). Adding a BDD scenario that asserts "a group deducts 0" would enshrine
   a possibly-unwanted behaviour as user-facing; if the owner approves Option B,
   the rule-change story adds its own scenario then. If the owner wants the
   boundary surfaced to the Contest Director (e.g. as a warning on the results),
@@ -218,10 +225,10 @@ fix. D4 is a standing guard.
 
 ## Work items
 
-- **WI-1** (already done, reference only) — `EX-1b` property in
-  `rem_equal-penalties-in-an-exclusion-group-both-deducted.md` pins the
-  conjunctive behaviour with `Classify` visibility. No new work; cited as the
-  evidence for D1.
+- **WI-1** (already done, reference only) — *dated correction 2026-10-28: the
+  `EX-1b` property this item cites was deleted by commit `4c1eb602`; the
+  conjunctive behaviour and `Classify` visibility are now pinned by this
+  story's own WI-4 tests.* No new work; cited as the evidence for D1.
 - **WI-2** `fai-rules` ruling on D1: confirm against F3K.4.3, F3J.2.4 c and
   F3F.1.10 whether the rules require a group to always deduct its largest
   contribution, or whether conjunctive suppression across groups is the intended
@@ -280,6 +287,8 @@ is dominated in another group deducts 0", which is this story's Option A).
 - The boundary stays pinned by `EX-1b` and the new example tests (WI-4) so any
   future change is visible. D2/D3 (a rule change) are moot; D4 (standing
   guard) still applies.
+  *Dated correction 2026-10-28: the `EX-1b` pin was deleted by commit
+  `4c1eb602` — the pin is WI-4's example tests alone.*
 
 ## Audit (2026-10-28)
 
@@ -368,7 +377,7 @@ against the existing engine surface:
 |---|---|---|
 | Aggregate stage | `PenaltyEngine.ApplyAggregatePenalties(decimal rawScore, ImmutableArray<RecordedPenalty> penalties, ImmutableArray<PenaltyDefinition> definitions)` → aggregate result with `.Deduction` | `src/Soarscore.Domain/Scoring/PenaltyEngine.cs` |
 | Raw stage | `PenaltyEngine.ApplyRawPenalties(TaskResult result, ImmutableArray<RecordedPenalty> penalties, ImmutableArray<PenaltyDefinition> definitions)` → `RawPenaltyApplication` with `.Result` | same |
-| Recorded input | `RecordedPenalty(string InfractionType, int? FlightSequence, int OccurrenceCount)` | `src/Soarscore.Domain/Shared.cs` |
+| Recorded input | `RecordedPenalty(string InfractionType, int? FlightSequence, int OccurrenceCount)` | `src/Soarscore.Domain/Scoring/ScoringResultTypes.cs` |
 | Class model | `PenaltyDefinition { InfractionType, Accrual, ExclusionGroups, Effects }` | `src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs` |
 
 `PenaltyEngine.ResolveExclusion` stays `internal` — the tests exercise it only
@@ -448,3 +457,10 @@ Non-mutation attempts recorded for the record:
 QA: GAPS (0) — every named invariant (CD-1…CD-5) is pinned by at least one
 mutation that fails on its assertion; both property tests are caught by M1 and
 M5.
+
+## Green phase (2026-10-28)
+
+Commit `3ba5baa` is **empty by design**: this is a coverage story (Option A —
+the behaviour already exists), so the red-phase tests passed against the
+unmutated engine with no `src/` change to make. Recorded here so the phase
+history reads as intentional, not as a missed step.
