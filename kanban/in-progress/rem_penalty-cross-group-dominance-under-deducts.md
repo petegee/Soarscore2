@@ -1,6 +1,6 @@
 # Story — A group deducts less than its largest contribution when its winner loses another group
 
-**Raised:** 2026-10-27 (discovered during architect audit of
+**Started:** 2026-10-28 · **Raised:** 2026-10-27 (discovered during architect audit of
 `kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`
 at D4) · **Refined:** 2026-10-28
 
