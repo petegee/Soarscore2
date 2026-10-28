@@ -17,7 +17,7 @@ public class FlightInterpreterTests
     // ------------------------------------------------------ F3B Task A
 
     [Fact]
-    public void F3B_TaskA_601s_with_landing_scores_599()
+    public void F3B_TaskA_601s_with_landing_scores_699()
     {
         // F3B Task A: flightTime=601, landedInDefinedArea=true → flight points = 599
         // (600×1 + 1×(−1)). Landing bonus: flightTime > 630 so it's forfeit.

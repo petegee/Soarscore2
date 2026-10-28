@@ -881,4 +881,145 @@ public class ScoreTaskRoundHandlerTests
         oldRow.RawScore.Should().Be(600m);
         oldRow.PreNormalisationScore.Should().Be(600m);
     }
+
+    // -------------------------------------------------------------- refusals
+    // rem_scoring-test-coverage-gaps.md WI-1. A query naming a coordinate the
+    // drawn schedule does not hold refuses instead of silently returning an
+    // empty result set — an empty list would read to the Scorer as "no one
+    // flew", which is exactly the mistake the refusal prevents.
+    //
+    // taskNotDeclared is defence-in-depth (owner decision 2): the draw refuses
+    // a task code outside the phase catalogue and the adopted definition never
+    // changes, so no decide function can emit a task-round whose TaskRef the
+    // definition does not declare. The branch is reachable only by folding a
+    // fabricated PhaseDrawn, and it is deliberately not asserted at API level.
+
+    [Fact]
+    public async Task A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, _) = SeedScoredGroup(store, entryQuery, NormalisedDefinition(), 600m, 500m);
+
+        var result = await new ScoreTaskRoundHandler(store, entryQuery).HandleAsync(
+            new ScoreTaskRound(competitionId, PhaseOrdinal: 5, RoundOrdinal, TaskRoundOrdinal, GroupRef: null),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("scoreTaskRound.taskRoundNotFound");
+        result.Message.Should().Contain("5");
+    }
+
+    [Fact]
+    public async Task A_round_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, _) = SeedScoredGroup(store, entryQuery, NormalisedDefinition(), 600m, 500m);
+
+        var result = await new ScoreTaskRoundHandler(store, entryQuery).HandleAsync(
+            new ScoreTaskRound(competitionId, PhaseOrdinal, RoundOrdinal: 9, TaskRoundOrdinal, GroupRef: null),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("scoreTaskRound.taskRoundNotFound");
+        result.Message.Should().Contain("ordinal 9");
+    }
+
+    [Fact]
+    public async Task A_task_round_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, _) = SeedScoredGroup(store, entryQuery, NormalisedDefinition(), 600m, 500m);
+
+        var result = await new ScoreTaskRoundHandler(store, entryQuery).HandleAsync(
+            new ScoreTaskRound(competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal: 7, GroupRef: null),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("scoreTaskRound.taskRoundNotFound");
+        result.Message.Should().Contain("ordinal 7");
+    }
+
+    [Fact]
+    public async Task A_group_ref_that_is_not_in_the_task_round_refuses_groupNotFound()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, _) = SeedScoredGroup(store, entryQuery, NormalisedDefinition(), 600m, 500m);
+
+        var result = await new ScoreTaskRoundHandler(store, entryQuery).HandleAsync(
+            new ScoreTaskRound(competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, GroupId.New()),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("scoreTaskRound.groupNotFound");
+    }
+
+    [Fact]
+    public async Task A_task_round_referencing_an_undeclared_task_refuses_taskNotDeclared()
+    {
+        // Defence-in-depth: a fabricated PhaseDrawn is the only way to reach
+        // the branch, because the draw itself refuses undeclared task codes.
+        // Pinned anyway so a future refactor cannot turn the guard into a
+        // silent success (a success would read as "no one flew").
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var competitionId = SeedUndeclaredTaskRound(store);
+
+        var result = await new ScoreTaskRoundHandler(store, entryQuery).HandleAsync(
+            new ScoreTaskRound(competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, GroupRef: null),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("scoreTaskRound.taskNotDeclared");
+        result.Message.Should().Contain("'D'");
+    }
+
+    /// <summary>Folds a CompetitionCreated followed by a hand-built PhaseDrawn
+    /// whose task-round references task "D" — undeclared by the adopted
+    /// definition (task "A" only). Every other field is exactly the shape the
+    /// real DrawPhase decide emits, so the fold records it like any draw.</summary>
+    private static CompetitionId SeedUndeclaredTaskRound(FakeEventStore store)
+    {
+        var definition = NormalisedDefinition();
+        var adoptedRules = new AdoptedRules
+        {
+            Definition = definition,
+            SourceClassId = "content-hash-synthetic",
+            SourceVersion = definition.Version,
+            AdoptedAt = Now,
+        };
+
+        var competitionId = CompetitionId.New();
+        var created = new CompetitionCreated(
+            competitionId, "Undeclared Task Ref Comp", "Nowhere",
+            new DateOnly(2026, 8, 27), new DateOnly(2026, 8, 28),
+            "1.0.0", adoptedRules, Now);
+
+        var fabricated = new PhaseDrawn(
+            PhaseOrdinal: 0,
+            PhaseType.Preliminary,
+            new Draw { CreatedAt = Now, Status = "accepted" },
+            [new Round
+            {
+                Ordinal = RoundOrdinal,
+                TaskRounds = [new TaskRound
+                {
+                    Ordinal = TaskRoundOrdinal,
+                    State = Soarscore.Domain.Competitions.TaskRoundState.Drawn,
+                    TaskRef = "D",
+                    Groups = [new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [] }],
+                }],
+            }],
+            At: Now);
+
+        store.AppendAsync(
+            competitionId.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [created, fabricated], TestContext.Current.CancellationToken)
+            .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+
+        return competitionId;
+    }
 }
