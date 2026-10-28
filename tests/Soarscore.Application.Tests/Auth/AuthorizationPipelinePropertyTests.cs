@@ -102,13 +102,49 @@ public class AuthorizationPipelinePropertyTests
                     outcome.Message.Should().NotBeNullOrEmpty($"{type.Name} × {StateNames[state]}: Deny carries a message");
                 }
 
-                if (state == Anonymous)
-                {
-                    outcome.Allowed.Should().BeFalse(
-                        $"{type.Name}: an anonymous principal must be denied — auditability-critical arm");
-                }
+                // ss_auth_test_coverage_gaps WI-1/I1: the exact verdict per
+                // (MessageType, principal state) cell — the §Per-command policy
+                // table is the oracle, so flipping any row from OrganiserPolicy
+                // to AuthenticatedPolicy (or the reverse) fails here, not just
+                // the companion unit test.
+                outcome.Allowed.Should().Be(
+                    ExpectedVerdictFor(state, type),
+                    $"{type.Name} × {StateNames[state]}: the documented policy table is the oracle");
             }
         });
+    }
+
+    /// <summary>
+    /// The documented §Per-command policy table (DocumentedPolicyTable — the
+    /// same oracle the mapping test reads), translated into the verdict each
+    /// principal state must see. The property reads the DOCUMENTED kind,
+    /// never the runtime table, so a flipped row fails the property and the
+    /// unit test from opposite sides (WI-1/I1).
+    /// </summary>
+    private static bool ExpectedVerdictFor(int state, Type message)
+    {
+        return DocumentedPolicyTable.Expected[message] switch
+        {
+            // O rows pass only for organiser (or system actor) — a flip to
+            // AuthenticatedPolicy would allow any signed-in caller, which is
+            // the privilege escalation the property exists to catch.
+            "O" => state == Organiser || state == SystemActor,
+            // A rows pass for any authenticated principal.
+            "A" => state != Anonymous,
+            // S rows pass for organiser (or system actor); the dummy's person
+            // id is random, so the self-arm never matches the generated
+            // principal's id.
+            "S" => state == Organiser || state == SystemActor,
+            // K rows (contact details) pass for organiser (or system actor);
+            // the seeded policy's mode drives the rest.
+            "K" => state == Organiser || state == SystemActor,
+            // C rows resolve through the seeded capture policy: organiser /
+            // system pass OrganisersOnly; the allow-listed principal is named
+            // in the seeded AllowList; the unlinked and competitor states are
+            // denied (the competitor is not on the list).
+            "C" => state == Organiser || state == SystemActor || state == AllowListed,
+            _ => false,
+        };
     }
 
     [Fact]
@@ -123,23 +159,32 @@ public class AuthorizationPipelinePropertyTests
         var allowed = new FakeCurrentUser(IsAuthenticated: true, PersonId: ListOwner, Provider: "mock", Subject: "allow");
         var denied = new FakeCurrentUser(IsAuthenticated: true, PersonId: PersonId.New(), HeldRoles: [PersonRole.Competitor]);
 
-        var capturedDataState =
-            from noiseCount in Gen.Int[0, 20]
-            from phase in Gen.Int[0, 3]
+        // ss_auth_test_coverage_gaps WI-3/I2: the noise rows' coordinates are
+        // generated independently of the target's, so a mutant that denies a
+        // capture because another entry sits in a later round cannot survive —
+        // the previous generator pinned every noise row to (phase 0, round 1,
+        // task round 1) and the target's coordinates alone moved.
+        var noiseRow =
+            from phase in Gen.Int[0, 2]
             from round in Gen.Int[1, 5]
             from taskRound in Gen.Int[1, 5]
-            select (Noise: Enumerable.Range(0, noiseCount).Select(_ => EntryId.New()).ToArray(),
-                Phase: phase, Round: round, TaskRound: taskRound);
+            select (Phase: phase, Round: round, TaskRound: taskRound);
+        var capturedDataState =
+            from noise in noiseRow.Array[0, 20]
+            from targetPhase in Gen.Int[0, 2]
+            from targetRound in Gen.Int[1, 5]
+            from targetTaskRound in Gen.Int[1, 5]
+            select (Noise: noise, TargetPhase: targetPhase, TargetRound: targetRound, TargetTaskRound: targetTaskRound);
 
         capturedDataState.Sample(state =>
         {
             var target = new EntrySummary(
-                knownEntry, Competition, state.Phase, state.Round, state.TaskRound,
+                knownEntry, Competition, state.TargetPhase, state.TargetRound, state.TargetTaskRound,
                 GroupId.New(), CompetitorId.New(), ReflightRole.Original);
 
             var noiseRows = state.Noise
-                .Select(id => new EntrySummary(
-                    id, Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
+                .Select(noise => new EntrySummary(
+                    EntryId.New(), Competition, noise.Phase, noise.Round, noise.TaskRound,
                     GroupId.New(), CompetitorId.New(), ReflightRole.Original))
                 .ToArray();
 
@@ -202,26 +247,35 @@ public class AuthorizationPipelinePropertyTests
         var allowed = new FakeCurrentUser(IsAuthenticated: true, PersonId: owner, Provider: "mock", Subject: "owner");
         var denied = new FakeCurrentUser(IsAuthenticated: true, PersonId: PersonId.New(), HeldRoles: [PersonRole.Competitor]);
 
-        var capturedDataState =
-            from noiseCount in Gen.Int[0, 20]
-            from phase in Gen.Int[0, 3]
+        // ss_auth_test_coverage_gaps WI-3/I3: the competitor-mode property's
+        // noise rows get independently generated coordinates too — the pinned
+        // (0, 1, 1) noise never exercised the later-round path this invariant
+        // is about.
+        var noiseRow =
+            from phase in Gen.Int[0, 2]
             from round in Gen.Int[1, 5]
             from taskRound in Gen.Int[1, 5]
+            select (Phase: phase, Round: round, TaskRound: taskRound);
+        var capturedDataState =
+            from noise in noiseRow.Array[0, 20]
+            from targetPhase in Gen.Int[0, 2]
+            from targetRound in Gen.Int[1, 5]
+            from targetTaskRound in Gen.Int[1, 5]
             from role in Gen.Int[0, 2]
-            select (Noise: Enumerable.Range(0, noiseCount).Select(_ => EntryId.New()).ToArray(),
-                Phase: phase, Round: round, TaskRound: taskRound, Role: (ReflightRole)role);
+            select (Noise: noise, TargetPhase: targetPhase, TargetRound: targetRound, TargetTaskRound: targetTaskRound,
+                Role: (ReflightRole)role);
 
         foreach (var mode in new[] { CapturePolicyMode.CompetitorsOnly, CapturePolicyMode.OwnEntryOnly })
         {
             capturedDataState.Sample(state =>
             {
                 var target = new EntrySummary(
-                    knownEntry, Competition, state.Phase, state.Round, state.TaskRound,
+                    knownEntry, Competition, state.TargetPhase, state.TargetRound, state.TargetTaskRound,
                     GroupId.New(), ownCompetitor, state.Role);
 
                 var noiseRows = state.Noise
-                    .Select(id => new EntrySummary(
-                        id, Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
+                    .Select(noise => new EntrySummary(
+                        EntryId.New(), Competition, noise.Phase, noise.Round, noise.TaskRound,
                         GroupId.New(), CompetitorId.New(), ReflightRole.Original))
                     .ToArray();
 

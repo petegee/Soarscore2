@@ -8,15 +8,18 @@
 using AwesomeAssertions;
 using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
+using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.People;
+using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
 using HttpStatusCode = System.Net.HttpStatusCode;
 
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class RolesSteps
+public sealed class RolesSteps(CapturePolicyState capturePolicyState)
 {
+    private readonly CapturePolicyState capturePolicyState = capturePolicyState;
     private readonly Dictionary<AuthPersona, PersonId> personIds = [];
     private HttpResponseMessage? response;
 
@@ -98,6 +101,52 @@ public sealed class RolesSteps
     [When("^Tama reads /people$")]
     public async Task WhenTamaReadsPeople() =>
         this.response = await AuthApi.GetAsync(TestJwt.ForPerson(AuthActors.Competitor), new Uri("/people", UriKind.RelativeOrAbsolute));
+
+    // ss_auth_test_coverage_gaps WI-2 — the negative arms for the remaining
+    // organiser-only rows. Each sends the real command shape with Tama's
+    // competitor token: the pipeline denies before any handler runs, so the
+    // request bodies only need to be well-formed enough to bind.
+
+    [When("^Tama attempts to bind an identity to FieldRig$")]
+    public async Task WhenTamaAttemptsToBindAnIdentityToFieldRig()
+    {
+        var personId = await PersonIdOfAsync(AuthActors.Unlinked);
+        this.response = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Competitor), "/bind-identity",
+            new BindIdentity(personId, "auth0", $"tama-case-gap-{Guid.NewGuid():N}"));
+    }
+
+    [When("^Tama attempts to revoke FieldRig's Competitor role$")]
+    public async Task WhenTamaAttemptsToRevokeFieldRigsCompetitorRole()
+    {
+        var personId = await PersonIdOfAsync(AuthActors.Unlinked);
+        this.response = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Competitor), "/revoke-role",
+            new RevokeRole(personId, PersonRole.Competitor));
+    }
+
+    [When("^Tama attempts to configure capture policy$")]
+    public async Task WhenTamaAttemptsToConfigureCapturePolicy()
+    {
+        // The F5J Background (CapturePolicySteps' Given) seeds the state the
+        // organiser-only ConfigureCapturePolicy row guards; the refusal is the
+        // pipeline's, before the handler sees the body.
+        this.response = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Competitor), "/configure-capture-policy",
+            new ConfigureCapturePolicy(
+                this.capturePolicyState.CompetitionId, new CapturePolicy(CapturePolicyMode.OrganisersOnly, [])));
+    }
+
+    [When("^Tama attempts to create a competition$")]
+    public async Task WhenTamaAttemptsToCreateACompetition()
+    {
+        const string contentHash = "0000000000000000000000000000000000000000000000000000000000000000";
+        this.response = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Competitor), "/create-competition",
+            new CreateCompetition(
+                $"Case Gap {Guid.NewGuid():N}", "Taupo",
+                new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
+    }
 
     [When("^FieldRig renames herself$")]
     public async Task WhenFieldRigRenamesHerself() => await RenameRigAsync();

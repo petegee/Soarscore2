@@ -527,4 +527,34 @@ public class CapturePolicyPolicyTests
         outcome.Allowed.Should().BeFalse();
         outcome.Code.Should().Be("auth.policyMissing");
     }
+
+    // ---- Round-state blindness: the target's round never gates ---------------
+
+    // ss_auth_test_coverage_gaps WI-3 (invariant I2's unit twin): the decision
+    // reads configuration and the principal, never round state. The target
+    // sits in round 5 while the only other index row sits in round 1 — a
+    // mutant that denies a capture because `target.RoundOrdinal > 1` (or
+    // because any other entry sits in a later round) fails here.
+    [Fact]
+    public async Task A_capture_on_an_entry_in_a_later_round_than_the_noise_is_allowed()
+    {
+        var allowed = new FakeCurrentUser(IsAuthenticated: true, PersonId: CompetitorPerson, Provider: "mock", Subject: "allow");
+        var target = new EntrySummary(
+            KnownEntry, Competition, PhaseOrdinal: 2, RoundOrdinal: 5, TaskRoundOrdinal: 5,
+            GroupId.New(), CompetitorId.New(), ReflightRole.Original);
+        var noise = new EntrySummary(
+            EntryId.New(), Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
+            GroupId.New(), CompetitorId.New(), ReflightRole.Original);
+
+        var competitions = WithPolicy(new CapturePolicy(CapturePolicyMode.AllowList, [CompetitorPerson]));
+        var entries = SeedIndex(target, noise);
+
+        var outcome = await Policy.AuthorizeAsync(
+            CaptureCommand(KnownEntry), allowed,
+            ServicesWith(competitions, entries),
+            TestContext.Current.CancellationToken);
+
+        outcome.Allowed.Should().BeTrue(
+            "the allow-list names this principal and round state is not a policy input (NFR-4)");
+    }
 }

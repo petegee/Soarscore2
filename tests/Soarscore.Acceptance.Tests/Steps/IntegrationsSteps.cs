@@ -12,8 +12,11 @@ using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
+using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
+using Xunit;
+using HttpStatusCode = System.Net.HttpStatusCode;
 
 namespace Soarscore.Acceptance.Tests.Steps;
 
@@ -83,6 +86,60 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
         view.PersonId.Should().BeNull("the machine is nobody until an organiser binds it");
         view.Roles.Should().BeEmpty();
         view.Name.Should().Be(this.machineClientId);
+    }
+
+    // ss_auth_test_coverage_gaps WI-5 — the D4 read half. Every read is the
+    // machine token against a real Authenticated-mapped query: 200 with the
+    // competition's data, never 403. The roster asserts its payload (two
+    // registered competitors); the other reads assert a non-empty body.
+
+    [When("^the machine client reads the competition$")]
+    public async Task WhenTheMachineClientReadsTheCompetition() =>
+        this.state.LastResponse = await AuthApi.GetAsync(
+            TestJwt.ForMachine(), new Uri($"/competition?id={this.state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
+
+    [Then("^the machine reads the competition$")]
+    public async Task ThenTheMachineReadsTheCompetition() =>
+        await ThenTheMachineReadsDataAsync("the competition");
+
+    [When("^the machine client reads the competition roster$")]
+    public async Task WhenTheMachineClientReadsTheCompetitionRoster() =>
+        this.state.LastResponse = await AuthApi.GetAsync(
+            TestJwt.ForMachine(), new Uri($"/competition-roster?competitionRef={this.state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
+
+    [Then("^the machine reads the roster$")]
+    public async Task ThenTheMachineReadsTheRoster()
+    {
+        this.state.LastResponse!.EnsureSuccessStatusCode();
+        var view = await AuthApi.ReadAsync<CompetitionRosterView>(this.state.LastResponse);
+
+        view.CompetitionRef.Should().Be(this.state.CompetitionId);
+        view.Entries.Should().NotBeEmpty("the Background registered two competitors — the roster carries them");
+    }
+
+    [When("^the machine client reads the draw matrix$")]
+    public async Task WhenTheMachineClientReadsTheDrawMatrix() =>
+        this.state.LastResponse = await AuthApi.GetAsync(
+            TestJwt.ForMachine(), new Uri($"/draw-matrix?competitionRef={this.state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
+
+    [Then("^the machine reads the draw matrix$")]
+    public async Task ThenTheMachineReadsTheDrawMatrix() =>
+        await ThenTheMachineReadsDataAsync("the draw matrix");
+
+    [When("^the machine client reads a task-round recording$")]
+    public async Task WhenTheMachineClientReadsATaskRoundRecording() =>
+        this.state.LastResponse = await AuthApi.GetAsync(
+            TestJwt.ForMachine(),
+            new Uri($"/task-round-recording?competitionRef={this.state.CompetitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
+
+    [Then("^the machine reads the task-round recording$")]
+    public async Task ThenTheMachineReadsTheTaskRoundRecording() =>
+        await ThenTheMachineReadsDataAsync("the task-round recording");
+
+    private async Task ThenTheMachineReadsDataAsync(string what)
+    {
+        this.state.LastResponse!.StatusCode.Should().Be(HttpStatusCode.OK, $"the machine actor is authenticated — {what} is a D4 Authenticated query, not 403");
+        (await this.state.LastResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Should().NotBeEmpty($"{what} returns data");
     }
 
     private sealed record WhoAmIView(bool IsAuthenticated, PersonId? PersonId, IReadOnlyList<PersonRole> Roles, string? Name);

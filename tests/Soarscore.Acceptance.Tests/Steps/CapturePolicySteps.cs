@@ -288,5 +288,27 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             .Which.Value.Number.Should().Be(secondSequence);
     }
 
+    // ss_auth_test_coverage_gaps WI-4 — the round-state steps. Closing,
+    // annulling and reopening are organiser rulings on the task-round; none
+    // of them may gate a capture (NFR-4). Reopen requires a Complete round,
+    // so the reopened scenario closes first.
+
+    [When(@"^Pete closes round (\d+)$")]
+    public async Task WhenPeteClosesRound(int roundOrdinal) =>
+        (await AuthApi.PostAsync(Pete, "/complete-task-round",
+            new CompleteTaskRound(this.state.CompetitionId, 0, roundOrdinal, 1))).EnsureSuccessStatusCode();
+
+    [When(@"^Pete annuls round (\d+)$")]
+    public async Task WhenPeteAnnulsRound(int roundOrdinal) =>
+        (await AuthApi.PostAsync(Pete, "/annul-task-round",
+            new AnnulTaskRound(this.state.CompetitionId, 0, roundOrdinal, 1, "The winch failed part-way through the group")))
+            .EnsureSuccessStatusCode();
+
+    [When(@"^Pete reopens round (\d+)$")]
+    public async Task WhenPeteReopensRound(int roundOrdinal) =>
+        (await AuthApi.PostAsync(Pete, "/reopen-task-round",
+            new ReopenTaskRound(this.state.CompetitionId, 0, roundOrdinal, 1, "A late score arrived from the timing sheet")))
+            .EnsureSuccessStatusCode();
+
     internal sealed record LinkSignInView(PersonId PersonId);
 }
