@@ -78,7 +78,7 @@ consequence of the group model* is the decision this story exists to take (D1).
   `safetyPlaneCrossing` (PerOccurrence, 100, group `safetyMax`),
   `safetyAreaObjectContact` (100, group `contact`), and
   `safetyAreaPersonContact` (1000, groups `contact` + `safetyMax`). The cap
-  story (`kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md`) may change the
+  story (`kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md`) may change the
   crossings' accrued value; if it lands, re-check the worked example's numbers.
 - Rule text: F3K.4.3 ("only the highest applies", `docs/rules/f3k.md:57-59`),
   F3J.2.4 c (`docs/rules/f3j.md`), F3F.1.10 (source doc
@@ -100,7 +100,7 @@ consequence of the group model* is the decision this story exists to take (D1).
 | Glossary "Penalty" | Penalty records the infraction; cost and application defined by class rules | ✅ No new concept; "exclusion group" is already the class's term for competing penalties |
 | `deferred-decisions.md` (Annulments and penalties) | No conflicting settled decision | ✅ Clean (searched "exclusion", "dominance", "conjunctive") |
 | `kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — suppression runs over whatever accrued set it receives |
-| `kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md` | Cap may change crossings' accrued value | ⚠️ Interacts — re-verify the worked example if the cap lands first |
+| `kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md` | Cap may change crossings' accrued value | ⚠️ Interacts — re-verify the worked example if the cap lands first |
 
 **No new domain concept needed** — "exclusion group", "suppression" and
 "contribution" are already in the model and glossary. If the owner approves a

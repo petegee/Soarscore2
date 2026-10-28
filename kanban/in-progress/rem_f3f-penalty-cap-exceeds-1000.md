@@ -6,6 +6,8 @@ base 0b04bb9 — residual risk)
 
 **Refined:** 2026-10-28
 
+**Started:** 2026-10-28
+
 ## What
 
 `F3F.1.10` caps the total deduction at 1000: "only 1000 points will be
