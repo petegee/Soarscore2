@@ -303,4 +303,94 @@ rules, LADR-0001…0004 and the aggregate boundaries:
 - **Aggregate boundaries — clean.** No new aggregate, event or glossary
   concept; "exclusion group" and "suppression" already exist in the model. No
   house-rule-7 reconciliation needed.
-- **Contract step — identifiable.** See **
+- **Contract step — identifiable.** See **## Contract (2026-10-28)** below:
+  the test surface is the existing engine API; no public command, query, event
+  or handler changes.
+
+AUDIT: CLEAN
+
+### Product owner (audit mode)
+
+- **Premises (kanban rule 8) — 2 problems, both mechanical, corrected above
+  with dated notes (2026-10-28):**
+  1. The `EX-1b` property the story cites as the existing pin
+     (`EX1b_OverlappingGroups_conjunctive_max_rule` +
+     `EX1b_Classify_ties_and_overlapping_group_boundary_are_produced_by_the_generator`)
+     **no longer exists** — the per-flight-attempt story
+     (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`,
+     commit `4c1eb602`) deleted the whole `TieFixDefinitions`/`Classify` block
+     from `PenaltyEnginePropertyTests.cs` and nothing replaced it. What pins
+     the rule today is single-group only
+     (`Exclusion_group_only_largest_survives`, `PenaltyEngineTests.cs:119`,
+     and its raw-stage variant `:318`); no overlapping-group property or
+     boundary-shape visibility exists. Correction: WI-4 re-creates the pin
+     from scratch — the conjunctive rule itself (CD-3) and both boundary
+     shapes (CD-1, CD-2), plus stage parity (CD-4) and order independence
+     (CD-5) on the boundary cases. The owner's D1 decision is unaffected in
+     substance: the boundary is pinned by the new tests alone.
+  2. Line/path drift: `ResolveExclusion` is now `PenaltyEngine.cs:288-371`
+     (was 247-312), called at `:97` and `:174` (was `:88`/`:170`);
+     `CheckExclusionGroupsAreDeductOnly` now lives in
+     `src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs:462`
+     (the story cited `Domain/PublishedClassDefinition/ClassDefinitionValidation.cs:456-479`
+     — the check moved to the Application layer);
+     `PenaltyDefinition.ExclusionGroups` is `ClassDefinition.cs:100` (an
+     `ImmutableArray<string>`); the F3F seed's three safety definitions are at
+     `SeedF3F.cs:116-129` (content unchanged — crossings 100 each, so the
+     worked example's numbers stand). Rule text verified: `F3K.4.3` at
+     `docs/rules/f3k.md:57-59`, `F3J.2.4 c` at `docs/rules/f3j.md:69`, and the
+     F3F source doc at `docs/rules/source-docs/f3-soaring-2025.md:722-740`.
+- **Scope — clean.** The live work items (WI-4 tests, WI-7 replay re-run)
+  trace to the What/Why; WI-5 and WI-6 are moot under Option A as decided
+  (recorded in the owner decision above). Nothing is scope creep.
+- **Conflicts — clean.** No conflict with `docs/users.md` (§2/§3/§4 as the
+  story cites), the NFRs, `docs/rules/` (the rules are per-group and say
+  nothing about cross-group behaviour), the glossary (no new concept), or
+  `kanban/deferred-decisions.md` (nothing settled on exclusion-group
+  suppression).
+- **Test plan — testable.** CD-1…CD-5 are each expressible as an example or
+  property test against the engine's deduction totals and raw-stage results;
+  the boundary-shape generator visibility is expressible as a test-side
+  classification over recorded sets (the story's `Classify` machinery was
+  deleted with EX-1b, so WI-4 rebuilds it). The test-first call ("no on the
+  Option A path") is justified — this is a coverage story; the red phase
+  proves non-vacuity by mutation instead.
+
+AUDIT: PROBLEMS (2) — both mechanical premise-drift corrections, applied with
+dated notes; no new owner decision beyond D1 is required.
+
+## Contract (2026-10-28)
+
+Test-only story (Option A). No production code changes. The tests are written
+against the existing engine surface:
+
+| Surface | Signature | Where |
+|---|---|---|
+| Aggregate stage | `PenaltyEngine.ApplyAggregatePenalties(decimal rawScore, ImmutableArray<RecordedPenalty> penalties, ImmutableArray<PenaltyDefinition> definitions)` → aggregate result with `.Deduction` | `src/Soarscore.Domain/Scoring/PenaltyEngine.cs` |
+| Raw stage | `PenaltyEngine.ApplyRawPenalties(TaskResult result, ImmutableArray<RecordedPenalty> penalties, ImmutableArray<PenaltyDefinition> definitions)` → `RawPenaltyApplication` with `.Result` | same |
+| Recorded input | `RecordedPenalty(string InfractionType, int? FlightSequence, int OccurrenceCount)` | `src/Soarscore.Domain/Shared.cs` |
+| Class model | `PenaltyDefinition { InfractionType, Accrual, ExclusionGroups, Effects }` | `src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs` |
+
+`PenaltyEngine.ResolveExclusion` stays `internal` — the tests exercise it only
+through the two public entry points above, whose deduction totals fully
+determine the surviving set.
+
+New tests (WI-4), all asserting existing behaviour (no src change expected):
+
+- `PenaltyEngineTests.cs` — CD-1
+  `Strictly_dominated_definition_is_suppressed_from_all_groups_leaving_its_other_group_at_zero`
+  (the worked example: X=100, Y=100, Z=500; groups A={X,Y}, B={X,Y,Z};
+  deduction 500 — group A's largest contribution lost); CD-2
+  `Tie_induced_group_hole_deducts_zero_despite_its_largest_contribution`
+  (tieGroup + overlapGroup geometry; the holed group's 300 is explicitly
+  absent from the total); CD-3
+  `Conjunctive_rule_member_must_win_every_group_or_is_suppressed_everywhere`
+  (both directions: suppressed-from-both, and the declaration-order tie-break
+  direction); CD-4 `Raw_and_aggregate_stages_agree_on_the_boundary_cases`;
+  CD-5 `Boundary_case_deduction_is_invariant_under_recording_order`.
+- `PenaltyEnginePropertyTests.cs` — a test-side classifier over recorded sets
+  (`StrictlyDominatedHole`, `TieInducedHole`, `OverlappingGroupBoundary`,
+  `None`) over a boundary-capable vocabulary; one sampled property asserting
+  every classified case matches an independently re-derived deduction oracle,
+  and one deterministic fact pinning the classifier's labels on hand-built
+  boundary cases (no sampling flake — mirrors the tie-fix story's final fix).
