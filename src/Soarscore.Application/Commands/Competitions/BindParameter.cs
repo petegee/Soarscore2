@@ -3,7 +3,7 @@
 // cross-aggregate read, the class definition is already sitting in
 // AdoptedRules. The one addition over that template: `By` is validated here,
 // not in Competition.BindParameter, because the trust model has no auth
-// (CLAUDE.md: club tool, no sign-off, the event log is the audit trail) — By
+// (AGENTS.md: club tool, no sign-off, the event log is the audit trail) — By
 // is a self-declared CD name, an audit breadcrumb rather than an
 // authorisation claim, so its only handler-level obligation is "non-empty",
 // checked before the decide function runs.

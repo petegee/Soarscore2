@@ -28,9 +28,10 @@
 // kanban/completed/multi-backend-deployment.md WI-7: which store backs the
 // run is now chosen by the SOARSCORE_TEST_STORE environment variable —
 // `postgres` (the default, so an existing invocation behaves exactly as before)
-// or `sqlite`. CLAUDE.md's testing approach says the BDD suite is what covers a
-// real user-facing workflow end to end, so a support claim for a backend that
-// has not run these scenarios is unbacked; CI runs the suite once per store.
+// or `sqlite`. AGENTS.md's rule that a backend is proven by the BDD suite
+// passing on it says the BDD suite is what covers a real user-facing workflow
+// end to end, so a support claim for a backend that has not run these scenarios
+// is unbacked; CI runs the suite once per store.
 //
 // This is a per-RUN switch, not a per-class one, and that is forced rather than
 // chosen: everything here hangs off Reqnroll's [BeforeTestRun], which fires once

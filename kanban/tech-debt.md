@@ -136,9 +136,9 @@ the discharging story and git history are the record.
   deliberate, because roles fold as a JSON array and counting store-side would
   ask each backend to translate JSON-collection containment (the per-store
   divergence the in-memory pattern exists to avoid, per the adapter's doc
-  comment). Club-scale fine (≤ 20 pilots, a race-tolerant UX guard, not a hot
-  path); revisit if the people population grows past club scale or the count
-  ever leaves the RevokeRole path.
+  comment). Fine at club scale (≤ 65 pilots per competition, a race-tolerant UX
+  guard, not a hot path); revisit if the people population grows past club scale
+  or the count ever leaves the RevokeRole path.
 - [ ] `CorsPreflightSmokeTests` fail on a clean worktree. Found while running
   the acceptance suite for `kanban/completed/add-recorded-predicate.md`
   (2026-09-22): both `CorsPreflightSmokeTests` cases fail at HEAD with the

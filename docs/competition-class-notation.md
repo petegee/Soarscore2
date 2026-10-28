@@ -899,7 +899,7 @@ predicates. It stays statically validatable at adoption.
   of slack is an accepted deviation, not an oversight.
 - **No discipline vocabulary.** Grep every definition in `tools/Soarscore.SeedData/` for
   `landing`, `height`, `motor`, `lap` and every hit is a *metric name* or a
-  *comment* — never a keyword. That is the CLAUDE.md test, mechanised, and it
+  *comment* — never a keyword. That is the AGENTS.md test, mechanised, and it
   still holds across a second rulebook.
 - **Tie-breaking, now written (F15 resolved).** The former hole is closed by
   the `tiebreak` phase block (§4): F3B's additional full round, F3K/F5K's best
@@ -1603,7 +1603,7 @@ contain, so the multiplicity was wrong rather than the classes.
 - **Class M has two scoring modes.** `NZ.7.4(h)` defines an NDC format: four
   rounds, "the sum of the four rounds **raw** scores", no normalisation. Same
   class, different pipeline. Written as a second definition (`81-nz-m-ndc`),
-  which is additive and consistent with the law in `CLAUDE.md` — but it does
+  which is additive and consistent with the law in `AGENTS.md` — but it does
   mean "competition class" and "class in the rulebook" are not one-to-one, and
   nothing in the model records that the two are related.
 - **`NZ.4.17(c)`'s zero is discretionary.** A launch exceeding the designated

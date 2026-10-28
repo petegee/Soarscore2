@@ -124,7 +124,7 @@ A handful of rules are true of *every* competition class and so are owned by the
 core rather than written into a Competition Class definition. Each one below was
 reached by trying to express an FAI rule as class data and concluding it did not
 belong there. This list is deliberately short: anything that varies between
-classes is class data by the law in `CLAUDE.md`, and an entry here must be
+classes is class data by the law in `AGENTS.md`, and an entry here must be
 defensible as universal, not merely as convenient.
 
 **A field smaller than a task's `minPerGroup` flies as one group.**

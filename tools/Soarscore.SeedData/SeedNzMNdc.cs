@@ -9,7 +9,7 @@
 // rounds RAW scores", with no normalisation at all.
 //
 // That is a different pipeline, not a different number, so it is a different
-// CompetitionClass. Additive, and consistent with the law in CLAUDE.md. The cost
+// CompetitionClass. Additive, and consistent with the law in AGENTS.md. The cost
 // is recorded in notation §12: nothing in the model says these two definitions
 // are one class in the rulebook.
 //

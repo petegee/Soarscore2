@@ -478,8 +478,8 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   fans out over the existing `RegisterCompetitor`.** **Decided 2026-10-17**
   (`kanban/completed/pilot-groups.md`, WI-9). One person, one command, with
   its own existence + duplicate checks intact: a bulk command would duplicate
-  that enforcement surface for one fewer round trip, at club scale (≤ 20
-  pilots) a handful of local requests. Reopen deliberately as
+  that enforcement surface for one fewer round trip, at club scale (≤ 65
+  pilots) tens of local requests. Reopen deliberately as
   `kanban/backlog/bulk-register-from-group.md` (which carries the
   all-or-nothing-vs-per-person design question) only if organisers feel the
   pain — never as a silent scope increase on the pilot-groups thread.
@@ -502,7 +502,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   It could not have been otherwise: deriving flight validity in the core system by
   comparing `LaunchAt` against the working-time window is exactly the class-specific
   leak `TimeWindow`'s doc comment (`src/Soarscore.Domain/Entries/Entry.cs:32-45`) and
-  CLAUDE.md's core architectural law forbid — the class model owns it as data, via
+  AGENTS.md's core architectural law forbid — the class model owns it as data, via
   `TaskDefinition.FlightValidWhen`. So the scoring-relevant fact about a launch is a
   `Measurement`, corrected by `MeasurementAmended` like any other, and a mistyped
   `LaunchAt` has no scoring consequence now or later.
@@ -518,7 +518,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   way a `Measurement` is (an amendment would have to rewrite history rather than append
   beside it, since the label *is* the address measurements are filed under). Today's
   remedy for a mislabel is annulling the Entry and starting a fresh one — a CD act,
-  proportionate to how rarely a scorer mislabels a launch at club scale (≤ 20 pilots,
+  proportionate to how rarely a scorer mislabels a launch at club scale (≤ 65 pilots,
   scorecard in hand). Reopen only if CDs hit it in practice.
 
 ## Annulments and penalties

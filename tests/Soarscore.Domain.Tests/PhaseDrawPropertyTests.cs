@@ -69,7 +69,7 @@ public class PhaseDrawPropertyTests
     // groups, or 4 rounds) pushes the *unordered*-partition count per round
     // into four figures, and raising either dimension by one more multiplies
     // the search depth on top of that. The greedy is not claimed optimal at
-    // full contest scale (<=20 pilots, CLAUDE.md) — only checked for
+    // full contest scale (AGENTS.md: <=65 pilots, <=16 rounds) — only checked for
     // correctness here, where "optimal" is itself checkable, mirroring the
     // rule text's own "as few times as possible", not "provably minimal".
     private static readonly Gen<(int Field, int MinPerGroup, int Rounds)> FairnessInput =

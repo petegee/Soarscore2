@@ -40,6 +40,6 @@ policy, pipeline) to widen it now exists.
   them here adds no new gate — but the owner filter binds to the caller's own
   PersonId, which is exactly the self-service shape.
 - House rule 2 cross-check: `docs/users.md` (who does what) and the trust
-  model in CLAUDE.md — competitor powers are per-competition configuration;
+  model in AGENTS.md — competitor powers are per-competition configuration;
   confirm entry/withdrawal should stay role-scoped rather than becoming
   competition configuration like the capture policy.

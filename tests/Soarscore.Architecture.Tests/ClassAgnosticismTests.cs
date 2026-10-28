@@ -1,4 +1,4 @@
-// Guards CLAUDE.md's core architectural law — "the core system must not know
+// Guards AGENTS.md's core architectural law — "the core system must not know
 // about any specific competition class", stated there as "not a style
 // preference". Before this test the law was held by convention only, with
 // nothing to catch a regression.
@@ -43,7 +43,7 @@ public sealed partial class ClassAgnosticismTests
         }
 
         offenders.Should().BeEmpty(
-            "the core system must not know about any specific competition class (CLAUDE.md). "
+            "the core system must not know about any specific competition class (AGENTS.md). "
             + "All variance between classes belongs in the data-driven Competition Class "
             + "definition, which the core reads generically. A rule reference in a *comment* "
             + "is fine and is stripped before this check; a class name in code is not.");
