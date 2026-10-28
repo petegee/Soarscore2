@@ -101,13 +101,13 @@ consequence of the group model* is the decision this story exists to take (D1).
 
 | Source | Check | Result |
 |---|---|---|
-| `docs/users.md` §2, §3 | Contest Director needs trustworthy penalty results; Scorer records raw infractions, the system applies the arithmetic | ⚠️ Open — D1: does the boundary (a group deducting 0) violate "trustworthy results"? Depends on the rule reading |
-| `docs/users.md` §4 (Pilot) | Fair placings | ⚠️ Open — D1: under-penalisation changes totals and can change places |
+| `docs/users.md` §2, §3 | Contest Director needs trustworthy penalty results; Scorer records raw infractions, the system applies the arithmetic | ✅ Resolved by D1 (owner decision, 2026-10-28): under-penalisation in the dominance case is an accepted consequence of the group model, not a rule violation; the boundary stays pinned by tests (WI-4) |
+| `docs/users.md` §4 (Pilot) | Fair placings | ✅ Resolved by D1 (owner decision, 2026-10-28): same accepted consequence; any future rule change goes through WI-6's rule-change story |
 | NFR-1 | All class variance in the class model, not core code | ✅ The conjunctive rule is generic; if a fix is approved it must stay generic (no branch on class) |
 | NFR-2 | Additive-only extension | ✅ If a fix lands, it is a change to exclusion semantics shared by all classes, not a per-class edit; existing definitions keep their shape |
 | NFR-3 | Headless core, no UX | ✅ No UI or device assumption |
 | NFR-4 | No imposed ordering on capture | ✅ Suppression is arithmetic over the recorded set; no temporal gate |
-| `docs/rules/` (F3K.4.3, F3J.2.4 c, F3F.1.10) | "only the highest applies" within a group | ⚠️ Open — WI-2: the rules constrain within a single group; whether a dominated penalty still applies in its *other* group is not stated. Needs a `fai-rules` ruling |
+| `docs/rules/` (F3K.4.3, F3J.2.4 c, F3F.1.10) | "only the highest applies" within a group | ✅ `fai-rules` ruling recorded (2026-10-28, in Owner decision on D1): the rules are per-group — F3K.4.3 "only the highest penalty will be applied" constrains within an attempt, and none of F3K.4.3, F3J.2.4 c or F3F.1.10 states that a dominated penalty must still apply in its other group — so conjunctive suppression across groups is a consistent reading, not a rule violation |
 | Glossary "Penalty" | Penalty records the infraction; cost and application defined by class rules | ✅ No new concept; "exclusion group" is already the class's term for competing penalties |
 | `deferred-decisions.md` (Annulments and penalties) | No conflicting settled decision | ✅ Clean (searched "exclusion", "dominance", "conjunctive") |
 | `kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — suppression runs over whatever accrued set it receives |
