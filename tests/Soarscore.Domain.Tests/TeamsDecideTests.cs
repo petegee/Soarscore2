@@ -31,7 +31,7 @@ public class TeamsDecideTests
     /// <see cref="Competition.RegisterCompetitor"/> always mints Max+1.
     /// Lets a fixture put number order out of step with registration (and so
     /// <see cref="CompetitorId"/>) order —
-    /// kanban/in-progress/rem_protect-scoring-team-test-coverage-gaps.md D5/A5.
+    /// kanban/completed/rem_protect-scoring-team-test-coverage-gaps.md D5/A5.
     /// </summary>
     internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors)
         CompetitionAdoptingWithNumbers(ClassDefinition definition, IReadOnlyList<int> competitorNumbers)
@@ -75,7 +75,7 @@ public class TeamsDecideTests
     /// F3J adopted, five competitors whose <see cref="Competitor.CompetitorNumber"/>
     /// order is the reverse of their registration (and so
     /// <see cref="CompetitorId"/>) order — the ordering fixture of
-    /// kanban/in-progress/rem_protect-scoring-team-test-coverage-gaps.md D5.
+    /// kanban/completed/rem_protect-scoring-team-test-coverage-gaps.md D5.
     /// </summary>
     internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors)
         CompetitionWithCompetitorNumberOrderDivergingFromIdOrder()

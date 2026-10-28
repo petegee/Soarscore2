@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_protect-scoring-team-test-coverage-gaps.md — the named
+// kanban/completed/rem_protect-scoring-team-test-coverage-gaps.md — the named
 // property invariants of the ProtectScoringTeam decide, over a competition
 // built through the real decides.
 //

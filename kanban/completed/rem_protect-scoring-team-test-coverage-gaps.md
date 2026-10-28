@@ -271,6 +271,12 @@ a domain change.
 
 ## Process note (deviation from the standard lifecycle)
 
+**Owner decision, 2026-10-28 — Option A.** The `PenaltyEngine` tie-break
+restoration is owned by the follow-up story
+`kanban/backlog/rem_restore-penalty-declaration-order-tie-break.md`. The D7
+exception is documented here; the fix is load-bearing per the BDD scenario
+(`ScoringACompetition.feature:82`, proven to fail without it).
+
 The red-phase test changes were **not committed as a separate "red tests"
 commit** — they were folded into the green commit `839d5bc` alongside a `src/`
 change (see below). Consequently no red-phase lock was taken
