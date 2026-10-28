@@ -394,3 +394,57 @@ New tests (WI-4), all asserting existing behaviour (no src change expected):
   every classified case matches an independently re-derived deduction oracle,
   and one deterministic fact pinning the classifier's labels on hand-built
   boundary cases (no sampling flake — mirrors the tie-fix story's final fix).
+
+## Red phase (2026-10-28 — QA author mode, mutation-proofed)
+
+Coverage story (Option A): the behaviour already exists, so red is proven by
+mutation — break the pinned behaviour in `src/`, watch the test fail on its
+assertion, restore. Each mutation was applied with `sed`, built
+(`dotnet build tests/Soarscore.Domain.Tests`), run
+(`tests/Soarscore.Domain.Tests/bin/Debug/net10.0/Soarscore.Domain.Tests -class "*PenaltyEngine*"`),
+then reverted (`git checkout`). Baseline before/after every mutation: **29
+tests, 0 failed**.
+
+Tests written (all pass against the unmutated engine — they pin existing
+behaviour):
+
+- `PenaltyEngineTests.cs` — 5 new facts: CD-1
+  `Strictly_dominated_definition_is_suppressed_from_all_groups_leaving_its_other_group_at_zero`
+  (worked example, 500); CD-2
+  `Tie_induced_group_hole_deducts_zero_despite_its_largest_contribution`
+  (300); CD-3
+  `Conjunctive_rule_member_must_win_every_group_or_is_suppressed_everywhere`
+  (3 directions: 500 / 300 / 700); CD-4
+  `Raw_and_aggregate_stages_agree_on_the_boundary_cases` (parity on all three
+  fixtures); CD-5
+  `Boundary_case_deduction_is_invariant_under_recording_order` (all
+  permutations, both stages).
+- `PenaltyEnginePropertyTests.cs` — `P_BoundaryOracle_engine_deduction_matches_the_conjunctive_oracle_on_every_case`
+  (sampled, hole-labelled cases asserted strictly less than all accrued) +
+  `Classify_boundary_generator_produces_both_hole_shapes_and_the_overlap_boundary`
+  (deterministic labels: `OverlappingGroupBoundary` + `StrictlyDominatedHole`,
+  `OverlappingGroupBoundary` + `TieInducedHole`, plain overlap ×2).
+
+Mutations (line numbers in `src/Soarscore.Domain/Scoring/PenaltyEngine.cs`
+at the unmutated tree):
+
+| # | Mutation | Failed | Reason |
+|---|---|---|---|
+| M1 | `:363` conjunctive `All` → `Any` (win any one group instead of every group) | 6 | CD-1, CD-2, CD-3, CD-5, `P_BoundaryOracle`, `Classify_boundary…` — the suppressed definition survives, holes fill, totals rise |
+| M2 | `:346` tie-break `OrderBy` → `OrderByDescending` (later-declared wins ties) | 2 | CD-3 direction (c) (700 → 400: `late` takes tieGroup then loses overlapPair, `early` suppressed), CD-5 |
+| M3 | `:346` delete the `OrderBy` tie-break (recording-order tie-break) | 2 | CD-3, CD-5 — winner depends on recorded-set order |
+| M4 | `:136` raw-stage summing inverted: `.Where(kv => surviving.Contains(kv.Key))` → `!surviving.Contains` | 9 | CD-4, CD-5 plus the existing raw-stage suite (`P_RawSymmetry`, `Exclusion_group_only_largest_survives_at_raw_stage`, …) — the raw stage charges exactly the wrong set |
+| M5 | `:179` aggregate-stage summing inverted: `surviving.Contains` → `!surviving.Contains` | 14 | CD-1, CD-3, CD-4, CD-5, `P_BoundaryOracle`, `Classify_boundary…` plus the existing aggregate suite — every aggregate total inverts |
+
+Non-mutation attempts recorded for the record:
+
+- Deleting `:136` outright (raw stage "charge everything") does **not**
+  compile — `surviving` becomes an unused local and S1481 is a build error in
+  this tree — so a first attempt at M4 silently ran a stale binary and
+  reported Mutation 3's failures; the clean-build result (0 failed) exposed
+  the stale binary. M4 was re-proven with the compilable inversion above.
+  Lesson: verify `[FAIL]` output *and* the build line before trusting a run.
+
+QA: GAPS (0) — every named invariant (CD-1…CD-5) is pinned by at least one
+mutation that fails on its assertion; both property tests are caught by M1 and
+M5.

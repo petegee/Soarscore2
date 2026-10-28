@@ -567,4 +567,215 @@ public class PenaltyEngineTests
         applied.Result.RawScore.Should().Be(0m);
         applied.Result.Selection.Should().BeNull();
     }
+
+    // ================== Cross-group dominance boundary (CD-1..CD-5) ==========
+    // kanban/in-progress/rem_penalty-cross-group-dominance-under-deducts.md:
+    // the conjunctive suppression boundary, pinned per the owner's Option A
+    // decision (2026-10-28) — a definition survives only if it is the chosen
+    // winner in EVERY exclusion group it belongs to, so a definition dominated
+    // in one group is suppressed from all of them and a group whose every
+    // member is suppressed deducts 0. Example tests state the boundary's
+    // arithmetic exactly; the property tests add generator visibility.
+
+    private static PenaltyDefinition BoundaryDef(
+        string infractionType, decimal points, params string[] exclusionGroups) => new()
+        {
+            InfractionType = infractionType,
+            Accrual = PenaltyAccrual.PerOccurrence,
+            ExclusionGroups = [.. exclusionGroups],
+            Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, points)],
+        };
+
+    private static TaskResult ValidRaw(decimal rawScore) => new(
+        TaskResultState.Valid,
+        new SelectedFlights([], new Dictionary<int, decimal?>()),
+        RawScore: rawScore);
+
+    // CD-1 worked example: groupA = {x, y}; groupB = {x, y, z}; x = y = 100,
+    // z = 500. x wins groupA (tie-break, declared first) but loses groupB
+    // strictly; y loses both. Conjunctive rule: both suppressed → groupA has
+    // no survivor → groupA deducts 0 despite x and y being its largest
+    // contributions. Total = 500 (z only), not 700.
+    private static readonly ImmutableArray<PenaltyDefinition> StrictlyDominatedDefinitions =
+    [
+        BoundaryDef("xDominated", 100m, "groupA", "groupB"),
+        BoundaryDef("yDominated", 100m, "groupA", "groupB"),
+        BoundaryDef("zWinner", 500m, "groupB"),
+    ];
+
+    private static readonly ImmutableArray<RecordedPenalty> StrictlyDominatedPenalties =
+    [
+        new("xDominated", null, 1),
+        new("yDominated", null, 1),
+        new("zWinner", null, 1),
+    ];
+
+    // CD-2 tie geometry: tieGroup = {tieWinner, tieLoser} tie at 300
+    // (tieWinner = 100 × 3 = 300; tieLoser = 300 × 1 = 300); the declaration
+    // order tie-break gives tieGroup to tieWinner, so tieLoser — overlapGroup's
+    // sole and largest member — is suppressed from BOTH groups and overlapGroup
+    // deducts 0 despite tieLoser's 300. Total = 300 (tieWinner only), not 600.
+    private static readonly ImmutableArray<PenaltyDefinition> TieInducedDefinitions =
+    [
+        BoundaryDef("tieWinner", 100m, "tieGroup"),
+        BoundaryDef("tieLoser", 300m, "tieGroup", "overlapGroup"),
+    ];
+
+    private static readonly ImmutableArray<RecordedPenalty> TieInducedPenalties =
+    [
+        new("tieWinner", null, 3),
+        new("tieLoser", null, 1),
+    ];
+
+    // Tie-break direction fixture (CD-3(c)/CD-5): tieGroup = {early, late} tie
+    // at 300; overlapPair = {late, big}. The declaration-order tie-break gives
+    // tieGroup to early; late fails overlapPair too (big = 400 outranks it) →
+    // suppressed. Total = 700 (early 300 + big 400). Flipping the tie-break to
+    // "later wins" would charge nothing from the tie pair (late fails
+    // overlapPair on contribution, early loses tieGroup) → 400 — the
+    // assertion pins the direction.
+    private static readonly ImmutableArray<PenaltyDefinition> TieBreakDirectionDefinitions =
+    [
+        BoundaryDef("early", 300m, "tieGroup"),
+        BoundaryDef("late", 300m, "tieGroup", "overlapPair"),
+        BoundaryDef("big", 400m, "overlapPair"),
+    ];
+
+    private static readonly ImmutableArray<RecordedPenalty> TieBreakDirectionPenalties =
+    [
+        new("early", null, 1),
+        new("late", null, 1),
+        new("big", null, 1),
+    ];
+
+    private static List<ImmutableArray<RecordedPenalty>> Permutations(RecordedPenalty[] items)
+    {
+        var results = new List<ImmutableArray<RecordedPenalty>>();
+        Permute(items, 0, results);
+        return results;
+    }
+
+    private static void Permute(RecordedPenalty[] items, int index, List<ImmutableArray<RecordedPenalty>> results)
+    {
+        if (index == items.Length)
+        {
+            results.Add([.. items]);
+            return;
+        }
+        for (var i = index; i < items.Length; i++)
+        {
+            (items[index], items[i]) = (items[i], items[index]);
+            Permute(items, index + 1, results);
+            (items[index], items[i]) = (items[i], items[index]);
+        }
+    }
+
+    [Fact]
+    public void Strictly_dominated_definition_is_suppressed_from_all_groups_leaving_its_other_group_at_zero()
+    {
+        // CD-1 (F3K.4.3 "only the highest applies", conjunctive reading — owner
+        // decision Option A, 2026-10-28): x and y lose groupB strictly (z = 500)
+        // → both suppressed → groupA deducts 0 despite holding groupA's largest
+        // contributions (100 each). Total = 500 (z only).
+        PenaltyEngine.ApplyAggregatePenalties(
+                1000m, StrictlyDominatedPenalties, StrictlyDominatedDefinitions)
+            .Deduction.Should().Be(500m);
+    }
+
+    [Fact]
+    public void Tie_induced_group_hole_deducts_zero_despite_its_largest_contribution()
+    {
+        // CD-2: tieLoser wins overlapGroup outright (its sole member, 300) but
+        // loses the tieGroup tie (declaration order) → suppressed from both →
+        // overlapGroup deducts 0 despite tieLoser being its largest (sole)
+        // contribution. Total = 300 (tieWinner's tieGroup win only), not 600.
+        PenaltyEngine.ApplyAggregatePenalties(
+                1000m, TieInducedPenalties, TieInducedDefinitions)
+            .Deduction.Should().Be(300m);
+    }
+
+    [Fact]
+    public void Conjunctive_rule_member_must_win_every_group_or_is_suppressed_everywhere()
+    {
+        // CD-3, direction (a): a member that wins one group but loses another is
+        // suppressed from BOTH — its one-group win is lost with it (soloGroup
+        // deducts 0 despite solo being its sole contribution; F3K.4.3).
+        PenaltyEngine.ApplyAggregatePenalties(
+                1000m,
+                [
+                    new RecordedPenalty("solo", null, 1),
+                    new RecordedPenalty("outranker", null, 1),
+                ],
+                [
+                    BoundaryDef("solo", 100m, "soloGroup", "pairGroup"),
+                    BoundaryDef("outranker", 500m, "pairGroup"),
+                ])
+            .Deduction.Should().Be(500m); // soloGroup's 100 lost with solo
+
+        // CD-3, direction (b): a member that wins EVERY group it belongs to is
+        // charged once — never once per group.
+        PenaltyEngine.ApplyAggregatePenalties(
+                1000m,
+                [new RecordedPenalty("overlapWinner", null, 1)],
+                [BoundaryDef("overlapWinner", 300m, "firstGroup", "secondGroup")])
+            .Deduction.Should().Be(300m);
+
+        // CD-3, direction (c): ties break by declaration order — the earlier-
+        // declared definition wins. early wins tieGroup; late fails overlapPair
+        // on contribution (big = 400) → suppressed → total = 700. Flipping the
+        // tie-break to "later wins" would leave the tie pair with no survivor
+        // at all → 400 — this pins the direction.
+        PenaltyEngine.ApplyAggregatePenalties(
+                1000m, TieBreakDirectionPenalties, TieBreakDirectionDefinitions)
+            .Deduction.Should().Be(700m);
+    }
+
+    [Fact]
+    public void Raw_and_aggregate_stages_agree_on_the_boundary_cases()
+    {
+        // CD-4: both stages run the one shared Accrue + ResolveExclusion path,
+        // so the raw stage's deduction equals the aggregate stage's — including
+        // on the dominance boundary — modulo the ≥0 floor (not reached here).
+        foreach (var (penalties, definitions) in new[]
+                 {
+                     (StrictlyDominatedPenalties, StrictlyDominatedDefinitions),
+                     (TieInducedPenalties, TieInducedDefinitions),
+                     (TieBreakDirectionPenalties, TieBreakDirectionDefinitions),
+                 })
+        {
+            var expected = PenaltyEngine.ApplyAggregatePenalties(
+                2000m, penalties, definitions).Deduction;
+
+            var raw = PenaltyEngine.ApplyRawPenalties(
+                ValidRaw(2000m), penalties, definitions).Result;
+
+            raw.State.Should().Be(TaskResultState.Valid);
+            raw.RawScore.Should().Be(2000m - expected);
+        }
+    }
+
+    [Fact]
+    public void Boundary_case_deduction_is_invariant_under_recording_order()
+    {
+        // CD-5: the deduction is independent of the order the penalties were
+        // recorded in — winners come from contributions and declaration order,
+        // never from the recorded set's order. Sharp on the tie fixtures: a
+        // recording-order tie-break would move the tieGroup winner and change
+        // the totals.
+        foreach (var (penalties, definitions, expected) in new[]
+                 {
+                     (StrictlyDominatedPenalties, StrictlyDominatedDefinitions, 500m),
+                     (TieInducedPenalties, TieInducedDefinitions, 300m),
+                     (TieBreakDirectionPenalties, TieBreakDirectionDefinitions, 700m),
+                 })
+        {
+            foreach (var permuted in Permutations([.. penalties]))
+            {
+                PenaltyEngine.ApplyAggregatePenalties(1000m, permuted, definitions)
+                    .Deduction.Should().Be(expected);
+                PenaltyEngine.ApplyRawPenalties(ValidRaw(1000m), permuted, definitions)
+                    .Result.RawScore.Should().Be(1000m - expected);
+            }
+        }
+    }
 }
