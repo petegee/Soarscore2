@@ -8,6 +8,8 @@ base 0b04bb9 — residual risk)
 
 **Started:** 2026-10-28
 
+**Red commit:** b8bc1f2 (a846431 is an amended-away dangling commit, on no branch — corrected 2026-10-28, see the halt audit addition)
+
 ## What
 
 `F3F.1.10` caps the total deduction at 1000: "only 1000 points will be
@@ -453,3 +455,86 @@ compile error).
 order" is amended (above) from "regression guard" to "restored under WI-8";
 the tie example's "already passing" is struck; WI-8 added to Work items; the
 acceptance criteria gain the tie-break restoration.
+
+### Audit addition (2026-10-28, green-phase HALT): master diverged — fast-forward impossible; WI-8 already on master; the red fixture collides with the C.19 floor
+
+**Trigger.** The start-story instruction's step 1 (fast-forward to master,
+"master is currently 6dd7427") cannot execute: the branch diverged from
+master at `312e7cd`, and master has since advanced to `bb9acc9`
+(`git merge --ff-only master` fails; verified). Per the instruction, the
+lifecycle STOPS here and reports. The state is preserved in commit
+"green WIP paused — master diverged" on this branch.
+
+**Finding 1 — master already contains WI-8's restoration.** Master gained the
+complete `rem_protect-scoring-team-test-coverage-gaps` lifecycle
+(`bde8319…bb9acc9`) after this branch's base. Its green commit `839d5bc`
+already implements the declaration-order tie-break in
+`src/Soarscore.Domain/Scoring/PenaltyEngine.cs` (+49/−9:
+`BuildDeclarationOrder` + per-group winner selection — the exact restoration
+WI-8 absorbed), and master's board raised a follow-up story to formally own
+it (master commit `393b946`, 2026-10-28 — its backlog story file is not on
+this diverged branch), recording owner decision
+2026-10-28 Option A: the fix "must not be reverted". This branch's uncommitted
+WI-8 port therefore **duplicates master**: on merge, take master's shape, and
+WI-8 reduces to verification (the follow-up story's "Before starting"
+checklist already anticipates exactly this: "the restoration is proven
+load-bearing; the story reduces to documenting the ownership + verifying the
+scenario stays green"). This supersedes the audit addition above in one
+respect: the restoration is NOT missing from current master — it landed with
+the protect-scoring-team story.
+
+**Finding 2 — the red fixture collides with the C.19 floor (a false audit
+premise).** The §Audit above claimed the deferred-decisions floor entries were
+"unrelated" to this story. That premise is false. The engine's raw-stage floor
+(`Math.Max(0m, raw − deduction)` in `ApplyRawPenalties`, from
+`entry-scoped-deduct-points-penalties-inert` decision D4, 2026-08-27, recorded
+in `kanban/deferred-decisions.md`) is the HigherIsBetter analogue of FAI
+General §6 / C.19 — "A score that would go negative is recorded as zero"
+(`docs/rules/00-general-rules.md` §6, verbatim). Six pre-existing tests pin it
+(`PenaltyEngineTests.Deduction_pushing_raw_negative_floors_at_zero`,
+`ScoreFloorTests.A_penalty_dragging_a_positive_score_below_zero_also_floors`,
+`P_RawSymmetry`, `EX4_StageParityHoldsWithTies`, `P_PerAttemptRawSymmetry`,
+`P_FlagOrAccumulation`) — all pass on master, all fail with the engine floor
+removed. The cap fixture flies 3 × 170 s (raw 510) against a 1000-point
+capped deduction, so the floor binds: `PreNormalisationScore` records 0
+whether the deduction is 1000 (capped) or 1100 (uncapped) — the cap is
+UNOBSERVABLE through the score, and the red steps' −490 expectation
+contravenes the rulebook text and the decided D4 invariant. The uncommitted
+change that removed the engine floor (to make −490 pass) is the wrong
+resolution and is superseded.
+
+**Mechanical resolution (ready to apply once unblocked — no new owner
+decision; D1–D5 and the C.19 floor all stand).** Keep the engine floor
+(revert the uncommitted `ApplyRawPenalties` floor removal) and re-time the
+cap fixture's flights from 170 s to 400 s each (raw 3 × 400 = 1200 > 1000),
+so the deduction stays observable below the floor: capped 1200 − 1000 = 200
+vs uncapped 1200 − 1100 = 100 — the cap is observable, the floor never
+binds, C.19 untouched, and the six floor-pinning tests pass again. The
+per-attempt feature's scenarios keep 170 s (their reflight steps hardcode
+it). This amends the red fixture's premise (flight times in
+`PenaltiesPerAttemptSteps.cs` and the `PenaltyCap.feature` narrative), not
+its assertions — the Gherkin "total penalty deduction is 1000 points" stands
+unchanged, and on master the red failure reason stays "over-deduction above
+the cap" (100 ≠ 200). The steps file is shared with the per-attempt feature,
+so the flight time becomes a per-fixture field (cap fixture 400 s, default
+170 s).
+
+**Finding 3 — process gaps to hand back.** (a) The red tests were never
+locked: `build/test-lock.sh status` reports "no test lock" (the `.test-lock`
+file is untracked and absent from this worktree); the fixture amendment above
+must be applied, the red commit re-verified as failing for the right reason,
+and the lock created before the green phase resumes. (b) The story's
+"Red commit" line named `a846431`, an amended-away dangling commit on no
+branch; corrected to `b8bc1f2`. (c) Merging master will conflict in
+`PenaltyEngine.cs` (master's tie-break +49/−9 vs this branch's uncommitted
+cap clamp + floor removal + WI-8 port) — the merge reconciliation should take
+master's tie-break shape and re-apply the cap clamp on top.
+
+**What the owner/parent session must decide.** Whether to (A, recommended)
+merge master into this branch now — non-fast-forward, resolving
+`PenaltyEngine.cs` in master's favour for the tie-break — then apply the
+mechanical fixture fix and resume the green phase; or (B) rebase the branch
+onto master. Option A preserves the audit trail; B rewrites the branch's
+five commits. No new owner decision is required on D1–D5, the C.19 floor, or
+the tie-break semantics — all are already decided; the halt is purely a
+merge-state problem plus the mechanical fixture amendment.

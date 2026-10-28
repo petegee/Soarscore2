@@ -73,6 +73,7 @@ public static class ClassDefinitionValidation
         CheckNormalisationRequiresGroup(definition, defects);
         CheckExclusionGroupsAreDeductOnly(definition, defects);
         CheckPermittedScopesNotEmpty(definition, defects);
+        CheckMaxDeductionPositive(definition, defects);
         CheckQualifyingPositionSourceIsEarlierPhase(definition, defects);
         CheckUndefinedRequiresRulingStandsAlone(definition, defects);
         CheckEqualPlacesStandsAlone(definition, defects);
@@ -494,6 +495,27 @@ public static class ClassDefinitionValidation
                 defects.Add(new Defect("class-definition.check-20.permitted-scopes-empty",
                     string.Create(CultureInfo.InvariantCulture, $"$.penalties[{i}].permittedScopes"),
                     $"Penalty '{definition.Penalties[i].InfractionType}' permits no scope, so it could never be recorded."));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Check 26 — a populated maxDeduction must be strictly positive
+    /// (kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md#wi-4). Zero or
+    /// negative is a dead cap: the engine would clamp every deduction of the
+    /// definition to it (the check-19/check-20 precedent for provably inert or
+    /// self-contradictory declarations). Absent (null) is the no-cap default
+    /// needing nothing.
+    /// </summary>
+    private static void CheckMaxDeductionPositive(ClassDefinition definition, List<Defect> defects)
+    {
+        for (var i = 0; i < definition.Penalties.Length; i++)
+        {
+            if (definition.Penalties[i].MaxDeduction is { } maxDeduction && maxDeduction <= 0)
+            {
+                defects.Add(new Defect("class-definition.check-26.max-deduction-not-positive",
+                    string.Create(CultureInfo.InvariantCulture, $"$.penalties[{i}].maxDeduction"),
+                    string.Create(CultureInfo.InvariantCulture, $"Penalty '{definition.Penalties[i].InfractionType}' caps its deduction at {maxDeduction}, which is not positive — the cap would suppress every deduction of the definition.")));
             }
         }
     }

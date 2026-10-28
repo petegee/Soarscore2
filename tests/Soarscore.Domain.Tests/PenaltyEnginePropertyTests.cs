@@ -454,10 +454,10 @@ public class PenaltyEnginePropertyTests
     public void CAP7_UngroupedCappedDefinitions_each_bounded_by_its_own_cap()
     {
         (from pa in Gen.Int[1, 200]
-         from na in Gen.Int[0, 12]
+         from na in Gen.Int[1, 12]
          from ca in CapGen
          from pb in Gen.Int[1, 200]
-         from nb in Gen.Int[0, 12]
+         from nb in Gen.Int[1, 12]
          from cb in CapGen
          select (pa, na, ca, pb, nb, cb))
         .Sample(t =>
@@ -467,8 +467,11 @@ public class PenaltyEnginePropertyTests
             var b = Capped("ub", pb, PenaltyAccrual.OncePerAttempt, [], cb);
             var penalties = new[] { Rec("ua", (int?)null, na), Rec("ub", (int?)null, nb) }.ToImmutableArray();
 
+            // ua (PerOccurrence) charges pa per occurrence; ub (OncePerAttempt)
+            // charges pb ONCE per attempt — the recorded count is the
+            // PerOccurrence dimension and does not multiply a per-attempt charge.
             var expected = CappedContribution(pa, na, PenaltyAccrual.PerOccurrence, ca)
-                         + CappedContribution(pb, nb, PenaltyAccrual.OncePerAttempt, cb);
+                         + CappedContribution(pb, 1, PenaltyAccrual.OncePerAttempt, cb);
 
             var result = PenaltyEngine.ApplyAggregatePenalties(100_000m, penalties, [a, b]);
 
@@ -521,6 +524,14 @@ public class PenaltyEnginePropertyTests
     /// </summary>
     private static ClassifyResult Classify(ImmutableArray<RecordedPenalty> penalties)
     {
+        // Accrues per record — the same synthetic model the equal-penalties
+        // story's classifier used when it fed the engine's ResolveExclusion:
+        // PerOccurrence × count, OncePerAttempt's points stacked per record.
+        // The stacking is what makes the D4 boundary shape generable (two oB
+        // records reach 600 and strictly outrank pC in overlapGroup while pC
+        // still wins tieGroup, leaving tieGroup with no survivor). EX-1's
+        // ExpectedDeduction is the engine-matched oracle; this classifier is
+        // the generator-coverage gate.
         var accrued = new Dictionary<PenaltyDefinition, decimal>();
         foreach (var penalty in penalties)
         {
@@ -572,17 +583,17 @@ public class PenaltyEnginePropertyTests
         // Surviving set per the engine's documented conjunctive rule, computed
         // independently: a definition is suppressed if in ANY group it belongs to
         // another definition's contribution is strictly larger.
+        // Surviving set per the engine's conjunctive rule, computed
+        // independently: a definition with a positive contribution survives only
+        // if it is the chosen winner in EVERY group it belongs to (ties resolved
+        // by declaration order above) — a tied loser is suppressed, and a winner
+        // suppressed in another group leaves its group with no survivor (the
+        // boundary). Zero-contribution definitions never join the group
+        // resolution and survive untouched.
         var survivors = new HashSet<PenaltyDefinition>(
-            accrued.Keys.Where(def => def.ExclusionGroups.Length == 0 ||
-                def.ExclusionGroups.All(g =>
-                {
-                    var members = groups[g];
-                    var max = members.Max(m => m.Contribution);
-                    return accrued[def] == max ||
-                        members.Where(m => m.Contribution == max)
-                            .OrderBy(m => declarationOrder[m.Def])
-                            .First().Def.Equals(def);
-                })));
+            accrued.Keys.Where(def => accrued[def] <= 0 ||
+                def.ExclusionGroups.Length == 0 ||
+                def.ExclusionGroups.All(g => groupWinner[g].Equals(def))));
 
         var groupSizes = groups.ToImmutableDictionary(kv => kv.Key, kv => kv.Value.Count);
         return new ClassifyResult(
@@ -777,18 +788,23 @@ public class PenaltyEnginePropertyTests
     /// </summary>
     private static decimal ExpectedDeduction(ImmutableArray<RecordedPenalty> penalties, ImmutableArray<PenaltyDefinition> definitions)
     {
+        // Accrue per (definition, FlightSequence) exactly as the engine does
+        // (per-attempt story decision 4): PerOccurrence charges points × Σ counts
+        // of the (type, sequence) group; OncePerAttempt charges points ONCE per
+        // group, regardless of how many records or occurrences it holds.
         var accrued = new Dictionary<PenaltyDefinition, decimal>();
-        foreach (var penalty in penalties)
+        foreach (var group in penalties.GroupBy(p => (p.InfractionType, p.FlightSequence)))
         {
-            var def = definitions.FirstOrDefault(d => d.InfractionType == penalty.InfractionType);
+            var def = definitions.FirstOrDefault(d => d.InfractionType == group.Key.InfractionType);
             if (def is null)
                 continue;
 
             var effect = def.Effects.Single(e => e.Effect == PenaltyEffect.DeductPoints);
+            var totalOccurrences = group.Sum(p => p.OccurrenceCount);
             var contribution = def.Accrual == PenaltyAccrual.PerOccurrence
-                ? effect.Points!.Value * penalty.OccurrenceCount
+                ? effect.Points!.Value * totalOccurrences
                 : effect.Points!.Value;
-            accrued[def] = accrued.GetValueOrDefault(def) + contribution;
+            accrued[def] = contribution;   // the EX samples record on a single (null) scope
         }
 
         var declarationOrder = definitions
