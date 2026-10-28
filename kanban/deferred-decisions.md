@@ -651,3 +651,13 @@ Kept briefly, because the reasoning still binds the code that resulted.
   auditable and the effective value is reconstructible — and seeding would silently
   defeat `RulesAmended`'s retroactive intent. Shipped as WI-2 of
   `kanban/completed/bind-parameter-steel-thread-plan.md`.
+- **Class-agnosticism enforcement is a text scan.** **Decided 2026-10-28**
+  (`kanban/in-progress/rem_scoring-test-coverage-gaps.md`, WI-3). The guard in
+  `tests/Soarscore.Architecture.Tests/ClassAgnosticismTests.cs` greps `src/`
+  for class-specific tokens caselessly — `f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5` — rather than asking the compiler. A token list is finite by
+  nature: a future class (or a class-named comment) outside the list would pass
+  silently. A stricter check (for example, refusing any `F\d` or `Nz`-prefixed
+  identifier in `src/`) produces false positives from legitimate words (`f3`
+  appears in hex-like contexts, `Nz` in "Nzmaa" glossary prose) — the
+  scan-plus-seed-rationale pair is the settled trade-off. Reopen if a new class
+  lands and the scan misses it.

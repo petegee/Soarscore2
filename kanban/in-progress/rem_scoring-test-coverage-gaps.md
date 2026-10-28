@@ -319,3 +319,28 @@ Mechanical corrections applied (no owner decision needed, audit P-4/P-5):
   is `GET /task-round-result`; WI-5 reduced to the two tests (the rationale is
   already in `SeedF3B.cs` / `SeedF3F.cs`); `taskRoundNotFound` already has one
   refusal test.
+
+## Handover (context checkpoint 2026-10-28)
+Red-phase checkpoint commit `20232d1` contains all tests written so far.
+
+- **Tests written:** WI-1 (`ScoreTaskRoundHandlerTests`), WI-2
+  (`TaskRoundRecordingHandlerTests`), WI-3 (`ClassAgnosticismTests`), WI-4
+  (rename in `FlightInterpreterTests`), WI-5 (new `CourseTimeValidityTests`:
+  zero `courseTime` -> NoResult), WI-6 (`PhaseAggregatorPropertyTests` bounds).
+  WI-9 written in `kanban/deferred-decisions.md` (uncommitted at checkpoint).
+- **Still TODO:** Mutation proofs for the handler refusals (WI-1/WI-2, mutant
+  returns success instead of refusal code) and the WI-5 gate (M5); final
+  story-file red-phase report; `build/test-lock.sh` lock.
+- **Mutation proofs run:** M3 (`FlightSelector` first-N/last-N mutant) — first-N
+  property test fails on mutant, companion target-assignment test passes as
+  expected; restored. M4 (`PhaseAggregator` drop-direction flip) — both WI-6
+  bounds property tests FAIL on mutant (2 Failed); restored. `src/` verified
+  clean after both.
+- **Known-failing tests:** none — tests pass on unmutated code; red proof is
+  mutation-based only.
+- **Next command:** apply M5 (break the `courseTime > 0` validity gate in
+  `src/Soarscore.Domain/Scoring/`, e.g. the predicate path feeding
+  `NormalisationEngine.cs`) then
+  `dotnet exec tests/Soarscore.Domain.Tests/bin/Debug/net10.0/Soarscore.Domain.Tests.dll -noColor -noLogo -displayName "*CourseTime*"`
+  expecting the two zero-courseTime tests to fail and the `courseTime: 45m`
+  control to pass; restore via `git checkout -- src/`.
