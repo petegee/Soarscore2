@@ -169,6 +169,9 @@ architect/owner to confirm at `/start-story`.
     does not by itself suppress another member; suppression still follows the
     largest *capped* contribution (EX-1/EX-1b semantics). Ties at the cap
     resolve by declaration order (D1 of the equal-penalties story).
+    **[Amended 2026-10-28: master lost that tie-break — see the audit
+    addition; the declaration-order tie-break is restored under WI-8, so
+    CAP-4's tie clause is red until WI-8 lands.]**
   - **CAP-5 Order independence with caps:** the deduction does not depend on the
     order penalties were recorded.
   - **CAP-6 Stage parity with caps:** for the same recorded set, the raw stage's
@@ -187,7 +190,8 @@ architect/owner to confirm at `/start-story`.
     records all infractions on one attempt, where A and B coincide]**).
   - F3F: 11 crossings alone → 1000 (capped, D4/D5).
   - F3F: 10 crossings + person contact → 1000 (tie at the cap, declaration
-    order — already passing; regression guard).
+    order — **[amended 2026-10-28: NOT already passing — master lost the
+    tie-break (audit addition); red for the missing tie-break until WI-8]**).
   - F3F: 2 crossings + object contact + person contact → 1000 (person
     survives both groups).
   - Cap null: a PerOccurrence definition with 5 occurrences of 100 and no cap →
@@ -226,11 +230,23 @@ architect/owner to confirm at `/start-story`.
 - **WI-7** Re-run the GliderScore replay scenarios on both stores; confirm no
   fixture changes total, or take a changed one to the owner (WI-3 of the
   equal-penalties story's precedent).
+- **WI-8** *(added at audit, 2026-10-28 — see the audit addition)* Restore the
+  owner-decided declaration-order tie-break lost from `ResolveExclusion` by
+  the per-attempt story's commit `4c1eb602`, which also deleted the six
+  EX-1…EX-5 property tests: port `BuildDeclarationOrder` + per-group winner
+  selection (max contribution, ties → lowest declaration index) into the
+  per-(definition, FlightSequence) structure, and restore the six EX tests
+  adapted to per-attempt accrual. No new semantics — equal-penalties D1
+  (owner, 2026-10-27) stands. Lands in its own commit before the green gate.
 
 ## Acceptance criteria
 
 - The F3F worked example above scores 1000, not 1100 (through `/score-competition`
   on both stores, and in `PenaltyEngineTests`).
+- *(added at audit, 2026-10-28)* The declaration-order tie-break is restored
+  (WI-8): contributions tied at a group's largest deduct once, first-declared
+  wins — F3F ten crossings + person contact scores 1000, not the 2000 master
+  currently deducts; the six EX properties pass again (per-attempt shapes).
 - CAP-1…CAP-7 pass, and the generator's `Classify` output shows capped cases
   being produced.
 - The cap is class-generic data: setting `MaxDeduction` on a definition in
@@ -354,3 +370,44 @@ is what governs).
 audits; no new owner decision required. WI-1 is discharged (recorded owner
 decision), WI-2's doc reconciliation proceeds under the approval recorded in
 §Owner decision.
+
+### Audit addition (2026-10-28, found during premise verification): the declaration-order tie-break is GONE from master — restored under this story as WI-8
+
+**Finding.** Master 6dd7427 no longer implements the tie-break the
+equal-penalties story landed (`baa3bfb`: among contributions tied at a group's
+largest, exactly one survives — first in declaration order, owner decision D1
+of `kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`,
+approved 2026-10-27). The per-attempt story's green commit `4c1eb602` rewrote
+`ResolveExclusion` for per-FlightSequence evaluation and, in the same commit,
+**deleted both the tie-break mechanism (`BuildDeclarationOrder` +
+`groupWinner`) and the six EX-1…EX-5 property tests that pinned it** — so the
+regression is silent: all 30 penalty tests pass on master (run 2026-10-28).
+Today's survival test is `info.TotalDeduction == groupMax[groupName]`, so ALL
+tied contributions survive and are all deducted — e.g. F3F ten crossings +
+person contact deducts 2000, the exact over-deduction the equal-penalties
+story fixed and its reach table documents. The per-attempt story's own
+decision 5 ("within each flight attempt, only the highest-deduction
+infraction in each exclusion group survives") describes the tie-break, not
+all-tied-survive; the board records no owner decision abandoning D1
+(checked 676c80f, 1cc5c79).
+
+**Why this story absorbs the restoration (not a new owner decision).** The tie
+semantics are already owner-decided (equal-penalties D1, 2026-10-27) and
+nothing has overturned them — restoring them decides nothing new. And this
+story cannot meet its acceptance criteria without them: under
+all-tied-survive, the headline example (11 crossings + person contact) gives
+capped-crossing 1000 + person 1000 = **2000**, not the 1000 the owner's
+"cap at 1000 per attempt" decision and `F3F.1.10` ("only 1000 points will be
+deducted") require — capping alone cannot resolve a tie between two 1000s.
+The story's "10 crossings + person contact → 1000 (already passing; regression
+guard)" premise was therefore false on master and is corrected above. The
+restoration is **not silent**: it is WI-8 below, its own commit, and it is
+called out in the report to the owner. The red phase proves both failure
+classes: cap tests fail for the missing cap; the F3F tie example fails for
+the missing tie-break (both are "missing behaviour" failures, neither a
+compile error).
+
+**Amendments to the plan.** CAP-4's "ties at the cap resolve by declaration
+order" is amended (above) from "regression guard" to "restored under WI-8";
+the tie example's "already passing" is struck; WI-8 added to Work items; the
+acceptance criteria gain the tie-break restoration.
