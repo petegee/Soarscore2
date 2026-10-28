@@ -86,6 +86,40 @@ public sealed partial class PenaltiesPerAttemptSteps
         Penalties = [.. F3KDefinition.Penalties, DualScope],
     };
 
+    // F3F.1.10 shapes (kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md):
+    // crossing PerOccurrence 100 with the 1000-point MaxDeduction cap, person
+    // contact 1000, object contact 100 — two exclusion groups exactly as the F3F
+    // seed declares them, flown on the F3K corpus's all-flights task so a
+    // per-attempt penalty is observable through the task-round result.
+    private static readonly ClassDefinition F3KWithF3FCappedSafety = F3KDefinition with
+    {
+        Name = "RC Hand-Launch Gliders (acceptance fixture: F3F-shaped capped safety penalties)",
+        Version = "FAI F3 Soaring 2025 ed.2 + acceptance f3f-cap",
+        Penalties =
+        [
+            new PenaltyDefinition
+            {
+                InfractionType = "safetyPlaneCrossing",
+                ExclusionGroups = ["safetyMax"],
+                Accrual = PenaltyAccrual.PerOccurrence,
+                MaxDeduction = 1000m,                                   // F3F.1.10 "only 1000 points will be deducted"
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m)],
+            },
+            new PenaltyDefinition
+            {
+                InfractionType = "safetyAreaObjectContact",
+                ExclusionGroups = ["contact"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m)],
+            },
+            new PenaltyDefinition
+            {
+                InfractionType = "safetyAreaPersonContact",
+                ExclusionGroups = ["contact", "safetyMax"],
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 1000m)],
+            },
+        ],
+    };
+
     private string? classContentHash;
     private bool publishedClassIsF5K;
 
@@ -131,6 +165,14 @@ public sealed partial class PenaltiesPerAttemptSteps
         points.Should().Be(150m, "the dual-scope scenario's arithmetic (3 × 150 = 450) assumes this amount");
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3KWithDualScope));
+        this.publishedClassIsF5K = false;
+    }
+
+    [Given(@"^a published class declaring F3F-shaped safety penalties with a 1000-point crossing cap$")]
+    public async Task GivenAPublishedClassDeclaringF3FShapedSafetyPenaltiesWithACrossingCap()
+    {
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(F3KWithF3FCappedSafety));
         this.publishedClassIsF5K = false;
     }
 

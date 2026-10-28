@@ -567,4 +567,145 @@ public class PenaltyEngineTests
         applied.Result.RawScore.Should().Be(0m);
         applied.Result.Selection.Should().BeNull();
     }
+
+    // --------------------- F3F.1.10 cap (MaxDeduction)
+    //
+    // kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md. F3F.1.10: crossings
+    // "penalised by 100 points each"; person contact "1000 points"; "If there was
+    // an additional penalty of 100 points because of crossing the safety plane
+    // only 1000 points will be deducted." The cap binds PER FLIGHT ATTEMPT
+    // (owner decision 2026-10-28 — the story's Option B); the examples record all
+    // infractions on one attempt, where the per-attempt and per-round readings
+    // coincide, except where a test pins the per-attempt scope explicitly.
+    //
+    // Red-phase notes (WI-6): the cap tests fail on the pre-cap engine for the
+    // missing clamp; the ten-crossings tie test fails for the missing
+    // declaration-order tie-break (WI-8 — the per-attempt story's 4c1eb602 lost
+    // it); the guards marked below already pass and stay passing.
+
+    private static ImmutableArray<PenaltyDefinition> F3FShapedSafety() =>
+    [
+        new PenaltyDefinition
+        {
+            InfractionType = "safetyPlaneCrossing",
+            ExclusionGroups = ["safetyMax"],
+            Accrual = PenaltyAccrual.PerOccurrence,
+            MaxDeduction = 1000m,                                       // F3F.1.10 "only 1000 points will be deducted"
+            Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m)],
+        },
+        new PenaltyDefinition
+        {
+            InfractionType = "safetyAreaObjectContact",
+            ExclusionGroups = ["contact"],
+            Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m)],
+        },
+        new PenaltyDefinition
+        {
+            InfractionType = "safetyAreaPersonContact",
+            ExclusionGroups = ["contact", "safetyMax"],
+            Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 1000m)],
+        },
+    ];
+
+    private static ImmutableArray<RecordedPenalty> Crossings(int count, int? flightSequence) =>
+        [.. Enumerable.Range(0, count).Select(_ => new RecordedPenalty("safetyPlaneCrossing", flightSequence, 1))];
+
+    [Fact]
+    public void F3F_1_10_11_crossings_plus_person_contact_deduct_1000_not_1100()
+    {
+        // 11 crossings accrue 1100; the cap clamps the attempt's contribution to
+        // 1000; the person contact (1000) ties at the cap and loses to the
+        // first-declared crossing (equal-penalties D1) — exactly 1000.
+        var penalties = Crossings(11, null).Add(new RecordedPenalty("safetyAreaPersonContact", null, 1));
+
+        var result = PenaltyEngine.ApplyAggregatePenalties(2000m, penalties, F3FShapedSafety());
+
+        result.Deduction.Should().Be(1000m, "F3F.1.10: only 1000 points will be deducted");
+    }
+
+    [Fact]
+    public void F3F_1_10_11_crossings_alone_are_capped_at_1000()
+    {
+        var penalties = Crossings(11, null);
+
+        var result = PenaltyEngine.ApplyAggregatePenalties(2000m, penalties, F3FShapedSafety());
+
+        result.Deduction.Should().Be(1000m, "11 × 100 = 1100 exceeds the F3F.1.10 cap (D4/D5)");
+    }
+
+    [Fact]
+    public void F3F_1_10_cap_binds_per_flight_attempt_not_per_entry()
+    {
+        // D1-B: each attempt's accrued set caps independently — 11 crossings on
+        // each of two attempts deduct 1000 + 1000, not one shared 1000.
+        var penalties = Crossings(11, 1).AddRange(Crossings(11, 2));
+
+        var result = PenaltyEngine.ApplyAggregatePenalties(5000m, penalties, F3FShapedSafety());
+
+        result.Deduction.Should().Be(2000m, "the cap binds per attempt: 2 × 1000");
+    }
+
+    [Fact]
+    public void F3F_1_10_10_crossings_plus_person_contact_tie_resolved_by_declaration_order()
+    {
+        // 10 crossings accrue exactly 1000 and tie with the person contact in
+        // safetyMax; the first-declared definition (safetyPlaneCrossing) wins
+        // (equal-penalties story D1) — 1000, not the 2000 an all-tied-survive
+        // engine deducts. Red until WI-8 restores the tie-break.
+        var penalties = Crossings(10, null).Add(new RecordedPenalty("safetyAreaPersonContact", null, 1));
+
+        var result = PenaltyEngine.ApplyAggregatePenalties(2000m, penalties, F3FShapedSafety());
+
+        result.Deduction.Should().Be(1000m, "the tie at the cap deducts once, first-declared wins");
+    }
+
+    [Fact]
+    public void F3F_1_10_2_crossings_object_and_person_contact_deduct_1000()
+    {
+        // The person contact (1000) wins safetyMax over 2 crossings (200) and
+        // contact over the object contact (100) — exactly 1000. Regression
+        // guard: passes with and without the cap.
+        var penalties = Crossings(2, null)
+            .Add(new RecordedPenalty("safetyAreaObjectContact", null, 1))
+            .Add(new RecordedPenalty("safetyAreaPersonContact", null, 1));
+
+        var result = PenaltyEngine.ApplyAggregatePenalties(2000m, penalties, F3FShapedSafety());
+
+        result.Deduction.Should().Be(1000m);
+    }
+
+    [Fact]
+    public void F3F_1_10_capped_deduction_lands_on_the_raw_score_at_the_task_round_stage()
+    {
+        var penalties = Crossings(11, null).Add(new RecordedPenalty("safetyAreaPersonContact", null, 1));
+        var result = new TaskResult(TaskResultState.Valid,
+            new SelectedFlights([], new Dictionary<int, decimal?>()),
+            RawScore: 2000m);
+
+        var applied = PenaltyEngine.ApplyRawPenalties(result, penalties, F3FShapedSafety()).Result;
+
+        applied.State.Should().Be(TaskResultState.Valid);
+        applied.RawScore.Should().Be(1000m, "2000 − capped 1000");
+    }
+
+    [Fact]
+    public void MaxDeduction_null_keeps_the_uncapped_accrual()
+    {
+        // CAP-2 regression guard: no cap → 5 × 100 = 500 exactly as before
+        // (passes on the pre-cap engine too).
+        var definitions = new[]
+        {
+            new PenaltyDefinition
+            {
+                InfractionType = "crossing",
+                Accrual = PenaltyAccrual.PerOccurrence,
+                Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m)],
+            },
+        }.ToImmutableArray();
+        ImmutableArray<RecordedPenalty> penalties = [.. Enumerable.Range(0, 5).Select(_ => new RecordedPenalty("crossing", null, 1))];
+
+        var result = PenaltyEngine.ApplyAggregatePenalties(2000m, penalties, definitions);
+
+        result.Deduction.Should().Be(500m);
+    }
 }

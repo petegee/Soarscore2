@@ -119,6 +119,21 @@ public sealed record PenaltyDefinition
     /// names in the same order.</para>
     /// </summary>
     public ImmutableArray<PenaltyScope>? PermittedScopes { get; init; }
+
+    /// <summary>
+    /// <para>OPTIONAL: the ceiling on this definition's accrued deduction, bound
+    /// PER FLIGHT ATTEMPT (owner decision 2026-10-28 — D1 of
+    /// kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md; F3F.1.10 "only
+    /// 1000 points will be deducted"). Null (absent) = uncapped — every
+    /// definition that omits it is unchanged, and a null is omitted from the
+    /// canonical JSON (WhenWritingNull) so seed content hashes are unchanged.
+    /// Populated, the engine clamps this definition's per-FlightSequence accrued
+    /// TotalDeduction to it BEFORE exclusion-group comparison, so a group
+    /// compares capped contributions. Read generically, never branched per
+    /// class (NFR-1). Adoption rejects a non-positive value (check 26 — the
+    /// check-20 precedent).</para>
+    /// </summary>
+    public decimal? MaxDeduction { get; init; }
 }
 
 public sealed record RoundComposition
