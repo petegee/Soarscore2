@@ -55,26 +55,37 @@ consequence of the group model* is the decision this story exists to take (D1).
 
 ## Before starting (kanban rule 8 — re-verify premises)
 
-- `PenaltyEngine.ResolveExclusion` (`PenaltyEngine.cs:247-312`) implements the
+- `PenaltyEngine.ResolveExclusion` (`PenaltyEngine.cs:288-371` — *drifted from
+  247-312 as of 2026-10-28, per-attempt story rewrite*) implements the
   conjunctive rule: a definition survives iff it is the chosen winner (max,
   tie-broken by declaration order) in every group it belongs to. `internal
-  static`, called from both stages (`:88` raw, `:170` aggregate).
-- `EX-1b` (`tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs`,
-  `EX1b_OverlappingGroups_conjunctive_max_rule` + the
-  `EX1b_Classify_ties_and_overlapping_group_boundary_are_produced_by_the_generator`
-  visibility test) already pins the conjunctive behaviour and its
-  `Classify` tags the boundary (`OverlappingGroupBoundary`).
-- Adoption check 16 (`ClassDefinitionValidation.cs:456-479`,
-  `CheckExclusionGroupsAreDeductOnly`) requires every member of an exclusion
-  group to be DeductPoints-only — so suppression never touches Zero* or
-  Disqualify.
-- `PenaltyDefinition.ExclusionGroups` (`ClassDefinition.cs:90-100`) is a list,
-  modelling exclusion as pairwise rather than an equivalence class (F28).
-- The in-progress per-attempt story
-  (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`)
+  static`, called from both stages (`:97` raw, `:174` aggregate — *drifted from
+  :88/:170*). **Verified 2026-10-28: semantics unchanged — conjunctive
+  `ExclusionGroups.All(groupName => groupWinner[groupName].Equals(def))`.**
+- **EX-1b — FALSE as of 2026-10-28 (dated correction, kanban rule 8):** the
+  `EX-1b` tests and the whole `Classify`/`TieFixDefinitions` machinery were
+  deleted by commit `4c1eb602` (the per-attempt story's test rewrite) and exist
+  nowhere in the tree. What pins the rule today:
+  `Exclusion_group_only_largest_survives` and
+  `Exclusion_group_only_largest_survives_at_raw_stage`
+  (`PenaltyEngineTests.cs:119, :318`) — single-group only; no overlapping-group
+  property and no boundary-shape visibility exists. WI-4 must therefore pin
+  CD-3 (the conjunctive rule itself) as well as the boundary shapes, and add
+  the `Classify`-style visibility from scratch.
+- Adoption check 16 (`CheckExclusionGroupsAreDeductOnly`,
+  `src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs:462`
+  — *drifted from `Domain/PublishedClassDefinition:456-479`; the check moved to
+  the Application layer*) requires every member of an exclusion group to be
+  DeductPoints-only — so suppression never touches Zero* or Disqualify.
+- `PenaltyDefinition.ExclusionGroups` (`ClassDefinition.cs:100` — *drifted
+  from 90-100*) is an `ImmutableArray<string>`, modelling exclusion as pairwise
+  rather than an equivalence class (F28).
+- The per-attempt story (now `kanban/completed/`; it was in-progress when this
+  story was written)
   splits penalty sets by attempt; this story's suppression runs over whatever
   accrued set the engine receives, so it composes with either stage.
-- F3F seed (`tools/Soarscore.SeedData/SeedF3F.cs:114-132`) declares
+- F3F seed (`tools/Soarscore.SeedData/SeedF3F.cs:114-132` — *verified
+  2026-10-28: definitions at :116-129, content unchanged*) declares
   `safetyPlaneCrossing` (PerOccurrence, 100, group `safetyMax`),
   `safetyAreaObjectContact` (100, group `contact`), and
   `safetyAreaPersonContact` (1000, groups `contact` + `safetyMax`). The cap
@@ -184,8 +195,9 @@ fix. D4 is a standing guard.
     named example test that states the 0 explicitly.
   - **CD-3 Conjunctive rule:** a definition survives iff it is the chosen
     winner (max, tie-broken by declaration order) in every group it belongs to
-    — the `ExpectedDeduction` oracle already encodes this; the new example
-    tests make the boundary legible.
+    — *dated correction 2026-10-28: the `ExpectedDeduction` oracle was deleted
+    with the EX-1..EX-5 properties (commit `4c1eb602`) and no longer encodes
+    this; WI-4 re-creates the pin directly.*
   - **CD-4 Stage parity:** raw and aggregate stages agree on the surviving set
     (modulo the D4 floor) for the boundary cases.
   - **CD-5 Order independence:** the deduction is independent of recording order
@@ -194,6 +206,8 @@ fix. D4 is a standing guard.
     `PenaltyEnginePropertyTests.cs` (or add a sibling property) so a sample
     stream visibly contains both boundary shapes (`StrictlyDominated` and
     `TieInducedHole`), alongside the existing `OverlappingGroupBoundary`.
+    *Dated correction 2026-10-28: no `Classify` machinery exists — WI-4 adds
+    the classifier from scratch.*
 - **Scenarios:** none added at the acceptance level by this story. The
   boundary is an engine-level semantic, pinned by the domain tests above and by
   `EX-1b`. Adding a BDD scenario that asserts "a group deducts 0" would enshrine
@@ -266,3 +280,27 @@ is dominated in another group deducts 0", which is this story's Option A).
 - The boundary stays pinned by `EX-1b` and the new example tests (WI-4) so any
   future change is visible. D2/D3 (a rule change) are moot; D4 (standing
   guard) still applies.
+
+## Audit (2026-10-28)
+
+### Architect (audit mode)
+
+Checked against the core law (no class-specific code in the core), the layer
+rules, LADR-0001…0004 and the aggregate boundaries:
+
+- **Core law — clean.** Option A is test-only: WI-4 adds regression/visibility
+  tests for a *generic* engine behaviour (conjunctive exclusion suppression)
+  using synthetic definitions, not F3F/F3K shapes; no work item adds or edits
+  class-specific code, and WI-4 explicitly forbids a seed class change.
+- **Layer rules — clean.** All new tests sit in `tests/Soarscore.Domain.Tests/`
+  (`PenaltyEngineTests.cs`, `PenaltyEnginePropertyTests.cs`); the code under
+  test is `src/Soarscore.Domain/Scoring/PenaltyEngine.cs`. Domain.Tests
+  references Domain only; no dependency points outward.
+- **LADRs — clean.** No store, representation or auth change. WI-5's docs
+  sentence is moot under the owner's D1 decision (2026-10-28), which records
+  tests as the pin and no docs change — so nothing touches `docs/` (house
+  rules 3, 4, 7 satisfied by not editing).
+- **Aggregate boundaries — clean.** No new aggregate, event or glossary
+  concept; "exclusion group" and "suppression" already exist in the model. No
+  house-rule-7 reconciliation needed.
+- **Contract step — identifiable.** See **
