@@ -3,6 +3,7 @@
 **Raised:** 2026-10-27 (retrospective QA verify of
 `kanban/completed/authentication-and-authorisation.md` at 77ef295b, judged by
 the post-b81e6d0 QA standard; mutants run for real in a throwaway clone)
+**Started:** 2026-10-28
 
 ---
 
