@@ -114,6 +114,32 @@ public sealed class ScoringACompetitionSteps
         Penalties = [.. F5JDefinition.Penalties, ProhibitedTelemetryDisqualify],
     };
 
+    // WI-1 (this story): the F3K-style safetyInfraction exclusion group on the
+    // F5J corpus class so the task machinery (single task per round, no
+    // catalogue selection) works unchanged. The safetyInfraction group has two
+    // 100-point penalties (object contact + person outside safety area) that
+    // tie at 100.
+    private static readonly PenaltyDefinition SafetyAreaObjectContact = new()
+    {
+        InfractionType = "safetyAreaObjectContact",
+        ExclusionGroups = ["safetyInfraction"],
+        Effects = [new(PenaltyEffect.DeductPoints, 100m)],
+    };
+
+    private static readonly PenaltyDefinition PersonContactOutsideSafetyArea = new()
+    {
+        InfractionType = "personContactOutsideSafetyArea",
+        ExclusionGroups = ["safetyInfraction"],
+        Effects = [new(PenaltyEffect.DeductPoints, 100m)],
+    };
+
+    private static readonly ClassDefinition F5JWithSafetyInfractionTie = F5JDefinition with
+    {
+        Name = "RC Electric Powered Thermal Duration Gliders (acceptance fixture: safetyInfraction tie)",
+        Version = "FAI F5 Electric 2026 ed.2 + acceptance safetyInfraction",
+        Penalties = [.. F5JDefinition.Penalties, SafetyAreaObjectContact, PersonContactOutsideSafetyArea],
+    };
+
     private string? classContentHash;
     private CompetitionId competitionId;
 
@@ -167,6 +193,13 @@ public sealed class ScoringACompetitionSteps
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
+    }
+
+    [Given("^a scoring class with a safetyInfraction exclusion group is published$")]
+    public async Task GivenAScoringClassWithASafetyInfractionExclusionGroupIsPublished()
+    {
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(F5JWithSafetyInfractionTie));
     }
 
     [Given("^a published class declaring a PerOccurrence entry-scoped deduct-points penalty$")]
@@ -602,6 +635,55 @@ public sealed class ScoringACompetitionSteps
         this.entryDeductionCleanWinner = group.CompetitorRefs[5]; // index 5 flies the clean best, 500
     }
 
+    /// <summary>
+    /// safetyInfraction tie-fix scenario: competitor 1 gets two equal 100-point
+    /// safety penalties (object contact + person outside safety area) in the same
+    /// attempt. F3K.4.3 "each flight attempt may only incur a single penalty… only the highest penalty will be applied"
+    /// Both penalties are 100 points in the "safetyInfraction" exclusion group.
+    /// The engine ensures exactly one survives → 100 total deduction, not 200.
+    /// </summary>
+    [When("^every competitor flies, competitor 1 committing an object contact and a person contact outside the safety area$")]
+    public async Task WhenEveryCompetitorFliesCompetitor1CommittingObjectContactAndPersonContactOutsideSafetyArea()
+    {
+        var group = await ResolveGroupAsync(roundOrdinal: 1);
+        var penalised = group.CompetitorRefs[0];
+
+        // Times chosen so competitor 1 flies a solid mid-field time (300),
+        // competitor 6 (index 5) flies 500 and is the clean winner.
+        // Raw == flightTime exactly (zero-contribution metrics per file header).
+        var times = new[] { 300m, 320m, 340m, 360m, 380m, 500m };
+        EntryId penalisedEntryId = default;
+        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        {
+            var entryId = await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
+            if (i == 0)
+            {
+                penalisedEntryId = entryId;
+            }
+        }
+
+        // Record two equal 100-point safety penalties against competitor 1's Entry.
+        // Both are in the "safetyInfraction" exclusion group of the published class.
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/record-entry-penalty",
+            new RecordEntryPenalty(penalisedEntryId, "safetyAreaObjectContact", PenaltyScope.Entry, null, "the scorer"));
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/record-entry-penalty",
+            new RecordEntryPenalty(penalisedEntryId, "personContactOutsideSafetyArea", PenaltyScope.Entry, null, "the scorer"));
+
+        // Expected scores: clean winner (500 raw) → 1000 normalised.
+        // Competitor 1: 300 raw, minus 100 penalty (not 200) → 200 effective raw.
+        // Normalised against winner's 500: 1000 × 200 / 500 = 400.
+        // Others: 1000 × their raw / 500.
+        foreach (var (competitorRef, i) in group.CompetitorRefs.Select((r, i) => (r, i)))
+        {
+            var effectiveRaw = i == 0 ? 200m : times[i]; // 300 - 100 penalty
+            this.aggregateScenarioTimes[competitorRef] = 1000m * effectiveRaw / 500m;
+        }
+
+        this.aggregatePenaltyCompetitor = penalised;
+    }
+
     [When("^the CD records that infraction against competitor 1 scoped to round 1's task-round$")]
     public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1ScopedToRound1STaskRound()
     {
@@ -793,6 +875,37 @@ public sealed class ScoringACompetitionSteps
                 score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef] - 300m);
             }
             else
+            {
+                score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
+            }
+        }
+    }
+
+    [Then("^competitor 1's leaderboard score reflects one 100-point deduction, not two$")]
+    public async Task ThenCompetitor1SLeaderboardScoreReflectsOne100PointDeductionNotTwo()
+    {
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+        foreach (var score in view.Scores)
+        {
+            score.Disqualified.Should().BeFalse();
+            // The expected score already carries the single 100-point
+            // deduction (100 raw, doubled to 200 on the normalised
+            // leaderboard by the group's ×2). If the bug were present
+            // (200 deducted), the leaderboard score would be a further
+            // 200 lower.
+            score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
+        }
+    }
+
+    [Then("^every other competitor's score is unchanged$")]
+    public async Task ThenEveryOtherCompetitorsScoreIsUnchanged()
+    {
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+        foreach (var score in view.Scores)
+        {
+            if (score.CompetitorRef != this.aggregatePenaltyCompetitor)
             {
                 score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
             }

@@ -385,6 +385,76 @@ public class ProtectScoringTeamDecideTests
     }
 
     [Fact]
+    public void Protecting_a_non_first_scoring_team_creates_its_own_linked_group_with_only_its_members()
+    {
+        var competition = CompetitionAdopting(SeedF3J.Definition, 6);
+        var competitors = competition.Competitors.Select(c => c.Id).ToArray();
+
+        (competition, var first) = WithScoringTeam(competition, "Kahu");
+        (competition, var second) = WithScoringTeam(competition, "Rangi");
+        competition = WithMembers(competition, first, competitors[0], competitors[1]);
+        competition = WithMembers(competition, second, competitors[2], competitors[3]);
+
+        var firstPress = competition.ProtectScoringTeam(first, ProtectionGroupId.New(), At);
+        firstPress.IsSuccess.Should().BeTrue(firstPress.Code ?? "the first team is protected");
+        competition = Fold(competition, firstPress.Value);
+
+        var secondPress = competition.ProtectScoringTeam(second, ProtectionGroupId.New(), At);
+
+        secondPress.IsSuccess.Should().BeTrue(secondPress.Code ?? "the second team is protected");
+        secondPress.Value.GroupRef.Should().NotBe(firstPress.Value.GroupRef,
+            "protecting team B must not adopt team A's group");
+
+        var folded = Fold(competition, secondPress.Value);
+        folded.ProtectionGroups.Should().HaveCount(2);
+
+        var secondGroup = folded.ProtectionGroups.Single(g => g.Id == secondPress.Value.GroupRef);
+        secondGroup.Name.Should().Be("Rangi (team)");
+        secondGroup.ScoringTeamRef.Should().Be(second);
+
+        folded.ProtectionGroupMemberships
+            .Where(m => m.GroupRef == secondGroup.Id)
+            .Select(m => m.CompetitorRef)
+            .Should().BeEquivalentTo([competitors[2], competitors[3]],
+                "team B's group holds team B's members and nobody else's");
+
+        folded.ProtectionGroupMemberships
+            .Where(m => m.GroupRef == firstPress.Value.GroupRef)
+            .Select(m => m.CompetitorRef)
+            .Should().BeEquivalentTo([competitors[0], competitors[1]],
+                "team A's group is untouched by team B's press");
+    }
+
+    [Fact]
+    public void CompetitorNumber_order_diverging_from_Id_order_orders_adds_and_advisories_by_number()
+    {
+        var (competition, competitors) = CompetitionWithCompetitorNumberOrderDivergingFromIdOrder();
+
+        // Registration order mints the IDs ascending but the numbers descending,
+        // so any sort on CompetitorId would come out the other way round.
+        competition.Competitors.Select(c => c.CompetitorNumber).Should().Equal(5, 4, 3, 2, 1);
+
+        (competition, var teamRef) = WithScoringTeam(competition, "Kahu");
+        competition = WithMembers(
+            competition, teamRef, competitors[0], competitors[1], competitors[2], competitors[3]);
+        competition = Withdrawn(competition, competitors[1]);
+        competition = Withdrawn(competition, competitors[3]);
+
+        var press = competition.ProtectScoringTeam(teamRef, ProtectionGroupId.New(), At);
+
+        press.IsSuccess.Should().BeTrue(press.Code ?? "protected");
+
+        // Live members are competitors[0] (#5) and competitors[2] (#3).
+        press.Value.Events.OfType<ProtectionGroupMemberAdded>()
+            .Select(e => e.Membership.CompetitorRef)
+            .Should().Equal(competitors[2], competitors[0]);
+
+        // Withdrawn non-members are competitors[3] (#2) and competitors[1] (#4).
+        press.Advisories.Select(a => a.Subjects![0].Id)
+            .Should().Equal(competitors[3].Value, competitors[1].Value);
+    }
+
+    [Fact]
     public void A_membership_whose_competitor_is_absent_is_ignored_with_no_advisory()
     {
         var (competition, competitors) = UndrawnF3J();

@@ -21,8 +21,23 @@ public class TeamsDecideTests
 {
     internal static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);
 
-    internal static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
+    internal static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount) =>
+        CompetitionAdoptingWithNumbers(definition, [.. Enumerable.Range(1, competitorCount)]).Competition;
+
+    /// <summary>
+    /// The same base fixture with the competitor numbers supplied explicitly —
+    /// the state has to be built from <see cref="CompetitorRegistered"/>
+    /// because no command renumbers a competitor and
+    /// <see cref="Competition.RegisterCompetitor"/> always mints Max+1.
+    /// Lets a fixture put number order out of step with registration (and so
+    /// <see cref="CompetitorId"/>) order —
+    /// kanban/in-progress/rem_protect-scoring-team-test-coverage-gaps.md D5/A5.
+    /// </summary>
+    internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors)
+        CompetitionAdoptingWithNumbers(ClassDefinition definition, IReadOnlyList<int> competitorNumbers)
     {
+        ArgumentNullException.ThrowIfNull(competitorNumbers);
+
         var adoptedRules = new AdoptedRules
         {
             Definition = definition,
@@ -36,14 +51,39 @@ public class TeamsDecideTests
             "1.0.0", adoptedRules, At);
 
         var competition = Competition.Create(created);
+        var competitors = ImmutableArray.CreateBuilder<CompetitorId>(competitorNumbers.Count);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var number in competitorNumbers)
         {
-            var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);
-            competition = competition.Apply(registered.Value);
+            var id = CompetitorId.New();
+            competition = competition.Apply(new CompetitorRegistered(
+                new Competitor
+                {
+                    Id = id,
+                    PersonRef = PersonId.New(),
+                    CompetitorNumber = number,
+                    RegisteredAt = At,
+                },
+                At));
+            competitors.Add(id);
         }
 
-        return competition;
+        return (competition, competitors.ToImmutable());
+    }
+
+    /// <summary>
+    /// F3J adopted, five competitors whose <see cref="Competitor.CompetitorNumber"/>
+    /// order is the reverse of their registration (and so
+    /// <see cref="CompetitorId"/>) order — the ordering fixture of
+    /// kanban/in-progress/rem_protect-scoring-team-test-coverage-gaps.md D5.
+    /// </summary>
+    internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors)
+        CompetitionWithCompetitorNumberOrderDivergingFromIdOrder()
+    {
+        const int count = 5;
+        var competition = CompetitionAdoptingWithNumbers(
+            SeedF3J.Definition, [.. Enumerable.Range(1, count).Reverse()]);
+        return (competition.Competition, competition.Competitors);
     }
 
     /// <summary>F3J adopted, three registered competitors, no phase drawn — the base fixture.</summary>
