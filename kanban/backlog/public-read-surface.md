@@ -32,7 +32,7 @@ new policy, a table edit per opted-in query, and the totality property
 - Decide *which* queries may be public and whether the choice is code
   (table) or configuration — "which reads are public" deserves its own
   decision, not a default (D4's own words).
-- Cross-check the trust model (CLAUDE.md): making reads public widens what
+- Cross-check the trust model (AGENTS.md): making reads public widens what
   an unauthenticated principal learns (personal names, club affiliations);
   surface any PII concern to the owner before shipping an opt-out.
 - No `/docs` changes expected; no rule corpus engagement (scoring rules do

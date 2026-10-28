@@ -37,5 +37,5 @@ true; the Api's JwtBearer config does not change).
 - Check LADR-0004: this is tenant configuration, not core code — the story
   may be a doc/config story, not a code story. Do not add a second
   token-validating path in the Api.
-- House rule 2 cross-check: the trust model in CLAUDE.md (who can act);
+- House rule 2 cross-check: the trust model in AGENTS.md (who can act);
   no rulebook engagement.

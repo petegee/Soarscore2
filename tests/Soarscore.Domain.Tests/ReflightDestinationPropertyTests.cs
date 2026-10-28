@@ -1,6 +1,6 @@
 // Property tests for the destination-aware scoring law — named invariants
 // R1′, R5, R6 and R7 of kanban/completed/reflight-aggregate-destination.md
-// WI-1 (CLAUDE.md: "a named invariant is what makes the property test
+// WI-1 (AGENTS.md: "a named invariant is what makes the property test
 // meaningful"). CsCheck, in ReflightSelectionPropertyTests' style: a small
 // synthetic class whose task is un-normalised (raw pass-through), so totals
 // and aggregated cell sums are directly comparable to the emitted cells.

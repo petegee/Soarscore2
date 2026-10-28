@@ -14,7 +14,7 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace Soarscore.ArchitectureTests;
 
 // WI-2 (kanban/completed/command-side-steel-thread-plan.md): guards the hexagonal
-// layering CLAUDE.md and LADR-0001 §4.2 state in prose. Soarscore.Api (WI-8) is
+// layering AGENTS.md and LADR-0001 §4.2 state in prose. Soarscore.Api (WI-8) is
 // not loaded into the Architecture below — the rules here only constrain
 // Domain/Application/Infrastructure's outbound dependencies, and the
 // Infrastructure-does-not-depend-on-Api rule matches on an assembly-name
@@ -32,7 +32,7 @@ public sealed class LayerRuleTests
         IArchRule rule = Types().That().ResideInAssembly(typeof(Person).Assembly)
             .Should().NotDependOnAny(Types(includeReferenced: true).That()
                 .ResideInAssemblyMatching(@"^(Soarscore\.Application|Soarscore\.Infrastructure|Soarscore\.Api|Marten|Npgsql|Fisher|Microsoft\.Data\.Sqlite|JasperFx)(\.|,)"))
-            .Because("CLAUDE.md's core architectural law and LADR-0001 §4 require the Domain layer to have zero dependencies outside the BCL.");
+            .Because("AGENTS.md's core architectural law and LADR-0001 §4 require the Domain layer to have zero dependencies outside the BCL.");
 
         rule.Check(Architecture);
     }

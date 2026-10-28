@@ -11,8 +11,8 @@ the existing `RegisterCompetitor` — one person, one command.
 
 ## Why it matters
 
-Only if organisers feel the pain: at club scale (≤ 20 pilots) the fan-out is
-a handful of round trips on a local network. Do not build this on
+Only if organisers feel the pain: at club scale (≤ 65 pilots) the fan-out is
+tens of round trips on a local network, not thousands. Do not build this on
 speculation.
 
 ## Before starting

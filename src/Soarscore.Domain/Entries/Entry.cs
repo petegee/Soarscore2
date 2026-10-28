@@ -12,7 +12,7 @@
 // not refused, and the flight runs "until a landing … or the working time
 // expires" — the working time is a scoring input, not a capture gate. The
 // class model owns launch-timing rules as data via
-// `TaskDefinition.FlightValidWhen` (CLAUDE.md's core architectural law). The
+// `TaskDefinition.FlightValidWhen` (AGENTS.md's core architectural law). The
 // system no longer stores a window at all (remove-stored-working-time.md), so
 // there is nothing for capture to check against — the strongest form of the
 // same argument (kanban/completed/remove-flight-launchat.md).
@@ -358,7 +358,7 @@ public sealed record Entry
     // `launchedInWorkingTime` (F3K.7), `launchedOnSignal` (F3K.11.3),
     // `launchedWithin30s` (F3F). Those are Measurements, captured and amended
     // like any other, which is what keeps the rule in the class model where
-    // CLAUDE.md's core architectural law puts it.
+    // AGENTS.md's core architectural law puts it.
     public Result<FlightOpened> OpenFlight(int sequence, int? maxLaunches, DateTimeOffset at)
     {
         if (Annulment is not null)

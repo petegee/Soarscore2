@@ -118,7 +118,7 @@ class-specific. Assume nothing carries across; check the map.
   software or MVP decision. `NZ.7.7(e)(x)` is a live example: the clause is
   self-contradictory, the class definition works around it, and the rule doc is
   left as written for the NZMAA to fix.
-- **Don't edit `docs/rules/` without asking.** Per CLAUDE.md, agents ask before
+- **Don't edit `docs/rules/` without asking.** Per AGENTS.md, agents ask before
   changing anything under `docs/`. That includes correcting a rule doc you believe
   is wrong — surface it instead.
 - **A rule you cannot find is a question, not an inference.** Where the rules are
@@ -132,7 +132,7 @@ class-specific. Assume nothing carries across; check the map.
 
 ## Rules → architecture
 
-Per CLAUDE.md's core architectural law, a rule fact belongs in the **Competition
+Per AGENTS.md's core architectural law, a rule fact belongs in the **Competition
 Class definition as data**, never as a branch in core code.
 
 Use the map's class columns as the shape test: if a row varies across classes, it is

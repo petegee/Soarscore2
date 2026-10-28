@@ -21,7 +21,7 @@ namespace Soarscore.Domain.Tests;
 /// `launchedOnSignal` (F3K.11.3), `launchedWithin30s` (F3F) — and
 /// TaskDefinition.FlightValidWhen turns it into a zero at scoring time. The
 /// capture path must therefore accept the false-start observation rather than
-/// reject it, which is what keeps the rule in the class model where CLAUDE.md's
+/// reject it, which is what keeps the rule in the class model where AGENTS.md's
 /// core architectural law puts it.</para>
 /// </summary>
 public class CaptureMeasurementDecideTests

@@ -10,7 +10,7 @@
 // by reflight-aggregate-destination.md).
 //
 // The applicable selection is read from the class's ReflightRule resolved as
-// data — never a branch on class (CLAUDE.md's core architectural law). The
+// data — never a branch on class (AGENTS.md's core architectural law). The
 // two-role rule (soaring-domain-class-diagram.md, "Reflight scoring is per
 // role, not per class"): the entitled competitor's re-flight is official even
 // if worse (`Entitled` → EntitledScores), every other pilot takes the better
