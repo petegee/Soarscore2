@@ -239,6 +239,48 @@ architect/owner to confirm at `/start-story`.
   adapted to per-attempt accrual. No new semantics — equal-penalties D1
   (owner, 2026-10-27) stands. Lands in its own commit before the green gate.
 
+## Contract (2026-10-28)
+
+레드 테스트가 작성될 공개 표면. 신규 표시 외에는 모두 기존 시그니처 그대로 —
+새 커맨드/쿼리/이벤트/핸들러 없음, API 라우트(`MapCommand`/`MapQuery`) 변경 없음.
+
+1. **Domain `PenaltyDefinition`** (`src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs`) *(신규 필드)*:
+   `decimal? MaxDeduction { get; init; }` — 기본 `null`=무제한. canonical JSON에서
+   null은 생략(WhenWritingNull), 값 있으면 숫자. `PermittedScopes`와 동일한
+   additive 패턴. 엔진이 일반적으로 읽음(NFR-1, 클래스 분기 없음).
+2. **Domain `PenaltyEngine`** (`src/Soarscore.Domain/Scoring/PenaltyEngine.cs`) — 공개 시그니처 불변:
+   - `ApplyRawPenalties(TaskResult, ImmutableArray<RecordedPenalty>, ImmutableArray<PenaltyDefinition>) → RawPenaltyApplication`
+   - `ApplyAggregatePenalties(decimal, ImmutableArray<RecordedPenalty>, ImmutableArray<PenaltyDefinition>) → PenaltyApplication`
+   - 내부 `Accrue` (WI-3): per-(definition, FlightSequence) `FlightSequenceAccrual
+     .TotalDeduction`과 per-definition `AccruedInfo.TotalDeduction`을
+     `MaxDeduction` 채워지면 clamp — `ResolveExclusion` 비교 전(D3: 그룹은 capped
+     기여를 비교). D1-B: 캡은 flight attempt별로 귀속.
+   - 내부 `ResolveExclusion` (WI-8): declaration-order 타이브레이크 복원 —
+     스코프별 그룹 winner = 최대 기여, 동점 → 선언 순서 최저 인덱스; 생존 조건은
+     기존 conjunctive 유지. `BuildDeclarationOrder(definitions)` 복원.
+3. **Application `ClassDefinitionValidation.Validate`** (`src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs`) *(신규 check-26, WI-4)*:
+   채워진 `MaxDeduction`은 strictly positive(>0)여야 함 — 위반 시 defect
+   `class-definition.check-26.max-deduction-not-positive`. `null`은 유효(무제한).
+4. **Seed** (`tools/Soarscore.SeedData/SeedF3F.cs`, WI-5): `safetyPlaneCrossing`에
+   `MaxDeduction = 1000m` (D4). `dotnet run --project tools/Soarscore.SeedData`로
+   `json/` 재생성 — `70-f3f.json` 변경 + 콘텐츠 해시 변경은 기대된 결과(캡은 데이터).
+   다른 클래스 정의는 무변경.
+5. **Docs** (WI-2, house rule 7 — 승인은 §Owner decision 2026-10-28 기록으로 충족):
+   `docs/soaring-domain-class-diagram.md` PenaltyDefinition 블록에
+   `+decimal maxDeduction` + 주석(선택·nullable, absent=무제한, attempt별 귀속,
+   check-26). `docs/competition-class-notation.md` penalty 문법에
+   `[maxDeduction <v>]` 추가 + F3F 예시 라인 갱신.
+6. **테스트 표면**:
+   - `tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs` — 예시 테스트(F3F
+     worked examples + 무캡 회귀 가드).
+   - `tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs` — CAP-1…CAP-7
+     (Classify 가시화) + WI-8 복원 EX-1…EX-5(per-attempt 형태).
+   - `tests/Soarscore.Application.Tests/Commands/CompetitionClasses/ClassDefinitionValidationTests.cs`
+     — check-26 예시(+속성 파일이 패턴이면 해당 파일).
+   - `tests/Soarscore.Acceptance.Tests/Features/PenaltyCap.feature` *(신규)* +
+     steps — 기존 `PenaltiesPerAttemptSteps`의 Given/When/Then 재사용, F3F 모양
+     픽스처 Given 추가.
+
 ## Acceptance criteria
 
 - The F3F worked example above scores 1000, not 1100 (through `/score-competition`
