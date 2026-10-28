@@ -251,3 +251,18 @@ fix. D4 is a standing guard.
   (WI-6), and no code changes land under this story's name.
 - GliderScore replay scenarios pass unchanged on both stores (WI-7), or a
   changed one is taken to the owner.
+
+## Owner decision on D1 (2026-10-28)
+
+**Option A — accept the boundary as documented** (the decision was taken on the
+substance "only the highest penalty applies; a group whose largest contribution
+is dominated in another group deducts 0", which is this story's Option A).
+
+- No engine change, no seed class change. Under-penalisation in the dominance
+  case is an accepted consequence of the group model, not a rule violation
+  (`F3K.4.3`: "only the highest penalty will be applied" — the rules constrain
+  within an attempt, and nothing states a dominated penalty must still apply in
+  its other group).
+- The boundary stays pinned by `EX-1b` and the new example tests (WI-4) so any
+  future change is visible. D2/D3 (a rule change) are moot; D4 (standing
+  guard) still applies.

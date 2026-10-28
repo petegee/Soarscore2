@@ -223,3 +223,19 @@ architect/owner to confirm at `/start-story`.
   `docs/competition-class-notation.md` reconcile the new field (house rule 7),
   with owner approval recorded.
 - No other seed class definition changes (only F3F opts in).
+
+## Owner decision on D1 (2026-10-28)
+
+**The 1000-point cap binds per flight attempt — this is the story's Option B**
+(the decision was taken on the substance "cap at 1000 per attempt"; the labels
+in the decision prompt differed from the story's option labels, the substance
+is what governs).
+
+- The dependency named in Option B is satisfied: the per-attempt exclusion
+  story (`kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md`)
+  has landed on master, so penalties accrue per `FlightSequence` and the cap
+  mechanism caps whatever set `Accrue` receives per attempt.
+- D2–D5 remain as proposed defaults for the `/start-story` audits to confirm
+  (nullable `MaxDeduction` on `PenaltyDefinition`, per-definition not
+  per-group, F3F opts in on `safetyPlaneCrossing` only, cap applies to
+  ungrouped definitions too).
