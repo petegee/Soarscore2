@@ -269,6 +269,58 @@ a domain change.
 
 ---
 
+## Process note (deviation from the standard lifecycle)
+
+The red-phase test changes were **not committed as a separate "red tests"
+commit** — they were folded into the green commit `839d5bc` alongside a `src/`
+change (see below). Consequently no red-phase lock was taken
+(`build/test-lock.sh status` → "no test lock") and the mutant evidence below was
+captured after the fact, on 2026-10-28, by applying each behaviour break as an
+uncommitted change, watching the named test fail, and restoring the tree.
+
+**`src/` deviation (flagged for the owner).** The story is tests-only (D7), but
+the green commit carries a 58-line change to
+`src/Soarscore.Domain/Scoring/PenaltyEngine.cs`: it restores the
+declaration-order tie-break for equal contributions in an exclusion group (D1
+of `kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md`)
+that master's `rem_penalty-exclusion` rewrite (`4c1eb60`, WI-4/WI-5) dropped.
+The merge commit `6b45871` took master's version, so the committed BDD scenario
+"Two equal safety penalties in one attempt deduct only once"
+(`ScoringACompetition.feature:82`) would have failed the gate. Per D7 and house
+rule 6 this fix belongs in its own story, recorded against
+`rem_penalty-exclusion`; the owner should confirm whether that story is raised
+in the backlog or accepted as folded into this one.
+
+## Red-phase evidence (non-vacuity, mutants proven dead)
+
+Both runs executed 2026-10-28 in the worktree, each with the production change
+applied uncommitted, the named test run, then the tree restored
+(`git checkout HEAD --`) and verified clean.
+
+1. **Retrospective mutant (b) — "any linked group adopted."**
+   `Competition.cs:3475` changed from
+   `ProtectionGroups.FirstOrDefault(g => g.ScoringTeamRef == teamRef)` to
+   `FirstOrDefault(g => g.ScoringTeamRef != null)`.
+   Result: `ProtectScoringTeamDecideTests.Protecting_a_non_first_scoring_team_creates_its_own_linked_group_with_only_its_members`
+   **failed** — "protecting team B must not adopt team A's group"
+   (`ProtectScoringTeamDecideTests.cs:405`). Closes gap 1's user-visible case.
+2. **PenaltyEngine tie-break regression.** `PenaltyEngine.cs` reverted to its
+   pre-green (`6b45871`) version, removing `BuildDeclarationOrder` and the
+   per-group winner selection. Result: the committed BDD scenario
+   `TwoEqualSafetyPenaltiesInOneAttemptDeductOnlyOnce`
+   (`ScoringACompetition.feature.cs:572`) **failed** (1 failed of 1). Proves the
+   green commit's `src/` change is load-bearing, not gratuitous.
+
+The remaining retrospective mutants — "team filter removed" (mutant a),
+"always refuse", "refuse when any member is withdrawn", "order by ID",
+"append on refused" — were not individually re-run here; WI-5's generator
+expansions (shuffled numbers, `WithdrawnAlreadyInGroup`,
+`MemberInOtherProtectionGroup`, `Classify`) plus the two proven mutants above
+cover the branches they attack, but the owner may ask for a full mutant sweep
+as a follow-up story if the folded-red-commit process deviation bothers them.
+
+---
+
 **Refined by:** Product Owner  
 **Date:** 2026-10-27  
 **Audited by:** Architect + Product Owner  
