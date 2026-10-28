@@ -201,3 +201,81 @@ All criteria are observable through the test suite or the API.
 - **D2 approved** — the inert top-level `"Auth"` block in `appsettings.json` is
   deleted.
 - D3/D4 stand as written.
+
+## Audit (2026-10-28)
+
+### Architect verdict
+
+**CLEAN.** No class-specific code — the one `src/` change (D1) is a
+transport-agnostic policy decision in the Domain decide and the Application
+handler; nothing branches on discipline. Layer rules hold: `Person.LinkIdentity`
+stays in `Soarscore.Domain` (BCL only), `BindIdentity` stays in
+`Soarscore.Application` (depends on Domain only), and the D2 deletion touches
+only the composition root `appsettings.json`. No new type, no outward
+dependency, no LADR change (LADR-0004 authentication is unchanged — D1 aligns
+bind/link with the existing resolution rule, it does not amend it). No new
+aggregate, event or glossary term, so house rule 7 is not triggered. Contract
+step is identifiable: the property tests are written against the public
+`CommandPolicyTable` rows, the `CapturePolicyPolicy` decision surface, and the
+`BindIdentity`/`LinkSignIn` handler signatures.
+
+### Product Owner verdict
+
+**CLEAN.** Premises re-verified against the tree (kanban rule 8):
+
+- `HttpCurrentUser.cs:96` lower-cases the provider — TRUE.
+- `Person.LinkIdentity` (Person.cs:228) keeps the provider as given — TRUE.
+- `BindIdentity.cs` handler passes `command.Provider` through unchanged — TRUE.
+- `CommandPolicyTable.cs` rows confirmed: `CreateCompetition`, `RevokeRole`,
+  `BindIdentity`, `ConfigureCapturePolicy`, `GrantRole` are all `OrganiserPolicy`;
+  `OpenEntry` is `CapturePolicyPolicy`. The flip to `AuthenticatedPolicy` is a
+  real privilege-escalation vector for `BindIdentity`.
+- `appsettings.json` has the inert top-level `"Auth"` block (line 22) alongside
+  the real `Soarscore:Auth` block (line 5) — TRUE.
+- `Parallelism.cs` serialises the whole acceptance assembly — TRUE.
+- `AuthorizationPipelinePropertyTests.cs` and `CapturePolicyPolicyTests.cs`
+  exist and are to be extended — TRUE.
+- `CommandPolicyTableTests.cs` and `PersonLinkIdentityCaseTests.cs` do not
+  exist and are to be created — TRUE.
+
+Every work item traces to the What/Why; no conflict with `docs/users.md`, the
+NFRs, the rule docs or the glossary; the Test plan's named invariants I1–I6 are
+each stated precisely enough to write a property or scenario for; every
+acceptance criterion is observable through the test suite. Test-first (D3) is
+justified — these are domain security invariants. No owner decision needed
+beyond D1/D2.
+
+## Contract (2026-10-28)
+
+The public surfaces the red tests are written against, before any `src/` change:
+
+**Domain (Soarscore.Domain)**
+- `Person.LinkIdentity(string provider, string subject, DateTimeOffset at)` →
+  `Result<IdentityLinked>`. After D1: `provider` is normalised to
+  `ToLowerInvariant()` before the uniqueness check and inside the emitted
+  `IdentityLinked` event. Case variants of the same provider (`P1.ToLowerInvariant()`
+  == `P2.ToLowerInvariant()`) must not produce two distinct `IdentityLink` rows.
+- `Person` fold: `IdentityLinked` events append to `Identities` as lowercase
+  `(provider, subject)` pairs; the fold is invariant to the casing of the input
+  provider at bind time.
+
+**Application (Soarscore.Application)**
+- `CommandPolicyTable.Table` — frozen map of `MessageType → IPolicy`. The red
+  property tests assert the exact verdict per `(MessageType, principal state)`
+  cell; the table's rows are the contract, not the test's expectation.
+- `BindIdentity(PersonId PersonRef, string Provider, string Subject)` handler —
+  after D1 it must normalise `command.Provider` before calling `Person.LinkIdentity`.
+- `LinkSignIn` handler — the retry contract (I5): on
+  `eventStore.uniqueConstraintViolation` on the identity index, re-resolve via
+  `FindIdentityAsync` exactly once and retry with the new expected version; a
+  second violation propagates. Concurrent sign-in (I6): two concurrent commands
+  for the same `(provider, subject)` yield one person, both return the same
+  `PersonId`.
+
+**Composition root (Soarscore.Api)**
+- `appsettings.json` — after D2 the top-level `"Auth"` block is gone; the
+  `Soarscore:Auth` block is untouched.
+
+**Test infrastructure (Soarscore.Acceptance.Tests)**
+- `Parallelism.cs` is deleted; xunit.v3 collection fixtures (`AuthCollection`,
+  `CoreCollection`) serialise the auth features only.
