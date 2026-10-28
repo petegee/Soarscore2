@@ -8,6 +8,7 @@
 // competition's field from known people.
 
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Soarscore.Domain.People;
 
@@ -148,7 +149,7 @@ public sealed record Person
     public Person Apply(IdentityLinked @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
-        var link = new IdentityLink(@event.Provider, @event.Subject);
+        var link = new IdentityLink(NormaliseProvider(@event.Provider), @event.Subject);
         return Identities.Contains(link) ? this : this with { Identities = Identities.Add(link) };
     }
 
@@ -225,19 +226,34 @@ public sealed record Person
             ? Result<RoleRevoked>.Success(new RoleRevoked(role, at))
             : Result<RoleRevoked>.Failure("person.roleNotHeld", $"The {role} role is not held.");
 
-    public Result<IdentityLinked> LinkIdentity(string provider, string subject, DateTimeOffset at)
+    public Result<IdentityLinked> LinkIdentity(string? provider, string? subject, DateTimeOffset at)
     {
+        // D1 (rem_auth-test-coverage-gaps): normalise the provider to the
+        // lowercase key the whole identity path speaks — HttpCurrentUser
+        // lower-cases the provider it resolves sign-ins with, so bind/link
+        // must store the same key, or a case variant becomes a second,
+        // unresolvable identity row.
+        provider = NormaliseProvider(provider ?? string.Empty);
         var defect = ValidateIdentityLink(provider, subject);
         if (defect is not null)
         {
             return Result<IdentityLinked>.Failure(defect.Code, defect.Message);
         }
 
-        return Identities.Contains(new IdentityLink(provider, subject))
+        return Identities.Contains(new IdentityLink(provider, subject!))
             ? Result<IdentityLinked>.Failure(
                 "person.identityAlreadyLinked", "This identity is already linked to this person.")
-            : Result<IdentityLinked>.Success(new IdentityLinked(provider, subject, at));
+            : Result<IdentityLinked>.Success(new IdentityLinked(provider, subject!, at));
     }
+
+    // CA1308 is deliberate: identity links are stored and resolved as exact
+    // lowercase strings on BOTH sides (HttpCurrentUser lower-cases the
+    // provider part of a sub before resolving; the seeder writes
+    // "mock|<slug>" lowercase). Uppercasing would break matching against
+    // stored identities; no security decision rests on casing.
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching against stored identities.")]
+    private static string NormaliseProvider(string provider) => provider.ToLowerInvariant();
 
     private static Defect? ValidateName(string name) =>
         string.IsNullOrWhiteSpace(name)

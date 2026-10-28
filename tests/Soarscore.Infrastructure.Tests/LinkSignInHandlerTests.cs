@@ -68,7 +68,7 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
 
         public bool HasRole(PersonRole role) => false;
 
-        public Actor Actor => Actor.ForPerson(null, this.Provider, this.Subject);
+        public Actor Actor => Actor.ForPerson(null, Provider, Subject);
     }
 
     /// <summary>
@@ -188,7 +188,7 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
         result.IsSuccess.Should().BeTrue("the retry's create append is a new stream with a fresh expected version");
         var match = await fixture.PeopleQuery.FindIdentityAsync(SignInProvider, subject, TestContext.Current.CancellationToken);
         match.Should().NotBeNull("the retried create appended the identity link");
-        match!.PersonId.Should().Be(result.Value!.PersonId);
+        match.PersonId.Should().Be(result.Value!.PersonId);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
 
         var match = await fixture.PeopleQuery.FindIdentityAsync(SignInProvider, subject, TestContext.Current.CancellationToken);
         match.Should().NotBeNull();
-        match!.PersonId.Should().Be(results[0].Value!.PersonId);
+        match.PersonId.Should().Be(results[0].Value!.PersonId);
     }
 }
 

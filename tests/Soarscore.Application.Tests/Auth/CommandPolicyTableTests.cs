@@ -8,18 +8,6 @@
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Auth.Policies;
-using Soarscore.Application.Commands.CompetitionClasses;
-using Soarscore.Application.Commands.Competitions;
-using Soarscore.Application.Commands.Entries;
-using Soarscore.Application.Commands.People;
-using Soarscore.Application.Commands.PilotGroups;
-using Soarscore.Application.Queries.CompetitionClasses;
-using Soarscore.Application.Queries.Competitions;
-using Soarscore.Application.Queries.Entries;
-using Soarscore.Application.Queries.People;
-using Soarscore.Application.Queries.PilotGroups;
-using Soarscore.Application.Queries.Scoring;
-using Soarscore.Application.Queries.Tapes;
 using Xunit;
 
 namespace Soarscore.Application.Tests.Auth;

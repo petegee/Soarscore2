@@ -54,7 +54,7 @@ public class PersonLinkIdentityCaseTests
             }
 
             var person = Registered();
-            var subject = "auth0|12345";
+            const string subject = "auth0|12345";
             var at = DateTimeOffset.UtcNow;
 
             var result = person.LinkIdentity(provider, subject, at);
@@ -81,10 +81,12 @@ public class PersonLinkIdentityCaseTests
             }
 
             var person = Registered();
-            var subject = "auth0|12345";
+            const string subject = "auth0|12345";
             var at = DateTimeOffset.UtcNow;
 
-            person.LinkIdentity(provider, subject, at).IsSuccess.Should().BeTrue();
+            var first = person.LinkIdentity(provider, subject, at);
+            first.IsSuccess.Should().BeTrue();
+            person = person.Apply(first.Value!);
 
             var variant = string.Equals(provider, provider.ToUpperInvariant(), StringComparison.Ordinal)
                 ? provider.ToLowerInvariant()
@@ -112,7 +114,7 @@ public class PersonLinkIdentityCaseTests
             }
 
             var person = Registered();
-            var subject = "auth0|12345";
+            const string subject = "auth0|12345";
             var at = DateTimeOffset.UtcNow;
 
             person = person.Apply(person.LinkIdentity(provider, subject, at).Value!);

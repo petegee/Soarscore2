@@ -264,7 +264,7 @@ public class PersonDecideTests
     [InlineData("auth0", "   ")]
     public void LinkIdentity_with_a_blank_provider_or_subject_fails_with_a_stable_code(string? provider, string? subject)
     {
-        var result = Registered().LinkIdentity(provider!, subject!, DateTimeOffset.UtcNow);
+        var result = Registered().LinkIdentity(provider, subject, DateTimeOffset.UtcNow);
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("person.identity.blank");
