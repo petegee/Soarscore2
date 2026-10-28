@@ -48,7 +48,7 @@ public class PersonLinkIdentityCaseTests
         // same key the sign-in path resolves against.
         Gen.String.Sample(provider =>
         {
-            if (provider.Length == 0)
+            if (string.IsNullOrWhiteSpace(provider))
             {
                 return;                       // blank is the decide's person.identity.blank refusal, not a case variant
             }
@@ -108,7 +108,7 @@ public class PersonLinkIdentityCaseTests
         // — the stored IdentityLink is the normalised pair.
         Gen.String.Sample(provider =>
         {
-            if (provider.Length == 0)
+            if (string.IsNullOrWhiteSpace(provider))
             {
                 return;
             }

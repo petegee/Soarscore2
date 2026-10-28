@@ -279,3 +279,67 @@ The public surfaces the red tests are written against, before any `src/` change:
 **Test infrastructure (Soarscore.Acceptance.Tests)**
 - `Parallelism.cs` is deleted; xunit.v3 collection fixtures (`AuthCollection`,
   `CoreCollection`) serialise the auth features only.
+
+## As-built (2026-10-28, green commit 80ee5f1 + review fixes)
+
+### WI-9 deviation (recorded — AC8's literal wording not met as written)
+
+WI-9 planned xunit.v3 collection fixtures `Collections/AuthCollection.cs` and
+`CoreCollection.cs`. As built, serialisation uses Reqnroll's own mechanism:
+`reqnroll.json` sets `addNonParallelizableMarkerForTags: ["auth-serial"]`, and
+the four features named in WI-9 (`SigningIn`, `Roles`, `CapturePolicy`,
+`Integrations`) carry the `@auth-serial` tag. Reqnroll then generates a single
+xunit collection `ReqnrollNonParallelizableFeatures` with
+`DisableParallelization = true` for tagged features (verified in the generated
+`Features/*.feature.cs` and `obj/.../xUnit3.AssemblyHooks...cs`). This is
+functionally equivalent to the planned fixtures: auth features run
+sequentially, everything else runs in parallel. `Parallelism.cs` is deleted as
+planned. Recording rather than changing the implementation: the deviation is
+simpler (one tag per feature, no fixture files) and it is the mechanism Reqnroll
+documents for exactly this purpose. AC8's "two collection fixtures
+(AuthCollection, CoreCollection)" is satisfied in effect, not in name.
+
+### Locked red-test changes (test-lock check fails on these by design; each recorded here)
+
+`build/test-lock.sh check` flags three locked files changed since red commit
+`bbed6c2`. Each change is justified:
+
+- **`tests/Soarscore.Application.Tests/Auth/CommandPolicyTableTests.cs`** —
+  unused-usings cleanup only; no assertion changed.
+- **`tests/Soarscore.Domain.Tests/PersonLinkIdentityCaseTests.cs`** —
+  1. `person = person.Apply(first.Value!)` fix: the original discarded the fold
+     result, so the case-variant test never actually held a linked person and
+     could not exercise the refusal path.
+  2. Const fixups (`const string subject`); 3 × `CA1308` suppressions, each
+     justified in-file: the invariant under test IS the lowercase normalisation
+     (identity links are stored and matched lowercase on both write and read
+     sides, matching `HttpCurrentUser`'s own justification).
+  3. **Review fix (P1, flaky skip filter):** the two `Gen.String` property tests
+     skip blank providers with `provider.Length == 0`, but CsCheck 4.9.1's
+     `Gen.String` also generates whitespace-only strings (~9 per 100 000
+     samples), and `LinkIdentity(" ", …)` refuses them with
+     `person.identity.blank` — so `result.IsSuccess` was false and the fold's
+     `.Value!` threw. The tests' own comments say "for any **non-blank**
+     provider"; the filter now implements that promise with
+     `string.IsNullOrWhiteSpace(provider)`. Without this the locked test fails
+     CI randomly (~1–2% per run at the default 100 samples).
+- **`tests/Soarscore.Infrastructure.Tests/LinkSignInHandlerTests.cs`** —
+  nullable annotation fixups only (store-backed handler wiring); no assertion
+  changed. Companion `PersonDecideTests.cs` nullable fixup is not a locked file.
+
+### Residual risks accepted (from code review, 2026-10-28)
+
+- AC7's "50× stress" for the concurrent sign-in test was run once, green; no
+  automated 50× loop was left behind. The test uses a real store and two real
+  concurrent commands; the retry contract (I5) and one-person outcome (I6) are
+  what the test pins.
+- AC8's "total suite time ≤ current time" was not measured before/after — the
+  old `Parallelism.cs` serialised the whole acceptance assembly, so the
+  direction is certain, the magnitude is not.
+- Pre-D1 mixed-case identity links already in a store would stay unresolvable
+  at sign-in (the aggregate fold normalises, but the store's unique index and
+  the projection keep the raw event casing). Pre-existing, not a regression; no
+  backfill in scope.
+- Untagged features now run in parallel with the four `@auth-serial` features.
+  Any future feature that mutates the bootstrap organiser's shared data must
+  join the marker or a collection fixture.

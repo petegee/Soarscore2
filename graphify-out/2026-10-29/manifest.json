@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/People/Person.cs": {
-    "mtime": 1793216147.1693153,
-    "seen": 1793216217.989702,
-    "ast_hash": "ca39e653d9f72740e8ddba72b75e16f0",
+    "mtime": 1793216268.6609464,
+    "seen": 1793218474.184069,
+    "ast_hash": "a0f9260d078fed732daec9951a02de84",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/People/PersonEvents.cs": {
@@ -960,8 +960,8 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ScoringACompetitionSteps.cs": {
-    "mtime": 1793216148.3603117,
-    "seen": 1793216217.989982,
+    "mtime": 1793216577.4500127,
+    "seen": 1793218474.1902745,
     "ast_hash": "67da3368ce89364ef87cc63935e5f71a",
     "semantic_hash": ""
   },
@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PersonDecideTests.cs": {
-    "mtime": 1793216147.1703153,
-    "seen": 1793216217.9901745,
-    "ast_hash": "88ee67a339f786a8cdba29e17b3da9f1",
+    "mtime": 1793216268.6609464,
+    "seen": 1793218474.1942701,
+    "ast_hash": "166d741f73ebc7ba46646156545025c8",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PersonFoldTests.cs": {
@@ -4104,9 +4104,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Api/appsettings.json": {
-    "mtime": 1793216147.1693153,
-    "seen": 1793216217.9895432,
-    "ast_hash": "a986ac1fca0c4642f6100b1a7a2fecb5",
+    "mtime": 1793216268.6599464,
+    "seen": 1793218474.1812398,
+    "ast_hash": "ac6b13969d293f7c887d82e6b0a9d897",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Seeding/ClassCorpusSeederHost.cs": {
@@ -4374,9 +4374,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/BindIdentity.cs": {
-    "mtime": 1793216147.1693153,
-    "seen": 1793216217.9896157,
-    "ast_hash": "61181a33d8a0dbfb7fea9ca0b2f6b75a",
+    "mtime": 1793216268.6599464,
+    "seen": 1793218474.1824594,
+    "ast_hash": "64137ccf57f2436a1db6286b84f5a158",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/GrantRole.cs": {
@@ -4386,9 +4386,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/LinkSignIn.cs": {
-    "mtime": 1793216147.1693153,
-    "seen": 1793216217.9896197,
-    "ast_hash": "5d4e2697415806189fbe943f87e90f97",
+    "mtime": 1793216268.6599464,
+    "seen": 1793218474.182524,
+    "ast_hash": "815fa2850ce6f1bd0be95172023ad5ab",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/RevokeRole.cs": {
@@ -6144,9 +6144,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Auth/CommandPolicyTableTests.cs": {
-    "mtime": 1793216147.1703153,
-    "seen": 1793216217.9900165,
-    "ast_hash": "85f9e8ae5bb84af4ff59c5a69f7d76cf",
+    "mtime": 1793216268.6609464,
+    "seen": 1793218474.1909304,
+    "ast_hash": "5eda09bb56c63fe2f2d635922b2c6c87",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Auth/DocumentedPolicyTable.cs": {
@@ -6156,15 +6156,15 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PersonLinkIdentityCaseTests.cs": {
-    "mtime": 1793216147.1703153,
-    "seen": 1793216217.9901762,
-    "ast_hash": "2869510d86323942a9cf103dfbf299e9",
+    "mtime": 1793216268.6609464,
+    "seen": 1793218474.1942942,
+    "ast_hash": "3c0f1bd4055b9ce265a9b1eed1aa2ebb",
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/LinkSignInHandlerTests.cs": {
-    "mtime": 1793216147.1703153,
-    "seen": 1793216217.9902406,
-    "ast_hash": "7ba90252612f8e56f6fe40ae2134ff29",
+    "mtime": 1793216268.6609464,
+    "seen": 1793218474.1954458,
+    "ast_hash": "b6177c388e4a520ed2b80ed1a7a35d71",
     "semantic_hash": ""
   },
   "kanban/in-progress/rem_auth-test-coverage-gaps.md": {
