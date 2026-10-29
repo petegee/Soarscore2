@@ -228,8 +228,8 @@ public sealed record Person
 
     public Result<IdentityLinked> LinkIdentity(string? provider, string? subject, DateTimeOffset at)
     {
-        // D1 (rem_auth-test-coverage-gaps): normalise the provider to the
-        // lowercase key the whole identity path speaks — HttpCurrentUser
+        // Normalise the provider to the lowercase key the whole identity path
+        // speaks — HttpCurrentUser
         // lower-cases the provider it resolves sign-ins with, so bind/link
         // must store the same key, or a case variant becomes a second,
         // unresolvable identity row.

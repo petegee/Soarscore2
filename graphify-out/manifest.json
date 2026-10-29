@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/People/Person.cs": {
-    "mtime": 1793216268.6609464,
-    "seen": 1793218474.184069,
-    "ast_hash": "a0f9260d078fed732daec9951a02de84",
+    "mtime": 1793255381.7515864,
+    "seen": 1793255649.585591,
+    "ast_hash": "1870d68c7dc45f6d80eecc6db58e1e42",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/People/PersonEvents.cs": {
@@ -4374,9 +4374,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/BindIdentity.cs": {
-    "mtime": 1793216268.6599464,
-    "seen": 1793218474.1824594,
-    "ast_hash": "64137ccf57f2436a1db6286b84f5a158",
+    "mtime": 1793255381.7525864,
+    "seen": 1793255649.5822644,
+    "ast_hash": "d4b883bf2b43c8529779979e339027b7",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/GrantRole.cs": {
@@ -6168,9 +6168,9 @@
     "semantic_hash": ""
   },
   "kanban/in-progress/rem_auth-test-coverage-gaps.md": {
-    "mtime": 1793219696.8571827,
-    "seen": 1793219870.1652632,
-    "ast_hash": "0aa017244ad38b73612e70f094661c0b",
+    "mtime": 1793255550.8693645,
+    "seen": 1793255649.6071146,
+    "ast_hash": "912c2600281a7a6c1c6af2033af4c16b",
     "semantic_hash": ""
   }
 }

@@ -32,8 +32,8 @@ public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock, IC
 
         var (person, version) = loaded.Value;
 
-        // D1 (rem_auth-test-coverage-gaps): the bind path stores the same
-        // lowercase provider key the sign-in path resolves with
+        // The bind path stores the same lowercase provider key the sign-in
+        // path resolves with
         // (HttpCurrentUser) — a case variant must land on the first bind's
         // unique-index key, not open a second, unresolvable row. The decide
         // normalises too; this is the boundary normalisation.
