@@ -182,8 +182,8 @@ public class PilotGroupUniqueNamePropertyTests
             }
 
             // The model and the store agree on every live (Owner, Name) row.
-            rows.Select(r => $"{r.Owner.Value}:{r.Name}").OrderBy(s => s).Should().BeEquivalentTo(
-                live.SelectMany(kv => kv.Value.Keys.Select(n => $"{kv.Key.Value}:{n}")).OrderBy(s => s),
+            rows.Select(r => $"{r.Owner.Value}:{r.Name}").Order().Should().BeEquivalentTo(
+                live.SelectMany(kv => kv.Value.Keys.Select(n => $"{kv.Key.Value}:{n}")).Order(),
                 "the model mirrors the store's live rows after every op");
         });
         // Coverage accumulates across the whole Sample run — a single sample's

@@ -15,7 +15,6 @@
 using System.Collections.Concurrent;
 using AwesomeAssertions;
 using CsCheck;
-using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
 using Xunit;
@@ -77,7 +76,7 @@ public class PilotGroupMemberSetPropertyTests
              // (empty ~0.1% of samples) could not guarantee.
          from createMembers in (from isEmpty in Gen.Bool
                                 from members in isEmpty
-                                    ? Gen.Const<int[]>(Array.Empty<int>())
+                                    ? Gen.Const<int[]>([])
                                     : MemberPick.Array[1, 65]
                                 select members)
          from ops in Op.Array[0, 100]
@@ -97,7 +96,7 @@ public class PilotGroupMemberSetPropertyTests
                 create.IsSuccess.Should().BeFalse();
                 create.Code.Should().Be("pilotGroup.members.duplicate");
                 coverage.Hit("createdDuplicate");
-                memberList = memberList.Distinct().ToList();
+                memberList = [.. memberList.Distinct()];
                 create = PilotGroup.Create(PilotGroupId.New(), owner, "Property Group", memberList, Now);
             }
 
@@ -105,7 +104,7 @@ public class PilotGroupMemberSetPropertyTests
             coverage.Hit(memberList.Count == 0 ? "createdEmpty" : "createdWithMembers");
             var group = PilotGroup.Create(create.Value);
             var deleted = false;
-            var membersAtDelete = Array.Empty<PersonId>();
+            PersonId[] membersAtDelete = [];
 
             foreach (var (kind, index) in t.ops)
             {

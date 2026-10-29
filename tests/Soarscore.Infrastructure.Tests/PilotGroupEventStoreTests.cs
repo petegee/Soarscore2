@@ -290,19 +290,25 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
     {
         var ownerA = PersonId.New();
         var ownerB = PersonId.New();
-        var at = DateTimeOffset.UtcNow;
-        var idA = PilotGroupId.New();
-        var idB = PilotGroupId.New();
+        var clock = new SystemClock();
 
-        var createdA = await fixture.EventStore.AppendAsync(
-            idA.Value, ExpectedVersion.NoStream, TestActor.Value,
-            [new PilotGroupCreated(idA, ownerA, "A's Group", [], at)], TestContext.Current.CancellationToken);
+        // The two groups land through the real create handlers — the same
+        // owner-attributed path a contest day uses — so the listing under
+        // test reads rows those handlers wrote.
+        var createA = new CreatePilotGroupHandler(
+            fixture.EventStore, fixture.PeopleQuery, new StubCurrentUser(ownerA), clock);
+        var createB = new CreatePilotGroupHandler(
+            fixture.EventStore, fixture.PeopleQuery, new StubCurrentUser(ownerB), clock);
+
+        var createdA = await createA.HandleAsync(
+            new CreatePilotGroup("A's Group", []), TestContext.Current.CancellationToken);
         createdA.IsSuccess.Should().BeTrue();
+        var idA = createdA.Value;
 
-        var createdB = await fixture.EventStore.AppendAsync(
-            idB.Value, ExpectedVersion.NoStream, TestActor.Value,
-            [new PilotGroupCreated(idB, ownerB, "B's Group", [], at)], TestContext.Current.CancellationToken);
+        var createdB = await createB.HandleAsync(
+            new CreatePilotGroup("B's Group", []), TestContext.Current.CancellationToken);
         createdB.IsSuccess.Should().BeTrue();
+        var idB = createdB.Value;
 
         var listedA = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(ownerA, TestContext.Current.CancellationToken);
         var listedB = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(ownerB, TestContext.Current.CancellationToken);

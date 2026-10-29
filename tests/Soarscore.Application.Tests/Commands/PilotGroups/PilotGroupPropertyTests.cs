@@ -216,11 +216,13 @@ public class PilotGroupPropertyTests
             }
 
             // The invariant: no folded group ever holds a bogus member, and
-            // every member is one of the N real people.
+            // every member is one of the N real people. The HashSet keeps the
+            // Contains call off the array's span-overload resolution.
+            var known = pool.ToHashSet();
             foreach (var groupId in groups)
             {
                 var folded = FoldGroup(store, groupId);
-                folded.Members.Should().OnlyContain(m => pool.Contains(m));
+                folded.Members.Should().OnlyContain(m => known.Contains(m));
                 folded.Members.Distinct().Count().Should().Be(folded.Members.Length);
             }
 
@@ -333,11 +335,12 @@ public class PilotGroupPropertyTests
             // End-state: every folded group still belongs to its creator and
             // holds only real people as a set — B's commands never altered
             // A's groups because every cross-owner attempt was refused above.
+            var knownOwners = pool.ToHashSet();
             foreach (var (groupId, creator) in groups)
             {
                 var folded = FoldGroup(store, groupId);
                 folded.Owner.Should().Be(creator);
-                folded.Members.Should().OnlyContain(m => pool.Contains(m));
+                folded.Members.Should().OnlyContain(m => knownOwners.Contains(m));
                 folded.Members.Distinct().Count().Should().Be(folded.Members.Length);
             }
 

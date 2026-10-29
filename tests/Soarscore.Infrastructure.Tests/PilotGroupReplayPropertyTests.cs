@@ -17,12 +17,9 @@
 
 using AwesomeAssertions;
 using CsCheck;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Commands.PilotGroups;
-using Soarscore.Application.Queries.PilotGroups;
-using Soarscore.Domain;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PilotGroups;
 using Soarscore.Infrastructure.People;

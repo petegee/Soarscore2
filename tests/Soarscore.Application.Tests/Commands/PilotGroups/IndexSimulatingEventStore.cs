@@ -48,8 +48,10 @@ internal sealed class IndexSimulatingEventStore : IEventStore
         // The prospective row: this stream's folded row after these events
         // land. Only a row from ANOTHER stream can collide with it — the
         // stream's own current row is being replaced by the same append.
+        // A first append's stream is not in the log yet, so the default is
+        // the row the new events alone would mint (a create's whole row).
         var all = await this.inner.ReadAllAsync(0, int.MaxValue, cancellationToken);
-        (PersonId Owner, string Name)? prospective = null;
+        var prospective = FoldRow(events);
         var otherRows = new List<(PersonId Owner, string Name)>();
         if (all.IsSuccess)
         {

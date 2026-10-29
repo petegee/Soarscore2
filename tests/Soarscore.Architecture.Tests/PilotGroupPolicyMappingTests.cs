@@ -4,7 +4,6 @@
 // and no other mapping (nothing maps to None, nothing un-mapped).
 
 using AwesomeAssertions;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Auth.Policies;
 using Soarscore.Application.Commands.PilotGroups;
@@ -31,7 +30,6 @@ public class PilotGroupPolicyMappingTests
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(policy);
         var mapped = CommandPolicyTable.Table.GetValueOrDefault(message);
-        mapped.Should().NotBeNull($"the table maps {message.Name}");
-        mapped!.GetType().Should().Be(policy, "the policy table maps exactly one policy per message");
+        mapped.Should().BeOfType(policy, "the policy table maps exactly one policy per message — a missing row or a None mapping fails here");
     }
 }

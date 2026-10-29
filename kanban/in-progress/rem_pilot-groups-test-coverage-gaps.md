@@ -225,16 +225,134 @@ neither can be expressed on the wire; both invariants live in
 
 ---
 
-## Red phase report
+## Red phase report (2026-10-30 — QA author mode, mutation-proofed)
 
-**Author:** QA red phase, 2026-10-28.
+**Author:** QA red phase. The test work was checkpointed at commit 22a69ce
+after an interrupted session; master (85a0650) was merged into the branch at
+b8a1631 with no conflicts and the pilot test classes verified passing on the
+merged tree. The mutation proofs below were completed 2026-10-30 on that
+merged tree.
 
-**Mutation:** none.
+**Coverage story, red = mutation** (owner decision Option A: the behaviour
+already exists, so a passing test alone proves nothing). For each work item a
+targeted temporary `src/` mutation was applied, the affected project rebuilt,
+the WI's test run and observed failing **on its assertion**, then reverted
+with `git checkout --`. `src/` is byte-identical to the merge in the red
+commit (AC9). Baseline before/after every mutation: the WI's own tests green.
 
-**Reason:** no `src/` mutation was applied; the tests were generated from
-contract (the QA tooling assumed the existing behavior is pinned). The tests
-below verify the state and the invariant; they assume the implementation
-currently matches the existing behavior described in the test cases.
+**Tests (all pass against the unmutated tree):**
+
+- **WI-1** `PilotGroupUniqueNamePropertyTests.UniqueNamePerOwner`
+  (Application, new) — two owners, a 4-name alphabet with upper-case twins,
+  0–100 create/rename ops per sample; the model must mirror the
+  `IndexSimulatingEventStore`'s live `(Owner, Name)` rows after every op and
+  no owner may ever hold two live groups with the same exact name; create
+  collisions refuse `pilotGroup.nameTaken`, rename collisions
+  `eventStore.uniqueConstraintViolation` (Option A), case-different names
+  coexist. A per-run coverage counter asserts every branch was reached.
+  Plus the Infrastructure arbiter facts (WI-6's file):
+  `Rename_onto_a_taken_name_is_refused_by_the_index_with_both_rows_unchanged`
+  and `Case_different_rename_succeeds_under_one_owner`.
+- **WI-2**
+  `PilotGroupMemberSetPropertyTests.Random_add_remove_rename_delete_sequences_keep_the_member_set_invariant`
+  (Domain) — pool 1–65 `PersonId`s, create with 0–65 members (deliberate
+  repetition, so `pilotGroup.members.duplicate` and a non-empty start are
+  generated), 0–100 add/remove/rename/delete ops, 13 branch labels asserted
+  reached (createdEmpty/WithMembers/Duplicate, add/remove success and both
+  refusal arms, rename invariance, delete + double-delete).
+- **WI-3**
+  `PilotGroupPropertyTests.Create_and_add_sequences_never_let_a_bogus_person_into_any_folded_group`
+  (Application) — pool 1–65 real `PersonRegistered` streams, creates with 0–65
+  members and 30 adds mixing real and freshly-minted bogus ids; no bogus
+  member is ever accepted and every bogus refusal is `pilotGroup.unknownPerson`.
+- **WI-4**
+  `PilotGroupPropertyTests.Interleaved_commands_from_two_organisers_never_cross_the_owner_boundary`
+  (Application — every cross-owner command `auth.forbidden`, no append lands)
+  + `PilotGroupEventStoreTests.Two_organisers_never_see_each_others_rows_in_the_listing`
+  (Infrastructure — the groups land through the real create handlers, the rows
+  are read through the real `DocumentPeopleQuery`, either backend).
+- **WI-5** `PilotGroupConcurrencyPropertyTests` (Application, new):
+  `Every_mutation_handler_sends_Exact_folded_version_never_Any` — a
+  `RecordingEventStore` records the `ExpectedVersion` actually sent
+  (NoStream for the create only, then Exact(v) monotonically for the four
+  mutations, never Any) — and
+  `Race_load_append_loser_gets_concurrencyConflict_delete_vs_edit` — a
+  `GatedEventStore` parks both appends conditioned on Exact(1); exactly one
+  lands, the loser gets `eventStore.concurrencyConflict`, and the stream holds
+  only the winner's event. Replaces the trivially-true
+  `Stale_version_surfaces_concurrencyConflict` (removed together with its
+  `CorruptNextAppendVersion` double from `PilotGroupCommandHandlerTests`).
+- **WI-6** `PilotGroupEventStoreTests.Pilot_groups_read_model_dropped_and_fully_replayed_lands_identical`
+  + `PilotGroupReplayPropertyTests.Generated_histories_replay_to_the_final_folded_state`
+  (Infrastructure, new abstract suite over `IStoreFixture`; 3 fixed seeds × 8
+  generated histories each, rename/edit/delete-and-reuse shapes asserted
+  reached, one drop-and-replay of the `people` read model per run; Postgres +
+  SQLite subclasses).
+- **WI-7** `PilotGroupPolicyMappingTests.Every_pilot_group_message_maps_to_the_expected_policy`
+  (Architecture, new) — theory over the seven message types: the five
+  commands → `OrganiserPolicy`, the two queries → `AuthenticatedPolicy`.
+- **WI-8** `PilotGroups.feature` — 3 new scenarios (add-member success,
+  remove-member success, rename onto a taken name → 409
+  `eventStore.uniqueConstraintViolation`), and the field-building step now
+  reads the group's members back from the API (`GET /pilot-group`) instead of
+  the scenario's local pilot list. 5 scenarios pass.
+
+Counts: Domain 1 property · Application 5 · Architecture 7 theory cases ·
+Infrastructure 10 per backend (9 `PilotGroupEventStoreTests` facts + 1 replay
+property) · Acceptance 5 scenarios.
+
+**Mutations** (each applied, built, run, observed, reverted; expression-swap
+edits only — deletions that strand an unused local do not compile under
+`TreatWarningsAsErrors`, S1481):
+
+| # | WI | Mutation (file) | Failed | Reason |
+|---|----|-----------------|--------|--------|
+| M1a | 1 | `CreatePilotGroup.cs` name pre-read scope-confused: `owned.Any(g => g.Name == command.Name)` → `owned.Any(g => g.Owner != owner && …)` (never fires) | `UniqueNamePerOwner` (1) | A colliding create fell through to the store: `result.Code` came back `eventStore.uniqueConstraintViolation`, not the friendly `pilotGroup.nameTaken` |
+| M1b | 1 | same pre-read case-insensitive (`string.Equals(…, OrdinalIgnoreCase)`) | `UniqueNamePerOwner` (1) | A case-twin create was wrongly refused — "Expected result.IsSuccess to be True, but found False" (exact-ordinal pin) |
+| M2a | 2 | `PilotGroup.AddMember` drops the `memberAlreadyPresent` defect (accepts a present member) | MemberSet property (1) | Adding a present member succeeded — "Expected wasPresent to be False, but found True" |
+| M2b | 2 | `ValidateDistinctMembers` inverted to a never-fire comparison (`!=` → `>`) | MemberSet property (1) | A duplicate-member create was accepted — "Expected create.IsSuccess to be False, but found True" |
+| M3 | 3 | `AddPilotGroupMemberHandler` person-existence check never fires (`&& command.PersonRef == default`) | Containment property + owner-isolation property (2) | A bogus member was accepted — "Expected result.Code to be pilotGroup.unknownPerson, but found <null>"; the folded end-state held an unregistered person |
+| M4a | 4 | `RenamePilotGroupHandler` owner check inverted (`!=` → `==`: refuses the owner, allows everyone else) | Owner-isolation property (1) | A cross-owner rename succeeded — "Expected mutation.Code to be auth.forbidden, but found <null>" |
+| M4b | 4 | `DocumentPeopleQuery.FindPilotGroupsByOwnerAsync` owner filter inverted (`==` → `!=`) | Two-organiser listing + 4 neighbouring listing facts (5) | Every listing returned the *other* organiser's rows — the real projection's owner scoping is load-bearing |
+| M5 | 5 | `RenamePilotGroupHandler` appends `ExpectedVersion.Any` (version local discarded) | Both concurrency tests (2) | The recording store caught `IsAny == True`; the race let *both* appends land ("Expected (rename.IsSuccess ^ delete.IsSuccess) to be True … but found False") |
+| M6a | 6 | `PilotGroupProjection.Apply` rename arm dropped (row keeps its create-time name) | Replay property + rename fold-through + case-different rename + rename arbiter (4) | Rows stopped tracking renames — "Expected liveRow.Name to be the same string, but they differ at index 8" |
+| M6b | 6 | `FisherConfig.cs` drops the `(OwnerId, Name)` compound unique index | Both arbiter facts (2) | A duplicate second create and a rename onto a taken name were both accepted — "Expected second.IsFailure to be True, but found False" |
+| M7 | 7 | `CommandPolicyTable` row `CreatePilotGroup` → `AuthenticatedPolicy` | The CreatePilotGroup theory case (1) | "Expected type to be OrganiserPolicy … but found AuthenticatedPolicy" |
+| M8 | 8 | `PilotGroup.Apply(PilotGroupMemberAdded)` fold returns `this` (adds never land in the fold) | BDD "An organiser adds a member to their group over HTTP and sees them in it" (1) | The member was invisible over HTTP — "Expected view.Members to contain 3 item(s), but found 2" |
+
+**Mutation lessons recorded:**
+
+- **M1a's first run survived — a real test-double defect, fixed in tests/.**
+  `IndexSimulatingEventStore` computed its prospective row only inside the
+  `stream.Key == streamId` branch of a log group-by, so a **first append**
+  (a create's stream is not in the log yet) was never index-checked; the
+  handler's pre-read had always masked the hole. The double now defaults the
+  prospective row to the new events alone, and M1a re-proved clean. This is
+  exactly what mutation proving is for: the unmutated test could not see the
+  hole because the pre-read always fired first.
+- **A first M2b attempt was a semantic no-op:** `Distinct().Count() <
+  members.Count` is *equivalent* to the original `!=` (a distinct count can
+  never exceed the list's), so the "mutant" was the original programme and
+  the tests correctly stayed green. Re-proven with a true never-fire
+  comparison (`>`).
+- **M5's first build failed (S1481, the now-unused `version` local) and the
+  run silently replayed the previous mutant's binary** — the completed
+  cross-group-dominance story's recorded trap. Re-proven as a compilable pair
+  (discard the local, send `Any`), with `0 errors` verified on the build line
+  before trusting the run.
+
+**Contract deviation (test-helper shape only):** `RecordingEventStore` and
+`GatedEventStore` are private nested classes of
+`PilotGroupConcurrencyPropertyTests` rather than a separate new file, and the
+recording store exposes `SentVersions` with the Exact/never-Any assertions in
+the test body rather than `Appends`/`RequireAllExact()`/`RequireNoAny()`. The
+pinned behaviour is identical; the contract's helper surface existed to stop
+red/green drift, and this story has no green-phase `src/` work to drift
+against.
+
+**WI-9 housekeeping:** `kanban/tech-debt.md` and
+`kanban/deferred-decisions.md` unchanged — nothing new discharged, nothing
+deferred.
 
 **Work items:**
 

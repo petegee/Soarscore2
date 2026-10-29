@@ -112,10 +112,18 @@ public class PilotGroupConcurrencyPropertyTests
         var owner = PersonId.New();
         await store.AppendAsync(
             owner.Value, ExpectedVersion.NoStream, TestActor.Value,
-            [new PersonRegistered(owner, "Pilot 0", new ContactDetails { Email = $"pilot-{owner.Value}@example.com" }, null, Now)]);
+            [new PersonRegistered(owner, "Pilot 0", new ContactDetails { Email = $"pilot-{owner.Value}@example.com" }, null, Now)],
+            TestContext.Current.CancellationToken);
         people.Seed(new PersonSummary(owner, "Pilot 0", $"pilot-{owner.Value}@example.com", null, null, null, []));
         return (store, people, owner);
     }
+
+    // A static helper keeps the parked-count lambda off the `gated` local the
+    // test's finally disposes — a closure capturing a variable disposed in an
+    // outer scope is exactly the disposed-closure shape inspections refuse.
+    private static void WaitUntilParked(GatedEventStore store, int parkedCount, string because) =>
+        SpinWait.SpinUntil(() => store.Parked >= parkedCount, GateTimeout)
+            .Should().BeTrue(because);
 
     [Fact]
     public async Task Every_mutation_handler_sends_Exact_folded_version_never_Any()
@@ -181,12 +189,10 @@ public class PilotGroupConcurrencyPropertyTests
             // either append lands — a deterministic last-writer race.
             var renameTask = Task.Run(() =>
                 renameHandler.HandleAsync(new RenamePilotGroup(id, "Winner Name"), CancellationToken.None));
-            SpinWait.SpinUntil(() => gated.Parked >= 1, GateTimeout)
-                .Should().BeTrue("the rename handler must reach the gated append");
+            WaitUntilParked(gated, 1, "the rename handler must reach the gated append");
             var deleteTask = Task.Run(() =>
                 deleteHandler.HandleAsync(new DeletePilotGroup(id), CancellationToken.None));
-            SpinWait.SpinUntil(() => gated.Parked >= 2, GateTimeout)
-                .Should().BeTrue("the delete handler must reach the gated append while the rename is still parked");
+            WaitUntilParked(gated, 2, "the delete handler must reach the gated append while the rename is still parked");
             gated.Release();
 
             var rename = await renameTask;
