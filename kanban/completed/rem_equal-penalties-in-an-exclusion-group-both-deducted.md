@@ -69,9 +69,9 @@ D1–D3 approved by the owner as written below.
   dominated in every group it belongs to is suppressed from all of them, leaving
   a group with no survivor (e.g., X,Y ∈ {A,B} at 100; Z ∈ {B} at 500 → X,Y
   suppressed in B → A deducts 0). This is a separate pre-existing bug, not a tie
-  bug. It has its own backlog stub:
-  `kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md` (house
-  rule 6). This story's scope stops at the tie fix.
+  bug. It has its own story, now in flight:
+  `kanban/in-progress/rem_penalty-cross-group-dominance-under-deducts.md`
+  (house rule 6). This story's scope stops at the tie fix.
 
 ## Test plan
 
@@ -204,9 +204,9 @@ test bodies were wrong or incomplete — three gates independently):
 - F3F cap gap: ≥11 crossings + person contact deducts 1100+ where F3F.1.10
   caps at 1000 — new stub
   `kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md`.
-- Cross-group dominance (D4) stub
-  `kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md` expanded
-  with the tie-induced shape this fix opens.
+- Cross-group dominance (D4) story, now in flight:
+  `kanban/in-progress/rem_penalty-cross-group-dominance-under-deducts.md`,
+  expanded with the tie-induced shape this fix opens.
 - **Commit bookkeeping:** this story's contract (`b414afd`) and green
   (`baa3bfb`) commits also carry the completed
   `kanban/completed/rem_tie-break-outcome-test-coverage-gaps.md`

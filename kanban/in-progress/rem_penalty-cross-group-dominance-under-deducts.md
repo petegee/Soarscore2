@@ -464,3 +464,34 @@ Commit `3ba5baa` is **empty by design**: this is a coverage story (Option A —
 the behaviour already exists), so the red-phase tests passed against the
 unmutated engine with no `src/` change to make. Recorded here so the phase
 history reads as intentional, not as a missed step.
+
+## Merge note (2026-10-28)
+
+Merged master (`15643ce`, which carries the completed
+`rem_f3f-penalty-cap-exceeds-1000` story) into this branch; merge commit
+`87cc73b`. The branch made zero `src/` changes, so `PenaltyEngine.cs`
+auto-merged cleanly: master's `MaxDeduction` clamp + the f3f-cap story's
+restored declaration-order tie-break (WI-8) + this story's boundary behaviour,
+exactly as both stories' rulings require.
+
+Hand-resolved conflicts:
+
+- `tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs` — kept both
+  sides: this story's CD-1…CD-5 boundary/declaration-order tests AND master's
+  CAP-1…CAP-7 cap-clamp tests. 1005 lines, no test lost.
+- `tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs` — same treatment:
+  cross-group dominance tests + master's F3F.1.10 cap tests (11-crossings,
+  tie-at-cap by declaration order, `MaxDeduction null` guard). 922 lines.
+- `kanban/in-progress/rem_penalty-cross-group-dominance-under-deducts.md` —
+  kept the deletion from `kanban/backlog/`; the story file lives there. Its
+  citation of the cap story was updated from the stale backlog path to
+  `kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md`.
+
+Gates after the merge, before the merge commit: build 0 warnings/errors; full
+suite 2287 passed / 0 failed (default store); `dotnet format --verify-no-changes`
+passed; `build/check-citations.sh` passed; `build/check-inspections.sh`
+passed (24 findings, all baselined — including two recorded false positives:
+`ArrangeTrailingCommaInMultilineLists` on `PenaltiesPerAttemptSteps.cs:114`,
+which is unsatisfiable, and a compiler-required `RedundantNameQualifier` on
+line 113). Postgres store not re-run after the merge (Docker unverified at
+merge time) — recorded as pending for the finish-story gates.
