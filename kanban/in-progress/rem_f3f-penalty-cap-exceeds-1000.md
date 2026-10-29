@@ -538,3 +538,19 @@ onto master. Option A preserves the audit trail; B rewrites the branch's
 five commits. No new owner decision is required on D1–D5, the C.19 floor, or
 the tie-break semantics — all are already decided; the halt is purely a
 merge-state problem plus the mechanical fixture amendment.
+
+**Owner decision (2026-10-28): Option A taken — master merged into the
+branch.** The merge commit is `514178c` (parents `f8a8d5c` × `0a9719e`),
+created by the owner/parent session from the reconciliation the cancelled
+developer session had already staged: `PenaltyEngine.cs` resolved as
+master's declaration-order tie-break shape in full, with the branch's
+MaxDeduction cap clamp re-applied on top; the engine floor in
+`ApplyRawPenalties` stays (master's shape wins, Finding 2's resolution).
+All other files take master's changes; the branch's contract, red fixture
+and story files are preserved unchanged. `dotnet build
+src/Soarscore.Domain` passes on the merged tree (0 warnings, 0 errors).
+Finding 3(c) is resolved. Remaining to close before green: Finding 2's
+mechanical fixture amendment (re-time the cap fixture's flights 170 s →
+400 s as a per-fixture field, per-attempt scenarios keep 170 s), the red
+re-verify ("over-deduction above the cap", 100 ≠ 200) and the test lock
+(Finding 3(a)).
