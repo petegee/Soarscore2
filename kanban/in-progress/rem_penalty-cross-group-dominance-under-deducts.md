@@ -495,3 +495,53 @@ passed (24 findings, all baselined — including two recorded false positives:
 which is unsatisfiable, and a compiler-required `RedundantNameQualifier` on
 line 113). Postgres store re-run after the merge (`SOARSCORE_TEST_STORE=postgres`):
 2287 passed / 0 failed — both backends now green on the merged tree.
+
+### Finish-story gates — 2026-10-29 (post-merge, commit 6cc9b0a)
+
+Full gate re-run on the merged tree: build 0 warnings/errors; SQLite 2287/2287;
+postgres 2287/2287; format clean; citations passed; inspections passed
+(24 findings, all baselined).
+
+**Test-lock: FAILING, additions-only, expected from the merge.**
+`build/test-lock.sh check` reports differences in the locked red-phase files
+(`PenaltyEnginePropertyTests.cs`, `PenaltyEngineTests.cs`) against the red
+commit 52677c8. Checked at 49a9568 (pre-merge): 0 differing lines — the lock
+held through the green phase. The current diff is **804 insertions, 0
+deletions**: every changed line comes from merge 87cc73b bringing in master's
+cap tests into the same files. The story's own tests are byte-identical to the
+red record; no locked test was weakened. test-lock cannot express "merge
+additions are fine", so the check stays red until either the lock is re-cut on
+the merged tree or the guard learns merges. → Owner decision.
+
+**Code review (applied by general agent):**
+
+- **CR-1 (P3, cannot fix under the lock):** comment hygiene in the story's
+  added test code. Several comments in the locked test files reference the
+  story file, story-internal `CD-n` invariant labels, or the decision history
+  ("owner decision Option A, 2026-10-28", "mirrors the tie-fix story's final
+  fix") — AGENTS.md requires self-contained, forward-facing comments with no
+  story pointers. ~14 locations across `PenaltyEnginePropertyTests.cs` and
+  `PenaltyEngineTests.cs`. Cannot be fixed: the test-lock guard refuses edits
+  to locked red-phase tests ("only they approve `build/test-lock.sh unlock`").
+  → Owner decision: approve an unlock to clean the comments, or accept them
+  as-is.
+- **CR-2 (informational):** the merge resolved master's test lines with
+  mechanical style normalisations (`(int?)null` → `null`, verbatim attribute
+  → regular attribute). Semantics identical, suite green. No action.
+- **CR-3 (no finding):** no suppressions added. The inspection baseline gains
+  are master's cap-story false positives, already documented there.
+- Core law and layer rules: clean. Test-only story — Domain.Tests only, no
+  `src/` changes beyond the merge.
+
+**QA verify (applied by general agent): PASS with CR-1 caveat.** Every named
+invariant in the Test plan exists as a test and passes on both stores. Mutation
+M1 (conjunctive `All` → `Any` in `ResolveExclusion`, `PenaltyEngine.cs:376` on
+the merged tree) was re-applied and reverted: it fails 11 `*PenaltyEngine*`
+tests on the merged tree (6 at the red-phase record; the extra failures are
+master's cap tests, which also depend on the conjunctive rule) — non-vacuity
+re-proven on the larger suite. Coverage is real, not nominal.
+
+Three P3 story-file hygiene items from the earlier review were verified fixed:
+contract table `RecordedPenalty` path (matches
+`ScoringResultTypes.cs`), stale EX-1b/EX-2 refs (all carry dated corrections),
+and the test-plan generator wording ("as built (see Contract)").
