@@ -92,6 +92,23 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
 - **Proving a backend** means the store-backed suite and the BDD suite pass on
   it unchanged — so acceptance runs happen on both stores.
 
+## Code comments
+
+Let names and types speak. Comment only where it adds clarity the code cannot —
+the *why*, a non-obvious constraint, an invariant. Every comment is:
+
+- **Short** — a line or two. Anything longer belongs in the story or `docs/`.
+- **Self-contained** — states its reason itself. No pointers to stories, `WI-n`,
+  `docs/` files, `file:line` or counts. One exception: a rule-derived value
+  carries its rule ref *and* says the rule in words
+  (`// F5J 5.5.11.12 b: flight time is truncated to the whole second.`)
+- **Forward-facing** — describes the code as it is. No history ("was", "now",
+  "no longer", "after the refactor"), no story names, no TODOs (those go to
+  `kanban/tech-debt.md` or a backlog stub).
+
+This overrides "match the neighbours": don't copy an older comment's style, and
+fix any comment on a line you change. Don't sweep untouched files.
+
 ## House-keeping rules
 
 1. **`docs/rules/` is read-only** — derived from the official rules in
@@ -145,21 +162,25 @@ For example, not "WI-4 conflicts with NFR-4 — gate or not?" but:
 the lane folder *is* the status. Load the `kanban` skill before creating,
 moving, citing or completing a story. A story is worked through:
 
-- `/product-owner` — write or refine it (Test plan with named invariants).
-- `/start-story <story>` — move it to in-progress, Architect + Product Owner
-  audit, then contract → red tests by QA (locked) → green by the developer.
-- `/finish-story <story>` — Code Reviewer + QA + Product Owner gates in
-  parallel, every finding fixed or recorded, then to `completed/`.
+- `/product-owner` — write or refine it: Test plan with named invariants, and a
+  **track** that sets how much process it gets — **full** (domain behaviour:
+  test-first, red tests locked), **standard** (API, reads, wiring: tests
+  alongside the code), **tests-only** (coverage gaps: QA writes the tests).
+- `/start-story <story>` — move it to in-progress, one plan audit (full and
+  standard), then build as the track says; developers run a fast loop only.
+- `/finish-story <story>` — the full gate once, then the track's gates (code
+  reviewer, QA, or both), every finding fixed or recorded, then `completed/`.
 
 ## Skills and subagents
 
 | Persona | Skill | Subagent |
 |---|---|---|
-| Product Owner | `product-owner` | `product-owner` (audit / accept) |
-| Architect | `architect` | `architect` (audit / review) |
+| Product Owner | `product-owner` | `product-owner` (refine / audit on request) |
+| Architect | `architect` | `architect` (review on request) |
+| Architect + PO | both | `plan-auditor` (the /start-story audit) |
 | Developer | `developer` (+ `csharp-expert`, `csharp-refactoring`, `msbuild`) | `developer` (contract / green) |
-| QA | `qa` | `qa` (author / verify) |
-| Code Reviewer | `code-reviewer` | `code-reviewer` |
+| QA | `qa` | `qa` (author / tests-only / verify) |
+| Code Reviewer | `code-reviewer` | `code-reviewer` (review + acceptance) |
 | End User | `end-user` | `end-user` |
 | Rules official | `fai-rules` | — |
 
