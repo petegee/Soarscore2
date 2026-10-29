@@ -164,6 +164,13 @@ After transcription the `.class` files are removed as a live source.
 description of the model — it is what a future CLI would implement, and it is where the
 reasoning behind each construct lives.
 
+> **Amended 2026-10-29.** `competition-class-notation.md` has been withdrawn: no
+> definition is written in the notation and no parser is planned (§3), so it had
+> become a specification for nothing. The C# seed classes in
+> `tools/Soarscore.SeedData/` are the reference definitions, and the reasoning behind
+> each construct lives in `soaring-domain-class-diagram.md`. The notation is in git
+> history should it ever be wanted again.
+
 ## 7. Citations are not in the model — decided, rejected
 
 A `sourceRef` on `ClassDefinition` constructs was proposed and **rejected**. Rule

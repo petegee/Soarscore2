@@ -16,7 +16,7 @@
 // The unpenalised baseline per competitor is recorded at capture
 // time; the Then steps assert the penalty's exact arithmetic against it.
 //
-// F5K's MinPerGroup is a CD-decided parameter with no default (F12, SeedF5K.cs),
+// F5K's MinPerGroup is a CD-decided parameter with no default (SeedF5K.cs),
 // so its draw refuses until the parameter is bound — the draw step binds it. And
 // the F5K seed declares no launch-height penalty (the NLH bands are a scoring
 // term), so the fixture adds one: launchHeightExceeded, 50 points per occurrence,
@@ -110,8 +110,8 @@ public sealed partial class PenaltiesPerAttemptSteps
             {
                 Tasks = [.. p.Tasks.Select(t =>
                     t.Code == "C"
-                        ? t with { Score = [Soarscore.SeedData.ScoreTerm.Rate("flightTime", 1)] }  // no per-flight cap — see above
-                        : t)]
+                        ? t with { Score = [SeedData.ScoreTerm.Rate("flightTime", 1)] }  // no per-flight cap — see above
+                        : t)],
             })],
         Penalties =
         [
@@ -246,8 +246,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Given("^the preliminary phase is drawn for a single round$")]
     public async Task GivenThePreliminaryPhaseIsDrawnForASingleRound()
     {
-        // F5K's MinPerGroup is a CD-decided parameter with no default (F12,
-        // SeedF5K.cs) — the draw refuses until it is bound, so the draw step
+        // F5K's MinPerGroup is a CD-decided parameter with no default
+        // (SeedF5K.cs) — the draw refuses until it is bound, so the draw step
         // binds it where the organiser would. Six is what makes a 6-pilot field
         // draw to exactly one group.
         if (this.publishedClassIsF5K)

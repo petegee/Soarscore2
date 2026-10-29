@@ -62,6 +62,10 @@ guard lets class-specific logic into the core (NFR-1, NFR-2) unnoticed.
 
 ## Decisions (owner, 2026-10-27)
 
+**Track:** tests-only — every work item is a test; `src/` changes only if a
+new test exposes a real defect. (Recorded 2026-10-29 at finish-story: the
+owner's decisions below establish it; the refined story omitted the line.)
+
 1. **Item 1 (refusal tests): test-first = YES.** Scoring queries are domain behaviour; a swallowed refusal publishes a partial leaderboard as if complete (Contest Director, Scorer). Property tests for the refusal codes are meaningful invariants.
 
 2. **Item 2 (ClassAgnosticismTests): test-first = YES.** The architectural law (AGENTS.md core law, NFR-1, NFR-2) is a domain invariant. The scan must fail on a planted class-name-in-identifier and class-name-in-string-literal to prove it catches the evasion patterns. The task-code-branch limit (`Tasks[0].Code == "D"`) is recorded in `kanban/deferred-decisions.md` under **Competition class model** as a known limit of the text-scan approach — no IL rule for v1.
@@ -76,13 +80,14 @@ guard lets class-specific logic into the core (NFR-1, NFR-2) unnoticed.
 
 - **Test-first:** see Decisions above per item.
 
-- **Invariants** (one per line, named for property tests):
-  - `Refusal_score_taskNotDeclared`: a task-round referencing an undeclared task code refuses with `score.taskNotDeclared` at both `ScoreTaskRound` handler and API level.
-  - `Refusal_scoreTaskRound_taskRoundNotFound`: a `ScoreTaskRound` query for a non-existent phase/round/task-round refuses with `scoreTaskRound.taskRoundNotFound`.
-  - `Refusal_scoreTaskRound_groupNotFound`: a `ScoreTaskRound` query for a non-existent group in a valid task-round refuses with `scoreTaskRound.groupNotFound`.
-  - `Refusal_taskRoundRecording_taskRoundNotFound`: same refusals for the `TaskRoundRecording` query handler.
-  - `Refusal_taskRoundRecording_groupNotFound`: same refusals for the `TaskRoundRecording` query handler.
-  - `Refusal_taskRoundRecording_taskNotDeclared`: same refusals for the `TaskRoundRecording` query handler.
+- **Invariants** (one per line, named for property tests; amended 2026-10-28
+  per the owner decisions above):
+  - `Refusal_scoreTaskRound_taskNotDeclared`: a task-round referencing an undeclared task code refuses with `scoreTaskRound.taskNotDeclared` at handler level only — reached by a fabricated `PhaseDrawn` event no decide function would emit, commented as defence-in-depth (owner decision 2: no competition can hold a task the adopted definition does not declare, so no API-level test can reach the branch).
+  - `Refusal_scoreTaskRound_taskRoundNotFound`: a `ScoreTaskRound` query for a non-existent phase/round/task-round refuses with `scoreTaskRound.taskRoundNotFound` (handler and API level).
+  - `Refusal_scoreTaskRound_groupNotFound`: a `ScoreTaskRound` query for a non-existent group in a valid task-round refuses with `scoreTaskRound.groupNotFound` (handler and API level).
+  - `Refusal_taskRoundRecording_taskRoundNotFound`: same refusals for the `TaskRoundRecording` query handler (handler and API level).
+  - `Refusal_taskRoundRecording_groupNotFound`: same refusals for the `TaskRoundRecording` query handler (handler and API level).
+  - `Refusal_taskRoundRecording_taskNotDeclared`: same defence-in-depth handler-level refusal for the `TaskRoundRecording` query handler (owner decision 2).
   - `ClassAgnosticism_scan_catches_class_token_in_identifier`: an identifier containing `F3K`, `F5J`, etc. as a substring (e.g. `isF5J`, `f3kHelper`) is flagged.
   - `ClassAgnosticism_scan_catches_class_token_in_string_literal_case_insensitive`: a string literal containing `f5j`, `F3K`, `ales`, `radian` in any case is flagged.
   - `ClassAgnosticism_self_test_proves_red`: the test suite itself plants a temporary sample file and asserts the scan fails on it.
@@ -93,49 +98,44 @@ guard lets class-specific logic into the core (NFR-1, NFR-2) unnoticed.
   - `PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_round_counts`: the aggregate never exceeds the full sum and never falls below the best (n - dropCount) sum for any round count ≥ 2.
   - `PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_tasks_per_round`: same invariant for ByTask dimension with any number of tasks.
 
-- **Scenarios** (Gherkin titles by feature file under `tests/Soarscore.Acceptance.Tests/Features/`):
-  - `Scoring/refusal_errors.feature`: "ScoreTaskRound refuses when task-round does not exist", "ScoreTaskRound refuses when group does not exist", "ScoreTaskRound refuses when task is not declared", "TaskRoundRecording refuses when task-round does not exist", "TaskRoundRecording refuses when group does not exist", "TaskRoundRecording refuses when task is not declared".
-  - `Architecture/class_agnosticism.feature`: "Class name in identifier is detected", "Class name in string literal is detected case-insensitively", "Self-test proves scan fails on planted sample".
-  - `Scoring/exactly_n_in_order.feature`: "ExactlyNInOrder selects first N flights when more than N are recorded", "ExactlyNInOrder assigns targets in capture order".
-  - `Scoring/course_time_validity.feature`: "F3B Task C captured courseTime zero yields no result", "F3F Task S captured courseTime zero yields no result".
-  - `Scoring/drop_worst_bounds.feature`: "Phase aggregate stays within full-sum and best-n-minus-drops bounds for many rounds", "Phase aggregate stays within bounds for multi-task rounds".
-  - `Scoring/flight_interpreter_naming.feature`: "F3B Task A 601s with landing bonus test is named for the total score".
+- **Scenarios** (Gherkin titles by feature file under `tests/Soarscore.Acceptance.Tests/Features/`; amended 2026-10-28 per the owner decisions above — the three non-user scenarios are dropped, and the two `taskNotDeclared` scenarios are dropped from the feature since API level is dropped for those codes):
+  - `Scoring/refusal_errors.feature`: "ScoreTaskRound refuses when task-round does not exist", "ScoreTaskRound refuses when group does not exist", "TaskRoundRecording refuses when task-round does not exist", "TaskRoundRecording refuses when group does not exist".
 
 ## Work items
 
-- **WI-1** — Add refusal tests for `ScoreTaskRound` query handler and API endpoint: `taskRoundNotFound`, `groupNotFound`, `taskNotDeclared`. File: `tests/Soarscore.Application.Tests/Queries/Scoring/ScoreTaskRoundHandlerTests.cs` (new) + API integration tests.
+- **WI-1** — Extend `ScoreTaskRoundHandlerTests` (existing) with refusal tests for the `ScoreTaskRound` handler and API endpoint: `taskRoundNotFound`, `groupNotFound` at handler and API level, plus one defensive handler-level `taskNotDeclared` example built from a fabricated `PhaseDrawn` event (owner decision 2). File: `tests/Soarscore.Application.Tests/Queries/Scoring/ScoreTaskRoundHandlerTests.cs` + `Scoring/refusal_errors.feature`.
 
-- **WI-2** — Add refusal tests for `TaskRoundRecording` query handler and API endpoint: `taskRoundNotFound`, `groupNotFound`, `taskNotDeclared`. File: `tests/Soarscore.Application.Tests/Queries/Scoring/TaskRoundRecordingHandlerTests.cs` (new) + API integration tests.
+- **WI-2** — Extend `TaskRoundRecordingHandlerTests` (existing) with refusal tests for the `TaskRoundRecording` handler and API endpoint: `taskRoundNotFound`, `groupNotFound` at handler and API level, plus one defensive handler-level `taskNotDeclared` example built from a fabricated `PhaseDrawn` event (owner decision 2). File: `tests/Soarscore.Application.Tests/Queries/Scoring/TaskRoundRecordingHandlerTests.cs` + `Scoring/refusal_errors.feature`.
 
-- **WI-3** — Strengthen `ClassAgnosticismTests.ClassNames()` regex: match class tokens inside identifiers (word-boundary → token boundary) and case-insensitively inside string literals. Add a self-test that writes a temporary `.cs` file with `isF5J` and `StartsWith("f5")` and asserts the scan fails. File: `tests/Soarscore.Architecture.Tests/ClassAgnosticismTests.cs`.
+- **WI-3** — Strengthen `ClassAgnosticismTests.ClassNames()` regex: the caseless substring rule over `f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5` against `src/` with comments stripped, keeping the "scan reaches the real tree" guard (audit A-1). Add a self-test that writes a temporary `.cs` file (outside `src/`) with `isF5J` and `StartsWith("f5")` and asserts the scan fails. File: `tests/Soarscore.Architecture.Tests/ClassAgnosticismTests.cs`.
 
 - **WI-4** — Add property test for `ExactlyNInOrder` selecting the first N flights (not the last N) when more than N flights exist. Add a companion property test for target assignment following capture order. File: `tests/Soarscore.Domain.Tests/FlightSelectorTests.cs`.
 
-- **WI-5** — Add example tests for `courseTime = 0` yielding `NoResult` in F3B Task C and F3F Task S. Update seed comments at `SeedF3B.cs:146` and `SeedF3F.cs:64` to cite the defensive rationale explicitly. File: `tests/Soarscore.Domain.Tests/FlightSelectorTests.cs` (or new `CourseTimeValidityTests.cs`).
+- **WI-5** — Add the two example tests for `courseTime = 0` yielding `NoResult` in F3B Task C and F3F Task S (the seed rationale is already cited at `SeedF3B.cs:146` and `SeedF3F.cs:64` — audit premise check). File: `tests/Soarscore.Domain.Tests/FlightSelectorTests.cs`.
 
 - **WI-6** — Widen the drop-worst property generator to arbitrary round counts (e.g. 2–20) and arbitrary tasks per round. File: `tests/Soarscore.Domain.Tests/PhaseAggregatorPropertyTests.cs`.
 
-- **WI-7** — Add `Classify` coverage to the engine property tests (property that the final classification is a permutation of the competitors ordered by aggregate score with tie-breaks applied). File: `tests/Soarscore.Domain.Tests/PhaseAggregatorPropertyTests.cs` or new `ClassificationPropertyTests.cs`.
-
 - **WI-8** — Rename `F3B_TaskA_601s_with_landing_scores_599` to `F3B_TaskA_601s_with_landing_scores_699` in `FlightInterpreterTests.cs:20`. File: `tests/Soarscore.Domain.Tests/FlightInterpreterTests.cs`.
+
+- **WI-9** — Record the text-scan limit in `kanban/deferred-decisions.md` under **Competition class model**: a task-code branch (`Tasks[0].Code == "D"`) cannot be caught by a text scan (owner decision 2's deferred-decisions entry, audit P-5). File: `kanban/deferred-decisions.md`.
 
 ## Acceptance criteria
 
-1. **WI-1, WI-2:** All six refusal codes are asserted at both handler and API level; a mutant that returns success instead of any refusal code is killed (verified by running the test suite with the mutant or by inspection of the test assertions).
+1. **WI-1, WI-2:** Five handler+API refusals (`taskRoundNotFound`, `groupNotFound` for both queries) plus two defensive handler-level `taskNotDeclared` refusals (built from fabricated `PhaseDrawn` events); a mutant that returns success instead of any refusal code is killed (verified by running the test suite with the mutant or by inspection of the test assertions).
 
 2. **WI-3:** `ClassAgnosticismTests` fails on a planted `isF5J` identifier and a `StartsWith("f5")` string literal; the self-test passes (proving the scan catches them); the existing scan still passes on production `src/` (no false positives outside comments).
 
 3. **WI-4:** A CsCheck property test exists with > N flights (e.g. N=3, 5 flights) and asserts the selected flights are sequences 1, 2, 3. A second property asserts target assignment follows capture order. Both properties pass; a mutant that changes `Take` to `Skip(flights.Length - take).Take(take)` (last N) fails.
 
-4. **WI-5:** Two example tests exist (F3B Task C, F3F Task S) asserting `courseTime = 0` with `courseCompleted = true` yields `TaskResultState.NoResult`. Seed comments at `SeedF3B.cs:146` and `SeedF3F.cs:64` explicitly cite the defensive rationale (mis-capture guard, not rulebook clause).
+4. **WI-5:** Two example tests exist (F3B Task C, F3F Task S) asserting `courseTime = 0` with `courseCompleted = true` yields `TaskResultState.NoResult`. The seed rationale is already cited at `SeedF3B.cs:146` and `SeedF3F.cs:64` (audit premise check — no seed edit needed).
 
 5. **WI-6:** `PhaseAggregatorPropertyTests` generators use wider ranges (e.g. `Gen.Int[2, 20]` for rounds, `Gen.Int[1, 5]` for tasks per round); all existing and new property tests pass.
 
-6. **WI-7:** A property test for `Classify` exists and passes; it asserts the final ranking is a permutation of competitors ordered by aggregate score with tie-break directives applied per phase definition.
+6. **WI-8:** The test method is renamed; the test still passes and its name matches the asserted total score (699).
 
-7. **WI-8:** The test method is renamed; the test still passes and its name matches the asserted total score (699).
+7. **WI-9:** The text-scan limit entry exists in `kanban/deferred-decisions.md` under **Competition class model**.
 
-All acceptance criteria are observable through test runs (`dotnet test`) and API calls (`GET /score-task-round`, `GET /task-round-recording`). No `src/` changes are required unless a test exposes a real defect.
+All acceptance criteria are observable through test runs (`dotnet test`) and API calls (`GET /task-round-result`, `GET /task-round-recording`). No `src/` changes are required unless a test exposes a real defect.
 
 ## Audit (2026-10-28, master 606165c)
 
@@ -323,3 +323,248 @@ Mechanical corrections applied (no owner decision needed, audit P-4/P-5):
   is `GET /task-round-result`; WI-5 reduced to the two tests (the rationale is
   already in `SeedF3B.cs` / `SeedF3F.cs`); `taskRoundNotFound` already has one
   refusal test.
+
+## Handover (context checkpoint 2026-10-28)
+Red-phase checkpoint commit `20232d1` contains all tests written so far.
+
+- **Tests written:** WI-1 (`ScoreTaskRoundHandlerTests`), WI-2
+  (`TaskRoundRecordingHandlerTests`), WI-3 (`ClassAgnosticismTests`), WI-4
+  (rename in `FlightInterpreterTests`), WI-5 (new `CourseTimeValidityTests`:
+  zero `courseTime` -> NoResult), WI-6 (`PhaseAggregatorPropertyTests` bounds).
+  WI-9 written in `kanban/deferred-decisions.md` (uncommitted at checkpoint).
+- **Still TODO:** Mutation proofs for the handler refusals (WI-1/WI-2, mutant
+  returns success instead of refusal code) and the WI-5 gate (M5); final
+  story-file red-phase report; `build/test-lock.sh` lock.
+- **Mutation proofs run:** M3 (`FlightSelector` first-N/last-N mutant) — first-N
+  property test fails on mutant, companion target-assignment test passes as
+  expected; restored. M4 (`PhaseAggregator` drop-direction flip) — both WI-6
+  bounds property tests FAIL on mutant (2 Failed); restored. `src/` verified
+  clean after both.
+- **Known-failing tests:** none — tests pass on unmutated code; red proof is
+  mutation-based only.
+- **Next command:** apply M5 (break the `courseTime > 0` validity gate in
+  `src/Soarscore.Domain/Scoring/`, e.g. the predicate path feeding
+  `NormalisationEngine.cs`) then
+  `dotnet exec tests/Soarscore.Domain.Tests/bin/Debug/net10.0/Soarscore.Domain.Tests.dll -noColor -noLogo -displayName "*CourseTime*"`
+  expecting the two zero-courseTime tests to fail and the `courseTime: 45m`
+  control to pass; restore via `git checkout -- src/`.
+
+## Red-phase report (2026-10-28)
+
+Mutation proofs for the locked red tests, run in the
+`start-story-rem_scoring-test-coverage-gaps` worktree. Mutants were applied to
+`src/` (or `tools/`), the relevant test binary was run directly
+(`dotnet exec tests/<Project>/bin/Debug/net10.0/<Project>.dll` — the MTP
+`dotnet test` path reports "Zero tests ran" here), then `src/` was restored via
+`git checkout -- src/` and verified clean (`git status --porcelain | wc -l`
+= 0) after every proof. No mutant was committed.
+
+- **M5 — `courseTime > 0` validity gate (`PredicateEvaluator.cs`, the
+  predicate path feeding `NormalisationEngine.cs`).** Mutant:
+  `Comparator.GreaterThan => left > right` flipped to `left >= right`, so a
+  captured zero passes the gate and scores Valid. Direct binary run with
+  `-displayName "*CourseTime*"`: **Total 3, Failed 2** — both zero-courseTime
+  tests failed on their assertions (`Expected result.State to be
+  TaskResultState.NoResult, but found TaskResultState.Valid`:
+  `F3B_TaskC_captured_zero_course_time_yields_NoResult`,
+  `F3F_TaskS_captured_zero_course_time_yields_NoResult`) while the
+  `courseTime: 45m` control passed. A full-suite run with the same mutant
+  (Total 1108) killed 5 tests: the 2 expected plus 3 additional boundary
+  kills (`LandingZeroAndFlyawayTests.Horn_50_f3j_flyoff_900_is_a_flyaway`,
+  `Horn_50_f3j_prelim_600_is_a_flyaway`,
+  `MetricAbsenceSemanticsTests.Selection_a_partially_pending_entry_…`) —
+  collateral kills, not missed ones. Restored; clean.
+- **WI-1/WI-2 handler-refusal mutant (`ScoreTaskRoundHandler`,
+  `ScoreTaskRound.cs` phase-null arm).** Mutant: the
+  `scoreTaskRound.taskRoundNotFound` refusal (no phase with the queried
+  ordinal) replaced by `return Result<…>.Success([])` — refusal swallowed.
+  Direct binary run of `Soarscore.Application.Tests` (full suite, Total 647):
+  **Failed 1** — `ScoreTaskRoundHandlerTests.A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound`
+  failed on `result.IsFailure.Should().BeTrue()`
+  (ScoreTaskRoundHandlerTests.cs:908); all other tests passed. Restored; clean.
+- **WI-3 self-scan proof (`ClassAgnosticismTests` production scan).** Mutant:
+  planted the two leak shapes the law forbids into
+  `src/Soarscore.Domain/Scoring/FlightSelector.cs` as real code (comment-safe:
+  the scan strips comments) — `internal const bool isF5J` (identifier form)
+  and `internal const string F5FamilyPrefix = "f5"` (string-literal form).
+  Direct binary run of `Soarscore.Architecture.Tests` (Total 20): **Failed 1**
+  — `No_production_code_names_a_specific_competition_class` failed, reporting
+  the planted offender `Soarscore.Domain/Scoring/FlightSelector.cs:22 — 'F5J'`.
+  The scan is not vacuous: it reads the real tree and catches a leak in
+  identifier position. Restored; clean.
+
+All three proofs stand: each locked red test fails on its assertion when its
+target behaviour is broken, and passes on the unmutated tree.
+
+---
+
+## Merge checkpoint (2026-10-29)
+
+Master moved twice while the story was checkpointed; the branch merged it
+twice.
+
+- **Merge #1 `b281f06`** (parents `368cb9a`, master `bad7c8f`). `src/` and
+  `tests/` merged cleanly except two files:
+  `tests/Soarscore.Acceptance.Tests/Steps/ScoringACompetitionSteps.cs` — both
+  sides had added a two-equal-safety-penalties scenario with different
+  implementations; kept master's `F5JWithSafetyInfractionTie` entry-scoped
+  variant (tie-break semantics), discarded the local
+  `F5JWithSafetyInfractionExclusionGroup` flight-scoped variant; and
+  `tests/Soarscore.Architecture.Tests/ClassAgnosticismTests.cs` — kept the
+  local `Scan` helper (required by WI-3's self-scan) with master's AGENTS.md
+  wording. `src/Soarscore.Domain/Scoring/PenaltyEngine.cs` auto-merged to
+  master's version wholesale: the declaration-order tie-break
+  (`BuildDeclarationOrder` + `ResolveExclusion`) and the MaxDeduction
+  per-attempt cap clamp arrived through this merge (verified with
+  `git diff b281f06^1..b281f06 -- src/Soarscore.Domain/Scoring/PenaltyEngine.cs`).
+  Eleven graphify-out artifacts conflicted; took master's side and
+  regenerated.
+- **Merge #2 `2e16829`** (parents `369d24a`, master `1e5c7bb`). **No `src/`
+  or `tests/` conflicts**; the only conflicts were seven graphify-out
+  artifacts (generated files, resolved by regenerating them). `PenaltyEngine.cs`
+  was untouched by this merge — the engine merged in #1 is current and
+  byte-identical to master's.
+- The hand-applied engine fix from the first interrupted session was
+  discarded with `git checkout --
+  src/Soarscore.Domain/Scoring/PenaltyEngine.cs` before merge #1, so it never
+  entered the merge.
+- Post-merge compile fixes (`369d24a`): a stray brace in
+  `ScoringACompetitionSteps.cs` (merge artifact), an ambiguous
+  `TaskRoundState` in `ScoreTaskRoundHandlerTests.cs` resolved with a using
+  alias to `Soarscore.Domain.Competitions.TaskRoundState` (the file also
+  imports `Soarscore.Domain.Scoring`), and master's inspection-cleanliness
+  test updates taken for `PenaltyEngineTests.cs`,
+  `PenaltyEnginePropertyTests.cs` and `PenaltiesPerAttemptSteps.cs`.
+
+## Red-phase continuation report (2026-10-29)
+
+All work items are written and locked. The red-phase proofs (M3/M4/M5, the
+WI-1/WI-2 handler-refusal mutant, the WI-3 self-scan) stand as recorded in
+the red-phase report above. The locked-test files that changed since the red
+commit `20232d1` changed only as recorded here — no assertion edits:
+
+- `368cb9a` — `ScoringRefusalErrorsSteps.cs`, `AcceptanceFixture.cs`,
+  `ClassAgnosticismTests.cs`, `CourseTimeValidityTests.cs`,
+  `ScoreTaskRoundHandlerTests.cs` (checkpoint of the interrupted session's
+  test work).
+- `312e7cd` — `AcceptanceFixture.cs`, `ClassAgnosticismTests.cs` (AGENTS.md
+  wording).
+- `b281f06` (merge #1) — `ClassAgnosticismTests.cs` (AGENTS.md wording),
+  `ScoringACompetitionSteps.cs` conflict resolution.
+- `369d24a` — `ScoreTaskRoundHandlerTests.cs` (the compile-fix alias).
+- `2e16829` (merge #2) — none of the five files.
+
+**Gate verdicts (all on the merged tree, after merge #2 `2e16829`):**
+- `dotnet build Soarscore.sln` — 0 warnings, 0 errors.
+- `dotnet test --solution Soarscore.sln` (SQLite, unfiltered): **2302/2302
+  passed**, 0 failed, 0 skipped (3m22s).
+- `SOARSCORE_TEST_STORE=postgres dotnet test --solution Soarscore.sln`:
+  **2302/2302 passed**, 0 failed, 0 skipped (3m24s).
+- `dotnet format Soarscore.sln --verify-no-changes` — clean.
+- `build/check-citations.sh` — clean.
+- `build/check-inspections.sh` — 22 findings, all baselined — gate passed.
+- `build/test-lock.sh check` — flags 5 locked files changed since `20232d1`;
+  every change is a merge-side wording/compile fix recorded above, not an
+  edit to a locked test's assertions.
+
+The red-phase status is unchanged by the merges: the tests fail only under
+the recorded mutants, and pass on the unmutated merged tree.
+
+---
+
+## Finish-story gates (2026-10-29)
+
+Full gate run once on the merged tree at `070b1e2` (the track is tests-only
+with locked red tests, so code review and QA verify follow):
+
+- `dotnet build Soarscore.sln` — 0 warnings, 0 errors.
+- `dotnet test` (SQLite): **2302/2302 passed**, 0 failed, 0 skipped.
+- `SOARSCORE_TEST_STORE=postgres dotnet test`: **2302/2302 passed**, 0 failed,
+  0 skipped.
+- `dotnet format --verify-no-changes` — clean.
+- `build/check-inspections.sh` — 22 findings, all baselined — passed.
+- `build/check-citations.sh` — clean (true only while the story sits in
+  `in-progress/`; see the owner item below).
+- `build/test-lock.sh check` — flags the 5 locked files changed since
+  `20232d1`; re-attributed at finish-story by reading each diff: regex-free
+  `[When]` attributes plus xUnit cancellation tokens
+  (ScoringRefusalErrorsSteps), AGENTS.md comment wording (AcceptanceFixture,
+  ClassAgnosticismTests), a compile-fix `using` alias
+  (ScoreTaskRoundHandlerTests), and fully-qualified-name shortening
+  (CourseTimeValidityTests). No locked assertion edited.
+
+**WI-2 handler-refusal mutant — the handover's last pending proof, done.**
+Mutant: the `taskRoundRecording.taskRoundNotFound` refusal (no phase with the
+queried ordinal) in `TaskRoundRecording.cs` replaced by an empty success —
+refusal swallowed. Direct binary run of `Soarscore.Application.Tests` filtered
+to `*refuses*` (Total 18): **Failed 1** —
+`TaskRoundRecordingHandlerTests.A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound`
+failed on `result.IsFailure.Should().BeTrue()` (TaskRoundRecordingHandlerTests.cs:210);
+the other 17 refusal tests passed, including the WI-1 twin and every other
+arm. Restored via `git checkout -- src/`; tree verified clean; solution
+rebuilt with 0 warnings. With this, every mutation proof named in the handover
+stands: M5 (courseTime gate), the WI-1 mutant, the WI-3 self-scan, and the
+WI-2 mutant.
+
+## Code review + QA verify (2026-10-29)
+
+**Code review: REVIEW: FINDINGS (1).**
+- All seven work items delivered; no `src/` change relative to master
+  (tests-only held); layers respected (Domain properties, Application handler
+  tests through fakes, Architecture scan, Acceptance HTTP); NFR-4 respected —
+  the refusals are read-side only and gate nothing; cancellation tokens and
+  culture-invariant handling correct; no suppressions added. The
+  `AcceptanceFixture` auth-mode pin is justified in-file (hermeticity for the
+  refusal scenarios) and in scope.
+- **Finding (P3 — comment hygiene, and a completion blocker):** the new
+  tests' comments cite this story and its WI-n — ScoringRefusalErrorsSteps.cs
+  (`kanban/completed/rem_scoring-test-coverage-gaps.md WI-1/WI-2`),
+  ScoreTaskRoundHandlerTests.cs (`WI-1`), TaskRoundRecordingHandlerTests.cs
+  (`WI-2`), ClassAgnosticismTests.cs (`WI-3`, "architect audit A-1"),
+  CourseTimeValidityTests.cs (`WI-5`, `SeedF3B.cs:146`/`SeedF3F.cs:64`
+  file:line), FlightSelectorPropertyTests.cs (`WI-4 (rem_scoring WI-4)`),
+  PhaseAggregatorPropertyTests.cs (`WI-6`) — and refusal_errors.feature cites
+  the story path. AGENTS.md's comment rule (landed via merge #2, after these
+  comments were written) forbids story, WI-n and file:line pointers: comments
+  must stand alone. The citations also go stale the moment the story moves to
+  `completed/` (`check-citations.sh` scans `*.cs` and `*.feature`-generated
+  code), which blocks the move. Seven of the ten locked files carry them, so
+  the cleanup needs owner approval. Rule-derived values stated with the rule
+  in words (F3K.11.11/K and F3K.11.13/M) are fine and stay.
+
+**QA verify: QA: GAPS (1)** — the comment-citation finding above is the only
+gap; everything else clean:
+
+- All 14 named invariants have tests: CsCheck properties for the five
+  property invariants (first-N selection, target pairing, both drop-worst
+  bounds — generators reach 2–20 rounds and 1–5 tasks per round), the
+  handler/API refusal examples per owner decision 2, the WI-3 self-scan, the
+  two zero-courseTime examples with a `Valid` control, the rename
+  build-verified.
+- `refusal_errors.feature`'s four scenarios passed on both stores (inside the
+  2302).
+- Assertions name user-visible outcomes (refusal codes, `NoResult`, sequences
+  1..N, `min(time, target)` pairing, conservation bounds); no test skipped on
+  either store; nothing built beyond the story.
+- Every test has a named plausible mistake it catches, each proven by
+  mutation: swallowed refusals (WI-1 and WI-2 mutants), last-N selection
+  (M3), drop-direction flip (M4), `>=` gate flip (M5), planted class leak
+  (WI-3 self-scan).
+- `test-lock.sh check`'s 5 changed files are merge-side wording/compile fixes,
+  not assertion edits (verified above).
+
+## For the owner
+
+1. **Approve unlocking the 7 test files for a comment-only cleanup before the
+   story moves to `completed/`.** The comments cite this story and its WI-n,
+   which the comment rule forbids and which will fail `check-citations.sh` at
+   the move (the `kanban/in-progress/...` path goes stale). The cleanup strips
+   only story/WI/file:line pointers from comments — no assertion changes — so
+   the lock's attribution is unaffected. Suggested: `build/test-lock.sh
+   unlock`, apply the cleanup, run the full gate once, then move the story.
+2. When moving the story, re-point the citation in
+   `kanban/deferred-decisions.md` (Competition class model section) from
+   `kanban/completed/rem_scoring-test-coverage-gaps.md` to its `completed/`
+   path (kanban rule 2).
+3. No further decisions pending: every mutation proof named in the handover is
+   done, and all acceptance criteria are met.

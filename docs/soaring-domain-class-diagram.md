@@ -404,15 +404,13 @@ classDiagram
         +string version
         +FinalRankingKind finalRanking
     }
-    %% faiDesignation is nullable — empty for a national class; six
-    %% definitions leave it blank.
+    %% faiDesignation is nullable — empty for a national class.
     %% finalRanking is nullable, and absent means SinglePhase — the only value a
-    %% one-phase class can take, so six of the eleven definitions no longer
-    %% write it. It is not a default in the "invented rule" sense: the phase
+    %% one-phase class can take, so a one-phase definition need
+    %% not write it. It is not a default in the "invented rule" sense: the phase
     %% list forces it. Two adoption checks, one each way: SinglePhase on a class
     %% with more than one PhaseDefinition is rejected, and so is a multi-phase
-    %% class that leaves it unset. It was a FinalRankingRule value object
-    %% holding this one enum; the wrapper was removed as empty.
+    %% class that leaves it unset.
 
     class Parameter {
         +string name
@@ -422,11 +420,10 @@ classDiagram
         +MeasuredValue[] allowedValues
         +ParameterBindingPoint boundAt
     }
-    %% unit is nullable — a Flag parameter has no unit, and all four in the
-    %% corpus are carryPenalties. It is the same fact MetricDefinition.unit
-    %% records about the same kind of declared quantity: the notation's §3
-    %% grammar writes it, `param workingTime.A s default 600`, and defaultValue
-    %% and allowedValues are stated in it. Most parameters could derive it from
+    %% unit is nullable — a Flag parameter (carryPenalties, for one) has no
+    %% unit. It is the same fact MetricDefinition.unit records about the same
+    %% kind of declared quantity, and defaultValue and allowedValues are stated
+    %% in it. Most parameters could derive it from
     %% the slot that consumes them, but a Parameter no ParameterRef names is
     %% legal and deliberate (SeedF3F.cs declares one), and that one derives
     %% from nothing. Where a ParameterRef consumes a parameter in a slot that
@@ -445,7 +442,7 @@ classDiagram
     %%   ValidityRule.minRounds
     %%   PromotionRule.topN, .minGroupSize, .maxGroupSize, .carryPenalties
     %%   ReflightRule.minNewGroupSize
-    %% Band.from/.to were added for NZ Class M (F27), whose +1/-1 turning point
+    %% Band.from/.to take one for NZ Class M, whose +1/-1 turning point
     %% is the CD-announced target time rather than a rule constant. Adjacent
     %% bands must still meet, so a parameter bound on one band's `to` and the
     %% next band's `from` must be the SAME parameter — checked at adoption.
@@ -455,12 +452,9 @@ classDiagram
         +PhaseType type
         +TieBreakDirective[] tieBreaks
     }
-    %% There is no `mandatory` flag. It was perfectly correlated with type
-    %% across all eleven definitions, but only because it mis-recorded the one
-    %% real case: 5.5.10 makes the F5K fly-off mandatory for seniors at World
+    %% There is no `mandatory` flag. Mandatoriness is conditional: 5.5.10 makes the F5K fly-off mandatory for seniors at World
     %% and Continental Championships, and F3K.9.1 the same at championships,
-    %% and both were written "optional" because mandatoriness there is
-    %% conditional on the EVENT LEVEL, which nothing in the model represents.
+    %% — conditional on the EVENT LEVEL, which nothing in the model represents.
     %% Readmitting the flag needs that concept first, not another class.
     %%
     %% tieBreaks is the phase's tie-break ladder after the core-owned rung 1
@@ -509,8 +503,7 @@ classDiagram
     }
     %% tieBreak decides which of the equally-bad drop candidates goes: Latest
     %% (the default) drops the LAST of the tied candidates — value ASC then
-    %% round DESC, GliderScore's ordering (owner decision 2026-09-08,
-    %% literal-record-f3k-sample-comp.md WI-4b) — and Earliest the first. No
+    %% round DESC, GliderScore's ordering — and Earliest the first. No
     %% rulebook in either corpus states the choice: practice parity, not a
     %% rulebook clause, and no definition writes the operand.
     %% Both gates are nullable and conjunctive: a drop applies only when every
@@ -518,17 +511,13 @@ classDiagram
     %% AND a task with more than five results — and they diverge whenever a
     %% group is annulled under F3B.1.8 c.
     %% A phase holds an ORDERED list of policies and the first whose gates all
-    %% hold is the one that applies (F22). F3F.1.13 tiers the discard: one round
+    %% hold is the one that applies. F3F.1.13 tiers the discard: one round
     %% at four or more, two rounds above fourteen. A single-element list is the
-    %% case in all six original classes.
-    %% The list may also be EMPTY, and empty means no discard. This was 1..*,
-    %% and the notation carried a `drop none` sugar expanding to a single
-    %% {ByRound, 0} so that a phase with no discard could satisfy it — the same
-    %% mistake F25 found on Normalisation, and here the majority case: nine of
-    %% the sixteen phases in tools/Soarscore.SeedData/ have no discard, every fly-off among
-    %% them. Discarding nothing does have an identity value, so nothing was
-    %% mis-scored; what was wrong was recording a discard rule for a phase
-    %% whose rules state none. F3K.10 and 5.5.11.13 apply their discards to the
+    %% common case.
+    %% The list may also be EMPTY, and empty means no discard — most phases,
+    %% every fly-off among them. A {ByRound, 0} policy would score the same,
+    %% but it records a discard rule for a phase whose rules state none: a
+    %% fabricated rule, the same reason Normalisation is optional. F3K.10 and 5.5.11.13 apply their discards to the
     %% PRELIMINARY aggregate, which is why the fly-offs have nothing to state.
 
     class TieBreakDirective {
@@ -543,11 +532,10 @@ classDiagram
     %% surfacing is their whole effect. EqualPlaces is the stated settlement
     %% (below). An ordered list of comparators alone
     %% cannot express "fly more", which is why this is a discriminated union
-    %% and not a sort-key list. The NotPermitted-analogue ("ties are definitely
-    %% never broken") was withheld while no rulebook context stated one — the
-    %% corpus was silent, not negative, and the model admits a construct only
-    %% when a rule requires it (the F11 / no-anyOf precedents) — until Pete's
-    %% 2026-09-04 ruling stated one for the NZ classes.
+    %% and not a sort-key list. EqualPlaces is the NotPermitted-analogue ("ties
+    %% are definitely never broken"); it exists because an owner ruling states
+    %% it for the NZ classes, and the model admits a construct only when a rule
+    %% requires it (the no-anyOf precedent).
 
     class BestDroppedScore {
         <<value object>>
@@ -569,9 +557,7 @@ classDiagram
     %% respective position in the qualifying rounds". The better prior placing
     %% (the lower number) wins. Adoption check 17 requires the source to name
     %% an existing phase with a strictly lower ordinal, so the rung is
-    %% unwritable on phase 1 — which is what makes the figure unsupplyable in
-    %% the single-phase world unreachable today (multi-phase contest flow will
-    %% supply it).
+    %% unwritable on phase 1, where no earlier placing exists to supply.
 
     class AdditionalFullRound {
         <<value object>>
@@ -604,7 +590,7 @@ classDiagram
     %% shared place ("1st equal") at EVERY placing, and nothing is pending,
     %% because the outcome is stated rather than awaited (contrast
     %% UndefinedRequiresRuling, whose whole point is that a ruling is
-    %% required). Pete's 2026-09-04 ruling for the NZ classes: the NZ rules
+    %% required). It is the owner's ruling for the NZ classes: the NZ rules
     %% state no tie-break anywhere, and the treatment that silence leaves
     %% open is equal places. It can never share a list with another rung
     %% (adoption check 21) and halts evaluation settled — rungs after it
@@ -664,7 +650,7 @@ classDiagram
     %% field holds a ParameterRef — F3B, F5L (5.5.12.9) and NZ Class M
     %% (NZ.7.4(f)(xii)) all do. Absent means the field is INAPPLICABLE because no
     %% new group is ever formed: NZ Classes N and P permit no re-flight at all
-    %% (NZ.7.5(i), NZ.7.7(e)(viii) — F26), and F3F.1.5 re-flies one pilot into
+    %% (NZ.7.5(i), NZ.7.7(e)(viii)), and F3F.1.5 re-flies one pilot into
     %% the running order. Zero is never correct; it would assert that a group
     %% of none is an acceptable minimum. Adoption rejects a populated
     %% minNewGroupSize where both selections are NotPermitted.
@@ -678,9 +664,9 @@ classDiagram
     }
     %% accrual defaults to OncePerAttempt, which is what F3K.4.3 and F3J.2.4 c
     %% require literally ("each flight attempt may only incur a single penalty")
-    %% and what all six original classes assume. PerOccurrence multiplies the
+    %% and what most classes assume. PerOccurrence multiplies the
     %% deduction by the number of recorded occurrences: F3F.1.10 penalises a
-    %% safety-plane crossing "by 100 points each" (F23).
+    %% safety-plane crossing "by 100 points each".
     %% permittedScopes is optional and nullable: absent means the infraction
     %% may be recorded at any scope the write side allows — every seed
     %% definition omits it, and a null is omitted from the canonical JSON, so
@@ -689,10 +675,8 @@ classDiagram
     %% recordPenalty.scopeNotAllowed. An EMPTY list is rejected at adoption
     %% (check 20): an infraction no scope permits can never be recorded — the
     %% check-19 precedent. There is deliberately no effect×scope cross-check:
-    %% since D-A1/D-B1 of
-    %% kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md
     %% every scope can host every effect, so refusing combinations would
-    %% re-invent the scope policy that story declined.
+    %% invent a scope policy the rules do not state.
 
     class PenaltyEffectSpec {
         <<value object>>
@@ -707,15 +691,13 @@ classDiagram
     %% normalisation then applies; TaskRound/Competition records act on the
     %% final aggregate, where DeductPoints and Disqualify act. Zero* can never
     %% reach the aggregate — the only stage at which a flight or a round is
-    %% still a distinguishable thing to zero is the raw score — and the corpus
-    %% (sixteen definitions) uses the effects in exactly those shapes: 39
-    %% deductions and one disqualification, 21 zeroes, no ZeroTask. The unused
-    %% pairings are
-    %% not statable rules. §4 below is where the pipeline reads the derivation.
+    %% still a distinguishable thing to zero is the raw score — and the seed
+    %% classes use the effects in exactly those shapes. The unused pairings
+    %% are not statable rules. §4 below is where the pipeline reads the derivation.
     %% Disqualify is the odd one: it is not an arithmetic operation on a score
     %% at all, it removes the competitor from the ranking (F3F.1.2). It has no
     %% stage of its own to disagree about, and grouping it with the aggregate
-    %% effects is what the one definition using it already assumed.
+    %% effects is what the definitions using it assume.
     %% One infraction may still carry several effects at different pipeline
     %% points, precisely because the effects differ: F3B.2.2 p zeroes the flight
     %% AND deducts 1000 from the final score; F3K.4.1 deducts AND zeroes the
@@ -730,12 +712,12 @@ classDiagram
     %% OncePerAttempt the contribution IS the points, so F3K and F3J are
     %% unchanged by the refinement.
     %% The list is a list because exclusion is PAIRWISE, not an equivalence
-    %% class (F28). F3F.1.10 excludes {crossing, person} and {object contact,
+    %% class. F3F.1.10 excludes {crossing, person} and {object contact,
     %% person}, but a crossing is "an additional penalty" alongside an object
     %% contact and the two ADD. One group per definition can state any two of
     %% those three facts and never all three; membership of two groups states
     %% all three — crossing {safetyMax}, object {contact}, person {contact,
-    %% safetyMax}. Ten of the eleven definitions name one group or none.
+    %% safetyMax}. Most definitions name one group or none.
     %% Suppression is computed in ONE PASS from the recorded infractions, not
     %% iteratively from the survivors: a definition is suppressed if any group
     %% it belongs to holds a larger accrued contribution, and every definition
@@ -788,7 +770,7 @@ classDiagram
         NotPermitted
         UndefinedRequiresRuling
     }
-    %% NotPermitted (F26) is a rule that DEFINITELY grants no re-flight — NZ
+    %% NotPermitted is a rule that DEFINITELY grants no re-flight — NZ
     %% 3.13.1 h and 3.15.1 h, "no re-flights are permitted". Distinct from
     %% UndefinedRequiresRuling, which asserts the rulebook is silent and a CD
     %% must decide. Conflating them would put a ruling in front of the CD that
@@ -872,7 +854,7 @@ classDiagram
     %% Capture precision is 0..1, not 1: a Flag metric has nothing to round, so
     %% no Flag in tools/Soarscore.SeedData/ writes one. Where a Number metric's rules state no
     %% capture precision the definition still chooses one and says so — that is
-    %% an F12 residual, not an omission (F5J landingDistance, 5.5.11.12 h).
+    %% a deliberate choice, not an omission (F5J landingDistance, 5.5.11.12 h).
     %% whenNotRecorded is the metric's assumed value: what a flight that
     %% records no measurement for it (and no amendment overrides) resolves it
     %% to. Nullable — absent, absence has no declared meaning and a flight
@@ -943,30 +925,27 @@ classDiagram
     %% flight has a score until a target has been assigned to it, so ranking by
     %% score there is circular.
     %% One residual: ExactlyNInOrder's `targets` can only ever be InOrder, since
-    %% the subtype's name is that statement. It stays because the notation
-    %% writes `targets inOrder` and rule 1 requires the operand to name a model
-    %% element; removing it is a notation change, not a diagram one.
+    %% the subtype's name is that statement — a redundant field, kept because
+    %% the wire format carries it.
 
     class ScoreTerm {
         <<abstract>>
     }
     %% Five kinds with disjoint payloads, drawn as five subtypes. Nothing at all
     %% is common to all of them: a cap and a capScope belong to a rate
-    %% and only ever appear on one (17 sites in tools/Soarscore.SeedData/, all `rate`); an
-    %% origin belongs to a piecewise (F5) and only ever appears on one; a value
+    %% and only ever appear on one; an
+    %% origin belongs to a piecewise and only ever appears on one; a value
     %% belongs to a constant; a metricRef means nothing to a constant or a
     %% conditional, neither of which reads a measurement. Held on one class
-    %% these were six attributes and four associations of which any instance
-    %% populated two or three, with nothing in the model saying which — the
-    %% diagram admitted a Rate carrying a Band list, which the notation has
-    %% never been able to write. ScoreTermKind is gone for the same reason
-    %% SelectionKind is.
+    %% they would be six attributes and four associations of which any instance
+    %% populates two or three, with nothing in the model saying which — a Rate
+    %% carrying a Band list would be storable. There is no
+    %% ScoreTermKind for the same reason there is no SelectionKind.
     %% The base is attribute-free, as ConditionalTerm is: the stage a term lands
     %% at is a property of the LIST that holds it, not of the term — see the two
-    %% Task associations below. It was an applyAt on this class; a nested
-    %% then/else branch then carried a stage it could not vary independently of
-    %% its parent (40 of F5K's 84 sites), which is a second record of a stage
-    %% where only one can be read.
+    %% Task associations below. A stage on the term would let a nested
+    %% then/else branch carry a stage it cannot vary independently of its
+    %% parent — a second record of a stage where only one can be read.
 
     class RateTerm {
         +string metricRef
@@ -988,7 +967,7 @@ classDiagram
     }
     %% origin is nullable and means 0 — bands are evaluated over
     %% (metric - origin). F5K's launch points are per metre relative to an
-    %% announced height, which is the whole of F5.
+    %% announced height, which is what origin is for.
 
     class ConstantTerm {
         +decimal value
@@ -1006,7 +985,7 @@ classDiagram
         +decimal ratePerUnit
     }
     %% Bands are cumulative and are evaluated over (metric - PiecewiseTerm.origin).
-    %% from and to accept a ParameterRef (F27).
+    %% from and to accept a ParameterRef.
 
     class LookupRow {
         <<value object>>
@@ -1019,12 +998,10 @@ classDiagram
     class Predicate {
         <<abstract>>
     }
-    %% "Exactly one of {leaf comparison, allOf} is populated" was the only one of
-    %% these constraints the model ever wrote down, and the only one that had to
-    %% be checked at adoption. Two subtypes state it instead, so the check is
-    %% gone from the inventory in high-level-architecture.md rather than moved.
-    %% There is still no anyOf: every multi-condition site in the eleven
-    %% definitions is a conjunction, and disjunction is readmitted with the
+    %% "Exactly one of {leaf comparison, allOf} is populated" is stated by the
+    %% two subtypes, so it needs no adoption check (high-level-architecture.md).
+    %% There is no anyOf: every multi-condition site in the seed definitions is
+    %% a conjunction, and disjunction is readmitted with the
     %% first rule that cites it.
 
     class Comparison {
@@ -1044,7 +1021,7 @@ classDiagram
         <<value object>>
     }
     %% 2..* children, because a one-element conjunction is a wrapper around its
-    %% own child and the notation's `all(<p>, <p>, …)` cannot write one.
+    %% own child.
 
     class IsRecorded {
         <<value object>>
@@ -1056,9 +1033,8 @@ classDiagram
     %% (tier 2) and not an error (tier 3), because the class itself declares
     %% that absence invalidates the flight. 5.5.11.7 e ("the AMRT does not
     %% record any Start Height data", carried by NZ.2.4(c)) is the rule that
-    %% forced it: the only prior encoding was an assumed companion flag whose
-    %% "recorded" side needed a second input the captured height could
-    %% contradict. The referenced metric must stay unassumed (adoption
+    %% needs it: the alternative, an assumed companion flag, has a "recorded"
+    %% side that needs a second input the captured height could contradict. The referenced metric must stay unassumed (adoption
     %% check 24) — absence cannot both resolve to a value and fail the flight
     %% — which is what makes evaluation a plain presence lookup with no
     %% recordedness plumbing anywhere.
@@ -1079,8 +1055,7 @@ classDiagram
     %% duration between them read worse than the sentence. WorkingTimeKind
     %% stays for the same reason — here the enum is still doing the work.
     %% maxLaunches is nullable, and unset means the task limits launches not at
-    %% all — half the corpus. The notation writes nothing rather than a word for
-    %% "unlimited"; a limit the rules leave to the CD is a ParameterRef instead.
+    %% all — half the corpus. There is no value for "unlimited"; a limit the rules leave to the CD is a ParameterRef instead.
 
     class GroupConstraint {
         <<value object>>
@@ -1089,29 +1064,27 @@ classDiagram
         +MinEnforcement minEnforcement
     }
     %% minEnforcement states the rulebook's modal verb beside the number it
-    %% governs. Nullable; absent is Shall — today's hard refusal — and Should
+    %% governs. Nullable; absent is Shall — a hard refusal — and Should
     %% prescribes with a warning instead of refusing (F3J.6.1 a),
     %% 5.5.11.8.1 a): a drawn five-pilot group against a SHOULD-schedule min-6
     %% is a legitimate flying of the class. The datum lives beside the number,
     %% never on the parameter: a ParameterRef minimum inherits the class's
-    %% hardness when resolved. Three definitions mark Should (F3J, F5J,
-    %% F5J-NDC). should-level-minima-warn-dont-refuse.md.
+    %% hardness when resolved. F3J and F5J mark Should.
     %% minValidResults is nullable; unset means the class states no annulment
     %% threshold, and no group is annulled for want of valid results.
     %% Optional on Task, and ABSENT IS NOT THE SAME STATEMENT AS A
-    %% PARAMETERISED minPerGroup. The two were written almost identically and
-    %% mean different things:
+    %% PARAMETERISED minPerGroup. The two look alike and mean different
+    %% things:
     %%   absent                      -> the class does not GROUP-SCORE at all.
     %%     No pilot's score depends on another's, so there is no scoring group
     %%     to size and none to annul. NZ Classes N and P (3.13.1 i, 3.15.1 i)
-    %%     and Class M's NDC format (3.12.7 c) total raw points per pilot. All
-    %%     three used to write minPerGroup 1 and call it the degenerate value;
-    %%     1 is a fabricated rule, and it also tells the DRAW that a group of
-    %%     one is an acceptable split.
+    %%     and Class M's NDC format (3.12.7 c) total raw points per pilot.
+    %%     minPerGroup 1 would be a fabricated rule, and it would also tell the
+    %%     DRAW that a group of one is an acceptable split.
     %%   minPerGroup = ParameterRef  -> the class DOES group-score and the
     %%     rulebook does not state the size. F5K (5.5.10), F5L (5.5.12.4) and
     %%     NZ Class M (3.12, "Man-On-Man (Group scored)"), where the CD chooses
-    %%     at setup and the choice enters the event log (F12).
+    %%     at setup and the choice enters the event log.
     %% Downstream, absent means the draw takes no size constraint from the task
     %% — the core's "a field smaller than minPerGroup flies as one group"
     %% invariant simply does not engage — and no group is ever annulled. Since
@@ -1125,10 +1098,9 @@ classDiagram
         +NormalisationDirection direction
         +int winnerScore
     }
-    %% Optional on Task (F25). Absent means the task does not normalise at all:
+    %% Optional on Task. Absent means the task does not normalise at all:
     %% the raw score IS the task result and rounds aggregate raw points. Every
-    %% FAI class normalises, so this was 1..1 until the NZ classes; ALES 123 and
-    %% ALES Radian say "each flight counts, the final score is the total of all
+    %% FAI class normalises; ALES 123 and ALES Radian say "each flight counts, the final score is the total of all
     %% points over three flights" (3.13.1 i, 3.15.1 i). There is no identity
     %% value for normalisation, so absence is the only truthful encoding.
 
@@ -1151,12 +1123,11 @@ classDiagram
         PerTask
     }
 
-    %% ScoreStage was an enumeration here, typing ScoreTerm.applyAt. With the
-    %% stage moved onto the two Task term lists no attribute is typed by it, and
-    %% an enum nothing holds is a second name for a distinction the model already
-    %% draws structurally — the same reasoning that removed ScoreTermKind and
-    %% SelectionKind. The two stages keep their names in §4, where the pipeline
-    %% reads them.
+    %% There is no ScoreStage enumeration: the stage is carried by which of the
+    %% two Task term lists holds a term, and an enum nothing holds would be a
+    %% second name for that distinction — the same reasoning as for
+    %% ScoreTermKind and SelectionKind. The two stages are named in §4, where
+    %% the pipeline reads them.
 
     class Comparator {
         <<enumeration>>
@@ -1206,18 +1177,19 @@ classDiagram
     Task "1" *-- "1..*" MetricDefinition : records
     Task "1" *-- "1" FlightSelection : which flights count
     Task "1" *-- "1..*" ScoreTerm : raw score terms
-    Task "1" *-- "0..*" ScoreTerm : normalised score terms (F24)
+    Task "1" *-- "0..*" ScoreTerm : normalised score terms
     %% Two lists, not one list of staged terms. The raw terms build the value
-    %% normalisation consumes, which is what all seven FAI classes want — F5J
+    %% normalisation consumes, which is what every FAI class wants — F5J
     %% and F5L normalise their landing bonus along with the flight time. The
-    %% normalised terms are added AFTER normalisation and are not scaled by it
-    %% (F24). NZ Class M 3.12.1 e states it outright: "landing points will be
+    %% normalised terms are added AFTER normalisation and are not scaled by it.
+    %% NZ Class M 3.12.1 e states it outright: "landing points will be
     %% added to the normalized flight score". The two orders give different
     %% scores and, in a close group, a different ORDER — so this is not a
     %% rounding difference.
-    %% The multiplicities carry what were two adoption checks: a task must have
-    %% at least one raw term, so a class cannot normalise nothing, and the
-    %% second list is absent by default rather than defaulted to a stage. A
+    %% The multiplicities state two rules a check would otherwise need: a task
+    %% must have at least one raw term, so a class cannot normalise nothing,
+    %% and the second list is absent by default rather than defaulted to a
+    %% stage. A
     %% normalised list on a task with no Normalisation remains an adoption
     %% check, since no multiplicity can state it.
     Task "1" *-- "1" TaskTiming
@@ -1233,14 +1205,11 @@ classDiagram
     AllOf "1" *-- "2..*" Predicate : conjunction
     ConditionalTerm "1" *-- "1" Predicate : when
     ConditionalTerm "1" *-- "1..2" ScoreTerm : then / else
-    %% Each of these five multiplicities was 0..* or 0..1 or 0..2 while every
-    %% term was one class, because a Constant has no bands and a Rate has no
-    %% predicate. On the subtype the lower bound is what the construct actually
-    %% requires: a piecewise with no bands, a lookup with no rows and a
-    %% conditional with no `when` are all unwritable in the notation and are now
-    %% unstorable too.
+    %% On each subtype the lower bound is what the construct actually requires:
+    %% a piecewise with no bands, a lookup with no rows and a conditional with
+    %% no `when` are all unstorable.
     %% A ConditionalTerm with one child has only a `then`: the unmatched branch
-    %% contributes 0 to the sum, which is why the notation need not write it.
+    %% contributes 0 to the sum, so it need not be written.
     %% A non-zero fallback is a real second child — F5K's launch-altitude term
     %% keeps its `else`, because under 30 s the height penalties still apply
     %% while the bonus does not (5.5.10.4).
@@ -1325,20 +1294,19 @@ applied at `apply penalties`, the last stage before `rank`. `ZeroFlight`,
 `ZeroRound` and `ZeroTask` are applied at the raw-score end — before
 `normalise`, and so before `aggregate phase` and `drop` — because that is where
 the flight, round or task they name is still a distinguishable thing to zero.
-The class data does not choose between the two, and no clause in the eleven
-definitions wanted the other pairing: a deduction taken before `normalise`
+The class data does not choose between the two, and no clause in the seed
+definitions wants the other pairing: a deduction taken before `normalise`
 would be rescaled by it, which no rule asks for, and a zeroed flight has no
 referent once the aggregate exists.
 
 Rounding disagrees too — F5K truncates the raw score to whole
 points, then normalises, then rounds again (`5.5.10.15`), where F5J rounds
 neither (`5.5.11.12 m`). And NZ Class M adds its landing bonus *after*
-normalising where F5J and F5L add theirs before (F24), which is the `add
+normalising where F5J and F5L add theirs before, which is the `add
 normalised terms` stage below.
 
-The claim previously made here — that F3J subtracts penalties before
-normalising — was wrong and is withdrawn. `F3J.10.10`'s group-winner formula
-reads that way, but `SeedF3J.cs` rules that the specific clauses govern
+F3J does *not* subtract penalties before normalising, though
+`F3J.10.10`'s group-winner formula reads that way: `SeedF3J.cs` rules that the specific clauses govern
 (`F3J.2.4 d`, `F3J.7 d`, `F3J.8.3`, each "from the competitor's final score")
 and puts every F3J penalty at the final aggregate; the "minus penalty points"
 in `F3J.10.10` is the derived −30 overfly deduction (`F3J.10.3`), a score term.
@@ -1440,8 +1408,7 @@ stage reads anything new from `AdoptedRules` for it.
   the same rulebook, with nothing in the definition to say which was meant.
 - **Normalisation is optional, and its absence is a statement.** A task with no
   `Normalisation` does not normalise: its raw score *is* its result and rounds
-  aggregate raw points. Every FAI class normalises, which is why this was
-  mandatory for the first seven; the NZ ALES classes do not — "each flight
+  aggregate raw points. Every FAI class normalises; the NZ ALES classes do not — "each flight
   counts, the final score is the total of all points over three flights". There
   is no normalisation that leaves scores unchanged, so writing one to satisfy a
   multiplicity would have been a fabricated rule, not a harmless default.
@@ -1451,9 +1418,8 @@ stage reads anything new from `AdoptedRules` for it.
   an annulment threshold to state — the NZ ALES classes and Class M's NDC
   format. A `GroupConstraint` whose `minPerGroup` is a `ParameterRef` says the
   opposite, that the class *does* group-score and only the size is open (F5K,
-  F5L, NZ Class M). Three NZ definitions wrote `minPerGroup 1` for the first
-  case, which is F25's fabricated value again and misinforms the draw as well:
-  a minimum of one asserts that a group of one is an acceptable split. The test
+  F5L, NZ Class M). Writing `minPerGroup 1` for the first case would be a
+  fabricated value that misinforms the draw as well: a minimum of one asserts that a group of one is an acceptable split. The test
   when writing a class is whether one pilot's score reads another's, and the
   adoption check that guards it is that a `Normalisation` requires a
   `GroupConstraint`.
@@ -1500,7 +1466,7 @@ stage reads anything new from `AdoptedRules` for it.
   `F3K.4.1` deducts and zeroes the whole round. `exclusionGroups` is the other
   half — `F3K.4.3` and `F3J` both say a flight attempt may incur only one
   penalty, the largest applying, so penalties do not simply sum. It is a *list*
-  because exclusion is pairwise (F28): `F3F.1.10` excludes a safety-plane
+  because exclusion is pairwise: `F3F.1.10` excludes a safety-plane
   crossing against a person contact and an object contact against a person
   contact, while the crossing and the object contact add. `accrual` is
   the third: those two rules mean it *literally* ("each flight attempt may only
@@ -1530,8 +1496,7 @@ stage reads anything new from `AdoptedRules` for it.
   (every other selection), recording a competing ruling is refused: the CD is
   not above the rulebook. F3B Task C (`F3B.1.5 e` names Tasks A/B only), F5L
   (`5.5.12.9` grants the re-flight and stops) and NZ Class M (`NZ.7.4(f)(xii)`,
-  likewise) are the silences that forced it
-  (kanban/completed/reflight-scoring-rulings.md).
+  likewise) are the silences that need it.
 - **Finalisation captures, it does not compute.** Results are derived on demand
   while a competition is live. Finalising a phase freezes its results and names
   who was promoted — which is where a flyoff cut decision is recorded — and
@@ -1565,7 +1530,7 @@ stage reads anything new from `AdoptedRules` for it.
   construct only when a rule requires it. This is not an expression language —
   no arithmetic, no functions — so a definition stays statically validatable at
   adoption.
-- **Tie-breaking is phase data with three directive families.** `PhaseDefinition.TieBreaks` is an ordered list of `TieBreakDirective`s, because the corpus's mechanisms are genuinely three things: *comparison against another figure* (a best dropped score, a qualifying position — engine-evaluable), *scheduling more flying* (an additional full round, a one-task tie-break fly-off, classification rounds — never engine-resolved; reaching one with the tie intact halts evaluation and surfaces the requirement to contest flow), and *the stated settlement* (`EqualPlaces` — Pete's 2026-09-04 NZ ruling: ties are never broken, announced equal at every placing; the shared place IS the outcome, so nothing surfaces). An ordered list of comparators cannot express the second, which is why the directives are a discriminated union rather than a sort-key list. The ladder semantics live on the field: absent keeps the display ladder, stated supersedes its rung 2, and `UndefinedRequiresRuling` makes the rulebook's silence stateable for F5L.
+- **Tie-breaking is phase data with three directive families.** `PhaseDefinition.TieBreaks` is an ordered list of `TieBreakDirective`s, because the corpus's mechanisms are genuinely three things: *comparison against another figure* (a best dropped score, a qualifying position — engine-evaluable), *scheduling more flying* (an additional full round, a one-task tie-break fly-off, classification rounds — never engine-resolved; reaching one with the tie intact halts evaluation and surfaces the requirement to contest flow), and *the stated settlement* (`EqualPlaces` — the owner's NZ ruling: ties are never broken, announced equal at every placing; the shared place IS the outcome, so nothing surfaces). An ordered list of comparators cannot express the second, which is why the directives are a discriminated union rather than a sort-key list. The ladder semantics live on the field: absent keeps the display ladder, stated supersedes its rung 2, and `UndefinedRequiresRuling` makes the rulebook's silence stateable for F5L.
 - **Two rule exceptions remain unwritable.** `F3B.2.3 b` and `F3B.2.4 f` zero a
   flight that misses the landing area *"except in the case of midair collision"*
   — an exception to a score term, which no predicate over measurements reaches.
@@ -1573,11 +1538,18 @@ stage reads anything new from `AdoptedRules` for it.
   period zeroes the *next* attempt — is cross-flight, and the flight-local
   boundary above refuses it: the timekeeper records the next attempt's flag
   directly, so the system honours a judgement rather than deriving one.
-- **The notation is the model's test.** `docs/competition-class-notation.md`
-  defines a hand-writing notation for a class definition, and `tools/Soarscore.SeedData/`
-  holds seven FAI classes and three NZ national classes written in it. The
-  notation is deliberately isomorphic to this diagram — one keyword per model
-  element, no keyword that is not one — so anything a class cannot express is a
-  gap here, not there. Every change above came from writing them, and the last
-  four came from the three NZ classes, which is the point of keeping a corpus
-  the model was not designed against.
+- **The seed classes are the model's test.** `tools/Soarscore.SeedData/` writes
+  the FAI and NZ classes against this model, one construct per model element,
+  so anything a class cannot express is a gap here, not in the class. Every
+  change above came from writing them, and several came from the NZ classes —
+  the point of keeping a corpus the model was not designed against.
+- **No discipline vocabulary.** Grep the seed classes for `landing`, `height`,
+  `motor`, `lap`: every hit is a *metric name* or a comment, never a model
+  element. That is the core architectural law (`AGENTS.md`), mechanised, and it
+  holds across both rulebooks.
+- **One rule is knowingly not implemented.** `F3K.7` limits the sum of scored
+  flight times per task to `workingTime − scoredFlightCount` seconds, which binds
+  on Tasks D, G and I — a perfect Task G is 595 s, not 600 s. Writing it needs a
+  per-task cap whose value is arithmetic over a parameter and a selection count,
+  which the flight-local boundary and the no-arithmetic rule both refuse. The
+  one second per flight of slack is an accepted deviation, not an oversight.

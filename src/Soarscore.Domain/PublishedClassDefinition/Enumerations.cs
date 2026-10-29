@@ -29,7 +29,7 @@ public enum PromotionKind { TopN, TopPercent }
 public enum FinalRankingKind { SinglePhase, LastPhaseReplaces, SplitByPromotion }
 
 /// <summary>
-/// NotPermitted (F26) is a rule that DEFINITELY grants no re-flight —
+/// NotPermitted is a rule that DEFINITELY grants no re-flight —
 /// NZ.3.13.1 h, NZ.3.15.1 h. UndefinedRequiresRuling asserts the rulebook is
 /// silent and a CD must decide. Conflating them would put a ruling in front of
 /// the CD that the rules have already made.

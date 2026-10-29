@@ -1,11 +1,10 @@
 // F3F — RC Slope Soaring Gliders
 // Rule refs: FAI Sporting Code Volume F3 Soaring 2025 (F3F.x)
 //
-// The seventh class, and the first the
-// notation was not designed against (notation §11). Structurally the simplest in
-// the corpus — one phase, one task, one flight, one metric — and shape-identical
-// to F3B Task C. It is interesting only for the three things it broke (F22, F23,
-// F28) and the one it still cannot say.
+// Structurally the simplest in the corpus — one phase, one task, one flight,
+// one metric — and shape-identical to F3B Task C. It is interesting for three
+// things it needs — a tiered drop list, a per-occurrence penalty and pairwise
+// penalty exclusion — and the one it still cannot say.
 
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -47,11 +46,11 @@ internal static class SeedF3F
             MaxLaunches = 1,
         },
         Group = new() { MinPerGroup = 10 },                                    // F3F.1.7 "at least ten (10) competitors in one group";
-                                                                               //   no annulment threshold is stated, so minValidResults is unset (F12)
+                                                                               //   no annulment threshold is stated, so minValidResults is unset
         Normalise = new()
         {
             Direction = NormalisationDirection.LowerIsBetter,
-            WinnerScore = 1000,                                                // F3F.1.12 Ri = 1000 x Tw / Ti; no precision stated (F12)
+            WinnerScore = 1000,                                                // F3F.1.12 Ri = 1000 x Tw / Ti; no precision stated
         },
         ValidWhen = Predicate.All(                                                     // F3F.1.6 — "official but gets a zero score" means NO RESULT here
             Predicate.Is("courseCompleted", true),
@@ -82,7 +81,7 @@ internal static class SeedF3F
             // F3F.1.5 "after a fixed number of pilots (e.g. 5), pre-defined and
             // announced by the organiser". Declared so the CD's choice reaches the
             // event log; NOTHING READS IT, which is legal — the resolution check
-            // runs one way only (notation §3, adoption check 3).
+            // runs one way only (adoption check 3).
             Params.Number("reflightAfterNPilots", boundAt: ParameterBindingPoint.BeforeFlying,
                 label: "Pilots before re-flight",
                 description: "Pilots flown before a re-flight is inserted, e.g. 5 (F3F.1.5 — organiser pre-defines and announces it). Recorded only; not scored."),
@@ -101,8 +100,8 @@ internal static class SeedF3F
             //   new group, so the field is INAPPLICABLE, not unstated
         },
 
-        // F3F.1.10 is the corpus's only clause that both MULTIPLIES a penalty (F23)
-        // and states exclusion PAIRWISE rather than as one group (F28). A person
+        // F3F.1.10 is the corpus's only clause that both MULTIPLIES a penalty
+        // and states exclusion PAIRWISE rather than as one group. A person
         // contact supersedes both other infractions; the crossing and the object
         // contact ADD, on the clause's own wording — "if there was an ADDITIONAL
         // penalty of 100 points because of crossing the safety plane only 1000
@@ -138,7 +137,7 @@ internal static class SeedF3F
             },
         ],
 
-        // Competition-total floor: no own floor clause in docs/rules/f3f.md —
+        // Competition-total floor: no own floor clause in the F3F rules —
         //   applied per owner decision 2026-09-30 (universal corpus-wide
         //   application).
         FloorTotalAtZero = true,
@@ -151,11 +150,11 @@ internal static class SeedF3F
                 Type = PhaseType.Preliminary,
                 // rounds: F3F.1.7 "the flights are to be performed round by round"
                 //   — the default composition, one task per round, and no ceiling
-                //   is stated (notation §7.2)
+                //   is stated
                 Validity = new() { MinRounds = 4 },                             // F3F.1.13 "a minimum of four (4) rounds must be flown"
                 Drops =
                 [
-                    // Two tiers, most selective first (F22). Reversed, a 15-round
+                    // Two tiers, most selective first. Reversed, a 15-round
                     // contest would match the >= 4 line and discard one — adoption
                     // rejects non-descending gates (check 10).
                     new()

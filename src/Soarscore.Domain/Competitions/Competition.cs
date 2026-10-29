@@ -2430,7 +2430,7 @@ public sealed record Competition
 
         // TaskRound.TaskRef is the task's Code — the one stable handle (see
         // OpenEntry's own note). The class-level default, overridden per-task
-        // where the task declares one (F19).
+        // where the task declares one.
         var rule = ResolveReflightRule(taskRound.TaskRef);
 
         if (rule.MinNewGroupSize is null)
@@ -2654,7 +2654,7 @@ public sealed record Competition
 
     // The task-scan + class-default fallback shared by AppendReflightGroup and
     // RecordReflightRuling (reflight-scoring-rulings.md WI-2): the class-level
-    // ReflightRule, overridden per-task where the task declares one (F19).
+    // ReflightRule, overridden per-task where the task declares one.
     private ReflightRule ResolveReflightRule(string taskCode) =>
         AdoptedRules.Definition.Phases
             .SelectMany(p => p.Tasks)

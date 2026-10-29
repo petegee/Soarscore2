@@ -368,8 +368,8 @@ public class FlightZeroingTaskGateTests
 
     /// <summary>
     /// A synthetic task carrying BOTH gates on disjoint flag metrics: the
-    /// flight gate reads "onField" (F17, zeroes one flight), the task gate
-    /// reads "inZone" (F2, voids the cell). No class-specific knowledge —
+    /// flight gate reads "onField" (zeroes one flight), the task gate
+    /// reads "inZone" (voids the cell). No class-specific knowledge —
     /// both gates are plain class data the engine reads generically.
     /// </summary>
     private static ResolvedTask MakeTwoGateTask(FlightSelection flights) => new(

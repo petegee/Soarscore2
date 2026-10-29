@@ -788,8 +788,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check25_single_flight_without_a_launch_limit_is_rejected()
     {
-        // Absent MaxLaunches means unlimited launches (notation §5 §7
-        // default), which contradicts a selection that scores one flight.
+        // Absent MaxLaunches means unlimited launches, which contradicts a selection that scores one flight.
         var definition = Minimal();
         var task = definition.Phases[0].Tasks[0] with
         {

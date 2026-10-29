@@ -142,8 +142,9 @@ usual trigger: per-task normalisation and per-task discard mean "round" is not
 uniformly the scoring unit.)
 
 **Cite what you encode.** Any rule-derived constant that lands in code or a class
-definition carries its source ref in a comment — `# F5J 5.5.11.12 e` — so the next
-edition bump is traceable.
+definition carries its source ref in a comment, with the rule in words —
+`// F5J 5.5.11.12 b: flight time is truncated to the whole second` — so the next edition bump
+is traceable and the comment reads without the rulebook.
 
 ## Auditing a change for compliance
 

@@ -47,28 +47,25 @@ deleted — is drift; re-run the tool and commit `tools/Soarscore.SeedData/json/
 in the same commit as the C# change. CI runs this same recipe as the seed-corpus
 drift guard.
 
-## How the notation maps
+## Writing a class
 
-Nothing here is a notation construct — notation §7.1's sugar expands before
-adoption, so the model only ever holds the expanded instance.
+The model only ever holds expanded instances, so sharing is plain C#:
 
-| Notation | Here |
+| To | Write |
 |---|---|
-| `task X "…" like Y` + overrides | `TaskY with { … }` |
-| `metricSet` / `use` | a shared `ImmutableArray<MetricDefinition>` property |
-| `rows` / `bands` + `use` | a shared `ImmutableArray<LookupRow>` / `<Band>` property |
-| `param(<name>)` | `NumberOrParam.Param(…)` / `FlagOrParam.Param(…)` |
-| `score` / `score normalised` | `TaskDefinition.Score` / `.ScoreNormalised` |
+| vary one task from another | `TaskY with { … }` |
+| share metrics across tasks | a shared `ImmutableArray<MetricDefinition>` property |
+| share a scoring table | a shared `ImmutableArray<LookupRow>` / `<Band>` property |
+| let the CD set a value | `NumberOrParam.Param(…)` / `FlagOrParam.Param(…)` |
+| add terms before / after normalisation | `TaskDefinition.Score` / `.ScoreNormalised` |
 
-`with` **is** `like`, including notation §7.2's edge: a restated block that omits
-a keyword takes the *default*, not the parent's value — which is exactly what
-constructing a fresh value object and leaving a member unset does.
+A value object restated inside a `with` takes the *default* for any member left
+unset, not the parent's value.
 
 ## Status of the transcription
 
 ADR-0002 §6 requires each class to be reviewed **against the rule refs**, class by
-class, not against the notation — re-deriving from the source is what catches
-an error the notation file and the C# now share. That review has **not** happened.
+class — re-deriving from the source is what catches a transcription error. That review has **not** happened.
 Until it has, treat the seventeen definitions as untranscribed-but-plausible, and
 check F3K Tasks E and H against the worked examples in the rule text
 (`F3K.11.5` → 142 s, `F3K.11.8` → 569 s) rather than against each other — the

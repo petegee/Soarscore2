@@ -52,7 +52,7 @@ internal static class SeedNzF3KNdc
         Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); governs the draw —
                                                                                //   its normalisation sentence is superseded by
                                                                                //   NZ.2.3(a)'s raw-sum total
-                                                                               // NO normalise (F25): NZ.2.3(a) "Total is sum of raw scores" — there is no
+                                                                               // NO normalise: NZ.2.3(a) "Total is sum of raw scores" — there is no
                                                                                //   normalisation scale anywhere in this class.
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
@@ -70,7 +70,7 @@ internal static class SeedNzF3KNdc
         Flights = new AllFlights(),
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600, MaxLaunches = 2 },
         Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); see TaskB
-        // NO normalise (F25) — see TaskB
+        // NO normalise — see TaskB
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
             Predicate.Is("launchedInWorkingTime", true)),                              // F3K.7
@@ -85,7 +85,7 @@ internal static class SeedNzF3KNdc
         Flights = new BestNFlights { Count = 5 },
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
         Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); see TaskB
-        // NO normalise (F25) — see TaskB
+        // NO normalise — see TaskB
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
             Predicate.Is("launchedInWorkingTime", true)),                              // F3K.7
@@ -93,7 +93,7 @@ internal static class SeedNzF3KNdc
     };
 
     // No cap on the term: the assigned target IS the cap. `rankBy flightTime`
-    // (F16) is load-bearing — F3K.11.8 assigns targets to the four longest
+    // is load-bearing — F3K.11.8 assigns targets to the four longest
     // FLIGHTS, and no flight has a score until a target has been assigned, so
     // the default ranking (by score) is circular here. Worked example NZ.2.3(e):
     // 569.
@@ -111,7 +111,7 @@ internal static class SeedNzF3KNdc
         },
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
         Group = new() { MinPerGroup = 5 },                                     // F3K.9.1 carries (ruling); see TaskB
-        // NO normalise (F25) — see TaskB
+        // NO normalise — see TaskB
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3
             Predicate.Is("launchedInWorkingTime", true)),                              // F3K.7
@@ -161,7 +161,7 @@ internal static class SeedNzF3KNdc
 
             // F3K.4.3 "each flight attempt may only incur a single penalty … only
             // the highest penalty will be applied" — one exclusion group, largest
-            // wins (F20). All four effects are deductions, which is what the group
+            // wins. All four effects are deductions, which is what the group
             // requires (check 16).
             Excluded("safetyAreaObjectContact", 100),                           // F3K.4.3 1) an object, including the ground, inside the safety area
             Excluded("safetyAreaPersonContact", 300),                           // F3K.4.3 2) airborne contact with a person inside the safety area

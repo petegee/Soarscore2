@@ -171,6 +171,7 @@ public sealed class ScoringACompetitionSteps
     // Then steps (kanban/completed/entry-scoped-deduct-points-penalties-inert.md WI-4).
     private CompetitorId entryDeductionCompetitor;
     private CompetitorId entryDeductionCleanWinner;
+
     // Every competitor's expected normalised score, computed in the When step
     // from the deducted-ratio arithmetic the Then steps assert.
     private readonly Dictionary<CompetitorId, decimal> entryDeductionExpectedScores = [];
