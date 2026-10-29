@@ -493,5 +493,5 @@ passed; `build/check-citations.sh` passed; `build/check-inspections.sh`
 passed (24 findings, all baselined — including two recorded false positives:
 `ArrangeTrailingCommaInMultilineLists` on `PenaltiesPerAttemptSteps.cs:114`,
 which is unsatisfiable, and a compiler-required `RedundantNameQualifier` on
-line 113). Postgres store not re-run after the merge (Docker unverified at
-merge time) — recorded as pending for the finish-story gates.
+line 113). Postgres store re-run after the merge (`SOARSCORE_TEST_STORE=postgres`):
+2287 passed / 0 failed — both backends now green on the merged tree.
