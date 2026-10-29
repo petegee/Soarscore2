@@ -33,9 +33,9 @@ not — but the rules, the core law and the gate are never optional.
 What you leave out:
 - usually nothing — say it in your report in a line;
 - a gap that matters beyond this story (a rule case nobody has scoped, a real
-  risk at contest scale) → an entry in `kanban/deferred-decisions.md` under its
-  section, in the file's form (**the decision**, **Decided <date>**, the story
-  path, why), and name it in your report so the owner can overrule it;
+  risk at contest scale) → **propose** a `kanban/deferred-decisions.md` entry in
+  your report: its section, the drafted text in the file's form, and a worked
+  example of what is left out. Do not write it to the file — the owner decides;
 - a feature someone will want → a `backlog/` stub (house rule 6).
 
 ## Test-first stories: the red tests are locked

@@ -64,10 +64,10 @@ Against the story file, so no separate acceptance pass is needed:
 - Every acceptance criterion is met — name the test or API call that shows it.
 - Nothing shipped that the story did not ask for (house rule 6) — no extra
   options, single-use abstractions, speculative checks or unasked-for tests.
-  Each is a finding: remove it, or record it as a `deferred-decisions.md` entry
-  or `backlog/` stub if it matters beyond the story.
+  Each is a finding: remove it, or — if it matters beyond the story — propose a
+  `deferred-decisions.md` entry or `backlog/` stub for the owner to approve.
 - Deferred work is recorded: a `backlog/` stub or a `tech-debt.md` item; any new
-  settled non-decision is a `deferred-decisions.md` entry.
+  settled non-decision is a `deferred-decisions.md` entry the owner approved.
 - Nothing transient, or unapproved, was added to `docs/` (house rules 3, 4, 7).
 
 ## Also

@@ -100,4 +100,6 @@ to the owner with its worked example; the fix is a new full-track story.
 ## 8. Hand over
 
 Do not commit the green work unless the owner asks. Report what is done, with
-the fast-loop result, and suggest `/finish-story <story>`.
+the fast-loop result, and suggest `/finish-story <story>`. Put any
+`deferred-decisions.md` entry a subagent proposed to the owner, with its drafted
+text; add only those they approve.

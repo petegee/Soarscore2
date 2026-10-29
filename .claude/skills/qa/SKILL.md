@@ -20,8 +20,9 @@ existing ones serve. One property test per invariant beats five example tests
 around it.
 
 A case you think matters but the story does not cover: if it matters beyond this
-story, add a `kanban/deferred-decisions.md` entry (its section, the file's form,
-the story path, why) and name it in your report; otherwise leave it out.
+story, **propose** a `kanban/deferred-decisions.md` entry in your report (its
+section, the drafted text in the file's form, a worked example) — do not write
+it to the file; the owner decides. Otherwise leave it out.
 
 ## Author mode (red phase)
 

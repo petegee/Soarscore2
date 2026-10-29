@@ -56,14 +56,15 @@ Present the merged findings to the owner, most severe first, in the form
 - **Record** — out-of-scope work becomes a `kanban/backlog/` stub (house rule
   6); deferred debt becomes a `kanban/tech-debt.md` item (house rule 5).
 - Anything needing a product or design decision → ask the owner; do not decide
-  it yourself.
+  it yourself. That includes every `deferred-decisions.md` entry a subagent
+  proposed: show the drafted text and add only those the owner approves.
 
 Re-run a gate only if its fixes were substantial.
 
 ## 4. Close
 
 1. Reconcile `kanban/tech-debt.md` (delete discharged items, add deferred ones)
-   and `kanban/deferred-decisions.md` (add new settled non-decisions; handle a
+   and `kanban/deferred-decisions.md` (add only the entries the owner approved; handle a
    decision this story took up the way the file's header says).
 2. Full track: `build/test-lock.sh unlock`.
 3. `git mv` the story to `kanban/completed/`, re-point every citation of the old
