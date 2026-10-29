@@ -518,7 +518,7 @@ WI-2 mutant.
   refusal scenarios) and in scope.
 - **Finding (P3 — comment hygiene, and a completion blocker):** the new
   tests' comments cite this story and its WI-n — ScoringRefusalErrorsSteps.cs
-  (`kanban/in-progress/rem_scoring-test-coverage-gaps.md WI-1/WI-2`),
+  (`kanban/completed/rem_scoring-test-coverage-gaps.md WI-1/WI-2`),
   ScoreTaskRoundHandlerTests.cs (`WI-1`), TaskRoundRecordingHandlerTests.cs
   (`WI-2`), ClassAgnosticismTests.cs (`WI-3`, "architect audit A-1"),
   CourseTimeValidityTests.cs (`WI-5`, `SeedF3B.cs:146`/`SeedF3F.cs:64`
@@ -564,7 +564,7 @@ gap; everything else clean:
    unlock`, apply the cleanup, run the full gate once, then move the story.
 2. When moving the story, re-point the citation in
    `kanban/deferred-decisions.md` (Competition class model section) from
-   `kanban/in-progress/rem_scoring-test-coverage-gaps.md` to its `completed/`
+   `kanban/completed/rem_scoring-test-coverage-gaps.md` to its `completed/`
    path (kanban rule 2).
 3. No further decisions pending: every mutation proof named in the handover is
    done, and all acceptance criteria are met.

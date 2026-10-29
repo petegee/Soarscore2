@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_scoring-test-coverage-gaps.md WI-1/WI-2 — step
+// kanban/completed/rem_scoring-test-coverage-gaps.md WI-1/WI-2 — step
 // definitions for Features/Scoring/refusal_errors.feature. Every step drives
 // real HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the
 // discipline CapturingAScoreSteps.cs established and every later Steps class
