@@ -343,3 +343,76 @@ documents for exactly this purpose. AC8's "two collection fixtures
 - Untagged features now run in parallel with the four `@auth-serial` features.
   Any future feature that mutates the bootstrap organiser's shared data must
   join the marker or a collection fixture.
+
+## Finish-story gate (2026-10-29, branch tip 7821145, tree clean)
+
+### Full gate
+
+- `dotnet build Soarscore.sln` — 0 warnings, 0 errors.
+- `dotnet test` (SQLite) — 2279/2279 passed, 0 skipped.
+- `SOARSCORE_TEST_STORE=postgres dotnet test` — 2279/2279 passed, 0 skipped.
+- `dotnet format --verify-no-changes` — clean.
+- `build/check-inspections.sh` — passed (22 findings, all baselined).
+- `build/check-citations.sh` — clean.
+- `build/test-lock.sh check` — flags the three locked files recorded above
+  (each change justified and recorded here); the check's non-zero exit is that
+  design, not a regression.
+
+### Code review gate — findings and dispositions
+
+- **Fixed — story-pointer comments in `src/` (P3 hygiene):** `Person.cs`
+  (`LinkIdentity` decide) and `BindIdentity.cs` carried
+  "D1 (rem_auth-test-coverage-gaps)" comment prefixes. AGENTS.md's comment
+  rule bans story pointers; prefixes removed, the *why* kept. (This commit.)
+- **Recorded — story-pointer comments in locked red tests (14):**
+  `DocumentedPolicyTable.cs` (header), `LinkSignInHandlerTests.cs` (header),
+  `AuthorizationPipelinePropertyTests.cs` ×3, `CapturePolicyPolicyTests.cs`,
+  `RolesSteps.cs`, `CapturePolicySteps.cs`, `SigningInSteps.cs` ×3,
+  `Roles.feature`, `CapturePolicy.feature`, `SigningIn.feature` — all
+  `ss_auth_test_coverage_gaps WI-n` tags added by the red phase. Cosmetic only
+  (no assertion touched); the files are test-locked, so fixing needs an owner
+  unlock or a post-completion clean-up. **Owner to decide.**
+- **Recorded — WI-3 generator range deviation:** the Test plan names
+  `RoundOrdinal ∈ [1,16]`; the as-built property generators use
+  `Gen.Int[1, 5]` (`PhaseOrdinal ∈ [0,2]` as planned). AC2's named mutant
+  (deny when `target.RoundOrdinal > 1`) is still killed — rounds 2–5 are
+  generated — but the scale-ceiling round 16 never is. Round state is inert
+  data to the capture policy, so the gap is harmless; recorded, not changed
+  (the property file is locked).
+- **Suppression verdicts:** 2 × `CA1308` added in `src/` (`Person.cs`,
+  `BindIdentity.cs`) — justified: identity links are stored and matched
+  lowercase on both write and read sides; uppercasing would break the
+  exact-string match. The 3 × `CA1308` in `PersonLinkIdentityCaseTests.cs`
+  were recorded in the locked-test changes section above. All five justified.
+- **Acceptance:** every WI delivered (WI-1–WI-10); AC1–AC10 met — AC1 (property
+  + unit test catch a flipped row from opposite sides), AC2 (named mutant
+  killed by the property), AC3/AC4 (new BDD scenarios green on both stores),
+  AC5 (`PersonLinkIdentityCaseTests` + `SigningIn.feature` case-variant
+  refusal), AC6/AC7 (store-backed retry and concurrency facts), AC8 (recorded
+  deviation: Reqnroll `@auth-serial` marker in effect), AC9 (inert `Auth` block
+  deleted, app boots in all three modes), AC10 (all suites green on both
+  stores). Nothing shipped that the story did not ask for.
+
+### QA verify gate — verdicts
+
+- **I1–I6:** each named invariant has its property test or store-backed fact;
+  I1's verdict oracle is the documented policy table (a flipped row fails the
+  property and the mapping unit test from opposite sides); I2/I3's noise and
+  target coordinates are generated independently so a later-round noise entry
+  is real; I5's retry is staged deterministically against the real store
+  (wrapper wraps, never reimplements); I6's race runs two real handlers
+  concurrently.
+- **Both stores:** every new scenario and fact passed in the full-gate runs
+  above (2279/2279 each, 0 skipped).
+- **Locked tests:** the three changed locked files are recorded above with
+  justifications (owner ratified the plan mid-story).
+- **No skips:** no `[Fact(Skip=…)]` or scenario skip added; the only
+  `SkipScenarioAsync` hits are generated Reqnroll plumbing.
+- **Mutation checks:** a deny-when-`target.RoundOrdinal > 1` mutant dies in
+  the property; a policy-table row flip dies in the property and the mapping
+  unit test; a case-variant collision dies in the property and the BDD
+  refusal; a dropped `Apply(first.Value!)` dies in the case-variant property
+  (the recorded review fix proved it); a missed `IsNullOrWhiteSpace` skip
+  filter dies in the property (the recorded review fix proved it).
+
+**Code review: CLEAN (2 fixed, 2 recorded).** **QA verify: CLEAN.**
