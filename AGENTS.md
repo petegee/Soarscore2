@@ -93,6 +93,23 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
 - **Proving a backend** means the store-backed suite and the BDD suite pass on
   it unchanged — so acceptance runs happen on both stores.
 
+## Code comments
+
+Let names and types speak. Comment only where it adds clarity the code cannot —
+the *why*, a non-obvious constraint, an invariant. Every comment is:
+
+- **Short** — a line or two. Anything longer belongs in the story or `docs/`.
+- **Self-contained** — states its reason itself. No pointers to stories, `WI-n`,
+  `docs/` files, `file:line` or counts. One exception: a rule-derived value
+  carries its rule ref *and* says the rule in words
+  (`// F5J 5.5.11.12 b: flight time is truncated to the whole second.`)
+- **Forward-facing** — describes the code as it is. No history ("was", "now",
+  "no longer", "after the refactor"), no story names, no TODOs (those go to
+  `kanban/tech-debt.md` or a backlog stub).
+
+This overrides "match the neighbours": don't copy an older comment's style, and
+fix any comment on a line you change. Don't sweep untouched files.
+
 ## House-keeping rules
 
 1. **`docs/rules/` is read-only** — derived from the official rules in

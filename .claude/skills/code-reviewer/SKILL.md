@@ -48,8 +48,11 @@ against what it set out to do.
 - Every `SuppressMessage`, `#pragma`, `ReSharper disable` and every new
   `.editorconfig` `none` entry the diff adds: list each and judge its
   justification.
-- Comments citing `kanban/...` paths, `file:line` or counts are still true;
-  `build/check-citations.sh` is clean.
+- Comments the diff adds or changes meet `AGENTS.md` "Code comments": needed,
+  short, self-contained (no story, `WI-n`, doc, `file:line` or count pointers —
+  a rule ref is fine with the rule in words), forward-facing (no history, no
+  TODOs). Flag comments that only restate the code. `build/check-citations.sh`
+  is clean.
 - House rule 7: any new concept, aggregate or term has its doc reconciliation.
 - Nothing transient written to `docs/` (house rule 3).
 

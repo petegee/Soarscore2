@@ -17,9 +17,9 @@ Load `kanban` for board rules and `architect` if a placement question comes up.
 - **Library APIs** (Marten, JasperFx, xunit.v3, CsCheck, ArchUnitNET,
   AwesomeAssertions, Reqnroll) → the `context7` MCP server, not memory.
 - **Codebase questions** → `graphify query "<question>"` before grepping.
-- Write code that reads like its neighbours: comment density, naming, idiom.
-- Cite work items from code as `kanban/<lane>/<story>.md WI-n` only where the
-  *why* is not obvious from the code.
+- Write code that reads like its neighbours in naming and idiom. Comments
+  follow `AGENTS.md` "Code comments" — few, short, self-contained,
+  forward-facing — even where the neighbours do not.
 
 ## Test-first stories: the red tests are locked
 
