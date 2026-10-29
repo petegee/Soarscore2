@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ScoringACompetitionSteps.cs": {
-    "mtime": 1793247215.7509754,
-    "seen": 1793247265.9996772,
-    "ast_hash": "a2961f62a2b6203542dae3d04bd3360b",
+    "mtime": 1793247407.4389002,
+    "seen": 1793250530.5268183,
+    "ast_hash": "185c6a2c760d520efe90c2742b7b2c35",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/SeeingWhatIsRecordedSteps.cs": {
@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs": {
-    "mtime": 1793244018.5089436,
-    "seen": 1793247266.0000281,
-    "ast_hash": "5e1428e93524861bf5e48aff42d4bb72",
+    "mtime": 1793248538.2395732,
+    "seen": 1793250530.5307055,
+    "ast_hash": "8c9320070dd15e6ea7163c2783762f72",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PersonDecideTests.cs": {
@@ -2772,9 +2772,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs": {
-    "mtime": 1793244018.5089436,
-    "seen": 1793247266.0000267,
-    "ast_hash": "a8f61e13f76f2cc71c354580bc2cfc18",
+    "mtime": 1793248538.238573,
+    "seen": 1793250530.530704,
+    "ast_hash": "ff3821f5075670da4a298297e7d9fa58",
     "semantic_hash": ""
   },
   "kanban/completed/entry-scoped-deduct-points-penalties-inert.md": {
@@ -3336,9 +3336,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Queries/Scoring/ScoreTaskRoundHandlerTests.cs": {
-    "mtime": 1793162697.5165067,
-    "seen": 1793247265.999912,
-    "ast_hash": "aea4e617f0bd2dd46bd29857a443cf74",
+    "mtime": 1793248681.3022976,
+    "seen": 1793250530.5295079,
+    "ast_hash": "94689985b0b31b990c6c33f87334972f",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/ScoringServiceZeroRoutingTests.cs": {
@@ -6084,9 +6084,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs": {
-    "mtime": 1793244018.5079434,
-    "seen": 1793247265.9996517,
-    "ast_hash": "32f4f363728582cd1d346ff860d8661f",
+    "mtime": 1793248538.238573,
+    "seen": 1793250530.5265791,
+    "ast_hash": "6a0e13438e0397c58e1af6f15ca07005",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/Scoring/PenaltyPerAttemptPropertyTests.cs": {

@@ -25,6 +25,9 @@ using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Xunit;
 using FakeEventStore = Soarscore.Application.Tests.Common.Entries.FakeEventStore;
+// The file imports both Domain.Competitions and Domain.Scoring; TaskRoundState
+// exists in both, so the alias picks the state the TaskRound carries.
+using TaskRoundState = Soarscore.Domain.Competitions.TaskRoundState;
 
 namespace Soarscore.Application.Tests.Queries.Scoring;
 

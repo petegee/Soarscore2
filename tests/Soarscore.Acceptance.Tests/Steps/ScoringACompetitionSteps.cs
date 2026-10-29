@@ -911,7 +911,6 @@ public sealed class ScoringACompetitionSteps
                 score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
             }
         }
-        }
     }
 
     [Then("^competitor 1's pre-normalisation group score is 200 lower than their unpenalised raw$")]
