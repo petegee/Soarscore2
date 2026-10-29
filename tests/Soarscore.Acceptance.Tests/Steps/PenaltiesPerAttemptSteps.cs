@@ -7,9 +7,13 @@
 // "All up, last down" and F5K's "All up, 4 minutes maximum (3x)" — three launches,
 // every attempt summed), so a penalty on any attempt lands on the entry's raw and
 // the per-attempt exclusion/accrual is observable through the task-round result.
-// Flight times stay below each task's per-flight cap (F3K 180, F5K 240), so raw ==
-// the sum of flight times exactly, and every expected value below is computed from
-// that one fact. The unpenalised baseline per competitor is recorded at capture
+// Flight times stay below each task's per-flight cap (F3K 180, F5K 240) for the
+// 170 s fixtures, so raw == the sum of flight times exactly, and every expected
+// value below is computed from that one fact. The penalty-cap fixture flies
+// 400 s per flight (Finding 2 of rem_f3f-penalty-cap-exceeds-1000.md): raw
+// 3 × 400 = 1200 keeps its 1000/1100-point deductions observable below the
+// C.19 zero-score floor, while the per-attempt feature's scenarios keep 170 s.
+// The unpenalised baseline per competitor is recorded at capture
 // time; the Then steps assert the penalty's exact arithmetic against it.
 //
 // F5K's MinPerGroup is a CD-decided parameter with no default (F12, SeedF5K.cs),
@@ -90,11 +94,25 @@ public sealed partial class PenaltiesPerAttemptSteps
     // crossing PerOccurrence 100 with the 1000-point MaxDeduction cap, person
     // contact 1000, object contact 100 — two exclusion groups exactly as the F3F
     // seed declares them, flown on the F3K corpus's all-flights task so a
-    // per-attempt penalty is observable through the task-round result.
+    // per-attempt penalty is observable through the task-round result. The
+    // fixture's Task C drops F3K's own 180 s per-flight cap (F3K.11.3, TaskC in
+    // SeedF3K.cs): with it, a 400 s flight scores 180 and the raw (540) sits
+    // below the deductions, so the C.19 zero-score floor swallows them and the
+    // cap is unobservable (story Finding 2). Capless, raw == the sum of flight
+    // times — 3 × 400 s = 1200 — and the deductions stay observable below the
+    // floor (capped 1200 − 1000 = 200 vs uncapped 1200 − 1100 = 100).
     private static readonly ClassDefinition F3KWithF3FCappedSafety = F3KDefinition with
     {
         Name = "RC Hand-Launch Gliders (acceptance fixture: F3F-shaped capped safety penalties)",
         Version = "FAI F3 Soaring 2025 ed.2 + acceptance f3f-cap",
+        Phases = [.. F3KDefinition.Phases.Select(p =>
+            p with
+            {
+                Tasks = [.. p.Tasks.Select(t =>
+                    t.Code == "C"
+                        ? t with { Score = [Soarscore.SeedData.ScoreTerm.Rate("flightTime", 1)] }  // no per-flight cap — see above
+                        : t)]
+            })],
         Penalties =
         [
             new PenaltyDefinition
@@ -123,6 +141,13 @@ public sealed partial class PenaltiesPerAttemptSteps
     private string? classContentHash;
     private bool publishedClassIsF5K;
 
+    // The fixture's flight time, per class fixture: the per-attempt feature's
+    // scenarios fly 170 s (below every task's per-flight cap, so raw == the sum
+    // of flight times exactly); the penalty-cap fixture flies 400 s so its
+    // deduction (1000/1100) stays observable below the C.19 zero-score floor
+    // (kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md Finding 2).
+    private decimal fixtureFlightTime = 170m;
+
     private CompetitionId competitionId;
     private List<CompetitorId> competitors = [];
     private GroupId groupId;
@@ -145,6 +170,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Given("^the F3K class definition is published$")]
     public async Task GivenTheF3KClassDefinitionIsPublished()
     {
+        this.fixtureFlightTime = 170m;
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3KDefinition));
         this.publishedClassIsF5K = false;
@@ -154,6 +180,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     public async Task GivenAPublishedF5KClassDeclaringAPerOccurrenceLaunchHeightPenalty(decimal points)
     {
         points.Should().Be(50m, "the launch-height scenario's arithmetic (3 occurrences × 50 = 150) assumes this amount");
+        this.fixtureFlightTime = 170m;
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5KWithLaunchHeight));
         this.publishedClassIsF5K = true;
@@ -163,6 +190,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     public async Task GivenAPublishedClassDeclaringADualScopePenalty(decimal points)
     {
         points.Should().Be(150m, "the dual-scope scenario's arithmetic (3 × 150 = 450) assumes this amount");
+        this.fixtureFlightTime = 170m;
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3KWithDualScope));
         this.publishedClassIsF5K = false;
@@ -171,6 +199,11 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Given(@"^a published class declaring F3F-shaped safety penalties with a 1000-point crossing cap$")]
     public async Task GivenAPublishedClassDeclaringF3FShapedSafetyPenaltiesWithACrossingCap()
     {
+        // 400 s per flight: raw 3 × 400 = 1200 keeps the 1000/1100-point
+        // deductions observable below the C.19 zero-score floor — with 170 s
+        // (raw 510) both deductions floor the score to 0 and the cap is
+        // unobservable (story Finding 2). The other fixtures fly 170 s.
+        this.fixtureFlightTime = 400m;
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3KWithF3FCappedSafety));
         this.publishedClassIsF5K = false;
@@ -545,7 +578,7 @@ public sealed partial class PenaltiesPerAttemptSteps
         }
 
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId, sequence));
-        await CaptureAsync(entryId, sequence, "flightTime", MeasuredValue.Of(170m));
+        await CaptureAsync(entryId, sequence, "flightTime", MeasuredValue.Of(this.fixtureFlightTime));
         if (this.publishedClassIsF5K)
         {
             await CaptureAsync(entryId, sequence, "launchAltitude", MeasuredValue.Of(60m));
@@ -556,7 +589,7 @@ public sealed partial class PenaltiesPerAttemptSteps
             times = [];
             this.flightTimesByCompetitor[competitorRef] = times;
         }
-        times[sequence] = 170m;
+        times[sequence] = this.fixtureFlightTime;
         this.entryBaselineByCompetitor[competitorRef] = times.Values.Sum();
 
         return entryId;

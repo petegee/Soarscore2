@@ -7,9 +7,13 @@ Feature: Penalty cap on safety infractions (F3F.1.10)
 
   The scenarios fly the fixture class's all-flights task (three launches, every
   attempt summed), so a penalty recorded on one attempt is observable through
-  the task-round result, exactly as PenaltiesPerAttempt.feature does. Flight
-  times stay at 170 s per flight, so the raw equals the sum of flight times
-  exactly and every expected value is computed from that one fact.
+  the task-round result, exactly as PenaltiesPerAttempt.feature does. The
+  fixture's task declares no per-flight cap — unlike F3K's own Task C, whose
+  180 s cap (F3K.11.3) would hold every 400 s flight to 180 and the raw at 540,
+  below the deductions — so the raw equals the sum of flight times exactly:
+  3 × 400 = 1200. That keeps the 1000/1100-point deductions observable below
+  the C.19 zero-score floor (capped 1200 − 1000 = 200 vs uncapped
+  1200 − 1100 = 100).
 
   Background:
     Given a published class declaring F3F-shaped safety penalties with a 1000-point crossing cap
