@@ -97,6 +97,7 @@ class <ID>
     [minNewGroup <int>]
 
   penalty <"infractionType"> [exclusionGroup <"name">]… [perOccurrence]
+             [maxDeduction <v>]
     <effect> [<points>]
     <effect> [<points>]                                # one or more
 
@@ -202,7 +203,7 @@ object contact and the two add. One group per penalty writes any two of those
 three facts and never all three; two groups write all three:
 
 ```
-  penalty "safetyPlaneCrossing"     exclusionGroup "safetyMax" perOccurrence
+  penalty "safetyPlaneCrossing"     exclusionGroup "safetyMax" perOccurrence maxDeduction 1000
     deduct 100
   penalty "safetyAreaObjectContact" exclusionGroup "contact"
     deduct 100
@@ -210,8 +211,19 @@ three facts and never all three; two groups write all three:
     deduct 1000
 ```
 
+`maxDeduction` sets `PenaltyDefinition.maxDeduction` — the ceiling on the
+definition's accrued deduction, bound **per flight attempt** (owner decision
+2026-10-28 on `kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md`; F3F.1.10
+"only 1000 points will be deducted"). Absent — every other definition in the
+corpus — the deduction is uncapped. The engine clamps the definition's
+per-attempt accrued total to it *before* exclusion-group comparison, so a group
+compares capped contributions (a cap can reorder the winner), and adoption
+rejects a value that is not strictly positive (check 26 — the check-20
+precedent).
+
 Two crossings and an object contact deduct 300; a person contact with either or
-both deducts 1000 and nothing more. Suppression is computed **in one pass from
+both deducts 1000 and nothing more; eleven crossings with a person contact
+deduct exactly 1000, not 1100 or 2000. Suppression is computed **in one pass from
 the recorded infractions**: a penalty is suppressed if any group it names holds
 a larger accrued contribution, and a penalty that survives is applied once
 however many groups it names. Iterating over the survivors instead would let a

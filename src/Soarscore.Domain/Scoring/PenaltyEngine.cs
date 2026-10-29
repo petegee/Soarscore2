@@ -263,6 +263,19 @@ public static class PenaltyEngine
                 }
             }
 
+            // MaxDeduction cap (D1 of rem_f3f-penalty-cap-exceeds-1000.md — per
+            // flight attempt): clamp this definition's per-attempt accrued total
+            // to the ceiling BEFORE exclusion resolution (D3 — a per-definition
+            // cap can reorder the group winner). The per-definition total
+            // (defInfo) is deliberately NOT clamped: the cap bounds each
+            // attempt's contribution, not the across-attempt sum, and nothing
+            // consumes that value (the Zero* scan reads keys, Disqualify reads
+            // HasDisqualify only).
+            if (def.MaxDeduction is { } maxDeduction)
+            {
+                fsAccrual.TotalDeduction = Math.Min(fsAccrual.TotalDeduction, maxDeduction);
+            }
+
             flightSequenceContributions[(def, flightSequence)] = fsAccrual;
         }
 

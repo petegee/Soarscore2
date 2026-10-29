@@ -674,6 +674,7 @@ classDiagram
         +string[] exclusionGroups
         +PenaltyAccrual accrual
         +PenaltyScope[] permittedScopes
+        +decimal maxDeduction
     }
     %% accrual defaults to OncePerAttempt, which is what F3K.4.3 and F3J.2.4 c
     %% require literally ("each flight attempt may only incur a single penalty")
