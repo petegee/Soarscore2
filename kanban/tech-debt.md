@@ -243,3 +243,12 @@ the discharging story and git history are the record.
   measure the load of many phones polling it every 15 s; parallel stream reads
   or one session are the levers. (`kanban/completed/ui_task-round-entries-read.md`
   finish-story review.)
+- [ ] Marten race under parallel full-suite postgres runs. Once in three
+  full-solution `SOARSCORE_TEST_STORE=postgres` runs, ~5 draw-acceptance BDD
+  scenarios fail with `NullReferenceException` in
+  `Marten.ValueTypeMemberSource.TryResolve` (StoreOptions.MemberFactory.cs:146)
+  — only when all five test assemblies run in parallel; the acceptance suite
+  passes alone (286/286) and the identical full run passes on re-run
+  (observed 2026-10-30 during the pilot-groups red phase). Suspected lazy
+  query-member build race under load; consider a Marten upgrade or a store
+  warm-up before the parallel phase.
