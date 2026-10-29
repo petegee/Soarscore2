@@ -23,7 +23,7 @@ internal static class SeedF5L
         // 5.5.12.11.2 ("zero points ... will be recorded for the competitor, if")
         // or 5.5.12.4 d / 5.5.12.7, so absence resolves to compliance.
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),                 // 5.5.12.11.1 recorded in full seconds
-        Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.12.11.2 — no capture precision stated (F12 residual)
+        Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.12.11.2 — no capture precision stated (chosen, not cited)
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1,
             whenNotRecorded: 0),                                               // 5.5.12.11.2 b — overfly is the recorded exception; a flight
                                                                                 //   landing within working time has none
@@ -55,7 +55,7 @@ internal static class SeedF5L
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,
-            WinnerScore = 1000,                                                // 5.5.12.11 states no rounding precision, so none is applied (F12)
+            WinnerScore = 1000,                                                // 5.5.12.11 states no rounding precision, so none is applied
         },
         Score =
         [
@@ -86,10 +86,10 @@ internal static class SeedF5L
                        // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
                        // The same twenty-four measured bands F3J.10.5 states (plus the
                        // exact-zero convention row), and
-                       // deliberately written out again: a fragment is scoped to
-                       // one class definition, so the duplication BETWEEN
+                       // deliberately written out again: a shared table is scoped
+                       // to one class definition, so the duplication BETWEEN
                        // definitions stays on the page as an honest record of what
-                       // that discipline costs (notation §7.1).
+                       // that discipline costs.
                        Rows.UpTo(0, 0)
                            .ThenUpTo(0.2m, 100)
                            .ThenUpTo(0.4m, 99)
@@ -135,17 +135,17 @@ internal static class SeedF5L
         [
             Params.Number("groupSize",
                 label: "Group size",
-                description: "Pilots per group, preliminary and fly-off alike (5.5.12.4 — not fixed by the rules; CD decides)."),                                        // 5.5.12.4 — group size not fixed by the rules (F12);
+                description: "Pilots per group, preliminary and fly-off alike (5.5.12.4 — not fixed by the rules; CD decides)."),                                        // 5.5.12.4 — group size not fixed by the rules;
                                                                                //   declared once because the fly-off must match it
             Params.Number("flyoffSize",
                 label: "Fly-off size",
-                description: "Pilots promoted to the fly-off — the top normalised qualifiers, number not stated (5.5.12.4; CD decides)."),                                       // 5.5.12.4 "the top normalised qualifiers" — number not stated (F12)
+                description: "Pilots promoted to the fly-off — the top normalised qualifiers, number not stated (5.5.12.4; CD decides)."),                                       // 5.5.12.4 "the top normalised qualifiers" — number not stated
             Params.Flag("carryPenalties",
                 label: "Carry penalties to fly-off",
-                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F5L states nothing (F12)
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F5L states nothing
             Params.Number("minNewGroup",
                 label: "Re-flight group minimum",
-                description: "Minimum pilots for a re-flight group (5.5.12.9 states no minimum; CD decides)."),                                      // 5.5.12.9 states no minimum for a re-flight group (F12)
+                description: "Minimum pilots for a re-flight group (5.5.12.9 states no minimum; CD decides)."),                                      // 5.5.12.9 states no minimum for a re-flight group
         ],
 
         // 5.5.12.9 states entitlement and the claim/waiver conditions and NOTHING
@@ -155,7 +155,7 @@ internal static class SeedF5L
         {
             EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // 5.5.12.9
             OthersScore = ReflightSelection.UndefinedRequiresRuling,            // 5.5.12.9
-            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // 5.5.12.9 states no minimum, so the CD decides at setup (F12)
+            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // 5.5.12.9 states no minimum, so the CD decides at setup
         },
 
         // no penalty definitions — see the header note
@@ -202,7 +202,7 @@ internal static class SeedF5L
                     // why groupSize is declared once and referenced twice.
                     MinGroupSize = NumberOrParam.Param("groupSize"),
                     MaxGroupSize = NumberOrParam.Param("groupSize"),
-                    CarryPenalties = FlagOrParam.Param("carryPenalties"),       // 5.5.12.4; F5L is SILENT on carry-over (F12)
+                    CarryPenalties = FlagOrParam.Param("carryPenalties"),       // 5.5.12.4; F5L is SILENT on carry-over
                 },
                 Validity = new() { MinRounds = 2 },                             // 5.5.12.4 "minimum 2 rounds"
                 // no drop: 5.5.12 states no fly-off discard

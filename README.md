@@ -141,35 +141,49 @@ asks if it finds a conflict or a concept the glossary does not have.
 
 ### 2. Flesh out — `/product-owner refine <story>`
 
-Adds **Decisions**, a **Test plan** (test-first yes/no with the reason, named
-invariants, Gherkin scenario titles), **Work items** and observable **Acceptance
-criteria**. Optionally `/end-user <story>` walks it through a contest day as the
-Organiser, Contest Director, Scorer and Pilot. Open questions come to you; the
-named invariants become the property tests, so review them carefully.
+Adds **Decisions**, a **Test plan** (named invariants, Gherkin scenario titles),
+**Work items**, observable **Acceptance criteria**, and a **track** that sets
+how much process the story gets:
+
+| Track | For | Start | Finish |
+|---|---|---|---|
+| **full** | new domain behaviour — scoring, draws, penalties, capture | plan audit, contract → red → green | code reviewer + QA |
+| **standard** | API, read models, wiring, refactors | plan audit, tests alongside the code | code reviewer |
+| **tests-only** | coverage gaps, test hardening | QA writes the tests | QA |
+
+Optionally `/end-user <story>` walks it through a contest day as the Organiser,
+Contest Director, Scorer and Pilot. Open questions come to you; the named
+invariants become the property tests, so review them carefully.
 
 ### 3. Implement — `/start-story <story>`
 
 1. Moves the story to `in-progress/` and commits.
-2. **Architect** and **Product Owner** subagents audit it in parallel; work
-   continues only if both are clean, otherwise it stops for you.
-3. On a test-first story:
+2. Full and standard: one **plan auditor** subagent checks it with both the
+   Architect and Product Owner checklists; work continues only if it is clean,
+   otherwise it stops for you.
+3. Full track:
    - **Contract** — the public signatures, bodies throwing
      `NotImplementedException`; committed.
    - **Red** — the **QA** subagent writes the property and BDD tests; they are
      checked to fail for the right reason, committed and locked
      (`build/test-lock.sh`). Hooks refuse edits to locked tests.
-   - **Green** — the developer implements until they pass. A locked test that
-     looks wrong comes back to you; only you approve `build/test-lock.sh unlock`.
-4. Otherwise the developer writes tests alongside the code.
-5. Ends with build, tests on both stores, `dotnet format --verify-no-changes`
-   and `build/check-inspections.sh`; the green work is left uncommitted for you.
+   - **Green** — the **developer** subagent implements until they pass. A locked
+     test that looks wrong comes back to you; only you approve
+     `build/test-lock.sh unlock`.
+4. Standard track: the developer writes tests alongside the code.
+   Tests-only track: QA writes the tests against the existing code; one that
+   exposes a real bug comes back to you and becomes a new full-track story.
+5. Developers run a **fast loop** (build, tests without PostgreSQL, BDD on
+   SQLite, format); the green work is left uncommitted for you.
 
 ### 4. Sign off — `/finish-story <story>`
 
-**Code Reviewer**, **QA** (verify) and **Product Owner** (accept) subagents run
-in parallel (plus the **Architect** if the story added an aggregate, event, port
-or project reference). You decide each finding: fix now, or record it as a
-backlog stub or `tech-debt.md` item. It then reconciles `tech-debt.md` and
+Runs the **full gate once** — every test including PostgreSQL, BDD on both
+stores, format and `build/check-inspections.sh` — then the track's gates in
+parallel: the **code reviewer** (which also checks acceptance) and/or **QA**
+verify, plus the **Architect** if the story added an aggregate, event, port or
+project reference. You decide each finding: fix now, or record it as a backlog
+stub or `tech-debt.md` item. It then reconciles `tech-debt.md` and
 `deferred-decisions.md`, unlocks the tests, moves the story to `completed/` and
 makes one `Complete <story>` commit with each gate's verdict. Pushing is yours.
 

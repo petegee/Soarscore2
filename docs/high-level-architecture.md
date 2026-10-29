@@ -161,84 +161,76 @@ that reasoning is the valuable half and flattening it into a list would lose it.
 *References resolve.*
 
 1. Every metric named by a `ScoreTerm` or a `Predicate` resolves to a
-   `MetricDefinition` declared on that task — notation §9.
+   `MetricDefinition` declared on that task.
 2. `BestNFlights.rankByMetric` resolves to a metric declared on that task —
    diagram §3.
 3. Every `ParameterRef` resolves to a declared `Parameter`, and every referenced
-   parameter is bound before the pipeline stage that reads it — notation §3.
+   parameter is bound before the pipeline stage that reads it.
    One way only: a declared `Parameter` no ref names is legal, because a
    rulebook can require a CD choice no scoring stage reads (`F3F.1.5`). There is
-   deliberately no `Parameter` analogue of check 6 — notation §3.
+   deliberately no `Parameter` analogue of an orphan check.
 4. A `ParameterRef` occurs only in the thirteen slots that permit one, and
-   nowhere a numeric literal would otherwise sit — notation §3, diagram §2.
-5. Every `use` names a declared class-scope group of the kind its site requires
-   — a `metricSet` in a task, a `rows` list on a `lookup`, a `bands` list on a
-   `piecewise` — notation §7.1. The groups are notation sugar and are expanded
-   away before the rest of this list runs, so checks 8 and 9 below see the
-   copied rows and need no variant for a shared list.
-6. Every declared class-scope group is named by at least one `use` — notation
-   §7.1. An orphan is a cited scoring table the class no longer scores against.
+   nowhere a numeric literal would otherwise sit — diagram §2.
+5–6. *Retired; the numbers are kept because code cites them.* They checked
+   shared groups (`metricSet`, shared `rows` and `bands`) in a hand-writing
+   notation. A `ClassDefinition` only ever holds the expanded rows, so there is
+   nothing left to check.
 7. Where a slot that consumes a `ParameterRef` has a unit of its own, the
-   `Parameter` states that same unit — notation §3, diagram §2. A parameter
+   `Parameter` states that same unit — diagram §2. A parameter
    written `m` and referenced from `TaskTiming.workingTime` is otherwise a
    defect nothing detects. Slots with no unit (counts, group sizes, round
-   counts) require none, and a `Flag` parameter has no unit to state; ten of the
-   corpus's parameters write one and all ten land in a unit-bearing slot.
+   counts) require none, and a `Flag` parameter has no unit to state.
 
 *Structures are well formed.*
 
 8. Adjacent piecewise bands meet: where one band's `to` and the next band's
-   `from` are both `ParameterRef`s, they name the *same* parameter (F27) —
-   notation §3, diagram §2. A gap or an overlap is a silent mis-score.
+   `from` are both `ParameterRef`s, they name the *same* parameter — diagram §2. A gap or an
+   overlap is a silent mis-score.
 9. `lookup` rows ascend, at most one row is unbounded, and an unbounded row is
-   last (F9) — notation §5, diagram §3.
-10. A phase's ordered `DropPolicy` list has strictly descending gates (F22) —
-    notation §4. Both orderings produce a plausible number, so the writer does
+   last — diagram §3.
+10. A phase's ordered `DropPolicy` list has strictly descending gates —
+    diagram §2. Both orderings produce a plausible number, so the writer does
     not get to rely on remembering.
 
-Two checks *left* this list rather than being added to it. "Exactly one of {leaf
-comparison, `allOf`} is populated on a `Predicate`" was checkable only at
-adoption while both lived on one class; `Comparison` and `AllOf` are now two
-subtypes (diagram §3), so the combination it rejected has become unrepresentable
-and there is nothing left to check. "A task whose terms are *all* `Normalised`
-is rejected" went the same way when the stage moved off `ScoreTerm` onto the two
-Task term lists (diagram §3): the raw list is `1..*`, so a task with nothing for
-normalisation to consume is now unstorable. A constraint a type states is better than a
-constraint this list states, and the same reasoning retired the `ScoreTerm` and
-`FlightSelection` "exactly one of" invariants before either was ever written
-down here.
+Some invariants are deliberately *not* on this list, because a type makes the
+violation unrepresentable. A `Predicate` is either a `Comparison` or an `AllOf`
+(two subtypes, diagram §3), so "exactly one of {leaf comparison, `allOf`}" needs
+no check. A task's raw term list is `1..*` (diagram §3), so a task with nothing
+for normalisation to consume cannot be stored. The `ScoreTerm` and
+`FlightSelection` "exactly one of" invariants are subtypes for the same reason.
+A constraint a type states is better than a constraint this list states.
 
 *A slot's presence agrees with the rest of the definition.* These are the checks
 optional multiplicities buy: where a slot may be absent, something has to reject
 the combinations absence makes incoherent.
 
 11. `finalRanking` written as `SinglePhase` on a class with more than one
-    `PhaseDefinition` is rejected — notation §3, diagram §2.
+    `PhaseDefinition` is rejected — diagram §2.
 12. A class with more than one `PhaseDefinition` and no `finalRanking` is
-    rejected — notation §3, diagram §2. The omission is available only where the
+    rejected — diagram §2. The omission is available only where the
     phase list forces the value.
 13. `ReflightRule.minNewGroupSize` populated while both selections are
-    `NotPermitted` is rejected — notation §3, diagram §2. The rules have already
+    `NotPermitted` is rejected — diagram §2. The rules have already
     ruled out the group the number would size.
-14. A task with a normalised term list and no `Normalisation` is rejected (F24)
-    — notation §5, diagram §3. There is no stage for those terms to land at.
+14. A task with a normalised term list and no `Normalisation` is rejected —
+    diagram §3. There is no stage for those terms to land at.
 15. A task with a `Normalisation` and no `GroupConstraint` is rejected —
-    notation §5, diagram §3. Normalisation is defined against the best score in
+    diagram §3. Normalisation is defined against the best score in
     the group, so a class that normalises has to say how groups are formed.
 16. Each group named in a `PenaltyDefinition.exclusionGroups` contains only
-    `DeductPoints` effects — notation §3, diagram §2, since "the largest
-    applies" is undefined across effect kinds. A penalty may name several groups
-    (F28); the check is per group.
+    `DeductPoints` effects — diagram §2, since "the largest
+    applies" is undefined across effect kinds. A penalty may name several groups;
+    the check is per group.
 17. A `QualifyingPosition` tie-break rung's `SourcePhaseOrdinal` names an
-    existing phase with a strictly lower ordinal — notation §4, diagram §2
+    existing phase with a strictly lower ordinal — diagram §2
     (`F3J.11.4`, `5.5.11.13 h`). The figure is a *previous* phase's placing, so
     the rung is unwritable on phase 1 — what makes the figure unsupplyable in
     the single-phase world.
 18. A phase's `TieBreaks` containing `UndefinedRequiresRuling` contains only
-    it — notation §4, diagram §2. Mixing "the rulebook is silent" with stated
+    it — diagram §2. Mixing "the rulebook is silent" with stated
     rungs is a self-contradiction.
 19. `BestDroppedScore` on a phase that declares no `DropPolicy` is rejected —
-    notation §4, diagram §2. No drop policy means no dropped cell ever exists,
+    diagram §2. No drop policy means no dropped cell ever exists,
     so the rung is provably inert (the check-13 precedent: reject what the
     rules have already ruled out).
 20. A `PenaltyDefinition.permittedScopes` that is present but empty is
@@ -246,24 +238,22 @@ the combinations absence makes incoherent.
     recorded, so the declaration is provably inert (the check-19
     precedent). Absent, the infraction is recordable at any scope.
 21. A phase's `TieBreaks` containing `EqualPlaces` contains only it —
-    notation §4, diagram §2. "Ties are never broken" stated beside any rung
-    that could separate is a self-contradiction (the check-18 shape; Pete's
-    2026-09-04 NZ ruling, which introduced the directive).
+    diagram §2. "Ties are never broken" stated beside any rung
+    that could separate is a self-contradiction (the check-18 shape).
 22. A `MetricDefinition.whenNotRecorded` assumed value carries the metric's
-    own kind — `Flag`/`Flag`, `Number`/`Number` — notation §5. An assumption
+    own kind — `Flag`/`Flag`, `Number`/`Number` — diagram §3. An assumption
     on a metric no term reads is harmless; kind is the only adoption
     restriction on it.
 25. A task scoring a single flight states the one-attempt rule twice, once
     per stage that reads it: `SingleFlight` accompanies `MaxLaunches = 1`,
     and `LastFlight` beside a literal `MaxLaunches = 1` is rejected —
-    notation §5, diagram §3. Where one flight can ever exist, "the last of
+    diagram §3. Where one flight can ever exist, "the last of
     many" misstates the rule. A parameterised launch limit passes: the
     binding is a Competition-time fact.
 
 One candidate is deliberately **not** here: `zeroFlight` and `zeroRound` are
 unusable in a `LowerIsBetter` task, because a raw zero is the fastest time in
-the group. Notation §12 records it as a candidate and no definition in
-`tools/Soarscore.SeedData/` needs it enforced; it joins the list with the first class that
+the group. No definition in `tools/Soarscore.SeedData/` needs it enforced; it joins the list with the first class that
 does.
 
 ### Functional-Like as a Core Princple

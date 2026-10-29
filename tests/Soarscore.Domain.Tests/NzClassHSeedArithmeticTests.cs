@@ -119,7 +119,7 @@ public class NzClassHSeedArithmeticTests
     [InlineData(15.1, 0)]   // 15.1 reads 16 — outside; the bonus is zero, the flight stands
     public void ClassH_landing_boundary_follows_the_ceiling_capture_rounding(decimal landing, decimal landingPoints)
     {
-        // The F12 residual (no capture precision stated): Ceiling/1 m chosen
+        // Chosen, not cited (no capture precision stated): Ceiling/1 m chosen
         // (the NZ.4.13 "next full metre" convention) — never awards a bonus
         // to a genuinely-outside reading.
         var task = ResolveClassHTask(3);

@@ -47,7 +47,7 @@ internal static class SeedF5JNdc
         Metric.Number("startHeight", "m", RoundingMode.Truncate, 1),                // 5.5.11.12 d truncated to the nearest metre
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.11.12 i — the rules state no capture precision, and a
                                                                                 //   MetricDefinition precision is not coverable by a Parameter
-                                                                                //   (F12 residual). Chosen, not cited.
+                                                                                //   — chosen, not cited.
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1,
             whenNotRecorded: 0),                                               // 5.5.11.12 g, k (carried by NZ.2.4(c)) — seconds past working
                                                                                 //   time are what the timekeeper records; a flight landing
@@ -63,7 +63,7 @@ internal static class SeedF5JNdc
 
     // The two scoring tables of 5.5.11.12, carried per NZ.2.4(c) and restated by
     // NZ.2.4(f): start height "as per 5.5.11.12.e", landing "max of 50 as per
-    // 5.5.11.12.h" (notation §7.1). Declared once, used by the one task.
+    // 5.5.11.12.h". Declared once, used by the one task.
 
     private static ImmutableArray<Band> StartHeightBands =>                    // 5.5.11.12 e
         Bands.From(0)
@@ -103,10 +103,10 @@ internal static class SeedF5JNdc
         Group = new() { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should },  // 5.5.11.8.1 a) "should" carries per NZ.2.4(c) and governs the DRAW only — SHOULD-level minimum (cf. advisory 5.5.11.14.1 d)-e)): warn, don't refuse
                                                                                     //   its normalisation sentences (5.5.11.12 l/m) are
                                                                                     //   superseded by NZ.2.4(d)'s raw-sum total
-                                                                                    // NO normalise (F25): NZ.2.4(d) "Disregard 5.5.11.12.m and score the sum
+                                                                                    // NO normalise: NZ.2.4(d) "Disregard 5.5.11.12.m and score the sum
                                                                                     //   of the Raw Scores from the four rounds" — there is no normalisation
                                                                                     //   scale anywhere in this class.
-                                                                                    // All three conditions zero THE FLIGHT, not one term (F17). Written as
+                                                                                    // All three conditions zero THE FLIGHT, not one term. Written as
                                                                                     // term wrappers they had to be repeated on all three score terms, and the
                                                                                     // start-height deduction below is negative — so a long overfly scored 0
                                                                                     // flight points, 0 landing bonus and a NEGATIVE height deduction, where

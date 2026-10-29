@@ -2,8 +2,9 @@
 //
 // Seven FAI classes, nine NZ national soaring ones and one MFNZ free-flight
 // power class. The NZ classes are here because they are a DIFFERENT rulebook —
-// they found four things the FAI corpus could not (F24-F27), and one of them,
-// F24, would have mis-scored a class that adopted and ran cleanly. Aggregate is
+// they needed things the FAI corpus did not, and one of them — Class M adding
+// its landing bonus after normalisation — would otherwise have mis-scored a
+// class that adopted and ran cleanly. Aggregate is
 // here because it is a different DISCIPLINE — the first non-soaring class — and
 // the model expresses it without a single soaring concept.
 

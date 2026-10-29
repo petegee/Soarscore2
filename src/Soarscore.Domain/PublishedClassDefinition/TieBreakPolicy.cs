@@ -14,13 +14,11 @@
 // ordered list of comparators alone cannot express "fly more", which is the
 // whole reason this is a discriminated union, not a sort-key list.
 //
-// EqualPlaces is the stated settlement — "ties are never broken" — and it was
-// deliberately withheld while no rulebook context stated one: the model admits
-// a construct only when a rule requires it (the F11 / no-anyOf precedents),
-// the corpus was silent, not negative, and UndefinedRequiresRuling was that
-// silence made stateable (the F12 philosophy: grep a definition and find the
-// silence). Pete's 2026-09-04 ruling stated one for the NZ classes, and the
-// analogue landed the same day.
+// EqualPlaces is the stated settlement — "ties are never broken". The model
+// admits a construct only when a rule requires it (the no-anyOf precedent), and
+// it is the owner's ruling for the NZ classes that requires this one. Where a
+// rulebook is merely silent, UndefinedRequiresRuling makes that silence
+// stateable, so grepping a definition finds it.
 
 using System.Text.Json.Serialization;
 

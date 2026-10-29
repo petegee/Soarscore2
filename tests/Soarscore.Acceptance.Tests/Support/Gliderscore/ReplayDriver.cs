@@ -312,7 +312,7 @@ public sealed class ReplayDriver(HttpClient client)
     ///   minNewGroup = 1 — the fixture has NO re-flights (every row carries
     ///              OriginalRoundNo == RoundNo and ReFlightNo == 0), so no
     ///              data determines the value and it is never exercised.
-    ///              NZ.3.12.5 l states NO minimum for a re-flight group (F12)
+    ///              NZ.3.12.5 l states NO minimum for a re-flight group
     ///              — the seed parameter exists precisely because the CD
     ///              decides at setup — so 1 is the least-constraining
     ///              rulebook-consistent choice (the engine's own
@@ -330,7 +330,7 @@ public sealed class ReplayDriver(HttpClient client)
     ///   minPerGroup = 2 — the smallest group that will actually fly in the
     ///              scored window (R6 G2 flies two; pilot 88's prescription-only
     ///              slot restores the prescribed group to three).
-    ///   flyoffSize = 1  — 5.5.10 fixes no fly-off size (F12); least-
+    ///   flyoffSize = 1  — 5.5.10 fixes no fly-off size; least-
     ///              constraining, never exercised (no fly-off drawn).
     ///   nlh binds nothing — the seed's default (60) is the announced value:
     ///              every F5KData row carries RefHeight 60 (TaskByRound guard).
@@ -379,7 +379,7 @@ public sealed class ReplayDriver(HttpClient client)
                 // NOTHING. Flag kind; the decimal-typed bind pipeline would
                 // need widening for a parameter that is never read — the
                 // fly-off phase never draws, so promotion's CarryPenalties
-                // never resolves; F3J states nothing (F12). Disclosed in
+                // never resolves; F3J states nothing. Disclosed in
                 // ledger provenance, not bound.
                 if (parameter.Name == "carryPenalties")
                 {
@@ -400,8 +400,8 @@ public sealed class ReplayDriver(HttpClient client)
                     // flown reality never drops below it.
                     "minPerGroup" => smallestEnteredGroup,
                     // gs_07 — flyoffSize = 1: 5.5.10 fixes no fly-off size
-                    // (F12 silence — SeedF5K.cs: the size is not fixed by the
-                    // rules), so 1 is the least-constraining
+                    // (SeedF5K.cs: the size is not fixed by the rules, so it
+                    // is a parameter), so 1 is the least-constraining
                     // rulebook-consistent choice (the ales minNewGroup=1 and
                     // f3j flyoffMinRounds=1 precedents). Never exercised — the
                     // fly-off never draws on a single-phase prescription, so
@@ -409,7 +409,7 @@ public sealed class ReplayDriver(HttpClient client)
                     "flyoffSize" => 1m,
                     "minNewGroup" => 1m,
                     // flyoffMinRounds = 1 — F3J.11 states no fly-off minimum
-                    // (F12 — silence is a parameter); 1 is the
+                    // (silence is a parameter); 1 is the
                     // least-constraining rulebook-consistent choice (the ales
                     // minNewGroup=1 precedent); never exercised — the fly-off
                     // phase never draws.
@@ -1699,8 +1699,8 @@ public sealed class ReplayDriver(HttpClient client)
     /// <summary>
     /// Task B stores only the COUNTED last flight; NOF/NbrFlts names how many
     /// launches were made (1/2/3 → the cumulative launch cost 0/−10/−20 the
-    /// class definition reads off that flight's flight.sequence — SeedF5K's F6
-    /// finding). The unknown earlier launches are padded as zero flights so the
+    /// class definition reads off that flight's flight.sequence — see SeedF5K).
+    /// The unknown earlier launches are padded as zero flights so the
     /// counted flight carries its true sequence number; they are never selected
     /// (last-flight task), so their zero metrics cannot score — the K-task
     /// spike (nz-fixture-replay-scenarios.md D5 item 4) proved the engine

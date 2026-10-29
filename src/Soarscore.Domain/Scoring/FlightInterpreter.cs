@@ -348,7 +348,7 @@ public static class FlightInterpreter
     }
 
     /// <summary>
-    /// Intrinsic metric names — the one flight fact the model exposes (F6).
+    /// Intrinsic metric names — the one flight fact the model exposes.
     /// </summary>
     private static class Intrinsic
     {

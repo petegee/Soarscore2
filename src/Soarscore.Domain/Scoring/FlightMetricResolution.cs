@@ -40,7 +40,7 @@ namespace Soarscore.Domain.Scoring;
 
 public static class FlightMetricResolution
 {
-    /// <summary>The one closed intrinsic flight fact (F6) — always present, never declared.</summary>
+    /// <summary>The one closed intrinsic flight fact — always present, never declared.</summary>
     private const string FlightSequenceIntrinsic = "flight.sequence";
 
     /// <summary>

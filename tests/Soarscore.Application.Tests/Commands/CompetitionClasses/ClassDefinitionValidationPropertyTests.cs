@@ -11,8 +11,7 @@
 //
 // Checks 4, 5 and 6 have no case below, for the same reason
 // ClassDefinitionValidation.cs's own header gives them no real check method:
-// check 4 is unrepresentable by construction, and 5/6 guard a notation
-// construct that never survives into a ClassDefinition.
+// check 4 is unrepresentable by construction, and 5/6 are retired.
 //
 // The second property fuzzes Validate() directly: structural mutations
 // unrelated to any specific check, composed in random combinations on top of

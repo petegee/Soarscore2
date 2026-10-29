@@ -1,80 +1,105 @@
 ---
 name: start-story
-description: Start a kanban story — move it to in-progress, run the Architect and Product Owner audits, then (on a test-first story) contract → red tests by QA → locked → green by the developer. Run only when the owner asks to start or pick up a story.
+description: Start a kanban story — move it to in-progress, then run the process its track calls for. Full - plan audit, contract, red tests by QA, locked, green. Standard - plan audit, then build with tests. Tests-only - QA writes the tests. Run only when the owner asks to start or pick up a story.
 argument-hint: "<story file name or path>"
 disable-model-invocation: true
 ---
 
 # /start-story
 
-Takes a story from `backlog/` to implemented-and-green. Load `kanban` for the
-board rules. Invoking this command is the owner's go-ahead to make the commits
-named below (and no others); never push.
+Takes a story from `backlog/` to implemented-and-green, with only as much
+process as its **track** calls for. Load `kanban` for the board rules. Invoking
+this command is the owner's go-ahead to make the commits named below (and no
+others); never push.
 
 Throughout, "run subagent X" means: in Claude Code, the Agent tool with
 `subagent_type: X`; in opencode, the subagent/task tool with agent `X`. Run
 independent subagents in parallel.
 
+## Briefing a subagent
+
+Every subagent starts cold, so a good brief is what keeps it cheap. Give it:
+the story path and its track; the base ref; the files that matter (what you
+already found — paths, and `graphify query` results where you used them); the
+owner's decisions so far; and the exact output you want back. Tell it not to
+re-derive what the brief already settles. Pass results forward — a later
+subagent gets the earlier one's verdict and file list, not a request to redo it.
+
 ## 1. Take the story
 
 1. Resolve the story file. If it is already in `in-progress/`, go straight to
-   §2 Audit. If `kanban/in-progress/` already holds another story, say so and
-   ask whether to park or finish it first (kanban rule 3).
+   §2. If `kanban/in-progress/` already holds another story, say so and ask
+   whether to park or finish it first (kanban rule 3).
 2. `git mv` it to `kanban/in-progress/`, add `**Started:** <today>` under the
    title, re-point every citation of the old path, run
    `build/check-citations.sh` (must print nothing).
 3. Commit: `Start <story>`.
 
-## 2. Audit — do not write code until both are clean
+## 2. Read the track
 
-Run subagents **architect** and **product-owner** in parallel, each with:
-"audit `kanban/in-progress/<story>.md`".
+From the story's `**Track:**` line. An older story with only `Test-first: yes`
+is **full**; `Test-first: no` is **standard**. No track and no Test plan → stop
+and run the `product-owner` skill's refinement with the owner first.
 
-- Both `AUDIT: CLEAN` → continue.
-- Any problem → **stop.** Put the problems and the proposed fixes to the owner.
-  Apply only what they approve (correcting the story with a dated note, kanban
-  rule 8), then re-run the audit that failed.
-- No Test plan in the story → stop and run the `product-owner` skill's
-  refinement with the owner first.
+| Track | §3 Audit | Build |
+|---|---|---|
+| full | yes | §4 contract → §5 red → §6 green |
+| standard | yes | §6 green, tests alongside the code |
+| tests-only | no — re-check the story's premises yourself (kanban rule 8) | §7 |
 
-## 3. Branch on the Test plan
+## 3. Plan audit (full and standard) — no code until it is clean
 
-**Test-first: no** → go to step 6; the **developer** writes tests alongside
-the code.
+Run subagent **plan-auditor** with: "audit `kanban/in-progress/<story>.md`
+(track: <track>)" and the brief above.
 
-**Test-first: yes** → steps 4–6.
+- `AUDIT: CLEAN` → continue.
+- Problems → **stop.** Put them and the proposed fixes to the owner, in the
+  form `AGENTS.md` "Talking to the owner" sets. Apply only what they approve
+  (correcting the story with a dated note, kanban rule 8), then re-run the audit.
+- Need a deeper opinion on one side? Run **architect** or **product-owner**
+  alone, on that question only.
 
-## 4. Contract (subagent **developer**)
+## 4. Contract (full — subagent **developer**)
 
 Run subagent **developer** with: "contract step for
-`kanban/in-progress/<story>.md` — the architect audit listed these contract
-types: …". It adds only the public surface the tests will be written against: command, query
+`kanban/in-progress/<story>.md`" plus the auditor's list of contract types. It
+adds only the public surface the tests will be written against — command, query
 and event records, handler and decide-function signatures, endpoint mappings —
-bodies `throw new NotImplementedException()`. Check its report yourself: build
-green, existing tests still pass. Commit: `<story>: contract`.
+bodies `throw new NotImplementedException()`, and runs the fast loop. Read its
+report; commit: `<story>: contract`.
 
-## 5. Red (subagent **qa**, author mode)
+## 5. Red (full — subagent **qa**, author mode)
 
 1. Run subagent **qa** with: "author `kanban/in-progress/<story>.md` — the
-   contract is commit `<sha>`".
-2. Check its report yourself: build, then run the new tests (BDD on **both**
-   stores). Every new test fails on an assertion or `NotImplementedException`;
-   none fails to compile or fails on setup. Send anything wrong back to **qa**.
+   contract is commit `<sha>`" plus the contract's type list.
+2. Read its report: every new test fails on an assertion or
+   `NotImplementedException`, none on compilation or setup (BDD on SQLite).
+   Spot-check one or two by running them; send anything wrong back to **qa**.
 3. Commit the tests only: `<story>: red tests`. Then
    `build/test-lock.sh lock <that sha>` and add `**Red commit:** <sha>` to the
    story (it goes in with the green work).
 
-## 6. Green (subagent **developer**)
+## 6. Green (full and standard — subagent **developer**)
 
 Run subagent **developer** with: "green step for
 `kanban/in-progress/<story>.md` — implement the work items until every test
-passes" (on a test-first story, add: "the red tests are locked at `<sha>`"). It
-must not edit locked tests (`build/test-lock.sh status`); if it reports a locked
-test as wrong, stop and ask the owner — only they approve
-`build/test-lock.sh unlock`.
+passes", the files the audit named, and on a full story "the red tests are
+locked at `<sha>`". It must not edit locked tests; if it reports one as wrong,
+stop and ask the owner — only they approve `build/test-lock.sh unlock`.
 
-Then confirm its report yourself: run the `developer` skill's "Before you say
-done" list, including both acceptance-store runs and `build/test-lock.sh
-check`. Send anything failing back to **developer**. Do not commit the green
-work yet unless the owner asks; report what is done and suggest
-`/finish-story <story>`.
+The developer runs the **fast loop** only. Read its report and run
+`build/test-lock.sh check` on a full story; do not re-run its checks — the full
+gate runs once, in `/finish-story`.
+
+## 7. Tests (tests-only — subagent **qa**, tests-only mode)
+
+Run subagent **qa** with: "tests-only `kanban/in-progress/<story>.md`" and the
+brief. If it reports a failing test that looks like a real bug, stop and put it
+to the owner with its worked example; the fix is a new full-track story.
+
+## 8. Hand over
+
+Do not commit the green work unless the owner asks. Report what is done, with
+the fast-loop result, and suggest `/finish-story <story>`. Put any
+`deferred-decisions.md` entry a subagent proposed to the owner, with its drafted
+text; add only those they approve.

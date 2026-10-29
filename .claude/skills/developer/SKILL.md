@@ -17,9 +17,26 @@ Load `kanban` for board rules and `architect` if a placement question comes up.
 - **Library APIs** (Marten, JasperFx, xunit.v3, CsCheck, ArchUnitNET,
   AwesomeAssertions, Reqnroll) → the `context7` MCP server, not memory.
 - **Codebase questions** → `graphify query "<question>"` before grepping.
-- Write code that reads like its neighbours: comment density, naming, idiom.
-- Cite work items from code as `kanban/<lane>/<story>.md WI-n` only where the
-  *why* is not obvious from the code.
+- Write code that reads like its neighbours in naming and idiom. Comments
+  follow `AGENTS.md` "Code comments" — few, short, self-contained,
+  forward-facing — even where the neighbours do not.
+
+## Build the least that meets the story (YAGNI)
+
+Build what the story's work items and acceptance criteria need, and stop there.
+No extra options, overloads, extension points, config knobs, caching, retries or
+defensive checks for cases the story and the rules do not raise. No new
+abstraction for a single use. No check for something the types or the decide
+function already guarantee. If you are unsure whether something is needed, it is
+not — but the rules, the core law and the gate are never optional.
+
+What you leave out:
+- usually nothing — say it in your report in a line;
+- a gap that matters beyond this story (a rule case nobody has scoped, a real
+  risk at contest scale) → **propose** a `kanban/deferred-decisions.md` entry in
+  your report: its section, the drafted text in the file's form, and a worked
+  example of what is left out. Do not write it to the file — the owner decides;
+- a feature someone will want → a `backlog/` stub (house rule 6).
 
 ## Test-first stories: the red tests are locked
 
@@ -49,15 +66,20 @@ the code.
   `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
   then the same with `postgres` (needs Docker).
 
-## Before you say "done"
+## Before you say "done" — the fast loop
+
+You run the fast loop; the slow checks (PostgreSQL storage tests, BDD on
+PostgreSQL, `build/check-inspections.sh`) run **once**, in `/finish-story`'s full
+gate, so do not run them here unless the brief asks.
 
 1. `dotnet build Soarscore.sln` — warnings are errors in practice.
-2. `dotnet test --solution Soarscore.sln` (fast loop may filter
-   `Category!=Storage`; the final run must not).
-3. `dotnet format Soarscore.sln --verify-no-changes`.
-4. `build/check-inspections.sh` (after a build) — the Rider-only inspections
-   the compiler never reports. Static analysis is a gate, not advice.
-5. `build/test-lock.sh check` on a test-first story.
+2. `dotnet test --solution Soarscore.sln --filter "Category!=Storage"`.
+3. BDD on SQLite: `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
+   (only when the story touches a workflow the BDD suite covers).
+4. `dotnet format Soarscore.sln --verify-no-changes`.
+5. `build/test-lock.sh check` on a full-track story.
+
+Report each command and its result, so nobody re-runs it to find out.
 
 ## Analyser and suppression discipline
 

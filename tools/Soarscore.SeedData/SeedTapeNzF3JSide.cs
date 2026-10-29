@@ -39,7 +39,7 @@ internal static class SeedTapeNzF3JSide
     // NZ.4.12 read backwards — cf. SeedF3J.LandingRows (F3J.10.5), the same
     // twenty-three boundaries. One rulebook table, one scale: had this been
     // transcribed twice, a drifted mark would still emit, still compose and
-    // still produce a plausible number — the F22/F24 failure shape
+    // still produce a plausible number — the drifting-copy failure shape
     // (SeedF3J.cs:36-41) this catalogue exists to avoid repeating.
     // The off-tape reading is a single literal: the builder's OffTape() and the
     // stored OffTapeReading below must agree, so both name this const.

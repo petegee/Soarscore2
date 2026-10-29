@@ -80,7 +80,7 @@ public class ScoringServiceZeroRoutingTests
 
     // F3B.2.2 p shape (SeedF3B.cs:164-172): the rule zeroes the flight AND
     // deducts 1000 from the final score — two effects at two points in the
-    // pipeline (F20). Shape-alike, not the seed class (D-A4).
+    // pipeline. Shape-alike, not the seed class (D-A4).
     private static readonly ImmutableArray<PenaltyDefinition> NonConformingWinchDefs =
     [
         new()

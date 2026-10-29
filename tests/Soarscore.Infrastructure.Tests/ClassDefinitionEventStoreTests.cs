@@ -3,7 +3,7 @@
 // Testcontainers rather than the FakeEventStore double the Application-layer
 // handler tests use. Calls the real handlers directly against
 // fixture.EventStore/fixture.ClassLibraryQuery — same style as
-// MartenEventStoreTests.cs, no dispatcher needed for a store-level test.
+// EventStoreTests.cs, no dispatcher needed for a store-level test.
 //
 // kanban/completed/multi-backend-deployment.md WI-6 made these generic over
 // the fixture, so they now run unchanged against every backend Soarscore
@@ -50,8 +50,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
 
     // kanban/completed/metric-absence-semantics.md WI-1: the richest payload
     // with a whenNotRecorded assumption added to the first metric of every
-    // task — a Flag metric assumed true, a Number metric assumed 0, exactly as
-    // the notation will write it. Round-trips through both stores: the event
+    // task — a Flag metric assumed true, a Number metric assumed 0. Round-trips through both stores: the event
     // JSON carries it as the same MeasuredValue shape the predicates'
     // rightValue uses.
     private static readonly ClassDefinition WhenNotRecordedDefinition = WithWhenNotRecorded(RichestDefinition);

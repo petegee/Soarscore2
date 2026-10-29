@@ -27,7 +27,7 @@
 //      ((d)(iii)) scores invalid for a competitor with fewer than five
 //      flights.
 //   2. The (e)(iii) >60 s forfeit zeroes the WHOLE flight — flight points AND
-//      the landing bonus. Encoded as a FlightValidWhen gate (F17). The
+//      the landing bonus. Encoded as a FlightValidWhen gate. The
 //      alternative reading (flight points only, landing survives, via a
 //      ConditionalTerm wrapper) was rejected; (f)'s explicit "flight and
 //      landing points" enumeration was read as scope-clarifying, not
@@ -41,7 +41,7 @@
 //      NZ.3.6(c)(vii) once-per-official-flight limit or its grounds.
 //   4. contestTime is a no-default parameter (NZ.5.5(d)(i) "the contest
 //      director may determine", "suggested that 3 hours"): the CD chooses at
-//      setup and the choice reaches the event log (F12). NO scoring stage
+//      setup and the choice reaches the event log. NO scoring stage
 //      consumes it — the expiry rule (d)(iii) is contest flow, not scoring —
 //      which is legal by the F3F unconsumed-parameter precedent
 //      (SeedF3F's reflightAfterNPilots).
@@ -60,9 +60,9 @@ internal static class SeedNzHThermal2M
         Metrics =
         [
             Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.5.5(e)(i)-(ii) — points are per second; no capture precision
-                                                                                    //   stated (F12 residual): Truncate/1 s is CHOSEN here, not cited
+                                                                                    //   stated (chosen, not cited): Truncate/1 s is CHOSEN here, not cited
             Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // NZ.5.5(f)(i) — measured to the nose; no capture precision stated
-                                                                                    //   (F12 residual): Ceiling/1 m is CHOSEN (the NZ.4.13
+                                                                                    //   (chosen, not cited): Ceiling/1 m is CHOSEN (the NZ.4.13
                                                                                     //   "next full metre" convention; never awards a bonus to a
                                                                                     //   genuinely-outside reading at the 15 m boundary)
         ],
@@ -80,7 +80,7 @@ internal static class SeedNzHThermal2M
 
         // no group: NZ.5.5 never groups pilots — individual scoring throughout
         //   ((e)(iv)), so nothing in this task reads the group.
-        // NO normalise (F25). NZ.5.5(e)(iv): "All flight and landing scores will
+        // NO normalise. NZ.5.5(e)(iv): "All flight and landing scores will
         //   count towards the individual's total. The competitor with the
         //   highest accumulated score wins." Raw points, no normalisation
         //   anywhere — so the landing bonus belongs in the RAW score here (the
@@ -89,7 +89,7 @@ internal static class SeedNzHThermal2M
         // The (e)(iii) forfeit: "More than 60 secs more than the target time
         //   will result in all the points for that flight being forfeited."
         //   flightValidWhen states the COMPLIANT condition and zeroes the
-        //   flight when it fails (F17's zero-the-flight gate — the same
+        //   flight when it fails (the zero-the-flight gate — the same
         //   mechanism as the >75 m cancellation). Owner decision 2: the whole
         //   flight — flight points and landing bonus — zeroes. Strictly
         //   greater than 60 s over forfeits: at exactly 60 s over the flight
@@ -129,13 +129,13 @@ internal static class SeedNzHThermal2M
                 description: "Maximum contest time in seconds — 3 hours is suggested (NZ.5.5(d)(i); CD determines). Contest flow only; not scored."),
                                                                                 // NZ.5.5(d)(i) "the contest director may determine a maximum
                                                                                 //   contest time … suggested that 3 hours is a suitable contest
-                                                                                //   time" — no default (F12): the suggestion is advisory, the CD
+                                                                                //   time" — no default: the suggestion is advisory, the CD
                                                                                 //   chooses at the contestants meeting (NZ.4.14(a)). Consumed by
                                                                                 //   no scoring stage — (d)(iii) expiry is contest flow (F3F
                                                                                 //   precedent)
             Params.Number("minNewGroup",
                 label: "Re-flight group minimum",
-                description: "Minimum pilots for a re-flight group (NZ.5.5 states no minimum; CD decides)."),                                      // NZ.5.5 states no minimum for a re-flight group (F12); the
+                description: "Minimum pilots for a re-flight group (NZ.5.5 states no minimum; CD decides)."),                                      // NZ.5.5 states no minimum for a re-flight group; the
         ],                                                                     //   re-flight fields are Undefined (owner decision 3)
 
         Reflight = new()
@@ -144,7 +144,7 @@ internal static class SeedNzHThermal2M
                                                                                 //   tow-launched repeat-attempt grounds reach the class but
                                                                                 //   state no scoring outcome — owner decision 3
             OthersScore = ReflightSelection.UndefinedRequiresRuling,            // as above
-            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // (F12)
+            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // rules state no minimum; the CD decides
         },
 
         Penalties =

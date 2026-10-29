@@ -654,7 +654,7 @@ public class ScoreFloorTests
     public void Competition_floor_preserves_the_disqualified_flag()
     {
         // The floor rewrites the FinalCompetitorScore the flag rides on — the
-        // rewrite must not drop it. Mixed-effect definition (the F20 shape):
+        // rewrite must not drop it. Mixed-effect definition:
         // Disqualify flags while DeductPoints 500 takes 100 → −400 → 0.
         var defs = (ImmutableArray<PenaltyDefinition>)[new PenaltyDefinition
         {

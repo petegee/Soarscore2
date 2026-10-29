@@ -2,8 +2,8 @@
 // Rule refs: FAI Sporting Code Volume F5 Electric 2026 ed.2 (5.5.10.x)
 //
 // The class that pushes hardest on the
-// model: launch points measured relative to a parameter (F5), a per-launch cost
-// that must read the flight's own sequence number (F6), and a task-total cap and
+// model: launch points measured relative to a parameter, a per-launch cost
+// that must read the flight's own sequence number, and a task-total cap and
 // a raw-score rounding with nowhere else to live (F4a, F4b). It also carries the
 // corpus's deepest term nesting and its only load-bearing `else` clauses.
 
@@ -37,9 +37,8 @@ internal static class SeedF5K
 
     // Launch points relative to the announced NLH. 5.5.10.4 is one clause and one
     // table, and every task in the catalogue scores against it — so the bands are
-    // declared once and used by A, B, C and E (notation §7.1). Written out in each
-    // task they were four hand-maintained copies of a scoring table, which is the
-    // F22/F24 failure shape. What varies across the catalogue is the GUARD, not
+    // declared once and used by A, B, C and E. Written out in each task they
+    // would be four hand-maintained copies of one scoring table. What varies across the catalogue is the GUARD, not
     // the bands: A, B and C carry the 5.5.10.4 guard alone, while E WRAPS that
     // same guard in 5.5.10.2's target-achieved condition (see Task E).
     //
@@ -58,7 +57,7 @@ internal static class SeedF5K
     // 5.5.10.4 again — "there will be no bonus points for flights shorter than 30
     // seconds, penalty points still apply" — the same table with the bonus band
     // removed. It repeats two rows of the list above and there is no way to write
-    // "those bands less the first"; inventing one would be notation surface no
+    // "those bands less the first"; inventing one would be model surface no
     // second class needs, so the repetition is left visible.
     private static ImmutableArray<Band> LaunchPenaltyOnlyBands =>              // 5.5.10.4
         Bands.From(0)
@@ -108,7 +107,7 @@ internal static class SeedF5K
             PreparationTime = 300,                                             // 5.5.10 preparation time >= 5 min per round
             MaxLaunches = 4,                                                   // 5.5.10.2
         },
-        Group = new() { MinPerGroup = NumberOrParam.Param("minPerGroup") },    // F5K states no group minimum (F12)
+        Group = new() { MinPerGroup = NumberOrParam.Param("minPerGroup") },    // F5K states no group minimum
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,
@@ -121,8 +120,8 @@ internal static class SeedF5K
         //   by B, C, D and E through the `with` below. The 40-f5k PHASE
         //   datum (5.5.10.16) is silent and stays absent — no inference.
         FloorAtZero = true,
-        // 5.5.10.12 flight penalty b zeroes THE FLIGHT, not the flight-time term
-        // (F17). Written as a term wrapper it guarded only the first term, so a
+        // 5.5.10.12 flight penalty b zeroes THE FLIGHT, not the flight-time term.
+        // Written as a term wrapper it guarded only the first term, so a
         // model landing off the field still collected its launch-height adjustment
         // and its −10/−100 deductions. Here it zeroes every term at once and still
         // leaves the flight selected — "zero points for that flight only", so Task
@@ -136,7 +135,7 @@ internal static class SeedF5K
             // added after it.
             ScoreTerm.Rate("flightTime", 1, cap: 599, capScope: CapScope.PerTask),
 
-            // Cumulative bands read from an origin (F5): at NLH+15 the deduction
+            // Cumulative bands read from an origin: at NLH+15 the deduction
             // is 10x1.0 + 5x3.0 = 25.
             LaunchAltitude,
             PilotAreaDeduction,
@@ -171,7 +170,7 @@ internal static class SeedF5K
             // 5.5.10.2 Task B launch penalties: CUMULATIVE on the last flight,
             // −20 total over three launches. Character-identical to Task E's rows
             // and deliberately not one shared list — see the note there.
-            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref (F6)
+            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref
                 Rows.UpTo(1, 0).ThenUpTo(2, -10).Rest(-20)),
 
             PilotAreaDeduction,                                                // 5.5.10.6 h
@@ -189,7 +188,7 @@ internal static class SeedF5K
         Timing = new()
         {
             Kind = WorkingTimeKind.Fixed,
-            WorkingTime = 241,                                                 // 5.5.10.2 working time 4:01 PER launch (F13)
+            WorkingTime = 241,                                                 // 5.5.10.2 working time 4:01 PER launch
             // 5.5.10.14 is unconditional — "For each round, the competitors
             // receive AT LEAST 5 minutes of preparation time" — and applies to
             // Task C like every other. The 15 seconds this field used to hold is
@@ -213,9 +212,8 @@ internal static class SeedF5K
     // D restates no `score` and no `rawScore`, so both come whole from A —
     // including the `cap 599 perTask` on the flight-time term, which D needs for
     // the same reason A does: 180+180+240 = 600 s (5.5.10.2). A's two band
-    // references come with it: `like` copies the task as written, and because a
-    // fragment is class-scoped and `like` never leaves the class, expanding before
-    // or after the copy gives the same bands (notation §7.1).
+    // lists come with it: `with` copies the task as written, so both tasks score
+    // the same shared bands.
 
     private static TaskDefinition TaskD => TaskA with
     {
@@ -296,7 +294,7 @@ internal static class SeedF5K
             // so its rows are the per-launch INCREMENT and come to −30. The rule
             // states the two totals separately, and naming them one table would
             // assert an agreement the rulebook does not make.
-            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref (F6)
+            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref
                 Rows.UpTo(1, 0).ThenUpTo(2, -10).Rest(-20)),                       // 5.5.10.2 Task E: 2nd launch −10, 3rd a further −20,
                                                                                //   −30 total over three launches
             PilotAreaDeduction,
@@ -332,16 +330,16 @@ internal static class SeedF5K
                 description: "Nominal Launch Height — 60 m in light wind, 70 m in moderate wind; CD announces it the day before from the mean wind (5.5.10.3)."),        // 5.5.10.3
             Params.Number("flyoffSize",
                 label: "Fly-off size",
-                description: "Pilots promoted to the fly-off (5.5.10 — number not fixed by the rules; CD decides)."),                                       // 5.5.10 — size not fixed by the rules (F12)
+                description: "Pilots promoted to the fly-off (5.5.10 — number not fixed by the rules; CD decides)."),                                       // 5.5.10 — size not fixed by the rules
             Params.Number("minPerGroup",
                 label: "Minimum per group",
-                description: "Minimum pilots per group (rules state no minimum; CD decides)."),                                      // F5K states no group minimum (F12)
+                description: "Minimum pilots per group (rules state no minimum; CD decides)."),                                      // F5K states no group minimum
             Params.Flag("carryPenalties",
                 label: "Carry penalties to fly-off",
-                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F5K states nothing (F12)
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F5K states nothing
             Params.Number("minRounds",
                 label: "Minimum rounds",
-                description: "Minimum rounds for a valid contest (5.5.10 states no minimum; CD decides)."),                                        // 5.5.10 states no minimum-rounds rule (F12)
+                description: "Minimum rounds for a valid contest (5.5.10 states no minimum; CD decides)."),                                        // 5.5.10 states no minimum-rounds rule
         ],
 
         Reflight = new()
@@ -389,7 +387,7 @@ internal static class SeedF5K
                     Kind = CompositionKind.ChooseFromCatalogue,
                     TasksPerRound = 1,                                          // 5.5.10.2 one task per round from A-E
                 },
-                Validity = new() { MinRounds = NumberOrParam.Param("minRounds") },  // 5.5.10 defines no minimum-rounds rule, so the CD decides (F12)
+                Validity = new() { MinRounds = NumberOrParam.Param("minRounds") },  // 5.5.10 defines no minimum-rounds rule, so the CD decides
                 Drops =
                 [
                     new()
@@ -425,7 +423,7 @@ internal static class SeedF5K
                     TopN = NumberOrParam.Param("flyoffSize"),
                     MinGroupSize = NumberOrParam.Param("minPerGroup"),
                     MaxGroupSize = null,                                        // `..unlimited`
-                    CarryPenalties = FlagOrParam.Param("carryPenalties"),       // 5.5.10 — F5K is SILENT on carry-over (F12)
+                    CarryPenalties = FlagOrParam.Param("carryPenalties"),       // 5.5.10 — F5K is SILENT on carry-over
                 },
                 Rounds = new()
                 {

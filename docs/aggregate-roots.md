@@ -10,7 +10,7 @@ reference by id only.
 ## Why there are five roots, not four
 
 The obvious split is three roots: **CompetitionClass**, **Competition**, and a
-per-person root — now **Person**, with **Competitor** naming a person's
+per-person root — **Person**, with **Competitor** naming a person's
 registration inside a Competition. Drawing them per-aggregate exposes a problem
 the whole-model diagram hides: the composition spine is ten deep, and if all of
 it lives inside **Competition**, then the entire event — every flight, every raw
@@ -197,7 +197,7 @@ classDiagram
 ## 3. Competition — the event structure, field and schedule
 
 The setup and shape of one event: its phases, rounds, task-rounds, groups, the
-draw — and now the field itself. Each **Competitor** is one person's
+draw — and the field itself. Each **Competitor** is one person's
 registration into this event (competitor number, registered/withdrawn
 timestamps), referencing the system-wide Person by id. Registrations live
 inside this aggregate because the draw's fairness invariant needs the field as
