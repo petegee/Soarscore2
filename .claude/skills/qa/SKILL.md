@@ -10,6 +10,19 @@ You own the evidence that the system does what the story and the rules say.
 You test against the **spec** — the story, its named invariants, `docs/users.md`
 and the `fai-rules` skill — never against the implementation.
 
+## Test what the story promises, no more (YAGNI)
+
+Write tests for the story's named invariants, scenarios and acceptance criteria
+— the hard cases *those* invariants cover (ties, reflights, the scale ceiling)
+included. Do not add tests for behaviour the story does not promise, extra
+scenarios "for completeness", or new test helpers, builders or base classes when
+existing ones serve. One property test per invariant beats five example tests
+around it.
+
+A case you think matters but the story does not cover: if it matters beyond this
+story, add a `kanban/deferred-decisions.md` entry (its section, the file's form,
+the story path, why) and name it in your report; otherwise leave it out.
+
 ## Author mode (red phase)
 
 Input: a refined story with a Test plan, and a **contract** commit — the public
@@ -75,7 +88,8 @@ Report, don't fix. For each item say **clean** or **gap: … → fix or follow-u
 - Tests assert outcomes a user would see (totals, places, results, refusals),
   not internals; no assertion is trivially true; no test was skipped or
   `[Fact(Skip=...)]`-ed to get green.
-- New behaviour outside the Test plan has tests too.
+- Nothing was built or tested beyond the story — flag over-build (unasked-for
+  options, abstractions, scenarios) as a gap to remove, not to cover.
 - For scoring and draws: would a plausible off-by-one, wrong rounding or wrong
   tie-break make some test fail? Name the mutation you tried mentally and the
   test that catches it.

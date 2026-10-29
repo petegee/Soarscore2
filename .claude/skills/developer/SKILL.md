@@ -21,6 +21,23 @@ Load `kanban` for board rules and `architect` if a placement question comes up.
   follow `AGENTS.md` "Code comments" — few, short, self-contained,
   forward-facing — even where the neighbours do not.
 
+## Build the least that meets the story (YAGNI)
+
+Build what the story's work items and acceptance criteria need, and stop there.
+No extra options, overloads, extension points, config knobs, caching, retries or
+defensive checks for cases the story and the rules do not raise. No new
+abstraction for a single use. No check for something the types or the decide
+function already guarantee. If you are unsure whether something is needed, it is
+not — but the rules, the core law and the gate are never optional.
+
+What you leave out:
+- usually nothing — say it in your report in a line;
+- a gap that matters beyond this story (a rule case nobody has scoped, a real
+  risk at contest scale) → an entry in `kanban/deferred-decisions.md` under its
+  section, in the file's form (**the decision**, **Decided <date>**, the story
+  path, why), and name it in your report so the owner can overrule it;
+- a feature someone will want → a `backlog/` stub (house rule 6).
+
 ## Test-first stories: the red tests are locked
 
 When the story has `**Red commit:**`, the tests QA wrote are locked
