@@ -126,8 +126,8 @@ public sealed record BestNFlights : FlightSelection
     /// selected flight's metric is clamped to its assigned target.
     /// <para>
     /// Under <see cref="TargetAssignment.AnyOrder"/> the pairing is by RANK, not
-    /// by index: the longest flight takes the LARGEST target and so down
-    /// (notation §5). The list is written ascending while the ranking descends,
+    /// by index: the longest flight takes the LARGEST target and so down.
+    /// The list is written ascending while the ranking descends,
     /// so pairing rank <c>i</c> with <c>TargetValues[i]</c> — which is what
     /// <see cref="ExactlyNInOrder"/> does, and the natural reading of an
     /// index-aligned array — scores F3K Task H's worked example at 333 where
@@ -142,9 +142,8 @@ public sealed record ExactlyNInOrder : FlightSelection
     public required int Count { get; init; }
 
     /// <summary>
-    /// Can only ever be InOrder, since the subtype's name is that statement. It
-    /// stays because the notation writes `targets inOrder` and rule 1 requires
-    /// the operand to name a model element.
+    /// Can only ever be InOrder, since the subtype's name is that statement — a
+    /// redundant field, kept because the wire format carries it.
     /// </summary>
     public TargetAssignment Targets { get; init; } = TargetAssignment.InOrder;
 
@@ -196,8 +195,8 @@ public sealed record IsRecorded : Predicate
 
 /// <summary>
 /// Bands are CUMULATIVE and are evaluated over (metric − PiecewiseTerm.origin):
-/// 1 pt/s to 600 s then −1 pt/s scores 599 at 601 s. From/To null are the
-/// notation's `any` — unbounded below / above. Both accept a ParameterRef (F27).
+/// 1 pt/s to 600 s then −1 pt/s scores 599 at 601 s. From/To null are
+/// unbounded below / above. Both accept a ParameterRef.
 /// </summary>
 public sealed record Band(NumberOrParam? From, NumberOrParam? To, decimal RatePerUnit);
 

@@ -33,8 +33,8 @@ internal static class SeedF3J
                                                                                 //   absence ⇒ came to rest within 75 m
     ];
 
-    // The landing table of F3J.10.5, declared once and used by both phases
-    // (notation §7.1). One rulebook clause, one table: the fly-off scores against
+    // The landing table of F3J.10.5, declared once and used by both phases.
+    // One rulebook clause, one table: the fly-off scores against
     // exactly the preliminary's twenty-four measured bands (plus the exact-zero
     // convention row) and differs only in the working
     // time and the flight-points cap. Written out twice it was a hand-maintained

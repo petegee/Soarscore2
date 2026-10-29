@@ -83,7 +83,7 @@ internal static class SeedF3K
         // attempt) rather than the general 30 s one. F3K.9.3's cascade — a model
         // still airborne during the 60 s preparation time zeroes the NEXT attempt
         // — is recorded by the timekeeper as the next attempt's landedWithinWindow
-        // flag; the notation sees one flight at a time.
+        // flag; a score term sees one flight at a time.
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3 3:03-3:33 window for Task C
             Predicate.Is("launchedInWorkingTime", true),                               // F3K.7

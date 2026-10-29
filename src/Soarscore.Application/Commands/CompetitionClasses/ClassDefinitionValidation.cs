@@ -1,4 +1,4 @@
-// Validate() — the twenty-five adoption checks (17–19: tie-break ladder,
+// Validate() — the adoption checks (17–19: tie-break ladder,
 // kanban/completed/tie-break-policy-in-class-definition.md WI-2; 20:
 // kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-2; 22:
 // kanban/completed/metric-absence-semantics.md#wi-2; 23–24:
@@ -15,8 +15,7 @@
 // ClassDefinitionHashing.cs's precedent in this same folder: validation and
 // hashing are two steps of one ingestion pipeline, not an aggregate invariant.
 //
-// Checks 4 and, in the FAI-corpus-only sense checks 5/6, are worth a word on
-// why the numbered list below has no method doing real work for two of them:
+// Checks 4, 5 and 6 have no method:
 //
 //   Check 4 ("a ParameterRef occurs only in the thirteen permitted slots") has
 //   no method at all — ParameterReference.cs's header comment: typing exactly
@@ -25,17 +24,10 @@
 //   same way the two checks that left the sixteen (high-level-architecture.md)
 //   did when a subtype absorbed what they used to guard.
 //
-//   Checks 5 and 6 ("every `use` names a declared class-scope group" / "every
-//   declared group is named by a `use`") guard `metricSet`/`rows`/`bands`/`use`
-//   — notation §7.1 sugar that expands away before a ClassDefinition exists
-//   (ClassDefinition.cs's own header: "Nothing here is a notation construct").
-//   LADR-0002 §3 builds no notation parser into the core, so the wire format
-//   this Validate() runs against — canonical JSON, for a seed class and a user
-//   POST alike — is always the already-expanded model. There is no `use` site
-//   and no class-scope group left to check by the time a ClassDefinition
-//   exists to call Validate() on. Kept as named, permanently-empty methods
-//   below (not omitted) so a reader grepping "check-5"/"check-6" finds the
-//   reasoning rather than a silent gap in the 1-19 sequence.
+//   Checks 5 and 6 are retired (high-level-architecture.md): they checked
+//   shared groups in a hand-writing notation, and a ClassDefinition only ever
+//   holds the expanded rows, so there is nothing left to check. Their numbers
+//   stay so the rest of the list keeps its citations.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -49,7 +41,7 @@ public static class ClassDefinitionValidation
 {
     private const string SecondsUnit = "s";
 
-    /// <summary>The one closed intrinsic flight fact (F6, notation §5) — always resolvable, never declared as a MetricDefinition.</summary>
+    /// <summary>The one closed intrinsic flight fact — always resolvable, never declared as a MetricDefinition.</summary>
     private const string FlightSequenceIntrinsic = "flight.sequence";
 
     public static IReadOnlyList<Defect> Validate(ClassDefinition definition)
@@ -60,8 +52,6 @@ public static class ClassDefinitionValidation
         CheckMetricReferencesResolve(definition, defects);
         CheckRankByMetricResolves(definition, defects);
         CheckParameterReferencesResolve(definition, defects);
-        CheckUseNamesDeclaredGroup(definition, defects);
-        CheckDeclaredGroupIsUsed(definition, defects);
         CheckParameterUnitAgreement(definition, defects);
         CheckAdjacentPiecewiseBandsMeet(definition, defects);
         CheckLookupRowsWellFormed(definition, defects);
@@ -86,7 +76,7 @@ public static class ClassDefinitionValidation
         return defects;
     }
 
-    /// <summary>Check 1 — every metric a ScoreTerm or Predicate names resolves to a MetricDefinition on that task (notation §9).</summary>
+    /// <summary>Check 1 — every metric a ScoreTerm or Predicate names resolves to a MetricDefinition on that task.</summary>
     private static void CheckMetricReferencesResolve(ClassDefinition definition, List<Defect> defects)
     {
         foreach (var (taskPath, _, task) in AllTasks(definition))
@@ -153,11 +143,11 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 3 — every ParameterRef resolves to a declared Parameter (notation §3).
+    /// Check 3 — every ParameterRef resolves to a declared Parameter.
     /// One way only: a Parameter no ref names is legal (F3F.1.5) and is
-    /// deliberately not checked here — there is no orphan-parameter analogue of
-    /// check 6. The "bound before the pipeline stage that reads it" half of the
-    /// notation's wording is a Competition-time (ParameterBinding) fact, not a
+    /// deliberately not checked here — there is no orphan-parameter check. The
+    /// "bound before the pipeline stage that reads it" half of the check's
+    /// wording is a Competition-time (ParameterBinding) fact, not a
     /// property of a ClassDefinition in isolation — it has nothing to check
     /// against here and is left to the Competition side of the system.
     /// </summary>
@@ -229,25 +219,9 @@ public static class ClassDefinitionValidation
         }
     }
 
-    // Checks 5 and 6 are deliberate no-ops that keep their slot in the numbered
-    // check list (see the file header), so their parameters are intentionally unused.
-    // ReSharper disable UnusedParameter.Local
-    /// <summary>Check 5 — unrepresentable against the expanded wire model. See the file header.</summary>
-    private static void CheckUseNamesDeclaredGroup(ClassDefinition definition, List<Defect> defects)
-    {
-        // No-op — see the file header comment.
-    }
-
-    /// <summary>Check 6 — unrepresentable against the expanded wire model. See the file header.</summary>
-    private static void CheckDeclaredGroupIsUsed(ClassDefinition definition, List<Defect> defects)
-    {
-        // No-op — see the file header comment.
-    }
-    // ReSharper restore UnusedParameter.Local
-
     /// <summary>
     /// Check 7 — where a ParameterRef-consuming slot has a unit of its own, the
-    /// referenced Parameter states that same unit (notation §3, diagram §2).
+    /// referenced Parameter states that same unit (diagram §2).
     /// Five of the thirteen slots carry a unit: TaskTiming.workingTime (always
     /// seconds) and RateTerm.cap / PiecewiseTerm.origin / Band.from / Band.to
     /// (the unit of the metric the term reads, where that metric states one).
@@ -286,7 +260,7 @@ public static class ClassDefinitionValidation
     }
 
     /// <summary>
-    /// Check 8 — adjacent piecewise bands meet (F27, notation §3): where one
+    /// Check 8 — adjacent piecewise bands meet (diagram §2): where one
     /// band's `to` and the next band's `from` are both ParameterRefs, they must
     /// name the same Parameter. Literal-to-literal bounds are out of this
     /// check's scope, per the check's own wording.
@@ -317,7 +291,7 @@ public static class ClassDefinitionValidation
         }
     }
 
-    /// <summary>Check 9 — lookup rows ascend, at most one row is unbounded, and an unbounded row is last (F9, notation §5).</summary>
+    /// <summary>Check 9 — lookup rows ascend, at most one row is unbounded, and an unbounded row is last (diagram §3).</summary>
     private static void CheckLookupRowsWellFormed(ClassDefinition definition, List<Defect> defects)
     {
         foreach (var (taskPath, _, task) in AllTasks(definition))
@@ -348,7 +322,7 @@ public static class ClassDefinitionValidation
         }
     }
 
-    /// <summary>Check 10 — a phase's ordered DropPolicy list has strictly descending gates (F22, notation §4).</summary>
+    /// <summary>Check 10 — a phase's ordered DropPolicy list has strictly descending gates (diagram §2).</summary>
     private static void CheckDropPolicyGatesDescending(ClassDefinition definition, List<Defect> defects)
     {
         for (var p = 0; p < definition.Phases.Length; p++)
@@ -379,7 +353,7 @@ public static class ClassDefinitionValidation
         }
     }
 
-    /// <summary>Check 11 — finalRanking written as SinglePhase on a class with more than one phase is rejected (notation §3, diagram §2).</summary>
+    /// <summary>Check 11 — finalRanking written as SinglePhase on a class with more than one phase is rejected (diagram §2).</summary>
     private static void CheckFinalRankingNotSinglePhaseWithMultiplePhases(ClassDefinition definition, List<Defect> defects)
     {
         if (definition.FinalRanking == FinalRankingKind.SinglePhase && definition.Phases.Length > 1)
@@ -389,7 +363,7 @@ public static class ClassDefinitionValidation
         }
     }
 
-    /// <summary>Check 12 — a class with more than one phase and no finalRanking is rejected (notation §3, diagram §2).</summary>
+    /// <summary>Check 12 — a class with more than one phase and no finalRanking is rejected (diagram §2).</summary>
     private static void CheckFinalRankingRequiredForMultiplePhases(ClassDefinition definition, List<Defect> defects)
     {
         if (definition.Phases.Length > 1 && definition.FinalRanking is null)
@@ -401,7 +375,7 @@ public static class ClassDefinitionValidation
 
     /// <summary>
     /// Check 13 — ReflightRule.minNewGroupSize populated while both selections
-    /// are NotPermitted is rejected (notation §3, diagram §2). Applies to the
+    /// are NotPermitted is rejected (diagram §2). Applies to the
     /// class default and to every task-level override alike.
     /// </summary>
     private static void CheckReflightMinNewGroupSizeNotWithNoReflight(ClassDefinition definition, List<Defect> defects)
@@ -428,7 +402,7 @@ public static class ClassDefinitionValidation
         }
     }
 
-    /// <summary>Check 14 — a task with a normalised term list and no Normalisation is rejected (F24, notation §5, diagram §3).</summary>
+    /// <summary>Check 14 — a task with a normalised term list and no Normalisation is rejected (diagram §3).</summary>
     private static void CheckNormalisedTermsRequireNormalisation(ClassDefinition definition, List<Defect> defects)
     {
         foreach (var (taskPath, _, task) in AllTasks(definition))
@@ -441,7 +415,7 @@ public static class ClassDefinitionValidation
         }
     }
 
-    /// <summary>Check 15 — a task with a Normalisation and no GroupConstraint is rejected (notation §5, diagram §3).</summary>
+    /// <summary>Check 15 — a task with a Normalisation and no GroupConstraint is rejected (diagram §3).</summary>
     private static void CheckNormalisationRequiresGroup(ClassDefinition definition, List<Defect> defects)
     {
         foreach (var (taskPath, _, task) in AllTasks(definition))
@@ -456,7 +430,7 @@ public static class ClassDefinitionValidation
 
     /// <summary>
     /// Check 16 — each group named in a PenaltyDefinition.exclusionGroups
-    /// contains only DeductPoints effects (F28, notation §3, diagram §2). The
+    /// contains only DeductPoints effects (diagram §2). The
     /// check is per group: a penalty with a non-DeductPoints effect is flagged
     /// once for each exclusion group it claims membership of.
     /// </summary>

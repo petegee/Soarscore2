@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/FlightInterpreter.cs": {
-    "mtime": 1792625226.1539516,
-    "seen": 1793237066.449568,
-    "ast_hash": "12a634c1c7ff94eb638819535b1819cc",
+    "mtime": 1793243707.983677,
+    "seen": 1793243761.0867026,
+    "ast_hash": "229ea47334705511d38e106c23d62704",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/FlightSelector.cs": {
@@ -1895,16 +1895,10 @@
     "ast_hash": "b088381a6a5a7b96d1700f7f914ecddb",
     "semantic_hash": ""
   },
-  "docs/competition-class-notation.md": {
-    "mtime": 1793237048.677501,
-    "seen": 1793237066.4506962,
-    "ast_hash": "d720acf6ae639ce05a136781b8a28a2a",
-    "semantic_hash": ""
-  },
   "docs/high-level-architecture.md": {
-    "mtime": 1793155505.7944772,
-    "seen": 1793237066.4506996,
-    "ast_hash": "b4f7f2059d8e8e5f6252c1edae642523",
+    "mtime": 1793243707.9831827,
+    "seen": 1793243761.0998352,
+    "ast_hash": "a6347e25454cc7eb17e29eb8b674c1bd",
     "semantic_hash": ""
   },
   "docs/ladr/ladr-0001-event-store.md": {
@@ -1914,9 +1908,9 @@
     "semantic_hash": ""
   },
   "docs/ladr/ladr-0002-class-definition-representation.md": {
-    "mtime": 1790537434.3499327,
-    "seen": 1793237066.4507027,
-    "ast_hash": "7936c2a6d7964eae5db1d5b4d02f5213",
+    "mtime": 1793243707.9832711,
+    "seen": 1793243761.0998554,
+    "ast_hash": "dcd7e338826e073333be8552b5b4bfc2",
     "semantic_hash": ""
   },
   "docs/ladr/ladr-0003-library-choices.md": {
@@ -1992,9 +1986,9 @@
     "semantic_hash": ""
   },
   "docs/rules/nz/class-m-ales200.md": {
-    "mtime": 1790537434.3499327,
-    "seen": 1793237066.4507234,
-    "ast_hash": "0415706a6f2f307600580f6eb0ea6067",
+    "mtime": 1793243718.4497252,
+    "seen": 1793243761.100112,
+    "ast_hash": "6d9eb5538a0137e191fdab781880f47f",
     "semantic_hash": ""
   },
   "docs/rules/nz/class-n-ales123.md": {
@@ -2004,15 +1998,15 @@
     "semantic_hash": ""
   },
   "docs/rules/nz/class-p-radian.md": {
-    "mtime": 1790537434.3499327,
-    "seen": 1793237066.4507256,
-    "ast_hash": "1006f3af02d2f2363ff4a16da93aee36",
+    "mtime": 1793243718.449821,
+    "seen": 1793243761.100133,
+    "ast_hash": "2c9209366a408e1398b4a4ab0aa82bc1",
     "semantic_hash": ""
   },
   "docs/rules/nz/nz-ales-general-rules.md": {
-    "mtime": 1790537434.3499327,
-    "seen": 1793237066.450727,
-    "ast_hash": "c67cb2b58f03196a5dbe3fe08653e16b",
+    "mtime": 1793243718.4500072,
+    "seen": 1793243761.1001341,
+    "ast_hash": "6ea0468dc08838e87f8dd25f0ea9d2f2",
     "semantic_hash": ""
   },
   "docs/rules/nz/source-docs/nzmaa-s5-soaring-2024.md": {
@@ -2040,9 +2034,9 @@
     "semantic_hash": ""
   },
   "docs/soaring-domain-class-diagram.md": {
-    "mtime": 1793236978.038555,
-    "seen": 1793237066.4507334,
-    "ast_hash": "9da8b037737040670f43bed94d428b13",
+    "mtime": 1793243687.179159,
+    "seen": 1793243761.100217,
+    "ast_hash": "af2de257a4bfd4cf062b6cf5d7dd3fd5",
     "semantic_hash": ""
   },
   "docs/soaring-domain-glossary.md": {
@@ -2232,14 +2226,14 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1793155782.7341437,
-    "seen": 1793237066.4509566,
-    "ast_hash": "8c666cf0708747c54229346df290bc99",
+    "mtime": 1793243707.9835606,
+    "seen": 1793243761.1026783,
+    "ast_hash": "9fd24a7855a30aea358980e7718f8e02",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1793155789.4161704,
-    "seen": 1793237066.450961,
+    "mtime": 1793242149.3588812,
+    "seen": 1793243761.1027553,
     "ast_hash": "cf2ad110e01e63b4cbcabc4aa0200902",
     "semantic_hash": ""
   },
@@ -4194,9 +4188,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1792997441.1416833,
-    "seen": 1793237066.4506807,
-    "ast_hash": "50ce6791bd08fc02b37694ff1ac9b387",
+    "mtime": 1793243707.983088,
+    "seen": 1793243761.099675,
+    "ast_hash": "8f7cff1a0e4897a204bd980a933cced9",
     "semantic_hash": ""
   },
   "kanban/completed/competition-event-log-endpoint.md": {
@@ -5411,12 +5405,6 @@
     "ast_hash": "6ce5de7ce00c069ef4d326b5a7b563a0",
     "semantic_hash": ""
   },
-  "docs/draw-group-size-ui-handover.md": {
-    "mtime": 1791335557.4678247,
-    "seen": 1793237066.450698,
-    "ast_hash": "66731e5cbff80208da064095f91884bf",
-    "semantic_hash": ""
-  },
   "kanban/backlog/bulk-register-from-group.md": {
     "mtime": 1793155789.4161704,
     "seen": 1793237066.450743,
@@ -5970,9 +5958,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1793071554.5192099,
-    "seen": 1793237066.4506774,
-    "ast_hash": "a0fcbbb398d4539feae1cf8a7b78360a",
+    "mtime": 1793243707.9829216,
+    "seen": 1793243761.0996563,
+    "ast_hash": "a1a9658f47bcad1a7c77258649f00f25",
     "semantic_hash": ""
   },
   "kanban/blocked/gs_06_independent-result-report-acquisition.md": {
@@ -6078,9 +6066,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/rem_penalty-cross-group-dominance-under-deducts.md": {
-    "mtime": 1793237048.678106,
-    "seen": 1793237066.4507616,
-    "ast_hash": "0ec6223c90ff574f90eab2b0bc3a9cc8",
+    "mtime": 1793243707.9845004,
+    "seen": 1793243761.1005,
+    "ast_hash": "569b954bad602f53381a8b17d8755563",
     "semantic_hash": ""
   },
   "kanban/completed/rem_tie-break-outcome-test-coverage-gaps.md": {
@@ -6096,8 +6084,8 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs": {
-    "mtime": 1793237048.6787543,
-    "seen": 1793237066.4500005,
+    "mtime": 1793242149.359089,
+    "seen": 1793243761.0920866,
     "ast_hash": "32f4f363728582cd1d346ff860d8661f",
     "semantic_hash": ""
   },
@@ -6114,9 +6102,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/metric-role-in-class-model.md": {
-    "mtime": 1793155550.0252185,
-    "seen": 1793237066.4507558,
-    "ast_hash": "c9e57dfc11614a97f38be2651fc5b398",
+    "mtime": 1793243718.450219,
+    "seen": 1793243761.1004624,
+    "ast_hash": "c4fa2d27a710d726e4ed44058bb8a6d1",
     "semantic_hash": ""
   },
   "kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md": {
@@ -6153,6 +6141,12 @@
     "mtime": 1793236978.0417206,
     "seen": 1793237066.4509041,
     "ast_hash": "39f862b37f402f525696a4ce678180ca",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/draw-screen-group-size-control.md": {
+    "mtime": 1793243293.1900373,
+    "seen": 1793243761.1003485,
+    "ast_hash": "2f0a05082a0691b571979b23d3366609",
     "semantic_hash": ""
   }
 }

@@ -158,7 +158,7 @@ internal static class SeedNzMAles200
             // NO launchHeightExceeded. NZ.4.17(c) and NZ.4.17(f) both say the CD "MAY
             // assign a score of zero" for a 10% launch overrun — a DISCRETION, not
             // a rule the class can state, in the same category as F3B.2.3 b's
-            // midair exception (notation §6). NZ.4.17 applies to all ALES models and
+            // midair exception (class diagram, Modelling notes). NZ.4.17 applies to all ALES models and
             // is incorporated by all three classes (NZ.7.4(b)(iii), NZ.7.5(e),
             // NZ.7.7(e)(iv)), so recording it here and not in Classes N and P made
             // the four definitions disagree about one rule; both parent rule docs

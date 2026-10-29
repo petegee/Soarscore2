@@ -1,4 +1,4 @@
-// ParameterRef — docs/soaring-domain-class-diagram.md §2, notation §3.
+// ParameterRef — docs/soaring-domain-class-diagram.md §2.
 //
 // A ParameterRef may stand in for a literal in exactly THIRTEEN slots and
 // nowhere else. Twelve are numeric and one is not, which is why there are two
@@ -45,7 +45,7 @@ public abstract record NumberOrParam
 
     public static implicit operator NumberOrParam(int v) => new Literal(v);
 
-    /// <summary>The notation's <c>param(&lt;name&gt;)</c>.</summary>
+    /// <summary>A reference to the named Parameter.</summary>
     public static NumberOrParam Param(string name) => new Ref(name);
 
     public static NumberOrParam FromDecimal(decimal v) => new Literal(v);
@@ -66,7 +66,7 @@ public abstract record FlagOrParam
 
     public static implicit operator FlagOrParam(bool v) => new Literal(v);
 
-    /// <summary>The notation's <c>param(&lt;name&gt;)</c>.</summary>
+    /// <summary>A reference to the named Parameter.</summary>
     public static FlagOrParam Param(string name) => new Ref(name);
 
     public static FlagOrParam FromBoolean(bool v) => new Literal(v);

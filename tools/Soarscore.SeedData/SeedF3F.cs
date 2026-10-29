@@ -1,11 +1,10 @@
 // F3F — RC Slope Soaring Gliders
 // Rule refs: FAI Sporting Code Volume F3 Soaring 2025 (F3F.x)
 //
-// The seventh class, and the first the
-// notation was not designed against (notation §11). Structurally the simplest in
-// the corpus — one phase, one task, one flight, one metric — and shape-identical
-// to F3B Task C. It is interesting only for the three things it broke (F22, F23,
-// F28) and the one it still cannot say.
+// Structurally the simplest in the corpus — one phase, one task, one flight,
+// one metric — and shape-identical to F3B Task C. It is interesting for three
+// things it needs — a tiered drop list, a per-occurrence penalty and pairwise
+// penalty exclusion — and the one it still cannot say.
 
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -82,7 +81,7 @@ internal static class SeedF3F
             // F3F.1.5 "after a fixed number of pilots (e.g. 5), pre-defined and
             // announced by the organiser". Declared so the CD's choice reaches the
             // event log; NOTHING READS IT, which is legal — the resolution check
-            // runs one way only (notation §3, adoption check 3).
+            // runs one way only (adoption check 3).
             Params.Number("reflightAfterNPilots", boundAt: ParameterBindingPoint.BeforeFlying,
                 label: "Pilots before re-flight",
                 description: "Pilots flown before a re-flight is inserted, e.g. 5 (F3F.1.5 — organiser pre-defines and announces it). Recorded only; not scored."),
@@ -151,7 +150,7 @@ internal static class SeedF3F
                 Type = PhaseType.Preliminary,
                 // rounds: F3F.1.7 "the flights are to be performed round by round"
                 //   — the default composition, one task per round, and no ceiling
-                //   is stated (notation §7.2)
+                //   is stated
                 Validity = new() { MinRounds = 4 },                             // F3F.1.13 "a minimum of four (4) rounds must be flown"
                 Drops =
                 [

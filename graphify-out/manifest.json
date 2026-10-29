@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs": {
-    "mtime": 1793237048.6782923,
-    "seen": 1793237066.4493482,
-    "ast_hash": "f5dbb336cb18cad710ab758a48214a0c",
+    "mtime": 1793244278.5474508,
+    "seen": 1793244800.342245,
+    "ast_hash": "11582566ae2990c8c7073bd81bc628f1",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/CompetitionClasses/PublishClassDefinition.cs": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs": {
-    "mtime": 1793237048.678574,
-    "seen": 1793237066.4495537,
-    "ast_hash": "1168bf7673402e8fc0be6998a9026e98",
+    "mtime": 1793244272.1853528,
+    "seen": 1793244800.3473217,
+    "ast_hash": "525663e575a66e9d388ba22109e2f8c7",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinitionEvents.cs": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ParameterReference.cs": {
-    "mtime": 1792549196.336848,
-    "seen": 1793237066.4495578,
-    "ast_hash": "33055112ce72d587d2d96f2df08b5371",
+    "mtime": 1793244272.1854482,
+    "seen": 1793244800.3474288,
+    "ast_hash": "4dd643f0ce6aa61009203b2e249958c1",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ParameterReferenceConverters.cs": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ScoringVocabulary.cs": {
-    "mtime": 1792538677.5719407,
-    "seen": 1793237066.4495637,
-    "ast_hash": "8efa59a09d9c152fe43ac0e9fe7466c0",
+    "mtime": 1793244272.185616,
+    "seen": 1793244800.3475528,
+    "ast_hash": "72e289e229aaade8f44e30c461154296",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Result.cs": {
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ParameterResolver.cs": {
-    "mtime": 1792625226.1540964,
-    "seen": 1793237066.4495754,
-    "ast_hash": "2748e6c0941fe96596e5432054c6fe0c",
+    "mtime": 1793244272.1856787,
+    "seen": 1793244800.3478346,
+    "ast_hash": "a4639d3f0ea4192e3ae21780a93801a8",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/PenaltyEngine.cs": {
@@ -1020,15 +1020,15 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/CompetitionClasses/ClassDefinitionValidationPropertyTests.cs": {
-    "mtime": 1792629397.8017476,
-    "seen": 1793237066.450095,
-    "ast_hash": "b4197ccf438fd451e9e2d8675e3d218a",
+    "mtime": 1793244272.1859019,
+    "seen": 1793244800.3609746,
+    "ast_hash": "9d1ffd3e4927b9819caeec98b327e4a6",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/CompetitionClasses/ClassDefinitionValidationTests.cs": {
-    "mtime": 1793237048.6790054,
-    "seen": 1793237066.4500964,
-    "ast_hash": "debd8bfe7b10943189b3a3f10dfab193",
+    "mtime": 1793244272.185779,
+    "seen": 1793244800.3609767,
+    "ast_hash": "bd2e658d6822ca9a58a751bb758c3943",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/CompetitionClasses/PublishClassDefinitionPropertyTests.cs": {
@@ -1662,9 +1662,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/ClassDefinitionEventStoreTests.cs": {
-    "mtime": 1792620851.3768868,
-    "seen": 1793237066.450442,
-    "ast_hash": "6ca70c2624e2f85ce8f9cc218fa923dc",
+    "mtime": 1793244272.1858435,
+    "seen": 1793244800.3688161,
+    "ast_hash": "f4c19b3e2e5f6ab5af69ffde786ed51e",
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/CompetitionEventStoreTests.cs": {
@@ -1764,9 +1764,9 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/Authoring.cs": {
-    "mtime": 1792625226.1548238,
-    "seen": 1793237066.4504905,
-    "ast_hash": "bcd8da97c13d70ea8da697a67a064b1c",
+    "mtime": 1793244316.1542056,
+    "seen": 1793244800.3697886,
+    "ast_hash": "873234feaec54003d073a883714ccc5c",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/Corpus.cs": {
@@ -1794,51 +1794,51 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF3F.cs": {
-    "mtime": 1793236978.0442681,
-    "seen": 1793237066.450501,
-    "ast_hash": "4a1d429344b29309365c145196268ee6",
+    "mtime": 1793244323.9427252,
+    "seen": 1793244800.3699737,
+    "ast_hash": "db244dcfbac1fe6937a1c0e68185fec7",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF3J.cs": {
-    "mtime": 1792539673.7744358,
-    "seen": 1793237066.4505026,
-    "ast_hash": "54c649d50eb8f8a087d2dd7c7bec5314",
+    "mtime": 1793244316.154877,
+    "seen": 1793244800.369976,
+    "ast_hash": "b6eee334b643cbc32a2343ca27ce9278",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF3K.cs": {
-    "mtime": 1792539673.7744358,
-    "seen": 1793237066.4505045,
-    "ast_hash": "ac2aaefc954d822f46bcad773af39366",
+    "mtime": 1793244316.155034,
+    "seen": 1793244800.3699772,
+    "ast_hash": "11dd049dd75f8a62a0afda1acb778f17",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF5J.cs": {
-    "mtime": 1792539673.7744358,
-    "seen": 1793237066.450506,
-    "ast_hash": "a76e70faffb0fb0d5af5909fe0447d56",
+    "mtime": 1793244316.1552746,
+    "seen": 1793244800.3699794,
+    "ast_hash": "b946f9041481cd45b7fc00121f7bf954",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF5K.cs": {
-    "mtime": 1792539673.7744358,
-    "seen": 1793237066.4505072,
-    "ast_hash": "5947ff931a817171b626ef78257c0b53",
+    "mtime": 1793244316.1556926,
+    "seen": 1793244800.3699815,
+    "ast_hash": "449f94f353927d8c97c066fd0ae0dd58",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF5L.cs": {
-    "mtime": 1792538677.581626,
-    "seen": 1793237066.4505086,
-    "ast_hash": "835b7fb5659938ed5ec69ba02e6afce6",
+    "mtime": 1793244316.1557887,
+    "seen": 1793244800.3699832,
+    "ast_hash": "a7b5b1c9cdb45b80b1ce0c6c18cd8410",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedNzMAles200.cs": {
-    "mtime": 1792538677.5818732,
-    "seen": 1793237066.4505177,
-    "ast_hash": "1c1b0afb8c66d357819f2d329b4eff53",
+    "mtime": 1793244316.15616,
+    "seen": 1793244800.370063,
+    "ast_hash": "ae75d03cffa7daca4bf971411fcba136",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedNzMNdc.cs": {
-    "mtime": 1793155505.7966511,
-    "seen": 1793237066.4505196,
-    "ast_hash": "cb89170a35a66e9fb47c8d925edfb661",
+    "mtime": 1793244316.1562421,
+    "seen": 1793244800.3700652,
+    "ast_hash": "455d6171e8ef49adb2c3d20c659aaddf",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedNzNAles123.cs": {
@@ -1890,15 +1890,15 @@
     "semantic_hash": ""
   },
   "docs/aggregate-roots.md": {
-    "mtime": 1792371875.097967,
-    "seen": 1793237066.4506946,
-    "ast_hash": "b088381a6a5a7b96d1700f7f914ecddb",
+    "mtime": 1793244148.1758156,
+    "seen": 1793244800.3727214,
+    "ast_hash": "98d94148058221439dd22fe805ca1869",
     "semantic_hash": ""
   },
   "docs/high-level-architecture.md": {
-    "mtime": 1793243707.9831827,
-    "seen": 1793243761.0998352,
-    "ast_hash": "a6347e25454cc7eb17e29eb8b674c1bd",
+    "mtime": 1793244062.1801786,
+    "seen": 1793244800.372723,
+    "ast_hash": "7b6ad9c4ca610f888e64cf35a74e3709",
     "semantic_hash": ""
   },
   "docs/ladr/ladr-0001-event-store.md": {
@@ -1920,9 +1920,9 @@
     "semantic_hash": ""
   },
   "docs/non-functional-requirements.md": {
-    "mtime": 1792371855.632935,
-    "seen": 1793237066.4507072,
-    "ast_hash": "2839bac02de17cfbb57461c0294e185c",
+    "mtime": 1793244153.219011,
+    "seen": 1793244800.3728702,
+    "ast_hash": "07d86d66c8e7c1dcc6f442dc9df4d40f",
     "semantic_hash": ""
   },
   "docs/rules/00-general-rules.md": {
@@ -2034,21 +2034,21 @@
     "semantic_hash": ""
   },
   "docs/soaring-domain-class-diagram.md": {
-    "mtime": 1793243687.179159,
-    "seen": 1793243761.100217,
-    "ast_hash": "af2de257a4bfd4cf062b6cf5d7dd3fd5",
+    "mtime": 1793244134.0981004,
+    "seen": 1793244800.3735738,
+    "ast_hash": "f34359a3bdfc1aa2708cb5127d29d587",
     "semantic_hash": ""
   },
   "docs/soaring-domain-glossary.md": {
-    "mtime": 1792371875.073967,
-    "seen": 1793237066.4507349,
-    "ast_hash": "90df62d4a3be5f8cc908c238bff00dc9",
+    "mtime": 1793244148.1756153,
+    "seen": 1793244800.3735754,
+    "ast_hash": "580ffbb91cb476dc3cc1971ecd1a7be6",
     "semantic_hash": ""
   },
   "docs/users.md": {
-    "mtime": 1791414212.062995,
-    "seen": 1793237066.450736,
-    "ast_hash": "7e3c95a8b04aacca05ed3f78c8590583",
+    "mtime": 1793244148.1755042,
+    "seen": 1793244800.373577,
+    "ast_hash": "c838d102ab991c5c212fe497a58cd545",
     "semantic_hash": ""
   },
   "gliderscore-db-analysis.md": {
@@ -2250,9 +2250,9 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/README.md": {
-    "mtime": 1790802945.7735868,
-    "seen": 1793237066.4509726,
-    "ast_hash": "4fdf6e68f4699974cd4f6240ac765136",
+    "mtime": 1793244316.1543794,
+    "seen": 1793244800.3790317,
+    "ast_hash": "5e275fe7b9b435eddd89c248f8c7d40b",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/Competitions/PrescribeDraw.cs": {
@@ -3630,15 +3630,15 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF5jNdc.cs": {
-    "mtime": 1792543105.138,
-    "seen": 1793237066.4505103,
-    "ast_hash": "4af5eccc9dfbe526fdb3e5cf5bd3f661",
+    "mtime": 1793244316.1559017,
+    "seen": 1793244800.369985,
+    "ast_hash": "b693a5e20684f3331687fd147e0cd28e",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF5kNdc.cs": {
-    "mtime": 1792543105.144,
-    "seen": 1793237066.4505124,
-    "ast_hash": "5dc186202375834d328c79e5c4f51e95",
+    "mtime": 1793244316.1560571,
+    "seen": 1793244800.3699872,
+    "ast_hash": "98861d67fe2ec31ece318f326b4bcedf",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedX5j.cs": {
@@ -3924,9 +3924,9 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/TapeDefinition.cs": {
-    "mtime": 1792625226.1548657,
-    "seen": 1793237066.4505355,
-    "ast_hash": "d42a2b1350a3f612b2934df98528cd41",
+    "mtime": 1793244316.1544583,
+    "seen": 1793244800.3703926,
+    "ast_hash": "45f68cf1a6259043bbed0d2bc1f13f04",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/TapeMapping.cs": {
@@ -4872,128 +4872,128 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/10-f3k.json": {
-    "mtime": 1792539790.4570277,
-    "seen": 1793237066.4505386,
+    "mtime": 1793244356.9567661,
+    "seen": 1793244800.3704307,
     "ast_hash": "90692794657fb3c3f32b8e97863ad44f",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/20-f3b.json": {
-    "mtime": 1792539790.557028,
-    "seen": 1793237066.4505405,
+    "mtime": 1793244357.105767,
+    "seen": 1793244800.3704333,
     "ast_hash": "99fe5540adcc8c3c134636efd88badee",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/30-f5j.json": {
-    "mtime": 1792539790.563028,
-    "seen": 1793237066.4505427,
+    "mtime": 1793244357.1224105,
+    "seen": 1793244800.3704352,
     "ast_hash": "6c255ea8f9f5e6bbc93f8212c6847c78",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/40-f5k.json": {
-    "mtime": 1792539790.566028,
-    "seen": 1793237066.450544,
+    "mtime": 1793244357.1315928,
+    "seen": 1793244800.3704376,
     "ast_hash": "24506b417ac5a8902afdc75710ba2177",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/50-f3j.json": {
-    "mtime": 1792539790.5700283,
-    "seen": 1793237066.4505453,
+    "mtime": 1793244357.1367671,
+    "seen": 1793244800.3704398,
     "ast_hash": "adc0d309846e6e29134eb347676bf112",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/60-f5l.json": {
-    "mtime": 1792539790.5710282,
-    "seen": 1793237066.450547,
+    "mtime": 1793244357.1387672,
+    "seen": 1793244800.3704417,
     "ast_hash": "f9d23fb6505068fee2bb6a77994e29f9",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/70-f3f.json": {
-    "mtime": 1793236978.0443604,
-    "seen": 1793237066.4505482,
+    "mtime": 1793244357.140767,
+    "seen": 1793244800.3704436,
     "ast_hash": "4ee5b0f3b6fc81cf6e5b80a070b9438a",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/80-nz-m-ales200.json": {
-    "mtime": 1792539790.5730283,
-    "seen": 1793237066.4505498,
+    "mtime": 1793244357.1427672,
+    "seen": 1793244800.3704457,
     "ast_hash": "d4fb27aded7b1fcfce12b3304c92ea76",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/81-nz-m-ndc.json": {
-    "mtime": 1792539790.5740283,
-    "seen": 1793237066.450587,
+    "mtime": 1793244357.1497672,
+    "seen": 1793244800.3705056,
     "ast_hash": "b9951041e9c21ea20237cced8dbf954f",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/83-nz-n-ales123.json": {
-    "mtime": 1792539790.5750282,
-    "seen": 1793237066.4505887,
+    "mtime": 1793244357.1507673,
+    "seen": 1793244800.370507,
     "ast_hash": "379a8e9fc8bfc1a590ca47e3aea5e34a",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85-nz-p-radian.json": {
-    "mtime": 1792539790.5750282,
-    "seen": 1793237066.45059,
+    "mtime": 1793244357.1527672,
+    "seen": 1793244800.370509,
     "ast_hash": "cb37fe5890e54b8d98eea104fdc7aec0",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json": {
-    "mtime": 1792539790.5810282,
-    "seen": 1793237066.4505918,
+    "mtime": 1793244357.1550841,
+    "seen": 1793244800.37051,
     "ast_hash": "ce6d71637d9b910910c055a422d20878",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85c-nz-f5j-ndc.json": {
-    "mtime": 1792539790.5820282,
-    "seen": 1793237066.450593,
+    "mtime": 1793244357.1570003,
+    "seen": 1793244800.3705115,
     "ast_hash": "f7e4d7eafb34edee731abf5132ea7612",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85d-nz-f5k-ndc.json": {
-    "mtime": 1792539790.5830283,
-    "seen": 1793237066.4505947,
+    "mtime": 1793244357.1591268,
+    "seen": 1793244800.3705132,
     "ast_hash": "86bdda0cce1ee0ff17817a774bade3e3",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/86-nz-x5j.json": {
-    "mtime": 1792539790.5840282,
-    "seen": 1793237066.450596,
+    "mtime": 1793244357.1607673,
+    "seen": 1793244800.3705149,
     "ast_hash": "0d9baa116a36d61fca54fbfb78fba127",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/87-nz-h-thermal-2m.json": {
-    "mtime": 1792539790.5840282,
-    "seen": 1793237066.4505973,
+    "mtime": 1793244357.1627028,
+    "seen": 1793244800.3705165,
     "ast_hash": "fdedbca678c175cd7c0b97f92bd01cb0",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/90-aggregate.json": {
-    "mtime": 1792539790.5850282,
-    "seen": 1793237066.450599,
+    "mtime": 1793244357.1627674,
+    "seen": 1793244800.3705184,
     "ast_hash": "a7cf7f7077991a534ac99ce8d7670043",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-measure.json": {
-    "mtime": 1792539790.5930283,
-    "seen": 1793237066.4506004,
+    "mtime": 1793244357.1794107,
+    "seen": 1793244800.37052,
     "ast_hash": "83aa7f7013b7547052fe259b0890da81",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-nz-ales-m-10m.json": {
-    "mtime": 1792539790.5920284,
-    "seen": 1793237066.450602,
+    "mtime": 1793244357.1767673,
+    "seen": 1793244800.3705218,
     "ast_hash": "f5a276f3e0676af8504663c07c4e7822",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-nz-f3b-side.json": {
-    "mtime": 1792539790.5920284,
-    "seen": 1793237066.4506032,
+    "mtime": 1793244357.1767673,
+    "seen": 1793244800.3705237,
     "ast_hash": "9238ec5eba255b41cb9480d2dd33d378",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-nz-f3j-side.json": {
-    "mtime": 1792539790.5890284,
-    "seen": 1793237066.4506044,
+    "mtime": 1793244357.1667674,
+    "seen": 1793244800.370525,
     "ast_hash": "086e67e2552f107ebd7e4560aa92cdf2",
     "semantic_hash": ""
   },

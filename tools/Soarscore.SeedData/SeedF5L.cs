@@ -86,10 +86,10 @@ internal static class SeedF5L
                        // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
                        // The same twenty-four measured bands F3J.10.5 states (plus the
                        // exact-zero convention row), and
-                       // deliberately written out again: a fragment is scoped to
-                       // one class definition, so the duplication BETWEEN
+                       // deliberately written out again: a shared table is scoped
+                       // to one class definition, so the duplication BETWEEN
                        // definitions stays on the page as an honest record of what
-                       // that discipline costs (notation §7.1).
+                       // that discipline costs.
                        Rows.UpTo(0, 0)
                            .ThenUpTo(0.2m, 100)
                            .ThenUpTo(0.4m, 99)

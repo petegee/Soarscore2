@@ -4,20 +4,18 @@
 //
 //   Bands  — each band's lower bound IS the previous band's upper bound, so
 //            check 8 (a gap or an overlap between bands, a silent mis-score) and
-//            its F27 corollary (both sides of a join naming the SAME parameter)
+//            its corollary (both sides of a join naming the SAME parameter)
 //            cannot be expressed.
 //   Rows   — at most one unbounded row and it is last (check 9), likewise.
 //   P.All  — AllOf's 2..* multiplicity, carried by the signature.
 //
-// M and Params are plainer: they carry no check, and exist so a `metric` or a
-// `param` line in the notation transcribes to one line here. That matters
-// for ADR-0002 §6's review, which reads each class against the RULE REFS.
+// M and Params are plainer: they carry no check, and exist so each metric or
+// parameter reads as one line beside its rule ref. That matters for ADR-0002
+// §6's review, which reads each class against the RULE REFS.
 //
-// Everything else is object initialisers and `with`. `with` IS `like`: C# record
-// copy semantics reproduce notation §7.1/§7.2 exactly, including the edge case
-// that a restated block's omitted keyword takes the DEFAULT rather than the
-// parent's value — which is what constructing a fresh value object and leaving a
-// member unset does.
+// Everything else is object initialisers and `with`. A task that varies another
+// is `TaskY with { … }`; a value object restated inside it takes the DEFAULT for
+// any member left unset, not the parent's value.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -27,7 +25,7 @@ namespace Soarscore.SeedData;
 // ------------------------------------------------------------------ band lists
 
 /// <summary>
-/// The notation's band block. Bands are cumulative and adjacent bands must meet;
+/// A piecewise term's band list. Bands are cumulative and adjacent bands must meet;
 /// this list carries the join, so no writer states a lower bound at all.
 /// </summary>
 internal sealed class Bands
@@ -37,7 +35,7 @@ internal sealed class Bands
 
     private Bands(NumberOrParam? start) => this.cursor = start;
 
-    /// <summary>The notation's <c>any..&lt;to&gt;</c> — a first band unbounded below.</summary>
+    /// <summary>A first band unbounded below, up to <paramref name="to"/>.</summary>
     public static Bands Below(NumberOrParam to, decimal rate)
     {
         var list = new Bands(null);
@@ -56,7 +54,7 @@ internal sealed class Bands
         return this;
     }
 
-    /// <summary>The notation's <c>&lt;b&gt;..any</c> — closes the list, unbounded above.</summary>
+    /// <summary>Closes the list with a band unbounded above.</summary>
     public ImmutableArray<Band> Rest(decimal rate)
     {
         this.bands.Add(new Band(this.cursor, null, rate));
@@ -66,7 +64,7 @@ internal sealed class Bands
 
 // ------------------------------------------------------------------- row lists
 
-/// <summary>The notation's lookup block. Rows ascend; only the last may be unbounded.</summary>
+/// <summary>A lookup term's rows. Rows ascend; only the last may be unbounded.</summary>
 internal sealed class Rows
 {
     private readonly ImmutableArray<LookupRow>.Builder rows = ImmutableArray.CreateBuilder<LookupRow>();
@@ -86,7 +84,7 @@ internal sealed class Rows
         return this;
     }
 
-    /// <summary>The notation's <c>any -&gt; &lt;pts&gt;</c> — the unbounded final row.</summary>
+    /// <summary>The unbounded final row.</summary>
     public ImmutableArray<LookupRow> Rest(decimal points)
     {
         this.rows.Add(new LookupRow(null, points));
@@ -100,9 +98,8 @@ internal sealed class Rows
 // --------------------------------------------------------------------- metrics
 
 /// <summary>
-/// One <c>metric</c> line of notation §5, one call. The optional
-/// <c>whenNotRecorded</c> argument is the notation §5.1's
-/// <c>whenNotRecorded &lt;literal&gt;</c> attribute — the assumption declared
+/// One metric, one call. The optional <c>whenNotRecorded</c> argument is the
+/// metric's assumed value — the assumption declared
 /// beside the metric and always kind-matched by construction: a Number metric
 /// can only assume a decimal, a Flag metric a bool.
 /// </summary>
@@ -130,7 +127,7 @@ internal static class Metric
 
 // ------------------------------------------------------------------ parameters
 
-/// <summary>One <c>param</c> line of notation §3, one call. A null default is `no default` (F12).</summary>
+/// <summary>One parameter, one call. A null default means no default: the CD chooses.</summary>
 internal static class Params
 {
     public static Parameter Number(
@@ -171,7 +168,7 @@ internal static class Params
 
 // ------------------------------------------------------------------ predicates
 
-/// <summary>The notation's predicate grammar: a comparison, or <c>all(…)</c>.</summary>
+/// <summary>Predicates: a comparison, or a conjunction of two or more.</summary>
 internal static class Predicate
 {
     public static Comparison LessThan(string metric, decimal value) => Cmp(metric, Comparator.LessThan, value);
@@ -217,7 +214,7 @@ internal static class Predicate
 
 // ----------------------------------------------------------------- score terms
 
-/// <summary>The notation's five score terms, one call each.</summary>
+/// <summary>The five score terms, one call each.</summary>
 internal static class ScoreTerm
 {
     public static RateTerm Rate(
@@ -233,7 +230,7 @@ internal static class ScoreTerm
         string metric, ImmutableArray<Band> bands, NumberOrParam? origin = null) =>
         new() { MetricRef = metric, Origin = origin, Bands = bands };
 
-    /// <summary>An omitted <see langword="else"/> contributes 0 to the sum (notation §7.2).</summary>
+    /// <summary>An omitted <see langword="else"/> contributes 0 to the sum.</summary>
     public static ConditionalTerm When(Domain.PublishedClassDefinition.Predicate when, Domain.PublishedClassDefinition.ScoreTerm then, Domain.PublishedClassDefinition.ScoreTerm? otherwise = null) =>
         new() { When = when, Then = then, Else = otherwise };
 }

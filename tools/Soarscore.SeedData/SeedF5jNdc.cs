@@ -63,7 +63,7 @@ internal static class SeedF5JNdc
 
     // The two scoring tables of 5.5.11.12, carried per NZ.2.4(c) and restated by
     // NZ.2.4(f): start height "as per 5.5.11.12.e", landing "max of 50 as per
-    // 5.5.11.12.h" (notation §7.1). Declared once, used by the one task.
+    // 5.5.11.12.h". Declared once, used by the one task.
 
     private static ImmutableArray<Band> StartHeightBands =>                    // 5.5.11.12 e
         Bands.From(0)

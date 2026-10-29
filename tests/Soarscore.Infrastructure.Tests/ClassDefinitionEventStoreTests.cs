@@ -50,8 +50,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
 
     // kanban/completed/metric-absence-semantics.md WI-1: the richest payload
     // with a whenNotRecorded assumption added to the first metric of every
-    // task — a Flag metric assumed true, a Number metric assumed 0, exactly as
-    // the notation will write it. Round-trips through both stores: the event
+    // task — a Flag metric assumed true, a Number metric assumed 0. Round-trips through both stores: the event
     // JSON carries it as the same MeasuredValue shape the predicates'
     // rightValue uses.
     private static readonly ClassDefinition WhenNotRecordedDefinition = WithWhenNotRecorded(RichestDefinition);

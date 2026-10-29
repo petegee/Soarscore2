@@ -37,9 +37,8 @@ internal static class SeedF5K
 
     // Launch points relative to the announced NLH. 5.5.10.4 is one clause and one
     // table, and every task in the catalogue scores against it — so the bands are
-    // declared once and used by A, B, C and E (notation §7.1). Written out in each
-    // task they were four hand-maintained copies of a scoring table, which is the
-    // F22/F24 failure shape. What varies across the catalogue is the GUARD, not
+    // declared once and used by A, B, C and E. Written out in each task they
+    // would be four hand-maintained copies of one scoring table. What varies across the catalogue is the GUARD, not
     // the bands: A, B and C carry the 5.5.10.4 guard alone, while E WRAPS that
     // same guard in 5.5.10.2's target-achieved condition (see Task E).
     //
@@ -58,7 +57,7 @@ internal static class SeedF5K
     // 5.5.10.4 again — "there will be no bonus points for flights shorter than 30
     // seconds, penalty points still apply" — the same table with the bonus band
     // removed. It repeats two rows of the list above and there is no way to write
-    // "those bands less the first"; inventing one would be notation surface no
+    // "those bands less the first"; inventing one would be model surface no
     // second class needs, so the repetition is left visible.
     private static ImmutableArray<Band> LaunchPenaltyOnlyBands =>              // 5.5.10.4
         Bands.From(0)
@@ -213,9 +212,8 @@ internal static class SeedF5K
     // D restates no `score` and no `rawScore`, so both come whole from A —
     // including the `cap 599 perTask` on the flight-time term, which D needs for
     // the same reason A does: 180+180+240 = 600 s (5.5.10.2). A's two band
-    // references come with it: `like` copies the task as written, and because a
-    // fragment is class-scoped and `like` never leaves the class, expanding before
-    // or after the copy gives the same bands (notation §7.1).
+    // lists come with it: `with` copies the task as written, so both tasks score
+    // the same shared bands.
 
     private static TaskDefinition TaskD => TaskA with
     {

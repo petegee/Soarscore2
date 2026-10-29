@@ -6,9 +6,8 @@
 // definition — the wire format, the stored artefact, and what a Competition
 // copies into AdoptedRules.
 //
-// Nothing here is a notation construct. `metricSet`, `rows`, `bands` and `like`
-// are notation sugar (§7.1) and expand before adoption, so the model only ever
-// holds the expanded instance.
+// The model holds only expanded instances: a table several tasks share is
+// copied into each, never referenced by name.
 
 using System.Collections.Immutable;
 
@@ -44,7 +43,7 @@ public sealed record Parameter
     public string? Unit { get; init; }
 
     /// <summary>
-    /// Unset is the notation's `no default` (F12): a value the rules leave
+    /// Unset means no default: a value the rules leave
     /// ENTIRELY open, so the CD chooses at setup and the choice enters the event
     /// log. Reading a definition for these finds every rulebook silence.
     /// </summary>
@@ -188,8 +187,7 @@ public sealed record ValidityRule
 
     /// <summary>
     /// A discrete whole-number count, unlike <see cref="MinRounds"/> — not one
-    /// of the thirteen ParameterRef-permitted slots (ParameterReference.cs),
-    /// and the notation (§4) never showed a `param(...)` form for it either.
+    /// of the thirteen ParameterRef-permitted slots (ParameterReference.cs).
     /// </summary>
     public int? MinTasks { get; init; }
 }
@@ -209,7 +207,7 @@ public sealed record PromotionRule
 
     public NumberOrParam? MinGroupSize { get; init; }
 
-    /// <summary>Unset is the notation's `..unlimited`.</summary>
+    /// <summary>Unset means unlimited.</summary>
     public NumberOrParam? MaxGroupSize { get; init; }
 
     public FlagOrParam? CarryPenalties { get; init; }

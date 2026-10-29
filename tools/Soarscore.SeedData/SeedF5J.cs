@@ -50,8 +50,8 @@ internal static class SeedF5J
                                                                                  //   f5j-christchurch-parallel-run-witness.md; cf. SeedF5jNdc.cs:57)
     ];
 
-    // The two scoring tables of 5.5.11.12, declared once and used by both phases
-    // (notation §7.1). One rulebook clause, one table: the fly-off scores against
+    // The two scoring tables of 5.5.11.12, declared once and used by both phases.
+    // One rulebook clause, one table: the fly-off scores against
     // the same start-height bands and the same landing table as the preliminary,
     // and only the working time and the flight-points cap differ. Written out in
     // each phase they were a hand-maintained duplicate — the F22/F24 failure

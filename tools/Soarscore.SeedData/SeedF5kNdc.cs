@@ -81,8 +81,8 @@ internal static class SeedF5KNdc
             Predicate.Is("touchedBeforeStop", false));                                 // NZ.7.8(l)(ii)
 
     // ---- the NZ launch adjustment (NZ.7.8(hh)(v)–(vii)) -------------------------
-    // One PiecewiseTerm, declared once and reused by all four tasks (notation
-    // §7.1): every task scores the same altitude adjustment, only the GUARD
+    // One PiecewiseTerm, declared once and reused by all four tasks:
+    // every task scores the same altitude adjustment, only the GUARD
     // varies (Task E wraps it in the target-achieved condition). Written out in
     // each task it would be four hand-maintained copies of one table — the
     // F22/F24 failure shape.
