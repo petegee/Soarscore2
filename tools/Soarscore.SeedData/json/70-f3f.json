@@ -28,7 +28,8 @@
           "effect": "DeductPoints",
           "points": 100
         }
-      ]
+      ],
+      "maxDeduction": 1000
     },
     {
       "infractionType": "safetyAreaObjectContact",

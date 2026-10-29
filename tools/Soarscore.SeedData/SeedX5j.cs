@@ -28,7 +28,7 @@ internal static class SeedX5J
             // (no restart ⇒ no run times to record), so its absence resolves to 0;
             // the other flags are that clause's and NZ.4.13(c)'s recorded EXCEPTIONS.
             Metric.Number("glideTime", "s", RoundingMode.Truncate, 1),              // NZ.7.6(c)(iii)/(iv) — glide only, motor run excluded;
-                                                                                //   no precision stated (F12 residual): Truncate/1 s
+                                                                                //   no precision stated (chosen, not cited): Truncate/1 s
                                                                                 //   is CHOSEN here, not cited
             Metric.Number("motorRestartRunTime", "s", RoundingMode.Truncate, 1,
                 whenNotRecorded: 0),                                           // NZ.7.6(c)(vii) "subsequent run times" — only a restart creates
@@ -54,7 +54,7 @@ internal static class SeedX5J
 
         // no group: NZ.7.6 states no groups, so nothing in this task reads the
         //   group — an absent Group says the class does not group-score.
-        // NO normalise (F25). NZ.7.6(c)(i): the 4 flights "are summed to get the
+        // NO normalise. NZ.7.6(c)(i): the 4 flights "are summed to get the
         //   contest score" — raw, no normalisation anywhere, so the landing
         //   bonus belongs in the raw score (contrast Class M's normalised parent).
 
@@ -106,19 +106,19 @@ internal static class SeedX5J
         [
             Params.Number("minNewGroup",
                 label: "Re-flight group minimum",
-                description: "Minimum pilots for a re-flight group (NZ.7.6 states no minimum; CD decides)."),                                      // NZ.7.6 states no minimum for a re-flight group (F12),
+                description: "Minimum pilots for a re-flight group (NZ.7.6 states no minimum; CD decides)."),                                      // NZ.7.6 states no minimum for a re-flight group,
         ],                                                                     //   as Class M
 
         // NZ.7.6 is SILENT on re-flights — neither entitlement nor prohibition.
-        //   That is the F26 silence case, distinct from Class M's stated
+        //   That is the silence case, distinct from Class M's stated
         //   entitlement (NZ.7.4(f)(xii)) and Classes N/P's stated prohibition
         //   (NZ.7.5(i) / NZ.7.7(e)(viii)). The ruling fields stay Undefined —
         //   a ruling is required before a re-flight can be scored.
         Reflight = new()
         {
-            EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // NZ.7.6 silence (F26)
-            OthersScore = ReflightSelection.UndefinedRequiresRuling,            // NZ.7.6 silence (F26)
-            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // (F12), as Class M
+            EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // NZ.7.6 silence
+            OthersScore = ReflightSelection.UndefinedRequiresRuling,            // NZ.7.6 silence
+            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // as Class M
         },
 
         // no penalty definitions — every consequence in NZ.7.6(c) is derived

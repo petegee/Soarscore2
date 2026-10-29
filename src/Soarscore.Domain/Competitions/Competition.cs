@@ -2430,7 +2430,7 @@ public sealed record Competition
 
         // TaskRound.TaskRef is the task's Code — the one stable handle (see
         // OpenEntry's own note). The class-level default, overridden per-task
-        // where the task declares one (F19).
+        // where the task declares one.
         var rule = ResolveReflightRule(taskRound.TaskRef);
 
         if (rule.MinNewGroupSize is null)
@@ -2654,7 +2654,7 @@ public sealed record Competition
 
     // The task-scan + class-default fallback shared by AppendReflightGroup and
     // RecordReflightRuling (reflight-scoring-rulings.md WI-2): the class-level
-    // ReflightRule, overridden per-task where the task declares one (F19).
+    // ReflightRule, overridden per-task where the task declares one.
     private ReflightRule ResolveReflightRule(string taskCode) =>
         AdoptedRules.Definition.Phases
             .SelectMany(p => p.Tasks)
@@ -2682,7 +2682,7 @@ public sealed record Competition
     // The gate is entirely data-driven off PhaseDefinition.Validity — the row
     // that varies across classes (F3J 4, F3K 5, F5J 4, F5L 4, F3B "1 round +
     // 1 task", F5K a CD parameter) is a field of the class model, never a
-    // branch here (CLAUDE.md's core architectural law).
+    // branch here (AGENTS.md's core architectural law).
     //
     // DeclaredResults and declaredTeamResults arrive already computed: the
     // handler scores the competition AND the team classification and maps
@@ -2963,7 +2963,7 @@ public sealed record Competition
     // style, like RecordPenalty beside it: no later check needs a value an
     // earlier one computed beyond what FindTaskRound already returns. Validates
     // the ruling against the adopted class's RESOLVED ReflightRule — data, never
-    // a branch on class (CLAUDE.md's core architectural law).
+    // a branch on class (AGENTS.md's core architectural law).
     //
     // Deliberately absent (lifecycle-function style):
     //   - No entry-existence or pair-shape check (planner's call 3, NFR-4): a
@@ -3046,7 +3046,7 @@ public sealed record Competition
     // Defect-chain style, like RecordReflightRuling beside it: no later check
     // needs a value an earlier one computed. Validates the outcome's shape and
     // rulebook context against the adopted class definition — data, never a
-    // branch on class (CLAUDE.md's core architectural law).
+    // branch on class (AGENTS.md's core architectural law).
     //
     // Deliberately absent (lifecycle-function style):
     //   - No pending-ness check (D6, NFR-4): the outcome lands whenever the CD
@@ -3568,7 +3568,7 @@ public sealed record Competition
     }
 
     // Static decide function — authentication-and-authorisation.md WI-4
-    // (D10). Competition-level configuration, never class data (CLAUDE.md's
+    // (D10). Competition-level configuration, never class data (AGENTS.md's
     // core architectural law). Strict shape checks — the client says what it
     // means: an AllowList names at least one capturer, and only an AllowList
     // names capturers. Deliberately no gates (ConfigureTeamClassification's

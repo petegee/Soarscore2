@@ -373,7 +373,7 @@ public sealed class ReflightingForAMissedRoundSteps
         else
         {
             // F3K is a catalogue-choice phase: the CD names each round's task
-            // as part of the draw itself (DrawingACatalogueChoiceSteps.cs).
+            // as part of the draw itself (DrawingACatalogueChoicePhaseSteps.cs).
             await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, rounds, taskRefs));
         }
 

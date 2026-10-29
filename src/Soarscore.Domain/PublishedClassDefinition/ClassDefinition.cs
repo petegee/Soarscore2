@@ -6,9 +6,8 @@
 // definition — the wire format, the stored artefact, and what a Competition
 // copies into AdoptedRules.
 //
-// Nothing here is a notation construct. `metricSet`, `rows`, `bands` and `like`
-// are notation sugar (§7.1) and expand before adoption, so the model only ever
-// holds the expanded instance.
+// The model holds only expanded instances: a table several tasks share is
+// copied into each, never referenced by name.
 
 using System.Collections.Immutable;
 
@@ -44,13 +43,13 @@ public sealed record Parameter
     public string? Unit { get; init; }
 
     /// <summary>
-    /// Unset is the notation's `no default` (F12): a value the rules leave
+    /// Unset means no default: a value the rules leave
     /// ENTIRELY open, so the CD chooses at setup and the choice enters the event
     /// log. Reading a definition for these finds every rulebook silence.
     /// </summary>
     public MeasuredValue? DefaultValue { get; init; }
 
-    /// <summary>The permitted bindings, where the rules state them (F8).</summary>
+    /// <summary>The permitted bindings, where the rules state them.</summary>
     public ImmutableArray<MeasuredValue> AllowedValues { get; init; } = [];
 
     public ParameterBindingPoint BoundAt { get; init; } = ParameterBindingPoint.CompetitionSetup;
@@ -59,7 +58,7 @@ public sealed record Parameter
 /// <summary>
 /// Two roles, one event: the entitled competitor takes the re-flight; everyone
 /// else in the group takes the better of two. The class states the default; a
-/// Task overrides it where its rules differ (F19).
+/// Task overrides it where its rules differ.
 /// </summary>
 public sealed record ReflightRule
 {
@@ -71,7 +70,7 @@ public sealed record ReflightRule
     /// Nullable, and absent is NOT "unstated". Where the rulebook is silent the
     /// class declares a no-default Parameter and this holds a ParameterRef.
     /// Absent means the field is INAPPLICABLE because no new group is ever formed
-    /// (F26; F3F.1.5 re-flies one pilot into the running order). Zero is never
+    /// (NZ Classes N and P permit no re-flight; F3F.1.5 re-flies one pilot into the running order). Zero is never
     /// correct — it would assert that a group of none is an acceptable minimum.
     /// </summary>
     public NumberOrParam? MinNewGroupSize { get; init; }
@@ -92,17 +91,17 @@ public sealed record PenaltyDefinition
     public required string InfractionType { get; init; }
 
     /// <summary>
-    /// A LIST, because exclusion is PAIRWISE and not an equivalence class (F28).
+    /// A LIST, because exclusion is PAIRWISE and not an equivalence class.
     /// May be empty. Within one flight attempt at most one penalty from a group
     /// applies, the largest ACCRUED CONTRIBUTION winning; suppression is computed
     /// in one pass from the recorded infractions.
     /// </summary>
     public ImmutableArray<string> ExclusionGroups { get; init; } = [];
 
-    /// <summary>PerOccurrence multiplies the deduction by the recorded occurrences (F23).</summary>
+    /// <summary>PerOccurrence multiplies the deduction by the recorded occurrences.</summary>
     public PenaltyAccrual Accrual { get; init; } = PenaltyAccrual.OncePerAttempt;
 
-    /// <summary>1..*: one infraction may act twice at two points in the pipeline (F20).</summary>
+    /// <summary>1..*: one infraction may act twice at two points in the pipeline.</summary>
     public required ImmutableArray<PenaltyEffectSpec> Effects { get; init; }
 
     /// <summary>
@@ -119,6 +118,21 @@ public sealed record PenaltyDefinition
     /// names in the same order.</para>
     /// </summary>
     public ImmutableArray<PenaltyScope>? PermittedScopes { get; init; }
+
+    /// <summary>
+    /// <para>OPTIONAL: the ceiling on this definition's accrued deduction, bound
+    /// PER FLIGHT ATTEMPT (owner decision 2026-10-28 — D1 of
+    /// kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md; F3F.1.10 "only
+    /// 1000 points will be deducted"). Null (absent) = uncapped — every
+    /// definition that omits it is unchanged, and a null is omitted from the
+    /// canonical JSON (WhenWritingNull) so seed content hashes are unchanged.
+    /// Populated, the engine clamps this definition's per-FlightSequence accrued
+    /// TotalDeduction to it BEFORE exclusion-group comparison, so a group
+    /// compares capped contributions. Read generically, never branched per
+    /// class (NFR-1). Adoption rejects a non-positive value (check 26 — the
+    /// check-20 precedent).</para>
+    /// </summary>
+    public decimal? MaxDeduction { get; init; }
 }
 
 public sealed record RoundComposition
@@ -131,7 +145,7 @@ public sealed record RoundComposition
 
     /// <summary>
     /// Nullable; unset means the rules state no ceiling. It bounds what may be
-    /// SCHEDULED, which is why it is not on ValidityRule (F21).
+    /// SCHEDULED, which is why it is not on ValidityRule.
     /// </summary>
     public int? MaxRounds { get; init; }
 }
@@ -144,9 +158,9 @@ public enum DropTieBreak { Latest, Earliest }
 
 /// <summary>
 /// Both gates are nullable and CONJUNCTIVE: a drop applies only when every
-/// populated gate holds (F18). A phase holds an ORDERED list and the first whose
+/// populated gate holds. A phase holds an ORDERED list and the first whose
 /// gates all hold applies; adoption rejects a list whose gates are not strictly
-/// descending (F22).
+/// descending.
 /// </summary>
 public sealed record DropPolicy
 {
@@ -173,8 +187,7 @@ public sealed record ValidityRule
 
     /// <summary>
     /// A discrete whole-number count, unlike <see cref="MinRounds"/> — not one
-    /// of the thirteen ParameterRef-permitted slots (ParameterReference.cs),
-    /// and the notation (§4) never showed a `param(...)` form for it either.
+    /// of the thirteen ParameterRef-permitted slots (ParameterReference.cs).
     /// </summary>
     public int? MinTasks { get; init; }
 }
@@ -194,7 +207,7 @@ public sealed record PromotionRule
 
     public NumberOrParam? MinGroupSize { get; init; }
 
-    /// <summary>Unset is the notation's `..unlimited`.</summary>
+    /// <summary>Unset means unlimited.</summary>
     public NumberOrParam? MaxGroupSize { get; init; }
 
     public FlagOrParam? CarryPenalties { get; init; }
@@ -216,10 +229,10 @@ public sealed record TaskDefinition
 
     public Normalisation? Normalise { get; init; }
 
-    /// <summary>Decides whether the TASK has a result at all — NoResult, not zero (F2).</summary>
+    /// <summary>Decides whether the TASK has a result at all — NoResult, not zero.</summary>
     public Predicate? ValidWhen { get; init; }
 
-    /// <summary>Zeroes ONE FLIGHT while leaving it selected (F17).</summary>
+    /// <summary>Zeroes ONE FLIGHT while leaving it selected.</summary>
     public Predicate? FlightValidWhen { get; init; }
 
     /// <summary>Rounding of the raw score, before normalising (F4b). Only F5K sets it.</summary>
@@ -246,7 +259,7 @@ public sealed record TaskDefinition
     /// </summary>
     public bool? FloorAtZero { get; init; }
 
-    /// <summary>Overrides the class default for this task only (F19).</summary>
+    /// <summary>Overrides the class default for this task only.</summary>
     public ReflightRule? Reflight { get; init; }
 
     /// <summary>
@@ -257,7 +270,7 @@ public sealed record TaskDefinition
     public required ImmutableArray<ScoreTerm> Score { get; init; }
 
     /// <summary>
-    /// 0..*, added AFTER normalising and NOT scaled by it (F24). NZ.3.12.1 e:
+    /// 0..*, added AFTER normalising and NOT scaled by it. NZ.3.12.1 e:
     /// "landing points will be added to the normalized flight score". The two
     /// orders give different scores and, in a close group, a different ORDER.
     /// The list a term sits in names the stage it lands at; there is no applyAt.

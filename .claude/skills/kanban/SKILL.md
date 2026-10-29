@@ -20,14 +20,15 @@ standing inventories at `kanban/` root:
 
 1. **One story = one markdown file**, named for the work
    (`catalogue-choice-draws-plan.md`). It starts as a short stub in `backlog/`
-   (template below) and grows its plan (`WI-n` work items) in place. Code cites
-   work items by path and number; keep the filename stable so citations survive.
+   (template below) and grows its plan (`WI-n` work items) in place. Code never
+   cites the board (`AGENTS.md` "Code comments"); keep the filename stable so
+   board citations survive.
 2. **The lane is the status.** Move the file between lane folders with `git mv`
    so history follows. Stories carry no `**Status:**` line — dates
    (`**Raised:**`, `**Started:**`) are fine, a status is not, because a second
    copy of the status drifts from the lane. In the *same commit* as the move,
-   re-point every citation of the old path: code comments and other board files
-   cite a story by full path (`kanban/<lane>/<name>.md`), `AGENTS.md` included.
+   re-point every citation of the old path: board files and docs cite a story by
+   full path (`kanban/<lane>/<name>.md`), `AGENTS.md` included.
    Then run `build/check-citations.sh` — it must print nothing (it also runs in
    the pre-commit hook and CI). A story whose work is delivered *under another
    story* is still moved when that work lands — never leave a finished story in
@@ -43,10 +44,9 @@ standing inventories at `kanban/` root:
    them to match later reality, and never delete one.
 6. **Plans in `completed/` describe the tree as built.** Read them as history,
    not instructions; where two disagree, the newer one wins and says so. They cite
-   `file:line` and test counts that drift — re-verify before acting on one. The
-   same holds for *live* code comments that assert a count or a `file:line`:
-   they are claims, not facts — re-check any you touch (the
-   `HandlerRegistrationTests` sanity floor has re-staled twice).
+   `file:line` and test counts that drift — re-verify before acting on one. Older
+   code comments that cite a story, a count or a `file:line` are claims, not
+   facts — re-check any you touch and rewrite it to stand alone.
 7. **State lives in the tree, not in a status document.** Do not write a
    point-in-time audit of "what the code does not do" — it is stale on the next
    commit. Open work is a `backlog/` story; a settled non-decision is a
@@ -79,8 +79,9 @@ When refined (`product-owner` skill) it gains:
 
 ```markdown
 ## Decisions (owner, YYYY-MM-DD)
+**Track:** full | standard | tests-only — <why, one line>
+
 ## Test plan
-- **Test-first:** yes | no — <why>
 - **Invariants:** <named, one line each — what a CsCheck property must hold>
 - **Scenarios:** <Gherkin scenario titles, by feature file>
 ## Work items
@@ -88,5 +89,5 @@ When refined (`product-owner` skill) it gains:
 ## Acceptance criteria
 ```
 
-When started, `/start-story` adds `**Started:**` and, after the red phase,
-`**Red commit:** <sha>`.
+When started, `/start-story` adds `**Started:**` and, on a full-track story
+after the red phase, `**Red commit:** <sha>`.

@@ -145,7 +145,7 @@ public static class ParameterResolver
 
     /// <summary>
     /// True if <paramref name="task"/> names <paramref name="parameterName"/> in
-    /// any of the ParameterRef slots the class-diagram notation permits
+    /// any of the ParameterRef slots the class diagram permits
     /// (ParameterReference.cs) that live inside a TaskDefinition — Timing,
     /// Group, a task-level Reflight override, and both ScoreTerm lists.
     /// kanban/completed/per-round-parameter-bindings-plan.md: this is what makes

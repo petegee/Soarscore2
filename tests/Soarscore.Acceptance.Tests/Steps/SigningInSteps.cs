@@ -33,6 +33,16 @@ public sealed class SigningInSteps
     private PersonId preRegisteredPersonId;
     private HttpResponseMessage? response;
 
+    // ss_auth_test_coverage_gaps WI-6/WI-8 — the store-backed concurrency and
+    // provider-casing scenarios. Per-scenario identities again: fresh every
+    // scenario, so neither the race nor the case-variant subject collides
+    // with an identity any earlier scenario bound.
+    private readonly string concurrentSub = $"mock|concurrent-{Guid.NewGuid():N}";
+    private readonly string concurrentEmail = $"concurrent-{Guid.NewGuid():N}@example.org";
+    private readonly string caseSubject = $"case-rig-{Guid.NewGuid():N}";
+    private HttpResponseMessage[]? concurrentResponses;
+    private HttpResponseMessage? secondBindResponse;
+
     public SigningInSteps()
     {
         var id = Guid.NewGuid().ToString("N");
@@ -116,6 +126,85 @@ public sealed class SigningInSteps
             TestJwt.ForIdentity(this.newcomerSub, this.newcomerEmail, "Aroha"),
             "/change-person-contact-details",
             new ChangePersonContactDetails(this.newcomerPersonId, new ContactDetails { Email = AuthActors.Bootstrap.Email }));
+    }
+
+    // ss_auth_test_coverage_gaps WI-8 — the D5 arbiter end to end over real
+    // HTTP and the real store: two simultaneous first sign-ins for one
+    // identity, the (Provider, Subject) unique index deciding, the handler's
+    // bounded retry resolving the loser idempotently.
+
+    [When("^two callers sign in at the same time through the same new identity$")]
+    public async Task WhenTwoCallersSignInConcurrentlyThroughTheSameNewIdentity()
+    {
+        var token = TestJwt.ForIdentity(this.concurrentSub, this.concurrentEmail, "Rig");
+        var first = SignInAsync(token);
+        var second = SignInAsync(token);
+        this.concurrentResponses = await Task.WhenAll(first, second);
+    }
+
+    [Then("^both sign-ins succeed and return the same person$")]
+    public async Task ThenBothSignInsSucceedAndReturnTheSamePerson()
+    {
+        this.concurrentResponses!.Should().HaveCount(2);
+        foreach (var sign in this.concurrentResponses)
+        {
+            sign.EnsureSuccessStatusCode();
+        }
+
+        var personIds = new List<PersonId>();
+        foreach (var sign in this.concurrentResponses)
+        {
+            personIds.Add((await AuthApi.ReadAsync<LinkSignInView>(sign)).PersonId);
+        }
+
+        personIds.Distinct().Should().ContainSingle(
+            "the unique index arbitrates the race and the bounded retry resolves the loser — one person, no duplicate");
+    }
+
+    // ss_auth_test_coverage_gaps WI-6 (I4) — the bind side of the casing
+    // rule. The first bind stores whatever casing arrives; the case-variant
+    // second bind for the same subject must be refused by the unique index
+    // (409 eventStore.uniqueConstraintViolation) — never a second identity
+    // row the sign-in path can never resolve.
+
+    [When(@"^Pete binds the identity provider (\S+) to a new person$")]
+    public async Task WhenPeteBindsTheIdentityProviderToANewPerson(string provider)
+    {
+        var personId = await AuthApi.PostCommandAsync<PersonIdView>(
+            TestJwt.ForPerson(AuthActors.Organiser), "/register-person",
+            new RegisterPerson(
+                $"Case Rig {Guid.NewGuid():N}",
+                new ContactDetails { Email = $"case-rig-{Guid.NewGuid():N}@example.org".ToLowerInvariant() },
+                null));
+
+        this.response = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Organiser), "/bind-identity",
+            new BindIdentity(new PersonId(personId.Value), provider, this.caseSubject));
+        this.response.EnsureSuccessStatusCode();
+    }
+
+    [When(@"^Pete binds the identity provider (\S+) with the same subject to another new person$")]
+    public async Task WhenPeteBindsTheCaseVariantToAnotherNewPerson(string provider)
+    {
+        var personId = await AuthApi.PostCommandAsync<PersonIdView>(
+            TestJwt.ForPerson(AuthActors.Organiser), "/register-person",
+            new RegisterPerson(
+                $"Case Rig Alt {Guid.NewGuid():N}",
+                new ContactDetails { Email = $"case-rig-alt-{Guid.NewGuid():N}@example.org".ToLowerInvariant() },
+                null));
+
+        // Refused post-fix (the variant normalises onto the first bind's index
+        // key); pre-fix both binds pass — so no EnsureSuccessStatusCode here.
+        this.secondBindResponse = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Organiser), "/bind-identity",
+            new BindIdentity(new PersonId(personId.Value), provider, this.caseSubject));
+    }
+
+    [Then("^the second bind is refused as a unique identity conflict$")]
+    public async Task ThenTheSecondBindIsRefusedAsAUniqueIdentityConflict()
+    {
+        this.secondBindResponse!.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await AuthApi.ProblemTitleAsync(this.secondBindResponse)).Should().Be("eventStore.uniqueConstraintViolation");
     }
 
     // ----------------------------------------------------------------- Then

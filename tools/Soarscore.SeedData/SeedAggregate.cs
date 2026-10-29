@@ -9,8 +9,8 @@
 // class. Structurally the simplest in the corpus: one phase, one round, one
 // task, one metric, unlimited flights inside one 30-minute window, raw seconds
 // summed. Nobody's score depends on anybody else's (no group), nothing is
-// scaled (no normalise, F25), and every flight counts (no drop). It needed no
-// extension the NZ probe (F24-F27) had not already won, and no soaring concept
+// scaled (no normalise), and every flight counts (no drop). It needed no
+// extension the NZ probe had not already won, and no soaring concept
 // anywhere — the model's discipline-agnosticism tested rather than asserted
 // (NFR-2).
 //
@@ -46,7 +46,7 @@ internal static class SeedAggregate
 
         // no group: nobody's score depends on anybody else's — the whole field
         //   flies the one window and placings come from total flying time (NZFF.4.3 j)
-        // NO normalise (F25): the score is raw seconds; nothing is scaled (NZFF.4.3 j)
+        // NO normalise: the score is raw seconds; nothing is scaled (NZFF.4.3 j)
 
         FlightValidWhen = Predicate.GreaterThanOrEqual("flightTime", 20),  // NZFF.4.3 d "flights of less than 20 seconds are not recorded";
                                                                            //   the same threshold the general no-flight rule states (NZFF.1.4.1 a)
@@ -83,7 +83,7 @@ internal static class SeedAggregate
             OthersScore = ReflightSelection.NotPermitted,     //   threshold is simply "not recorded" (4.3 d) and the
                                                               //   competitor relaunches within the window
                                                               // no minNewGroup: no re-flight is ever granted, so no new group is ever
-                                                              //   formed and the field is INAPPLICABLE, not unstated (F26)
+                                                              //   formed and the field is INAPPLICABLE, not unstated
         },
 
         // no penalty definitions — every consequence in NZFF.4.3 is derived from

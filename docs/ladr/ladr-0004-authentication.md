@@ -17,10 +17,10 @@ competitors and organisers, so it must know who is acting. People register via
 social login through an external OIDC provider. Organisers can do everything; a
 competitor's powers are governed by **per-competition capture policy**, not by a
 role hierarchy. There is no score sign-off, and the immutable event log of all
-mutations remains the auditability backbone. The scale facts are unchanged — a
-club-level tool for a small, trusted NZ group, ≤ 20 pilots, ≤ 8 rounds/day,
-1–2 day events — and NFR-4 still forbids gating the contest on scores being up
-to date.
+mutations remains the auditability backbone. The scale facts are unchanged by
+this decision — a club-level tool for a small, trusted NZ group, ≤ 65 pilots,
+≤ 16 rounds per competition, ≤ 8 rounds/day, 1–2 day events — and NFR-4 still
+forbids gating the contest on scores being up to date.
 
 Two boundaries frame everything below. None of the rule corpus (FAI or NZMAA)
 touches authentication or capture authority, so this decision owes no rule

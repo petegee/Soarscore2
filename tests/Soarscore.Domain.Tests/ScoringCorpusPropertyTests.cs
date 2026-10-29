@@ -14,7 +14,7 @@ namespace Soarscore.Domain.Tests;
 /// <para>WI-5 invariant 7 (kanban/completed/scoring-steel-thread-plan.md): every DRAWABLE
 /// seed class scores end to end, without throwing, and every competitor with
 /// at least one Entry receives a placing. This is the test that would catch a
-/// class-specific assumption leaking into the pipeline (CLAUDE.md's core
+/// class-specific assumption leaking into the pipeline (AGENTS.md's core
 /// architectural law).</para>
 /// <para>"Drawable" is every corpus class the draw accepts (kanban/completed/
 /// multi-task-round-draws, WI-0..WI-1): single-task ChooseFromCatalogue

@@ -1,3 +1,4 @@
+@auth-serial
 Feature: Capture policy
   Who may enter which scores is per-competition configuration (D10): the
   organiser can always enter, the default keeps capture with the organisers,
@@ -58,4 +59,29 @@ Feature: Capture policy
     When Tama opens a reflight entry for their own competitor in round 1, group 1
     And Tama opens flight 1 on their own entry
     And Tama captures flightTime of 380 seconds on their own entry
+    Then the capture is accepted
+
+  # ss_auth_test_coverage_gaps WI-4 — the workflow half of NFR-4: captures
+  # arrive when the round they belong to is no longer the one being flown,
+  # and nothing in the pipeline or the domain cares. The Background draws two
+  # rounds (one DrawPhase per competition), so "the round now being flown" is
+  # round 2 once round 1 is closed — an earlier round than any future capture.
+
+  Scenario: A late capture for an earlier round is recorded
+    When Pete closes round 1
+    And Pete allow-lists Tama for capture
+    And Tama captures flightTime of 412 seconds on the entry
+    Then the capture is accepted
+
+  Scenario: A capture for an annulled task-round is recorded
+    When Pete annuls round 1
+    And Pete allow-lists Tama for capture
+    And Tama captures flightTime of 412 seconds on the entry
+    Then the capture is accepted
+
+  Scenario: A capture for a reopened task-round is recorded
+    When Pete closes round 1
+    And Pete reopens round 1
+    And Pete allow-lists Tama for capture
+    And Tama captures flightTime of 412 seconds on the entry
     Then the capture is accepted

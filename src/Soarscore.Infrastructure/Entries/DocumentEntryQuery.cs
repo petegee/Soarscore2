@@ -8,7 +8,7 @@
 // Those three properties are strong-typed ids (readonly record struct
 // wrapping Guid) serialised as a JSON object ({"value": "..."}) like any
 // other record — no custom JsonConverter narrows them to a bare scalar
-// (SoarscoreEventJson.cs only special-cases decimal/enum/NumberOrParam/
+// (EventJson.cs only special-cases decimal/enum/NumberOrParam/
 // FlagOrParam). Marten's strong-typed-identifier LINQ support duck-types any
 // `...Id`-suffixed type it sees in a `Where` and maps the whole property
 // straight onto a `uuid` SQL parameter, assuming bare-scalar storage; against
@@ -22,8 +22,8 @@
 // of how deep the access goes. Loading every row for the whole store and
 // filtering here in plain C# sidesteps the mismatch entirely, and is a
 // legitimate trade at this project's scale — a competition's entire
-// entry_index is at most a few hundred rows (≤20 pilots, ≤8 rounds/day,
-// docs/non-functional-requirements.md's Key constraints).
+// entry_index is at most about a thousand rows (≤65 pilots, ≤16 rounds,
+// AGENTS.md's Key constraints).
 //
 // That finding is about the *store* underneath, which is still Marten, not
 // about this adapter's types: the LINQ provider behind Query<T>() is the

@@ -1,4 +1,5 @@
 {
+  "ArrangeTrailingCommaInMultilineLists|tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs": 1,
   "MA0041|tests/Soarscore.Application.Tests/Common/People/TestDoubles.cs": 1,
   "MA0051|src/Soarscore.Api/Commands/Commands.cs": 1,
   "MA0051|src/Soarscore.Api/Composition.cs": 1,
@@ -15,5 +16,6 @@
   "MA0051|src/Soarscore.Domain/Scoring/TeamClassification.cs": 1,
   "MA0051|src/Soarscore.Infrastructure/FisherConfig.cs": 1,
   "MA0051|src/Soarscore.Infrastructure/MartenConfig.cs": 1,
-  "MA0154|tests/Soarscore.Domain.Tests/IdRoundTripPropertyTests.cs": 1
+  "MA0154|tests/Soarscore.Domain.Tests/IdRoundTripPropertyTests.cs": 1,
+  "RedundantNameQualifier|tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs": 1
 }

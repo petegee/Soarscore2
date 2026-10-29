@@ -166,6 +166,6 @@ separation in the draw, and multi-leg timing (two timing windows per flight).
 Per house rules none of these enter the glossary without explicit approval; if wanted, they
 belong as backlog story stubs first.
 
-Also noted: CLAUDE.md records that no legacy data needs preserving or migrating, so this
+Also noted: AGENTS.md records that no legacy data needs preserving or migrating, so this
 analysis is design validation only. Should a Gliderscore importer ever be wanted, it is a
 natural backlog story — including resolution of the `NormalisedScore` question above first.

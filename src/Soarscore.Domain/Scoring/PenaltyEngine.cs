@@ -4,6 +4,8 @@
 // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2.
 // per-attempt exclusion groups per
 // kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md (WI-4, WI-5).
+// Declaration-order tie-break among equal contributions per D1:
+// kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md.
 //
 // Applies penalties at both pipeline stages, with exclusion-group semantics and
 // accrual. The stage follows the RECORDED SCOPE of each penalty record (D1):
@@ -91,7 +93,8 @@ public static class PenaltyEngine
         if (contributions.Count == 0)
             return new RawPenaltyApplication(result, Disqualified: false);
 
-        var surviving = ResolveExclusion(flightSequenceContributions);
+        var declarationOrder = BuildDeclarationOrder(definitions);
+        var surviving = ResolveExclusion(flightSequenceContributions, declarationOrder);
 
         // D-B3: the Disqualify accrual must be known BEFORE the Zero* scan so
         // the early-out below can carry the flag — a Zero* + Disqualify
@@ -167,7 +170,8 @@ public static class PenaltyEngine
             return new PenaltyApplication(Deduction: 0m, Disqualified: false);
 
         // Exclusion-group suppression (single-pass, per flight sequence).
-        var surviving = ResolveExclusion(flightSequenceContributions);
+        var declarationOrder = BuildDeclarationOrder(definitions);
+        var surviving = ResolveExclusion(flightSequenceContributions, declarationOrder);
 
         // Sum the surviving per-sequence contributions — a definition suppressed
         // on one attempt is not charged for it.
@@ -259,6 +263,19 @@ public static class PenaltyEngine
                 }
             }
 
+            // MaxDeduction cap (D1 of rem_f3f-penalty-cap-exceeds-1000.md — per
+            // flight attempt): clamp this definition's per-attempt accrued total
+            // to the ceiling BEFORE exclusion resolution (D3 — a per-definition
+            // cap can reorder the group winner). The per-definition total
+            // (defInfo) is deliberately NOT clamped: the cap bounds each
+            // attempt's contribution, not the across-attempt sum, and nothing
+            // consumes that value (the Zero* scan reads keys, Disqualify reads
+            // HasDisqualify only).
+            if (def.MaxDeduction is { } maxDeduction)
+            {
+                fsAccrual.TotalDeduction = Math.Min(fsAccrual.TotalDeduction, maxDeduction);
+            }
+
             flightSequenceContributions[(def, flightSequence)] = fsAccrual;
         }
 
@@ -271,12 +288,19 @@ public static class PenaltyEngine
     /// FlightSequence (including null for Entry-scoped — its own evaluation
     /// scope, never mixed with a flight attempt's), compute per-group winners
     /// from that scope's contributions, then a (definition, sequence) pair
-    /// survives only if its definition is the max winner in EVERY exclusion
+    /// survives only if its definition is the group winner in EVERY exclusion
     /// group it belongs to for that sequence. A definition suppressed on one
-    /// attempt still applies on another where it wins.
+    /// attempt still applies on another where it wins. Within one scope, ties
+    /// on contribution are broken by declaration order — the earlier-declared
+    /// definition wins and the rest are suppressed (D1: equal-penalties).
     /// </summary>
+    /// <param name="flightSequenceContributions">Accrued per-sequence
+    /// contributions keyed by (definition, flight sequence).</param>
+    /// <param name="declarationOrder">Map from definition to declaration
+    /// order index; lower index wins ties.</param>
     internal static HashSet<(PenaltyDefinition Def, int? FlightSequence)> ResolveExclusion(
-        Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual> flightSequenceContributions)
+        Dictionary<(PenaltyDefinition Def, int? FlightSequence), FlightSequenceAccrual> flightSequenceContributions,
+        Dictionary<PenaltyDefinition, int> declarationOrder)
     {
         // Group contributions by FlightSequence (null = Entry-scoped evaluation scope)
         var byFlightSequence = flightSequenceContributions
@@ -322,11 +346,23 @@ public static class PenaltyEngine
                 }
             }
 
-            // For each group, find the max contribution for this scope.
-            var groupMax = groups.ToDictionary(g => g.Key, g => g.Value.Max(x => x.Contribution));
+            // For each group, find the max contribution and choose the winner
+            // among ties using declaration order (earlier-declared wins).
+            // Exactly one definition survives per group — the tie-break from
+            // kanban/completed/rem_equal-penalties-in-an-exclusion-group-both-deducted.md.
+            var groupWinner = new Dictionary<string, PenaltyDefinition>();
+            foreach (var (name, list) in groups)
+            {
+                var max = list.Max(x => x.Contribution);
+                var winner = list
+                    .Where(x => x.Contribution == max)
+                    .OrderBy(x => declarationOrder.GetValueOrDefault(x.Def, int.MaxValue))
+                    .First().Def;
+                groupWinner[name] = winner;
+            }
 
             // A definition survives for this scope only if, in EVERY group it
-            // belongs to, its contribution is the max for that group. Definitions
+            // belongs to, it is the chosen winner for that group. Definitions
             // not in any exclusion group (or with no contribution here) survive
             // unconditionally.
             foreach (var (def, info) in contributions)
@@ -337,7 +373,7 @@ public static class PenaltyEngine
                     continue;
                 }
 
-                if (def.ExclusionGroups.All(groupName => info.TotalDeduction == groupMax[groupName]))
+                if (def.ExclusionGroups.All(groupName => groupWinner[groupName].Equals(def)))
                 {
                     surviving.Add((def, scope.Key));
                 }
@@ -348,6 +384,23 @@ public static class PenaltyEngine
     }
 
     // --------------------------------------------------------- private
+
+    /// <summary>
+    /// Map each penalty definition to its declaration-order index. Lower
+    /// index = declared earlier; used to break ties when two definitions
+    /// contribute equally in an exclusion group (D1: equal-penalties
+    /// tie-break).
+    /// </summary>
+    private static Dictionary<PenaltyDefinition, int> BuildDeclarationOrder(
+        ImmutableArray<PenaltyDefinition> definitions)
+    {
+        var order = new Dictionary<PenaltyDefinition, int>();
+        for (var i = 0; i < definitions.Length; i++)
+        {
+            order[definitions[i]] = i;
+        }
+        return order;
+    }
 
     private static Dictionary<string, PenaltyDefinition> BuildDefinitionLookup(
         ImmutableArray<PenaltyDefinition> definitions)

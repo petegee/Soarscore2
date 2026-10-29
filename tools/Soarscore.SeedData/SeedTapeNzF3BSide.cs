@@ -45,7 +45,7 @@ internal static class SeedTapeNzF3BSide
 {
     // F3B.2.3 d read backwards — cf. SeedF3B.LandingRows, the same fifteen
     // boundaries. One rulebook table, one scale: transcribing the fused
-    // GliderScore table instead would re-enact the F22/F24 failure shape
+    // GliderScore table instead would re-enact the drifting-copy failure shape
     // (SeedF3J.cs:36-41) this catalogue exists to avoid.
     // The off-tape reading is a single literal: the builder's OffTape() and the
     // stored OffTapeReading below must agree, so both name this const.

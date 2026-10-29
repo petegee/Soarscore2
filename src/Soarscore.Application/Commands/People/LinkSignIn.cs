@@ -220,7 +220,7 @@ public sealed class LinkSignInHandler(
                 "The verified email matches a person that already has a linked sign-in — automatic linking would merge accounts. Ask an organiser to link this identity explicitly.");
         }
 
-        var link = folded.LinkIdentity(provider!, subject!, clock.UtcNow);
+        var link = folded.LinkIdentity(provider, subject, clock.UtcNow);
         if (link.IsFailure)
         {
             return Result<LinkSignInResult>.Failure(link.Code!, link.Message!, link.Defects);
@@ -261,7 +261,7 @@ public sealed class LinkSignInHandler(
         }
 
         var person = Person.Apply(null, registered.Value);
-        var link = person.LinkIdentity(currentUser.Provider!, currentUser.Subject!, clock.UtcNow);
+        var link = person.LinkIdentity(currentUser.Provider, currentUser.Subject, clock.UtcNow);
         if (link.IsFailure)
         {
             return Result<LinkSignInResult>.Failure(link.Code!, link.Message!, link.Defects);

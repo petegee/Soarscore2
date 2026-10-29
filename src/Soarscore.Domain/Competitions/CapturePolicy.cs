@@ -3,7 +3,7 @@
 // scores for ONE competition — organisers only, any registered person, the
 // competition's own competitors, a competitor's own entry only, or an
 // explicit allow-list of people (organisers always pass at evaluation).
-// Competition-level configuration, never class data (CLAUDE.md's core
+// Competition-level configuration, never class data (AGENTS.md's core
 // architectural law): the core interprets the policy generically, never
 // branching on who is acting beyond applying it — D10's ordered evaluation is
 // the Application layer's concern, not this model's.

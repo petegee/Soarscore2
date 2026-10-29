@@ -42,7 +42,7 @@ internal static class SeedF3K
             WinnerScore = 1000,
             Round = new(RoundingMode.HalfUp, 0.1m),                            // F3K.9.1
         },
-        // Two class-wide flight voids (F17). They zero this flight's contribution
+        // Two class-wide flight voids. They zero this flight's contribution
         // WITHOUT deselecting it, which is what F3K.11.1 needs: a late-landing
         // last flight must score zero, not promote its predecessor. Every task
         // below inherits this through `like`.
@@ -78,12 +78,12 @@ internal static class SeedF3K
             MaxLaunches = NumberOrParam.Param("launches.C"),
         },
         // The launch-signal void is a third condition here, not a score-term
-        // wrapper (F17): with `flights all` a wrapper would have to be repeated on
+        // wrapper: with `flights all` a wrapper would have to be repeated on
         // every term, and this task's landing window is its own (3:03-3:33 per
         // attempt) rather than the general 30 s one. F3K.9.3's cascade — a model
         // still airborne during the 60 s preparation time zeroes the NEXT attempt
         // — is recorded by the timekeeper as the next attempt's landedWithinWindow
-        // flag; the notation sees one flight at a time.
+        // flag; a score term sees one flight at a time.
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3 3:03-3:33 window for Task C
             Predicate.Is("launchedInWorkingTime", true),                               // F3K.7
@@ -137,7 +137,7 @@ internal static class SeedF3K
     };
 
     // No cap on the term: the assigned target IS the cap. `rankBy flightTime`
-    // (F16) is load-bearing and is the ONE place in the corpus that needs it —
+    // is load-bearing and is the ONE place in the corpus that needs it —
     // F3K.11.8 assigns targets to the four longest FLIGHTS, and no flight has a
     // score until a target has been assigned, so the default ranking (by score) is
     // circular here. Task E above is the exact opposite and must NOT have it;
@@ -233,8 +233,8 @@ internal static class SeedF3K
         FinalRanking = FinalRankingKind.LastPhaseReplaces,                     // F3K.10 "fly-off replaces preliminary scores for its participants"
 
         // The rules offer the organiser a choice at each of these points and state
-        // the permitted values, so each carries `allowed` (F8). A parameter with no
-        // default is one the rules leave open entirely (F12).
+        // the permitted values, so each carries `allowed`. A parameter with no
+        // default is one the rules leave open entirely.
         Parameters =
         [
             Params.Number("workingTime.A", "s", 600, [420, 600], ParameterBindingPoint.PerRound,
@@ -263,7 +263,7 @@ internal static class SeedF3K
                 description: "Pilots promoted to the fly-off (F3K.9.1 — number not fixed by the rules; CD decides)."),                                                           // F3K.9.1 size not fixed by the rules
             Params.Flag("carryPenalties",
                 label: "Carry penalties to fly-off",
-                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                                         // F3K states nothing (F12)
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                                         // F3K states nothing
         ],
 
         Reflight = new()
@@ -288,7 +288,7 @@ internal static class SeedF3K
 
             // F3K.4.3 "each flight attempt may only incur a single penalty … only
             // the highest penalty will be applied" — one exclusion group, largest
-            // wins (F20). All four effects are deductions, which is what the group
+            // wins. All four effects are deductions, which is what the group
             // requires (check 16).
             Excluded("safetyAreaObjectContact", 100),                           // F3K.4.3 1) an object, including the ground, inside the safety area
             Excluded("safetyAreaPersonContact", 300),                           // F3K.4.3 2) airborne contact with a person inside the safety area
@@ -378,13 +378,13 @@ internal static class SeedF3K
                     TopN = NumberOrParam.Param("flyoffSize"),
                     MinGroupSize = 5,
                     MaxGroupSize = null,                                        // `..unlimited`
-                    CarryPenalties = FlagOrParam.Param("carryPenalties"),       // F3K.9.1; F3K states nothing about carry-over (F12)
+                    CarryPenalties = FlagOrParam.Param("carryPenalties"),       // F3K.9.1; F3K states nothing about carry-over
                 },
                 Rounds = new()
                 {
                     Kind = CompositionKind.ChooseFromCatalogue,
                     TasksPerRound = 1,
-                    MaxRounds = 6,                                              // F3K.10.3 "at least three (3) rounds with a maximum of six (6)" (F21)
+                    MaxRounds = 6,                                              // F3K.10.3 "at least three (3) rounds with a maximum of six (6)"
                 },
                 Validity = new() { MinRounds = 3 },                             // F3K.10.3
                 // no drop: F3K.10's discard applies to the preliminary aggregate

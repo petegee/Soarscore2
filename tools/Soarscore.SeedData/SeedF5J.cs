@@ -39,7 +39,7 @@ internal static class SeedF5J
         Metric.Number("startHeight", "m", RoundingMode.Truncate, 1),                // 5.5.11.12 d truncated to the nearest metre
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.11.12 h — the rules state no capture precision, and a
                                                                                 //   MetricDefinition precision is not coverable by a Parameter
-                                                                                //   (F12 residual). Chosen, not cited.
+                                                                                //   — chosen, not cited.
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1,
             whenNotRecorded: 0),                                               // 5.5.11.12 g, k — seconds past working time are what the
                                                                                 //   timekeeper records; a flight landing within time has none
@@ -50,11 +50,11 @@ internal static class SeedF5J
                                                                                  //   f5j-christchurch-parallel-run-witness.md; cf. SeedF5jNdc.cs:57)
     ];
 
-    // The two scoring tables of 5.5.11.12, declared once and used by both phases
-    // (notation §7.1). One rulebook clause, one table: the fly-off scores against
+    // The two scoring tables of 5.5.11.12, declared once and used by both phases.
+    // One rulebook clause, one table: the fly-off scores against
     // the same start-height bands and the same landing table as the preliminary,
     // and only the working time and the flight-points cap differ. Written out in
-    // each phase they were a hand-maintained duplicate — the F22/F24 failure
+    // each phase they were a hand-maintained duplicate — the drifting-copy failure
     // shape, where a drifted row still adopts, still runs and still produces a
     // plausible number.
 
@@ -97,9 +97,9 @@ internal static class SeedF5J
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,
-            WinnerScore = 1000,                                                // 5.5.11.12 m states no rounding precision, so none is applied (F12)
+            WinnerScore = 1000,                                                // 5.5.11.12 m states no rounding precision, so none is applied
         },
-        // Both conditions zero THE FLIGHT, not one term (F17). Written as term
+        // Both conditions zero THE FLIGHT, not one term. Written as term
         // wrappers they had to be repeated on all three, and the start-height
         // deduction below is negative — so a long overfly scored 0 flight points,
         // 0 landing bonus and a NEGATIVE height deduction, where 5.5.11.12 g says
@@ -177,8 +177,7 @@ internal static class SeedF5J
                 label: "Fly-off max group",
                 description: "Maximum fly-off group size — 14; the CD may set a lower maximum (5.5.11.8)."),                     // 5.5.11.8 max 14; the CD may set a lower maximum
 
-            // NOT an F12 residual, and it was written as one until the ADR-0002
-            // §6 review. 5.5.11.13 d states the number: "A minimum of three (3)
+            // Cited, not chosen. 5.5.11.13 d states the number: "A minimum of three (3)
             // or maximum of four (4) fly-off rounds should be flown. Exceptionally
             // the CD may reduce to two (2) in the case of bad weather or poor
             // visibility." So the default is 3 and the CD's exceptional reduction
@@ -279,7 +278,7 @@ internal static class SeedF5J
                     MaxGroupSize = NumberOrParam.Param("flyoffMaxGroup"),
                     CarryPenalties = false,                                     // 5.5.11.12 n — F5J is the one class that STATES it
                 },
-                Validity = new() { MinRounds = NumberOrParam.Param("flyoffMinRounds") },  // not stated for F5J (F12)
+                Validity = new() { MinRounds = NumberOrParam.Param("flyoffMinRounds") },  // not stated for F5J
                 // no drop: 5.5.11.13's discard applies to the qualifying aggregate
                 // Tie-breaks: 5.5.11.13 h — the competitor's position in the
                 //   ranking of the qualifying rounds. SourcePhaseOrdinal 1 is the

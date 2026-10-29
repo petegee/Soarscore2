@@ -9,6 +9,7 @@
 // Uniqueness across people stays with the store's unique index (WI-8), as
 // with every IdentityLinked append.
 
+using System.Diagnostics.CodeAnalysis;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.People;
 using Soarscore.Domain;
@@ -30,7 +31,13 @@ public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock, IC
         }
 
         var (person, version) = loaded.Value;
-        var decision = person.LinkIdentity(command.Provider, command.Subject, clock.UtcNow);
+
+        // The bind path stores the same lowercase provider key the sign-in
+        // path resolves with
+        // (HttpCurrentUser) — a case variant must land on the first bind's
+        // unique-index key, not open a second, unresolvable row. The decide
+        // normalises too; this is the boundary normalisation.
+        var decision = person.LinkIdentity(NormaliseProvider(command.Provider), command.Subject, clock.UtcNow);
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);
@@ -42,4 +49,13 @@ public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock, IC
             ? Result<PersonId>.Failure(append.Code!, append.Message!, append.Defects)
             : Result<PersonId>.Success(command.PersonRef);
     }
+
+    // CA1308 is deliberate: identity links are stored and resolved as exact
+    // lowercase strings on BOTH sides (HttpCurrentUser lower-cases the
+    // provider part of a sub before resolving; the seeder writes
+    // "mock|<slug>" lowercase). Uppercasing would break matching; no security
+    // decision rests on casing.
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching.")]
+    private static string NormaliseProvider(string provider) => provider.ToLowerInvariant();
 }

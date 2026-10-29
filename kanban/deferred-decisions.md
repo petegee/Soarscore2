@@ -241,8 +241,8 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   new vocabulary; invent none speculatively. Reopen only when such a task
   actually needs a timing-aware predicate.
 
-- **The `.class` notation parser** (`docs/competition-class-notation.md` is a writing
-  notation, not an input format) and **class-definition drift detection** — both settled
+- **The `.class` notation parser** (the writing notation, withdrawn 2026-10-29, was
+  never an input format) and **class-definition drift detection** — both settled
   out of scope.
 
 - **No fly-offs and no tie-breaking in the NZ NDC pipelines.** **Decided
@@ -478,8 +478,8 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   fans out over the existing `RegisterCompetitor`.** **Decided 2026-10-17**
   (`kanban/completed/pilot-groups.md`, WI-9). One person, one command, with
   its own existence + duplicate checks intact: a bulk command would duplicate
-  that enforcement surface for one fewer round trip, at club scale (≤ 20
-  pilots) a handful of local requests. Reopen deliberately as
+  that enforcement surface for one fewer round trip, at club scale (≤ 65
+  pilots) tens of local requests. Reopen deliberately as
   `kanban/backlog/bulk-register-from-group.md` (which carries the
   all-or-nothing-vs-per-person design question) only if organisers feel the
   pain — never as a silent scope increase on the pilot-groups thread.
@@ -502,7 +502,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   It could not have been otherwise: deriving flight validity in the core system by
   comparing `LaunchAt` against the working-time window is exactly the class-specific
   leak `TimeWindow`'s doc comment (`src/Soarscore.Domain/Entries/Entry.cs:32-45`) and
-  CLAUDE.md's core architectural law forbid — the class model owns it as data, via
+  AGENTS.md's core architectural law forbid — the class model owns it as data, via
   `TaskDefinition.FlightValidWhen`. So the scoring-relevant fact about a launch is a
   `Measurement`, corrected by `MeasurementAmended` like any other, and a mistyped
   `LaunchAt` has no scoring consequence now or later.
@@ -518,7 +518,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   way a `Measurement` is (an amendment would have to rewrite history rather than append
   beside it, since the label *is* the address measurements are filed under). Today's
   remedy for a mislabel is annulling the Entry and starting a fresh one — a CD act,
-  proportionate to how rarely a scorer mislabels a launch at club scale (≤ 20 pilots,
+  proportionate to how rarely a scorer mislabels a launch at club scale (≤ 65 pilots,
   scorecard in hand). Reopen only if CDs hit it in practice.
 
 ## Annulments and penalties
@@ -651,3 +651,13 @@ Kept briefly, because the reasoning still binds the code that resulted.
   auditable and the effective value is reconstructible — and seeding would silently
   defeat `RulesAmended`'s retroactive intent. Shipped as WI-2 of
   `kanban/completed/bind-parameter-steel-thread-plan.md`.
+- **Class-agnosticism enforcement is a text scan.** **Decided 2026-10-28**
+  (`kanban/completed/rem_scoring-test-coverage-gaps.md`, WI-3). The guard in
+  `tests/Soarscore.Architecture.Tests/ClassAgnosticismTests.cs` greps `src/`
+  for class-specific tokens caselessly — `f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5` — rather than asking the compiler. A token list is finite by
+  nature: a future class (or a class-named comment) outside the list would pass
+  silently. A stricter check (for example, refusing any `F\d` or `Nz`-prefixed
+  identifier in `src/`) produces false positives from legitimate words (`f3`
+  appears in hex-like contexts, `Nz` in "Nzmaa" glossary prose) — the
+  scan-plus-seed-rationale pair is the settled trade-off. Reopen if a new class
+  lands and the scan misses it.

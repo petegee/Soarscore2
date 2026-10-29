@@ -16,7 +16,7 @@ namespace Soarscore.Domain.Tests;
 /// rounded value, the reason, the by and the clock's instant. Mirrors
 /// CaptureMeasurementDecideTests.cs: amendment is the correcting counterpart of
 /// capture, and the two defect sets together make the capture/amend pair total.</para>
-/// <para>Home to property tests P1–P4 (this WI, named during planning per CLAUDE.md's
+/// <para>Home to property tests P1–P4 (this WI, named during planning per AGENTS.md's
 /// testing approach). All four assert that the capture and amend write paths
 /// agree, which is exactly where a second fold can silently diverge from the
 /// first.</para>

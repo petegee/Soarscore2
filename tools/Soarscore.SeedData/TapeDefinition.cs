@@ -77,7 +77,7 @@ internal sealed record TapeDefinition
 }
 
 /// <summary>
-/// The notation's scale block for tapes. Marks ascend; the close names the
+/// A tape's scale. Marks ascend; the close names the
 /// beyond-the-tape reading or states there is none. Mirrors <see cref="Rows"/>.
 /// </summary>
 internal sealed class TapeMarks

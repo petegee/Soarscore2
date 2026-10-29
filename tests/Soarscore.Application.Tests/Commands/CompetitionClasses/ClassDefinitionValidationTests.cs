@@ -788,8 +788,7 @@ public class ClassDefinitionValidationTests
     [Fact]
     public void Check25_single_flight_without_a_launch_limit_is_rejected()
     {
-        // Absent MaxLaunches means unlimited launches (notation §5 §7
-        // default), which contradicts a selection that scores one flight.
+        // Absent MaxLaunches means unlimited launches, which contradicts a selection that scores one flight.
         var definition = Minimal();
         var task = definition.Phases[0].Tasks[0] with
         {
@@ -873,6 +872,98 @@ public class ClassDefinitionValidationTests
         definition = WithSingleTask(definition, task);
 
         ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
+    }
+
+    // Check 26 (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md#wi-4):
+    // a populated maxDeduction must be strictly positive — zero or negative is a
+    // dead cap the engine would clamp every deduction to (the check-19/check-20
+    // precedent). Absent (null) is the no-cap default needing nothing.
+
+    [Fact]
+    public void Check26_zero_max_deduction_is_rejected()
+    {
+        var definition = Minimal() with
+        {
+            Penalties =
+            [
+                new PenaltyDefinition
+                {
+                    InfractionType = "test",
+                    Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
+                    MaxDeduction = 0m,
+                },
+            ],
+        };
+
+        var defects = ClassDefinitionValidation.Validate(definition);
+
+        var defect = defects.Should().ContainSingle().Which;
+        defect.Code.Should().Be("class-definition.check-26.max-deduction-not-positive");
+        defect.Path.Should().Be("$.penalties[0].maxDeduction");
+    }
+
+    [Fact]
+    public void Check26_negative_max_deduction_is_rejected()
+    {
+        var definition = Minimal() with
+        {
+            Penalties =
+            [
+                new PenaltyDefinition
+                {
+                    InfractionType = "test",
+                    Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
+                    MaxDeduction = -500m,
+                },
+            ],
+        };
+
+        var defects = ClassDefinitionValidation.Validate(definition);
+
+        var defect = defects.Should().ContainSingle().Which;
+        defect.Code.Should().Be("class-definition.check-26.max-deduction-not-positive");
+        defect.Path.Should().Be("$.penalties[0].maxDeduction");
+    }
+
+    [Fact]
+    public void Check26_populated_positive_max_deduction_produces_no_defects()
+    {
+        var definition = Minimal() with
+        {
+            Penalties =
+            [
+                new PenaltyDefinition
+                {
+                    InfractionType = "test",
+                    Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
+                    MaxDeduction = 1000m,
+                },
+            ],
+        };
+
+        var defects = ClassDefinitionValidation.Validate(definition);
+
+        defects.Should().NotContain(d => d.Code.StartsWith("class-definition.check-26"));
+    }
+
+    [Fact]
+    public void Check26_absent_max_deduction_produces_no_defects()
+    {
+        var definition = Minimal() with
+        {
+            Penalties =
+            [
+                new PenaltyDefinition
+                {
+                    InfractionType = "test",
+                    Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100)],
+                },
+            ],
+        };
+
+        var defects = ClassDefinitionValidation.Validate(definition);
+
+        defects.Should().NotContain(d => d.Code.StartsWith("class-definition.check-26"));
     }
 
 }

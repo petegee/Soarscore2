@@ -28,9 +28,10 @@
 // kanban/completed/multi-backend-deployment.md WI-7: which store backs the
 // run is now chosen by the SOARSCORE_TEST_STORE environment variable —
 // `postgres` (the default, so an existing invocation behaves exactly as before)
-// or `sqlite`. CLAUDE.md's testing approach says the BDD suite is what covers a
-// real user-facing workflow end to end, so a support claim for a backend that
-// has not run these scenarios is unbacked; CI runs the suite once per store.
+// or `sqlite`. AGENTS.md's rule that a backend is proven by the BDD suite
+// passing on it says the BDD suite is what covers a real user-facing workflow
+// end to end, so a support claim for a backend that has not run these scenarios
+// is unbacked; CI runs the suite once per store.
 //
 // This is a per-RUN switch, not a per-class one, and that is forced rather than
 // chosen: everything here hangs off Reqnroll's [BeforeTestRun], which fires once
@@ -171,6 +172,22 @@ public static class AcceptanceFixture
         // WebApplicationBuilder's default configuration before the factory
         // builds the host.
         Environment.SetEnvironmentVariable("Soarscore__SeedCorpusDirectory", FindSeedJsonDirectory());
+
+        // Hermeticity against process-wide environment pollution from
+        // AuthAcceptanceFixture: it pins Soarscore__Auth__Mode=mock whenever
+        // it initializes (AuthApi, the [Fact] suites), and an assembly-level
+        // init that runs before this fixture's BeforeTestRun would leave those
+        // variables set while the factory below builds the host — the Api
+        // would then boot with the auth pipeline active and every
+        // unauthenticated call would 401 before any handler refusal could
+        // fire. This suite's host must always run the none mode (the checked-in
+        // appsettings.json value), so the mode is pinned here, before Factory
+        // builds its host — the same WebApplicationBuilder-defaults read the
+        // three variables above rely on. Auth-affected suites (AuthApi,
+        // AuthAcceptanceFixture) set their own variables after their own
+        // fixtures initialize, so the pin must not order those runs first;
+        // this suite's BeforeTestRun only runs when this suite's tests run.
+        Environment.SetEnvironmentVariable("Soarscore__Auth__Mode", "none");
 
         // Host hermeticity (CorsPreflightSmokeTests' precedent): boot in the
         // Testing environment, never Development, so a machine-local

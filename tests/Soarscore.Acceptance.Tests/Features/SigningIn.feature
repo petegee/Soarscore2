@@ -1,3 +1,4 @@
+@auth-serial
 Feature: Signing in
   A first sign-in is how a caller becomes a person in Soarscore (D5's
   get-or-create): identity link first, email second — but only onto a person
@@ -49,3 +50,18 @@ Feature: Signing in
   Scenario: An unverified email claim cannot sign in
     When a caller whose token email is not verified signs in
     Then the response is 403 refusing with auth.signIn.emailNotVerified
+
+  # ss_auth_test_coverage_gaps WI-6/WI-8 — the D5 arbiter end to end, and the
+  # provider-casing rule the bind side must match (I4). The concurrent
+  # scenario runs against the real store through the mock-mode factory: two
+  # simultaneous first sign-ins for one identity, the (Provider, Subject)
+  # unique index deciding, the bounded retry resolving the loser.
+
+  Scenario: A concurrent sign-in for the same identity resolves to one person
+    When two callers sign in at the same time through the same new identity
+    Then both sign-ins succeed and return the same person
+
+  Scenario: A provider case mismatch at bind time is rejected (Google-OAuth2 vs google-oauth2)
+    When Pete binds the identity provider Google-OAuth2 to a new person
+    And Pete binds the identity provider google-oauth2 with the same subject to another new person
+    Then the second bind is refused as a unique identity conflict

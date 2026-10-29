@@ -206,6 +206,107 @@ public class PhaseAggregatorPropertyTests
         });
     }
 
+    // ------------------------------------------------ WI-6 arbitrary bounds
+    // rem_scoring-test-coverage-gaps.md WI-6: the bounds above are stated over
+    // a 2–6 round generator with the task count hard-wired at two, so a mutant
+    // that only misbehaves on larger phases (or a phase with a single task, or
+    // five) survives them. These two properties state the SAME bounds over
+    // arbitrary round counts (2–20) and arbitrary tasks per round (1–5) — the
+    // invariants named in the story's Test plan:
+    //   PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_round_counts
+    //   PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_tasks_per_round
+    // The bounds are checked over non-negative scores (see the note on
+    // NonNegativeScoreValue above — a raw score is never negative in practice,
+    // and with negatives in the mix dropping the worst can legitimately raise
+    // the aggregate past the full sum).
+
+    [Fact]
+    public void PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_round_counts()
+    {
+        (from roundCount in Gen.Int[2, 20]
+         from dropCount in Gen.Int[1, roundCount - 1]
+         from scores in NonNegativeScoreValue.Array[roundCount]
+         select (roundCount, dropCount, scores))
+        .Sample(t =>
+        {
+            var rounds = Enumerable.Range(1, t.roundCount)
+                .Select(r => new RoundData(r,
+                    [new TaskRoundData(1, "A", TaskRoundState.Complete)]))
+                .ToImmutableArray();
+
+            var allScores = Enumerable.Range(1, t.roundCount)
+                .Select(r => new TaskRoundScore("A", r, 1, t.scores[r - 1]))
+                .ToDictionary(s => $"R{s.RoundOrdinal}", s => s);
+
+            var phase = MakePhase(new DropPolicy
+            {
+                Dimension = DropDimension.ByRound,
+                DropCount = t.dropCount,
+            });
+
+            var result = PhaseAggregator.Aggregate("Comp", phase, rounds, allScores);
+
+            var fullSum = t.scores.Sum();
+            var bestNMinusDrops = t.scores.OrderDescending().Take(t.roundCount - t.dropCount).Sum();
+
+            result.Aggregate.Should().BeLessThanOrEqualTo(fullSum);
+            result.Aggregate.Should().BeGreaterThanOrEqualTo(bestNMinusDrops);
+        });
+    }
+
+    [Fact]
+    public void PhaseAggregator_drop_worst_conservation_bounds_hold_for_arbitrary_tasks_per_round()
+    {
+        (from roundsPerTask in Gen.Int[2, 20]
+         from taskCount in Gen.Int[1, 5]
+         from dropCount in Gen.Int[1, roundsPerTask - 1]
+         from scores in NonNegativeScoreValue.Array[roundsPerTask * taskCount]
+         select (roundsPerTask, taskCount, dropCount, scores))
+        .Sample(t =>
+        {
+            // Task codes A..E, drawn in the phase's declared order; task round
+            // ordinals 1..taskCount, one per task per round.
+            var taskCodes = Enumerable.Range(0, t.taskCount)
+                .Select(i => ((char)('A' + i)).ToString())
+                .ToArray();
+
+            var rounds = Enumerable.Range(1, t.roundsPerTask)
+                .Select(r => new RoundData(r,
+                    [.. taskCodes.Select((code, i) => new TaskRoundData(i + 1, code, TaskRoundState.Complete))]))
+                .ToImmutableArray();
+
+            var allScores = new Dictionary<string, TaskRoundScore>();
+            foreach (var (code, taskIndex) in taskCodes.Select((code, i) => (code, i)))
+            {
+                for (var r = 1; r <= t.roundsPerTask; r++)
+                {
+                    allScores[$"{code}{r}"] = new TaskRoundScore(
+                        code, r, taskIndex + 1,
+                        t.scores[taskIndex * t.roundsPerTask + r - 1]);
+                }
+            }
+
+            var phase = MakePhase(new DropPolicy
+            {
+                Dimension = DropDimension.ByTask,
+                DropCount = t.dropCount,
+            });
+
+            var result = PhaseAggregator.Aggregate("Comp", phase, rounds, allScores);
+
+            var fullSum = t.scores.Sum();
+            var bestNMinusDrops = taskCodes.Sum(code =>
+                result.AllScores.Where(s => s.TaskCode == code)
+                    .Select(s => s.Score)
+                    .OrderDescending()
+                    .Take(t.roundsPerTask - t.dropCount)
+                    .Sum());
+
+            result.Aggregate.Should().BeLessThanOrEqualTo(fullSum);
+            result.Aggregate.Should().BeGreaterThanOrEqualTo(bestNMinusDrops);
+        });
+    }
+
     // ----------------------------------------------------------------- gate
 
     [Fact]
