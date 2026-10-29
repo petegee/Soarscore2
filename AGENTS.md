@@ -146,21 +146,25 @@ For example, not "WI-4 conflicts with NFR-4 — gate or not?" but:
 the lane folder *is* the status. Load the `kanban` skill before creating,
 moving, citing or completing a story. A story is worked through:
 
-- `/product-owner` — write or refine it (Test plan with named invariants).
-- `/start-story <story>` — move it to in-progress, Architect + Product Owner
-  audit, then contract → red tests by QA (locked) → green by the developer.
-- `/finish-story <story>` — Code Reviewer + QA + Product Owner gates in
-  parallel, every finding fixed or recorded, then to `completed/`.
+- `/product-owner` — write or refine it: Test plan with named invariants, and a
+  **track** that sets how much process it gets — **full** (domain behaviour:
+  test-first, red tests locked), **standard** (API, reads, wiring: tests
+  alongside the code), **tests-only** (coverage gaps: QA writes the tests).
+- `/start-story <story>` — move it to in-progress, one plan audit (full and
+  standard), then build as the track says; developers run a fast loop only.
+- `/finish-story <story>` — the full gate once, then the track's gates (code
+  reviewer, QA, or both), every finding fixed or recorded, then `completed/`.
 
 ## Skills and subagents
 
 | Persona | Skill | Subagent |
 |---|---|---|
-| Product Owner | `product-owner` | `product-owner` (audit / accept) |
-| Architect | `architect` | `architect` (audit / review) |
+| Product Owner | `product-owner` | `product-owner` (refine / audit on request) |
+| Architect | `architect` | `architect` (review on request) |
+| Architect + PO | both | `plan-auditor` (the /start-story audit) |
 | Developer | `developer` (+ `csharp-expert`, `csharp-refactoring`, `msbuild`) | `developer` (contract / green) |
-| QA | `qa` | `qa` (author / verify) |
-| Code Reviewer | `code-reviewer` | `code-reviewer` |
+| QA | `qa` | `qa` (author / tests-only / verify) |
+| Code Reviewer | `code-reviewer` | `code-reviewer` (review + acceptance) |
 | End User | `end-user` | `end-user` |
 | Rules official | `fai-rules` | — |
 

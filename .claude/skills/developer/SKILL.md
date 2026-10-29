@@ -49,15 +49,20 @@ the code.
   `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
   then the same with `postgres` (needs Docker).
 
-## Before you say "done"
+## Before you say "done" — the fast loop
+
+You run the fast loop; the slow checks (PostgreSQL storage tests, BDD on
+PostgreSQL, `build/check-inspections.sh`) run **once**, in `/finish-story`'s full
+gate, so do not run them here unless the brief asks.
 
 1. `dotnet build Soarscore.sln` — warnings are errors in practice.
-2. `dotnet test --solution Soarscore.sln` (fast loop may filter
-   `Category!=Storage`; the final run must not).
-3. `dotnet format Soarscore.sln --verify-no-changes`.
-4. `build/check-inspections.sh` (after a build) — the Rider-only inspections
-   the compiler never reports. Static analysis is a gate, not advice.
-5. `build/test-lock.sh check` on a test-first story.
+2. `dotnet test --solution Soarscore.sln --filter "Category!=Storage"`.
+3. BDD on SQLite: `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
+   (only when the story touches a workflow the BDD suite covers).
+4. `dotnet format Soarscore.sln --verify-no-changes`.
+5. `build/test-lock.sh check` on a full-track story.
+
+Report each command and its result, so nobody re-runs it to find out.
 
 ## Analyser and suppression discipline
 

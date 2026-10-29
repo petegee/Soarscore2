@@ -79,8 +79,9 @@ When refined (`product-owner` skill) it gains:
 
 ```markdown
 ## Decisions (owner, YYYY-MM-DD)
+**Track:** full | standard | tests-only — <why, one line>
+
 ## Test plan
-- **Test-first:** yes | no — <why>
 - **Invariants:** <named, one line each — what a CsCheck property must hold>
 - **Scenarios:** <Gherkin scenario titles, by feature file>
 ## Work items
@@ -88,5 +89,5 @@ When refined (`product-owner` skill) it gains:
 ## Acceptance criteria
 ```
 
-When started, `/start-story` adds `**Started:**` and, after the red phase,
-`**Red commit:** <sha>`.
+When started, `/start-story` adds `**Started:**` and, on a full-track story
+after the red phase, `**Red commit:** <sha>`.
