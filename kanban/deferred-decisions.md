@@ -241,8 +241,8 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   new vocabulary; invent none speculatively. Reopen only when such a task
   actually needs a timing-aware predicate.
 
-- **The `.class` notation parser** (`docs/competition-class-notation.md` is a writing
-  notation, not an input format) and **class-definition drift detection** — both settled
+- **The `.class` notation parser** (the writing notation, withdrawn 2026-10-29, was
+  never an input format) and **class-definition drift detection** — both settled
   out of scope.
 
 - **No fly-offs and no tie-breaking in the NZ NDC pipelines.** **Decided

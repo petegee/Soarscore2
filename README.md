@@ -184,8 +184,7 @@ makes one `Complete <story>` commit with each gate's verdict. Pushing is yours.
 - [`docs/soaring-domain-glossary.md`](docs/soaring-domain-glossary.md) — start
   here for domain concepts
 - [`docs/soaring-domain-class-diagram.md`](docs/soaring-domain-class-diagram.md)
-  and [`docs/competition-class-notation.md`](docs/competition-class-notation.md)
-  — the Competition Class model and how to write one by hand
+  — the Competition Class model
 - [`docs/high-level-architecture.md`](docs/high-level-architecture.md) —
   architecture principles
 - [`docs/aggregate-roots.md`](docs/aggregate-roots.md) — the aggregates

@@ -255,9 +255,8 @@ public static class FlightInterpreter
     // direction of travel (the sign of `adjusted`) multiplies the accumulated
     // rate × width. A band above the origin contributes +width × rate; a band
     // below it has its rate's sign flipped by the direction of travel, which is
-    // how the notation writes a bonus — "A negative rate over a negative
-    // portion is what makes a low launch a bonus"
-    // (docs/competition-class-notation.md, the `from <origin>` bullet). FAI F5K's
+    // how a class writes a bonus: a negative rate over a negative portion is
+    // what makes a low launch a bonus. FAI F5K's
     // Below(0, −0.5) is correct as written; NZ F5K NDC's below-origin bonus
     // bands carry the same negative-rate encoding (NZ.3.16.29 g).
     private static TermContribution EvaluatePiecewise(PiecewiseTerm term, IReadOnlyDictionary<string, MeasuredValue> metrics)

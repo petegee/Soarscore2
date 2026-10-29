@@ -155,8 +155,7 @@ into existence holding one that fails (`aggregate-roots.md` §3). The list below
 is the **complete inventory** of those checks and is maintained as one:
 **anything that introduces an adoption check adds a line here.** Each line is
 the check only. The rule citation and the reason the check exists stay where
-they are stated — in `competition-class-notation.md` and
-`soaring-domain-class-diagram.md`, next to the construct they guard — because
+they are stated — in `soaring-domain-class-diagram.md`, next to the construct they guard — because
 that reasoning is the valuable half and flattening it into a list would lose it.
 
 *References resolve.*

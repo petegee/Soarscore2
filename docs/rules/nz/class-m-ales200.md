@@ -94,8 +94,7 @@ landing score."
 > **Contrast with FAI F5J**, which is otherwise the closest class: F5J puts the
 > landing bonus *in the raw score* and normalises the sum
 > ([../f5j.md](../f5j.md) §3). Same landing table, opposite order, different
-> results. This is finding F24, and the worked example is in
-> `competition-class-notation.md` §12.
+> results.
 
 No normalised-score rounding precision is stated.
 

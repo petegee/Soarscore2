@@ -1573,11 +1573,18 @@ stage reads anything new from `AdoptedRules` for it.
   period zeroes the *next* attempt — is cross-flight, and the flight-local
   boundary above refuses it: the timekeeper records the next attempt's flag
   directly, so the system honours a judgement rather than deriving one.
-- **The notation is the model's test.** `docs/competition-class-notation.md`
-  defines a hand-writing notation for a class definition, and `tools/Soarscore.SeedData/`
-  holds seven FAI classes and three NZ national classes written in it. The
-  notation is deliberately isomorphic to this diagram — one keyword per model
-  element, no keyword that is not one — so anything a class cannot express is a
-  gap here, not there. Every change above came from writing them, and the last
-  four came from the three NZ classes, which is the point of keeping a corpus
-  the model was not designed against.
+- **The seed classes are the model's test.** `tools/Soarscore.SeedData/` writes
+  the FAI and NZ classes against this model, one construct per model element,
+  so anything a class cannot express is a gap here, not in the class. Every
+  change above came from writing them, and several came from the NZ classes —
+  the point of keeping a corpus the model was not designed against.
+- **No discipline vocabulary.** Grep the seed classes for `landing`, `height`,
+  `motor`, `lap`: every hit is a *metric name* or a comment, never a model
+  element. That is the core architectural law (`AGENTS.md`), mechanised, and it
+  holds across both rulebooks.
+- **One rule is knowingly not implemented.** `F3K.7` limits the sum of scored
+  flight times per task to `workingTime − scoredFlightCount` seconds, which binds
+  on Tasks D, G and I — a perfect Task G is 595 s, not 600 s. Writing it needs a
+  per-task cap whose value is arithmetic over a parameter and a selection count,
+  which the flight-local boundary and the no-arithmetic rule both refuse. The
+  one second per flight of slack is an accepted deviation, not an oversight.

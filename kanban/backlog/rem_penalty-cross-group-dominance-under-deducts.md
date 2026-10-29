@@ -149,9 +149,8 @@ fix. D4 is a standing guard.
 
 - **D3 — Documentation of the conjunctive semantics (only if Option A).** If
   the boundary is accepted, the conjunctive rule becomes a stated property of
-  exclusion groups: `docs/competition-class-notation.md` (exclusion-group
-  section) and `docs/soaring-domain-class-diagram.md` (PenaltyDefinition) gain
-  one sentence each stating that a definition survives only if it is the chosen
+  exclusion groups: `docs/soaring-domain-class-diagram.md` (PenaltyDefinition)
+  gains one sentence stating that a definition survives only if it is the chosen
   winner in *every* group it belongs to, and that a group left with no survivor
   deducts 0. Structural change and docs are one change (house rule 7); owner
   approval required before editing docs.
@@ -221,9 +220,9 @@ fix. D4 is a standing guard.
   rule cited in each test name or comment; add CD-4/CD-5 coverage and the
   `Classify` visibility (CD-1/CD-2 labels) in `PenaltyEnginePropertyTests.cs`.
   No engine change; no seed class change.
-- **WI-5** If Option A: reconcile docs (D3) — one sentence each in
-  `docs/competition-class-notation.md` and `docs/soaring-domain-class-diagram.md`
-  stating the conjunctive semantics. Owner approval required before editing docs
+- **WI-5** If Option A: reconcile docs (D3) — one sentence in
+  `docs/soaring-domain-class-diagram.md` (the notation doc was withdrawn
+  2026-10-29) stating the conjunctive semantics. Owner approval required before editing docs
   (house rules 4, 7); commit as one change with WI-4.
 - **WI-6** If Option B: do *not* implement here. Open a new backlog stub
   (`rem_penalty-cross-group-dominance-rule-change.md`) carrying D2's design

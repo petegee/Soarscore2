@@ -65,8 +65,7 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
   JSON into `json/`. They are the model's test: anything they cannot express is a
   gap in the model.
 - `docs/` — glossary, class diagram, `aggregate-roots.md`,
-  `high-level-architecture.md`, `competition-class-notation.md`,
-  `non-functional-requirements.md` (NFR-1 … NFR-4), `users.md`; `docs/ladr/`
+  `high-level-architecture.md`, `non-functional-requirements.md` (NFR-1 … NFR-4), `users.md`; `docs/ladr/`
   (LADR-0001 event store, -0002 class-definition representation, -0003 library
   choices, -0004 authentication); `docs/rules/` (FAI) and `docs/rules/nz/`
   (NZMAA — a separate rulebook, refs written `NZ.7.4(d)(iii)`; the FAI
