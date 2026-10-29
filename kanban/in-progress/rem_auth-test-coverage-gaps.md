@@ -344,7 +344,11 @@ documents for exactly this purpose. AC8's "two collection fixtures
   Any future feature that mutates the bootstrap organiser's shared data must
   join the marker or a collection fixture.
 
-## Finish-story gate (2026-10-29, branch tip 7821145, tree clean)
+## Finish-story gate (2026-10-29, story commits a9ef6ce + c1c2f55 on 7821145)
+
+Gate run once on the review-fixes tree (tip 7821145), findings fixed (two
+story-pointer comments in `src/`), then the full gate re-run on the final tree
+— the results below are the final tree's.
 
 ### Full gate
 
