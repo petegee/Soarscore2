@@ -90,7 +90,7 @@ public sealed partial class PenaltiesPerAttemptSteps
         Penalties = [.. F3KDefinition.Penalties, DualScope],
     };
 
-    // F3F.1.10 shapes (kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md):
+    // F3F.1.10 shapes (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md):
     // crossing PerOccurrence 100 with the 1000-point MaxDeduction cap, person
     // contact 1000, object contact 100 — two exclusion groups exactly as the F3F
     // seed declares them, flown on the F3K corpus's all-flights task so a
@@ -145,7 +145,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     // scenarios fly 170 s (below every task's per-flight cap, so raw == the sum
     // of flight times exactly); the penalty-cap fixture flies 400 s so its
     // deduction (1000/1100) stays observable below the C.19 zero-score floor
-    // (kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md Finding 2).
+    // (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md Finding 2).
     private decimal fixtureFlightTime = 170m;
 
     private CompetitionId competitionId;

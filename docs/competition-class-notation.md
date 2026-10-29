@@ -213,7 +213,7 @@ three facts and never all three; two groups write all three:
 
 `maxDeduction` sets `PenaltyDefinition.maxDeduction` — the ceiling on the
 definition's accrued deduction, bound **per flight attempt** (owner decision
-2026-10-28 on `kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md`; F3F.1.10
+2026-10-28 on `kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md`; F3F.1.10
 "only 1000 points will be deducted"). Absent — every other definition in the
 corpus — the deduction is uncapped. The engine clamps the definition's
 per-attempt accrued total to it *before* exclusion-group comparison, so a group

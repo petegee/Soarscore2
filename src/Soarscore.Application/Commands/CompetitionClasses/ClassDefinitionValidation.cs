@@ -501,7 +501,7 @@ public static class ClassDefinitionValidation
 
     /// <summary>
     /// Check 26 — a populated maxDeduction must be strictly positive
-    /// (kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md#wi-4). Zero or
+    /// (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md#wi-4). Zero or
     /// negative is a dead cap: the engine would clamp every deduction of the
     /// definition to it (the check-19/check-20 precedent for provably inert or
     /// self-contradictory declarations). Absent (null) is the no-cap default

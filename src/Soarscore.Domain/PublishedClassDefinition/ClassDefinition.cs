@@ -123,7 +123,7 @@ public sealed record PenaltyDefinition
     /// <summary>
     /// <para>OPTIONAL: the ceiling on this definition's accrued deduction, bound
     /// PER FLIGHT ATTEMPT (owner decision 2026-10-28 — D1 of
-    /// kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md; F3F.1.10 "only
+    /// kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md; F3F.1.10 "only
     /// 1000 points will be deducted"). Null (absent) = uncapped — every
     /// definition that omits it is unchanged, and a null is omitted from the
     /// canonical JSON (WhenWritingNull) so seed content hashes are unchanged.

@@ -875,7 +875,7 @@ public class ClassDefinitionValidationTests
         ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
     }
 
-    // Check 26 (kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md#wi-4):
+    // Check 26 (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md#wi-4):
     // a populated maxDeduction must be strictly positive — zero or negative is a
     // dead cap the engine would clamp every deduction to (the check-19/check-20
     // precedent). Absent (null) is the no-cap default needing nothing.

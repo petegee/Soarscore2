@@ -189,7 +189,7 @@ public class PenaltyEnginePropertyTests
     }
 
     // ================================= F3F.1.10 cap properties (CAP-1..CAP-7)
-    // kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md#wi-6.
+    // kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md#wi-6.
     // The cap binds PER FLIGHT ATTEMPT (owner decision 2026-10-28 — D1-B), so
     // every oracle below is stated per (definition, FlightSequence) contribution.
     // Red-phase notes: CAP-1/3/4/7 fail on the pre-cap engine for the missing

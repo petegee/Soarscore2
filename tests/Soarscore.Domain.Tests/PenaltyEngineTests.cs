@@ -570,7 +570,7 @@ public class PenaltyEngineTests
 
     // --------------------- F3F.1.10 cap (MaxDeduction)
     //
-    // kanban/in-progress/rem_f3f-penalty-cap-exceeds-1000.md. F3F.1.10: crossings
+    // kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md. F3F.1.10: crossings
     // "penalised by 100 points each"; person contact "1000 points"; "If there was
     // an additional penalty of 100 points because of crossing the safety plane
     // only 1000 points will be deducted." The cap binds PER FLIGHT ATTEMPT
