@@ -585,7 +585,7 @@ public class PenaltyEngineTests
 
     private static ImmutableArray<PenaltyDefinition> F3FShapedSafety() =>
     [
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "safetyPlaneCrossing",
             ExclusionGroups = ["safetyMax"],
@@ -593,13 +593,13 @@ public class PenaltyEngineTests
             MaxDeduction = 1000m,                                       // F3F.1.10 "only 1000 points will be deducted"
             Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m)],
         },
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "safetyAreaObjectContact",
             ExclusionGroups = ["contact"],
             Effects = [new PenaltyEffectSpec(PenaltyEffect.DeductPoints, 100m)],
         },
-        new PenaltyDefinition
+        new()
         {
             InfractionType = "safetyAreaPersonContact",
             ExclusionGroups = ["contact", "safetyMax"],

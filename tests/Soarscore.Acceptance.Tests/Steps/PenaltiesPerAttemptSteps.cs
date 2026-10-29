@@ -110,8 +110,8 @@ public sealed partial class PenaltiesPerAttemptSteps
             {
                 Tasks = [.. p.Tasks.Select(t =>
                     t.Code == "C"
-                        ? t with { Score = [Soarscore.SeedData.ScoreTerm.Rate("flightTime", 1)] }  // no per-flight cap — see above
-                        : t)]
+                        ? t with { Score = [SeedData.ScoreTerm.Rate("flightTime", 1)] }  // no per-flight cap — see above
+                        : t)],
             })],
         Penalties =
         [
@@ -196,7 +196,7 @@ public sealed partial class PenaltiesPerAttemptSteps
         this.publishedClassIsF5K = false;
     }
 
-    [Given(@"^a published class declaring F3F-shaped safety penalties with a 1000-point crossing cap$")]
+    [Given("^a published class declaring F3F-shaped safety penalties with a 1000-point crossing cap$")]
     public async Task GivenAPublishedClassDeclaringF3FShapedSafetyPenaltiesWithACrossingCap()
     {
         // 400 s per flight: raw 3 × 400 = 1200 keeps the 1000/1100-point

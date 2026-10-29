@@ -281,7 +281,7 @@ public class PenaltyEnginePropertyTests
             var (points, occurrences, perOccurrence) = t;
             var accrual = perOccurrence ? PenaltyAccrual.PerOccurrence : PenaltyAccrual.OncePerAttempt;
             var def = Capped("x", points, accrual, [], null);
-            ImmutableArray<RecordedPenalty> penalties = [.. Enumerable.Range(0, occurrences).Select(_ => Rec("x", (int?)null, 1))];
+            ImmutableArray<RecordedPenalty> penalties = [.. Enumerable.Range(0, occurrences).Select(_ => Rec("x", null, 1))];
 
             var expected = CappedContribution(points, occurrences, accrual, null);
 
@@ -316,8 +316,8 @@ public class PenaltyEnginePropertyTests
             var (pa, na, pb, nb, ca, cb) = t;
             var a = Capped("a", pa, PenaltyAccrual.PerOccurrence, ["g"], ca);   // declared first
             var b = Capped("b", pb, PenaltyAccrual.PerOccurrence, ["g"], cb);   // declared second
-            var penalties = Enumerable.Range(0, na).Select(_ => Rec("a", (int?)null, 1))
-                .Concat(Enumerable.Range(0, nb).Select(_ => Rec("b", (int?)null, 1)))
+            var penalties = Enumerable.Range(0, na).Select(_ => Rec("a", null, 1))
+                .Concat(Enumerable.Range(0, nb).Select(_ => Rec("b", null, 1)))
                 .ToImmutableArray();
 
             var cappedA = CappedContribution(pa, na, PenaltyAccrual.PerOccurrence, ca);
@@ -367,7 +367,7 @@ public class PenaltyEnginePropertyTests
             var (pa, na, pb, nb, ca, cb) = t;
             var a = Capped("a", pa, PenaltyAccrual.PerOccurrence, ["g"], ca);
             var b = Capped("b", pb, PenaltyAccrual.OncePerAttempt, ["g"], cb);
-            var penalties = new[] { Rec("a", (int?)null, na), Rec("b", (int?)null, nb) }.ToImmutableArray();
+            var penalties = new[] { Rec("a", null, na), Rec("b", null, nb) }.ToImmutableArray();
 
             var cappedA = CappedContribution(pa, na, PenaltyAccrual.PerOccurrence, ca);
             var cappedB = CappedContribution(pb, nb, PenaltyAccrual.OncePerAttempt, cb);
@@ -397,7 +397,7 @@ public class PenaltyEnginePropertyTests
          select (type, seq, count))
         .Array[0, 6]
         .Select(facts => facts
-            .Select(f => Rec(f.type, f.seq == 0 ? null : (int?)f.seq, f.count))
+            .Select(f => Rec(f.type, f.seq == 0 ? null : f.seq, f.count))
             .ToImmutableArray());
 
     /// <summary>
@@ -465,7 +465,7 @@ public class PenaltyEnginePropertyTests
             var (pa, na, ca, pb, nb, cb) = t;
             var a = Capped("ua", pa, PenaltyAccrual.PerOccurrence, [], ca);
             var b = Capped("ub", pb, PenaltyAccrual.OncePerAttempt, [], cb);
-            var penalties = new[] { Rec("ua", (int?)null, na), Rec("ub", (int?)null, nb) }.ToImmutableArray();
+            var penalties = new[] { Rec("ua", null, na), Rec("ub", null, nb) }.ToImmutableArray();
 
             // ua (PerOccurrence) charges pa per occurrence; ub (OncePerAttempt)
             // charges pb ONCE per attempt — the recorded count is the
@@ -513,7 +513,7 @@ public class PenaltyEnginePropertyTests
          select (type, count))
         .Array[0, 5]
         .Select(facts => facts
-            .Select(f => Rec(f.type, (int?)null, f.count))
+            .Select(f => Rec(f.type, null, f.count))
             .ToImmutableArray());
 
     /// <summary>
