@@ -3,7 +3,7 @@
 // empty — each binding a reading scale to a named metric. The BindParameter
 // read->fold->decide->append template: `By` is validated here, not in
 // Competition.DeclareInstruments, because the trust model has no auth
-// (CLAUDE.md) — By is a self-declared CD name, an audit breadcrumb rather
+// (AGENTS.md) — By is a self-declared CD name, an audit breadcrumb rather
 // than an authorisation claim, so its only handler-level obligation is
 // "non-empty", checked before the decide function runs.
 

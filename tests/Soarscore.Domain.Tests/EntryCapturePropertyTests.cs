@@ -20,7 +20,7 @@ namespace Soarscore.Domain.Tests;
 /// not just "a test failed".</para>
 /// <para>Invariants 3 and 4 are generic over <see cref="Corpus.All"/> rather than a
 /// hard-coded class list — the same technique BindParameterPropertyTests'
-/// property 5 uses — because that is how CLAUDE.md's core architectural law
+/// property 5 uses — because that is how AGENTS.md's core architectural law
 /// ("the core system must not know about any specific competition class") is
 /// asserted rather than assumed.</para>
 /// </summary>

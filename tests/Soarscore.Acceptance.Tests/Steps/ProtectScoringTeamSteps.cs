@@ -49,6 +49,10 @@ public sealed class ProtectScoringTeamSteps
 
     private HttpResponseMessage? refusal;
 
+    // The competition stream length captured before the refused press, so the
+    // Then step can prove the refusal changed nothing (A1).
+    private int refusalBefore;
+
     // ---------------------------------------------------------------- Given
 
     [Given(@"^a fresh F5J competition with (\d+) registered competitors$")]
@@ -135,6 +139,7 @@ public sealed class ProtectScoringTeamSteps
     [When("^the scoring team is protected once more$")]
     public async Task WhenTheScoringTeamIsProtectedOnceMore()
     {
+        this.refusalBefore = await CompetitionEventCountAsync();
         this.refusal = await ApiClient.PostCommandRawAsync(
             Client, "/protect-scoring-team", new ProtectScoringTeam(this.competitionId, this.teamRefs["Kahu"]));
     }
@@ -238,14 +243,14 @@ public sealed class ProtectScoringTeamSteps
     [Then("^the protection is refused because the draw exists$")]
     public async Task ThenTheProtectionIsRefusedBecauseTheDrawExists()
     {
-        var before = await CompetitionEventCountAsync();
-
         this.refusal.Should().NotBeNull("the refusal press must have been made");
         this.refusal!.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
         var body = await this.refusal.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         body.Should().Contain("protectScoringTeam.drawExists");
 
-        (await CompetitionEventCountAsync()).Should().Be(before);
+        // before was captured by the When step, before the refused POST: a real
+        // check that the refusal appended nothing (A1).
+        (await CompetitionEventCountAsync()).Should().Be(this.refusalBefore);
     }
 
     [Then("^the openapi document publishes the protect-scoring-team command$")]

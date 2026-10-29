@@ -22,7 +22,7 @@ obvious next request and stays a stub until asked for.
   whose working sets, and whether sharing is read, use, or co-edit.
 - Name uniqueness is currently owner-scoped; shared visibility needs the
   collision rule restated (club-scoped names? owner-qualified display?).
-- House rule 2 cross-check: the trust model in CLAUDE.md and
+- House rule 2 cross-check: the trust model in AGENTS.md and
   `kanban/completed/authentication-and-authorisation.md` (per-command policy
   table, D2 identity from the token) — sharing must not reintroduce a
   caller-named owner.

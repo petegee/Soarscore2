@@ -34,7 +34,7 @@ Record the ref. A constant you cannot trace to a ref is a finding, not a detail.
 
 ## 4. Check it against the architectural law
 
-CLAUDE.md: the core system must not know about any specific competition class.
+AGENTS.md: the core system must not know about any specific competition class.
 
 - Does honouring this rule require a branch, a flag or a lookup keyed on class
   identity **outside that class's own definition**? If yes → the design is wrong.
@@ -49,7 +49,7 @@ CLAUDE.md: the core system must not know about any specific competition class.
 
 ## 5. Check it against the rest of the corpus
 
-Per CLAUDE.md, a new or changed requirement is cross-referenced before it lands.
+Per AGENTS.md, a new or changed requirement is cross-referenced before it lands.
 Check `docs/soaring-domain-glossary.md` (no new concepts),
 `docs/non-functional-requirements.md`, and the other class docs for anything the
 change contradicts or duplicates.

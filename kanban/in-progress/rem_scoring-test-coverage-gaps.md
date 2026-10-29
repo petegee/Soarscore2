@@ -64,7 +64,7 @@ guard lets class-specific logic into the core (NFR-1, NFR-2) unnoticed.
 
 1. **Item 1 (refusal tests): test-first = YES.** Scoring queries are domain behaviour; a swallowed refusal publishes a partial leaderboard as if complete (Contest Director, Scorer). Property tests for the refusal codes are meaningful invariants.
 
-2. **Item 2 (ClassAgnosticismTests): test-first = YES.** The architectural law (CLAUDE.md core law, NFR-1, NFR-2) is a domain invariant. The scan must fail on a planted class-name-in-identifier and class-name-in-string-literal to prove it catches the evasion patterns. The task-code-branch limit (`Tasks[0].Code == "D"`) is recorded in `kanban/deferred-decisions.md` under **Competition class model** as a known limit of the text-scan approach — no IL rule for v1.
+2. **Item 2 (ClassAgnosticismTests): test-first = YES.** The architectural law (AGENTS.md core law, NFR-1, NFR-2) is a domain invariant. The scan must fail on a planted class-name-in-identifier and class-name-in-string-literal to prove it catches the evasion patterns. The task-code-branch limit (`Tasks[0].Code == "D"`) is recorded in `kanban/deferred-decisions.md` under **Competition class model** as a known limit of the text-scan approach — no IL rule for v1.
 
 3. **Item 3 (ExactlyNInOrder first-N): test-first = YES.** Flight selection is core domain behaviour; the invariant "the first N flights in capture order are selected for ExactlyNInOrder" is precisely stateable. The existing fixtures record exactly N flights so they never distinguish first-N from last-N; a property test with more than N flights is the discriminator.
 

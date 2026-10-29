@@ -592,9 +592,10 @@ redacted values are ever written:
   table has `PilotName` but no `PilotNo`) — gets a deterministic name from a
   fixed 20-name Simpsons pilot pool: keys are ordered by sha256 digest and
   names assigned from the pool in order, so the assignment is collision-free
-  (≤ 20 pilots, the project's scale bound), stable across runs, and
-  consistent for the same pilot across all tables. Empty/null names pass
-  through unchanged.
+  up to the pool's 20 names and wraps beyond that (a competition larger than
+  20 pilots repeats display names — identity is the `(CompID, PilotNo)` key,
+  not the name), stable across runs, and consistent for the same pilot across
+  all tables. Empty/null names pass through unchanged.
 - Each distinct non-empty `HelperName` gets a deterministic name from a
   disjoint non-pilot Simpsons pool (same hashing), so a helper never shares a
   pilot's name.

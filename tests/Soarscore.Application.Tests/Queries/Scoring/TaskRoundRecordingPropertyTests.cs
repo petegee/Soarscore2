@@ -2,7 +2,7 @@
 //
 // Property tests for RecordingCore (internal, Application/Queries/Scoring/
 // TaskRoundRecording.cs), driven directly over hand-built aggregate state —
-// no store, no clock. Three invariants, named up front per CLAUDE.md:
+// no store, no clock. Three invariants, named up front per AGENTS.md:
 //
 //   P1 — buckets partition expected. For any shape, Expected is exactly the
 //        drawn-and-not-withdrawn field, and NotRecorded ⊎

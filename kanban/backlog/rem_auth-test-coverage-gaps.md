@@ -190,3 +190,13 @@ All criteria are observable through the test suite or the API.
 - Scoped read policies for integrations (D12 → `scoped-read-policies-for-integrations.md`).
 - Token exchange federation (RFC 8693 → `token-exchange-federation.md`).
 - Auth0 client registration automation (Management API → `auth0-client-registration-automation.md`).
+
+## Owner decisions (2026-10-28)
+
+- **D1 approved** — provider case normalisation is fixed in this story as the
+  one `src/` change: normalise to lowercase at bind/link time
+  (`Person.LinkIdentity` decide + `BindIdentity` handler), matching
+  `HttpCurrentUser`'s resolution.
+- **D2 approved** — the inert top-level `"Auth"` block in `appsettings.json` is
+  deleted.
+- D3/D4 stand as written.

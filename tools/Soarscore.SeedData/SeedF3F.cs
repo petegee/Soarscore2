@@ -116,6 +116,7 @@ internal static class SeedF3F
                 InfractionType = "safetyPlaneCrossing",
                 ExclusionGroups = ["safetyMax"],
                 Accrual = PenaltyAccrual.PerOccurrence,
+                MaxDeduction = 1000,                                            // F3F.1.10 "only 1000 points will be deducted"
                 Effects = [new(PenaltyEffect.DeductPoints, 100)],               // F3F.1.10 "penalised by 100 points each"
             },
             new()

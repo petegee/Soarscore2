@@ -78,7 +78,7 @@ consequence of the group model* is the decision this story exists to take (D1).
   `safetyPlaneCrossing` (PerOccurrence, 100, group `safetyMax`),
   `safetyAreaObjectContact` (100, group `contact`), and
   `safetyAreaPersonContact` (1000, groups `contact` + `safetyMax`). The cap
-  story (`kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md`) may change the
+  story (`kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md`) may change the
   crossings' accrued value; if it lands, re-check the worked example's numbers.
 - Rule text: F3K.4.3 ("only the highest applies", `docs/rules/f3k.md:57-59`),
   F3J.2.4 c (`docs/rules/f3j.md`), F3F.1.10 (source doc
@@ -100,7 +100,7 @@ consequence of the group model* is the decision this story exists to take (D1).
 | Glossary "Penalty" | Penalty records the infraction; cost and application defined by class rules | ✅ No new concept; "exclusion group" is already the class's term for competing penalties |
 | `deferred-decisions.md` (Annulments and penalties) | No conflicting settled decision | ✅ Clean (searched "exclusion", "dominance", "conjunctive") |
 | `kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md` | Per-attempt exclusion splits penalty sets | ✅ Composes — suppression runs over whatever accrued set it receives |
-| `kanban/backlog/rem_f3f-penalty-cap-exceeds-1000.md` | Cap may change crossings' accrued value | ⚠️ Interacts — re-verify the worked example if the cap lands first |
+| `kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md` | Cap may change crossings' accrued value | ⚠️ Interacts — re-verify the worked example if the cap lands first |
 
 **No new domain concept needed** — "exclusion group", "suppression" and
 "contribution" are already in the model and glossary. If the owner approves a
@@ -149,9 +149,8 @@ fix. D4 is a standing guard.
 
 - **D3 — Documentation of the conjunctive semantics (only if Option A).** If
   the boundary is accepted, the conjunctive rule becomes a stated property of
-  exclusion groups: `docs/competition-class-notation.md` (exclusion-group
-  section) and `docs/soaring-domain-class-diagram.md` (PenaltyDefinition) gain
-  one sentence each stating that a definition survives only if it is the chosen
+  exclusion groups: `docs/soaring-domain-class-diagram.md` (PenaltyDefinition)
+  gains one sentence stating that a definition survives only if it is the chosen
   winner in *every* group it belongs to, and that a group left with no survivor
   deducts 0. Structural change and docs are one change (house rule 7); owner
   approval required before editing docs.
@@ -221,9 +220,9 @@ fix. D4 is a standing guard.
   rule cited in each test name or comment; add CD-4/CD-5 coverage and the
   `Classify` visibility (CD-1/CD-2 labels) in `PenaltyEnginePropertyTests.cs`.
   No engine change; no seed class change.
-- **WI-5** If Option A: reconcile docs (D3) — one sentence each in
-  `docs/competition-class-notation.md` and `docs/soaring-domain-class-diagram.md`
-  stating the conjunctive semantics. Owner approval required before editing docs
+- **WI-5** If Option A: reconcile docs (D3) — one sentence in
+  `docs/soaring-domain-class-diagram.md` (the notation doc was withdrawn
+  2026-10-29) stating the conjunctive semantics. Owner approval required before editing docs
   (house rules 4, 7); commit as one change with WI-4.
 - **WI-6** If Option B: do *not* implement here. Open a new backlog stub
   (`rem_penalty-cross-group-dominance-rule-change.md`) carrying D2's design
@@ -251,3 +250,18 @@ fix. D4 is a standing guard.
   (WI-6), and no code changes land under this story's name.
 - GliderScore replay scenarios pass unchanged on both stores (WI-7), or a
   changed one is taken to the owner.
+
+## Owner decision on D1 (2026-10-28)
+
+**Option A — accept the boundary as documented** (the decision was taken on the
+substance "only the highest penalty applies; a group whose largest contribution
+is dominated in another group deducts 0", which is this story's Option A).
+
+- No engine change, no seed class change. Under-penalisation in the dominance
+  case is an accepted consequence of the group model, not a rule violation
+  (`F3K.4.3`: "only the highest penalty will be applied" — the rules constrain
+  within an attempt, and nothing states a dominated penalty must still apply in
+  its other group).
+- The boundary stays pinned by `EX-1b` and the new example tests (WI-4) so any
+  future change is visible. D2/D3 (a rule change) are moot; D4 (standing
+  guard) still applies.

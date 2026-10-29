@@ -16,8 +16,8 @@
 // mid-batch cannot be assumed to see this batch's own stores. Every stored
 // row is cached, and the cache is consulted before the store, so both orders
 // fold identically with one load per affected competitor per batch at most —
-// a legitimate trade at field scale (≤20 pilots per competition,
-// docs/non-functional-requirements.md's Key constraints).
+// a legitimate trade at field scale (≤65 pilots per competition,
+// AGENTS.md's Key constraints).
 
 using JasperFx.Events;
 using JasperFx.Events.Documents;

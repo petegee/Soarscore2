@@ -6,8 +6,8 @@
 // streams exist, then fold each one via EntryLoader.LoadAsync.
 //
 // Reading every stream is correct here, not lazy: LADR-0001 §3 forbids
-// projecting scores, and at this project's stated scale — ≤20 pilots × ≤8
-// rounds — the worst case is ~160 short streams.
+// projecting scores, and at this project's stated scale — ≤65 pilots × ≤16
+// rounds — the worst case is ~1,040 short streams.
 
 using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;
