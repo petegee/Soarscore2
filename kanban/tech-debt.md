@@ -209,6 +209,26 @@ the discharging story and git history are the record.
   Line numbers drift: re-list with the command in the `.editorconfig` header after
   flipping `MA0051` to `warning` locally. Each split is a refactor with no behaviour
   change — the existing test suites are the safety net.
+- [ ] Analyser rule `ArrangeTrailingCommaInMultilineLists` unsettled. Rider's
+  trailing-comma inspection fires on the multi-line `[.. xs.Select(..)]` spread in
+  `tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs:114`
+  (F3K task-remap fixture, `Tasks = [.. p.Tasks.Select(t => ...)]`). The shape is
+  unsatisfiable by code change: adding the comma makes
+  `ArrangeTrailingCommaInSinglelineLists` fire instead (the closing `]` sits on the
+  last element's line, so Rider classifies it single-line). `.editorconfig`'s
+  MA0007 comment (decided 2026-10-22) already records the owner's decision that
+  "nobody writes" this comma on the spread shape and disables the duplicate
+  analyzer; the Rider inspection remains on. Baseline holds the single finding;
+  the owner settles whether the inspection should be disabled for this shape.
+- [ ] Analyser rule `RedundantNameQualifier` unsettled. Rider flags the
+  `Soarscore.SeedData.ScoreTerm.Rate` qualifier as redundant
+  (`tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs:113`), but
+  the compiler requires it: both `Soarscore.Domain.PublishedClassDefinition.ScoreTerm`
+  (via `using Soarscore.Domain.PublishedClassDefinition`) and
+  `Soarscore.SeedData.ScoreTerm` (via `using Soarscore.SeedData`) are in scope, and
+  removing the qualifier fails with CS0104 ambiguity. A Rider/compiler contradiction;
+  false positive. Baseline holds the finding; the owner settles whether a file-scoped
+  suppression (alias or `.editorconfig` severity) is warranted.
 
 - [ ] Person/class audit-log coverage gaps. `/person-event-log` and `/class-definition-event-log`
   (widen-audit-endpoint-to-person-and-class-streams) have no route-level/acceptance test of the

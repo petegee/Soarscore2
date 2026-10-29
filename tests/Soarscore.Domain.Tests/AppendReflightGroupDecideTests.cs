@@ -131,7 +131,7 @@ public class AppendReflightGroupDecideTests
     public void AppendReflightGroup_under_a_class_that_never_forms_new_groups_fails_with_a_stable_code()
     {
         // F3F.1.5 re-flies one pilot into the running order — MinNewGroupSize
-        // is null on the corpus class, so no new group is ever formed (F26).
+        // is null on the corpus class, so no new group is ever formed.
         var (competition, competitors) = BuildDrawnCompetition(SeedF3F.Definition, "S", 1);
 
         var result = competition.AppendReflightGroup(

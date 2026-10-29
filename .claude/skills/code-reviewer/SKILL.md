@@ -13,8 +13,7 @@ correctness problem.
 ## Scope
 
 The story's diff: `git diff <base>...HEAD` plus uncommitted changes, where
-`<base>` is the commit before the story started (the parent of its contract
-commit, or as given). Read the story file first — every finding is judged
+`<base>` is given in your brief (the parent of the story's `Start` commit). Read the story file first — every finding is judged
 against what it set out to do.
 
 ## Checklist, in priority order
@@ -49,19 +48,39 @@ against what it set out to do.
 - Every `SuppressMessage`, `#pragma`, `ReSharper disable` and every new
   `.editorconfig` `none` entry the diff adds: list each and judge its
   justification.
-- Comments citing `kanban/...` paths, `file:line` or counts are still true;
-  `build/check-citations.sh` is clean.
+- Comments the diff adds or changes meet `AGENTS.md` "Code comments": needed,
+  short, self-contained (no story, `WI-n`, doc, `file:line` or count pointers —
+  a rule ref is fine with the rule in words), forward-facing (no history, no
+  TODOs). Flag comments that only restate the code. `build/check-citations.sh`
+  is clean.
 - House rule 7: any new concept, aggregate or term has its doc reconciliation.
 - Nothing transient written to `docs/` (house rule 3).
 
-## Also run
+## Acceptance (folded in from the Product Owner)
 
-- `build/check-inspections.sh` (after a build) and report its result.
+Against the story file, so no separate acceptance pass is needed:
+
+- Every work item is delivered, or explicitly deferred with a follow-up.
+- Every acceptance criterion is met — name the test or API call that shows it.
+- Nothing shipped that the story did not ask for (house rule 6) — no extra
+  options, single-use abstractions, speculative checks or unasked-for tests.
+  Each is a finding: remove it, or — if it matters beyond the story — propose a
+  `deferred-decisions.md` entry or `backlog/` stub for the owner to approve.
+- Deferred work is recorded: a `backlog/` stub or a `tech-debt.md` item; any new
+  settled non-decision is a `deferred-decisions.md` entry the owner approved.
+- Nothing transient, or unapproved, was added to `docs/` (house rules 3, 4, 7).
+
+## Also
+
+- The full gate (build, tests, both stores, format, inspections) has already
+  run once in `/finish-story`; its results are in your brief. Do not re-run it —
+  read its output, and re-run only a check whose result is missing.
 - In Claude Code, the built-in `/code-review` over the same diff is a useful
   second opinion; merge its findings into yours, de-duplicated.
 
 ## Report
 
 Ranked findings (`file:line — problem — consequence — suggested fix`), then the
-suppression list with a verdict on each, then residual risks. End with one line:
-`REVIEW: CLEAN` or `REVIEW: FINDINGS (n)`.
+suppression list with a verdict on each, then the acceptance checklist, then
+residual risks. End with two lines: `REVIEW: CLEAN` or `REVIEW: FINDINGS (n)`,
+and `ACCEPT: YES` or `ACCEPT: NO (n)`.

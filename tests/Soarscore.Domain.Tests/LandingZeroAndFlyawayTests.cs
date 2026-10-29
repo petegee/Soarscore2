@@ -27,7 +27,7 @@ namespace Soarscore.Domain.Tests;
 /// <para>Grain note: classes whose landing bonus lives in Score (every class but
 /// 80-nz-m-ales200) are pinned at the flight grain through
 /// <see cref="FlightInterpreter.Interpret"/> term contributions; 80 lands its
-/// bonus in ScoreNormalised (F24), so its pin goes through
+/// bonus in ScoreNormalised, so its pin goes through
 /// <see cref="ScoringService.ScoreGroup"/>.</para>
 /// </summary>
 public class LandingZeroAndFlyawayTests
@@ -279,7 +279,7 @@ public class LandingZeroAndFlyawayTests
     [Fact]
     public void Entered_zero_on_landing_scores_zero_on_the_normalised_ales200_table()
     {
-        // 80-nz-m-ales200 lands its bonus in ScoreNormalised (F24) — past the
+        // 80-nz-m-ales200 lands its bonus in ScoreNormalised — past the
         // flight grain FlightInterpreter scores — so this pins it through
         // ScoreGroup instead: two identical 300 s flights (raw 300 each,
         // normalised 1000 each) differing only in landing. 0 m must score

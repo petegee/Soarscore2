@@ -96,9 +96,9 @@ the owner before any code. The question as it should be asked:
   existing published definitions and their content hashes are untouched
   (NFR-2). Confirm that: a change to `ClassDefinition` JSON would change every
   `PublishedClassDefinition` content hash and re-open every adopted competition.
-- `docs/competition-class-notation.md` — the `metric …` production (line 554)
-  gains the role word; check whether the notation's round-trip tests and the
-  seed tool's source-gen assertion need updating with it.
+- `docs/competition-class-notation.md` — withdrawn 2026-10-29; the role is
+  documented in `soaring-domain-class-diagram.md` only.
+  Check whether the seed tool's source-gen assertion needs updating with it.
 - Do the two call sites still need the metric at all once a role exists? The
   window check wants "the measurements that are elapsed time"; keep the
   reasoning and the `IsPerLaunchWindow` ceiling logic unchanged, only the

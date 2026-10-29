@@ -2,7 +2,7 @@
 //
 // Aggregates task-round results into round scores, then phase scores, applying
 // drop policies in order. Handles both ByRound and ByTask drop dimensions.
-// The Drops list is ordered — first matching policy wins (F22).
+// The Drops list is ordered — first matching policy wins.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;

@@ -40,8 +40,7 @@ Where they diverge is exactly where the model has to be data-driven:
 | Aircraft | any electric glider | any | Radian or equivalent 2 m foam |
 
 The two rows in bold in the M column are the ones the FAI corpus had never
-required, and between them they account for three of the four model findings
-recorded in `competition-class-notation.md` §12.
+required.
 
 ---
 

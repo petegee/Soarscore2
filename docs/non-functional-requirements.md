@@ -43,20 +43,15 @@ one no existing class needs, requires a new term type. That is an **additive
 core extension: a new variant, never an edit to an existing one**, and existing
 definitions, stored data and results remain untouched by it.
 
-The three NZ ALES classes are the sharpest evidence so far that the line is in
-the right place. They come from a rulebook by a different body and they needed
-**no new score-term type at all** — but they did need four structural changes
-(F24–F27), every one of them additive and none of them altering a score any FAI
-class produces. Novel *shapes* have not appeared; novel *pipeline stages* have.
+The NZ ALES classes are evidence the line is in the right place: they come from
+a rulebook by a different body and needed **no new score-term type at all**,
+only additive structural changes — new *pipeline stages*, not new *shapes*.
 
-F28 is the one exception to "none of them altering a score", and it is an
-exception worth keeping in view: re-reading `F3F.1.10` showed penalty exclusion
-had been modelled as an equivalence class where the rule states a pairwise
-relation, so F3F under-deducted. The change was still additive — a `0..1` became
-a `0..*` and no other definition moved — but the error it corrected had been
-live in a class that adopted, validated and scored cleanly. Additive
-extensibility protects the classes already written; it does not by itself tell
-you a class is *right*.
+Additive extensibility has a limit worth keeping in view. A class can adopt,
+validate and score cleanly and still be wrong — `F3F.1.10` states penalty
+exclusion as a pairwise relation, and modelling it as an equivalence class would
+under-deduct. Additive extensibility protects the classes already written; it
+does not by itself tell you a class is *right*.
 
 This is deliberate. The alternative — an open expression language, so no core
 change is ever needed — would satisfy the letter of this requirement while
@@ -109,15 +104,13 @@ Two consequences bind the design:
   task-round is absent from the result, not scored as a zero and not an error.
   Partial data yields a partial standing, so a leaderboard is readable at any
   moment of the day without anyone having to be up to date.
-  *(Amended 2026-09-06, owner-approved: this tolerance holds at every grain —
-  competition, task-round, entry, flight, metric. A missing measurement is
-  never a system error: where the class declares a `whenNotRecorded`
-  assumption the absence resolves to that value; otherwise the flight result
-  is **pending** — contributing nothing at that point in time and scoring in
-  full once the capture arrives. System errors are reserved for configuration
-  and definition integrity, refused at adoption or binding time — never for
-  data still to come. See
-  `kanban/completed/metric-absence-semantics.md`.)*
+  This tolerance holds at every grain — competition, task-round, entry,
+  flight, metric. A missing measurement is never a system error: where the
+  class declares a `whenNotRecorded` assumption the absence resolves to that
+  value; otherwise the flight result is **pending** — contributing nothing at
+  that point in time and scoring in full once the capture arrives. System
+  errors are reserved for configuration and definition integrity, refused at
+  adoption or binding time — never for data still to come.
 
 **The one exception, and why it is not a contradiction.** A Contest Director may
 mark a task-round complete, which does close capture for it. That is the CD
@@ -129,11 +122,10 @@ arriving late reopens the task-round rather than being refused. See
 
 ---
 
-## Scope amendment (2026-09-02, owner-approved) — teams in MVP software scope
+## Teams are in MVP scope
 
-**Team separation** and **team classification** are in **MVP software scope**,
-as specified by the Option 2 plan in `kanban/completed/teams-mvp.md`. Team
-separation is competition-scoped **scoring teams** — with per-member
+**Team separation** and **team classification** are in **MVP software scope**.
+Team separation is competition-scoped **scoring teams** — with per-member
 contribution eligibility — and independent **protection groups**
 (many-to-many membership) that drive same-group separation in generated
 draws. Team classification is one policy declared as competition-level
@@ -141,7 +133,7 @@ configuration: sum each team's best three eligible individual scores,
 tie-break by the placing sum of the contributors, then the best individual
 placing.
 
-**NFR-1 and NFR-2's class-variation law is untouched by this amendment.** The
+**NFR-1 and NFR-2's class-variation law is untouched by teams.** The
 feature adds no class-specific behaviour: the classification configuration is
 competition-level data, and protection is a generic draw input — nothing
 branches on a competition class, and no class's model, definition or scoring

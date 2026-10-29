@@ -115,7 +115,7 @@ public sealed record BestNFlights : FlightSelection
     /// credits the target, so score is the only ordering that means anything).
     /// Set, it ranks by that metric's raw value — F3K.11.8 assigns targets to
     /// the four longest FLIGHTS, and no flight has a score until a target has
-    /// been assigned to it, so ranking by score there is circular (F16).
+    /// been assigned to it, so ranking by score there is circular.
     /// </summary>
     public string? RankByMetric { get; init; }
 
@@ -126,8 +126,8 @@ public sealed record BestNFlights : FlightSelection
     /// selected flight's metric is clamped to its assigned target.
     /// <para>
     /// Under <see cref="TargetAssignment.AnyOrder"/> the pairing is by RANK, not
-    /// by index: the longest flight takes the LARGEST target and so down
-    /// (notation §5). The list is written ascending while the ranking descends,
+    /// by index: the longest flight takes the LARGEST target and so down.
+    /// The list is written ascending while the ranking descends,
     /// so pairing rank <c>i</c> with <c>TargetValues[i]</c> — which is what
     /// <see cref="ExactlyNInOrder"/> does, and the natural reading of an
     /// index-aligned array — scores F3K Task H's worked example at 333 where
@@ -142,9 +142,8 @@ public sealed record ExactlyNInOrder : FlightSelection
     public required int Count { get; init; }
 
     /// <summary>
-    /// Can only ever be InOrder, since the subtype's name is that statement. It
-    /// stays because the notation writes `targets inOrder` and rule 1 requires
-    /// the operand to name a model element.
+    /// Can only ever be InOrder, since the subtype's name is that statement — a
+    /// redundant field, kept because the wire format carries it.
     /// </summary>
     public TargetAssignment Targets { get; init; } = TargetAssignment.InOrder;
 
@@ -196,12 +195,12 @@ public sealed record IsRecorded : Predicate
 
 /// <summary>
 /// Bands are CUMULATIVE and are evaluated over (metric − PiecewiseTerm.origin):
-/// 1 pt/s to 600 s then −1 pt/s scores 599 at 601 s. From/To null are the
-/// notation's `any` — unbounded below / above. Both accept a ParameterRef (F27).
+/// 1 pt/s to 600 s then −1 pt/s scores 599 at 601 s. From/To null are
+/// unbounded below / above. Both accept a ParameterRef.
 /// </summary>
 public sealed record Band(NumberOrParam? From, NumberOrParam? To, decimal RatePerUnit);
 
-/// <summary>UpTo null is unbounded (F9); legal only on the last row.</summary>
+/// <summary>UpTo null is unbounded; legal only on the last row.</summary>
 public sealed record LookupRow(decimal? UpTo, decimal Points);
 
 /// <summary>
@@ -247,7 +246,7 @@ public sealed record PiecewiseTerm : ScoreTerm
 {
     public required string MetricRef { get; init; }
 
-    /// <summary>Null means 0. Bands are evaluated over (metric − origin) (F5).</summary>
+    /// <summary>Null means 0. Bands are evaluated over (metric − origin).</summary>
     public NumberOrParam? Origin { get; init; }
 
     /// <summary>1..*, cumulative, ordered; adjacent bands must meet.</summary>
@@ -319,7 +318,7 @@ public sealed record GroupConstraint
 }
 
 /// <summary>
-/// Optional on a Task (F25). Absent means the task does not normalise at all:
+/// Optional on a Task. Absent means the task does not normalise at all:
 /// the raw score IS the task result and rounds aggregate raw points. There is no
 /// normalisation that leaves scores unchanged, so absence is the only truthful
 /// encoding of a class that does not normalise.
@@ -330,6 +329,6 @@ public sealed record Normalisation
 
     public required int WinnerScore { get; init; }
 
-    /// <summary>0..1 (F12): F3B, F5J and F5L state no normalised precision.</summary>
+    /// <summary>0..1: F3B, F5J and F5L state no normalised precision.</summary>
     public Rounding? Round { get; init; }
 }

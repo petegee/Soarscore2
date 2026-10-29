@@ -3,13 +3,11 @@
 //            (NZ.7.4, plus NZ.4.13 electric landing table and its 75 m
 //            flight cancellation at NZ.4.13(c), NZ.4.17, NZ.3.6)
 //
-// The first non-FAI class in
-// the corpus, and the class that found F24: it adds its landing bonus to the
-// NORMALISED flight score, where F5J and F5L add theirs to the raw score and
-// normalise the sum. Both are coherent rules; the model could express only F5J's
-// until this class was written.
+// It adds its landing bonus to the NORMALISED flight score, where F5J and F5L
+// add theirs to the raw score and normalise the sum. Both are coherent rules,
+// which is why a task has a ScoreNormalised list.
 //
-// It also found F27: the +1/−1 turning point is the target time the CD announces
+// The +1/−1 turning point is the target time the CD announces
 // on the day, not a rule constant, so a Band bound has to read a parameter.
 //
 // The NDC variant of this class scores raw and is a separate definition — and
@@ -60,7 +58,7 @@ internal static class SeedNzMAles200
             Direction = NormalisationDirection.HigherIsBetter,
             WinnerScore = 1000,                                                // NZ.7.4(d)(iii) "the ratio of the contestants score to that of the
         },                                                                     //   highest score for that flight group and multiplying by
-                                                                               //   1000"; no precision stated (F12)
+                                                                               //   1000"; no precision stated
         FlightValidWhen = Predicate.Is("landedWithin75m", true),                       // NZ.4.13(c) "the flight is cancelled and recorded as a zero score"
 
         // Local practice (Joe Wurts, senior MFNZ Soaring SIG member, verbal
@@ -71,7 +69,7 @@ internal static class SeedNzMAles200
         FloorAtZero = true,
 
         // Raw score — flight points only. Cumulative bands, F3B Task A's shape at a
-        // parameterised turning point (F27): at target 600 a 700 s flight scores
+        // parameterised turning point: at target 600 a 700 s flight scores
         // 600x1 + 100x(−1) = 500, not 600. Both sides of the join are the SAME
         // parameter, which the band list carries rather than restates (check 8).
         Score =
@@ -84,7 +82,7 @@ internal static class SeedNzMAles200
                                                                                //   will be decreased by 1 point/second"
         ],
 
-        // Landing points, added AFTER normalising (F24). This is the whole reason
+        // Landing points, added AFTER normalising. This is the whole reason
         // the second term list exists — NZ.7.4(b)(v) "landing points will be added
         // to the normalized flight score", NZ.7.4(d)(iv) "the sum of the pilot's
         // normalized flight score and the landing score".
@@ -127,17 +125,17 @@ internal static class SeedNzMAles200
                                                                                //   (NZ.4.14(a)), hence BeforeFlying
             Params.Number("groupSize",
                 label: "Group size",
-                description: "Pilots per group for Man-On-Man scoring (NZ.7.4 states no size; CD decides)."),                                        // NZ.7.4 states no group size at all (F12)
+                description: "Pilots per group for Man-On-Man scoring (NZ.7.4 states no size; CD decides)."),                                        // NZ.7.4 states no group size at all
             Params.Number("minRounds",
                 label: "Minimum rounds",
-                description: "Minimum rounds for a valid contest (NZ.7.4 states no count; CD decides)."),                                        // NZ.7.4 states no round count (F12); only the NDC variant fixes one
+                description: "Minimum rounds for a valid contest (NZ.7.4 states no count; CD decides)."),                                        // NZ.7.4 states no round count; only the NDC variant fixes one
             Params.Number("minNewGroup",
                 label: "Re-flight group minimum",
-                description: "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides)."),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group (F12)
+                description: "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides)."),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group
         ],
 
         // NZ.7.4(f)(xii) grants the re-flight and stops: nothing about placement or
-        // which score counts. That is F5L's case exactly, and it is why F26's
+        // which score counts. That is F5L's case exactly, and it is why
         // NotPermitted had to be a separate value rather than a re-reading of this
         // one — Classes N and P, two clauses away in the same rulebook, need the
         // opposite.
@@ -145,7 +143,7 @@ internal static class SeedNzMAles200
         {
             EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // NZ.7.4(f)(xii)
             OthersScore = ReflightSelection.UndefinedRequiresRuling,            // NZ.7.4(f)(xii)
-            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // NZ.7.4(f)(xii) states no minimum, so the CD decides at setup (F12)
+            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // NZ.7.4(f)(xii) states no minimum, so the CD decides at setup
         },
 
         Penalties =
@@ -158,7 +156,7 @@ internal static class SeedNzMAles200
             // NO launchHeightExceeded. NZ.4.17(c) and NZ.4.17(f) both say the CD "MAY
             // assign a score of zero" for a 10% launch overrun — a DISCRETION, not
             // a rule the class can state, in the same category as F3B.2.3 b's
-            // midair exception (notation §6). NZ.4.17 applies to all ALES models and
+            // midair exception (class diagram, Modelling notes). NZ.4.17 applies to all ALES models and
             // is incorporated by all three classes (NZ.7.4(b)(iii), NZ.7.5(e),
             // NZ.7.7(e)(iv)), so recording it here and not in Classes N and P made
             // the four definitions disagree about one rule; both parent rule docs

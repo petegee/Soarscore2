@@ -34,11 +34,11 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),                                            // F3B.1.5 unlimited attempts; the last is the attempt
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 720 },    // F3B.2.3 a 12 min from the order of the starter, incl. towing
-        Group = new() { MinPerGroup = 5, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c (F7)
+        Group = new() { MinPerGroup = 5, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,
-            WinnerScore = 1000,                                                // F3B.2.6 states no rounding precision, so none is applied (F12)
+            WinnerScore = 1000,                                                // F3B.2.6 states no rounding precision, so none is applied
         },
         Score =
         [
@@ -94,12 +94,12 @@ internal static class SeedF3B
                                                                                 //   that ruling is what is recorded; absence ⇒ on the area
         ],
         Flights = new LastFlight(),
-        Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 420 },    // F3B.2.4 a 7 min incl. towing (F13: the 4 min timed window inside it is not modelled)
-        Group = new() { MinPerGroup = 3, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c (F7)
+        Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 420 },    // F3B.2.4 a 7 min incl. towing (the 4 min timed window inside it is not modelled)
+        Group = new() { MinPerGroup = 3, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,
-            WinnerScore = 1000,                                                // F3B.2.6 — no precision stated (F12)
+            WinnerScore = 1000,                                                // F3B.2.6 — no precision stated
         },
         Score =
         [
@@ -126,13 +126,13 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),                                            // F3B.2.5 i re-launch permitted only before Base A is first crossed
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 240 },    // F3B.2.5 a 4 min incl. towing
-        Group = new() { MinPerGroup = 8, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c "minimum 8 competitors or all competitors" (F7)
+        Group = new() { MinPerGroup = 8, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c "minimum 8 competitors or all competitors"
         Normalise = new()
         {
             Direction = NormalisationDirection.LowerIsBetter,
-            WinnerScore = 1000,                                                // F3B.2.6 partial C = 1000 x T_winner / T_own; no precision stated (F12)
+            WinnerScore = 1000,                                                // F3B.2.6 partial C = 1000 x T_winner / T_own; no precision stated
         },
-        // F19: the class default comes from F3B.1.5 e, which scopes itself to
+        // The class default comes from F3B.1.5 e, which scopes itself to
         // "task A (Duration) … or task B (Distance)" BY NAME and says nothing
         // about Task C. The silence is recorded rather than assumed away.
         Reflight = new()
@@ -141,7 +141,7 @@ internal static class SeedF3B
             OthersScore = ReflightSelection.UndefinedRequiresRuling,            // F3B.1.5 e
             MinNewGroupSize = NumberOrParam.Param("minNewGroup"),
         },
-        ValidWhen = Predicate.All(Predicate.Is("courseCompleted", true),                       // F2 + F3
+        ValidWhen = Predicate.All(Predicate.Is("courseCompleted", true),                       // course completed, and landed in the defined area
                           Predicate.Is("landedInDefinedArea", true),
                           Predicate.GreaterThan("courseTime", 0)),                              // a captured 0 is a mis-capture, not a course flown in zero
                                                                                                 //   time — courseCompleted=true alone does not rule that out,
@@ -166,14 +166,14 @@ internal static class SeedF3B
                 description: "Minimum rounds for a valid contest — 1 normally, 5 at World/Continental Championships (F3B.2.1 b)."),           // F3B.2.1 b — 1 normally, 5 at World/Continental Championships
             Params.Number("minNewGroup",
                 label: "Re-flight group minimum",
-                description: "Minimum pilots for a re-flight group (rules state no minimum; CD decides)."),                                      // F3B states no minimum for a re-flight group (F12)
+                description: "Minimum pilots for a re-flight group (rules state no minimum; CD decides)."),                                      // F3B states no minimum for a re-flight group
         ],
 
         Reflight = new()
         {
             EntitledScores = ReflightSelection.Replacement,                     // F3B.1.5 e "the repetition is the official score"
             OthersScore = ReflightSelection.BetterOf,                           // F3B.1.5 e
-            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // F3B states no minimum, so the CD decides at setup (F12)
+            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // F3B states no minimum, so the CD decides at setup
         },
 
         Penalties =
@@ -184,7 +184,7 @@ internal static class SeedF3B
                 Effects = [new(PenaltyEffect.DeductPoints, 300)],               // F3B.2.5 h "deduction from the competitor's final score"
             },
 
-            // Two effects at two points in the pipeline (F20): the rule zeroes the
+            // Two effects at two points in the pipeline: the rule zeroes the
             // flight AND deducts from the final score.
             new()
             {
@@ -223,7 +223,7 @@ internal static class SeedF3B
                 },
                 Drops =
                 [
-                    // Both gates, conjunctive (F18). They diverge whenever a group
+                    // Both gates, conjunctive. They diverge whenever a group
                     // is annulled under F3B.1.8 c: a competitor can hold six
                     // completed rounds but only five Task-C results, and the rule
                     // requires both counts before the drop applies.

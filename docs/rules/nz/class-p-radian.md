@@ -33,8 +33,7 @@ variant the rulebook gives no separate clause numbering to split them on.
 > `ParameterRef` slot reaches it — the same residual that finding F12 hit on
 > `Rounding`. `SeedNzPRadian.cs` writes the **individual** form, which is the
 > one eligible for NDC and records. **A group-scored Class P contest cannot be
-> scored by that definition.** Recorded in `competition-class-notation.md` §12,
-> Left open.
+> scored by that definition.**
 
 Round duration is set by the CD, "for example each round could be 1 hour"
 (`NZ.7.7(e)(xi)`) — a `no default` parameter.

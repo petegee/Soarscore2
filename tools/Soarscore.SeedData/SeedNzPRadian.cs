@@ -27,7 +27,7 @@ internal static class SeedNzPRadian
         Name = "Duration",
         Metrics =
         [
-            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.7.7(e)(vi); no precision stated (F12 residual)
+            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.7.7(e)(vi); no precision stated (chosen, not cited)
             Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),     // NZ.7.7(e)(v); no capture precision stated
             // The two flags are the NZMAA observation protocol's recorded
             // EXCEPTIONS; absence resolves to compliance.
@@ -46,7 +46,7 @@ internal static class SeedNzPRadian
 
         // no group: individual scoring, so there is no scoring group; a
         //   group-scored Class P is not writable — see the note at the foot.
-        // NO normalise (F25). NZ.7.7(e)(ix): "the final score is the total of all
+        // NO normalise. NZ.7.7(e)(ix): "the final score is the total of all
         //   points over three flights". This is the NDC-eligible form of the class.
         // No flightValidWhen gate: the 75 m cancellation does not reach this
         //   class (see the header).
@@ -94,7 +94,7 @@ internal static class SeedNzPRadian
                 description: "Duration of each round in seconds — CD decides on field size, weather etc.; e.g. 1 hour (NZ.7.7(e)(xi))."),
                                                                                // NZ.7.7(e)(xi) "decided by the CD taking into account the number
                                                                                //   of competitors, weather conditions etc. For example each
-                                                                               //   round could be 1 hour" (F12)
+                                                                               //   round could be 1 hour"
         ],
 
         Reflight = new()
@@ -102,7 +102,7 @@ internal static class SeedNzPRadian
             EntitledScores = ReflightSelection.NotPermitted,                    // NZ.7.7(e)(viii) "no re-flights are permitted"
             OthersScore = ReflightSelection.NotPermitted,                       // NZ.7.7(e)(viii)
             // no minNewGroup: NZ.7.7(e)(viii) permits no re-flight, so no new group is
-            //   ever formed and the field is INAPPLICABLE, not unstated (F26)
+            //   ever formed and the field is INAPPLICABLE, not unstated
         },
 
         // no penalty definitions — every consequence in NZ.7.7 is derived from
@@ -157,6 +157,6 @@ internal static class SeedNzPRadian
     // group scoring in this instance but points will not be eligible for any
     // record claims or NDC." Whether the task normalises is therefore bound at
     // setup, and Normalisation is a value object, so no ParameterRef slot reaches
-    // it (the same residual F12 hit on Rounding). This definition writes the
+    // it (the same limit Rounding has). This definition writes the
     // individual form, which is the one that counts for NDC.
 }

@@ -159,6 +159,16 @@ public class TaskRoundRecordingHandlerTests
         flightGaps.AwaitingCapture.Should().BeEmpty();
     }
 
+    /// <summary>Runs the handler and hands back the Result for refusal
+    /// assertions — the same blocking-helper shape as AskAsync above, so the
+    /// test methods stay synchronous like the rest of the file.</summary>
+    private static Result<TaskRoundRecordingView> AskRefused(
+        FakeEventStore store, FakeEntryQuery entryQuery, GetTaskRoundRecording query)
+    {
+        var handler = new GetTaskRoundRecordingHandler(store, entryQuery);
+        return handler.HandleAsync(query, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+    }
+
     [Fact]
     public void A_flight_missing_an_unassumed_referenced_metric_reads_as_awaiting_capture()
     {
@@ -176,5 +186,137 @@ public class TaskRoundRecordingHandlerTests
         flightGaps.Sequence.Should().Be(1);
         flightGaps.MissingMetrics.Should().Equal("flightTime");
         flightGaps.AwaitingCapture.Should().Equal("flightTime");
+    }
+
+    // -------------------------------------------------------------- refusals
+    // rem_scoring-test-coverage-gaps.md WI-2, the recording query's own shapes:
+    // the same coordinate refusals ScoreTaskRound has, with the task-round-recording
+    // code family — a Scorer reading what was recorded must get a refusal, not
+    // an empty readout that reads as "nothing was recorded".
+    //
+    // taskNotDeclared is defence-in-depth (owner decision 2, same reasoning as
+    // ScoreTaskRoundHandlerTests): the fabricated PhaseDrawn is the only shape
+    // that can reach the branch, and it is deliberately not asserted at API level.
+
+    [Fact]
+    public void A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
+    {
+        var (store, entryQuery, competitionId, _, _) = SeedOneFlownEntry(
+            ClassDefinitionFixtures.AbsenceSemantics());
+
+        var result = AskRefused(store, entryQuery,
+            new GetTaskRoundRecording(competitionId, PhaseOrdinal: 5, RoundOrdinal, TaskRoundOrdinal, null));
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("taskRoundRecording.taskRoundNotFound");
+        result.Message.Should().Contain("5");
+    }
+
+    [Fact]
+    public void A_round_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
+    {
+        var (store, entryQuery, competitionId, _, _) = SeedOneFlownEntry(
+            ClassDefinitionFixtures.AbsenceSemantics());
+
+        var result = AskRefused(store, entryQuery,
+            new GetTaskRoundRecording(competitionId, PhaseOrdinal, RoundOrdinal: 9, TaskRoundOrdinal, null));
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("taskRoundRecording.taskRoundNotFound");
+        result.Message.Should().Contain("ordinal 9");
+    }
+
+    [Fact]
+    public void A_task_round_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
+    {
+        var (store, entryQuery, competitionId, _, _) = SeedOneFlownEntry(
+            ClassDefinitionFixtures.AbsenceSemantics());
+
+        var result = AskRefused(store, entryQuery,
+            new GetTaskRoundRecording(competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal: 7, null));
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("taskRoundRecording.taskRoundNotFound");
+        result.Message.Should().Contain("ordinal 7");
+    }
+
+    [Fact]
+    public void A_group_ref_that_is_not_in_the_task_round_refuses_groupNotFound()
+    {
+        var (store, entryQuery, competitionId, _, _) = SeedOneFlownEntry(
+            ClassDefinitionFixtures.AbsenceSemantics());
+
+        var result = AskRefused(store, entryQuery,
+            new GetTaskRoundRecording(competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, GroupId.New()));
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("taskRoundRecording.groupNotFound");
+    }
+
+    [Fact]
+    public void A_task_round_referencing_an_undeclared_task_refuses_taskNotDeclared()
+    {
+        // Defence-in-depth, same fabricated-PhaseDrawn shape as
+        // ScoreTaskRoundHandlerTests's twin: pinned so a refactor cannot turn
+        // the guard into a silent empty readout.
+        var (store, entryQuery, competitionId) = SeedUndeclaredTaskRound();
+
+        var result = AskRefused(store, entryQuery,
+            new GetTaskRoundRecording(competitionId, PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal, null));
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be("taskRoundRecording.taskNotDeclared");
+        result.Message.Should().Contain("'D'");
+    }
+
+    /// <summary>Folds a CompetitionCreated followed by a hand-built PhaseDrawn
+    /// whose task-round references task "D" — undeclared by the adopted
+    /// definition (task "A" only, AbsenceSemantics's base) — the only shape
+    /// that can reach the handler's taskNotDeclared branch.</summary>
+    private static (
+        FakeEventStore Store,
+        FakeEntryQuery EntryQuery,
+        CompetitionId CompetitionId)
+        SeedUndeclaredTaskRound()
+    {
+        var definition = ClassDefinitionFixtures.AbsenceSemantics();
+        var adoptedRules = new AdoptedRules
+        {
+            Definition = definition,
+            SourceClassId = "content-hash-synthetic",
+            SourceVersion = definition.Version,
+            AdoptedAt = Now,
+        };
+
+        var competitionId = CompetitionId.New();
+        var created = new CompetitionCreated(
+            competitionId, "Undeclared Task Ref Comp", "Nowhere",
+            new DateOnly(2026, 9, 6), new DateOnly(2026, 9, 7),
+            "1.0.0", adoptedRules, Now);
+
+        var fabricated = new PhaseDrawn(
+            PhaseOrdinal: 0,
+            PhaseType.Preliminary,
+            new Draw { CreatedAt = Now, Status = "accepted" },
+            [new Round
+            {
+                Ordinal = RoundOrdinal,
+                TaskRounds = [new TaskRound
+                {
+                    Ordinal = TaskRoundOrdinal,
+                    State = TaskRoundState.Drawn,
+                    TaskRef = "D",
+                    Groups = [new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [] }],
+                }],
+            }],
+            At: Now);
+
+        var store = new FakeEventStore();
+        store.AppendAsync(
+            competitionId.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [created, fabricated], TestContext.Current.CancellationToken)
+            .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
+
+        return (store, new FakeEntryQuery(), competitionId);
     }
 }

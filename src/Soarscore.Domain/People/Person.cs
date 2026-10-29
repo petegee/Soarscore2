@@ -112,8 +112,7 @@ public sealed record Person
 
     // One overload per non-creation event — both the domain's own fold-by-type
     // API *and* exactly what Marten's conventional-method discovery on a
-    // self-aggregating snapshot type matches on (docs/plans/domain-fold-refactor-plan.md,
-    // WI-0 finding).
+    // self-aggregating snapshot type matches on.
     public Person Apply(ContactDetailsChanged @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
