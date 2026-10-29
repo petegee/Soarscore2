@@ -160,3 +160,36 @@ gate (acceptance-suite convention).
       restored clean.
 - [x] No conflicting entries in `deferred-decisions.md` §Annulments and
       penalties; no tie-break item in `tech-debt.md`.
+
+## Close-out evidence (2026-10-30)
+
+**WI-1 — Per-attempt tie coverage added** (5 new tests in `tests/Soarscore.Domain.Tests/Scoring/PenaltyPerAttemptTieBreakPropertyTests.cs`):
+- `EX6_SameAttemptTie_deducts_the_tied_contribution_once` — pinned shape: pB+pB2 (100 each in tieGroup on flight 1) plus ungrouped pA → deduction 200 (one 100 survivor + pA's 100), never 300; pB+pB3 (PerOccurrence vs OncePerAttempt tie) → deduction 100.
+- `EX6_SameAttemptTie_property_engine_matches_the_per_attempt_oracle` — property over `SingleAttemptSet` generator (ties on non-null sequences); for every sample, engine deduction equals independent oracle, and any tie yields deduction < total accrued.
+- `EX7_TieBreakIsPerAttempt_same_tie_pair_on_two_flights_deducts_once_each` — pinned shape: pB+pB2 on flights 1 and 2 plus ungrouped pA on flight 2 → deduction 250 (100×2 + 50), never 150 (scopes collapsed) nor 350 (tie unbroken).
+- `EX7_TieBreakIsPerAttempt_property_engine_matches_the_per_attempt_oracle` — property over `TwoAttemptSet` generator; engine matches per-attempt oracle on every sample.
+- `EX6b_Classify_per_attempt_generators_produce_ties_on_non_null_sequences` — generator coverage gate: both `SingleAttemptSet` and `TwoAttemptSet` produce ties on non-null sequences (iter=2000 each, `ties > 0` asserted).
+
+Shared vocabulary: `TieFixDefinitions` widened to `internal` (from `private`) in `PenaltyEnginePropertyTests.cs` with cross-reference remark; no content change. No existing tests modified.
+
+**WI-2 — Mutant verification** (2026-10-30): applied the `4c1eb60` bug shape (all tied members survive in an exclusion group) by replacing `ResolveExclusion`'s single-winner-per-group logic with all-tied-members-survive. Results:
+- EX-1, EX-1b_OverlappingGroups, EX-2 failed (3 of 7 original EX tests)
+- EX-6 pinned shape failed (deducted 200 instead of 100)
+- EX-6 property failed (deduction exceeded oracle on ties)
+- EX-7 pinned shape failed (deducted 150 instead of 250)
+- EX-7 property failed
+- BDD scenario "Two equal safety penalties in one attempt deduct only once" failed 1/1: expected score 400, got 200 (double deduction)
+- Tree restored (`git checkout -- src/Soarscore.Domain/Scoring/PenaltyEngine.cs`), all tests green.
+
+**WI-3 — Provenance chain recorded** (audit trail complete):
+- Dropped in `4c1eb60` (per-attempt exclusion rewrite, 2026-10-27)
+- `src/` restoration in `839d5bc` (+49/−9, 2026-10-28) — `BuildDeclarationOrder` (line 394), per-group winner by declaration order (lines 353-362), wired at both stages (lines 96-97, 173-174)
+- EX-1…EX-5 + `EX1b_Classify` re-landed in `b8bc1f2` (2026-10-29) — Entry-scoped (`null` sequence) only
+- Per-attempt tie coverage (EX-6, EX-7, generator gate) added in this story (2026-10-30), mutant-verified non-vacuous.
+
+**Acceptance criteria status**:
+1. ✅ BDD scenario passes on both stores (SQLite 4s, PostgreSQL 11s).
+2. ✅ EX-1…EX-5 + `EX1b_Classify` pass unchanged (7/7).
+3. ✅ EX-6, EX-7, EX6b_Classify pass (5/5); all fail under WI-2 mutant; tree clean after restore.
+4. ✅ No changes in `src/`, `tools/Soarscore.SeedData/` or `docs/`.
+5. ✅ Story moved to `completed/` with this close-out.

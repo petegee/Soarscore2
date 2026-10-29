@@ -648,7 +648,9 @@ public class PenaltyEnginePropertyTests
     /// pB/pB2 (100 PerOccurrence, tieGroup), pB3 (100 OncePerAttempt, tieGroup),
     /// pC (300 PerOccurrence, tieGroup+overlapGroup), oB (300 OncePerAttempt,
     /// overlapGroup), pA/oC ungrouped baselines, uX unmatched skip.</summary>
-    private static readonly ImmutableArray<PenaltyDefinition> TieFixDefinitions =
+    /// <remarks>Shared with the per-attempt tie tests
+    /// (<see cref="Scoring.PenaltyPerAttemptTieBreakPropertyTests"/>).</remarks>
+    internal static readonly ImmutableArray<PenaltyDefinition> TieFixDefinitions =
     [
         Capped("pA", 50m, PenaltyAccrual.PerOccurrence, [], null),
         Capped("pB", 100m, PenaltyAccrual.PerOccurrence, ["tieGroup"], null),
