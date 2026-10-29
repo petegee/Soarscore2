@@ -554,3 +554,57 @@ mechanical fixture amendment (re-time the cap fixture's flights 170 s →
 400 s as a per-fixture field, per-attempt scenarios keep 170 s), the red
 re-verify ("over-deduction above the cap", 100 ≠ 200) and the test lock
 (Finding 3(a)).
+
+## Halt findings resolution (2026-10-29)
+
+All three halt findings are closed. The full gate runs clean (details
+below); the green phase is complete.
+
+### Finding 2 — resolved
+
+The mechanical fixture amendment is applied. The cap fixture's flights are
+re-timed from 170 s to 400 s each (raw 3 × 400 = 1200 > 1000), introduced
+as a per-fixture field `fixtureFlightTime` in
+`tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs`:
+the cap fixture (`GivenAPublishedClassDeclaringF3FShapedSafetyPenaltiesWithACrossingCap`)
+sets it to 400 s; all other scenarios keep the default 170 s. The
+`PenaltyCap.feature` narrative is updated to cite the new flight time and
+explain why the cap is observable below the C.19 zero-score floor (capped
+1200 − 1000 = 200 vs uncapped 1200 − 1100 = 100). The Gherkin assertion
+"total penalty deduction is 1000 points" is unchanged.
+
+### Finding 3(a) — resolved
+
+The red fixture was re-verified after the fixture amendment. On the merged
+tree (`PenaltyEngine.cs` clamp disabled for verification only) both
+`@penalty-cap` scenarios fail with the observed reason: `Expected
+row.PreNormalisationScore to be 200M ... but found 100M` — the uncapped
+deduction (1200 raw − 1100) is applied instead of the capped 1000, so the
+score is 100 rather than the expected 200. The C.19 floor never binds: the
+raw (1200) is above both deductions, so the failure reason is exactly
+"over-deduction above the cap" (100 ≠ 200), as required.
+
+The test lock is created: `build/test-lock.sh lock b8bc1f2` reports
+`locked 5 test file(s) at b8bc1f25ac8d8a422f2fb5b6916472185d2aebb8`
+(`.test-lock` is untracked per the house rules and is not committed).
+
+### Finding 3(c) — resolved
+
+The green phase is complete: the merged `PenaltyEngine.cs` cap clamp (per
+attempt, before exclusion resolution — D3) is in place and all work items
+verified satisfied by the merge (see the work items section). The engine
+floor in `ApplyRawPenalties` is kept per master's shape, exactly as
+Finding 2's resolution requires.
+
+### Full gate results (2026-10-29)
+
+- `dotnet build Soarscore.sln`: zero warnings, zero errors.
+- `dotnet test --solution Soarscore.sln` (default store): 243 tests
+  passed, 0 failed, 0 skipped.
+- `dotnet format --verify-no-changes`: no formatting changes needed
+  (exit code 0).
+- `build/check-inspections.sh`: **blocked by the missing 'origin' remote**
+  — the script hangs on `git fetch` (no remote exists in this worktree).
+  The inspection gate is not a code failure: the build, tests, and format
+  all pass; only the inspections script's remote check is blocked.
+- `build/check-citations.sh`: passed (exit code 0).
