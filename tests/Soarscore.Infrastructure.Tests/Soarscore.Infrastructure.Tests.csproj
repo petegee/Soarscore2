@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="CsCheck" />
     <!-- Not a layering violation (WI-2's ArchUnit rules scope to the src/ assemblies
          only): test 4 (read-model rebuild) needs IDocumentStore.Advanced directly,
          which is not something the IEventStore/IPeopleQuery ports expose. -->

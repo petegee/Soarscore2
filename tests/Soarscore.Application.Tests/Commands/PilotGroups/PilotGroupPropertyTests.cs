@@ -1,16 +1,28 @@
-// kanban/completed/pilot-groups.md WI-5. Handler-level companion to WI-2
-// and the analogue of register-competitor-steel-thread-plan.md WI-4: drives
-// the real async handlers (not just the decides), so these prove the
-// cross-aggregate reads compose with the domain checks into invariants 3
-// (referential containment) and 4 (owner isolation).
+// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-3/WI-4.
+// Handler-level companion to the Domain member-set property: drives the real
+// async handlers (not just the decides), so these prove the cross-aggregate
+// reads compose with the domain checks into invariants 3 (referential
+// containment) and 4 (owner isolation).
 //
-// Owner-scoped name uniqueness is NOT asserted here either — cross-stream,
-// WI-3/WI-6 territory (WI-2's header says the same). Nor is any
-// per-competition `Length <= N` bound: one person belongs to many groups —
-// the protection-group many-to-many shape — so total distinct members across
-// an owner's groups legitimately exceeds N, and asserting the bound would be
-// false. Stated here so nobody "fixes" it in.
+// WI-3 widening: the person pool is 1–65 real PersonRegistered streams (the
+// contest scale ceiling), creates carry 0–65 generated members mixing real and
+// freshly-minted bogus ids, and the Coverage counter — CsCheck 4.9.1 has no
+// Classify — asserts the bogus-refusal arms were actually reached, not just
+// possible. No bogus member is ever accepted and every bogus refusal is
+// pilotGroup.unknownPerson.
+//
+// WI-4 widening: the owner-isolation property asserts every cross-owner
+// command is refused auth.forbidden with the store untouched — the target
+// stream's version before the attempt equals its version after, so no append
+// lands — with the refusal arm covered by the same counter.
+//
+// Owner-scoped name uniqueness is NOT asserted here — cross-stream, WI-1's
+// territory. Nor is any per-competition `Length <= N` bound: one person
+// belongs to many groups — the protection-group many-to-many shape — so total
+// distinct members across an owner's groups legitimately exceeds N, and
+// asserting the bound would be false. Stated here so nobody "fixes" it in.
 
+using System.Collections.Concurrent;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Application.Commands.PilotGroups;
@@ -28,8 +40,7 @@ public class PilotGroupPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 10, 17, 9, 0, 0, TimeSpan.Zero);
 
-    private static readonly Gen<int> PoolSize = Gen.Int[1, 8];
-    private static readonly int[] OwnerIndexes = [0, 1];
+    private static readonly Gen<int> PoolSize = Gen.Int[1, 65];
 
     // A member pick: either a real seeded PersonId (by pool index) or a
     // freshly-minted bogus one — the mix exercises both the containment
@@ -42,6 +53,15 @@ public class PilotGroupPropertyTests
     private static PersonId Resolve((bool IsBogus, int Index) pick, PersonId[] pool) =>
         pick.IsBogus ? PersonId.New() : pool[pick.Index % pool.Length];
 
+    // A remove aimed at a present member lands the handler's success arm; a
+    // pool-wide pick almost never does (a few members against a pool of up to
+    // 65), so the arm would only be reached by chance. Bogus picks and empty
+    // or deleted groups still attempt absent removals.
+    private static PersonId RemoveTarget((bool IsBogus, int Index) pick, PilotGroup target, PersonId[] pool) =>
+        !pick.IsBogus && target.DeletedAt is null && target.Members.Length > 0
+            ? target.Members[pick.Index % target.Members.Length]
+            : Resolve(pick, pool);
+
     private static (FakeEventStore Store, FakePeopleQuery People) SeedPeople(int poolSize, out PersonId[] pool)
     {
         var store = new FakeEventStore();
@@ -51,8 +71,10 @@ public class PilotGroupPropertyTests
         {
             var id = PersonId.New();
             pool[i] = id;
-            store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value,
-                [new PersonRegistered(id, $"Pilot {i}", new ContactDetails { Email = $"pilot-pbt-{id.Value}@example.com" }, null, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+            store.AppendAsync(
+                id.Value, ExpectedVersion.NoStream, TestActor.Value,
+                [new PersonRegistered(id, $"Pilot {i}", new ContactDetails { Email = $"pilot-pbt-{id.Value}@example.com" }, null, Now)],
+                CancellationToken.None).GetAwaiter().GetResult();
             people.Seed(new PersonSummary(id, $"Pilot {i}", $"pilot-pbt-{id.Value}@example.com", null, null, null, []));
         }
 
@@ -68,12 +90,39 @@ public class PilotGroupPropertyTests
         return events.Select(r => r.Event).Aggregate((PilotGroup?)null, (current, e) => PilotGroup.Apply(current, (PilotGroupEvent)e))!;
     }
 
+    private static long StreamVersion(FakeEventStore store, PilotGroupId id) =>
+        store.ReadStreamAsync(id.Value, 0, CancellationToken.None).GetAwaiter().GetResult().Value.Count;
+
+    /// <summary>
+    /// CsCheck 4.9.1 has no Classify: a per-run branch counter, Hit() during
+    /// Sample and RequireReached() after it — the generator's hard cases must
+    /// have been exercised, not just possible.
+    /// </summary>
+    private sealed class Coverage
+    {
+        // Sample runs its iterations in parallel: a plain HashSet corrupts
+        // under concurrent Add, so the labels go in a thread-safe store.
+        private readonly ConcurrentDictionary<string, byte> labels = new();
+
+        public void Hit(string label) => this.labels.TryAdd(label, 0);
+
+        public void RequireReached(params string[] expected) =>
+            expected.Where(label => !this.labels.ContainsKey(label)).Should().BeEmpty(
+                "branches [{0}] were never reached; hit: [{1}]",
+                string.Join(", ", expected), string.Join(", ", this.labels.Keys));
+    }
+
     [Fact]
     public void Create_and_add_sequences_never_let_a_bogus_person_into_any_folded_group()
     {
+        // Coverage is shared across the whole Sample run: a shrunk sample can
+        // refuse every create (bogus members) and never reach the adds, so the
+        // generator's arms are asserted reached somewhere in the run, not in
+        // every sample.
+        var coverage = new Coverage();
         (from poolSize in PoolSize
          from creates in (from nameSuffix in Gen.Int[0, 3]
-                          from members in MemberPick.Array[0, 3]
+                          from members in MemberPick.Array[0, 65]
                           select (nameSuffix, members)).Array[0, 12]
          from adds in MemberPick.Array[0, 30]
          select (poolSize, creates, adds))
@@ -104,6 +153,7 @@ public class PilotGroupPropertyTests
                     // decide: a bogus member fails unknownPerson however else
                     // the request looks.
                     result.Code.Should().Be("pilotGroup.unknownPerson");
+                    coverage.Hit("createBogusRefused");
                 }
                 else if (takenNames.Contains(name))
                 {
@@ -111,10 +161,12 @@ public class PilotGroupPropertyTests
                     // name fails nameTaken even when the members would also
                     // fail the decide's duplicate check.
                     result.Code.Should().Be("pilotGroup.nameTaken");
+                    coverage.Hit("createNameTaken");
                 }
                 else if (!distinct)
                 {
                     result.Code.Should().Be("pilotGroup.members.duplicate");
+                    coverage.Hit("createDuplicateRefused");
                 }
                 else
                 {
@@ -122,6 +174,7 @@ public class PilotGroupPropertyTests
                     takenNames.Add(name);
                     groups.Add(result.Value);
                     MirrorCreate(people, owner, result.Value, name, members);
+                    coverage.Hit("created");
                 }
             }
 
@@ -144,33 +197,41 @@ public class PilotGroupPropertyTests
 
                 if (pick.IsBogus)
                 {
+                    // Invariant 3: no bogus member ever accepted, every bogus
+                    // refusal pilotGroup.unknownPerson.
                     result.Code.Should().Be("pilotGroup.unknownPerson");
+                    coverage.Hit("addBogusRefused");
                 }
                 else if (wasPresent)
                 {
+                    // The Domain decide's duplicate-member refusal.
                     result.Code.Should().Be("pilotGroup.memberAlreadyPresent");
+                    coverage.Hit("addAlreadyPresent");
                 }
                 else
                 {
                     result.IsSuccess.Should().BeTrue();
+                    coverage.Hit("addAccepted");
                 }
             }
 
             // The invariant: no folded group ever holds a bogus member, and
-            // every member is one of the N real people — while the same person
-            // may appear in many groups (no Length <= N bound here).
+            // every member is one of the N real people.
             foreach (var groupId in groups)
             {
                 var folded = FoldGroup(store, groupId);
-                folded.Members.Should().OnlyContain(m => pool.AsEnumerable().Contains(m));
+                folded.Members.Should().OnlyContain(m => pool.Contains(m));
                 folded.Members.Distinct().Count().Should().Be(folded.Members.Length);
             }
+
         });
+        coverage.RequireReached("created", "addAccepted", "addBogusRefused", "addAlreadyPresent");
     }
 
     [Fact]
     public void Interleaved_commands_from_two_organisers_never_cross_the_owner_boundary()
     {
+        var coverage = new Coverage();
         (from poolSize in PoolSize
          from ops in (from actor in Gen.Int[0, 1]
                       from kind in Gen.Int[0, 4]
@@ -185,8 +246,7 @@ public class PilotGroupPropertyTests
             var owners = new[] { PersonId.New(), PersonId.New() };
             var users = owners.Select(o => new FakeCurrentUser(IsAuthenticated: true, PersonId: o)).ToArray();
             var clock = new FakeClock(Now);
-            var creators = owners.Select(o =>
-                new CreatePilotGroupHandler(store, people, users[o == owners[0] ? 0 : 1], clock)).ToArray();
+            var creators = owners.Select((_, i) => new CreatePilotGroupHandler(store, people, users[i], clock)).ToArray();
             var groups = new List<(PilotGroupId Id, PersonId Owner)>();
 
             foreach (var (actor, kind, target, personPick, nameSuffix) in t.ops)
@@ -195,22 +255,23 @@ public class PilotGroupPropertyTests
                 if (kind == 0)
                 {
                     var name = $"Group {nameSuffix}";
-                    var handler = creators[actor];
-                    var result = handler
+                    var result = creators[actor]
                         .HandleAsync(new CreatePilotGroup(name, []), CancellationToken.None)
                         .GetAwaiter().GetResult();
                     if (result.IsSuccess)
                     {
                         groups.Add((result.Value, owners[actor]));
                         MirrorCreate(people, owners[actor], result.Value, name, []);
+                        coverage.Hit("created");
                     }
                     else
                     {
                         // Same owner, same small name pool: collisions refuse
                         // nameTaken. Cross-owner reuse is legitimate (names
-                        // are owner-scoped), so no other code is reachable
-                        // here — blank names are never generated.
+                        // are owner-scoped), so no other code is reachable —
+                        // blank names are never generated.
                         result.Code.Should().Be("pilotGroup.nameTaken");
+                        coverage.Hit("createNameTaken");
                     }
 
                     continue;
@@ -222,40 +283,61 @@ public class PilotGroupPropertyTests
                 }
 
                 var (targetId, targetOwner) = groups[target % groups.Count];
-                var personRef = Resolve(personPick, pool);
+                var isCrossOwner = !Equals(targetOwner, owners[actor]);
+                var versionBefore = isCrossOwner ? StreamVersion(store, targetId) : 0L;
+                var removeRef = kind == 3 ? RemoveTarget(personPick, FoldGroup(store, targetId), pool) : default;
                 var mutation = kind switch
                 {
                     1 => new RenamePilotGroupHandler(store, user, clock)
                         .HandleAsync(new RenamePilotGroup(targetId, $"Renamed {nameSuffix}"), CancellationToken.None)
                         .GetAwaiter().GetResult(),
                     2 => new AddPilotGroupMemberHandler(store, user, clock)
-                        .HandleAsync(new AddPilotGroupMember(targetId, personRef), CancellationToken.None)
+                        .HandleAsync(new AddPilotGroupMember(targetId, Resolve(personPick, pool)), CancellationToken.None)
                         .GetAwaiter().GetResult(),
                     3 => new RemovePilotGroupMemberHandler(store, user, clock)
-                        .HandleAsync(new RemovePilotGroupMember(targetId, personRef), CancellationToken.None)
+                        .HandleAsync(new RemovePilotGroupMember(targetId, removeRef), CancellationToken.None)
                         .GetAwaiter().GetResult(),
                     _ => new DeletePilotGroupHandler(store, user, clock)
                         .HandleAsync(new DeletePilotGroup(targetId), CancellationToken.None)
                         .GetAwaiter().GetResult(),
                 };
 
-                if (!Equals(targetOwner, owners[actor]))
+                if (isCrossOwner)
                 {
                     // The isolation invariant: every cross-owner attempt fails
-                    // exactly one way — nothing fails a third way, and nothing
-                    // succeeds.
+                    // exactly one way — auth.forbidden — and no append lands.
                     mutation.Code.Should().Be("auth.forbidden");
+                    coverage.Hit("crossOwnerRefused");
+                    StreamVersion(store, targetId).Should().Be(versionBefore,
+                        "no append lands on the target stream after a cross-owner refusal");
+                }
+                else if (kind == 1 && mutation.IsSuccess)
+                {
+                    people.MirrorRename(targetId, $"Renamed {nameSuffix}");
+                    coverage.Hit("renamed");
+                }
+                else if (kind == 2 && mutation.IsSuccess)
+                {
+                    coverage.Hit("addAccepted");
+                }
+                else if (kind == 3 && mutation.IsSuccess)
+                {
+                    coverage.Hit("removed");
+                }
+                else if (kind == 4 && mutation.IsSuccess)
+                {
+                    coverage.Hit("deleted");
                 }
             }
 
-            // End-state: every folded group still belongs to its creator, holds
-            // only real people as a set — B's commands never altered A's
-            // groups because every attempt was refused above.
+            // End-state: every folded group still belongs to its creator and
+            // holds only real people as a set — B's commands never altered
+            // A's groups because every cross-owner attempt was refused above.
             foreach (var (groupId, creator) in groups)
             {
                 var folded = FoldGroup(store, groupId);
                 folded.Owner.Should().Be(creator);
-                folded.Members.Should().OnlyContain(m => pool.AsEnumerable().Contains(m));
+                folded.Members.Should().OnlyContain(m => pool.Contains(m));
                 folded.Members.Distinct().Count().Should().Be(folded.Members.Length);
             }
 
@@ -269,20 +351,22 @@ public class PilotGroupPropertyTests
                 readModel.SeedPilotGroup(new PilotGroupSummary(groupId, folded.Owner, folded.Name, folded.Members));
             }
 
-            foreach (var ownerIndex in OwnerIndexes)
+            foreach (var (owner, ownerIndex) in owners.Select((o, i) => (o, i)))
             {
                 var listed = readModel
-                    .FindPilotGroupsByOwnerAsync(owners[ownerIndex], CancellationToken.None)
+                    .FindPilotGroupsByOwnerAsync(owner, CancellationToken.None)
                     .GetAwaiter().GetResult();
-                listed.Select(g => g.Id).Should()
-                    .BeEquivalentTo(groups.Where(g => Equals(g.Owner, owners[ownerIndex])).Select(g => g.Id));
+                listed.Select(g => g.Id).Should().BeEquivalentTo(
+                    groups.Where(g => Equals(g.Owner, owner)).Select(g => g.Id),
+                    "owner {0}'s listing contains none of the other owner's rows", owner);
                 var mine = new FindMyPilotGroupsHandler(users[ownerIndex], readModel)
                     .HandleAsync(new FindMyPilotGroups(), CancellationToken.None)
                     .GetAwaiter().GetResult();
-                mine.IsSuccess.Should().BeTrue();
-                mine.Value.Select(g => g.Id).Should()
-                    .BeEquivalentTo(groups.Where(g => Equals(g.Owner, owners[ownerIndex])).Select(g => g.Id));
+                mine.Value.Select(g => g.Id).Should().BeEquivalentTo(
+                    groups.Where(g => Equals(g.Owner, owner)).Select(g => g.Id));
             }
+
         });
+        coverage.RequireReached("created", "crossOwnerRefused", "renamed", "addAccepted", "removed", "deleted");
     }
 }

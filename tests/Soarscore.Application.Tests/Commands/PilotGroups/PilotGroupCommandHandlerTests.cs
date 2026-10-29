@@ -35,20 +35,10 @@ public class PilotGroupCommandHandlerTests
 
         public int AppendCalls { get; private set; }
 
-        /// <summary>When true, the next append goes out with a wrong expected
-        /// version — the stale-version shape, whatever the handler sent.</summary>
-        public bool CorruptNextAppendVersion { get; set; }
-
         public Task<Result<long>> AppendAsync(
             Guid streamId, ExpectedVersion expected, Actor actor, IReadOnlyList<IDomainEvent> events, CancellationToken cancellationToken = default)
         {
             AppendCalls++;
-            if (CorruptNextAppendVersion)
-            {
-                CorruptNextAppendVersion = false;
-                expected = ExpectedVersion.Exact(-1);
-            }
-
             return inner.AppendAsync(streamId, expected, actor, events, cancellationToken);
         }
 
@@ -359,18 +349,12 @@ public class PilotGroupCommandHandlerTests
         events.Value.Should().HaveCount(1, "the group stream is unchanged");
     }
 
-    [Fact]
-    public async Task Stale_version_surfaces_concurrencyConflict()
-    {
-        var f = NewFixture();
-        var id = SeedGroup(f, "NZ Pilots");
-        var inner = f.Store;
-        var store = new RecordingEventStore(inner) { CorruptNextAppendVersion = true };
-        var handler = new RenamePilotGroupHandler(store, f.User, f.Clock);
-
-        var result = await handler.HandleAsync(new RenamePilotGroup(id, "New"), CancellationToken.None);
-
-        result.IsFailure.Should().BeTrue();
-        result.Code.Should().Be("eventStore.concurrencyConflict");
-    }
+    // Stale_version_surfaces_concurrencyConflict was removed by
+    // rem_pilot-groups-test-coverage-gaps.md WI-5: it set CorruptNextAppendVersion,
+    // which overwrote the expected version AFTER the handler sent it, so a handler
+    // sending ExpectedVersion.Any survived the test — trivially true. The
+    // RecordingEventStore in PilotGroupConcurrencyPropertyTests now records the
+    // ExpectedVersion actually sent and asserts Exact(folded.Version) for every
+    // mutation (never Any), and the gated race property proves a real
+    // load-then-append loser receives eventStore.concurrencyConflict.
 }

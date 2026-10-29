@@ -26,7 +26,30 @@ Feature: Pilot groups through a live setup
     Then the group reads back as pilotGroup.notFound
     And the group name is reusable for a new group
 
-  Scenario: A second persona sees none of the first organiser's groups
+  Scenario: A competitor cannot create or change a pilot group
     Given Pete has registered three pilots
     When Pete creates the "NZ pilots" group naming two of them
-    Then Tama's picker lists none of Pete's groups
+    And Tama creates a group of his own
+    Then the pilot-group response is 403 refusing with auth.forbidden
+    When Tama renames Pete's group
+    Then the pilot-group response is 403 refusing with auth.forbidden
+    And Tama's picker lists none of Pete's groups
+
+  Scenario: An organiser adds a member to their group over HTTP and sees them in it
+    Given Pete has registered three pilots
+    When Pete creates the "NZ pilots" group naming two of them
+    And Pete adds the third pilot to the group
+    Then the group reads back with 3 members
+
+  Scenario: An organiser removes a member from their group over HTTP
+    Given Pete has registered three pilots
+    When Pete creates the "NZ pilots" group naming two of them
+    And Pete removes the second pilot from the group
+    Then the group reads back with 1 member
+
+  Scenario: An organiser cannot rename a group onto a name they already use
+    Given Pete has registered three pilots
+    When Pete creates the "NZ pilots" group naming two of them
+    And Pete creates a second group named "Canterbury pilots"
+    When Pete renames the first group onto the second group's name
+    Then the pilot-group response is 409 refusing with eventStore.uniqueConstraintViolation

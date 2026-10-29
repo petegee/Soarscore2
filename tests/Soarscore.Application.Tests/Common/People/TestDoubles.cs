@@ -7,6 +7,7 @@ using Soarscore.Application.Queries.People;
 using Soarscore.Application.Queries.PilotGroups;
 using Soarscore.Domain;
 using Soarscore.Domain.People;
+using Soarscore.Domain.PilotGroups;
 
 
 namespace Soarscore.Application.Tests.Common.People;
@@ -127,6 +128,22 @@ internal sealed class FakePeopleQuery : IPeopleQuery
     private readonly List<PilotGroupSummary> pilotGroups = [];
 
     public void SeedPilotGroup(PilotGroupSummary summary) => this.pilotGroups.Add(summary);
+
+    /// <summary>
+    /// WI-1: folds a rename into the fake's seeded row so the create handler's
+    /// owner-list pre-read sees post-rename names — the read-model equivalent
+    /// of the PilotGroupRenamed fold (PilotGroupProjection.Apply's rename arm).
+    /// No-op for an id the fake never seeded: the real projection would behave
+    /// the same (a change event on no current row is not folded).
+    /// </summary>
+    public void MirrorRename(PilotGroupId id, string name)
+    {
+        var index = this.pilotGroups.FindIndex(g => g.Id == id);
+        if (index >= 0)
+        {
+            this.pilotGroups[index] = this.pilotGroups[index] with { Name = name };
+        }
+    }
 
     public Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PilotGroupSummary>>([.. this.pilotGroups.Where(g => g.Owner == owner)]);

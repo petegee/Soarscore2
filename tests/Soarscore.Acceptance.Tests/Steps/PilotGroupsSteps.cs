@@ -1,14 +1,13 @@
-// kanban/completed/pilot-groups.md WI-8 — step definitions for
-// Features/PilotGroups.feature: the organiser creates an "NZ pilots" group,
-// adds members, and builds a competition field *from* it — issuing the
-// existing POST /register-competitor once per chosen member — then
-// GET /competition shows exactly those persons, numbered, and the test
-// asserts the competition payload contains no group reference (the
-// engine-agnostic pin). A second persona's GET /pilot-groups shows none of
-// the first's groups (owner isolation over HTTP). Runs in mock mode (the auth
-// story WI-10 precedent — AuthAcceptanceFixture/AuthApi, the shipped
-// enforcement path); no capture-path step appears anywhere in the feature
-// (NFR-4 holds by absence).
+// Step definitions for Features/PilotGroups.feature: the organiser keeps a
+// named subset of known pilots once, adds and removes members over HTTP, and
+// builds a competition field *from* it — issuing the existing POST
+// /register-competitor once per chosen member — then GET /competition shows
+// exactly those persons, numbered, and the test asserts the competition
+// payload contains no group reference (the engine-agnostic pin). A
+// competitor's group commands are refused and their GET /pilot-groups shows
+// none of the organiser's groups (owner isolation over HTTP). Runs in mock
+// mode (AuthAcceptanceFixture/AuthApi, the shipped enforcement path); no
+// capture-path step appears anywhere in the feature (NFR-4 holds by absence).
 //
 // Every step drives real HTTP against the real Soarscore.Api; a
 // self-contained [Binding] class with its own step phrasings, because
@@ -49,6 +48,8 @@ public sealed class PilotGroupsSteps
     private readonly List<PersonId> pilots = [];
 
     private PilotGroupId groupId;
+
+    private PilotGroupId group2Id;
 
     private CompetitionId competitionId;
 
@@ -111,6 +112,49 @@ public sealed class PilotGroupsSteps
             PeteToken, "/remove-pilot-group-member",
             new RemovePilotGroupMember(this.groupId, this.pilots[2]));
 
+    [When("^Pete adds the third pilot to the group$")]
+    public async Task WhenPeteAddsTheThirdPilotToTheGroup() =>
+        this.response = await AuthApi.PostAsync(
+            PeteToken, "/add-pilot-group-member",
+            new AddPilotGroupMember(this.groupId, this.pilots[2]));
+
+    [When("^Pete removes the second pilot from the group$")]
+    public async Task WhenPeteRemovesTheSecondPilotFromTheGroup() =>
+        this.response = await AuthApi.PostAsync(
+            PeteToken, "/remove-pilot-group-member",
+            new RemovePilotGroupMember(this.groupId, this.pilots[1]));
+
+    [When("^Tama creates a group of his own$")]
+    public async Task WhenTamaCreatesAGroupOfHisOwn()
+    {
+        // A competitor's create is refused by OrganiserPolicy before any
+        // handler runs — nothing is captured; the response is the refusal.
+        this.response = await AuthApi.PostAsync(
+            TamaToken, "/create-pilot-group",
+            new CreatePilotGroup($"Tama's short list {this.slug}", []));
+    }
+
+    [When("^Tama renames Pete's group$")]
+    public async Task WhenTamaRenamesPetesGroup() =>
+        this.response = await AuthApi.PostAsync(
+            TamaToken, "/rename-pilot-group",
+            new RenamePilotGroup(this.groupId, $"Tama's rename {this.slug}"));
+
+    [When(@"^Pete creates a second group named ""Canterbury pilots""$")]
+    public async Task WhenPeteCreatesASecondGroupNamedCanterburyPilots()
+    {
+        this.group2Id = await AuthApi.PostCommandAsync<PilotGroupId>(
+            PeteToken, "/create-pilot-group",
+            new CreatePilotGroup($"Canterbury pilots {this.slug}", []));
+        this.createdGroups.Add(this.group2Id);
+    }
+
+    [When("^Pete renames the first group onto the second group's name$")]
+    public async Task WhenPeteRenamesTheFirstGroupOntoTheSecondGroupsName() =>
+        this.response = await AuthApi.PostAsync(
+            PeteToken, "/rename-pilot-group",
+            new RenamePilotGroup(this.groupId, $"Canterbury pilots {this.slug}"));
+
     [When(@"^Pete renames the group to ""Canterbury pilots""$")]
     public async Task WhenPeteRenamesTheGroup()
     {
@@ -134,13 +178,19 @@ public sealed class PilotGroupsSteps
                 new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12),
                 contentHash));
 
-        // The picker client fans out over the existing RegisterCompetitor —
-        // one person, one command, with its own existence + duplicate checks
-        // intact (WI-8: no bulk command).
-        foreach (var pilot in new[] { this.pilots[0], this.pilots[1] })
+        // The picker client reads the group's members back from the API (the
+        // same GET /pilot-group the picker UI would call) and fans out over
+        // the existing RegisterCompetitor — one person, one command, with its
+        // own existence + duplicate checks intact (WI-8: no bulk command). The
+        // scenario has renamed the group, so what comes back is the API's
+        // view, not this scenario's local pilot list.
+        var view = await AuthApi.ReadAsync<PilotGroupView>(
+            await AuthApi.GetAsync(PeteToken, new Uri($"/pilot-group?id={this.groupId.Value}", UriKind.RelativeOrAbsolute)));
+
+        foreach (var member in view.Members)
         {
             this.response = await AuthApi.PostAsync(
-                PeteToken, "/register-competitor", new RegisterCompetitor(this.competitionId, pilot));
+                PeteToken, "/register-competitor", new RegisterCompetitor(this.competitionId, member.PersonRef));
             this.response.EnsureSuccessStatusCode();
         }
     }
@@ -246,15 +296,23 @@ public sealed class PilotGroupsSteps
         groups.Should().NotContain(g => g.Id == this.groupId);
     }
 
+    [Then("^the group reads back with (\\d+) members?$")]
+    public async Task ThenTheGroupReadsWithNMembers(int count)
+    {
+        var view = await AuthApi.ReadAsync<PilotGroupView>(
+            await AuthApi.GetAsync(PeteToken, new Uri($"/pilot-group?id={this.groupId.Value}", UriKind.RelativeOrAbsolute)));
+
+        view.Members.Should().HaveCount(count);
+    }
+
     // ----------------------------------------------------------------- Hooks
 
-    // xunit promises no file order for scenarios, so the "second persona"
-    // scenario can run first and leave its group in the shared auth store
-    // while the long scenario runs. Deleting what each scenario created keeps
-    // the picker assertions independent of that order (the scoped assertion
-    // above is the second line of defence). Best effort: a scenario may
-    // already have deleted a group in a step, and a failed scenario may never
-    // have created one.
+    // xunit promises no scenario order, so any scenario's groups can be in the
+    // shared auth store while the others run. Deleting what each scenario
+    // created keeps the picker assertions independent of that order (the
+    // scoped assertion above is the second line of defence). Best effort: a
+    // scenario may already have deleted a group in a step, and a failed
+    // scenario may never have created one.
     [AfterScenario]
     public async Task DeleteCreatedGroups()
     {

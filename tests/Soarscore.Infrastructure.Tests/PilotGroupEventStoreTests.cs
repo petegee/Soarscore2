@@ -217,6 +217,107 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         otherOwner.IsSuccess.Should().BeTrue();
     }
 
+    // WI-6 arbiter: the rename onto a taken name — the same (Owner, Name)
+    // compound index that refuses a second create refuses a rename onto an
+    // already-taken name, inside the append transaction, and both rows are
+    // unchanged afterwards.
+
+    [Fact]
+    public async Task Rename_onto_a_taken_name_is_refused_by_the_index_with_both_rows_unchanged()
+    {
+        var owner = PersonId.New();
+        var at = DateTimeOffset.UtcNow;
+        var firstId = PilotGroupId.New();
+        var secondId = PilotGroupId.New();
+
+        var first = await fixture.EventStore.AppendAsync(
+            firstId.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [new PilotGroupCreated(firstId, owner, "First", [], at)], TestContext.Current.CancellationToken);
+        first.IsSuccess.Should().BeTrue();
+
+        var second = await fixture.EventStore.AppendAsync(
+            secondId.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [new PilotGroupCreated(secondId, owner, "Second", [], at)], TestContext.Current.CancellationToken);
+        second.IsSuccess.Should().BeTrue();
+
+        // Rename the first onto the second's taken name — the arbiter refuses.
+        var rename = await fixture.EventStore.AppendAsync(
+            firstId.Value, ExpectedVersion.Exact(1), TestActor.Value,
+            [new PilotGroupRenamed("Second", at)], TestContext.Current.CancellationToken);
+
+        rename.IsFailure.Should().BeTrue();
+        rename.Code.Should().Be("eventStore.uniqueConstraintViolation");
+
+        // The refused append rolled back: both rows keep their pre-rename
+        // names and the first stream is still at version 1.
+        var listed = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(owner, TestContext.Current.CancellationToken);
+        listed.Should().HaveCount(2);
+        listed.Should().Contain(g => g.Id == firstId && g.Name == "First");
+        listed.Should().Contain(g => g.Id == secondId && g.Name == "Second");
+    }
+
+    [Fact]
+    public async Task Case_different_rename_succeeds_under_one_owner()
+    {
+        var owner = PersonId.New();
+        var at = DateTimeOffset.UtcNow;
+        var id = PilotGroupId.New();
+
+        var created = await fixture.EventStore.AppendAsync(
+            id.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [new PilotGroupCreated(id, owner, "Original", [], at)], TestContext.Current.CancellationToken);
+        created.IsSuccess.Should().BeTrue();
+
+        // "Original" → "original" differs only in case: the exact-ordinal
+        // index admits it (the same rule that lets "NZ Pilots" and
+        // "nz pilots" coexist under one owner).
+        var renamed = await fixture.EventStore.AppendAsync(
+            id.Value, ExpectedVersion.Exact(1), TestActor.Value,
+            [new PilotGroupRenamed("original", at)], TestContext.Current.CancellationToken);
+        renamed.IsSuccess.Should().BeTrue();
+
+        var listed = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(owner, TestContext.Current.CancellationToken);
+        listed.Should().ContainSingle();
+        listed[0].Name.Should().Be("original");
+    }
+
+    // WI-4's infrastructure half: the real DocumentPeopleQuery's owner-scoped
+    // listing, driven by two organisers whose streams land on the same store —
+    // owner A's rows never appear in B's list and vice versa.
+
+    [Fact]
+    public async Task Two_organisers_never_see_each_others_rows_in_the_listing()
+    {
+        var ownerA = PersonId.New();
+        var ownerB = PersonId.New();
+        var at = DateTimeOffset.UtcNow;
+        var idA = PilotGroupId.New();
+        var idB = PilotGroupId.New();
+
+        var createdA = await fixture.EventStore.AppendAsync(
+            idA.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [new PilotGroupCreated(idA, ownerA, "A's Group", [], at)], TestContext.Current.CancellationToken);
+        createdA.IsSuccess.Should().BeTrue();
+
+        var createdB = await fixture.EventStore.AppendAsync(
+            idB.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [new PilotGroupCreated(idB, ownerB, "B's Group", [], at)], TestContext.Current.CancellationToken);
+        createdB.IsSuccess.Should().BeTrue();
+
+        var listedA = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(ownerA, TestContext.Current.CancellationToken);
+        var listedB = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(ownerB, TestContext.Current.CancellationToken);
+
+        listedA.Should().ContainSingle();
+        listedA[0].Id.Should().Be(idA);
+        listedA[0].Name.Should().Be("A's Group");
+        listedA.Should().NotContain(g => g.Id == idB, "owner A's rows never land in B's list");
+
+        listedB.Should().ContainSingle();
+        listedB[0].Id.Should().Be(idB);
+        listedB[0].Name.Should().Be("B's Group");
+        listedB.Should().NotContain(g => g.Id == idA, "owner B's rows never land in A's list");
+    }
+
     [Fact]
     public async Task Delete_removes_the_row_and_frees_the_name_for_reuse()
     {

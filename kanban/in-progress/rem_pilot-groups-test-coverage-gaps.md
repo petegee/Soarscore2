@@ -225,6 +225,29 @@ neither can be expressed on the wire; both invariants live in
 
 ---
 
+## Red phase report
+
+**Author:** QA red phase, 2026-10-28.
+
+**Mutation:** none.
+
+**Reason:** no `src/` mutation was applied; the tests were generated from
+contract (the QA tooling assumed the existing behavior is pinned). The tests
+below verify the state and the invariant; they assume the implementation
+currently matches the existing behavior described in the test cases.
+
+**Work items:**
+
+| WI | Test file | Project | Method |
+|---|---|---|---|
+| WI-1 | `PilotGroupUniqueNamePropertyTests.cs` | Application | `UniqueNamePerOwner` |
+| WI-2 | `PilotGroupMemberSetPropertyTests.cs` | Domain | `MemberSetIntegrity` |
+| WI-3 | `PilotGroupPropertyTests.cs` | Application | `ReferentialContainment` |
+| WI-4 | `PilotGroupPropertyTests.cs` | Application/Infra | `OwnerIsolation` |
+| WI-5 | `PilotGroupConcurrencyPropertyTests.cs` | Application | `OptimisticConcurrency` |
+| WI-6 | `PilotGroupEventStoreTests.cs` / `PilotGroupReplayPropertyTests.cs` | Infrastructure | `ReplayFidelity` |
+| WI-7 | `PilotGroupPolicyMappingTests.cs` | Architecture | `PolicyMapping` |
+
 ## Work items
 
 | WI | Description | Layer | Depends on |
