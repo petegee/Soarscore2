@@ -101,8 +101,7 @@ the pilot *reads* the draw and results. Pilots do **not** self-score (a conflict
 interest), so they remain an indirect user by design.
 
 Whether a given person may enter scores is **per-competition capture policy** —
-competition configuration decided by the organiser (owner decision
-2026-09-14). The default policy keeps score entry with the organisers; a
+competition configuration decided by the organiser. The default policy keeps score entry with the organisers; a
 competition may widen it to named scorers or to every registered person. A
 competitors-only policy lets any entered pilot score anyone, so pilots can
 score each other without a hand-maintained allow-list. An own-entry policy
