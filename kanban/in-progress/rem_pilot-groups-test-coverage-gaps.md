@@ -8,6 +8,8 @@ QA standard)
 
 **Started:** 2026-10-28
 
+**Red commit:** 303c74f (2026-10-30)
+
 ---
 
 ## What
@@ -643,3 +645,15 @@ Re-audit after these edits: the four clean items (core law, dependencies/LADRs,
 house rule 7, premises) are unaffected; every problem above has a named fix in
 the plan, so the gate is clear to proceed to contract.
 
+
+## Green phase (2026-10-30)
+
+Commit `f246d73` is **empty by design**: this is a test-only story (owner
+Option A — the behaviour already exists), so the red-phase tests pass against
+the unmutated tree with no `src/` change to make. Red-ness is carried by the
+mutation table in the red-phase report (12 mutants, all caught, all reverted;
+`src/` byte-clean at the red commit).
+
+**Test lock:** `.test-lock` (untracked) locks 13 test files at red commit
+`303c74f` — the union of the checkpoint commit `22a69ce` and the red commit,
+so no red-phase file is left unlockable.
