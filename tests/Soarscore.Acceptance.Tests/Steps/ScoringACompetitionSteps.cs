@@ -68,6 +68,33 @@ public sealed class ScoringACompetitionSteps
         Penalties = [.. F5JDefinition.Penalties, LateLandingDeduction],
     };
 
+    // Safety-infraction penalties joined by the safetyInfraction exclusion
+    // group, deliberately EQUAL deductions (100 each): the scenario proves the
+    // group collapses two recorded infractions of one attempt to a single
+    // deduction — never the sum, never two.
+    private static readonly PenaltyDefinition SafetyAreaObjectContact = new()
+    {
+        InfractionType = "safetyAreaObjectContact",
+        Accrual = PenaltyAccrual.OncePerAttempt,
+        ExclusionGroups = ["safetyInfraction"],
+        Effects = [new(PenaltyEffect.DeductPoints, 100m)],
+    };
+
+    private static readonly PenaltyDefinition SafetyAreaPersonContact = new()
+    {
+        InfractionType = "safetyAreaPersonContact",
+        Accrual = PenaltyAccrual.OncePerAttempt,
+        ExclusionGroups = ["safetyInfraction"],
+        Effects = [new(PenaltyEffect.DeductPoints, 100m)],
+    };
+
+    private static readonly ClassDefinition F5JWithSafetyInfractionExclusionGroup = F5JDefinition with
+    {
+        Name = "RC Electric Powered Thermal Duration Gliders (acceptance fixture: safetyInfraction exclusion group)",
+        Version = "FAI F5 Electric 2026 ed.2 + acceptance safetyInfraction",
+        Penalties = [.. F5JDefinition.Penalties, SafetyAreaObjectContact, SafetyAreaPersonContact],
+    };
+
     // WI-4 (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-4):
     // a shape-alike of F3B's nonConformingWinch (SeedF3B.cs — the seed class
     // itself is not imported): the rule zeroes the flight AND deducts 1000
@@ -145,6 +172,12 @@ public sealed class ScoringACompetitionSteps
     // Then steps (kanban/completed/entry-scoped-deduct-points-penalties-inert.md WI-4).
     private CompetitorId entryDeductionCompetitor;
     private CompetitorId entryDeductionCleanWinner;
+
+    // safetyInfraction exclusion-group scenario: competitor 1's ref and each
+    // competitor's unpenalised normalised score, recorded by the When step and
+    // read by the Then steps.
+    private CompetitorId safetyPenaltyCompetitor;
+    private readonly Dictionary<CompetitorId, decimal> safetyPenaltyExpectedScores = [];
     // Every competitor's expected normalised score, computed in the When step
     // from the deducted-ratio arithmetic the Then steps assert.
     private readonly Dictionary<CompetitorId, decimal> entryDeductionExpectedScores = [];
@@ -188,6 +221,14 @@ public sealed class ScoringACompetitionSteps
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JWithProhibitedTelemetryDisqualify));
+    }
+
+    [Given("^a scoring class with a safetyInfraction exclusion group is published$")]
+    public async Task GivenAScoringClassWithASafetyInfractionExclusionGroupIsPublished()
+    {
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition",
+            new PublishClassDefinition(F5JWithSafetyInfractionExclusionGroup));
     }
 
     [Given(@"^a competition is created adopting it, with (\d+) registered competitors$")]
@@ -602,6 +643,52 @@ public sealed class ScoringACompetitionSteps
         this.entryDeductionCleanWinner = group.CompetitorRefs[5]; // index 5 flies the clean best, 500
     }
 
+    [When("^every competitor flies, competitor 1 committing an object contact and a person contact outside the safety area$")]
+    public async Task WhenEveryCompetitorFliesCompetitor1CommittingAnObjectContactAndAPersonContactOutsideTheSafetyArea()
+    {
+        var group = await ResolveGroupAsync(roundOrdinal: 1);
+        var penalised = group.CompetitorRefs[0];
+
+        // Times chosen so normalised scores are exact (winner 400 → ×2.5): the
+        // penalised competitor flies 300 (mid-field, never the winner), the rest
+        // 320..400, so the deduction does not move the winner.
+        var times = new[] { 300m, 320m, 340m, 360m, 380m, 400m };
+        EntryId penalisedEntryId = default;
+        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        {
+            var entryId = await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
+            if (i == 0)
+            {
+                penalisedEntryId = entryId;
+            }
+        }
+
+        // Both safety infractions recorded on the same attempt (flight 1): the
+        // safetyInfraction exclusion group must collapse the two records into a
+        // single 100-point deduction — the largest accrued contribution wins,
+        // the others are suppressed.
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/record-entry-penalty",
+            new RecordEntryPenalty(penalisedEntryId, "safetyAreaObjectContact", PenaltyScope.Flight, 1, "the scorer"));
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/record-entry-penalty",
+            new RecordEntryPenalty(penalisedEntryId, "safetyAreaPersonContact", PenaltyScope.Flight, 1, "the scorer"));
+
+        this.safetyPenaltyCompetitor = penalised;
+
+        // Flight-scoped penalties deduct from the RAW before normalisation
+        // (the entry-scoped scenario's precedent): the penalised competitor's
+        // effective raw is 300 − 100 = 200, so their expected normalised score
+        // is 200 × 2.5 = 500 — the single 100-point deduction, never two.
+        // Clean competitors keep their unpenalised raw.
+        const decimal singleDeduction = 100m;
+        foreach (var (competitorRef, i) in group.CompetitorRefs.Select((r, i) => (r, i)))
+        {
+            var effectiveRaw = i == 0 ? times[i] - singleDeduction : times[i];
+            this.safetyPenaltyExpectedScores[competitorRef] = effectiveRaw * 2.5m;
+        }
+    }
+
     [When("^the CD records that infraction against competitor 1 scoped to round 1's task-round$")]
     public async Task WhenTheCdRecordsThatInfractionAgainstCompetitor1ScopedToRound1STaskRound()
     {
@@ -796,6 +883,35 @@ public sealed class ScoringACompetitionSteps
             {
                 score.Score.Should().Be(this.aggregateScenarioTimes[score.CompetitorRef]);
             }
+        }
+    }
+
+    [Then("^competitor 1's leaderboard score reflects one 100-point deduction, not two$")]
+    public async Task ThenCompetitor1SLeaderboardScoreReflectsOne100PointDeductionNotTwo()
+    {
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(
+            Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var score = view.Scores.Single(s => s.CompetitorRef == this.safetyPenaltyCompetitor);
+
+        score.Disqualified.Should().BeFalse();
+
+        // One deduction applied pre-normalisation: the When step stored
+        // (300 − 100) × 2.5 = 500. Two deductions would have been
+        // (300 − 200) × 2.5 = 250 — the difference the exclusion group
+        // exists to prevent.
+        score.Score.Should().Be(this.safetyPenaltyExpectedScores[score.CompetitorRef]);
+    }
+
+    [Then("^every other competitor's score is unchanged$")]
+    public async Task ThenEveryOtherCompetitorsScoreIsUnchanged()
+    {
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(
+            Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+        foreach (var score in view.Scores.Where(s => s.CompetitorRef != this.safetyPenaltyCompetitor))
+        {
+            score.Disqualified.Should().BeFalse();
+            score.Score.Should().Be(this.safetyPenaltyExpectedScores[score.CompetitorRef]);
         }
     }
 

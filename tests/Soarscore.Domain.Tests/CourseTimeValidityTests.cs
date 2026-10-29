@@ -37,7 +37,7 @@ public class CourseTimeValidityTests
     {
         var task = Resolve(SeedF3B.Definition, "C");
         var zero = Interpret(task, courseTime: 0m);
-        var result = Soarscore.Domain.Scoring.FlightSelector.SelectAndScore(
+        var result = FlightSelector.SelectAndScore(
             null, task, [zero]);
 
         result.State.Should().Be(TaskResultState.NoResult);
@@ -48,7 +48,7 @@ public class CourseTimeValidityTests
     {
         var task = Resolve(SeedF3F.Definition, "S");
         var zero = Interpret(task, courseTime: 0m);
-        var result = Soarscore.Domain.Scoring.FlightSelector.SelectAndScore(
+        var result = FlightSelector.SelectAndScore(
             null, task, [zero]);
 
         result.State.Should().Be(TaskResultState.NoResult);
@@ -60,7 +60,7 @@ public class CourseTimeValidityTests
         // Control: the gate refuses a captured zero, not a completed course.
         var task = Resolve(SeedF3B.Definition, "C");
         var genuine = Interpret(task, courseTime: 45m);
-        var result = Soarscore.Domain.Scoring.FlightSelector.SelectAndScore(
+        var result = FlightSelector.SelectAndScore(
             null, task, [genuine]);
 
         result.State.Should().Be(TaskResultState.Valid);
@@ -69,14 +69,14 @@ public class CourseTimeValidityTests
 
     // ------------------------------------------------------------- helpers
 
-    private static Soarscore.Domain.Scoring.ResolvedTask Resolve(
-        Soarscore.Domain.PublishedClassDefinition.ClassDefinition definition, string taskCode)
+    private static ResolvedTask Resolve(
+        ClassDefinition definition, string taskCode)
     {
         var task = definition.Phases[0].Tasks.Single(t => t.Code == taskCode);
         return ParameterResolver.ResolveTask(task, new Dictionary<string, MeasuredValue>(), []);
     }
 
-    private static InterpretedFlight Interpret(Soarscore.Domain.Scoring.ResolvedTask task, decimal courseTime)
+    private static InterpretedFlight Interpret(ResolvedTask task, decimal courseTime)
     {
         var metrics = new Dictionary<string, MeasuredValue>(TrueFlags)
         {

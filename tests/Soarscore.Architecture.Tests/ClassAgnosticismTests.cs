@@ -166,7 +166,7 @@ public sealed partial class ClassAgnosticismTests
     // The residual risk is English words (`ales` inside `NullCoalescing`,
     // `radian` inside `radians`) — those live in comments, which are stripped;
     // a genuine code hit would be a design conversation, not a suppression.
-    [GeneratedRegex(@"f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ClassNames();
 
     [GeneratedRegex(@"/\*.*?\*/|//[^\n]*", RegexOptions.Singleline)]

@@ -69,33 +69,37 @@ public sealed class ScoringRefusalErrorsSteps
 
     // --------------------------------------------------------------- When
 
-    [When(@"^the contest director scores a task round for a round that was never drawn$")]
+    [When("^the contest director scores a task round for a round that was never drawn$")]
     public async Task WhenTheContestDirectorScoresARoundThatWasNeverDrawn() =>
         this.lastResponse = await Client.GetAsync(
             new Uri(
                 $"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=9&taskRoundOrdinal=1",
-                UriKind.RelativeOrAbsolute));
+                UriKind.RelativeOrAbsolute),
+            Xunit.TestContext.Current.CancellationToken);
 
-    [When(@"^the contest director scores a task round with a group that is not drawn into it$")]
+    [When("^the contest director scores a task round with a group that is not drawn into it$")]
     public async Task WhenTheContestDirectorScoresWithAGroupNotDrawnIntoIt() =>
         this.lastResponse = await Client.GetAsync(
             new Uri(
                 $"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={Guid.NewGuid()}",
-                UriKind.RelativeOrAbsolute));
+                UriKind.RelativeOrAbsolute),
+            Xunit.TestContext.Current.CancellationToken);
 
-    [When(@"^the contest director asks what is recorded for a task round that was never drawn$")]
+    [When("^the contest director asks what is recorded for a task round that was never drawn$")]
     public async Task WhenTheContestDirectorAsksWhatIsRecordedForARoundThatWasNeverDrawn() =>
         this.lastResponse = await Client.GetAsync(
             new Uri(
                 $"/task-round-recording?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=9&taskRoundOrdinal=1",
-                UriKind.RelativeOrAbsolute));
+                UriKind.RelativeOrAbsolute),
+            Xunit.TestContext.Current.CancellationToken);
 
-    [When(@"^the contest director asks what is recorded for a group that is not drawn into the round$")]
+    [When("^the contest director asks what is recorded for a group that is not drawn into the round$")]
     public async Task WhenTheContestDirectorAsksWhatIsRecordedForAGroupNotDrawnIntoTheRound() =>
         this.lastResponse = await Client.GetAsync(
             new Uri(
                 $"/task-round-recording?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1&groupRef={Guid.NewGuid()}",
-                UriKind.RelativeOrAbsolute));
+                UriKind.RelativeOrAbsolute),
+            Xunit.TestContext.Current.CancellationToken);
 
     // --------------------------------------------------------------- Then
 

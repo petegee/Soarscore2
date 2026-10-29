@@ -1008,7 +1008,7 @@ public class ScoreTaskRoundHandlerTests
                 TaskRounds = [new TaskRound
                 {
                     Ordinal = TaskRoundOrdinal,
-                    State = Soarscore.Domain.Competitions.TaskRoundState.Drawn,
+                    State = TaskRoundState.Drawn,
                     TaskRef = "D",
                     Groups = [new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [] }],
                 }],
