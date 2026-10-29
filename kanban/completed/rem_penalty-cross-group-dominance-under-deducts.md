@@ -482,8 +482,8 @@ Hand-resolved conflicts:
 - `tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs` — same treatment:
   cross-group dominance tests + master's F3F.1.10 cap tests (11-crossings,
   tie-at-cap by declaration order, `MaxDeduction null` guard). 922 lines.
-- `kanban/in-progress/rem_penalty-cross-group-dominance-under-deducts.md` —
-  kept the deletion from `kanban/backlog/`; the story file lives there. Its
+- `kanban/completed/rem_penalty-cross-group-dominance-under-deducts.md` —
+  kept the deletion from `kanban/backlog/`; the story file lives in kanban/completed/. Its
   citation of the cap story was updated from the stale backlog path to
   `kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md`.
 

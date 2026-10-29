@@ -189,7 +189,7 @@ public class PenaltyEnginePropertyTests
     }
 
     // ================= Boundary-suppression generator (CD-1/CD-2 visibility)
-    // kanban/in-progress/rem_penalty-cross-group-dominance-under-deducts.md:
+    // kanban/completed/rem_penalty-cross-group-dominance-under-deducts.md:
     // a vocabulary built to REACH both boundary shapes of the conjunctive rule
     // (owner decision Option A, 2026-10-28): a definition strictly dominated in
     // one of its groups is suppressed from ALL of them, so a group whose every

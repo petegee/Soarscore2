@@ -569,7 +569,7 @@ public class PenaltyEngineTests
     }
 
     // ================== Cross-group dominance boundary (CD-1..CD-5) ==========
-    // kanban/in-progress/rem_penalty-cross-group-dominance-under-deducts.md:
+    // kanban/completed/rem_penalty-cross-group-dominance-under-deducts.md:
     // the conjunctive suppression boundary, pinned per the owner's Option A
     // decision (2026-10-28) — a definition survives only if it is the chosen
     // winner in EVERY exclusion group it belongs to, so a definition dominated
