@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-7. Property test
+// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-7. Property test
 // for named invariant 6 (PolicyMapping): the seven pilot-group messages map
 // exactly — five commands → OrganiserPolicy, two queries → AuthenticatedPolicy,
 // and no other mapping (nothing maps to None, nothing un-mapped).

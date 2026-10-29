@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-1. Property
+// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-1. Property
 // test for named invariant 1 (UniqueNamePerOwner) at the layer that can
 // observe it — the Application handlers over a fake IPeopleQuery that mirrors
 // the projection's (Owner, Name) rows and an IndexSimulatingEventStore that
@@ -11,8 +11,9 @@
 //
 // Two owners, a small name alphabet (so exact collisions are frequent), and
 // create/rename sequences of 0–100 ops. The invariant: no owner ever holds two
-// live groups with the same exact name; case-different names coexist. After
-// every op the model and the store's folded live rows must agree.
+// live groups with the same exact name; case-different names coexist. At the
+// end of each sampled sequence, the model and the store's folded live rows
+// must agree.
 //
 // CsCheck 4.9.1 has no Classify: a private per-run counter Hit()s per branch
 // during Sample and RequireReached() after it, which both records the

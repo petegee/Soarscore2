@@ -349,12 +349,8 @@ public class PilotGroupCommandHandlerTests
         events.Value.Should().HaveCount(1, "the group stream is unchanged");
     }
 
-    // Stale_version_surfaces_concurrencyConflict was removed by
-    // rem_pilot-groups-test-coverage-gaps.md WI-5: it set CorruptNextAppendVersion,
-    // which overwrote the expected version AFTER the handler sent it, so a handler
-    // sending ExpectedVersion.Any survived the test — trivially true. The
-    // RecordingEventStore in PilotGroupConcurrencyPropertyTests now records the
-    // ExpectedVersion actually sent and asserts Exact(folded.Version) for every
-    // mutation (never Any), and the gated race property proves a real
-    // load-then-append loser receives eventStore.concurrencyConflict.
+    // The ExpectedVersion a mutation sends is asserted Exact(folded.Version) —
+    // never Any — by RecordingEventStore in PilotGroupConcurrencyPropertyTests;
+    // the gated race property there proves a real load-then-append loser
+    // receives eventStore.concurrencyConflict.
 }

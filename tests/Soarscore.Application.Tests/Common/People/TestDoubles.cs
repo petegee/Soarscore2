@@ -130,7 +130,7 @@ internal sealed class FakePeopleQuery : IPeopleQuery
     public void SeedPilotGroup(PilotGroupSummary summary) => this.pilotGroups.Add(summary);
 
     /// <summary>
-    /// WI-1: folds a rename into the fake's seeded row so the create handler's
+    /// Folds a rename into the fake's seeded row so the create handler's
     /// owner-list pre-read sees post-rename names — the read-model equivalent
     /// of the PilotGroupRenamed fold (PilotGroupProjection.Apply's rename arm).
     /// No-op for an id the fake never seeded: the real projection would behave

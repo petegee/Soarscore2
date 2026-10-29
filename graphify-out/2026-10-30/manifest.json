@@ -210,8 +210,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Auth/CommandPolicyTable.cs": {
-    "mtime": 1793259593.578184,
-    "seen": 1793303273.1124058,
+    "mtime": 1793304006.9898927,
+    "seen": 1793306766.5777194,
     "ast_hash": "aa0cae21083a027b70c75cc07fce77b4",
     "semantic_hash": ""
   },
@@ -540,14 +540,14 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/PilotGroups/AddPilotGroupMember.cs": {
-    "mtime": 1793254338.190744,
-    "seen": 1793303273.1124578,
+    "mtime": 1793303959.064903,
+    "seen": 1793306766.5788066,
     "ast_hash": "c6a4971d7de20c6fda8ea68c02e4674a",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/PilotGroups/CreatePilotGroup.cs": {
-    "mtime": 1793254306.807597,
-    "seen": 1793303273.1124585,
+    "mtime": 1793303952.1489046,
+    "seen": 1793306766.578808,
     "ast_hash": "5b720752e5eb266d03e6996176e72f14",
     "semantic_hash": ""
   },
@@ -564,8 +564,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/PilotGroups/RenamePilotGroup.cs": {
-    "mtime": 1793254491.5914614,
-    "seen": 1793303273.1124613,
+    "mtime": 1793303998.5678945,
+    "seen": 1793306766.57885,
     "ast_hash": "52291271507d9025dbf9b862b14442fc",
     "semantic_hash": ""
   },
@@ -852,8 +852,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/PilotGroups/PilotGroupProjection.cs": {
-    "mtime": 1793069384.1126528,
-    "seen": 1793303273.1125028,
+    "mtime": 1793304025.014889,
+    "seen": 1793306766.5797713,
     "ast_hash": "bc0cfd9caa936c9a97f63fecbfdbf0bf",
     "semantic_hash": ""
   },
@@ -990,8 +990,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PilotGroups/PilotGroup.cs": {
-    "mtime": 1793259577.4411242,
-    "seen": 1793303273.1125207,
+    "mtime": 1793304054.1528826,
+    "seen": 1793306766.5801833,
     "ast_hash": "d518ba2a49ba6f9e5d6b5c440b9b1c2c",
     "semantic_hash": ""
   },
@@ -1224,8 +1224,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Infrastructure/FisherConfig.cs": {
-    "mtime": 1793254649.8082018,
-    "seen": 1793303273.1125517,
+    "mtime": 1793304032.8358872,
+    "seen": 1793306766.5808933,
     "ast_hash": "13889ccfaf2cc34292d74e5fe98caa1d",
     "semantic_hash": ""
   },
@@ -1254,8 +1254,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Infrastructure/People/DocumentPeopleQuery.cs": {
-    "mtime": 1793254709.8444827,
-    "seen": 1793303273.1125553,
+    "mtime": 1793304068.9788795,
+    "seen": 1793306766.5809624,
     "ast_hash": "33abe182332d1f74c7aebd346584facf",
     "semantic_hash": ""
   },
@@ -3276,9 +3276,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/PilotGroups/IndexSimulatingEventStore.cs": {
-    "mtime": 1793161163.4594383,
-    "seen": 1793303273.1128304,
-    "ast_hash": "fee03e1a1a032ecc26ed54385c95d67d",
+    "mtime": 1793303929.9219093,
+    "seen": 1793306766.5876317,
+    "ast_hash": "441b4929cbc2b41f4792031ad64db602",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/PilotGroups/PilotGroupCommandHandlerTests.cs": {
@@ -3288,21 +3288,21 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/PilotGroups/PilotGroupConcurrencyPropertyTests.cs": {
-    "mtime": 1793164541.264288,
-    "seen": 1793303273.1128328,
-    "ast_hash": "ed145a67f4d268043b26e85633145783",
+    "mtime": 1793304853.0069654,
+    "seen": 1793306766.5876548,
+    "ast_hash": "3932ec37dac5a456ad85ae20dc96cce9",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/PilotGroups/PilotGroupPropertyTests.cs": {
-    "mtime": 1793264617.9495609,
-    "seen": 1793303273.1128335,
-    "ast_hash": "917d88ffac02767e8f7ae88d8c9fbf46",
+    "mtime": 1793304857.914968,
+    "seen": 1793306766.5876565,
+    "ast_hash": "9f902c0ab4169185339873f540d632dd",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/PilotGroups/PilotGroupUniqueNamePropertyTests.cs": {
-    "mtime": 1793264617.9495609,
-    "seen": 1793303273.1128345,
-    "ast_hash": "1b5f74ff1b2724d9490404e113dceb9f",
+    "mtime": 1793304860.4129696,
+    "seen": 1793306766.5876575,
+    "ast_hash": "c745e32959efdcee0366005e4b841869",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Common/CompetitionClasses/ClassDefinitionFixtures.cs": {
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/PilotGroupPolicyMappingTests.cs": {
-    "mtime": 1793253891.0476518,
-    "seen": 1793303273.1128786,
-    "ast_hash": "155347ba239afd9fcdbb9d78c8ee5eef",
+    "mtime": 1793304867.1297302,
+    "seen": 1793306766.588754,
+    "ast_hash": "d1028a604fd28f5906abc2792fe10d66",
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/PolicyTableTotalityTests.cs": {
@@ -4050,9 +4050,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PilotGroupMemberSetPropertyTests.cs": {
-    "mtime": 1793264617.9465609,
-    "seen": 1793303273.1129398,
-    "ast_hash": "b1ba4a6b7d24beff978210891cec8958",
+    "mtime": 1793305171.2581427,
+    "seen": 1793306766.5899796,
+    "ast_hash": "900738ea006c46ce8bdc540d5ed52f21",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PrescribeDrawDecideTests.cs": {
@@ -4410,15 +4410,15 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/PilotGroupEventStoreTests.cs": {
-    "mtime": 1793159920.806565,
-    "seen": 1793303273.1129932,
-    "ast_hash": "33455a9009d89f17a0bf431153c49f09",
+    "mtime": 1793303630.1419735,
+    "seen": 1793306766.590988,
+    "ast_hash": "1223054196f8af3e607dab2195a36dbc",
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/PilotGroupReplayPropertyTests.cs": {
-    "mtime": 1793258139.6871037,
-    "seen": 1793303273.112994,
-    "ast_hash": "663c91f5cc99cc99f71ac1ee01a7f83f",
+    "mtime": 1793304867.1298833,
+    "seen": 1793306766.5909896,
+    "ast_hash": "6f4c7f2b017c4cae197ad113c430a7c1",
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/PostgresFixture.cs": {
@@ -6168,9 +6168,9 @@
     "semantic_hash": ""
   },
   "kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md": {
-    "mtime": 1793143799.1844022,
-    "seen": 1793303273.1132352,
-    "ast_hash": "b5df423cbd70bfdf5574cdf9069ec0d3",
+    "mtime": 1793304148.9456143,
+    "seen": 1793306766.596145,
+    "ast_hash": "d4caa8d8f0838d48c4a024d0a89b9022",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {

@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-2. Property
+// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-2. Property
 // test for named invariant 2 (MemberSetIntegrity) at the Domain layer —
 // the only place the member set is the aggregate's own decision.
 //
@@ -30,7 +30,7 @@ public class PilotGroupMemberSetPropertyTests
     // remove-when-absent are generated, not just happy paths.
     private static readonly Gen<int> PoolSize = Gen.Int[1, 65];
 
-    // kind 0-3 add, 4-6 remove, 7-8 rename, 9 delete — adds and removes
+    // kind 0-3 add, 4-6 remove, 7 rename, 8 delete — adds and removes
     // dominate (the set under test); renames probe projection-independence;
     // deletes land mid-sequence with repetition (double delete is refused,
     // not a second event). index: a wide raw draw reduced modulo the pool

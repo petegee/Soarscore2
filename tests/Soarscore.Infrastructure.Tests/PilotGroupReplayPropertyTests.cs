@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-6. The store-
+// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-6. The store-
 // backed replay property for named invariant 7 (ReplayFidelity): generated
 // histories (create → rename × n → add/remove × m → delete → name reuse)
 // through the real handlers, then ONE drop-and-replay of the `people` read
@@ -10,7 +10,7 @@
 //
 // One drop-and-rebuild per test, not per history: the daemon rebuild is a
 // whole-log operation whose Inline-projection progression moves forward
-// irreversibly (the earlier "Progression out of order" failure), so every
+// irreversibly, so every
 // generated history first runs to its final folded state under the live Inline
 // projections, the final states are accumulated, and the single rebuild then
 // has to land every one of them.

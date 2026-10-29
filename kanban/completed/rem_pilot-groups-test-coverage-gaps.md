@@ -685,7 +685,7 @@ after the merge), not a suppression. Every finding below is comment hygiene in
 a **locked** test file, so none was edited — each is an owner item:
 
 1. **Citations stale at the completed/ move — this blocks the move.** Seven
-   locked files open with `// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md …`
+   locked files open with `// kanban/completed/rem_pilot-groups-test-coverage-gaps.md …`
    (`IndexSimulatingEventStore.cs:1`, `PilotGroupUniqueNamePropertyTests.cs:1`,
    `PilotGroupConcurrencyPropertyTests.cs:1`, `PilotGroupPropertyTests.cs:1`,
    `PilotGroupPolicyMappingTests.cs:1`, `PilotGroupMemberSetPropertyTests.cs:1`,
@@ -764,3 +764,17 @@ a **locked** test file, so none was edited — each is an owner item:
 
 QA: CLEAN. REVIEW: FINDINGS (5) — acceptance YES; every finding is
 comment-only in a locked file, recorded above for the owner.
+
+### Owner sanction (2026-10-30): one-time unlock, comment-only cleanup
+
+Approved by the owner 2026-10-30. The lock was opened once to (a) re-point the
+seven line-1 story citations to the `completed/` lane — they would have gone
+stale at this move and blocked the completion commit — and (b) clean the four
+cosmetic review findings plus two more bare WI pointers found in
+PilotGroupEventStoreTests' header: the stale generator-kind comment (kind
+7 rename, 8 delete — there is no kind 9), the tombstone/history comments in
+PilotGroupCommandHandlerTests and PilotGroupReplayPropertyTests, the bare
+wrong-story WI pointers in PilotGroupEventStoreTests, TestDoubles and
+PilotGroupsSteps, and the once-per-sample overpromise in
+PilotGroupUniqueNamePropertyTests' header. No assertion was touched; the lock
+is re-cut at this completion commit over the same 13-file union.

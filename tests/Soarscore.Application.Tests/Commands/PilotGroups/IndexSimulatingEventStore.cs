@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-1. The fake
+// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-1. The fake
 // that stands in for the store's (Owner, Name) unique index over live pilot
 // groups (WI-6's read-model compound index is the real arbiter; the real
 // backend behaviour is proved in Infrastructure). Every append is checked

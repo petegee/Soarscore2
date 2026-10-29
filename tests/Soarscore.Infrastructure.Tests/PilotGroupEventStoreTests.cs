@@ -8,7 +8,7 @@
 //
 // Four proofs, each backend-sensitive in a way fakes cannot give:
 //   - create-with-members round-trips through the real handlers into the
-//     real read model (Inline, read-your-own-writes for the WI-3 pre-reads);
+//     real read model (Inline, read-your-own-writes for the handler pre-reads);
 //   - the exact-ordinal collation theory: "NZ Pilots" vs "nz pilots" coexist
 //     under one owner while an exact duplicate second create is rejected by
 //     the (Owner, Name) compound index as
@@ -19,7 +19,7 @@
 //     shape, so the index itself decides);
 //   - delete removes the row on both backends (the explicit-delete arms, not
 //     the fold) and frees the name for reuse — the reuse boundary is the
-//     arbiter, not the fold, and WI-8's name-reuse assertion is gated on this
+//     arbiter, not the fold; the name-reuse assertion is gated on this
 //     proof passing on both backends first;
 //   - drop-and-replay lands identical (LADR-0001 §4.10).
 
@@ -217,7 +217,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         otherOwner.IsSuccess.Should().BeTrue();
     }
 
-    // WI-6 arbiter: the rename onto a taken name — the same (Owner, Name)
+    // Arbiter: the rename onto a taken name — the same (Owner, Name)
     // compound index that refuses a second create refuses a rename onto an
     // already-taken name, inside the append transaction, and both rows are
     // unchanged afterwards.
@@ -281,7 +281,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         listed[0].Name.Should().Be("original");
     }
 
-    // WI-4's infrastructure half: the real DocumentPeopleQuery's owner-scoped
+    // Owner isolation's infrastructure half: the real DocumentPeopleQuery's owner-scoped
     // listing, driven by two organisers whose streams land on the same store —
     // owner A's rows never appear in B's list and vice versa.
 

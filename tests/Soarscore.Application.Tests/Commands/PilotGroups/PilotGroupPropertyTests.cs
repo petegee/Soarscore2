@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-3/WI-4.
+// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-3/WI-4.
 // Handler-level companion to the Domain member-set property: drives the real
 // async handlers (not just the decides), so these prove the cross-aggregate
 // reads compose with the domain checks into invariants 3 (referential

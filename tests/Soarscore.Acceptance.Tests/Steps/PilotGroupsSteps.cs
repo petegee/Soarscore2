@@ -181,7 +181,7 @@ public sealed class PilotGroupsSteps
         // The picker client reads the group's members back from the API (the
         // same GET /pilot-group the picker UI would call) and fans out over
         // the existing RegisterCompetitor — one person, one command, with its
-        // own existence + duplicate checks intact (WI-8: no bulk command). The
+        // own existence + duplicate checks intact — no bulk command. The
         // scenario has renamed the group, so what comes back is the API's
         // view, not this scenario's local pilot list.
         var view = await AuthApi.ReadAsync<PilotGroupView>(

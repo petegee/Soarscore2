@@ -1,4 +1,4 @@
-// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md WI-5. Property
+// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-5. Property
 // test for named invariant 5 (OptimisticConcurrency) at the handler layer:
 // every mutation handler sends ExpectedVersion.Exact(folded.Version) — never
 // Any — and the loser of a load-then-append race (delete-vs-edit included)
