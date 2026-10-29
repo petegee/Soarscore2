@@ -391,3 +391,77 @@ Mutation proofs for the locked red tests, run in the
 
 All three proofs stand: each locked red test fails on its assertion when its
 target behaviour is broken, and passes on the unmutated tree.
+
+---
+
+## Merge checkpoint (2026-10-29)
+
+Master moved twice while the story was checkpointed; the branch merged it
+twice.
+
+- **Merge #1 `b281f06`** (parents `368cb9a`, master `bad7c8f`). `src/` and
+  `tests/` merged cleanly except two files:
+  `tests/Soarscore.Acceptance.Tests/Steps/ScoringACompetitionSteps.cs` — both
+  sides had added a two-equal-safety-penalties scenario with different
+  implementations; kept master's `F5JWithSafetyInfractionTie` entry-scoped
+  variant (tie-break semantics), discarded the local
+  `F5JWithSafetyInfractionExclusionGroup` flight-scoped variant; and
+  `tests/Soarscore.Architecture.Tests/ClassAgnosticismTests.cs` — kept the
+  local `Scan` helper (required by WI-3's self-scan) with master's AGENTS.md
+  wording. `src/Soarscore.Domain/Scoring/PenaltyEngine.cs` auto-merged to
+  master's version wholesale: the declaration-order tie-break
+  (`BuildDeclarationOrder` + `ResolveExclusion`) and the MaxDeduction
+  per-attempt cap clamp arrived through this merge (verified with
+  `git diff b281f06^1..b281f06 -- src/Soarscore.Domain/Scoring/PenaltyEngine.cs`).
+  Eleven graphify-out artifacts conflicted; took master's side and
+  regenerated.
+- **Merge #2 `2e16829`** (parents `369d24a`, master `1e5c7bb`). **No `src/`
+  or `tests/` conflicts**; the only conflicts were seven graphify-out
+  artifacts (generated files, resolved by regenerating them). `PenaltyEngine.cs`
+  was untouched by this merge — the engine merged in #1 is current and
+  byte-identical to master's.
+- The hand-applied engine fix from the first interrupted session was
+  discarded with `git checkout --
+  src/Soarscore.Domain/Scoring/PenaltyEngine.cs` before merge #1, so it never
+  entered the merge.
+- Post-merge compile fixes (`369d24a`): a stray brace in
+  `ScoringACompetitionSteps.cs` (merge artifact), an ambiguous
+  `TaskRoundState` in `ScoreTaskRoundHandlerTests.cs` resolved with a using
+  alias to `Soarscore.Domain.Competitions.TaskRoundState` (the file also
+  imports `Soarscore.Domain.Scoring`), and master's inspection-cleanliness
+  test updates taken for `PenaltyEngineTests.cs`,
+  `PenaltyEnginePropertyTests.cs` and `PenaltiesPerAttemptSteps.cs`.
+
+## Red-phase continuation report (2026-10-29)
+
+All work items are written and locked. The red-phase proofs (M3/M4/M5, the
+WI-1/WI-2 handler-refusal mutant, the WI-3 self-scan) stand as recorded in
+the red-phase report above. The locked-test files that changed since the red
+commit `20232d1` changed only as recorded here — no assertion edits:
+
+- `368cb9a` — `ScoringRefusalErrorsSteps.cs`, `AcceptanceFixture.cs`,
+  `ClassAgnosticismTests.cs`, `CourseTimeValidityTests.cs`,
+  `ScoreTaskRoundHandlerTests.cs` (checkpoint of the interrupted session's
+  test work).
+- `312e7cd` — `AcceptanceFixture.cs`, `ClassAgnosticismTests.cs` (AGENTS.md
+  wording).
+- `b281f06` (merge #1) — `ClassAgnosticismTests.cs` (AGENTS.md wording),
+  `ScoringACompetitionSteps.cs` conflict resolution.
+- `369d24a` — `ScoreTaskRoundHandlerTests.cs` (the compile-fix alias).
+- `2e16829` (merge #2) — none of the five files.
+
+**Gate verdicts (all on the merged tree, after merge #2 `2e16829`):**
+- `dotnet build Soarscore.sln` — 0 warnings, 0 errors.
+- `dotnet test --solution Soarscore.sln` (SQLite, unfiltered): **2302/2302
+  passed**, 0 failed, 0 skipped (3m22s).
+- `SOARSCORE_TEST_STORE=postgres dotnet test --solution Soarscore.sln`:
+  **2302/2302 passed**, 0 failed, 0 skipped (3m24s).
+- `dotnet format Soarscore.sln --verify-no-changes` — clean.
+- `build/check-citations.sh` — clean.
+- `build/check-inspections.sh` — 22 findings, all baselined — gate passed.
+- `build/test-lock.sh check` — flags 5 locked files changed since `20232d1`;
+  every change is a merge-side wording/compile fix recorded above, not an
+  edit to a locked test's assertions.
+
+The red-phase status is unchanged by the merges: the tests fail only under
+the recorded mutants, and pass on the unmutated merged tree.
