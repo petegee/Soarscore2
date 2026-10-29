@@ -657,3 +657,110 @@ mutation table in the red-phase report (12 mutants, all caught, all reverted;
 **Test lock:** `.test-lock` (untracked) locks 13 test files at red commit
 `303c74f` — the union of the checkpoint commit `22a69ce` and the red commit,
 so no red-phase file is left unlockable.
+
+---
+
+## Finish-story gates — 2026-10-30 (tests-only track: code-reviewer + QA verify)
+
+The full gate had already run green on this tree in the QA author pass (build
+0 warnings; 2356/2356 default store; postgres re-run 2356/2356 after the
+recorded Marten flake; format clean; 22 inspections baselined; citations
+clean), so these two gates re-judged the work without re-running it. Diff
+reviewed: `85a0650..badf1ec` (16 files, `graphify-out/` regeneration excluded
+as generated). No code was changed by either gate, so the full gate was not
+re-run.
+
+### Code-reviewer — FINDINGS (5), none correctness, all in locked files
+
+No P0/P1/P2 finding: the tests are correct and layered where the story fixed
+them (Domain property in Domain.Tests, fake-backed handler properties in
+Application.Tests, real-index and real-projection proofs in
+Infrastructure.Tests, the policy table in Architecture.Tests); nothing
+over-built; no suppression added; the 13 locked files are byte-identical to
+the red commit (`build/test-lock.sh check` passes); `src/` and `tools/` are
+untouched (AC9). The inspection-baseline ratchet in badf1ec removes two
+entries for `PenaltiesPerAttemptSteps.cs`, a file this branch does not touch —
+consistent with the passing gate run on this tree (the entries no longer fire
+after the merge), not a suppression. Every finding below is comment hygiene in
+a **locked** test file, so none was edited — each is an owner item:
+
+1. **Citations stale at the completed/ move — this blocks the move.** Seven
+   locked files open with `// kanban/in-progress/rem_pilot-groups-test-coverage-gaps.md …`
+   (`IndexSimulatingEventStore.cs:1`, `PilotGroupUniqueNamePropertyTests.cs:1`,
+   `PilotGroupConcurrencyPropertyTests.cs:1`, `PilotGroupPropertyTests.cs:1`,
+   `PilotGroupPolicyMappingTests.cs:1`, `PilotGroupMemberSetPropertyTests.cs:1`,
+   `PilotGroupReplayPropertyTests.cs:1`). `build/check-citations.sh` scans
+   `*.cs` and requires the cited path to exist, and the pre-commit hook runs
+   it `--staged` — once the story moves to `kanban/completed/`, all seven go
+   stale and the move's commit is refused. Master's convention is citations
+   pointing at `kanban/completed/<story>.md`, updated at the lane move.
+   **Recommended:** at the move, unlock (owner sanction), repoint the seven
+   line-1 citations to `kanban/completed/…`, commit — one commit, the hook
+   then passes; re-lock or drop the lock with the story finished.
+2. **Stale generator comment** — `PilotGroupMemberSetPropertyTests.cs:33`:
+   "kind 0-3 add, 4-6 remove, 7-8 rename, 9 delete" describes the pre-story
+   generator; the code is now `Gen.Int[0, 8]` with 7 = rename, 8 = delete, and
+   no kind 9.
+3. **History comments** — `PilotGroupCommandHandlerTests.cs:352-359` is a
+   tombstone ("Stale_version_surfaces_concurrencyConflict was removed by …",
+   past-tense narration citing the story by bare name, untrackable by the
+   citation script); `PilotGroupReplayPropertyTests.cs:6-7` cites 'the earlier
+   "Progression out of order" failure'. Neither states the code's present
+   reason.
+4. **Bare, ambiguous WI pointers** — `PilotGroupEventStoreTests.cs:220` and
+   `:284` say "WI-6 arbiter" / "WI-4's infrastructure half" inside a file
+   whose header cites `kanban/completed/pilot-groups.md WI-6` — a different
+   story's WI-6, so the pointers misdirect; same shape in
+   `TestDoubles.cs:133` ("WI-1:"), `PilotGroupsSteps.cs:184` ("WI-8: no bulk
+   command" — the old story's WI-8), and
+   `PilotGroupCommandHandlerTests.cs:353` (story name without the `kanban/`
+   path).
+5. **Header overpromise** — `PilotGroupUniqueNamePropertyTests.cs:15` says
+   the model and the store's live rows "must agree after every op"; the
+   agreement assertion runs once per sample, after the op loop.
+
+### QA verify — CLEAN
+
+- **Every named invariant has its test, and the generators reach the hard
+  cases for real** (read the generators, not the names): the member pool is
+  1–65 with a 50/50 empty/non-empty create split and deliberate repetition;
+  the name alphabet carries upper-case twins so case-different coexistence is
+  generated, not hoped for; removes are aimed at present members
+  (`RemoveTarget`) so the remove-success arm is reached rather than lucky; and
+  the Coverage counters assert every branch was hit (CsCheck 4.9.1 has no
+  `Classify`).
+- **The mutation proofs are sound.** All 12 recorded mutants re-walked
+  against the test code: each dies on the named assertion — M1a falls through
+  to the index's `eventStore.uniqueConstraintViolation` where the test demands
+  `pilotGroup.nameTaken`; M1b trips the exact-ordinal success assertion;
+  M2a is caught inside the success arm's `wasPresent.Should().BeFalse()`;
+  M2b by the duplicate-create refusal; M3 by `pilotGroup.unknownPerson` and
+  the folded end-state; M4a by `auth.forbidden` plus the unchanged stream
+  version; M4b by the listing facts; M5 by both the recording store's `IsAny`
+  and the race's XOR; M6a by the pre-replay `liveRow.Name` check; M6b by both
+  arbiter facts; M7 by the theory case; M8 by the BDD member count. The M1a
+  surviving first run was a real test-double defect (the first-append hole in
+  `IndexSimulatingEventStore`), fixed in tests/ and re-proved — mutation
+  proving doing its job.
+- **Failure modes are assertions, not exceptions or timeouts.** The race's
+  only timing dependence is `SpinWait.SpinUntil` with a 10 s bound and a named
+  because-message; the race is deliberately order-agnostic (the loser is
+  identified after the fact and the stream tail asserted per winner), so it
+  does not depend on which append wins. No skip, no `Fact(Skip…)`, no
+  trivially-true assertion found.
+- **No over-fitting to implementation detail.** The fake read model
+  (`MirrorRename`) mirrors what the real projection's rename arm does, and the
+  real projection is separately proved in Infrastructure; the replay
+  property's fixed seeds are deterministic and their shape mix is itself
+  asserted (renamed, edited, deleted-and-reused, surviving all required
+  present), so determinism does not buy quiet blind spots.
+- **Both stores covered.** The Infrastructure suites are abstract over
+  `IStoreFixture` with Postgres (`Category=Storage`) and SQLite subclasses;
+  the full-gate run passed on both (the first postgres run's 5
+  draw-acceptance flakes are the Marten parallel-load race recorded in
+  `kanban/tech-debt.md`, untouched by this story's files).
+- **AC1–AC10 each has its named proof** (the red-phase report's table); AC9
+  verified directly — `git diff 85a0650..HEAD -- src/ tools/` is empty.
+
+QA: CLEAN. REVIEW: FINDINGS (5) — acceptance YES; every finding is
+comment-only in a locked file, recorded above for the owner.
