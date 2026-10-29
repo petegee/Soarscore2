@@ -62,6 +62,10 @@ guard lets class-specific logic into the core (NFR-1, NFR-2) unnoticed.
 
 ## Decisions (owner, 2026-10-27)
 
+**Track:** tests-only — every work item is a test; `src/` changes only if a
+new test exposes a real defect. (Recorded 2026-10-29 at finish-story: the
+owner's decisions below establish it; the refined story omitted the line.)
+
 1. **Item 1 (refusal tests): test-first = YES.** Scoring queries are domain behaviour; a swallowed refusal publishes a partial leaderboard as if complete (Contest Director, Scorer). Property tests for the refusal codes are meaningful invariants.
 
 2. **Item 2 (ClassAgnosticismTests): test-first = YES.** The architectural law (AGENTS.md core law, NFR-1, NFR-2) is a domain invariant. The scan must fail on a planted class-name-in-identifier and class-name-in-string-literal to prove it catches the evasion patterns. The task-code-branch limit (`Tasks[0].Code == "D"`) is recorded in `kanban/deferred-decisions.md` under **Competition class model** as a known limit of the text-scan approach — no IL rule for v1.
@@ -465,3 +469,102 @@ commit `20232d1` changed only as recorded here — no assertion edits:
 
 The red-phase status is unchanged by the merges: the tests fail only under
 the recorded mutants, and pass on the unmutated merged tree.
+
+---
+
+## Finish-story gates (2026-10-29)
+
+Full gate run once on the merged tree at `070b1e2` (the track is tests-only
+with locked red tests, so code review and QA verify follow):
+
+- `dotnet build Soarscore.sln` — 0 warnings, 0 errors.
+- `dotnet test` (SQLite): **2302/2302 passed**, 0 failed, 0 skipped.
+- `SOARSCORE_TEST_STORE=postgres dotnet test`: **2302/2302 passed**, 0 failed,
+  0 skipped.
+- `dotnet format --verify-no-changes` — clean.
+- `build/check-inspections.sh` — 22 findings, all baselined — passed.
+- `build/check-citations.sh` — clean (true only while the story sits in
+  `in-progress/`; see the owner item below).
+- `build/test-lock.sh check` — flags the 5 locked files changed since
+  `20232d1`; re-attributed at finish-story by reading each diff: regex-free
+  `[When]` attributes plus xUnit cancellation tokens
+  (ScoringRefusalErrorsSteps), AGENTS.md comment wording (AcceptanceFixture,
+  ClassAgnosticismTests), a compile-fix `using` alias
+  (ScoreTaskRoundHandlerTests), and fully-qualified-name shortening
+  (CourseTimeValidityTests). No locked assertion edited.
+
+**WI-2 handler-refusal mutant — the handover's last pending proof, done.**
+Mutant: the `taskRoundRecording.taskRoundNotFound` refusal (no phase with the
+queried ordinal) in `TaskRoundRecording.cs` replaced by an empty success —
+refusal swallowed. Direct binary run of `Soarscore.Application.Tests` filtered
+to `*refuses*` (Total 18): **Failed 1** —
+`TaskRoundRecordingHandlerTests.A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound`
+failed on `result.IsFailure.Should().BeTrue()` (TaskRoundRecordingHandlerTests.cs:210);
+the other 17 refusal tests passed, including the WI-1 twin and every other
+arm. Restored via `git checkout -- src/`; tree verified clean; solution
+rebuilt with 0 warnings. With this, every mutation proof named in the handover
+stands: M5 (courseTime gate), the WI-1 mutant, the WI-3 self-scan, and the
+WI-2 mutant.
+
+## Code review + QA verify (2026-10-29)
+
+**Code review: REVIEW: FINDINGS (1).**
+- All seven work items delivered; no `src/` change relative to master
+  (tests-only held); layers respected (Domain properties, Application handler
+  tests through fakes, Architecture scan, Acceptance HTTP); NFR-4 respected —
+  the refusals are read-side only and gate nothing; cancellation tokens and
+  culture-invariant handling correct; no suppressions added. The
+  `AcceptanceFixture` auth-mode pin is justified in-file (hermeticity for the
+  refusal scenarios) and in scope.
+- **Finding (P3 — comment hygiene, and a completion blocker):** the new
+  tests' comments cite this story and its WI-n — ScoringRefusalErrorsSteps.cs
+  (`kanban/in-progress/rem_scoring-test-coverage-gaps.md WI-1/WI-2`),
+  ScoreTaskRoundHandlerTests.cs (`WI-1`), TaskRoundRecordingHandlerTests.cs
+  (`WI-2`), ClassAgnosticismTests.cs (`WI-3`, "architect audit A-1"),
+  CourseTimeValidityTests.cs (`WI-5`, `SeedF3B.cs:146`/`SeedF3F.cs:64`
+  file:line), FlightSelectorPropertyTests.cs (`WI-4 (rem_scoring WI-4)`),
+  PhaseAggregatorPropertyTests.cs (`WI-6`) — and refusal_errors.feature cites
+  the story path. AGENTS.md's comment rule (landed via merge #2, after these
+  comments were written) forbids story, WI-n and file:line pointers: comments
+  must stand alone. The citations also go stale the moment the story moves to
+  `completed/` (`check-citations.sh` scans `*.cs` and `*.feature`-generated
+  code), which blocks the move. Seven of the ten locked files carry them, so
+  the cleanup needs owner approval. Rule-derived values stated with the rule
+  in words (F3K.11.11/K and F3K.11.13/M) are fine and stay.
+
+**QA verify: QA: GAPS (1)** — the comment-citation finding above is the only
+gap; everything else clean:
+
+- All 14 named invariants have tests: CsCheck properties for the five
+  property invariants (first-N selection, target pairing, both drop-worst
+  bounds — generators reach 2–20 rounds and 1–5 tasks per round), the
+  handler/API refusal examples per owner decision 2, the WI-3 self-scan, the
+  two zero-courseTime examples with a `Valid` control, the rename
+  build-verified.
+- `refusal_errors.feature`'s four scenarios passed on both stores (inside the
+  2302).
+- Assertions name user-visible outcomes (refusal codes, `NoResult`, sequences
+  1..N, `min(time, target)` pairing, conservation bounds); no test skipped on
+  either store; nothing built beyond the story.
+- Every test has a named plausible mistake it catches, each proven by
+  mutation: swallowed refusals (WI-1 and WI-2 mutants), last-N selection
+  (M3), drop-direction flip (M4), `>=` gate flip (M5), planted class leak
+  (WI-3 self-scan).
+- `test-lock.sh check`'s 5 changed files are merge-side wording/compile fixes,
+  not assertion edits (verified above).
+
+## For the owner
+
+1. **Approve unlocking the 7 test files for a comment-only cleanup before the
+   story moves to `completed/`.** The comments cite this story and its WI-n,
+   which the comment rule forbids and which will fail `check-citations.sh` at
+   the move (the `kanban/in-progress/...` path goes stale). The cleanup strips
+   only story/WI/file:line pointers from comments — no assertion changes — so
+   the lock's attribution is unaffected. Suggested: `build/test-lock.sh
+   unlock`, apply the cleanup, run the full gate once, then move the story.
+2. When moving the story, re-point the citation in
+   `kanban/deferred-decisions.md` (Competition class model section) from
+   `kanban/in-progress/rem_scoring-test-coverage-gaps.md` to its `completed/`
+   path (kanban rule 2).
+3. No further decisions pending: every mutation proof named in the handover is
+   done, and all acceptance criteria are met.
