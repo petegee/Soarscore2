@@ -24,8 +24,8 @@ internal static class SeedF3J
         // informative and resolves to compliance.
         Metric.Number("flightTime", "s", RoundingMode.HalfUp, 0.1m),                // F3J.10.2 "recorded to one decimal place" — the MODE is not
                                                                                 //   stated. F3K states truncation explicitly, which suggests
-                                                                                //   F3J is not truncated. Chosen, not cited (F12 residual).
-        Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // F3J.10.6 — no capture precision stated (F12 residual)
+                                                                                //   F3J is not truncated. Chosen, not cited.
+        Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // F3J.10.6 — no capture precision stated (chosen, not cited)
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1, whenNotRecorded: 0),  // F3J.10.3, 10.4 — seconds past working time are what the
                                                                                 //   timekeeper records; a flight landing within time has none
         Metric.Flag("touchedByCompetitor", whenNotRecorded: false),                 // F3J.10.8 — the touch forfeits the bonus; absence ⇒ no touch
@@ -38,7 +38,7 @@ internal static class SeedF3J
     // exactly the preliminary's twenty-four measured bands (plus the exact-zero
     // convention row) and differs only in the working
     // time and the flight-points cap. Written out twice it was a hand-maintained
-    // duplicate — the F22/F24 failure shape, where one drifted row still adopts,
+    // duplicate — the drifting-copy failure shape, where one drifted row still adopts,
     // still runs and still produces a plausible number.
     private static ImmutableArray<LookupRow> LandingRows => // F3J.10.5
                                                             // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
@@ -84,7 +84,7 @@ internal static class SeedF3J
             WinnerScore = 1000,
             Round = new(RoundingMode.Truncate, 0.1m),                          // F3J.10.11 "recorded (truncated) to one place after the decimal point"
         },
-        // F3J.10.4 zeroes THE FLIGHT, not the flight-points term (F17). As a term
+        // F3J.10.4 zeroes THE FLIGHT, not the flight-points term. As a term
         // wrapper it left the −30 of F3J.10.3 standing, so a 90 s overfly scored
         // −30 rather than the zero the rule states. The gate is explicit here and
         // the −30 can only apply within 0 < overfly <= 60.
@@ -152,10 +152,10 @@ internal static class SeedF3J
                 description: "Pilots promoted to the fly-off — at least 9; the CD may raise the number (F3J.11)."),                          // F3J.11 top >= 9; the CD may raise the number
             Params.Flag("carryPenalties",
                 label: "Carry penalties to fly-off",
-                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F3J states nothing (F12 — silence is a parameter)
+                description: "Whether preliminary-round penalties carry into the fly-off (rules silent; CD decides)."),                                     // F3J states nothing (silence is a parameter)
             Params.Number("flyoffMinRounds",
                 label: "Fly-off minimum rounds",
-                description: "Minimum fly-off rounds for a valid fly-off (rules state no minimum; CD decides)."),                                  // F3J.11 states no fly-off minimum (F12)
+                description: "Minimum fly-off rounds for a valid fly-off (rules state no minimum; CD decides)."),                                  // F3J.11 states no fly-off minimum
         ],
 
         Reflight = new()
@@ -173,7 +173,7 @@ internal static class SeedF3J
 
             // F3J.2.4 c "for each attempt only one penalty can be given, if a
             // person and at the same attempt an object is touched the 1000 points
-            // penalty is applied" — one exclusion group, largest wins (F20).
+            // penalty is applied" — one exclusion group, largest wins.
             // READING: c) is written inside F3J.2.4 Safety Rules and is taken to
             // govern the whole clause, so d) joins the group. The rule does not say
             // so in as many words; nothing else in F3J.2.4 suggests d) stands apart.
@@ -221,8 +221,8 @@ internal static class SeedF3J
                     MinGroupSize = 9,                                           // F3J.11 top >= 9, a single group
                     MaxGroupSize = null,                                        // `..unlimited`
                     CarryPenalties = FlagOrParam.Param("carryPenalties"),       // F3J states nothing about carry-over, so the CD decides
-                },                                                              //   at setup and the choice is logged (F12)
-                Validity = new() { MinRounds = NumberOrParam.Param("flyoffMinRounds") },  // not stated for F3J (F12)
+                },                                                              //   at setup and the choice is logged
+                Validity = new() { MinRounds = NumberOrParam.Param("flyoffMinRounds") },  // not stated for F3J
                 // no drop: F3J.3.1 a's discard applies to the qualifying aggregate
                 // Tie-breaks: F3J.11.4 — the competitor's position in the ranking
                 //   of the qualifying rounds. SourcePhaseOrdinal 1 is the

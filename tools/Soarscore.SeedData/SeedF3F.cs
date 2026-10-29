@@ -46,11 +46,11 @@ internal static class SeedF3F
             MaxLaunches = 1,
         },
         Group = new() { MinPerGroup = 10 },                                    // F3F.1.7 "at least ten (10) competitors in one group";
-                                                                               //   no annulment threshold is stated, so minValidResults is unset (F12)
+                                                                               //   no annulment threshold is stated, so minValidResults is unset
         Normalise = new()
         {
             Direction = NormalisationDirection.LowerIsBetter,
-            WinnerScore = 1000,                                                // F3F.1.12 Ri = 1000 x Tw / Ti; no precision stated (F12)
+            WinnerScore = 1000,                                                // F3F.1.12 Ri = 1000 x Tw / Ti; no precision stated
         },
         ValidWhen = Predicate.All(                                                     // F3F.1.6 — "official but gets a zero score" means NO RESULT here
             Predicate.Is("courseCompleted", true),
@@ -100,8 +100,8 @@ internal static class SeedF3F
             //   new group, so the field is INAPPLICABLE, not unstated
         },
 
-        // F3F.1.10 is the corpus's only clause that both MULTIPLIES a penalty (F23)
-        // and states exclusion PAIRWISE rather than as one group (F28). A person
+        // F3F.1.10 is the corpus's only clause that both MULTIPLIES a penalty
+        // and states exclusion PAIRWISE rather than as one group. A person
         // contact supersedes both other infractions; the crossing and the object
         // contact ADD, on the clause's own wording — "if there was an ADDITIONAL
         // penalty of 100 points because of crossing the safety plane only 1000
@@ -137,7 +137,7 @@ internal static class SeedF3F
             },
         ],
 
-        // Competition-total floor: no own floor clause in docs/rules/f3f.md —
+        // Competition-total floor: no own floor clause in the F3F rules —
         //   applied per owner decision 2026-09-30 (universal corpus-wide
         //   application).
         FloorTotalAtZero = true,
@@ -154,7 +154,7 @@ internal static class SeedF3F
                 Validity = new() { MinRounds = 4 },                             // F3F.1.13 "a minimum of four (4) rounds must be flown"
                 Drops =
                 [
-                    // Two tiers, most selective first (F22). Reversed, a 15-round
+                    // Two tiers, most selective first. Reversed, a 15-round
                     // contest would match the >= 4 line and discard one — adoption
                     // rejects non-descending gates (check 10).
                     new()

@@ -2,14 +2,13 @@
 // Rule refs: NZMAA Flying Rules, Section 5: Soaring, October 2024 Rev 3.0
 //            (NZ.7.5, plus NZ.4.17, NZ.3.6)
 //
-// One of the two classes that
-// found F25: it does not normalise. NZ.7.5(j) — "each flight counts. The final
+// It does not normalise. NZ.7.5(j) — "each flight counts. The final
 // score is the total of all points over three flights" — is raw points summed
 // across rounds, and there is no normalisation that leaves scores unchanged, so
 // `normalise` had to become optional rather than be satisfied with an invented
 // `winner 1000`.
 //
-// It also found F26 with NZ.7.5(i): "no re-flights are permitted" is a definite
+// NZ.7.5(i): "no re-flights are permitted" is a definite
 // rule, not a rulebook silence.
 //
 // The 75 m flight cancellation (NZ.4.13(c)) does NOT reach this class: it is
@@ -32,7 +31,7 @@ internal static class SeedNzNAles123
         Name = "Duration",
         Metrics =
         [
-            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.7.5(g); no precision stated (F12 residual)
+            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.7.5(g); no precision stated (chosen, not cited)
             Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),     // NZ.7.5(f); no capture precision stated
             // The two flags are the NZMAA observation protocol's recorded
             // EXCEPTIONS; absence resolves to compliance.
@@ -51,7 +50,7 @@ internal static class SeedNzNAles123
 
         // no group: NZ.7.5 never mentions groups and the class is scored
         //   individually — there is no scoring group, rather than a group of one.
-        // NO normalise (F25): the raw score below IS the task result, and rounds
+        // NO normalise: the raw score below IS the task result, and rounds
         //   aggregate raw points.
         // No flightValidWhen gate: the 75 m cancellation does not reach this
         //   class (see the header).
@@ -101,7 +100,7 @@ internal static class SeedNzNAles123
                 description: "Duration of each round in seconds — CD decides on field size, weather and other factors (NZ.7.5(l))."),
                                                                                // NZ.7.5(l) "the duration of each round will be decided by the
                                                                                //   CD taking into account the number of competitors, weather
-                                                                               //   conditions and any other pertinent factors" — entirely open (F12)
+                                                                               //   conditions and any other pertinent factors" — entirely open
         ],
 
         Reflight = new()
@@ -109,7 +108,7 @@ internal static class SeedNzNAles123
             EntitledScores = ReflightSelection.NotPermitted,                    // NZ.7.5(i) "no re-flights are permitted"
             OthersScore = ReflightSelection.NotPermitted,                       // NZ.7.5(i)
             // no minNewGroup: NZ.7.5(i) permits no re-flight, so no new group is
-            //   ever formed and the field is INAPPLICABLE, not unstated (F26).
+            //   ever formed and the field is INAPPLICABLE, not unstated.
             //   Adoption rejects a populated minNewGroupSize here (check 13).
         },
 

@@ -240,7 +240,7 @@ internal static class ScoreTerm
 internal static class Intrinsic
 {
     /// <summary>
-    /// The one intrinsic flight fact (F6): which launch this flight was, 1-based.
+    /// The one intrinsic flight fact: which launch this flight was, 1-based.
     /// Required by 5.5.10.2 — F5K Task B selects only the last flight, so the
     /// cost of the earlier launches can be read nowhere else.
     /// </summary>

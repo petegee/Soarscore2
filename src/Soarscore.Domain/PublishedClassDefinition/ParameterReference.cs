@@ -6,7 +6,7 @@
 //
 //   TaskTiming.workingTime          TaskTiming.maxLaunches
 //   RateTerm.cap                    PiecewiseTerm.origin
-//   Band.from                       Band.to                       (F27)
+//   Band.from                       Band.to
 //   GroupConstraint.minPerGroup     ValidityRule.minRounds
 //   PromotionRule.topN              PromotionRule.minGroupSize
 //   PromotionRule.maxGroupSize      ReflightRule.minNewGroupSize

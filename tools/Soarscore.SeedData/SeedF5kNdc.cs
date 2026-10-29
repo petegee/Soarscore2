@@ -49,7 +49,7 @@ internal static class SeedF5KNdc
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
         // NZ.7.8(mm)(iv) "Timing to be to 1/10th of a second" — 0.1 s precision.
-        // The ROUNDING MODE is unstated (F12 residual); Truncate follows the
+        // The ROUNDING MODE is unstated (chosen, not cited); Truncate follows the
         // FAI 5.5.10.6 f culture and the SeedNzF3kNdc precedent ("59.99 seconds
         // is recorded at 59.9 seconds").
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m),              // NZ.7.8(mm)(iv)
@@ -85,7 +85,7 @@ internal static class SeedF5KNdc
     // every task scores the same altitude adjustment, only the GUARD
     // varies (Task E wraps it in the target-achieved condition). Written out in
     // each task it would be four hand-maintained copies of one table — the
-    // F22/F24 failure shape.
+    // drifting-copy failure shape.
     //
     // The origin is the NLH, fixed at 60 m with a 7 s maximum motor run
     // (NZ.7.8(hh)(ii)) — a rule constant, not a parameter. e: no penalty while
@@ -138,7 +138,7 @@ internal static class SeedF5KNdc
         Flights = new BestNFlights
         {
             Count = 4,
-            // Load-bearing (F16): the assigned target clamps the raw flight
+            // Load-bearing: the assigned target clamps the raw flight
             // time ("Time flown will be entered into the scoring, with a
             // maximum of the target time per flight", NZ.7.8(ll)(i)), so a
             // flight's score is a function of its rank and ranking the
@@ -157,13 +157,13 @@ internal static class SeedF5KNdc
             PreparationTime = 180,                                             // NZ.7.8(aa)(i) "at least 3 minutes" — the stated floor
             MaxLaunches = 4,                                                   // NZ.7.8(ll)(i)
         },
-        Group = new() { MinPerGroup = NumberOrParam.Param("minPerGroup") },    // NZ.7.8(y) states no group minimum (F12); governs the
+        Group = new() { MinPerGroup = NumberOrParam.Param("minPerGroup") },    // NZ.7.8(y) states no group minimum; governs the
                                                                                //   draw only — its normalisation sentence is superseded
                                                                                //   by NZ.7.8(mm)(iii)'s raw-sum total
-                                                                               // NO normalise (F25): NZ.7.8(mm)(iii) "the sum of the rounds RAW Scores
+                                                                               // NO normalise: NZ.7.8(mm)(iii) "the sum of the rounds RAW Scores
                                                                                //   only. Do NOT Normalize scores" — there is no normalisation scale
                                                                                //   anywhere in this class.
-        RawScore = new(RoundingMode.Truncate, 0.1m),                           // F12 residual: raw-score rounding unstated; 0.1 s per NZ.7.8(mm)(iv)
+        RawScore = new(RoundingMode.Truncate, 0.1m),                           // chosen, not cited: raw-score rounding unstated; 0.1 s per NZ.7.8(mm)(iv)
         FlightValidWhen = FlightValidWhen,                                     // NZ.7.8(l)(ii)/(iv); 7.8(z)(ii); 7.8(w)(iv)
 
         // NZ.7.8(c)(iv): "If the total of all points is negative, the score is
@@ -221,7 +221,7 @@ internal static class SeedF5KNdc
             // flight, so the rows are the cumulative cost at that flight's
             // sequence number. Character-identical to Task E's rows and
             // deliberately not one shared list — see the note there.
-            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref (F6)
+            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref
                 Rows.UpTo(1, 0).ThenUpTo(2, -10).Rest(-20)),                       // NZ.7.8(ll)(ii)
 
             LaunchAdjustment,                                                  // NZ.7.8(hh)(v)–(vii)
@@ -241,7 +241,7 @@ internal static class SeedF5KNdc
             // NZ.7.8(ll)(iii) "No working time is necessary" — the mass-launch
             // signal structure replaces it. 258 s is 4:18, the per-attempt
             // signal window of NZ.7.8(z)(iii) (3 s launch window + 240 s flight
-            // + 15 s landing window), the F13 per-launch reading — compare
+            // + 15 s landing window), the per-launch reading — compare
             // SeedF5K TaskC's 241.
             WorkingTime = 258,
             PreparationTime = 180,                                             // NZ.7.8(aa)(i) — the stated floor
@@ -314,7 +314,7 @@ internal static class SeedF5KNdc
             // three launches); E selects every flight, so its rows are the
             // per-launch INCREMENT (−30 total). Same pattern as SeedF5K
             // Tasks B/E.
-            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref (F6)
+            ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref
                 Rows.UpTo(1, 0).ThenUpTo(2, -10).Rest(-20)),                       // NZ.7.8(ll)(v)
         ],
     };
@@ -339,7 +339,7 @@ internal static class SeedF5KNdc
         [
             Params.Number("minPerGroup",
                 label: "Minimum per group",
-                description: "Minimum pilots per group (NZ.7.8(y) states no minimum; CD decides)."),                                      // NZ.7.8(y) states no group minimum (F12)
+                description: "Minimum pilots per group (NZ.7.8(y) states no minimum; CD decides)."),                                      // NZ.7.8(y) states no group minimum
         ],
 
         Reflight = new()
@@ -371,7 +371,7 @@ internal static class SeedF5KNdc
 
             // NZ.7.8(p)(i)–(iii), the deduction "from the competitor's final
             // score"; 7.8(q): only the highest single penalty per attempt —
-            // one exclusion group, largest wins (F20). All three effects are
+            // one exclusion group, largest wins. All three effects are
             // deductions, which is what the group requires (check 16). The
             // mid-air exception (7.8(o)(i)/(r): no re-flights and no penalties)
             // is a field ruling, not an encodable predicate.

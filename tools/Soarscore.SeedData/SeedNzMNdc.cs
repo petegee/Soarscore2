@@ -55,11 +55,11 @@ internal static class SeedNzMNdc
 
         // no group: NZ.7.4(h)(iii) scores raw, so nothing in this task reads the
         //   group — it affects the running order and never a score.
-        // NO normalise (F25). NZ.7.4(h)(iii): "for NDC only, scoring will be the sum
+        // NO normalise. NZ.7.4(h)(iii): "for NDC only, scoring will be the sum
         //   of the four rounds Raw Scores." Because nothing normalises, the landing
         //   bonus belongs in the RAW score here — the parent's ScoreNormalised list
         //   would have no stage to land at, and adoption rejects it (check 14).
-        //   Same rulebook class, opposite answer to F24's question.
+        //   Same rulebook class, opposite answer to where the landing bonus lands.
         //
         // No flightValidWhen gate: NZ.4.13(c) would otherwise apply here, but
         //   the NZ NDC format is scored without it — see the DEVIATION note in
@@ -114,14 +114,14 @@ internal static class SeedNzMNdc
         [
             Params.Number("minNewGroup",
                 label: "Re-flight group minimum",
-                description: "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides)."),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group (F12),
+                description: "Minimum pilots for a re-flight group (NZ.7.4(f)(xii) states no minimum; CD decides)."),                                      // NZ.7.4(f)(xii) states no minimum for a re-flight group,
         ],                                                                     //   as the parent
 
         Reflight = new()
         {
             EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // NZ.7.4(f)(xii), as the parent
             OthersScore = ReflightSelection.UndefinedRequiresRuling,            // NZ.7.4(f)(xii)
-            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // NZ.7.4(f)(xii), as the parent (F12)
+            MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // NZ.7.4(f)(xii), as the parent
         },
 
         Penalties =

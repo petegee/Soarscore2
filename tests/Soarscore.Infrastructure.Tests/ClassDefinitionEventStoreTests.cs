@@ -3,7 +3,7 @@
 // Testcontainers rather than the FakeEventStore double the Application-layer
 // handler tests use. Calls the real handlers directly against
 // fixture.EventStore/fixture.ClassLibraryQuery — same style as
-// MartenEventStoreTests.cs, no dispatcher needed for a store-level test.
+// EventStoreTests.cs, no dispatcher needed for a store-level test.
 //
 // kanban/completed/multi-backend-deployment.md WI-6 made these generic over
 // the fixture, so they now run unchanged against every backend Soarscore

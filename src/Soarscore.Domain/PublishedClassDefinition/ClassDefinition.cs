@@ -49,7 +49,7 @@ public sealed record Parameter
     /// </summary>
     public MeasuredValue? DefaultValue { get; init; }
 
-    /// <summary>The permitted bindings, where the rules state them (F8).</summary>
+    /// <summary>The permitted bindings, where the rules state them.</summary>
     public ImmutableArray<MeasuredValue> AllowedValues { get; init; } = [];
 
     public ParameterBindingPoint BoundAt { get; init; } = ParameterBindingPoint.CompetitionSetup;
@@ -58,7 +58,7 @@ public sealed record Parameter
 /// <summary>
 /// Two roles, one event: the entitled competitor takes the re-flight; everyone
 /// else in the group takes the better of two. The class states the default; a
-/// Task overrides it where its rules differ (F19).
+/// Task overrides it where its rules differ.
 /// </summary>
 public sealed record ReflightRule
 {
@@ -70,7 +70,7 @@ public sealed record ReflightRule
     /// Nullable, and absent is NOT "unstated". Where the rulebook is silent the
     /// class declares a no-default Parameter and this holds a ParameterRef.
     /// Absent means the field is INAPPLICABLE because no new group is ever formed
-    /// (F26; F3F.1.5 re-flies one pilot into the running order). Zero is never
+    /// (NZ Classes N and P permit no re-flight; F3F.1.5 re-flies one pilot into the running order). Zero is never
     /// correct — it would assert that a group of none is an acceptable minimum.
     /// </summary>
     public NumberOrParam? MinNewGroupSize { get; init; }
@@ -91,17 +91,17 @@ public sealed record PenaltyDefinition
     public required string InfractionType { get; init; }
 
     /// <summary>
-    /// A LIST, because exclusion is PAIRWISE and not an equivalence class (F28).
+    /// A LIST, because exclusion is PAIRWISE and not an equivalence class.
     /// May be empty. Within one flight attempt at most one penalty from a group
     /// applies, the largest ACCRUED CONTRIBUTION winning; suppression is computed
     /// in one pass from the recorded infractions.
     /// </summary>
     public ImmutableArray<string> ExclusionGroups { get; init; } = [];
 
-    /// <summary>PerOccurrence multiplies the deduction by the recorded occurrences (F23).</summary>
+    /// <summary>PerOccurrence multiplies the deduction by the recorded occurrences.</summary>
     public PenaltyAccrual Accrual { get; init; } = PenaltyAccrual.OncePerAttempt;
 
-    /// <summary>1..*: one infraction may act twice at two points in the pipeline (F20).</summary>
+    /// <summary>1..*: one infraction may act twice at two points in the pipeline.</summary>
     public required ImmutableArray<PenaltyEffectSpec> Effects { get; init; }
 
     /// <summary>
@@ -145,7 +145,7 @@ public sealed record RoundComposition
 
     /// <summary>
     /// Nullable; unset means the rules state no ceiling. It bounds what may be
-    /// SCHEDULED, which is why it is not on ValidityRule (F21).
+    /// SCHEDULED, which is why it is not on ValidityRule.
     /// </summary>
     public int? MaxRounds { get; init; }
 }
@@ -158,9 +158,9 @@ public enum DropTieBreak { Latest, Earliest }
 
 /// <summary>
 /// Both gates are nullable and CONJUNCTIVE: a drop applies only when every
-/// populated gate holds (F18). A phase holds an ORDERED list and the first whose
+/// populated gate holds. A phase holds an ORDERED list and the first whose
 /// gates all hold applies; adoption rejects a list whose gates are not strictly
-/// descending (F22).
+/// descending.
 /// </summary>
 public sealed record DropPolicy
 {
@@ -229,10 +229,10 @@ public sealed record TaskDefinition
 
     public Normalisation? Normalise { get; init; }
 
-    /// <summary>Decides whether the TASK has a result at all — NoResult, not zero (F2).</summary>
+    /// <summary>Decides whether the TASK has a result at all — NoResult, not zero.</summary>
     public Predicate? ValidWhen { get; init; }
 
-    /// <summary>Zeroes ONE FLIGHT while leaving it selected (F17).</summary>
+    /// <summary>Zeroes ONE FLIGHT while leaving it selected.</summary>
     public Predicate? FlightValidWhen { get; init; }
 
     /// <summary>Rounding of the raw score, before normalising (F4b). Only F5K sets it.</summary>
@@ -259,7 +259,7 @@ public sealed record TaskDefinition
     /// </summary>
     public bool? FloorAtZero { get; init; }
 
-    /// <summary>Overrides the class default for this task only (F19).</summary>
+    /// <summary>Overrides the class default for this task only.</summary>
     public ReflightRule? Reflight { get; init; }
 
     /// <summary>
@@ -270,7 +270,7 @@ public sealed record TaskDefinition
     public required ImmutableArray<ScoreTerm> Score { get; init; }
 
     /// <summary>
-    /// 0..*, added AFTER normalising and NOT scaled by it (F24). NZ.3.12.1 e:
+    /// 0..*, added AFTER normalising and NOT scaled by it. NZ.3.12.1 e:
     /// "landing points will be added to the normalized flight score". The two
     /// orders give different scores and, in a close group, a different ORDER.
     /// The list a term sits in names the stage it lands at; there is no applyAt.

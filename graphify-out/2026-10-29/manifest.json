@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEngineTests.cs": {
-    "mtime": 1793237048.6794612,
-    "seen": 1793237066.4503462,
-    "ast_hash": "5e1428e93524861bf5e48aff42d4bb72",
+    "mtime": 1793245141.7601,
+    "seen": 1793245444.6074033,
+    "ast_hash": "8c9320070dd15e6ea7163c2783762f72",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PersonDecideTests.cs": {
@@ -2772,9 +2772,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/PenaltyEnginePropertyTests.cs": {
-    "mtime": 1793237048.6791983,
-    "seen": 1793237066.4503448,
-    "ast_hash": "a8f61e13f76f2cc71c354580bc2cfc18",
+    "mtime": 1793245141.7585335,
+    "seen": 1793245444.6074016,
+    "ast_hash": "ff3821f5075670da4a298297e7d9fa58",
     "semantic_hash": ""
   },
   "kanban/completed/entry-scoped-deduct-points-penalties-inert.md": {
@@ -6084,9 +6084,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs": {
-    "mtime": 1793242149.359089,
-    "seen": 1793243761.0920866,
-    "ast_hash": "32f4f363728582cd1d346ff860d8661f",
+    "mtime": 1793245141.762277,
+    "seen": 1793245444.603423,
+    "ast_hash": "da7d1fabe3e6dc9ab642a2a2c9b62769",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/Scoring/PenaltyPerAttemptPropertyTests.cs": {
