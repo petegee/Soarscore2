@@ -49,19 +49,6 @@ the discharging story and git history are the record.
   or more groups it would check only that one and silently skip the rest.
   Correct for the two-group scenario as written; generalise if a scenario ever
   draws three groups.
-- [ ] Solution-level parallel test runs can flake in Marten's schema migration.
-  Seen once while implementing `kanban/completed/task-round-lifecycle.md` WI-10 and
-  not reproduced since: a solution-wide `dotnet test` failed all fifteen acceptance
-  scenarios with a `NullReferenceException` from
-  `Marten.ValueTypeMemberSource.TryResolve` → `ComputedIndex.buildColumns`, raised
-  out of `MartenPersonSummaryProjection.LoadCurrentAsync` during schema migration on
-  the very first `/publish-class-definition`. Unrelated to task-round work — it
-  fires before any lifecycle event exists, in the People projection's computed
-  index — and every targeted re-run of the same suite passed, on both stores. The
-  likely cause is that a solution-level run starts five test projects in parallel,
-  each racing its own Testcontainer and its own first-touch schema migration. Left
-  unfixed because nothing was diagnosed, only observed; recorded so the next person
-  to see red on CI checks here before chasing their own change.
 - [ ] Effective-knob records are non-uniform across the five NZ fixtures.
   `f5j-christchurch-2019` and `f5j-hawkes-bay-trials` carry structured
   `configProvenance` blocks ({stored, effective, basis} per knob); the other
@@ -243,19 +230,16 @@ the discharging story and git history are the record.
   measure the load of many phones polling it every 15 s; parallel stream reads
   or one session are the levers. (`kanban/completed/ui_task-round-entries-read.md`
   finish-story review.)
-- [ ] Marten race under parallel full-suite postgres runs. Once in three
-  full-solution `SOARSCORE_TEST_STORE=postgres` runs, ~5 draw-acceptance BDD
-  scenarios fail with `NullReferenceException` in
-  `Marten.ValueTypeMemberSource.TryResolve` (StoreOptions.MemberFactory.cs:146)
-  — only when all five test assemblies run in parallel; the acceptance suite
-  passes alone (286/286) and the identical full run passes on re-run
-  (observed 2026-10-30 during the pilot-groups red phase). Suspected lazy
-  query-member build race under load; consider a Marten upgrade or a store
-  warm-up before the parallel phase.
-  Observed again 2026-11-02 (five draw-acceptance scenarios, `reflight-group-marker`
-  finish-story full run; the acceptance project alone passed 289/289).
-- [ ] `PilotGroupConcurrencyPropertyTests.Race_load_append_loser_gets_concurrencyConflict_delete_vs_edit`
-  flakes under the full solution run. Failed in the second of two full-solution
-  runs on 2026-11-02 (`reflight-group-marker` finish-story); passes 3/3 in isolation. Race-load property test: the loser's
-  `concurrencyConflict` assertion is timing-sensitive under parallel-project load.
-  Investigate whether the assertion or the load setup is at fault.
+- [ ] Marten race under parallel full-suite postgres runs. Three sightings
+  (2026-10-30 pilot-groups red phase; 2026-11-02 `reflight-group-marker`
+  finish-story; earlier during `task-round-lifecycle` WI-10): a full-solution
+  `SOARSCORE_TEST_STORE=postgres` run, with all five test assemblies in parallel,
+  fails ~5 draw-acceptance scenarios (once all 15) with `NullReferenceException`
+  in `Marten.ValueTypeMemberSource.TryResolve` (via `ComputedIndex.buildColumns`
+  during first-touch schema migration). The acceptance project alone passes, and
+  the identical full run passes on re-run. Four CPU-loaded acceptance-only
+  postgres runs did not reproduce it. Suspect: `StoreOptions.ValueTypes` is an
+  unsynchronised `List<T>` that Marten appends to lazily per document type while
+  `TryResolve` enumerates it; fix would be to build all document storage on one
+  thread right after `DocumentStore.For` (as `FisherConfig` does), or a Marten
+  upgrade. Unconfirmed.

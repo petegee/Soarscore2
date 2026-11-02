@@ -33,9 +33,6 @@ public class PilotGroupConcurrencyPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 10, 17, 9, 0, 0, TimeSpan.Zero);
 
-    /// <summary>Generous bound for a parked append; expiry means the handler never reached its append.</summary>
-    private static readonly TimeSpan GateTimeout = TimeSpan.FromSeconds(10);
-
     /// <summary>
     /// Decorator over FakeEventStore recording the ExpectedVersion actually
     /// sent per append, so the assertion can fail if a handler sends Any.
@@ -118,13 +115,6 @@ public class PilotGroupConcurrencyPropertyTests
         return (store, people, owner);
     }
 
-    // A static helper keeps the parked-count lambda off the `gated` local the
-    // test's finally disposes — a closure capturing a variable disposed in an
-    // outer scope is exactly the disposed-closure shape inspections refuse.
-    private static void WaitUntilParked(GatedEventStore store, int parkedCount, string because) =>
-        SpinWait.SpinUntil(() => store.Parked >= parkedCount, GateTimeout)
-            .Should().BeTrue(because);
-
     [Fact]
     public async Task Every_mutation_handler_sends_Exact_folded_version_never_Any()
     {
@@ -186,13 +176,14 @@ public class PilotGroupConcurrencyPropertyTests
             var deleteHandler = new DeletePilotGroupHandler(gated, user, clock);
 
             // Both handlers load version 1, then park at the append gate before
-            // either append lands — a deterministic last-writer race.
-            var renameTask = Task.Run(() =>
-                renameHandler.HandleAsync(new RenamePilotGroup(id, "Winner Name"), CancellationToken.None));
-            WaitUntilParked(gated, 1, "the rename handler must reach the gated append");
-            var deleteTask = Task.Run(() =>
-                deleteHandler.HandleAsync(new DeletePilotGroup(id), CancellationToken.None));
-            WaitUntilParked(gated, 2, "the delete handler must reach the gated append while the rename is still parked");
+            // either append lands — a deterministic last-writer race. The fakes
+            // complete synchronously, so each call runs up to the gated append
+            // on this thread before returning its pending task; no thread-pool
+            // hop, which parallel tests can starve.
+            var renameTask = renameHandler.HandleAsync(new RenamePilotGroup(id, "Winner Name"), CancellationToken.None);
+            gated.Parked.Should().Be(1, "the rename handler must reach the gated append");
+            var deleteTask = deleteHandler.HandleAsync(new DeletePilotGroup(id), CancellationToken.None);
+            gated.Parked.Should().Be(2, "the delete handler must reach the gated append while the rename is still parked");
             gated.Release();
 
             var rename = await renameTask;
