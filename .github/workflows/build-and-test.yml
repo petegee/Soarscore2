@@ -6,8 +6,12 @@ on:
   pull_request:
     branches: [master]
 
+# Each job restores and builds on its own, so the checks run in parallel
+# instead of one after another. The critical path is the inspection gate
+# (inspectcode dominates), not the sum of every step.
 jobs:
-  build-and-test:
+  static-checks:
+    name: Format, seed corpus and citations
     runs-on: ubuntu-latest
 
     steps:
@@ -33,11 +37,6 @@ jobs:
       - name: Format and style drift guard
         run: dotnet format Soarscore.sln --verify-no-changes --no-restore
 
-      # Rider/ReSharper inspections the compiler build never sees, plus every
-      # analyser, at HINT level, against build/inspection-baseline.json.
-      - name: Inspection gate
-        run: build/check-inspections.sh
-
       - name: Emit seed corpus JSON
         run: dotnet run --project tools/Soarscore.SeedData --configuration Release --no-build
 
@@ -51,8 +50,87 @@ jobs:
             exit 1
           fi
 
+  # Rider/ReSharper inspections the compiler build never sees, plus every
+  # analyser, at HINT level, against build/inspection-baseline.json.
+  inspections:
+    name: Inspection gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Soarscore.sln
+
+      - name: Build
+        run: dotnet build Soarscore.sln --configuration Release --no-restore
+
+      - name: Inspection gate
+        run: build/check-inspections.sh
+
+  # Domain, Application and Architecture tests need no store and are the
+  # quick feedback loop.
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Soarscore.sln
+
+      - name: Build
+        run: dotnet build Soarscore.sln --configuration Release --no-restore
+
       - name: Test
-        run: dotnet test --solution Soarscore.sln --configuration Release --no-build
+        run: |
+          for project in \
+            tests/Soarscore.Domain.Tests/Soarscore.Domain.Tests.csproj \
+            tests/Soarscore.Application.Tests/Soarscore.Application.Tests.csproj \
+            tests/Soarscore.Architecture.Tests/Soarscore.Architecture.Tests.csproj; do
+            dotnet test --project "$project" --configuration Release --no-build
+          done
+
+  # Store-backed and BDD suites: the slow part of the test run.
+  integration-tests:
+    name: Integration and acceptance tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Soarscore.sln
+
+      - name: Build
+        run: dotnet build Soarscore.sln --configuration Release --no-restore
+
+      - name: Test
+        run: |
+          for project in \
+            tests/Soarscore.Infrastructure.Tests/Soarscore.Infrastructure.Tests.csproj \
+            tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj; do
+            dotnet test --project "$project" --configuration Release --no-build
+          done
 
   # GS 05 — the GliderScore corpus contract, offline: registry schema and
   # index agreement, fixture contracts, scenario coverage (validate.py) and
@@ -92,7 +170,7 @@ jobs:
 
   # GS 05 — explicit per-backend strict-mode GliderScore checks. Only the
   # @gliderscore scenarios run here (Category=gliderscore), so unrelated
-  # solution tests are not duplicated; the build-and-test job above retains
+  # solution tests are not duplicated; the integration-tests job above retains
   # the full suite. Each job replays the whole corpus in strict mode against
   # its disposable store (a sqlite temp file / a Testcontainers PostgreSQL —
   # committed fixtures only) and uploads its TRX plus the run's divergence
@@ -170,7 +248,7 @@ jobs:
 
   deploy:
     name: Deploy app
-    needs: [build-and-test, gs-sqlite, gs-postgres]
+    needs: [static-checks, inspections, unit-tests, integration-tests, gs-sqlite, gs-postgres]
     if: github.event_name == 'push'    # never deploy from pull_request runs
     runs-on: ubuntu-latest
     concurrency: deploy-group    # optional: ensure only one action runs at a time
