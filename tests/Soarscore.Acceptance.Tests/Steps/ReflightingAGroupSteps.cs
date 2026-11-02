@@ -68,6 +68,9 @@ public sealed class ReflightingAGroupSteps
 
     private HttpResponseMessage? refusedAppend;
 
+    private CompetitionView? reloadedCompetition;
+    private TaskRoundRecordingView? reloadedRecording;
+
     // ---------------------------------------------------------------- Given
 
     [Given(@"^an F3K competition of (\d+) competitors has a preliminary round drawn for task A$")]
@@ -194,6 +197,14 @@ public sealed class ReflightingAGroupSteps
             new AppendReflightGroup(this.competitionId, 0, 1, 1, members, "Mid-air collision"));
     }
 
+    [When("^the competition is reloaded from the event log$")]
+    public async Task WhenTheCompetitionIsReloadedFromTheEventLog()
+    {
+        // Each GET re-folds the stream; these are the reads a reload would make.
+        this.reloadedCompetition = await ApiClient.GetAsync<CompetitionView>(Client, CompetitionUri());
+        this.reloadedRecording = await ApiClient.GetAsync<TaskRoundRecordingView>(Client, RecordingUri());
+    }
+
     // ----------------------------------------------------------------- Then
 
     [Then("^the entitled competitor is scored on their re-flight, not their better original$")]
@@ -281,6 +292,39 @@ public sealed class ReflightingAGroupSteps
         taskRound.Groups.Should().Contain(g => g.Id == this.reflightGroupId && g.Ordinal == 2);
     }
 
+    [Then("^the appended reflight group reads back as a Reflight from the competition and the task-round recording$")]
+    public async Task ThenTheAppendedReflightGroupReadsBackAsAReflightFromTheCompetitionAndTheTaskRoundRecording()
+    {
+        var competition = await ApiClient.GetAsync<CompetitionView>(Client, CompetitionUri());
+        var fromCompetition = competition.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups;
+        fromCompetition.Single(g => g.Id == this.reflightGroupId).Kind.Should().Be(GroupKind.Reflight);
+
+        var recording = await ApiClient.GetAsync<TaskRoundRecordingView>(Client, RecordingUri());
+        recording.Groups.Single(g => g.GroupRef == this.reflightGroupId).Kind.Should().Be(GroupKind.Reflight);
+    }
+
+    [Then("^the drawn group still reads back as a Draw from the competition and the task-round recording$")]
+    public async Task ThenTheDrawnGroupStillReadsBackAsADrawFromTheCompetitionAndTheTaskRoundRecording()
+    {
+        var competition = await ApiClient.GetAsync<CompetitionView>(Client, CompetitionUri());
+        var fromCompetition = competition.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups;
+        fromCompetition.Single(g => g.Ordinal == 1).Kind.Should().Be(GroupKind.Draw);
+
+        var recording = await ApiClient.GetAsync<TaskRoundRecordingView>(Client, RecordingUri());
+        recording.Groups.Single(g => g.Ordinal == 1).Kind.Should().Be(GroupKind.Draw);
+    }
+
+    [Then("^the appended reflight group still reads back as a Reflight after the reload$")]
+    public void ThenTheAppendedReflightGroupStillReadsBackAsAReflightAfterTheReload()
+    {
+        this.reloadedCompetition.Should().NotBeNull();
+        this.reloadedRecording.Should().NotBeNull();
+
+        var fromCompetition = this.reloadedCompetition!.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups;
+        fromCompetition.Single(g => g.Id == this.reflightGroupId).Kind.Should().Be(GroupKind.Reflight);
+        this.reloadedRecording!.Groups.Single(g => g.GroupRef == this.reflightGroupId).Kind.Should().Be(GroupKind.Reflight);
+    }
+
     // --------------------------------------------------------------- helpers
 
     private async Task<Group> ResolveOriginalGroupAsync()
@@ -288,6 +332,11 @@ public sealed class ReflightingAGroupSteps
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         return view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups.Single(g => g.Ordinal == 1);
     }
+
+    private Uri CompetitionUri() => new($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute);
+
+    private Uri RecordingUri() =>
+        new($"/task-round-recording?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal=1&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute);
 
     private async Task<CompetitionScoreView> LeaderboardAsync() =>
         await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));

@@ -122,6 +122,25 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
         reflightGroup.CompetitorRefs.Should().BeEquivalentTo(competitors);
     }
 
+    // ---- 1b. The group kind survives the store and a fresh re-fold -------
+
+    [Fact]
+    public async Task Reflight_group_reads_back_as_Reflight_and_the_drawn_group_as_Draw_through_the_real_store()
+    {
+        var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Reflight Kind", "kind");
+
+        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var appended = await appendHandler.HandleAsync(
+            new AppendReflightGroup(competitionId, 0, 1, 1, competitors, "Mid-air collision"), Ct);
+        appended.IsSuccess.Should().BeTrue($"{appended.Code}: {appended.Message}");
+
+        var competition = await LoadAsync(fixture, competitionId);
+        var groups = competition.Phases.Single().Rounds.Single().TaskRounds.Single().Groups;
+
+        groups.Single(g => g.Ordinal == 1).Kind.Should().Be(GroupKind.Draw);
+        groups.Single(g => g.Id == appended.Value).Kind.Should().Be(GroupKind.Reflight);
+    }
+
     // ---- 2. The failure codes survive the JSON round trip ----------------
 
     [Fact]

@@ -159,6 +159,13 @@ classDiagram
     class Group {
         +int ordinal
         +competitorId[] competitorRefs
+        +GroupKind kind
+    }
+
+    class GroupKind {
+        <<enumeration>>
+        Draw
+        Reflight
     }
 
     class GroupSpot {

@@ -102,6 +102,7 @@ public sealed record GroupSpotView(int Spot, CompetitorId CompetitorRef);
 public sealed record GroupRecordingView(
     GroupId GroupRef,
     int Ordinal,
+    GroupKind Kind,
     ImmutableArray<CompetitorId> ExpectedCompetitorRefs,
     ImmutableArray<CompetitorId> NotRecordedCompetitorRefs,
     ImmutableArray<CompetitorId> RecordedWithoutFlightCompetitorRefs,
@@ -351,7 +352,7 @@ internal static class RecordingCore
                 .ToImmutableArray();
 
             views.Add(new GroupRecordingView(
-                group.Id, group.Ordinal, expected, notRecorded, recordedWithoutFlight, metricGaps, spots));
+                group.Id, group.Ordinal, group.Kind, expected, notRecorded, recordedWithoutFlight, metricGaps, spots));
         }
 
         return [.. views];

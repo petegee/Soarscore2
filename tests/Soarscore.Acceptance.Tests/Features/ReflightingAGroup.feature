@@ -33,3 +33,24 @@ Feature: Reflighting a group
     And the contest director completes the task-round
     When the contest director appends a reflight group of the entitled competitor and 3 fillers
     Then the competition shows the appended reflight group
+
+
+  Scenario: A reflight group is marked as a reflight after it is appended
+    Given an F3K competition of 6 competitors has a preliminary round drawn for task A
+    And every competitor flies the original group with a distinct flight time
+    When the contest director appends a reflight group of the entitled competitor and 3 fillers
+    Then the appended reflight group reads back as a Reflight from the competition and the task-round recording
+
+  Scenario: A drawn group stays a draw after a reflight group is appended to the same task-round
+    Given an F3K competition of 6 competitors has a preliminary round drawn for task A
+    And every competitor flies the original group with a distinct flight time
+    When the contest director appends a reflight group of the entitled competitor and 3 fillers
+    Then the drawn group still reads back as a Draw from the competition and the task-round recording
+    And the appended reflight group reads back as a Reflight from the competition and the task-round recording
+
+  Scenario: The reflight marker is still there after the competition is reloaded
+    Given an F3K competition of 6 competitors has a preliminary round drawn for task A
+    And every competitor flies the original group with a distinct flight time
+    And the CD appends a reflight group holding the entitled competitor and 3 fillers
+    When the competition is reloaded from the event log
+    Then the appended reflight group still reads back as a Reflight after the reload

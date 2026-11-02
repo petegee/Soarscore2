@@ -252,3 +252,10 @@ the discharging story and git history are the record.
   (observed 2026-10-30 during the pilot-groups red phase). Suspected lazy
   query-member build race under load; consider a Marten upgrade or a store
   warm-up before the parallel phase.
+  Observed again 2026-11-02 (five draw-acceptance scenarios, `reflight-group-marker`
+  finish-story full run; the acceptance project alone passed 289/289).
+- [ ] `PilotGroupConcurrencyPropertyTests.Race_load_append_loser_gets_concurrencyConflict_delete_vs_edit`
+  flakes under the full solution run. Failed in the second of two full-solution
+  runs on 2026-11-02 (`reflight-group-marker` finish-story); passes 3/3 in isolation. Race-load property test: the loser's
+  `concurrencyConflict` assertion is timing-sensitive under parallel-project load.
+  Investigate whether the assertion or the load setup is at fault.

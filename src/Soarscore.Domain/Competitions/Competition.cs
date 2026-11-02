@@ -344,6 +344,9 @@ public sealed record Competitor
     public DateTimeOffset? WithdrawnAt { get; init; }
 }
 
+/// <summary>How a group came to exist: at the draw, or appended as a reflight group.</summary>
+public enum GroupKind { Draw, Reflight }
+
 /// <summary>
 /// <see cref="CompetitorRefs"/> is the *drawn* allocation — who this draw put
 /// in the group, fixed at draw time (aggregate-roots.md §3 callout). It is
@@ -356,6 +359,9 @@ public sealed record Group
     public required GroupId Id { get; init; }
 
     public required int Ordinal { get; init; }
+
+    // Defaults to Draw so a payload without a kind still reads; Apply(ReflightGroupAppended) stamps Reflight.
+    public GroupKind Kind { get; init; } = GroupKind.Draw;
 
     /// <summary>2..* — the drawn allocation. See the type doc comment.</summary>
     // Group is never compared by value (no test, set or dictionary key relies on it);
@@ -677,7 +683,7 @@ public sealed record Competition
             @event.PhaseOrdinal,
             @event.RoundOrdinal,
             @event.TaskRoundOrdinal,
-            taskRound => taskRound with { Groups = taskRound.Groups.Add(@event.Group) });
+            taskRound => taskRound with { Groups = taskRound.Groups.Add(@event.Group with { Kind = GroupKind.Reflight }) });
     }
 
     public Competition Apply(TaskRoundCompleted @event)
@@ -2505,6 +2511,7 @@ public sealed record Competition
             Id = GroupId.New(),
             Ordinal = taskRound.Groups.Length + 1,
             CompetitorRefs = members,
+            Kind = GroupKind.Reflight,
         };
 
         return Result<ReflightGroupAppended>.Success(

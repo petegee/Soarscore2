@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
@@ -357,6 +358,77 @@ public class CompetitionEventJsonTests
 
         var folded = Competition.Create(SampleCreatedEvent()).Apply((PhaseDrawn)reread);
         folded.Phases.Single().Warnings.Should().BeEmpty();
+    }
+
+    // A group's kind is written on every group, so a payload without one is
+    // built by removing it from the serialised JSON.
+
+    [Fact]
+    public void Legacy_ReflightGroupAppended_payload_without_group_kind_deserialises_and_folds_to_Reflight()
+    {
+        var appended = new ReflightGroupAppended(
+            0, 1, 1,
+            new Group { Id = GroupId.New(), Ordinal = 3, CompetitorRefs = [CompetitorId.New(), CompetitorId.New()] },
+            "Mid-air collision",
+            DateTimeOffset.UtcNow);
+
+        var legacyJson = WithoutGroupKinds(JsonSerializer.Serialize<CompetitionEvent>(appended, SoarscoreEventJson.Options));
+
+        legacyJson.Should().NotContain("\"kind\"");
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(legacyJson, SoarscoreEventJson.Options);
+        var folded = Competition.Create(SampleCreatedEvent())
+            .Apply(SamplePhaseDrawnEvent())
+            .Apply((ReflightGroupAppended)reread!);
+
+        folded.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups
+            .Single(g => g.Ordinal == 3).Kind.Should().Be(GroupKind.Reflight);
+    }
+
+    [Fact]
+    public void Legacy_PhaseDrawn_payload_without_group_kind_folds_its_groups_to_Draw()
+    {
+        var drawn = SamplePhaseDrawnEvent();
+
+        var legacyJson = WithoutGroupKinds(JsonSerializer.Serialize<CompetitionEvent>(drawn, SoarscoreEventJson.Options));
+
+        var reread = JsonSerializer.Deserialize<CompetitionEvent>(legacyJson, SoarscoreEventJson.Options);
+        var folded = Competition.Create(SampleCreatedEvent()).Apply((PhaseDrawn)reread!);
+
+        folded.Phases.Single().Rounds.SelectMany(r => r.TaskRounds).SelectMany(t => t.Groups)
+            .Select(g => g.Kind).Should().AllBeEquivalentTo(GroupKind.Draw);
+    }
+
+    /// <summary>Removes "kind" from every group object (the only objects carrying competitorRefs).</summary>
+    private static string WithoutGroupKinds(string json)
+    {
+        var node = JsonNode.Parse(json)!;
+        RemoveGroupKinds(node);
+        return node.ToJsonString();
+    }
+
+    private static void RemoveGroupKinds(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject obj when obj.ContainsKey("competitorRefs"):
+                obj.Remove("kind");
+                break;
+            case JsonObject obj:
+                foreach (var child in obj.Select(property => property.Value))
+                {
+                    RemoveGroupKinds(child);
+                }
+
+                break;
+            case JsonArray array:
+                foreach (var child in array)
+                {
+                    RemoveGroupKinds(child);
+                }
+
+                break;
+        }
     }
 
     // kanban/completed/ui_protect-scoring-team.md WI-1 — Advisory's optional
