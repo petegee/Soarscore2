@@ -2,6 +2,8 @@
 
 **Raised:** 2026-11-02 (handed over from the SoarscoreUI board's blocked story `ss_reflight-group-marker`, found building its `reflights.md`)
 
+**Started:** 2026-11-02
+
 ## What
 A group appended with `AppendReflightGroup` reads back exactly like a group drawn at the draw. Add a `kind` to each group — `Draw` or `Reflight` — so the reads the UI polls say which groups were appended as reflight groups. The kind comes from the `ReflightGroupAppended` event that appended the group, so it survives a reload.
 
