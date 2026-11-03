@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringService.cs": {
-    "mtime": 1793736852.1793964,
-    "seen": 1793738261.6238863,
-    "ast_hash": "9a1374d8c4194b61af500672467011bf",
+    "mtime": 1793739685.4291866,
+    "seen": 1793739835.9165359,
+    "ast_hash": "24b40e1319acb2eb231d73cb56d87e74",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/TeamClassification.cs": {
@@ -6279,6 +6279,30 @@
     "mtime": 1793736709.458038,
     "seen": 1793738261.6408424,
     "ast_hash": "47758376c3fd8b488f6078b60a4bf194",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/Steps/DiscretionaryPenaltiesSteps.cs": {
+    "mtime": 1793739523.180672,
+    "seen": 1793739835.9215457,
+    "ast_hash": "019e6816a59273e876ba1745e07c3b70",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Commands/Competitions/RecordDiscretionaryPenaltyHandlerTests.cs": {
+    "mtime": 1793738831.4345622,
+    "seen": 1793739835.9232101,
+    "ast_hash": "6a63a548517e9d7b468dc166f6b470a9",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Domain.Tests/DiscretionaryPenaltyScoringPropertyTests.cs": {
+    "mtime": 1793739589.922354,
+    "seen": 1793739835.9251692,
+    "ast_hash": "0063a70f51fb7fd25870fd504f43c58c",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Domain.Tests/RecordDiscretionaryPenaltyDecideTests.cs": {
+    "mtime": 1793738804.8076842,
+    "seen": 1793739835.926162,
+    "ast_hash": "276097f58ba634336bae377d9f98c806",
     "semantic_hash": ""
   }
 }

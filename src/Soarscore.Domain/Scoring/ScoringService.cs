@@ -826,6 +826,7 @@ public static class ScoringService
         TaskRoundCoordinate coordinate)
     {
         ArgumentNullException.ThrowIfNull(classDef);
+        RefuseDiscretionaryAggregatePenalties(competitionPenalties);
 
         // First-match-wins, same lookup discipline PenaltyEngine builds for both
         // of its stages.
@@ -883,10 +884,29 @@ public static class ScoringService
     /// whole field.
     /// </summary>
     private static ImmutableArray<RecordedPenalty> GetAggregatePenalties(
-        ImmutableArray<Penalty> competitionPenalties, string competitorRef) =>
-        [.. competitionPenalties
+        ImmutableArray<Penalty> competitionPenalties, string competitorRef)
+    {
+        RefuseDiscretionaryAggregatePenalties(competitionPenalties);
+
+        return [.. competitionPenalties
             .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
             .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
             .GroupBy(p => p.InfractionType!)
             .Select(g => new RecordedPenalty(g.Key, null, g.Count()))]; // Aggregate-scoped penalties have no FlightSequence
+    }
+
+    // A discretionary penalty names no declared InfractionType, so it cannot be
+    // keyed into the class lookup. Its scoring is not implemented yet.
+    private static void RefuseDiscretionaryAggregatePenalties(ImmutableArray<Penalty> competitionPenalties)
+    {
+        if (!competitionPenalties.Any(p =>
+                p.InfractionType is null && (p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)))
+        {
+            return;
+        }
+
+#pragma warning disable MA0025
+        throw new NotImplementedException();
+#pragma warning restore MA0025
+    }
 }

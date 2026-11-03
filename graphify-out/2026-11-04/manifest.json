@@ -126,15 +126,15 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Commands/Commands.cs": {
-    "mtime": 1792538677.5520988,
-    "seen": 1793315267.2248454,
-    "ast_hash": "eb8645d2a39c15a2ae9d7f336ef1dc72",
+    "mtime": 1793736809.0399184,
+    "seen": 1793738261.620531,
+    "ast_hash": "f7b08c2a6f18c8e3dd134b16678ace9b",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Composition.cs": {
-    "mtime": 1792999141.693465,
-    "seen": 1793315267.2248473,
-    "ast_hash": "33697caea0f6ba62d553c8a210772820",
+    "mtime": 1793736809.040084,
+    "seen": 1793738261.6205328,
+    "ast_hash": "376711a800884886b55f2b2cb7c97ea1",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Program.cs": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Auth/CommandPolicyTable.cs": {
-    "mtime": 1792999141.6935835,
-    "seen": 1793315267.2248697,
-    "ast_hash": "aa0cae21083a027b70c75cc07fce77b4",
+    "mtime": 1793736809.039734,
+    "seen": 1793738261.620757,
+    "ast_hash": "522e00e9faa4ffe309e657293186ff2c",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Auth/CommandScopes.cs": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/Competition.cs": {
-    "mtime": 1793593030.8492684,
-    "seen": 1793647257.2469702,
-    "ast_hash": "0d8c5f098e245c6941715a9ce6b97fc1",
+    "mtime": 1793736852.1784701,
+    "seen": 1793738261.6231837,
+    "ast_hash": "f96ac513f6481635e680a1a790073f21",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringService.cs": {
-    "mtime": 1793140492.9722257,
-    "seen": 1793315267.2251098,
-    "ast_hash": "ae5a8453db839af5a29434b67b038d8a",
+    "mtime": 1793736852.1793964,
+    "seen": 1793738261.6238863,
+    "ast_hash": "9a1374d8c4194b61af500672467011bf",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/TeamClassification.cs": {
@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Shared.cs": {
-    "mtime": 1793139251.9086468,
-    "seen": 1793315267.2251143,
-    "ast_hash": "959a0e00818681b262e237e2d2ccb30e",
+    "mtime": 1793736794.5364134,
+    "seen": 1793738261.6239316,
+    "ast_hash": "b49cd1c50b86b255ff45180316701608",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Soarscore.Domain.csproj": {
@@ -2874,9 +2874,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/Comparator.cs": {
-    "mtime": 1793139251.910775,
-    "seen": 1793315267.2255363,
-    "ast_hash": "545c10955d8798ba909e28523fba9111",
+    "mtime": 1793736877.3217487,
+    "seen": 1793738261.6299918,
+    "ast_hash": "f85251d25b12b6b521492ed166ef8f71",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/CorpusDivergenceReport.cs": {
@@ -3000,9 +3000,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Auth/DocumentedPolicyTable.cs": {
-    "mtime": 1793303137.2785726,
-    "seen": 1793315267.225566,
-    "ast_hash": "34f1c0f861eb8f3acbcbafbc1d075035",
+    "mtime": 1793736809.039859,
+    "seen": 1793738261.6303947,
+    "ast_hash": "604e3ae1da6be8fc81e94740f161bba4",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Auth/OrganiserPolicyTests.cs": {
@@ -4194,9 +4194,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/ScoringServicePropertyTests.cs": {
-    "mtime": 1793139251.917999,
-    "seen": 1793315267.2258625,
-    "ast_hash": "bc826d7833791ea43c90f63d317af23e",
+    "mtime": 1793736877.322041,
+    "seen": 1793738261.6343966,
+    "ast_hash": "f38fe8f72d3b1289f4c54ec0aa05bfe7",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/ScoringServiceZeroRoutingTests.cs": {
@@ -5166,9 +5166,9 @@
     "semantic_hash": ""
   },
   "docs/aggregate-roots.md": {
-    "mtime": 1793244148.1758156,
-    "seen": 1793315267.2261362,
-    "ast_hash": "98d94148058221439dd22fe805ca1869",
+    "mtime": 1793675589.4937427,
+    "seen": 1793738261.637593,
+    "ast_hash": "be198af30383f6ceab04766f7286b75d",
     "semantic_hash": ""
   },
   "docs/high-level-architecture.md": {
@@ -5322,15 +5322,15 @@
     "semantic_hash": ""
   },
   "docs/soaring-domain-class-diagram.md": {
-    "mtime": 1793590981.3018942,
-    "seen": 1793647257.2613218,
-    "ast_hash": "7c5f05fbd59f5a4f8223523799a8c7b5",
+    "mtime": 1793675583.992736,
+    "seen": 1793738261.6380427,
+    "ast_hash": "8c577bf9a33e89b41d6a589c2b13607a",
     "semantic_hash": ""
   },
   "docs/soaring-domain-glossary.md": {
-    "mtime": 1793244148.1756153,
-    "seen": 1793315267.2261736,
-    "ast_hash": "580ffbb91cb476dc3cc1971ecd1a7be6",
+    "mtime": 1793670562.005647,
+    "seen": 1793738261.6380439,
+    "ast_hash": "f8dda206db8bc7a439d3c3c2e42ce596",
     "semantic_hash": ""
   },
   "docs/users.md": {
@@ -6243,6 +6243,42 @@
     "mtime": 1793647235.658066,
     "seen": 1793647257.2631211,
     "ast_hash": "aaf4ead7e9ea84f07cdf25353721459b",
+    "semantic_hash": ""
+  },
+  "src/Soarscore.Application/Commands/Competitions/RecordDiscretionaryPenalty.cs": {
+    "mtime": 1793736852.1785884,
+    "seen": 1793738261.6213772,
+    "ast_hash": "111f6e5ccd9742941c44fa1a46171893",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/competition-recording-read.md": {
+    "mtime": 1793670434.2684965,
+    "seen": 1793738261.6381497,
+    "ast_hash": "1584da6127b0828c2ff0d97e19407142",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/metric-duration-hint.md": {
+    "mtime": 1793670434.4754968,
+    "seen": 1793738261.6382732,
+    "ast_hash": "41434627ed284be45f597a1b58d31934",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/penalty-list-read.md": {
+    "mtime": 1793736257.8625195,
+    "seen": 1793738261.6382916,
+    "ast_hash": "9d49709a9f58418dd9bdbd3dad33155d",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/required-id-values.md": {
+    "mtime": 1793670434.579497,
+    "seen": 1793738261.6383097,
+    "ast_hash": "df803344ed2198a28c83e7ed6cbc00fd",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/discretionary-penalties.md": {
+    "mtime": 1793736709.458038,
+    "seen": 1793738261.6408424,
+    "ast_hash": "47758376c3fd8b488f6078b60a4bf194",
     "semantic_hash": ""
   }
 }
