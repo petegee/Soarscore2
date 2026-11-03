@@ -126,16 +126,6 @@ the discharging story and git history are the record.
   comment). Fine at club scale (≤ 65 pilots per competition, a race-tolerant UX
   guard, not a hot path); revisit if the people population grows past club scale
   or the count ever leaves the RevokeRole path.
-- [ ] `CorsPreflightSmokeTests` fail on a clean worktree. Found while running
-  the acceptance suite for `kanban/completed/add-recorded-predicate.md`
-  (2026-09-22): both `CorsPreflightSmokeTests` cases fail at HEAD with the
-  default `SOARSCORE_TEST_STORE=sqlite` — `appsettings.Development.json`
-  ships `Soarscore:Cors:Origins: ["http://localhost:5173"]` and
-  WebApplicationFactory runs in Development, so "no origins configured" is
-  false and the non-empty array shadows the `SOARSCORE_CORS_ORIGINS` alias
-  branch (`Composition.cs` only consults the alias when the array is empty).
-  Unrelated to that story (no CORS surface touched); fix either the test's
-  environment forcing or the config-merging assumption.
 - [ ] The pilot-group name-taken pre-read's race tolerance.
   `kanban/completed/pilot-groups.md` WI-3/WI-6. `CreatePilotGroupHandler`
   pre-reads the owner's list for the friendly `pilotGroup.nameTaken` failure,
@@ -243,3 +233,9 @@ the discharging story and git history are the record.
   `TryResolve` enumerates it; fix would be to build all document storage on one
   thread right after `DocumentStore.For` (as `FisherConfig` does), or a Marten
   upgrade. Unconfirmed.
+  2026-11-03: the NRE reproduced in 1 of 8 full postgres runs (none in the five at
+  HEAD, one in three after the sign-in fix in `LinkSignIn.cs`), same five draw
+  scenarios, same stack. Eager schema apply via
+  `store.Storage.ApplyAllConfiguredChangesToDatabaseAsync()` was tried and
+  reverted: six ArchitectureTests composition checks then failed with connection
+  refused, because the composition root now needs a live database.

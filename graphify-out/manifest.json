@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/LinkSignIn.cs": {
-    "mtime": 1793303137.2755747,
-    "seen": 1793315267.2249517,
-    "ast_hash": "815fa2850ce6f1bd0be95172023ad5ab",
+    "mtime": 1793661952.557076,
+    "seen": 1793669740.9491823,
+    "ast_hash": "8141718092e4c3a90ddd3f6b32b17f5c",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/People/RegisterPerson.cs": {
@@ -1242,8 +1242,8 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Infrastructure/MartenConfig.cs": {
-    "mtime": 1792550995.8580465,
-    "seen": 1793315267.2251322,
+    "mtime": 1793661663.6543922,
+    "seen": 1793669740.951462,
     "ast_hash": "24ac70fbfe0d654b1a91f4f85745e2f1",
     "semantic_hash": ""
   },
@@ -4392,9 +4392,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/LinkSignInHandlerTests.cs": {
-    "mtime": 1793303137.2787204,
-    "seen": 1793315267.2259114,
-    "ast_hash": "b6177c388e4a520ed2b80ed1a7a35d71",
+    "mtime": 1793661920.6090004,
+    "seen": 1793669740.9616494,
+    "ast_hash": "c72adfdd0af0955a43577c20dcb92adc",
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/MultiTaskDrawEventStoreTests.cs": {
@@ -5028,9 +5028,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/build-and-test.yml": {
-    "mtime": 1792994694.349956,
-    "seen": 1793315267.2261047,
-    "ast_hash": "43609a42d52d281d7b93dec6a36db894",
+    "mtime": 1793659418.97538,
+    "seen": 1793669740.9636815,
+    "ast_hash": "94ce6d25ebfeee4f38c0d2b601faf831",
     "semantic_hash": ""
   },
   ".opencode/agents/architect.md": {
@@ -6162,9 +6162,9 @@
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1793649059.5121946,
-    "seen": 1793649076.8396902,
-    "ast_hash": "783f6bb29e801296ac6d520660d25d94",
+    "mtime": 1793662755.3009758,
+    "seen": 1793669740.966955,
+    "ast_hash": "08940606bafc1b96a5237423b6bf7161",
     "semantic_hash": ""
   },
   "ndc-sheet-findings.md": {

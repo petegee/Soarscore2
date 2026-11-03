@@ -208,6 +208,31 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
         result.Code.Should().Be("eventStore.uniqueConstraintViolation");
     }
 
+    [Fact]
+    public async Task A_sign_in_that_misses_its_own_identity_resolves_to_the_person_the_racing_caller_linked()
+    {
+        // The race's winner committed the person, the identity link and the
+        // email in one place. The loser's first read misses the link, so arm 2
+        // finds that same person by email: it already holds this identity, so
+        // the sign-in is the same identity resolving, not a second link.
+        const string subject = "sub-own-identity";
+        var email = FreshEmail("own-identity");
+        var winnerId = PersonId.New();
+        var seed = await fixture.EventStore.AppendAsync(
+            winnerId.Value, ExpectedVersion.NoStream, TestActor.Value,
+            [Registered(winnerId, email), Linked(subject)],
+            TestContext.Current.CancellationToken);
+        seed.IsSuccess.Should().BeTrue();
+
+        var user = new SignInUser(SignInProvider, subject, email);
+        var people = new LaggingPeopleQuery(fixture.PeopleQuery, SignInProvider, subject, misses: 1);
+
+        var result = await Handler(fixture.EventStore, people, user).HandleAsync(new LinkSignIn(), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue("the identity is already this person's, so there is nothing to link");
+        result.Value!.PersonId.Should().Be(winnerId);
+    }
+
     // ---- I6: the concurrent race, both callers real --------------------------
 
     [Fact]

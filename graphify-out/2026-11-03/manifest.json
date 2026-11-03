@@ -3288,9 +3288,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/PilotGroups/PilotGroupConcurrencyPropertyTests.cs": {
-    "mtime": 1793309999.3666215,
-    "seen": 1793315267.2256405,
-    "ast_hash": "dd6019996aa75a8cb754fd1b5679fe4f",
+    "mtime": 1793647874.787035,
+    "seen": 1793649076.8305318,
+    "ast_hash": "8ba48cb565dc07d9ce23f277e229e986",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Commands/PilotGroups/PilotGroupPropertyTests.cs": {
@@ -6162,9 +6162,9 @@
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1793647235.6432602,
-    "seen": 1793647257.2638705,
-    "ast_hash": "4c067fc749b89bb19c9ebb222f0f7c25",
+    "mtime": 1793649059.5121946,
+    "seen": 1793649076.8396902,
+    "ast_hash": "783f6bb29e801296ac6d520660d25d94",
     "semantic_hash": ""
   },
   "ndc-sheet-findings.md": {

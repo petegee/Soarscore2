@@ -213,24 +213,29 @@ public sealed class LinkSignInHandler(
         // organiser links such identities explicitly (/bind-identity). No
         // events are appended and the matched PersonId is not returned; the
         // caller resolves themself through /who-am-i.
-        if (!folded.Identities.IsEmpty)
-        {
-            return Result<LinkSignInResult>.Failure(
-                "auth.signIn.explicitLinkRequired",
-                "The verified email matches a person that already has a linked sign-in — automatic linking would merge accounts. Ask an organiser to link this identity explicitly.");
-        }
-
+        // A racing sign-in of this same identity already linked it to this
+        // person: nothing to append, and the sign-in resolves to them.
         var link = folded.LinkIdentity(provider, subject, clock.UtcNow);
-        if (link.IsFailure)
+        if (link.Code != "person.identityAlreadyLinked")
         {
-            return Result<LinkSignInResult>.Failure(link.Code!, link.Message!, link.Defects);
-        }
+            if (!folded.Identities.IsEmpty)
+            {
+                return Result<LinkSignInResult>.Failure(
+                    "auth.signIn.explicitLinkRequired",
+                    "The verified email matches a person that already has a linked sign-in — automatic linking would merge accounts. Ask an organiser to link this identity explicitly.");
+            }
 
-        var append = await eventStore.AppendAsync(
-            personId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [link.Value], cancellationToken);
-        if (append.IsFailure)
-        {
-            return Result<LinkSignInResult>.Failure(append.Code!, append.Message!, append.Defects);
+            if (link.IsFailure)
+            {
+                return Result<LinkSignInResult>.Failure(link.Code!, link.Message!, link.Defects);
+            }
+
+            var append = await eventStore.AppendAsync(
+                personId.Value, ExpectedVersion.Exact(version), currentUser.Actor, [link.Value], cancellationToken);
+            if (append.IsFailure)
+            {
+                return Result<LinkSignInResult>.Failure(append.Code!, append.Message!, append.Defects);
+            }
         }
 
         var granted = await ApplyBootstrapGrantAsync(personId, email, emailVerified, cancellationToken);
