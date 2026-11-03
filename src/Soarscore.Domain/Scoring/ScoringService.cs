@@ -793,7 +793,7 @@ public static class ScoringService
         [.. entry.Penalties
             .Where(p => p.Scope is PenaltyScope.Flight or PenaltyScope.Entry)
             .GroupBy(p => (p.InfractionType, p.FlightSequence))
-            .Select(g => new RecordedPenalty(g.Key.InfractionType, g.Key.FlightSequence, g.Count()))];
+            .Select(g => new RecordedPenalty(g.Key.InfractionType!, g.Key.FlightSequence, g.Count()))];
 
     /// <summary>
     /// The per-competitor map of aggregate-scoped Zero* penalties that anchor to
@@ -845,7 +845,7 @@ public static class ScoringService
         foreach (var p in competitionPenalties.Where(p =>
                      p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition))
         {
-            if (defLookup.TryGetValue(p.InfractionType, out var def)
+            if (defLookup.TryGetValue(p.InfractionType!, out var def)
                 && CarriesZeroEffect(def)
                 && p.TaskRound is null)
             {
@@ -860,14 +860,14 @@ public static class ScoringService
 
         var map = competitionPenalties
             .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
-                && defLookup.TryGetValue(p.InfractionType, out var def) && CarriesZeroEffect(def)
+                && defLookup.TryGetValue(p.InfractionType!, out var def) && CarriesZeroEffect(def)
                 && p.TaskRound == coordinate
                 && p.CompetitorRef is not null)
             .GroupBy(p => p.CompetitorRef!.Value.ToString())
             .ToImmutableDictionary(
                 g => g.Key,
                 g => g.GroupBy(p => p.InfractionType)
-                    .Select(t => new RecordedPenalty(t.Key, null, t.Count())) // Aggregate-scoped penalties have no FlightSequence
+                    .Select(t => new RecordedPenalty(t.Key!, null, t.Count())) // Aggregate-scoped penalties have no FlightSequence
                     .ToImmutableArray());
 
         return Result<ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>>.Success(map);
@@ -887,6 +887,6 @@ public static class ScoringService
         [.. competitionPenalties
             .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
             .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
-            .GroupBy(p => p.InfractionType)
+            .GroupBy(p => p.InfractionType!)
             .Select(g => new RecordedPenalty(g.Key, null, g.Count()))]; // Aggregate-scoped penalties have no FlightSequence
 }

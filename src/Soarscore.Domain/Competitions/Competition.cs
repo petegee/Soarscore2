@@ -2868,6 +2868,19 @@ public sealed record Competition
             : Result<PenaltyRecorded>.Success(new PenaltyRecorded(penalty));
     }
 
+    // Scope is derived: no task-round means Competition scope, a task-round means TaskRound scope.
+    // The adopted class is not consulted: a discretionary penalty names no declared infraction.
+    public Result<PenaltyRecorded> RecordDiscretionaryPenalty(
+        CompetitorId competitorRef, TaskRoundCoordinate? taskRound, PenaltyEffectSpec effect, string reason, string? by)
+    {
+        _ = (competitorRef, taskRound, effect, reason, by, Penalties);
+        // Contract stub: the red tests fail on this until the green step replaces the body;
+        // the suppression goes with it.
+#pragma warning disable MA0025, S2325
+        throw new NotImplementedException();
+#pragma warning restore MA0025, S2325
+    }
+
     private static Defect? ValidatePenaltyScope(Penalty penalty) =>
         penalty.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
             ? null
@@ -2920,10 +2933,10 @@ public sealed record Competition
     // share it instead of each re-scanning AdoptedRules.Definition.Penalties.
     // First match wins, the same discipline PenaltyEngine.BuildDefinitionLookup
     // uses at score time.
-    private PenaltyDefinition? FindPenaltyDefinition(string infractionType) =>
+    private PenaltyDefinition? FindPenaltyDefinition(string? infractionType) =>
         AdoptedRules.Definition.Penalties.FirstOrDefault(d => d.InfractionType == infractionType);
 
-    private Defect? ValidateInfractionType(string infractionType) =>
+    private Defect? ValidateInfractionType(string? infractionType) =>
         FindPenaltyDefinition(infractionType) is not null
             ? null
             : new Defect("recordPenalty.infractionTypeNotDeclared", "$.infractionType",

@@ -381,7 +381,7 @@ public class ScoringServicePropertyTests
             {
                 var ownPenalties = penalties
                     .Where(p => p.CompetitorRef == subject)
-                    .GroupBy(p => p.InfractionType)
+                    .GroupBy(p => p.InfractionType!)
                     .Select(g => new RecordedPenalty(g.Key, null, g.Count()))
                     .ToImmutableArray();
 

@@ -67,6 +67,7 @@ public static class CommandPolicyTable
         [typeof(AnnulTaskRound)] = new OrganiserPolicy(),
         [typeof(FinaliseCompetition)] = new OrganiserPolicy(),
         [typeof(RecordCompetitionPenalty)] = new OrganiserPolicy(),
+        [typeof(RecordDiscretionaryPenalty)] = new OrganiserPolicy(),
         [typeof(AppendReflightGroup)] = new OrganiserPolicy(),
         [typeof(AssignGroupSpots)] = new OrganiserPolicy(),
         [typeof(RecordReflightRuling)] = new OrganiserPolicy(),

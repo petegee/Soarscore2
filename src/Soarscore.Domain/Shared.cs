@@ -40,9 +40,26 @@ public interface IDomainEvent;
 /// </summary>
 public sealed record Penalty
 {
-    public required string InfractionType { get; init; }
+    /// <summary>
+    /// The class-declared infraction. Null only on a discretionary penalty,
+    /// which is not declared by the class (<see cref="Discretionary"/>).
+    /// </summary>
+    public string? InfractionType { get; init; }
 
     public required PenaltyScope Scope { get; init; }
+
+    /// <summary>
+    /// The effect and amount of a discretionary penalty: an infraction the
+    /// class does not declare, sized by the Contest Director (C.19.1). Null on
+    /// every declared penalty. Set together with <see cref="Reason"/>.
+    /// </summary>
+    public PenaltyEffectSpec? Discretionary { get; init; }
+
+    /// <summary>
+    /// The recorder's own words for a discretionary penalty. Required when
+    /// <see cref="Discretionary"/> is set, forbidden otherwise.
+    /// </summary>
+    public string? Reason { get; init; }
 
     /// <summary>
     /// The flight attempt (launch sequence number) this penalty was observed on.

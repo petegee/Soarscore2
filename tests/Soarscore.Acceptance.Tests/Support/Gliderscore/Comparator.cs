@@ -1597,7 +1597,7 @@ public static class Comparator
             var aggregatePenalties = competition.Penalties
                 .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
                 .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
-                .GroupBy(p => p.InfractionType)
+                .GroupBy(p => p.InfractionType!)
                 .Select(g => new RecordedPenalty(g.Key, null, g.Count()))
                 .ToImmutableArray();
 

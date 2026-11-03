@@ -65,6 +65,7 @@ public static class DocumentedPolicyTable
         [typeof(AnnulTaskRound)] = "O",
         [typeof(FinaliseCompetition)] = "O",
         [typeof(RecordCompetitionPenalty)] = "O",
+        [typeof(RecordDiscretionaryPenalty)] = "O",
         [typeof(AppendReflightGroup)] = "O",
         [typeof(AssignGroupSpots)] = "O",
         [typeof(RecordReflightRuling)] = "O",

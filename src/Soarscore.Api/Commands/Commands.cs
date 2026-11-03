@@ -51,6 +51,7 @@ internal static class CommandEndpoints
         app.MapCommand<AnnulTaskRound, CompetitionId>("/annul-task-round");
         app.MapCommand<FinaliseCompetition, CompetitionId>("/finalise-competition");
         app.MapCommand<RecordCompetitionPenalty, CompetitionId>("/record-competition-penalty");
+        app.MapCommand<RecordDiscretionaryPenalty, CompetitionId>("/record-discretionary-penalty");
         app.MapCommand<AppendReflightGroup, GroupId>("/append-reflight-group");
         app.MapCommand<AssignGroupSpots, GroupId>("/assign-group-spots");
         app.MapCommand<RecordReflightRuling, CompetitionId>("/record-reflight-ruling");
