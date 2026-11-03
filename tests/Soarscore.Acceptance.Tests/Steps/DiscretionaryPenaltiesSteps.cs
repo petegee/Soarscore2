@@ -358,9 +358,11 @@ public sealed partial class DiscretionaryPenaltiesSteps
         _ => false,
     };
 
+    // Event payloads write decimals as JSON strings, so the amount may be a number or a string.
     private static bool ContainsNumber(JsonElement element, decimal value) => element.ValueKind switch
     {
         JsonValueKind.Number => element.TryGetDecimal(out var number) && number == value,
+        JsonValueKind.String => decimal.TryParse(element.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var text) && text == value,
         JsonValueKind.Array => element.EnumerateArray().Any(e => ContainsNumber(e, value)),
         JsonValueKind.Object => element.EnumerateObject().Any(p => ContainsNumber(p.Value, value)),
         _ => false,
