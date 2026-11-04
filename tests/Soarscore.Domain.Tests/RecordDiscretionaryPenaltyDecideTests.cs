@@ -11,8 +11,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// <para>Decide-function properties for discretionary penalties (the
-/// discretionary-penalties story, Test plan and WI-1). A discretionary penalty is
+/// <para>Decide-function properties for discretionary penalties. A discretionary penalty is
 /// an infraction the adopted class does not declare, sized by the Contest Director
 /// under C.19.1; the engine accepts it whatever the class.</para>
 /// <para>Generators reach every <see cref="PenaltyEffect"/> value plus two codes
@@ -96,8 +95,8 @@ public class RecordDiscretionaryPenaltyDecideTests
     [Fact]
     public void Discretionary_effect_is_one_of_the_defined_effects_and_never_ZeroFlight()
     {
-        // Invariant: a discretionary effect is a PenaltyEffect other than ZeroFlight
-        // (flight scope is out of this story). Any other code is refused.
+        // The defined effects other than ZeroFlight are accepted. ZeroFlight and undefined
+        // codes are refused.
         var effects = Gen.OneOfConst(EffectsIncludingUndefined);
 
         effects.Sample(effect =>
@@ -168,7 +167,7 @@ public class RecordDiscretionaryPenaltyDecideTests
         // Every zeroing clause names its round (F3K.1.2, F3K.4.1, F3B.2.2 p), so a zero
         // with no task-round is incomplete data. A deduction or a disqualification is competition scoped.
         var effects = Gen.OneOfConst(PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask, PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify);
-        var taskRounds = Gen.OneOfConst<TaskRoundCoordinate?>(null, Round1);
+        var taskRounds = Gen.OneOfConst(null, Round1);
 
         var gen = from effect in effects
                   from taskRound in taskRounds
@@ -200,7 +199,7 @@ public class RecordDiscretionaryPenaltyDecideTests
     {
         // The recorder's own words are the only record of why the CD imposed the penalty.
         // Null, empty and whitespace-only reasons all count as no reason.
-        var reasons = Gen.OneOfConst<string?>(null, "", " ", "\t", "\n  ", ValidReason, "ignored the safety marshal");
+        var reasons = Gen.OneOfConst(null, "", " ", "\t", "\n  ", ValidReason, "ignored the safety marshal");
 
         reasons.Sample(reason =>
         {
@@ -229,11 +228,11 @@ public class RecordDiscretionaryPenaltyDecideTests
         // By stays optional.
         var definitions = Gen.OneOfConst(AdoptableClasses);
         var effects = Gen.OneOfConst(PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
-        var bys = Gen.OneOfConst<string?>(null, "the contest director");
+        var bys = Gen.OneOfConst(null, "the contest director");
 
         var gen = from definition in definitions
                   from effect in effects
-                  from taskRound in Gen.OneOfConst<TaskRoundCoordinate?>(null, Round1)
+                  from taskRound in Gen.OneOfConst(null, Round1)
                   from byValue in bys
                   select (definition, effect, taskRound, byValue);
 

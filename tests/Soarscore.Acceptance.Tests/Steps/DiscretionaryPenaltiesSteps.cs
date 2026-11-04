@@ -1,4 +1,4 @@
-// discretionary-penalties story, Features/DiscretionaryPenalties.feature. Every step
+// Step definitions for the discretionary penalties scenarios. Every step
 // drives real HTTP through AuthApi: the Contest Director is Pete (Organiser), and
 // the refusal scenario sends the same command as Tama (Competitor). Totals and raw
 // scores are read back from competition-result and task-round-result.
@@ -240,19 +240,23 @@ public sealed partial class DiscretionaryPenaltiesSteps
     {
         this.lastPenalty.Should().NotBeNull("a discretionary penalty must have been recorded");
         var (effect, amount, reason) = this.lastPenalty!.Value;
+        var amountValue = amount!.Value;
 
         using var doc = await EventLogAsync(includePayload: true);
         var latest = LatestPenalty(doc);
 
         var summary = latest.GetProperty("summary").GetString() ?? string.Empty;
         summary.Should().Contain(reason!, "the summary carries the reason");
-        summary.Should().Contain(amount!.Value.ToString("0", CultureInfo.InvariantCulture), "the summary carries the amount");
+        var summaryAmount = SummaryAmountRegex().Match(summary).Groups["amount"];
+        summaryAmount.Success.Should().BeTrue("the summary carries the amount");
+        decimal.Parse(summaryAmount.Value, NumberStyles.Number, CultureInfo.InvariantCulture)
+            .Should().Be(amountValue, "the summary carries the exact amount");
         summary.ToUpperInvariant().Should().Contain("DEDUCT", "the summary carries the effect");
 
         var payload = latest.GetProperty("payload");
         ContainsString(payload, reason!).Should().BeTrue("the payload carries the reason");
         ContainsString(payload, effect).Should().BeTrue("the payload carries the effect");
-        ContainsNumber(payload, amount!.Value).Should().BeTrue("the payload carries the amount");
+        ContainsNumber(payload, amountValue).Should().BeTrue("the payload carries the amount");
     }
 
     [Then(@"^the event log's latest penalty summary is ""([^""]*)""$")]
@@ -269,6 +273,10 @@ public sealed partial class DiscretionaryPenaltiesSteps
 
     [GeneratedRegex(@"\d+")]
     private static partial Regex DigitsRegex();
+
+    // The summary's amount sits between the effect name and the reason: "discretionary DeductPoints 250 — reason".
+    [GeneratedRegex(@"discretionary \w+ (?<amount>\d+(?:\.\d+)?) — ")]
+    private static partial Regex SummaryAmountRegex();
 
     private async Task CreateCompetitionAsync(ClassDefinition definition)
     {
@@ -347,7 +355,7 @@ public sealed partial class DiscretionaryPenaltiesSteps
     {
         var penalties = PenaltyEvents(doc);
         penalties.Should().NotBeEmpty("the event log holds a penalty entry");
-        return penalties[penalties.Count - 1];
+        return penalties[^1];
     }
 
     private static bool ContainsString(JsonElement element, string value) => element.ValueKind switch

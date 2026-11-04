@@ -11,8 +11,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// <para>Scoring properties for discretionary penalties (the discretionary-penalties
-/// story, WI-2 and its Test plan invariants), through
+/// <para>Scoring properties for discretionary penalties, through
 /// <see cref="ScoringService.ScoreCompetition"/>. The discretionary records are
 /// built directly as stored <see cref="Penalty"/> values, because scoring reads what
 /// the event log holds; the decide function has its own properties.</para>
@@ -170,7 +169,7 @@ public class DiscretionaryPenaltyScoringPropertyTests
     private static Gen<decimal[][]> Matrix(int competitors, int rounds) =>
         Gen.Int[0, 30].Array[competitors * rounds, competitors * rounds].Select(flat =>
             Enumerable.Range(0, competitors)
-                .Select(i => Enumerable.Range(0, rounds).Select(r => (decimal)flat[(i * rounds) + r] * 10m).ToArray())
+                .Select(i => Enumerable.Range(0, rounds).Select(r => flat[(i * rounds) + r] * 10m).ToArray())
                 .ToArray());
 
     // ================================================================ normalised total
@@ -405,6 +404,28 @@ public class DiscretionaryPenaltyScoringPropertyTests
                 penalised.Scores[other.ToString()].Score.Should().Be(baseline.Scores[other.ToString()].Score);
             }
         });
+    }
+
+    [Fact]
+    public void Discretionary_zero_round_is_applied_before_normalisation_so_the_field_renormalises()
+    {
+        // One round, three pilots, higher-is-better with winner 1000. Zeroing P1's round before
+        // normalisation makes P2 (400) the winner, so P2 normalises to 1000 and P3 (300) to 750.
+        // Zeroing after normalisation would leave P2 at 800 and P3 at 600.
+        var task = MakeTask(new Normalisation { Direction = NormalisationDirection.HigherIsBetter, WinnerScore = 1000 });
+        var field = BuildField(MakeClass(task), [[500m], [400m], [300m]]);
+        var p1 = field.Competitors[0];
+        var p2 = field.Competitors[1];
+        var p3 = field.Competitors[2];
+
+        var penalised = Score(field.Competition with
+        {
+            Penalties = [Discretionary(p1, new PenaltyEffectSpec(PenaltyEffect.ZeroRound), new TaskRoundCoordinate(0, 1, 1))],
+        }, field);
+
+        penalised.Scores[p1.ToString()].Score.Should().Be(0m);
+        penalised.Scores[p2.ToString()].Score.Should().Be(1000m);
+        penalised.Scores[p3.ToString()].Score.Should().Be(750m);
     }
 
     // ============================================================== disqualification

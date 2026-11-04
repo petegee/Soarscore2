@@ -1,4 +1,3 @@
-// Discretionary-penalties story, WI-1 and the audit-trail invariant. Covers
 // RecordDiscretionaryPenaltyHandler through a FakeEventStore: a recorded penalty is
 // appended as one PenaltyRecorded carrying the recorder, effect, amount and reason;
 // a refusal surfaces its defect code and appends nothing.
@@ -70,8 +69,8 @@ public class RecordDiscretionaryPenaltyHandlerTests
     {
         var kinds = Gen.OneOfConst("deduct", "disqualify", "zeroRound", "zeroTask");
         var points = Gen.Int[1, 500];
-        var bys = Gen.OneOfConst<string?>(null, "the contest director");
-        var taskRoundsForDeduct = Gen.OneOfConst<TaskRoundCoordinate?>(null, Round1);
+        var bys = Gen.OneOfConst(null, "the contest director");
+        var taskRoundsForDeduct = Gen.OneOfConst(null, Round1);
 
         var gen = from kind in kinds
                   from amount in points
@@ -120,7 +119,7 @@ public class RecordDiscretionaryPenaltyHandlerTests
 
             // The audit trail holds the signed-in recorder against the event.
             var read = store.ReadStreamAsync(competitionId.Value, 0, TestContext.Current.CancellationToken).GetAwaiter().GetResult();
-            var appended = read.Value[read.Value.Count - 1];
+            var appended = read.Value[^1];
             appended.Actor.Should().NotBeNull();
             appended.Actor!.Kind.Should().Be(ActorKind.Person);
             appended.Actor.PersonId.Should().Be(recorder.PersonId);
