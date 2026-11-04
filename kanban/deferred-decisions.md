@@ -560,6 +560,14 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   non-normalised deduction. So the direction-blind pre-normalisation decision above is
   not reopened, and a discretionary deduction never touches a raw score.
 
+- **A discretionary `ZeroRound` zeroes the named task-round, not the whole round.**
+  **Decided 2026-11-04** (`kanban/completed/discretionary-penalties.md`). The general
+  rules give no zero scope for a discretionary penalty (`C.19.1`, general rule §6), and
+  F3B scores each task separately, so the task-round is the unit a zero can name. The
+  whole-round zero that F3K defines for specific infractions (`F3K.1.2`, `F3K.4.1`) is
+  not extended to discretionary penalties. A class that needs whole-round scope would
+  carry it as class data, not as a core branch.
+
 ## Authentication and authorisation
 
 Deferred by `kanban/completed/authentication-and-authorisation.md` (2026-09-16,
