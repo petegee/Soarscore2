@@ -115,12 +115,7 @@ public static class PenaltyEngine
             // is excluded from normalisation's winner finding. The
             // Disqualify flag rides along (D-B3) — the flag does not
             // zero (D-B2).
-            return new RawPenaltyApplication(result with
-            {
-                State = TaskResultState.NoResult,
-                Selection = null,
-                RawScore = 0m,
-            }, anyDisqualify);
+            return new RawPenaltyApplication(ZeroTaskRound(result), anyDisqualify);
         }
 
         // Disqualify (D-B1/D-B2): the accrued flag (HasDisqualify, possibly
@@ -143,6 +138,18 @@ public static class PenaltyEngine
             result with { RawScore = Math.Max(0m, result.RawScore - totalDeduction) },
             anyDisqualify);
     }
+
+    /// <summary>
+    /// The task-round a Zero* effect leaves: NoResult, so normalisation's winner
+    /// finding excludes the competitor. Shared by declared and discretionary zeros.
+    /// </summary>
+    internal static TaskResult ZeroTaskRound(TaskResult result) =>
+        result with
+        {
+            State = TaskResultState.NoResult,
+            Selection = null,
+            RawScore = 0m,
+        };
 
     /// <summary>
     /// Apply aggregate penalties (DeductPoints, Disqualify).

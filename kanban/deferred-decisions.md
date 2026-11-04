@@ -551,6 +551,15 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   `ApplyRawPenalties`' function comment documents this. Surface it if a rulebook
   or fixture ever records a points penalty against a lower-is-better raw score.
 
+- **A discretionary points deduction applies to the normalised score, on every task
+  type.** **Decided 2026-11-03** (`kanban/completed/discretionary-penalties.md`). A
+  discretionary `DeductPoints` (a conduct penalty the Contest Director sets under
+  `C.19.1`) is taken off the final, normalised total, after the drop, on higher- and
+  lower-is-better tasks alike. The recorder does not choose a basis: general rule §6
+  subtracts class points penalties from the final score, and no rule gives a
+  non-normalised deduction. So the direction-blind pre-normalisation decision above is
+  not reopened, and a discretionary deduction never touches a raw score.
+
 ## Authentication and authorisation
 
 Deferred by `kanban/completed/authentication-and-authorisation.md` (2026-09-16,

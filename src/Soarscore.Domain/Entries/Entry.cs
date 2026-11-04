@@ -727,6 +727,22 @@ public sealed record Entry
                 "The Entry is its own subject and coordinate; an Entry-scoped penalty must not carry a CompetitorRef or a TaskRound.");
         }
 
+        // A discretionary penalty is decided at competition or task-round scope only, and
+        // a declared penalty carries no reason. Both are checked before the infraction type.
+        if (penalty.Discretionary is not null)
+        {
+            return Result<PenaltyRecorded>.Failure(
+                "recordPenalty.discretionaryScopeNotAllowed",
+                "A discretionary penalty is recorded at competition or task-round scope, not against an Entry.");
+        }
+
+        if (penalty.Reason is not null)
+        {
+            return Result<PenaltyRecorded>.Failure(
+                "recordPenalty.reasonNotAllowed",
+                "A declared penalty carries no reason; the reason belongs to a discretionary penalty.");
+        }
+
         if (!penaltyDefinitions.Any(d => d.InfractionType == penalty.InfractionType))
         {
             return Result<PenaltyRecorded>.Failure(

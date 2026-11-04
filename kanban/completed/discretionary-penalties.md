@@ -2,6 +2,9 @@
 
 **Raised:** 2026-11-03 (hand-over `ss_discretionary-penalties` from SoarscoreUI, raised 2026-10-27)
 **Started:** 2026-11-03
+**Red commit:** 10205ad
+**Red amendment:** 8da1f79 (owner-approved, 2026-11-04: the event-log step accepts the amount as a decimal string, because event payloads write decimals as JSON strings)
+**Test-fix commit:** 4717891 (owner-approved, 2026-11-04: zero-before-normalisation test, exact amount check, story references removed from test comments, style-only inspection fixes). The locked set is at this commit.
 
 ## What
 

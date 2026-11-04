@@ -107,6 +107,11 @@ public static class ScoringService
     /// The competition's declared reading instruments, resolved against at
     /// lookup evaluation. Default (empty) is a competition that declared none.
     /// </param>
+    /// <param name="discretionaryZeros">
+    /// Competitors (stringified CompetitorRef) a discretionary ZeroRound or
+    /// ZeroTask zeroes in this task-round, from <see cref="GetDiscretionaryTaskRoundZeros"/>.
+    /// Optional: null/empty is no discretionary zero.
+    /// </param>
     public static GroupResult ScoreGroup(
         string groupRef,
         TaskDefinition task,
@@ -114,7 +119,8 @@ public static class ScoringService
         ImmutableDictionary<string, Entry> entries,
         IReadOnlyDictionary<string, MeasuredValue> parameterBindings,
         ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>? taskRoundPenalties = null,
-        ImmutableArray<DeclaredInstrument> declaredInstruments = default)
+        ImmutableArray<DeclaredInstrument> declaredInstruments = default,
+        ImmutableHashSet<string>? discretionaryZeros = null)
     {
         ArgumentNullException.ThrowIfNull(task);
         ArgumentNullException.ThrowIfNull(classDef);
@@ -173,6 +179,12 @@ public static class ScoringService
             // `with`-rebuilds carry it out of ScoreGroup for the walk to
             // OR-accumulate into FinalCompetitorScore (D-B2).
             taskResult = applied.Result with { Disqualified = applied.Disqualified };
+
+            // A discretionary zero acts as a declared Zero* does: at this stage, before normalisation.
+            if (discretionaryZeros is not null && discretionaryZeros.Contains(entry.CompetitorRef.ToString()))
+            {
+                taskResult = PenaltyEngine.ZeroTaskRound(taskResult);
+            }
 
             // 2d. Floor the task-round score where the definition states it
             //     (kanban/completed/minimum-score-floor.md WI-2) — e.g.
@@ -370,6 +382,7 @@ public static class ScoringService
                     var coordinate = new TaskRoundCoordinate(phase.Ordinal, round.Ordinal, taskRound.Ordinal);
 
                     var taskRoundZeroPenalties = GetTaskRoundZeroPenalties(competition.Penalties, classDef, coordinate);
+                    var discretionaryZeros = GetDiscretionaryTaskRoundZeros(competition.Penalties, coordinate);
                     if (taskRoundZeroPenalties.IsFailure)
                     {
                         return Result<CompetitionResult>.Failure(
@@ -434,7 +447,7 @@ public static class ScoringService
 
                         var groupResult = ScoreGroup(
                             groupId.ToString(), taskDefinition, classDef, groupEntries, bindings,
-                            taskRoundZeroPenalties.Value, declaredInstruments);
+                            taskRoundZeroPenalties.Value, declaredInstruments, discretionaryZeros);
 
                         foreach (var (entryKey, taskResult) in groupResult.Results)
                         {
@@ -638,7 +651,8 @@ public static class ScoringService
             // penalty hit every competitor.
             var aggregatePenalties = GetAggregatePenalties(competition.Penalties, competitorRef);
             var penaltyResult = PenaltyEngine.ApplyAggregatePenalties(totalScore, aggregatePenalties, classDef.Penalties);
-            var deduction = penaltyResult.Deduction;
+            var discretionary = GetDiscretionaryAggregate(competition.Penalties, competitorRef);
+            var deduction = penaltyResult.Deduction + discretionary.Deduction;
 
             // Competition-grain floor (competition-total-floor-and-fai-floor-audit.md;
             // owner decision 2026-09-30: class-level datum, applies corpus-wide
@@ -669,7 +683,7 @@ public static class ScoringService
                 BestDroppedScore: bestDroppedScores.GetValueOrDefault(competitorRef),
                 // Aggregate-stage Disqualify (above) ORed with the raw-stage
                 // entry-scoped flag threaded through the walk (WI-2, D-B2).
-                Disqualified: penaltyResult.Disqualified || rawDisqualified.Contains(competitorRef)));
+                Disqualified: penaltyResult.Disqualified || discretionary.Disqualified || rawDisqualified.Contains(competitorRef)));
         }
 
         // PromotionRule "appears only on a phase after the first"
@@ -792,8 +806,8 @@ public static class ScoringService
     private static ImmutableArray<RecordedPenalty> GetEntryPenalties(Entry entry) =>
         [.. entry.Penalties
             .Where(p => p.Scope is PenaltyScope.Flight or PenaltyScope.Entry)
-            .GroupBy(p => (p.InfractionType, p.FlightSequence))
-            .Select(g => new RecordedPenalty(g.Key.InfractionType!, g.Key.FlightSequence, g.Count()))];
+            .GroupBy(p => (Infraction: DeclaredInfraction(p), p.FlightSequence))
+            .Select(g => new RecordedPenalty(g.Key.Infraction, g.Key.FlightSequence, g.Count()))];
 
     /// <summary>
     /// The per-competitor map of aggregate-scoped Zero* penalties that anchor to
@@ -826,7 +840,6 @@ public static class ScoringService
         TaskRoundCoordinate coordinate)
     {
         ArgumentNullException.ThrowIfNull(classDef);
-        RefuseDiscretionaryAggregatePenalties(competitionPenalties);
 
         // First-match-wins, same lookup discipline PenaltyEngine builds for both
         // of its stages.
@@ -846,7 +859,8 @@ public static class ScoringService
         foreach (var p in competitionPenalties.Where(p =>
                      p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition))
         {
-            if (defLookup.TryGetValue(p.InfractionType!, out var def)
+            if (p.InfractionType is { } infraction
+                && defLookup.TryGetValue(infraction, out var def)
                 && CarriesZeroEffect(def)
                 && p.TaskRound is null)
             {
@@ -861,14 +875,15 @@ public static class ScoringService
 
         var map = competitionPenalties
             .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
-                && defLookup.TryGetValue(p.InfractionType!, out var def) && CarriesZeroEffect(def)
+                && p.InfractionType is { } infraction
+                && defLookup.TryGetValue(infraction, out var def) && CarriesZeroEffect(def)
                 && p.TaskRound == coordinate
                 && p.CompetitorRef is not null)
             .GroupBy(p => p.CompetitorRef!.Value.ToString())
             .ToImmutableDictionary(
                 g => g.Key,
-                g => g.GroupBy(p => p.InfractionType)
-                    .Select(t => new RecordedPenalty(t.Key!, null, t.Count())) // Aggregate-scoped penalties have no FlightSequence
+                g => g.GroupBy(p => DeclaredInfraction(p))
+                    .Select(t => new RecordedPenalty(t.Key, null, t.Count())) // Aggregate-scoped penalties have no FlightSequence
                     .ToImmutableArray());
 
         return Result<ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>>.Success(map);
@@ -884,29 +899,52 @@ public static class ScoringService
     /// whole field.
     /// </summary>
     private static ImmutableArray<RecordedPenalty> GetAggregatePenalties(
+        ImmutableArray<Penalty> competitionPenalties, string competitorRef) =>
+        [.. competitionPenalties
+            .Where(p => p.Discretionary is null
+                        && p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
+                        && p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
+            .GroupBy(p => DeclaredInfraction(p))
+            .Select(g => new RecordedPenalty(g.Key, null, g.Count()))]; // Aggregate-scoped penalties have no FlightSequence
+
+    /// <summary>
+    /// The competitors a discretionary ZeroRound or ZeroTask zeroes in one
+    /// task-round. Like a declared Zero*, it acts there only, before normalisation.
+    /// </summary>
+    public static ImmutableHashSet<string> GetDiscretionaryTaskRoundZeros(
+        ImmutableArray<Penalty> competitionPenalties,
+        TaskRoundCoordinate coordinate) =>
+        [.. competitionPenalties
+            .Where(p => p.Discretionary is { Effect: PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask }
+                        && p.TaskRound == coordinate)
+            .Select(p => p.CompetitorRef)
+            .OfType<CompetitorId>()
+            .Select(c => c.ToString())];
+
+    /// <summary>
+    /// The competitor's discretionary points deduction and disqualification at the
+    /// final aggregate: taken from the normalised total after the drop, on every
+    /// task (C.19.1; general rule §6). The class floor, where it has one, applies
+    /// afterwards. Each record counts once: nothing is grouped or excluded.
+    /// </summary>
+    private static (decimal Deduction, bool Disqualified) GetDiscretionaryAggregate(
         ImmutableArray<Penalty> competitionPenalties, string competitorRef)
     {
-        RefuseDiscretionaryAggregatePenalties(competitionPenalties);
-
-        return [.. competitionPenalties
+        var effects = competitionPenalties
             .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
             .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
-            .GroupBy(p => p.InfractionType!)
-            .Select(g => new RecordedPenalty(g.Key, null, g.Count()))]; // Aggregate-scoped penalties have no FlightSequence
+            .Select(p => p.Discretionary)
+            .OfType<PenaltyEffectSpec>()
+            .ToList();
+
+        var deduction = effects
+            .Where(e => e.Effect == PenaltyEffect.DeductPoints)
+            .Sum(e => e.Points ?? 0m);
+        return (deduction, effects.Exists(e => e.Effect == PenaltyEffect.Disqualify));
     }
 
-    // A discretionary penalty names no declared InfractionType, so it cannot be
-    // keyed into the class lookup. Its scoring is not implemented yet.
-    private static void RefuseDiscretionaryAggregatePenalties(ImmutableArray<Penalty> competitionPenalties)
-    {
-        if (!competitionPenalties.Any(p =>
-                p.InfractionType is null && (p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)))
-        {
-            return;
-        }
-
-#pragma warning disable MA0025
-        throw new NotImplementedException();
-#pragma warning restore MA0025
-    }
+    // A declared penalty always names its class infraction. Competition and Entry
+    // refuse a declared penalty without one, so only discretionary records lack it.
+    private static string DeclaredInfraction(Penalty penalty) =>
+        penalty.InfractionType ?? throw new InvalidOperationException("A declared penalty names its infraction type.");
 }

@@ -298,12 +298,17 @@ classDiagram
         +int ordinal
     }
     class Penalty {
-        +string infractionType
+        +string? infractionType
         +PenaltyScope scope
         +string? by
         +CompetitorId? competitorRef
         +TaskRoundCoordinate? taskRound
+        +string? reason
+        +PenaltyEffectSpec? discretionary
     }
+    %% A discretionary penalty (C.19.1) has no declared infraction type and carries
+    %% the cost the Contest Director chose, with a reason. A declared penalty has
+    %% neither; its cost comes from the class's PenaltyDefinition.
     class CompetitionClass {
         <<external root>>
     }

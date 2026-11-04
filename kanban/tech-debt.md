@@ -239,3 +239,10 @@ the discharging story and git history are the record.
   `store.Storage.ApplyAllConfiguredChangesToDatabaseAsync()` was tried and
   reverted: six ArchitectureTests composition checks then failed with connection
   refused, because the composition root now needs a live database.
+  2026-11-04: the same five draw scenarios failed on the first full-solution run in
+  two gates of `discretionary-penalties` (same stack); the immediate rerun passed
+  both times.
+- [ ] `CorsPreflightSmokeTests` fails on SQLite. `A_simple_get_from_a_configured_origin_carries_the_allow_origin_header` (and, in some runs, `With_no_origins_configured_no_cors_headers_are_added` and the `SOARSCORE_CORS_ORIGINS` alias test) expects an unauthenticated 200 from `/class-definitions` and gets 401. It fails on the pre-`discretionary-penalties` master (8d1d187) too, passes on PostgreSQL, and passes when run alone on SQLite, so it depends on what else shares the run. Each test writes to a temp SQLite file (`Factory` in `CorsPreflightSmokeTests.cs`). Unconfirmed cause; start by checking for shared static auth state across the acceptance fixtures.
+- [ ] Unidentified intermittent fast-loop failure. The first fast-loop run of `discretionary-penalties`' green step had one failing test that was not captured; the next six runs of the same suite passed. If it returns, capture the TRX output so the name is recorded.
+- [ ] `ScoringServicePropertyTests` carries an unexplained `InfractionType!` null-forgiving operator in its GroupBy. It has been there since the `discretionary-penalties` contract (ac2792b) and is harmless for declared-only corpus data, but it should either be removed or given a reason.
+- [ ] Scoring property and BDD coverage uses only the synthetic class and F3K. The NZ classes (for example `SeedNzHThermal2M`) reach the decide functions only, not the scoring path. Add one scoring property or BDD case per NZ class shape when the NZ scoring path is next changed.

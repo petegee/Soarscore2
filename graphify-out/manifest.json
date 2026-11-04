@@ -6156,15 +6156,15 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1793301662.519683,
-    "seen": 1793315267.2263875,
-    "ast_hash": "8dd08ec0291e5ff92fff9abc11b39b77",
+    "mtime": 1793755382.4797726,
+    "seen": 1793755945.8883576,
+    "ast_hash": "e79c25befdd26b58e408b4db77046c71",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1793662755.3009758,
-    "seen": 1793669740.966955,
-    "ast_hash": "08940606bafc1b96a5237423b6bf7161",
+    "mtime": 1793755913.6330519,
+    "seen": 1793755945.888359,
+    "ast_hash": "58e0982880000137c44f55d94487c931",
     "semantic_hash": ""
   },
   "ndc-sheet-findings.md": {
@@ -6275,12 +6275,6 @@
     "ast_hash": "df803344ed2198a28c83e7ed6cbc00fd",
     "semantic_hash": ""
   },
-  "kanban/in-progress/discretionary-penalties.md": {
-    "mtime": 1793745207.0949087,
-    "seen": 1793755239.9490454,
-    "ast_hash": "d84928ce48680eb48caba208416c8498",
-    "semantic_hash": ""
-  },
   "tests/Soarscore.Acceptance.Tests/Steps/DiscretionaryPenaltiesSteps.cs": {
     "mtime": 1793754900.342983,
     "seen": 1793755239.9388309,
@@ -6303,6 +6297,12 @@
     "mtime": 1793754896.99195,
     "seen": 1793755239.9431255,
     "ast_hash": "6400cb8925e304a9d4675328e20d3bbe",
+    "semantic_hash": ""
+  },
+  "kanban/completed/discretionary-penalties.md": {
+    "mtime": 1793755390.5662634,
+    "seen": 1793755945.8866882,
+    "ast_hash": "74ff728bedc39c0644cd960c5aca2301",
     "semantic_hash": ""
   }
 }

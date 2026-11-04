@@ -112,7 +112,7 @@ public static class EventLogSummariser
             TieBreakOutcomeRecorded e => $"Tie-break outcome recorded ({e.Outcome.Directive}): {e.Outcome.Reason}",
             Soarscore.Domain.Competitions.PenaltyRecorded e => $"Penalty recorded ({e.Penalty.Scope})"
                 + (e.Penalty.CompetitorRef is { } against ? $" against {names.Competitor(against)}" : "")
-                + $": {e.Penalty.InfractionType}",
+                + $": {PenaltyLabel(e.Penalty)}",
 
             // Competition stream — teams.
             ScoringTeamDefined e => $"Scoring team \"{e.Team.Name}\" defined",
@@ -152,6 +152,20 @@ public static class EventLogSummariser
             // Unknown kinds summarise to nothing — name-only, never an error.
             _ => null,
         };
+    }
+
+    // A discretionary penalty names no infraction: its effect, amount and reason stand in.
+    private static string PenaltyLabel(Penalty penalty)
+    {
+        if (penalty.Discretionary is not { } effect)
+        {
+            return penalty.InfractionType ?? string.Empty;
+        }
+
+        var amount = effect.Points is { } points
+            ? " " + points.ToString("0.############", CultureInfo.InvariantCulture)
+            : string.Empty;
+        return string.Create(CultureInfo.InvariantCulture, $"discretionary {effect.Effect}{amount} — {penalty.Reason}");
     }
 
     private static string Value(MeasuredValue value) => value.Kind switch

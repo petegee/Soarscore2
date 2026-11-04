@@ -2857,6 +2857,7 @@ public sealed record Competition
         var defect = ValidatePenaltyScope(penalty)
             ?? ValidateCompetitorSubject(penalty)
             ?? ValidateCompetitorExists(penalty.CompetitorRef!.Value)
+            ?? ValidateDeclaredShape(penalty)
             ?? ValidateTaskRoundCoordinate(penalty.TaskRound, "recordPenalty")
             ?? ValidateInfractionType(penalty.InfractionType)
             ?? ValidatePermittedScopes(penalty)
@@ -2873,13 +2874,76 @@ public sealed record Competition
     public Result<PenaltyRecorded> RecordDiscretionaryPenalty(
         CompetitorId competitorRef, TaskRoundCoordinate? taskRound, PenaltyEffectSpec effect, string reason, string? by)
     {
-        _ = (competitorRef, taskRound, effect, reason, by, Penalties);
-        // Contract stub: the red tests fail on this until the green step replaces the body;
-        // the suppression goes with it.
-#pragma warning disable MA0025, S2325
-        throw new NotImplementedException();
-#pragma warning restore MA0025, S2325
+        ArgumentNullException.ThrowIfNull(effect);
+        var defect = ValidateCompetitorExists(competitorRef)
+            ?? ValidateDiscretionaryReason(reason)
+            ?? ValidateDiscretionaryEffect(effect)
+            ?? ValidateTaskRoundCoordinate(taskRound, "recordDiscretionaryPenalty")
+            ?? ValidateZeroEffectTaskRound(effect, taskRound)
+            ?? ValidateByNotBlank(by, "recordDiscretionaryPenalty");
+
+        if (defect is not null)
+        {
+            return Result<PenaltyRecorded>.Failure(defect.Code, defect.Message);
+        }
+
+        var penalty = new Penalty
+        {
+            Scope = taskRound is null ? PenaltyScope.Competition : PenaltyScope.TaskRound,
+            CompetitorRef = competitorRef,
+            TaskRound = taskRound,
+            Discretionary = effect,
+            Reason = reason,
+            By = by,
+        };
+        return Result<PenaltyRecorded>.Success(new PenaltyRecorded(penalty));
     }
+
+    // A declared penalty takes its cost from the class definition and carries no reason.
+    private static Defect? ValidateDeclaredShape(Penalty penalty)
+    {
+        if (penalty.Discretionary is not null)
+        {
+            return new Defect("recordPenalty.discretionaryNotAllowed", "$.discretionary",
+                "A declared penalty takes its cost from the class definition; a discretionary cost needs the discretionary command.");
+        }
+
+        return penalty.Reason is not null
+            ? new Defect("recordPenalty.reasonNotAllowed", "$.reason",
+                "A declared penalty carries no reason; the reason belongs to a discretionary penalty.")
+            : null;
+    }
+
+    private static Defect? ValidateDiscretionaryReason(string reason) =>
+        string.IsNullOrWhiteSpace(reason)
+            ? new Defect("recordDiscretionaryPenalty.reasonRequired", "$.reason",
+                "A discretionary penalty needs a reason in the recorder's own words.")
+            : null;
+
+    // Flight scope is not open to discretionary penalties, so ZeroFlight is refused.
+    // A discretionary penalty is never harsher than Disqualify (C.19.1).
+    private static Defect? ValidateDiscretionaryEffect(PenaltyEffectSpec effect) => effect.Effect switch
+    {
+        PenaltyEffect.DeductPoints when effect.Points is null =>
+            new Defect("recordDiscretionaryPenalty.amountRequired", "$.effect.points", "A points deduction needs an amount."),
+        PenaltyEffect.DeductPoints when effect.Points <= 0m =>
+            new Defect("recordDiscretionaryPenalty.amountNotPositive", "$.effect.points", "A points deduction must be above zero."),
+        PenaltyEffect.DeductPoints => null,
+        PenaltyEffect.Disqualify or PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask when effect.Points is not null =>
+            new Defect("recordDiscretionaryPenalty.amountForbidden", "$.effect.points", "Only a points deduction takes an amount."),
+        PenaltyEffect.Disqualify or PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask => null,
+        PenaltyEffect.ZeroFlight => new Defect("recordDiscretionaryPenalty.zeroFlightRefused", "$.effect",
+            "A discretionary penalty cannot zero a flight; flight scope is not open to discretionary penalties."),
+        _ => new Defect("recordDiscretionaryPenalty.effectNotDefined", "$.effect",
+            "The effect is not one of the defined penalty effects."),
+    };
+
+    // Each zeroing effect names the task-round it zeroes.
+    private static Defect? ValidateZeroEffectTaskRound(PenaltyEffectSpec effect, TaskRoundCoordinate? taskRound) =>
+        (effect.Effect is PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask) && taskRound is null
+            ? new Defect("recordDiscretionaryPenalty.zeroEffectRequiresTaskRound", "$.taskRound",
+                "A zeroing effect zeroes the task-round it names, so a task-round is required.")
+            : null;
 
     private static Defect? ValidatePenaltyScope(Penalty penalty) =>
         penalty.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition

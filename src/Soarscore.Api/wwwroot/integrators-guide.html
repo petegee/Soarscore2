@@ -404,6 +404,10 @@ finalisation.</td>
 <td>Penalty with scope TaskRound or Competition, subject required.</td>
 </tr>
 <tr>
+<td><code>/record-discretionary-penalty</code></td>
+<td>Penalty for an infraction the class does not declare: effect, amount for DeductPoints, and a reason; subject required.</td>
+</tr>
+<tr>
 <td><code>/append-reflight-group</code></td>
 <td>Form a re-flight group; returns newly minted GroupId.</td>
 </tr>
@@ -1243,7 +1247,8 @@ prompt to the CD.</li>
 <h3 id="74-penalties-mis-behaviour-after-the-fact">7.4 Penalties
 (mis-behaviour after the fact)</h3>
 <pre class="http"><code>POST /record-entry-penalty          (scope: Flight or Entry)
-POST /record-competition-penalty    (scope: TaskRound or Competition; competitorRef required)</code></pre>
+POST /record-competition-penalty    (scope: TaskRound or Competition; competitorRef required)
+POST /record-discretionary-penalty (scope: TaskRound or Competition; competitorRef, effect and reason required)</code></pre>
 <ul>
 <li><strong>Entry endpoint</strong>: Flight/Entry-scoped, raw stage
 <strong>pre-normalisation</strong> — <code>Zero*</code> → the task-round

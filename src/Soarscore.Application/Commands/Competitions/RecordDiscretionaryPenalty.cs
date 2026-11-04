@@ -22,13 +22,28 @@ public sealed record RecordDiscretionaryPenalty(
 public sealed class RecordDiscretionaryPenaltyHandler(IEventStore eventStore, ICurrentUser currentUser)
     : ICommandHandler<RecordDiscretionaryPenalty, CompetitionId>
 {
-    public Task<Result<CompetitionId>> HandleAsync(RecordDiscretionaryPenalty command, CancellationToken cancellationToken)
+    public async Task<Result<CompetitionId>> HandleAsync(RecordDiscretionaryPenalty command, CancellationToken cancellationToken)
     {
-        _ = (eventStore, currentUser, command, cancellationToken);
-        // Contract stub: the red tests fail on this until the green step replaces the body;
-        // the suppression goes with it.
-#pragma warning disable MA0025
-        throw new NotImplementedException();
-#pragma warning restore MA0025
+        ArgumentNullException.ThrowIfNull(command);
+        var loaded = await CompetitionLoader.LoadAsync(eventStore, command.CompetitionRef, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return Result<CompetitionId>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
+        }
+
+        var (competition, version) = loaded.Value;
+
+        var decision = competition.RecordDiscretionaryPenalty(
+            command.CompetitorRef, command.TaskRound, command.Effect, command.Reason, command.By);
+        if (decision.IsFailure)
+        {
+            return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);
+        }
+
+        var append = await eventStore.AppendAsync(
+            command.CompetitionRef.Value, ExpectedVersion.Exact(version), currentUser.Actor, [decision.Value], cancellationToken);
+        return append.IsFailure
+            ? Result<CompetitionId>.Failure(append.Code!, append.Message!, append.Defects)
+            : Result<CompetitionId>.Success(command.CompetitionRef);
     }
 }

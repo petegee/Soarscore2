@@ -187,10 +187,9 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
         // D-A2 of the story it cites): the per-competitor map is shared by every
         // group here, exactly as ScoreCompetition shares it across its walk, so
         // the provisional leaderboard shows the zeroing too.
-        var taskRoundZeroPenalties = ScoringService.GetTaskRoundZeroPenalties(
-            competition.Penalties,
-            classDef,
-            new TaskRoundCoordinate(query.PhaseOrdinal, query.RoundOrdinal, query.TaskRoundOrdinal));
+        var coordinate = new TaskRoundCoordinate(query.PhaseOrdinal, query.RoundOrdinal, query.TaskRoundOrdinal);
+        var taskRoundZeroPenalties = ScoringService.GetTaskRoundZeroPenalties(competition.Penalties, classDef, coordinate);
+        var discretionaryZeros = ScoringService.GetDiscretionaryTaskRoundZeros(competition.Penalties, coordinate);
 
         if (taskRoundZeroPenalties.IsFailure)
         {
@@ -244,7 +243,8 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
                 // WI-4 (tape-points-landing-seeds.md): readings compose with the
                 // class table at resolution; distances naming none take the
                 // existing path. No declaration here means distances only.
-                competition.DeclaredInstruments?.Instruments ?? []);
+                competition.DeclaredInstruments?.Instruments ?? [],
+                discretionaryZeros);
 
             views.Add(MapGroupResult(groupId, groupResult, groupEntries, scoreTerms));
         }
