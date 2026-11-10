@@ -1,6 +1,7 @@
 # Story — List a competition's penalties in a read
 
 **Raised:** 2026-11-04 (split off `discretionary-penalties`, plan audit)
+**Started:** 2026-11-11
 
 ## What
 A read that lists a competition's penalties (infraction or discretionary effect,
