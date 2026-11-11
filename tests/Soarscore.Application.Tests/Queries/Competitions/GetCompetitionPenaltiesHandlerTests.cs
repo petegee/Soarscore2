@@ -1,7 +1,6 @@
 // The penalty-list read, driven through fakes: fake event store, entry_index
-// and people query, no store, no HTTP. The repo's doubles are namespace-local
-// by precedent, so the aliases below disambiguate them and the two PenaltyRecorded
-// event types (one per aggregate).
+// and people query, no store, no HTTP. The aliases below disambiguate the doubles
+// and the two PenaltyRecorded event types (one per aggregate).
 //
 // The property test pins the invariants: every penalty of the
 // competition stream and of every entry stream is listed exactly once, nothing
@@ -97,9 +96,9 @@ public class GetCompetitionPenaltiesHandlerTests
 
     // The invariants, as one property over generated penalties:
     // exactly-once listing across the competition and entry streams, nothing from
-    // another competition, append-time order with ties by stream id then version,
-    // and the field rules per row. Pilots are drawn from all three, so single-pilot
-    // and empty streams, and streams tying on append time, all occur.
+    // another competition, append-time order with ties by stream id (the fake store
+    // cannot produce a version tie), and the field rules per row. Pilots are drawn from all three, so single-pilot
+    // and empty streams both occur.
     [Fact]
     public void Property_every_penalty_is_listed_once_in_append_time_order_with_only_its_own_fields()
     {
@@ -160,6 +159,11 @@ public class GetCompetitionPenaltiesHandlerTests
         }
 
         if (row.Amount is not null && row.Effect is not PenaltyEffect.DeductPoints)
+        {
+            return false;
+        }
+
+        if (row.Effect is not null && row.Reason is null)
         {
             return false;
         }
@@ -307,7 +311,7 @@ public class GetCompetitionPenaltiesHandlerTests
         }
 
         var competitionStream = new List<CompetitionEvent>(opening);
-        competitionStream.AddRange((competitionPenalties ?? []).Select(p => (CompetitionEvent)new CompetitionPenaltyRecorded(p)));
+        competitionStream.AddRange((competitionPenalties ?? []).Select<Penalty, CompetitionEvent>(p => new CompetitionPenaltyRecorded(p)));
         await store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, competitionStream, TestContext.Current.CancellationToken);
 
         var entries = new EntryDoubles.FakeEntryQuery();
@@ -321,14 +325,14 @@ public class GetCompetitionPenaltiesHandlerTests
             {
                 new EntryOpened(entryId, id, 0, 1, 1, GroupId.New(), competitor, ReflightRole.Original, Now),
             };
-            events.AddRange(penalties.Select(p => (EntryEvent)new EntryPenaltyRecorded(p)));
+            events.AddRange(penalties.Select<Penalty, EntryEvent>(p => new EntryPenaltyRecorded(p)));
             await store.AppendAsync(entryId.Value, ExpectedVersion.NoStream, TestActor.Value, events, TestContext.Current.CancellationToken);
             streams.Add(new EntryStream(entryId, competitor, penalties));
         }
 
         var otherId = CompetitionId.New();
         var otherStream = new List<CompetitionEvent> { Created(otherId) };
-        otherStream.AddRange((otherCompetitionPenalties ?? []).Select(p => (CompetitionEvent)new CompetitionPenaltyRecorded(p)));
+        otherStream.AddRange((otherCompetitionPenalties ?? []).Select<Penalty, CompetitionEvent>(p => new CompetitionPenaltyRecorded(p)));
         await store.AppendAsync(otherId.Value, ExpectedVersion.NoStream, TestActor.Value, otherStream, TestContext.Current.CancellationToken);
 
         return new World(id, store, entries, people, labels, competitionPenalties ?? [], streams);

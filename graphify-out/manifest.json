@@ -6162,9 +6162,9 @@
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1793755913.6330519,
-    "seen": 1793755945.888359,
-    "ast_hash": "58e0982880000137c44f55d94487c931",
+    "mtime": 1794362854.2342355,
+    "seen": 1794362877.6820521,
+    "ast_hash": "98c8fb970ee7168d61d39675bef507c0",
     "semantic_hash": ""
   },
   "ndc-sheet-findings.md": {
@@ -6174,9 +6174,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Api/wwwroot/integrators-guide.html": {
-    "mtime": 1793740385.6426144,
-    "seen": 1793745041.042392,
-    "ast_hash": "4211505b6937b3df2eb677f4b157ec13",
+    "mtime": 1794358879.0672956,
+    "seen": 1794362877.682069,
+    "ast_hash": "ec898a3aa51aaef9574bd2e8fe7b54ae",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/README.md": {
@@ -6300,32 +6300,32 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Competitions/GetCompetitionPenalties.cs": {
-    "mtime": 1794354253.3116553,
-    "seen": 1794357227.882234,
-    "ast_hash": "ec88df5dae42ddd14c3fca21221b9e0b",
+    "mtime": 1794358878.6952949,
+    "seen": 1794362877.6636858,
+    "ast_hash": "72e830de2407e37b80634110dfae2262",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/CompetitionPenaltiesOpenApiTests.cs": {
-    "mtime": 1794355011.9129734,
-    "seen": 1794357227.8883765,
-    "ast_hash": "04e4404ba6715985444372afc5518135",
+    "mtime": 1794358349.1501613,
+    "seen": 1794362877.670145,
+    "ast_hash": "01c339ad5561350bc6be0798fa884c9c",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/PenaltyListSteps.cs": {
-    "mtime": 1794354964.5811436,
-    "seen": 1794357227.888819,
-    "ast_hash": "958d4bae15d8be093a742367916069ac",
+    "mtime": 1794358878.795295,
+    "seen": 1794362877.670552,
+    "ast_hash": "09c58a6b709c0ccd498550097ebd400b",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Queries/Competitions/GetCompetitionPenaltiesHandlerTests.cs": {
-    "mtime": 1794354960.3584685,
-    "seen": 1794357227.8915768,
-    "ast_hash": "513767d73a83bd26c268a02ac4f83ae1",
+    "mtime": 1794362483.730183,
+    "seen": 1794362877.673089,
+    "ast_hash": "e35f572df6a29f148ea1ef41a956f973",
     "semantic_hash": ""
   },
-  "kanban/in-progress/penalty-list-read.md": {
+  "kanban/completed/penalty-list-read.md": {
     "mtime": 1794354066.676206,
-    "seen": 1794357227.900198,
+    "seen": 1794362877.6809843,
     "ast_hash": "c80b204a19f45bc4cfe0f467124c5fbc",
     "semantic_hash": ""
   }

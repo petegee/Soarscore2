@@ -1565,8 +1565,7 @@ stream's label is null. Unknown competition id →
 this", or reading back the reason behind a rejected draw (§7.9).</p>
 <p><code>GET /competition-penalties?id=&lt;guid&gt;</code> returns one row per
 recorded penalty for the competition, from the competition stream and every
-entry stream. Rows are ordered by <code>recordedAt</code>, ties by stream and
-<code>version</code>. Each row carries the competitor, the flight number for
+entry stream, oldest first, in the order the penalties were recorded. Each row carries the competitor, the flight number for
 a flight-scoped penalty, the scope, the infraction type or discretionary
 effect, the reason and recorder where supplied, and an amount only on a
 discretionary points deduction. Any authenticated caller may read it. The

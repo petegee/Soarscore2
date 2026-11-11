@@ -16,10 +16,10 @@ public sealed class CompetitionPenaltiesOpenApiTests
     {
         await AcceptanceFixture.EnsureInitializedAsync();
         var response = await AcceptanceFixture.Client.GetAsync(
-            new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute), Xunit.TestContext.Current.CancellationToken);
+            new Uri("/openapi/v1.json", UriKind.RelativeOrAbsolute), TestContext.Current.CancellationToken);
         response.IsSuccessStatusCode.Should().BeTrue("the in-box OpenAPI document must serve");
 
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         var operation = document.RootElement.GetProperty("paths").GetProperty("/competition-penalties").GetProperty("get");
 
         var schema = operation.GetProperty("responses").GetProperty("200").GetProperty("content")

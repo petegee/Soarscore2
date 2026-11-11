@@ -1,4 +1,4 @@
-// Step definitions for Features/PenaltyList.feature. Every step drives real HTTP
+// Step definitions for the penalty-list scenarios. Every step drives real HTTP
 // through AuthApi: the Contest Director is Pete (Organiser), and Tama is a competitor
 // who is not in the competition. The list is read back from GET /competition-penalties.
 

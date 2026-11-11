@@ -1,14 +1,13 @@
 // The competition's penalty list: every recorded penalty on the competition
 // stream and on every entry stream, on one timeline by append time. Any
-// authenticated caller reads the same list (CommandPolicyTable). Read from the
-// streams, as the event log is; no read model holds penalties (LADR-0001 §3).
+// authenticated caller reads the same list. It is read from the streams, as the
+// event log is, because no read model holds penalties.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
-using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
 using CompetitionPenaltyRecorded = Soarscore.Domain.Competitions.PenaltyRecorded;
 using EntryPenaltyRecorded = Soarscore.Domain.Entries.PenaltyRecorded;
