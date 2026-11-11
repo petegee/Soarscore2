@@ -1563,6 +1563,15 @@ stream's label is null. Unknown competition id →
 <code>competition.notFound</code> (404). Typical uses: a CD console
 "history" tab, a UI's debugging view of "why is the leaderboard like
 this", or reading back the reason behind a rejected draw (§7.9).</p>
+<p><code>GET /competition-penalties?id=&lt;guid&gt;</code> returns one row per
+recorded penalty for the competition, from the competition stream and every
+entry stream. Rows are ordered by <code>recordedAt</code>, ties by stream and
+<code>version</code>. Each row carries the competitor, the flight number for
+a flight-scoped penalty, the scope, the infraction type or discretionary
+effect, the reason and recorder where supplied, and an amount only on a
+discretionary points deduction. Any authenticated caller may read it. The
+task-round coordinate is not included; use the event log for that. Unknown
+competition id → <code>competition.notFound</code> (404).</p>
 <hr />
 <h2 id="9-quick-reference-the-canonical-happy-path">9. Quick reference:
 the canonical happy path</h2>
@@ -1613,6 +1622,7 @@ GET  /competition-pending-tie-breaks    (CD settles)
 POST /finalise-competition              → declared results frozen
 
 # Audit (any time)
-GET  /competition-event-log             (the immutable log, human-readable)</code></pre>
+GET  /competition-event-log             (the immutable log, human-readable)
+GET  /competition-penalties             (every penalty, one row each)</code></pre>
 </body>
 </html>
