@@ -102,18 +102,8 @@ public sealed class GetCompetitionEventLogHandler(
         var competition = competitionEvents.Aggregate(
             (Competition?)null, (current, e) => Competition.Apply(current, (CompetitionEvent)e))!;
 
-        // CompetitorId → display label. The competitor number is the fold's;
-        // the name is the person's — resolved in one batch, missing names
-        // degrading to the number.
         var numbersByCompetitor = competition.Competitors.ToDictionary(c => c.Id, c => c.CompetitorNumber);
-        var namesByPerson = (await peopleQuery.FindByIdsAsync(
-                [.. competition.Competitors.Select(c => c.PersonRef)], cancellationToken))
-            .ToDictionary(p => p.Id, p => p.Name);
-        var names = new EventLogNames(competition.Competitors.ToDictionary(
-            c => c.Id,
-            c => namesByPerson.TryGetValue(c.PersonRef, out var name)
-                ? string.Create(CultureInfo.InvariantCulture, $"{name} (#{c.CompetitorNumber})")
-                : string.Create(CultureInfo.InvariantCulture, $"competitor #{c.CompetitorNumber}")));
+        var names = await EventLogNames.LoadAsync(competition, peopleQuery, cancellationToken);
 
         // Entry streams, in contest order — the entry_index is the one place
         // "which entry streams exist" is answerable (LADR-0001 §3); the

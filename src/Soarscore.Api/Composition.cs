@@ -165,6 +165,7 @@ internal static class Composition
         builder.Services.AddScoped<IQueryHandler<FindCompetitions, IReadOnlyList<CompetitionSummary>>, FindCompetitionsHandler>();
         builder.Services.AddScoped<IQueryHandler<GetCompetition, CompetitionView>, GetCompetitionHandler>();
         builder.Services.AddScoped<IQueryHandler<GetCompetitionEventLog, CompetitionEventLogView>, GetCompetitionEventLogHandler>();
+        builder.Services.AddScoped<IQueryHandler<GetCompetitionPenalties, IReadOnlyList<CompetitionPenaltyView>>, GetCompetitionPenaltiesHandler>();
         builder.Services.AddScoped<IQueryHandler<GetPersonEventLog, EventLogStreamView>, GetPersonEventLogHandler>();
         builder.Services.AddScoped<IQueryHandler<GetClassDefinitionEventLog, EventLogStreamView>, GetClassDefinitionEventLogHandler>();
         builder.Services.AddScoped<IQueryHandler<GetCompetitionRoster, CompetitionRosterView>, GetCompetitionRosterHandler>();

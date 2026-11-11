@@ -21,6 +21,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
 using System.Text.Json.Serialization;
+using Soarscore.Application.Queries.People;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -70,6 +71,19 @@ public sealed class EventLogNames(IReadOnlyDictionary<CompetitorId, string> comp
 {
     public string Competitor(CompetitorId competitorRef) =>
         competitors.GetValueOrDefault(competitorRef, $"competitor {competitorRef.Value}");
+
+    /// <summary>Labels each competitor "Name (#n)", or "competitor #n" when the person has no name on file.</summary>
+    internal static async Task<EventLogNames> LoadAsync(Competition competition, IPeopleQuery peopleQuery, CancellationToken cancellationToken)
+    {
+        var namesByPerson = (await peopleQuery.FindByIdsAsync(
+                [.. competition.Competitors.Select(c => c.PersonRef)], cancellationToken))
+            .ToDictionary(p => p.Id, p => p.Name);
+        return new EventLogNames(competition.Competitors.ToDictionary(
+            c => c.Id,
+            c => namesByPerson.TryGetValue(c.PersonRef, out var name)
+                ? string.Create(CultureInfo.InvariantCulture, $"{name} (#{c.CompetitorNumber})")
+                : string.Create(CultureInfo.InvariantCulture, $"competitor #{c.CompetitorNumber}")));
+    }
 }
 
 public static class EventLogSummariser

@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Composition.cs": {
-    "mtime": 1793736809.040084,
-    "seen": 1793738261.6205328,
-    "ast_hash": "376711a800884886b55f2b2cb7c97ea1",
+    "mtime": 1794354259.136988,
+    "seen": 1794357227.88032,
+    "ast_hash": "d56dc67ff201bb2f6f566944cdc173aa",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Program.cs": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Queries/Queries.cs": {
-    "mtime": 1792999141.693297,
-    "seen": 1793315267.2248507,
-    "ast_hash": "8528cb3a7b1989c26432cc878420c564",
+    "mtime": 1794354259.1367946,
+    "seen": 1794357227.8803406,
+    "ast_hash": "f25772d1507390ee0e02782120b88ff6",
     "semantic_hash": ""
   },
   "src/Soarscore.Api/Routing/EndpointRouteBuilderExtensions.cs": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Auth/CommandPolicyTable.cs": {
-    "mtime": 1793736809.039734,
-    "seen": 1793738261.620757,
-    "ast_hash": "522e00e9faa4ffe309e657293186ff2c",
+    "mtime": 1794354259.1361675,
+    "seen": 1794357227.8805358,
+    "ast_hash": "42f0084c512fa10d0611f62bc7e13cf5",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Auth/CommandScopes.cs": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Competitions/EventLogSummariser.cs": {
-    "mtime": 1793753967.5771296,
-    "seen": 1793755239.9326584,
-    "ast_hash": "c0fa6826304395404290d990f30d6fed",
+    "mtime": 1794354275.0346985,
+    "seen": 1794357227.8821888,
+    "ast_hash": "dc30072b2006b168062ff461e83ee5dd",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Competitions/FindCompetitions.cs": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Competitions/GetCompetitionEventLog.cs": {
-    "mtime": 1792621729.3766065,
-    "seen": 1793315267.2250006,
-    "ast_hash": "1c40912846a1f229c9b1181c3f771d23",
+    "mtime": 1794354241.5555816,
+    "seen": 1794357227.882232,
+    "ast_hash": "f58f8d0550b2033e978cd27e74091fec",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Competitions/GetCompetitionRoster.cs": {
@@ -3000,9 +3000,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Auth/DocumentedPolicyTable.cs": {
-    "mtime": 1793736809.039859,
-    "seen": 1793738261.6303947,
-    "ast_hash": "604e3ae1da6be8fc81e94740f161bba4",
+    "mtime": 1794354669.2464917,
+    "seen": 1794357227.8897696,
+    "ast_hash": "9ff0963ff32875127967d4b6aa1bc04f",
     "semantic_hash": ""
   },
   "tests/Soarscore.Application.Tests/Auth/OrganiserPolicyTests.cs": {
@@ -6156,9 +6156,9 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1793755382.4797726,
-    "seen": 1793755945.8883576,
-    "ast_hash": "e79c25befdd26b58e408b4db77046c71",
+    "mtime": 1793757437.2646844,
+    "seen": 1794357227.9001966,
+    "ast_hash": "5c4e66986594813a5c36acbe90ac7c76",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
@@ -6263,12 +6263,6 @@
     "ast_hash": "41434627ed284be45f597a1b58d31934",
     "semantic_hash": ""
   },
-  "kanban/backlog/penalty-list-read.md": {
-    "mtime": 1793736257.8625195,
-    "seen": 1793738261.6382916,
-    "ast_hash": "9d49709a9f58418dd9bdbd3dad33155d",
-    "semantic_hash": ""
-  },
   "kanban/backlog/required-id-values.md": {
     "mtime": 1793670434.579497,
     "seen": 1793738261.6383097,
@@ -6303,6 +6297,36 @@
     "mtime": 1793755390.5662634,
     "seen": 1793755945.8866882,
     "ast_hash": "74ff728bedc39c0644cd960c5aca2301",
+    "semantic_hash": ""
+  },
+  "src/Soarscore.Application/Queries/Competitions/GetCompetitionPenalties.cs": {
+    "mtime": 1794354253.3116553,
+    "seen": 1794357227.882234,
+    "ast_hash": "ec88df5dae42ddd14c3fca21221b9e0b",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/CompetitionPenaltiesOpenApiTests.cs": {
+    "mtime": 1794355011.9129734,
+    "seen": 1794357227.8883765,
+    "ast_hash": "04e4404ba6715985444372afc5518135",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/Steps/PenaltyListSteps.cs": {
+    "mtime": 1794354964.5811436,
+    "seen": 1794357227.888819,
+    "ast_hash": "958d4bae15d8be093a742367916069ac",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Queries/Competitions/GetCompetitionPenaltiesHandlerTests.cs": {
+    "mtime": 1794354960.3584685,
+    "seen": 1794357227.8915768,
+    "ast_hash": "513767d73a83bd26c268a02ac4f83ae1",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/penalty-list-read.md": {
+    "mtime": 1794354066.676206,
+    "seen": 1794357227.900198,
+    "ast_hash": "c80b204a19f45bc4cfe0f467124c5fbc",
     "semantic_hash": ""
   }
 }

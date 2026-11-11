@@ -113,6 +113,8 @@ public static class CommandPolicyTable
         [typeof(FindCompetitions)] = new AuthenticatedPolicy(),
         [typeof(GetCompetition)] = new AuthenticatedPolicy(),
         [typeof(GetCompetitionEventLog)] = new AuthenticatedPolicy(),
+        // Any signed-in caller reads the list: the Contest Director and pilots see the same penalties.
+        [typeof(GetCompetitionPenalties)] = new AuthenticatedPolicy(),
         // widen-audit-endpoint-to-person-and-class-streams.md: the audit reads
         // outside a competition. Person: GetPerson's gate (the stream holds
         // identity/contact data). Class: organiser-only (actor audit data).
