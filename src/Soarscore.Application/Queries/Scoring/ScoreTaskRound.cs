@@ -87,7 +87,13 @@ public sealed record ScoreTermView(
 /// <c>flight.sequence</c> intrinsic), not the selection rank.</param>
 public sealed record FlightScoreView(
     int Sequence,
-    ImmutableArray<ScoreTermView> Terms);
+    ImmutableArray<ScoreTermView> Terms,
+    // The flight's post-normalisation contributions, positionally aligned with
+    // the resolved task's <see cref="ResolvedTask.ScoreNormalised"/> list and
+    // surfaced beside the pre-normalisation terms. Empty when the engine
+    // evaluated none (never null). Not a sum: the row's RawScore is re-rounded
+    // and floored at zero after these are added.
+    ImmutableArray<ScoreTermView> NormalisedTerms);
 
 /// <summary>One engine score warning, projected verbatim for the field readout
 /// (kanban/completed/turn-around-window-score-validation.md WI-2): NdcScore
@@ -331,7 +337,8 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
             var flight = selection.Flights[i];
             builder.Add(new FlightScoreView(
                 ReadSequence(flight, i),
-                ProjectTerms(flight, scoreTerms)));
+                ProjectTerms(flight, scoreTerms),
+                []));
         }
         return builder.ToImmutable();
     }

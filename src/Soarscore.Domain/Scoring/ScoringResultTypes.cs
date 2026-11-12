@@ -158,6 +158,13 @@ public sealed record GroupResult(
     // <see cref="NormalisationEngine.Normalise"/>
     // (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
     ImmutableDictionary<string, decimal> PreNormalisationScores,
+    // Per-result-key, per selected flight in <see cref="SelectedFlights.Flights"/>
+    // order, per <see cref="ResolvedTask.ScoreNormalised"/> position: the
+    // contributions the engine folded into the row's normalised total. Keys are
+    // exactly <see cref="Results"/>' keys; a row the engine did not evaluate
+    // carries none. Not a sum: the total is re-rounded and floored at zero
+    // after these are added. Single writer: <see cref="NormalisationEngine.Normalise"/>.
+    ImmutableDictionary<string, ImmutableArray<ImmutableArray<TermContribution>>> NormalisedTermScores,
     // True when ValidCount < MinValidResults — the group is annulled (Issue #5).
     // The orchestrator reads this flag to annul the TaskRound on the Competition aggregate.
     bool IsAnnulled = false

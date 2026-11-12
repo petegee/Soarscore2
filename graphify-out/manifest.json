@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": {
-    "mtime": 1793740129.8485053,
-    "seen": 1793745040.8842201,
-    "ast_hash": "cdd86e608fb16d25df6203aeeb04cab7",
+    "mtime": 1794453887.357418,
+    "seen": 1794454974.476714,
+    "ast_hash": "9926d6858c8a1922495780787360e81a",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Scoring/ScoreTeamStandings.cs": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/NormalisationEngine.cs": {
-    "mtime": 1792629397.7013123,
-    "seen": 1793315267.2250962,
-    "ast_hash": "b75dcf4bd7cc0879815d101eda01e480",
+    "mtime": 1794453883.4754071,
+    "seen": 1794454974.477557,
+    "ast_hash": "518fbb1bce4fe06cfcc4819060386131",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ParameterResolver.cs": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringResultTypes.cs": {
-    "mtime": 1794444884.194703,
-    "seen": 1794450808.0217557,
-    "ast_hash": "86a86a4512535adc042c8e324e05f524",
+    "mtime": 1794453879.7323964,
+    "seen": 1794454974.4777484,
+    "ast_hash": "750666f0bbabb8c2bcabae43e7659e36",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringService.cs": {
@@ -6351,6 +6351,12 @@
     "mtime": 1794446941.5893369,
     "seen": 1794450808.0367608,
     "ast_hash": "9e93a151d63404aeafe5636aa302aa14",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/normalised-term-score-breakdown.md": {
+    "mtime": 1794453497.080303,
+    "seen": 1794454974.4979463,
+    "ast_hash": "bcd06f14e6a7b362fa5a3dc2c4293371",
     "semantic_hash": ""
   }
 }

@@ -75,6 +75,7 @@ public static class NormalisationEngine
                 WinnerRef: null,
                 ValidCount: validCount,
                 PreNormalisationScores: preScores,
+                NormalisedTermScores: [],
                 IsAnnulled: isAnnulled
             );
         }
@@ -195,6 +196,7 @@ public static class NormalisationEngine
             WinnerRef: winnerRef,
             ValidCount: validCount,
             PreNormalisationScores: preNormalisationScores,
+            NormalisedTermScores: [],
             IsAnnulled: isAnnulled
         );
     }
