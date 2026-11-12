@@ -24,6 +24,9 @@ Worked case: ALES 200 (NZMAA Section 5 Soaring, Oct 2024 Rev 3.0) task D adds
 landing points after normalising. A pilot with a 1 m landing reads
 `preNormalisationScore: 595` and `rawScore: 1050` (= 1000 normalised + 50
 landing). The 50 is visible nowhere per value today — only folded into the total.
+That 595 normalises to the 1000 anchor only because it is the group's best raw
+(1000 × 595/595); the same card read against a longer flight in the group reads
+1041.67, which is why the worked example names a group the landing pilot won.
 
 ## Why it matters
 
@@ -92,8 +95,9 @@ BDD scenarios against the contract before the Developer writes the green code.
    task results, every surfaced per-flight normalised term's `Points` and
    `MetricConsumed` equal, exactly (decimal equality), the `TermContribution`
    `FlightInterpreter.EvaluateTerm` produces for that term against that flight's
-   own metrics. The value is carried, never re-derived, rounded, rescaled or
-   recomposed.
+   own metrics and instruments, evaluated with the same `declaredInstruments` and
+   task metric-unit map `Normalise` built (a tape-path lookup composes from both).
+   The value is carried, never re-derived, rounded, rescaled or recomposed.
 
 2. **`CarrierKeysMatchResults`** — The carrier's key set equals
    `GroupResult.Results`' key set exactly (`Keys.SetEquals`), for every row
@@ -106,10 +110,15 @@ BDD scenarios against the contract before the Developer writes the green code.
    did not (`NoResult`; `winnerRaw == 0`; the `LowerIsBetter` raw-zero backstop;
    `task.Normalise is null`; empty `ScoreNormalised`), that key's array is empty.
 
-4. **`NormalisedMetricRefIsTheUnwrappedRef`** — Every surfaced normalised term's
-   `MetricRef` equals `ScoreTermRefs.GetTermMetricRef(ScoreNormalised[termIndex])`
-   — the conditional unwrapped to its taken branch, `null` for a `ConstantTerm`.
-   Never a class- or landing-specific value.
+4. **`NormalisedMetricRefIsTheSurfacedShape`** — For every term shape in
+   `ScoreNormalised` (Rate, Lookup and Piecewise name their metric; `ConstantTerm`
+   → `null`; a `ConditionalTerm` → its `Then` metric, the `Else` only as fallback
+   when `Then` names none — `GetTermMetricRef` never reads a flight), the surfaced
+   `MetricRef` equals `ScoreTermRefs.GetTermMetricRef(ScoreNormalised[termIndex])`.
+   It is a function of the term definition alone, so a gated-out ALES landing
+   still reports `landingDistance`. Asserted as example data per shape — not in
+   the property, which would otherwise compare the function against itself — and
+   never a class- or landing-specific value.
 
 5. **`AbsenceNeverZero`** — A row for which the engine produced no normalised
    terms carries an empty array, never a synthesised `0`; a gated-out conditional
@@ -129,10 +138,12 @@ per-value detail does not belong buried in `ScoringACompetition.feature`'s
 totals-and-leaderboard scenarios. The ALES 200 landing is the worked example.
 
 - **A class that adds landing points after normalising shows them against the
-  landing value** — ALES 200, a 1 m landing with the gates open: the flight
-  carries a normalised term `metricRef "landingDistance"`, `metricConsumed 1`,
-  `points 50`, beside `preNormalisationScore 595` and `rawScore 1050`; the
-  landing appears only in `normalisedTerms`, never in `terms`.
+  landing value** — ALES 200, a 1 m landing with the gates open, the pilot's
+  595 s flight the group's best raw (so they are the winner anchoring the 1000):
+  the flight carries a normalised term `metricRef "landingDistance"`,
+  `metricConsumed 1`, `points 50`, beside `preNormalisationScore 595` and
+  `rawScore 1050`; the landing appears only in `normalisedTerms`, never in
+  `terms`.
 - **A normalised term gated out shows the engine's own zero, never a missing
   value** — ALES 200, `touchedByCompetitor` true: the landing term is still
   surfaced, keyed by `landingDistance`, with the engine's own no-else
@@ -146,25 +157,34 @@ totals-and-leaderboard scenarios. The ALES 200 landing is the worked example.
 ## Work items
 
 - **WI-1 — Domain: carry the contributions out of `Normalise`.** Grow
-  `GroupResult` (`src/Soarscore.Domain/Scoring/ScoringResultTypes.cs`) with a
-  per-result-key carrier of the per-flight `ScoreNormalised` contributions,
-  mirroring `PreNormalisationScores`
+  `GroupResult` (`src/Soarscore.Domain/Scoring/ScoringResultTypes.cs`) with
+  `ImmutableDictionary<string, ImmutableArray<ImmutableArray<TermContribution>>>
+  NormalisedTermScores` — per result key, per selected flight in
+  `Selection.Flights` order, per `ScoreNormalised` position — mirroring
+  `PreNormalisationScores`
   (`kanban/completed/pre-normalisation-score-view-field.md` D2/D3): a positional
   member with **no default value**, sitting after `PreNormalisationScores` and
   before the optional `IsAnnulled` (CS1737), so the two `Normalise` construction
-  sites are the only writers and the compiler forces an explicit value.
-  Repopulate step 7 of `NormalisationEngine.Normalise`
+  sites are the only writers and the compiler forces an explicit value. (A small
+  named per-flight record is an acceptable equivalent for the inner array; each
+  new comment is self-contained, no `kanban/` or `WI-n` pointer — `AGENTS.md`
+  "Code comments".) Repopulate step 7 of `NormalisationEngine.Normalise`
   (`NormalisationEngine.cs:160-175`): carry each `contrib` — indexed by its
   `ScoreNormalised` position — instead of discarding it. Populate an entry for
   **every** `Results` key: the evaluated per-flight contributions where step 7
   ran, an empty array where it did not. The carrier reuses the existing
-  `TermContribution` value object (one projection record may wrap it) — no new
-  domain concept. Its doc comment states the exact post-term rounding/flooring
-  relationship to `RawScore` (decision 4). A flight zeroed by `flightValidWhen`
-  stays selected (`FlightSelector.SelectAndScore` step 4), so step 7 evaluates
-  its normalised terms too: such a flight carries empty pre-normalisation
-  `Terms` but whatever normalised terms the engine evaluated — surface engine
-  truth, never force symmetry.
+  `TermContribution` value object — no new domain concept. Its doc comment states
+  the exact post-term rounding/flooring relationship to `RawScore` (decision 4).
+  A flight zeroed by `flightValidWhen` stays selected
+  (`FlightSelector.SelectAndScore` step 4), so step 7 evaluates its normalised
+  terms too: such a flight carries empty pre-normalisation `Terms` but whatever
+  normalised terms the engine evaluated — surface engine truth, never force
+  symmetry. **Because WI-1 edits this file, also correct the two stale comments
+  that this field's values sit beside:** `TaskResult.AwaitingCapture`'s doc
+  (the open `tech-debt.md` item — `default` is not `IsEmpty`-safe on this
+  runtime, only `IsDefaultOrEmpty` is) and `TermContribution.MetricConsumed`'s
+  false "(0 for Constant/Conditional)" parenthetical (a conditional returns its
+  taken branch's contribution, which may consume a metric).
 
 - **WI-2 — Application: additive view field and projection.** Add
   `NormalisedTerms: ImmutableArray<ScoreTermView>` to `FlightScoreView`
@@ -184,17 +204,28 @@ totals-and-leaderboard scenarios. The ALES 200 landing is the worked example.
   list, `TermIndex` indexing the respective list; `FlightScoreView` (`:78-87`)
   documents `NormalisedTerms` and the sum relationship; `CompetitorTaskResultView`
   (`:23-55`) and the `NormalisationEngine` header
-  (`NormalisationEngine.cs:1-9`) note the new carrier. No `docs/` change: no new
+  (`NormalisationEngine.cs:1-9`) note the new carrier. Each rewritten comment is
+  self-contained — no `kanban/`, `WI-n`, `file:line` or count (`AGENTS.md`, Code
+  comments), overriding "match the neighbours". No `docs/` change: no new
   concept, and the glossary and class diagram already name Score Term and
   Normalisation.
 
-- **WI-4 — Domain tests (red-locked).** CsCheck property for invariants 1–5:
+- **WI-4 — Domain tests (red-locked).** CsCheck property for invariants 1–3 and 5:
   generate an arbitrary resolved task carrying `ScoreNormalised` terms and an
-  arbitrary group of task results, run `Normalise`, and assert every surfaced
-  contribution equals an independently-invoked
-  `FlightInterpreter.EvaluateTerm` result (the oracle — `InternalsVisibleTo`
-  already covers `Soarscore.Domain.Tests`), plus key-set equality and
-  metric-ref parity. Example-based tests in
+  arbitrary group of task results **whose Valid rows carry a non-empty
+  `Selection` — selected flights with resolved metrics — alongside the
+  `declaredInstruments` and task metric-unit map `Normalise` reads.** The
+  existing `MakeTask`/`ValidResult` helpers build empty `ScoreNormalised` and an
+  empty `Selection`, which would take the "did not evaluate" branch and make the
+  property vacuous, so the generators must be extended to reach step 7. Run
+  `Normalise`, and assert every surfaced contribution equals an
+  independently-invoked `FlightInterpreter.EvaluateTerm` result — called with the
+  same `declaredInstruments` and metric-unit map, or a tape-path lookup throws
+  (the oracle; `InternalsVisibleTo` already covers `Soarscore.Domain.Tests`) —
+  plus key-set equality. **The property asserts its own sample saw at least one
+  row with a non-empty carrier**, so a generator that reaches no evaluated row
+  fails rather than passes. Invariant 4 is example data per term shape, not a
+  property. Example-based tests in
   `tests/Soarscore.Domain.Tests/NormalisationEngineTests.cs` for the branch
   endpoints: the ALES landing `50`; a gated-out term's engine zero; `NoResult`
   and all-zero-winner-guard rows empty; a pass-through task empty; a
@@ -224,7 +255,7 @@ Observable through `GET /task-round-result`, `/openapi/v1.json` or a named test.
 
 | # | Criterion | Verified by |
 |---|-----------|-------------|
-| AC-1 | ALES 200, a 1 m landing with the gates open: the flight carries a normalised term `metricRef "landingDistance"`, `metricConsumed 1`, `points 50`, beside `preNormalisationScore 595` and `rawScore 1050` | BDD scenario 1; `ScoreTaskRoundHandlerTests` |
+| AC-1 | ALES 200, a 1 m landing by the group's winner with the gates open: the flight carries a normalised term `metricRef "landingDistance"`, `metricConsumed 1`, `points 50`, beside `preNormalisationScore 595` and `rawScore 1050` (the literal 595/1050 is the BDD half; the handler test uses a synthetic ALES-shaped task so its numbers differ) | BDD scenario 1; `ScoreTaskRoundHandlerTests` |
 | AC-2 | The two term lists are separate fields — the landing appears only in `normalisedTerms`, never in `terms`; no value is counted twice | BDD scenario 1 |
 | AC-3 | Every surfaced point equals the exact `TermContribution.Points` the engine awarded (no re-derivation) | CsCheck `SurfacedPointsAreEngineAwards` |
 | AC-4 | A gated-out term shows the engine's own `0` (never absent, never client-mapped); a `NoResult` row carries no normalised terms | BDD scenarios 2–3; CsCheck `AbsenceNeverZero`; Domain examples |
@@ -293,7 +324,23 @@ Observable through `GET /task-round-result`, `/openapi/v1.json` or a named test.
 **Adjacent claims left alone (do not sweep).** `ScoringACompetitionSteps.cs:922`
 carries an older comment about the view layer exposing only post-normalisation
 scores; it is on a line this story does not touch, so it stays as-is — cleaning
-it up is not this story's scope.
+it up is not this story's scope. The two `ScoringResultTypes.cs` comments the
+audit flagged (`TaskResult.AwaitingCapture`'s `default` claim and
+`TermContribution.MetricConsumed`'s "(0 for Constant/Conditional)") are *not*
+left alone: WI-1 edits that file and the new field surfaces exactly those values,
+so both are corrected in the same pass (see WI-1), discharging the
+`tech-debt.md` item.
+
+**Audit corrections (2026-11-12, plan-auditor).** Seven findings, all applied as
+story-text precision; no decision or scope change: the carrier's exact
+name/type is pinned in WI-1; the property generators must reach a non-empty
+`Selection` and assert their own coverage; invariant 1's oracle passes the same
+`declaredInstruments`/metric-unit map; invariant 4 is a per-shape metric-ref
+contract (the "taken branch" gloss was wrong, and a property would have compared
+the function against itself); the worked example and scenario 1 now say the
+595 s flight is the group's best raw (the 1000 anchor); touched comments are
+rewritten self-contained; and the two stale `ScoringResultTypes.cs` comments are
+fixed rather than only recorded.
 
 **Dependencies.**
 
