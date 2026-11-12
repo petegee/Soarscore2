@@ -3,6 +3,7 @@
 **Raised:** 2026-11-12 (hand-over `ss_normalised-score-breakdown` from SoarscoreUI,
 raised 2026-11-12 — owner: landing points missing from the entry card)
 **Refined:** 2026-11-12
+**Started:** 2026-11-12
 
 ## What
 
