@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using CsCheck;
+using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Xunit;
@@ -382,6 +383,300 @@ public class NormalisationEnginePropertyTests
                 group.PreNormalisationScores[k.Key] == group.Results[k.Key].RawScore);
         });
     }
+
+    // ------------------------------------------- normalised-term carrier
+    //
+    // CarrierKeysMatchResults, CarrierFlightsMirrorSelection and
+    // AbsenceNeverZero checked across generated inputs, and
+    // SurfacedPointsAreEngineAwards against an independent
+    // FlightInterpreter.EvaluateTerm call. The pre-existing MakeTask/ValidResult
+    // pair couple an empty ScoreNormalised to an empty Selection and would take
+    // step 7's "did not evaluate" branch, so these generators are separate and
+    // are built to reach it:
+    //   * terms cover every ScoreTerm shape — rate, lookup, piecewise and
+    //     constant, plus a conditional both with and without an Else;
+    //   * a flight may name the declared tape instrument on the tape-read
+    //     metric, so a lookup there composes (the oracle is handed the same
+    //     declaredInstruments and metric-unit map Normalise built);
+    //   * direction is HigherIsBetter or LowerIsBetter;
+    //   * rows mix Valid (each with 1..3 selected flights) and NoResult, with
+    //     signed non-zero raws so the winner is never zero, every Valid row
+    //     reaches step 7, and at least one row always has a non-empty carrier.
+
+    private const string CarrierTapeMetric = "m2";
+
+    private static readonly ImmutableArray<MetricDefinition> CarrierMetrics =
+    [
+        new() { Name = "m0", Kind = MeasuredKind.Number, Unit = "u" },
+        new() { Name = "m1", Kind = MeasuredKind.Number, Unit = "u" },
+        new() { Name = CarrierTapeMetric, Kind = MeasuredKind.Number, Unit = "m" },
+    ];
+
+    // The class table the tape composes against. Every generated lookup on the
+    // tape-read metric carries these rows, so the composed path never straddles
+    // and never throws.
+    private static readonly ImmutableArray<LookupRow> CarrierTapeRows =
+        [new(5, 50), new(10, 25), new(null, 0)];
+
+    private static readonly ImmutableArray<DeclaredInstrument> CarrierDeclaredInstruments =
+    [
+        new()
+        {
+            Instrument = "tape",
+            Metric = CarrierTapeMetric,
+            Scale = new ReadingScale
+            {
+                Unit = "m",
+                Marks = [new ScaleMark(5, 5), new ScaleMark(10, 10)],
+                OffScaleReading = 0,
+            },
+        },
+    ];
+
+    private static readonly Gen<decimal> CarrierSignedRaw =
+        Gen.Int[-5000, 5000].Where(i => i != 0).Select(i => i / 10m);
+
+    private static readonly Gen<string> AnyMetric = Gen.OneOfConst("m0", "m1", CarrierTapeMetric);
+    private static readonly Gen<string> PlainMetric = Gen.OneOfConst("m0", "m1");
+
+    private static readonly Gen<ScoreTerm> CarrierLeafTerm =
+        Gen.OneOf(
+            Gen.Int[-5, 5].Select(CarrierConstant),
+            from metric in AnyMetric
+            from rate in Gen.Int[-3, 3]
+            select (ScoreTerm)new RateTerm { MetricRef = metric, Rate = rate },
+            from metric in PlainMetric
+            from upTo in Gen.Int[0, 12]
+            from points in Gen.Int[-50, 50]
+            select (ScoreTerm)new LookupTerm
+            {
+                MetricRef = metric,
+                Rows = [new LookupRow(upTo, points), new LookupRow(null, 0)],
+            },
+            Gen.Const<ScoreTerm>(new LookupTerm { MetricRef = CarrierTapeMetric, Rows = CarrierTapeRows }),
+            from metric in AnyMetric
+            from origin in Gen.Int[-5, 5]
+            from rateBelow in Gen.Int[-3, 3]
+            from rateAbove in Gen.Int[-3, 3]
+            select (ScoreTerm)new PiecewiseTerm
+            {
+                MetricRef = metric,
+                Origin = NumberOrParam.FromInt32(origin),
+                Bands =
+                [
+                    new Band(null, NumberOrParam.FromInt32(0), rateBelow),
+                    new Band(NumberOrParam.FromInt32(0), null, rateAbove),
+                ],
+            });
+
+    private static readonly Gen<ScoreTerm> CarrierTerm =
+        from gated in Gen.Bool
+        from then in CarrierLeafTerm
+        from hasElse in Gen.Bool
+        from otherwise in CarrierLeafTerm
+        from gateMetric in AnyMetric
+        from threshold in Gen.Int[-10, 10]
+        select CarrierGatedTerm(gated, then, hasElse, otherwise, gateMetric, threshold);
+
+    private static ScoreTerm CarrierConstant(int value) => new ConstantTerm { Value = value };
+
+    private static ScoreTerm CarrierGatedTerm(
+        bool gated, ScoreTerm then, bool hasElse, ScoreTerm otherwise, string gateMetric, int threshold)
+    {
+        if (!gated)
+            return then;
+
+        var otherwiseBranch = hasElse ? otherwise : null;
+        return new ConditionalTerm
+        {
+            When = new Comparison
+            {
+                LeftMetricRef = gateMetric,
+                Op = Comparator.GreaterThan,
+                RightValue = MeasuredValue.Of(threshold),
+            },
+            Then = then,
+            Else = otherwiseBranch,
+        };
+    }
+
+    private sealed record CarrierFlight(
+        IReadOnlyDictionary<string, MeasuredValue> Metrics,
+        IReadOnlyDictionary<string, string>? Instruments);
+
+    private sealed record CarrierRow(
+        bool IsNoResult,
+        decimal Raw,
+        ImmutableArray<CarrierFlight> Flights);
+
+    private static readonly Gen<CarrierFlight> CarrierFlightGen =
+        from marked in Gen.Bool
+        from m0 in Gen.Int[-1000, 1000].Select(i => i / 10m)
+        from m1 in Gen.Int[-1000, 1000].Select(i => i / 10m)
+        from distance in Gen.Int[-1000, 1000].Select(i => i / 10m)
+        from reading in Gen.OneOfConst(0m, 5m, 10m)
+        select new CarrierFlight(
+            new Dictionary<string, MeasuredValue>(StringComparer.Ordinal)
+            {
+                ["m0"] = MeasuredValue.Of(m0),
+                ["m1"] = MeasuredValue.Of(m1),
+                [CarrierTapeMetric] = MeasuredValue.Of(marked ? reading : distance),
+            },
+            marked
+                ? new Dictionary<string, string>(StringComparer.Ordinal) { [CarrierTapeMetric] = "tape" }
+                : null);
+
+    private static readonly Gen<CarrierRow> CarrierValidRow =
+        from raw in CarrierSignedRaw
+        from flights in CarrierFlightGen.Array[1, 3]
+        select new CarrierRow(false, raw, [.. flights]);
+
+    private static readonly Gen<CarrierRow> CarrierNoResultRow =
+        Gen.Int[-5000, 5000]
+            .Select(i => i / 10m)
+            .Select(raw => new CarrierRow(true, raw, []));
+
+    // At least one Valid row, so the winner's raw is never zero: every sample
+    // reaches step 7 and the coverage assertion below fails rather than passes
+    // vacuously.
+    private static readonly Gen<ImmutableArray<CarrierRow>> CarrierRows =
+        from anchor in CarrierValidRow.Array[1, 1]
+        from rest in Gen.OneOf(CarrierValidRow, CarrierNoResultRow).Array[0, 4]
+        select ImmutableArray.CreateRange(anchor.Concat(rest));
+
+    [Fact]
+    public void SurfacedPointsAreEngineAwards()
+    {
+        (from direction in Direction
+         from terms in CarrierTerm.Array[1, 3]
+         from rows in CarrierRows
+         select (direction, terms, rows))
+        .Sample(t =>
+        {
+            var task = MakeCarrierTask(t.direction, [.. t.terms]);
+            var metricUnits = CarrierMetricUnits(task);
+
+            var results = t.rows
+                .Select((row, i) => (Key: $"C{i}", row))
+                .ToImmutableDictionary(x => x.Key, x => BuildCarrierResult(x.row));
+
+            var group = NormalisationEngine.Normalise("G1", results, task, CarrierDeclaredInstruments);
+
+            // CarrierKeysMatchResults.
+            if (!results.Keys.ToHashSet().SetEquals(group.NormalisedTermScores.Keys))
+                return false;
+
+            var winnerRaw = CarrierWinnerRaw(t.direction, t.rows);
+            var evaluatedAny = false;
+
+            foreach (var (key, result) in results)
+            {
+                var carrier = group.NormalisedTermScores[key];
+                var evaluated = EngineEvaluatedRow(result, task, winnerRaw);
+
+                // CarrierFlightsMirrorSelection: non-empty exactly when the
+                // engine evaluated the row.
+                if (carrier.IsEmpty == evaluated)
+                    return false;
+
+                if (!evaluated)
+                    continue;
+
+                evaluatedAny = true;
+                var selection = result.Selection!;
+                if (carrier.Length != selection.Flights.Length)
+                    return false;
+
+                for (var flightIndex = 0; flightIndex < carrier.Length; flightIndex++)
+                {
+                    var flight = selection.Flights[flightIndex];
+
+                    // AbsenceNeverZero: one contribution per ScoreNormalised
+                    // term, a gated-out term included, never dropped or invented.
+                    if (carrier[flightIndex].Length != task.ScoreNormalised.Length)
+                        return false;
+
+                    for (var termIndex = 0; termIndex < carrier[flightIndex].Length; termIndex++)
+                    {
+                        var expected = FlightInterpreter.EvaluateTerm(
+                            task.ScoreNormalised[termIndex],
+                            flight.Metrics,
+                            flight.Result.Measurements.Instruments,
+                            CarrierDeclaredInstruments,
+                            metricUnits);
+
+                        // SurfacedPointsAreEngineAwards: exact decimal equality
+                        // against the engine's own evaluation — never re-derived,
+                        // rounded, rescaled or recomposed.
+                        if (carrier[flightIndex][termIndex].Points != expected.Points
+                            || carrier[flightIndex][termIndex].MetricConsumed != expected.MetricConsumed)
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return evaluatedAny;
+        });
+    }
+
+    private static ResolvedTask MakeCarrierTask(NormalisationDirection direction, ImmutableArray<ScoreTerm> terms) => new(
+        Code: "T", Name: "Test",
+        Metrics: CarrierMetrics,
+        Flights: new AllFlights(),
+        Timing: new ResolvedTiming(WorkingTimeKind.Fixed, null, null, null),
+        Group: null,
+        Normalise: new Normalisation { Direction = direction, WinnerScore = 1000 },
+        ValidWhen: null,
+        FlightValidWhen: null,
+        RawScore: null,
+        Reflight: null,
+        Score: [],
+        ScoreNormalised: terms
+    );
+
+    private static Dictionary<string, string?> CarrierMetricUnits(ResolvedTask task)
+    {
+        var units = new Dictionary<string, string?>(task.Metrics.Length, StringComparer.Ordinal);
+        foreach (var metric in task.Metrics)
+            units[metric.Name] = metric.Unit;
+        return units;
+    }
+
+    private static TaskResult BuildCarrierResult(CarrierRow row)
+    {
+        if (row.IsNoResult)
+            return new TaskResult(TaskResultState.NoResult, null, row.Raw);
+
+        var flights = row.Flights
+            .Select(flight => new InterpretedFlight(
+                new FlightResult(FlightResultState.Valid, new ResolvedMeasurements(flight.Metrics, flight.Instruments)),
+                Score: 0m,
+                TermContributions: new Dictionary<int, TermContribution>()))
+            .ToImmutableArray();
+
+        return new TaskResult(
+            TaskResultState.Valid,
+            new SelectedFlights(flights, new Dictionary<int, decimal?>()),
+            row.Raw);
+    }
+
+    private static decimal CarrierWinnerRaw(NormalisationDirection direction, ImmutableArray<CarrierRow> rows)
+    {
+        var raws = rows.Where(r => !r.IsNoResult).Select(r => r.Raw);
+        return direction == NormalisationDirection.HigherIsBetter ? raws.Max() : raws.Min();
+    }
+
+    // The engine's step 7 gate, restated so the property can say whether a row's
+    // carrier must be empty.
+    private static bool EngineEvaluatedRow(TaskResult result, ResolvedTask task, decimal winnerRaw) =>
+        task.Normalise is not null
+        && result.State == TaskResultState.Valid
+        && winnerRaw != 0m
+        && !(task.Normalise.Direction == NormalisationDirection.LowerIsBetter && result.RawScore == 0m)
+        && !task.ScoreNormalised.IsDefaultOrEmpty
+        && result.Selection is not null;
 
     // ------------------------------------------------------------- helpers
 

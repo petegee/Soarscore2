@@ -885,6 +885,275 @@ public class ScoreTaskRoundHandlerTests
         oldRow.PreNormalisationScore.Should().Be(600m);
     }
 
+    // ------------------------------------------- normalised-term breakdown
+    // The view carries the engine's own per-term awards for ScoreNormalised
+    // terms, per flight, beside the pre-normalisation terms. The real pipeline
+    // runs — ScoringService.ScoreGroup, never a stubbed ScoringService.
+
+    // ALES 200's landing table (NZ.4.13): 1 m awards 50, added after
+    // normalising (NZ.7.4(b)(v)).
+    private static readonly ImmutableArray<LookupRow> AlesLandingRows =
+    [
+        new(0, 0),
+        new(1, 50),
+        new(2, 45),
+        new(3, 40),
+        new(4, 35),
+        new(5, 30),
+        new(6, 25),
+        new(7, 20),
+        new(8, 15),
+        new(9, 10),
+        new(10, 5),
+        new(null, 0),
+    ];
+
+    /// <summary>ALES-shaped task D in miniature: raw is a rate on flightTime;
+    /// the landing lookup is added AFTER normalising, gated on no damage and no
+    /// touch (NZ.7.4(c)(iv)–(v)).</summary>
+    private static ClassDefinition NormalisedLandingDefinition() => ClassDefinitionFixtures.WithSingleTask(
+        ClassDefinitionFixtures.Minimal(),
+        new TaskDefinition
+        {
+            Code = "A",
+            Name = "Task A",
+            Metrics =
+            [
+                new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s" },
+                new MetricDefinition { Name = "landingDistance", Kind = MeasuredKind.Number, Unit = "m" },
+                new MetricDefinition { Name = "damagedAndNotSafelyFlyable", Kind = MeasuredKind.Flag, WhenNotRecorded = MeasuredValue.Of(false) },
+                new MetricDefinition { Name = "touchedByCompetitor", Kind = MeasuredKind.Flag, WhenNotRecorded = MeasuredValue.Of(false) },
+            ],
+            Flights = new SingleFlight(),
+            Timing = new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
+            Score = [new RateTerm { MetricRef = "flightTime", Rate = 1 }],
+            Normalise = new Normalisation { Direction = NormalisationDirection.HigherIsBetter, WinnerScore = 1000 },
+            ScoreNormalised =
+            [
+                new ConditionalTerm
+                {
+                    When = new AllOf
+                    {
+                        Children =
+                        [
+                            new Comparison
+                            {
+                                LeftMetricRef = "damagedAndNotSafelyFlyable",
+                                Op = Comparator.EqualTo,
+                                RightValue = MeasuredValue.Of(false),
+                            },
+                            new Comparison
+                            {
+                                LeftMetricRef = "touchedByCompetitor",
+                                Op = Comparator.EqualTo,
+                                RightValue = MeasuredValue.Of(false),
+                            },
+                        ],
+                    },
+                    Then = new LookupTerm { MetricRef = "landingDistance", Rows = AlesLandingRows },
+                },
+            ],
+        });
+
+    [Fact]
+    public async Task Normalised_terms_surface_the_landing_award_per_flight_keyed_by_metric_ref()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, competitors) = SeedGroupWithCaptures(
+            store, entryQuery, NormalisedLandingDefinition(),
+            [
+                [
+                    ("flightTime", MeasuredValue.Of(300m)),
+                    ("landingDistance", MeasuredValue.Of(1m)),
+                    ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                    ("touchedByCompetitor", MeasuredValue.Of(false)),
+                ],
+            ]);
+
+        var views = await ScoreSeededGroup(store, entryQuery, competitionId);
+
+        var row = views.Should().ContainSingle().Subject
+            .Results.Should().ContainSingle().Subject;
+        row.CompetitorRef.Should().Be(competitors[0]);
+        row.State.Should().Be(TaskResultState.Valid);
+        row.PreNormalisationScore.Should().Be(300m);
+        row.RawScore.Should().Be(1050m);   // 1000 (best raw) + 50 (1 m landing)
+
+        var flight = row.Flights.Should().ContainSingle().Subject;
+        var landing = flight.NormalisedTerms.Should().ContainSingle().Subject;
+        landing.TermIndex.Should().Be(0);
+        landing.MetricRef.Should().Be("landingDistance");
+        landing.MetricConsumed.Should().Be(1m);
+        landing.Points.Should().Be(50m);
+
+        // The two term lists are separate fields: the landing is only on the
+        // normalised side, so no value is counted twice.
+        flight.Terms.Should().ContainSingle(t => t.MetricRef == "flightTime");
+        flight.Terms.Should().NotContain(t => t.MetricRef == "landingDistance");
+    }
+
+    [Fact]
+    public async Task A_no_result_row_carries_no_normalised_terms()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, competitors) = SeedGroupWithCaptures(
+            store, entryQuery, NormalisedLandingDefinition(),
+            [
+                // Competitor 0 records the landing only: flightTime is a demanded
+                // metric with no assumption, so the flight pends and the row is
+                // NoResult — absence, never a synthesised zero.
+                [("landingDistance", MeasuredValue.Of(1m))],
+                [
+                    ("flightTime", MeasuredValue.Of(300m)),
+                    ("landingDistance", MeasuredValue.Of(1m)),
+                    ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                    ("touchedByCompetitor", MeasuredValue.Of(false)),
+                ],
+            ]);
+
+        var views = await ScoreSeededGroup(store, entryQuery, competitionId);
+        var view = views.Should().ContainSingle().Subject;
+
+        var noResult = view.Results.Single(r => r.CompetitorRef == competitors[0]);
+        noResult.State.Should().Be(TaskResultState.NoResult);
+        noResult.Flights.Should().BeEmpty();
+        noResult.AwaitingCapture.Should().Equal(new PendingFlightDiagnostic(1, "flightTime"));
+
+        var winner = view.Results.Single(r => r.CompetitorRef == competitors[1]);
+        winner.Flights.Should().ContainSingle()
+            .Which.NormalisedTerms.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Normalised_terms_serialise_in_camel_case_on_each_flight()
+    {
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, _) = SeedGroupWithCaptures(
+            store, entryQuery, NormalisedLandingDefinition(),
+            [
+                [
+                    ("flightTime", MeasuredValue.Of(300m)),
+                    ("landingDistance", MeasuredValue.Of(1m)),
+                    ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                    ("touchedByCompetitor", MeasuredValue.Of(false)),
+                ],
+            ]);
+
+        var views = await ScoreSeededGroup(store, entryQuery, competitionId);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(views, CamelCaseOptions);
+        json.Should().Contain("\"normalisedTerms\":[{");
+        json.Should().Contain("\"metricRef\":\"landingDistance\"");
+        json.Should().Contain("\"points\":50");
+    }
+
+    /// <summary>One normalised term of each shape, in list order: 0 Rate, 1
+    /// Lookup, 2 Piecewise, 3 Constant, 4 Conditional with Then's metric, 5
+    /// Conditional whose Then names none (Else fallback), 6 Conditional whose
+    /// neither branch names a metric.</summary>
+    private static ClassDefinition NormalisedShapeDefinition() => ClassDefinitionFixtures.WithSingleTask(
+        ClassDefinitionFixtures.Minimal(),
+        new TaskDefinition
+        {
+            Code = "A",
+            Name = "Task A",
+            Metrics =
+            [
+                new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s" },
+                new MetricDefinition { Name = "landingDistance", Kind = MeasuredKind.Number, Unit = "m" },
+                new MetricDefinition { Name = "damagedAndNotSafelyFlyable", Kind = MeasuredKind.Flag, WhenNotRecorded = MeasuredValue.Of(false) },
+                new MetricDefinition { Name = "touchedByCompetitor", Kind = MeasuredKind.Flag, WhenNotRecorded = MeasuredValue.Of(false) },
+            ],
+            Flights = new SingleFlight(),
+            Timing = new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
+            Score = [new RateTerm { MetricRef = "flightTime", Rate = 1 }],
+            Normalise = new Normalisation { Direction = NormalisationDirection.HigherIsBetter, WinnerScore = 1000 },
+            ScoreNormalised =
+            [
+                new RateTerm { MetricRef = "flightTime", Rate = 1 },
+                new LookupTerm { MetricRef = "landingDistance", Rows = [new LookupRow(5, 50), new LookupRow(null, 0)] },
+                new PiecewiseTerm
+                {
+                    MetricRef = "flightTime",
+                    Bands =
+                    [
+                        new Band(null, NumberOrParam.FromInt32(0), 1),
+                        new Band(NumberOrParam.FromInt32(0), null, 1),
+                    ],
+                },
+                new ConstantTerm { Value = 5 },
+                new ConditionalTerm
+                {
+                    When = new Comparison
+                    {
+                        LeftMetricRef = "damagedAndNotSafelyFlyable",
+                        Op = Comparator.EqualTo,
+                        RightValue = MeasuredValue.Of(false),
+                    },
+                    Then = new LookupTerm { MetricRef = "landingDistance", Rows = [new LookupRow(null, 0)] },
+                },
+                new ConditionalTerm
+                {
+                    When = new Comparison
+                    {
+                        LeftMetricRef = "touchedByCompetitor",
+                        Op = Comparator.EqualTo,
+                        RightValue = MeasuredValue.Of(true),
+                    },
+                    Then = new ConstantTerm { Value = -30 },
+                    Else = new RateTerm { MetricRef = "flightTime", Rate = 1 },
+                },
+                new ConditionalTerm
+                {
+                    When = new Comparison
+                    {
+                        LeftMetricRef = "touchedByCompetitor",
+                        Op = Comparator.EqualTo,
+                        RightValue = MeasuredValue.Of(true),
+                    },
+                    Then = new ConstantTerm { Value = -30 },
+                },
+            ],
+        });
+
+    // Invariant 4 NormalisedMetricRefIsTheSurfacedShape: the surfaced MetricRef
+    // is a function of the term definition alone (GetTermMetricRef), never a
+    // class- or landing-specific value.
+    [Fact]
+    public async Task NormalisedMetricRefIsTheSurfacedShape()
+    {
+        var definition = NormalisedShapeDefinition();
+        var store = new FakeEventStore();
+        var entryQuery = new FakeEntryQuery();
+        var (competitionId, _, _) = SeedGroupWithCaptures(
+            store, entryQuery, definition,
+            [
+                [
+                    ("flightTime", MeasuredValue.Of(300m)),
+                    ("landingDistance", MeasuredValue.Of(7m)),
+                    ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                    ("touchedByCompetitor", MeasuredValue.Of(true)),
+                ],
+            ]);
+
+        var views = await ScoreSeededGroup(store, entryQuery, competitionId);
+
+        var flight = views.Should().ContainSingle().Subject
+            .Results.Should().ContainSingle().Subject
+            .Flights.Should().ContainSingle().Subject;
+
+        flight.NormalisedTerms.Select(t => t.MetricRef).Should().Equal(
+            "flightTime", "landingDistance", "flightTime", null, "landingDistance", "flightTime", null);
+        flight.NormalisedTerms.Select(t => t.TermIndex).Should().Equal(0, 1, 2, 3, 4, 5, 6);
+
+        // ...and the surfaced refs are exactly the shared unwrap's, term for term.
+        flight.NormalisedTerms.Select(t => t.MetricRef).Should()
+            .Equal(definition.Phases[0].Tasks[0].ScoreNormalised.Select(ScoreTermRefs.GetTermMetricRef));
+    }
+
     // -------------------------------------------------------------- refusals
     // rem_scoring-test-coverage-gaps.md WI-1. A query naming a coordinate the
     // drawn schedule does not hold refuses instead of silently returning an

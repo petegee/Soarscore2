@@ -431,6 +431,262 @@ public class NormalisationEngineTests
         group.PreNormalisationScores.Keys.Should().BeEquivalentTo("A", "B");
     }
 
+    // ------------------------------------------------- normalised-term carrier
+    // The engine's own per-term contributions for ScoreNormalised terms, carried
+    // per result key, per selected flight, per term position. Example-based
+    // endpoints the CsCheck property does not reach (a NoResult row, the
+    // all-zero-winner guard, the pass-through task and the flight-gate-zeroed
+    // flight).
+
+    // ALES 200's landing table (NZ.4.13): 1 m awards 50, added after
+    // normalising (NZ.7.4(b)(v)).
+    private static readonly ImmutableArray<LookupRow> AlesLandingRows =
+    [
+        new(0, 0),
+        new(1, 50),
+        new(2, 45),
+        new(3, 40),
+        new(4, 35),
+        new(5, 30),
+        new(6, 25),
+        new(7, 20),
+        new(8, 15),
+        new(9, 10),
+        new(10, 5),
+        new(null, 0),
+    ];
+
+    /// <summary>ALES 200 task D in miniature: the landing lookup is added after
+    /// normalising, gated on no damage and no touch (NZ.7.4(c)(iv)–(v)).</summary>
+    private static ResolvedTask AlesShapedTask() => new(
+        Code: "D", Name: "Thermal Duration",
+        Metrics:
+        [
+            new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s" },
+            new MetricDefinition { Name = "landingDistance", Kind = MeasuredKind.Number, Unit = "m" },
+            new MetricDefinition { Name = "damagedAndNotSafelyFlyable", Kind = MeasuredKind.Flag, WhenNotRecorded = MeasuredValue.Of(false) },
+            new MetricDefinition { Name = "touchedByCompetitor", Kind = MeasuredKind.Flag, WhenNotRecorded = MeasuredValue.Of(false) },
+            new MetricDefinition { Name = "landedWithin75m", Kind = MeasuredKind.Flag, WhenNotRecorded = MeasuredValue.Of(true) },
+        ],
+        Flights: new SingleFlight(),
+        Timing: new ResolvedTiming(WorkingTimeKind.UntilAllFlightsComplete, null, null, 1),
+        Group: null,
+        Normalise: new Normalisation { Direction = NormalisationDirection.HigherIsBetter, WinnerScore = 1000 },
+        ValidWhen: null,
+        FlightValidWhen: null,
+        RawScore: null,
+        Reflight: null,
+        Score: [],
+        ScoreNormalised:
+        [
+            new ConditionalTerm
+            {
+                When = new AllOf
+                {
+                    Children =
+                    [
+                        new Comparison
+                        {
+                            LeftMetricRef = "damagedAndNotSafelyFlyable",
+                            Op = Comparator.EqualTo,
+                            RightValue = MeasuredValue.Of(false),
+                        },
+                        new Comparison
+                        {
+                            LeftMetricRef = "touchedByCompetitor",
+                            Op = Comparator.EqualTo,
+                            RightValue = MeasuredValue.Of(false),
+                        },
+                    ],
+                },
+                Then = new LookupTerm { MetricRef = "landingDistance", Rows = AlesLandingRows },
+            },
+        ]);
+
+    // The group's best raw (595) normalises to the 1000 anchor; the 1 m landing
+    // adds the table's 50, so the winner reads rawScore 1050 beside
+    // preNormalisationScore 595.
+    [Fact]
+    public void NormalisedTermScores_carry_the_ales_landing_award_of_50()
+    {
+        var task = AlesShapedTask();
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["Winner"] = ValidResultWithMetrics(
+                595m,
+                ("flightTime", MeasuredValue.Of(595m)),
+                ("landingDistance", MeasuredValue.Of(1m)),
+                ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                ("touchedByCompetitor", MeasuredValue.Of(false))),
+            ["Runner"] = ValidResultWithMetrics(
+                400m,
+                ("flightTime", MeasuredValue.Of(400m)),
+                ("landingDistance", MeasuredValue.Of(100m)),
+                ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                ("touchedByCompetitor", MeasuredValue.Of(false))),
+        };
+
+        var group = NormalisationEngine.Normalise("G1", results.ToImmutableDictionary(), task);
+
+        group.WinnerRef.Should().Be("Winner");
+        group.Results["Winner"].RawScore.Should().Be(1050m);
+        group.PreNormalisationScores["Winner"].Should().Be(595m);
+        group.NormalisedTermScores.Keys.Should().BeEquivalentTo("Winner", "Runner");
+
+        var carrier = group.NormalisedTermScores["Winner"];
+        carrier.Should().ContainSingle();
+        var contribution = carrier[0].Should().ContainSingle().Subject;
+        contribution.MetricConsumed.Should().Be(1m);
+        contribution.Points.Should().Be(50m);
+    }
+
+    // A gated-out conditional with no Else contributes the engine's own (0, 0)
+    // — still surfaced, never dropped and never a client-side lookup.
+    [Fact]
+    public void NormalisedTermScores_surface_a_gated_out_terms_engine_zero()
+    {
+        var task = AlesShapedTask();
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["Solo"] = ValidResultWithMetrics(
+                595m,
+                ("flightTime", MeasuredValue.Of(595m)),
+                ("landingDistance", MeasuredValue.Of(1m)),
+                ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                ("touchedByCompetitor", MeasuredValue.Of(true))),
+        };
+
+        var group = NormalisationEngine.Normalise("G1", results.ToImmutableDictionary(), task);
+
+        group.NormalisedTermScores.Keys.Should().BeEquivalentTo("Solo");
+        var carrier = group.NormalisedTermScores["Solo"];
+        carrier.Should().ContainSingle();
+        var contribution = carrier[0].Should().ContainSingle().Subject;
+        contribution.MetricConsumed.Should().Be(0m);
+        contribution.Points.Should().Be(0m);
+    }
+
+    [Fact]
+    public void NormalisedTermScores_are_empty_for_a_NoResult_row()
+    {
+        var task = AlesShapedTask();
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["Winner"] = ValidResultWithMetrics(
+                595m,
+                ("flightTime", MeasuredValue.Of(595m)),
+                ("landingDistance", MeasuredValue.Of(1m)),
+                ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                ("touchedByCompetitor", MeasuredValue.Of(false))),
+            ["Absent"] = NoResultResult(),
+        };
+
+        var group = NormalisationEngine.Normalise("G1", results.ToImmutableDictionary(), task);
+
+        group.NormalisedTermScores.Keys.Should().BeEquivalentTo("Winner", "Absent");
+        group.NormalisedTermScores["Absent"].Should().BeEmpty();
+        group.NormalisedTermScores["Winner"].Should().NotBeEmpty();
+    }
+
+    // The all-zero-winner guard zeroes the whole group before step 7: no row is
+    // evaluated, so every row carries an empty array — absence, never a
+    // synthesised zero.
+    [Fact]
+    public void NormalisedTermScores_are_empty_for_an_all_zero_winner_group()
+    {
+        var task = AlesShapedTask();
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["A"] = ValidResultWithMetrics(
+                0m,
+                ("flightTime", MeasuredValue.Of(0m)),
+                ("landingDistance", MeasuredValue.Of(1m)),
+                ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                ("touchedByCompetitor", MeasuredValue.Of(false))),
+            ["B"] = ValidResultWithMetrics(
+                0m,
+                ("flightTime", MeasuredValue.Of(0m)),
+                ("landingDistance", MeasuredValue.Of(1m)),
+                ("damagedAndNotSafelyFlyable", MeasuredValue.Of(false)),
+                ("touchedByCompetitor", MeasuredValue.Of(false))),
+        };
+
+        var group = NormalisationEngine.Normalise("G1", results.ToImmutableDictionary(), task);
+
+        group.NormalisedTermScores.Keys.Should().BeEquivalentTo("A", "B");
+        group.NormalisedTermScores.Values.Should().OnlyContain(carrier => carrier.IsEmpty);
+    }
+
+    // A task with no Normalisation passes raw scores through and never reaches
+    // step 7, even when it declares ScoreNormalised terms.
+    [Fact]
+    public void NormalisedTermScores_are_empty_for_a_pass_through_task()
+    {
+        var task = MakeUnnormalisedTask() with
+        {
+            ScoreNormalised = [new ConstantTerm { Value = 50m }],
+        };
+
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["A"] = ValidResultWithMetrics(600m, ("flightTime", MeasuredValue.Of(600m))),
+            ["B"] = ValidResultWithMetrics(500m, ("flightTime", MeasuredValue.Of(500m))),
+        };
+
+        var group = NormalisationEngine.Normalise("G1", results.ToImmutableDictionary(), task);
+
+        group.NormalisedTermScores.Keys.Should().BeEquivalentTo("A", "B");
+        group.NormalisedTermScores.Values.Should().OnlyContain(carrier => carrier.IsEmpty);
+    }
+
+    // A flight zeroed by flightValidWhen stays selected (FlightSelector step 4),
+    // so step 7 evaluates its ScoreNormalised terms: the carrier is non-empty
+    // beside the flight's own empty pre-normalisation terms — engine truth,
+    // never forced symmetry.
+    [Fact]
+    public void Flight_gate_zeroed_flight_keeps_its_evaluated_normalised_terms_beside_empty_pre_normalisation_terms()
+    {
+        var task = AlesShapedTask() with
+        {
+            ScoreNormalised = [new ConstantTerm { Value = 50m }],
+            FlightValidWhen = new Comparison
+            {
+                LeftMetricRef = "landedWithin75m",
+                Op = Comparator.EqualTo,
+                RightValue = MeasuredValue.Of(true),
+            },
+        };
+
+        var zeroed = FlightInterpreter.Interpret(
+            task, 1,
+            new Dictionary<string, MeasuredValue>
+            {
+                ["flightTime"] = MeasuredValue.Of(595m),
+                ["landingDistance"] = MeasuredValue.Of(1m),
+                ["damagedAndNotSafelyFlyable"] = MeasuredValue.Of(false),
+                ["touchedByCompetitor"] = MeasuredValue.Of(false),
+                ["landedWithin75m"] = MeasuredValue.Of(false),
+            });
+
+        zeroed.Score.Should().Be(0m);
+        zeroed.TermContributions.Should().BeEmpty();
+
+        var results = new Dictionary<string, TaskResult>
+        {
+            ["Solo"] = new(
+                TaskResultState.Valid,
+                new SelectedFlights([zeroed], new Dictionary<int, decimal?>()),
+                595m),
+        };
+
+        var group = NormalisationEngine.Normalise("G1", results.ToImmutableDictionary(), task);
+
+        group.NormalisedTermScores.Keys.Should().BeEquivalentTo("Solo");
+        var carrier = group.NormalisedTermScores["Solo"];
+        carrier.Should().ContainSingle();
+        carrier[0].Should().ContainSingle().Which.Points.Should().Be(50m);
+    }
+
     // ------------------------------------------------------ helpers
 
     private static TaskResult ValidResult(decimal rawScore) => new(
@@ -453,6 +709,29 @@ public class NormalisationEngineTests
                 TermContributions: new Dictionary<int, TermContribution>())],
             new Dictionary<int, decimal?>()),
         rawScore);
+
+    // One valid result carrying a single selected flight with the given resolved
+    // metrics — the shape step 7 evaluates ScoreNormalised terms against.
+    private static TaskResult ValidResultWithMetrics(
+        decimal rawScore,
+        params (string Metric, MeasuredValue Value)[] measurements)
+    {
+        var metrics = new Dictionary<string, MeasuredValue>(StringComparer.Ordinal);
+        foreach (var (metric, value) in measurements)
+            metrics[metric] = value;
+
+        return new TaskResult(
+            TaskResultState.Valid,
+            new SelectedFlights(
+                [new InterpretedFlight(
+                    new FlightResult(
+                        FlightResultState.Valid,
+                        new ResolvedMeasurements(metrics)),
+                    Score: 0m,
+                    TermContributions: new Dictionary<int, TermContribution>())],
+                new Dictionary<int, decimal?>()),
+            rawScore);
+    }
 
     private static TaskResult NoResultResult() => new(
         TaskResultState.NoResult, null, 0m);
