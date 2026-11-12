@@ -4,6 +4,7 @@
 raised 2026-11-12 — owner: landing points missing from the entry card)
 **Refined:** 2026-11-12
 **Started:** 2026-11-12
+**Red commit:** 2f25430
 
 ## What
 
@@ -352,3 +353,29 @@ fixed rather than only recorded.
 - **Siblings, neither blocking:** the completed pre-normalisation half
   (`kanban/completed/per-term-score-breakdown.md`) and the carrier precedent
   (`kanban/completed/pre-normalisation-score-view-field.md`).
+
+## Gates (2026-11-12)
+
+**Full gate — passed on the green work, 2440/2440.** Build clean;
+`dotnet test --solution Soarscore.sln` 2440/2440 (PostgreSQL storage tests
+included); BDD postgres 313/313; BDD sqlite 312/313 — the one failure is the
+pre-existing `CorsPreflightSmokeTests` SQLite flake (`kanban/tech-debt.md`),
+which passes in isolation and on postgres; `dotnet format --verify-no-changes`
+clean; `build/check-inspections.sh` passed (22 findings, all baselined); locked
+red tests unchanged since `2f25430`.
+
+**Gates — code-reviewer `REVIEW: CLEAN` / `ACCEPT: YES`, QA `VERIFY: CLEAN`,
+after their findings were fixed.** Three fixes landed at review: the WI-7
+OpenAPI acceptance check was added (`TaskRoundResultOpenApiTests`), the
+flight-alignment guard in `ProjectFlights` was made fail-loud so a length
+divergence cannot silently blank a flight, and invariant 3's `LowerIsBetter`
+raw-zero backstop gained an example test (`NormalisationEngineBackstopTests`).
+The `tech-debt.md` `AwaitingCapture`-comment item this story discharged is
+deleted.
+
+**Red-phase note.** BDD scenario 4 ("a class that adds nothing after normalising")
+passes at red by design: it asserts absence, which the contract's empty
+placeholder also satisfied. It is a regression pin against the new code
+synthesising normalised terms for such a class, not a red-capable test; the
+positive red for that branch is the CsCheck property and the scenario's
+non-empty pre-normalisation `terms` assertion.

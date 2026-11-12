@@ -1,12 +1,12 @@
-// NormalisationEngine — kanban/completed/scoring-service-plan.md WI-5.
+// NormalisationEngine.
 //
 // Normalises task results within a group, applies post-normalisation score
-// terms (ScoreNormalised), rounds, floors the result at zero (lower clamp —
-// kanban/completed/normalisation-lower-clamp.md), and checks minValidResults
-// for group annulment (Issue #5). If the task has no Normalisation, raw
+// terms (ScoreNormalised), rounds, floors the result at zero, and checks
+// minValidResults for group annulment. If the task has no Normalisation, raw
 // scores pass through unchanged. Each row's incoming raw score is captured
-// into GroupResult.PreNormalisationScores before the overwrite
-// (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
+// into GroupResult.PreNormalisationScores before the overwrite, and the
+// per-flight ScoreNormalised contributions are carried into
+// GroupResult.NormalisedTermScores.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.Competitions;
@@ -22,9 +22,10 @@ public static class NormalisationEngine
     /// <summary>
     /// Normalise a group's task results. If the task has no Normalisation,
     /// raw scores pass through unchanged. NoResult entries are excluded
-    /// from winner finding. Populates PreNormalisationScores with each
-    /// row's incoming raw score
-    /// (kanban/completed/pre-normalisation-score-view-field.md#WI-1).
+    /// from winner finding. Populates <see cref="GroupResult.PreNormalisationScores"/>
+    /// with each row's incoming raw score and
+    /// <see cref="GroupResult.NormalisedTermScores"/> with the per-flight
+    /// ScoreNormalised contributions the engine folded in.
     /// </summary>
     /// <param name="groupRef">Which group (informational — not used in computation).</param>
     /// <param name="taskResults">CompetitorRef → TaskResult.</param>
@@ -70,12 +71,18 @@ public static class NormalisationEngine
                 kv => kv.Key,
                 kv => kv.Value.RawScore);
 
+            // No terms are evaluated in the pass-through branch, so every row
+            // carries an empty per-flight carrier.
+            var noTermScores = taskResults.ToImmutableDictionary(
+                kv => kv.Key,
+                _ => ImmutableArray<ImmutableArray<TermContribution>>.Empty);
+
             return new GroupResult(
                 Results: passThrough,
                 WinnerRef: null,
                 ValidCount: validCount,
                 PreNormalisationScores: preScores,
-                NormalisedTermScores: [],
+                NormalisedTermScores: noTermScores,
                 IsAnnulled: isAnnulled
             );
         }
@@ -114,6 +121,8 @@ public static class NormalisationEngine
 
         // 5. Compute normalised scores and add ScoreNormalised terms.
         var resultBuilder = ImmutableDictionary.CreateBuilder<string, TaskResult>();
+        var normalisedTermBuilder =
+            ImmutableDictionary.CreateBuilder<string, ImmutableArray<ImmutableArray<TermContribution>>>();
 
         foreach (var (competitorRef, taskResult) in taskResults)
         {
@@ -121,6 +130,7 @@ public static class NormalisationEngine
             {
                 // NoResult or no valid winner → score 0.
                 resultBuilder[competitorRef] = taskResult with { RawScore = 0m };
+                normalisedTermBuilder[competitorRef] = [];
                 continue;
             }
 
@@ -140,6 +150,7 @@ public static class NormalisationEngine
             if (norm.Direction == NormalisationDirection.LowerIsBetter && raw == 0m)
             {
                 resultBuilder[competitorRef] = taskResult with { RawScore = 0m };
+                normalisedTermBuilder[competitorRef] = [];
                 continue;
             }
 
@@ -159,21 +170,30 @@ public static class NormalisationEngine
                 normalised = RoundingSupport.ApplyRounding(normalised, norm.Round);
 
             // 7. Add normalised terms (evaluated per selected flight).
+            ImmutableArray<ImmutableArray<TermContribution>> perFlightTerms = [];
             if (!task.ScoreNormalised.IsDefaultOrEmpty
                 && taskResult.Selection is not null)
             {
                 var metricUnits = UnitsOf(task);
+                var flights = ImmutableArray.CreateBuilder<ImmutableArray<TermContribution>>(
+                    taskResult.Selection.Flights.Length);
                 foreach (var flight in taskResult.Selection.Flights)
                 {
+                    var contributions = ImmutableArray.CreateBuilder<TermContribution>(
+                        task.ScoreNormalised.Length);
                     foreach (var term in task.ScoreNormalised)
                     {
                         var contrib = FlightInterpreter.EvaluateTerm(
                             term, flight.Metrics,
                             flight.Result.Measurements.Instruments, declaredInstruments, metricUnits);
                         normalised += contrib.Points;
+                        contributions.Add(contrib);
                     }
+                    flights.Add(contributions.MoveToImmutable());
                 }
+                perFlightTerms = flights.MoveToImmutable();
             }
+            normalisedTermBuilder[competitorRef] = perFlightTerms;
 
             // 8. Round again after adding normalised terms (if Round is set).
             if (norm.Round is not null)
@@ -196,7 +216,7 @@ public static class NormalisationEngine
             WinnerRef: winnerRef,
             ValidCount: validCount,
             PreNormalisationScores: preNormalisationScores,
-            NormalisedTermScores: [],
+            NormalisedTermScores: normalisedTermBuilder.ToImmutable(),
             IsAnnulled: isAnnulled
         );
     }

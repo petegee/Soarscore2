@@ -37,10 +37,12 @@ public sealed record ResolvedMeasurements(
 
 /// <summary>
 /// Per-term contribution: metric consumed (always the uncapped raw value, so
-/// WI-4 can sum them for CapScope.PerTask) and points contributed.
+/// a per-task cap can sum them) and points contributed.
 /// </summary>
 public sealed record TermContribution(
-    decimal MetricConsumed,   // the metric value this term read (0 for Constant/Conditional)
+    // The metric value this term read: a constant reads none and reports 0,
+    // while a conditional reports its taken branch's.
+    decimal MetricConsumed,
     decimal Points            // the points this term contributed
 );
 
@@ -122,15 +124,14 @@ public sealed record TaskResult(
     // (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2,
     // D-B2). RankingEngine excludes flagged competitors from placings.
     bool Disqualified = false,
-    // The pending flights' awaited-metric diagnostics
-    // (kanban/completed/metric-absence-semantics.md WI-1): carried on the
-    // task result so read models can surface "awaiting capture" without
-    // re-deriving it. NoResult and Valid TaskResults may both carry it — an
-    // entry whose every flight is pending yields NoResult arithmetically but
-    // keeps the diagnostics, so reporting distinguishes "awaiting capture"
-    // from a genuine no-result. default IS the empty array for a
-    // ImmutableArray (IsEmpty is true) — `[]` is not a compile-time
-    // parameter default.
+    // The pending flights' awaited-metric diagnostics: carried on the task
+    // result so read models can surface "awaiting capture" without re-deriving
+    // it. NoResult and Valid TaskResults may both carry it — an entry whose
+    // every flight is pending yields NoResult arithmetically but keeps the
+    // diagnostics, so reporting distinguishes "awaiting capture" from a
+    // genuine no-result. `default` behaves as empty only through
+    // IsDefaultOrEmpty — IsEmpty throws on it on this runtime — and `[]` is
+    // not a compile-time parameter default.
     ImmutableArray<PendingFlightDiagnostic> AwaitingCapture = default
 );
 
