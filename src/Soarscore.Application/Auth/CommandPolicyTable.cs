@@ -147,6 +147,7 @@ public static class CommandPolicyTable
         [typeof(FindMyPilotGroups)] = new AuthenticatedPolicy(),
         [typeof(GetPilotGroup)] = new AuthenticatedPolicy(),
         [typeof(GetPendingTieBreaks)] = new AuthenticatedPolicy(),
+        [typeof(GetCompetitionProgress)] = new AuthenticatedPolicy(),
         [typeof(ScoreCompetition)] = new AuthenticatedPolicy(),
         [typeof(ScoreTeamStandings)] = new AuthenticatedPolicy(),
         [typeof(ScoreTaskRound)] = new AuthenticatedPolicy(),

@@ -120,6 +120,7 @@ public static class DocumentedPolicyTable
         [typeof(FindMyPilotGroups)] = "A",
         [typeof(GetPilotGroup)] = "A",
         [typeof(GetPendingTieBreaks)] = "A",
+        [typeof(GetCompetitionProgress)] = "A",
         [typeof(ScoreCompetition)] = "A",
         [typeof(ScoreTeamStandings)] = "A",
         [typeof(ScoreTaskRound)] = "A",

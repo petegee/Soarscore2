@@ -277,6 +277,12 @@ public static class ScoringService
         // figure and aggregate penalties deduct once from the final score.
         var bestDroppedScores = new Dictionary<string, decimal>();
 
+        // Per-competitor cumulative totals through each drawn round, built as
+        // the walk visits phases in order: a round's figure is every earlier
+        // phase's full aggregate plus this phase's aggregate over the rounds up
+        // to that round, with the drop policy applied to that prefix.
+        var roundTotalsByCompetitor = new Dictionary<string, List<RoundTotal>>();
+
         // Entry-scoped Disqualify flags (WI-2, D-B2): competitorRef → set when
         // any of their TaskResults anywhere in the walk came back flagged from
         // the raw-stage engine. OR-accumulated across the whole walk, all
@@ -630,8 +636,28 @@ public static class ScoringService
 
                 var phaseScores = Aggregate(competitorRef, phaseDefinition, rounds, allScores);
 
+                // Every phase walked before this one, so a round's running
+                // total carries them in full while this phase's own rounds are
+                // counted only up to that round.
+                var priorPhases = totalsByCompetitor.GetValueOrDefault(competitorRef);
+
+                if (!roundTotalsByCompetitor.TryGetValue(competitorRef, out var roundTotals))
+                {
+                    roundTotals = [];
+                    roundTotalsByCompetitor[competitorRef] = roundTotals;
+                }
+
+                foreach (var roundOrdinal in phase.Rounds.Select(r => r.Ordinal).Distinct().Order())
+                {
+                    var prefix = rounds.Where(r => r.RoundOrdinal <= roundOrdinal).ToImmutableArray();
+                    roundTotals.Add(new RoundTotal(
+                        phase.Ordinal,
+                        roundOrdinal,
+                        priorPhases + Aggregate(competitorRef, phaseDefinition, prefix, allScores).Aggregate));
+                }
+
                 totalsByCompetitor[competitorRef] =
-                    totalsByCompetitor.GetValueOrDefault(competitorRef) + phaseScores.Aggregate;
+                    priorPhases + phaseScores.Aggregate;
                 preDropTotals[competitorRef] =
                     preDropTotals.GetValueOrDefault(competitorRef) + phaseScores.PreDropAggregate;
                 bestDroppedScores[competitorRef] =
@@ -640,6 +666,7 @@ public static class ScoringService
         }
 
         var finalScores = ImmutableArray.CreateBuilder<FinalCompetitorScore>(totalsByCompetitor.Count);
+        var roundTotalsBuilder = ImmutableDictionary.CreateBuilder<string, ImmutableArray<RoundTotal>>();
 
         foreach (var (competitorRef, totalScore) in totalsByCompetitor)
         {
@@ -672,6 +699,16 @@ public static class ScoringService
             var finalScore = floorAtZero && net <= 0m ? 0m : net;
             var preNet = preDropTotals.GetValueOrDefault(competitorRef) - deduction;
             var finalPreDropScore = floorAtZero && preNet <= 0m ? 0m : preNet;
+
+            // Each round's running total carries the same aggregate deduction
+            // as the final score, floored alike, so the last drawn round equals
+            // the final score exactly.
+            roundTotalsBuilder[competitorRef] =
+                [.. roundTotalsByCompetitor.GetValueOrDefault(competitorRef, []).Select(total =>
+                {
+                    var netAtRound = total.Score - deduction;
+                    return total with { Score = floorAtZero && netAtRound <= 0m ? 0m : netAtRound };
+                })];
 
             finalScores.Add(new FinalCompetitorScore(
                 CompetitorRef: competitorRef,
@@ -711,12 +748,14 @@ public static class ScoringService
                     p => p.CompetitorRef.ToString(),
                     p => p.PlaceInGroup)))
             .ToImmutableArray();
+        var ranked = Rank(finalScores.ToImmutable(), classDef.FinalRanking, promotion,
+            new TieBreakContext(
+                classDef.Phases[0].TieBreaks,
+                [],
+                resolvedOutcomes));
+
         return Result<CompetitionResult>.Success(
-            Rank(finalScores.ToImmutable(), classDef.FinalRanking, promotion,
-                new TieBreakContext(
-                    classDef.Phases[0].TieBreaks,
-                    [],
-                    resolvedOutcomes)));
+            ranked with { RoundTotals = roundTotalsBuilder.ToImmutable() });
     }
 
     // ---------------------------------------------------- D7 bookkeeping

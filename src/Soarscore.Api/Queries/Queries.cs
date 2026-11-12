@@ -55,6 +55,7 @@ internal static class QueryEndpoints
 
         app.MapQuery<ScoreTaskRound, IReadOnlyList<GroupScoreView>>("/task-round-result");
         app.MapQuery<ScoreCompetition, CompetitionScoreView>("/competition-result");
+        app.MapQuery<GetCompetitionProgress, CompetitionProgressView>("/competition-progress");
         app.MapQuery<GetPendingTieBreaks, PendingTieBreaksView>("/competition-pending-tie-breaks");
 
         app.MapQuery<GetTeamRosters, TeamRostersView>("/competition-teams");

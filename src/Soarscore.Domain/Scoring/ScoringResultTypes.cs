@@ -277,12 +277,32 @@ public sealed record PendingTieBreak(
     ImmutableArray<string> CompetitorRefs,
     TieBreakDirective Directive);
 
+/// <summary>
+/// One competitor's cumulative total through one drawn round of a phase — the
+/// running total a results view shows after that round. The highest drawn
+/// round's figure equals the competitor's final total.
+/// </summary>
+public sealed record RoundTotal(
+    int PhaseOrdinal,
+    int RoundOrdinal,
+    decimal Score
+);
+
 /// <summary>The final competition result.</summary>
 public sealed record CompetitionResult(
     ImmutableDictionary<string, FinalCompetitorScore> Scores,
     ImmutableDictionary<string, int> Placings
 )
 {
+    /// <summary>
+    /// Per-competitor cumulative totals through each drawn round, keyed by the
+    /// competitor ref and ordered by phase then round. Populated by the
+    /// competition walk; empty for results assembled without a walk (a
+    /// ranking-only caller).
+    /// </summary>
+    public ImmutableDictionary<string, ImmutableArray<RoundTotal>> RoundTotals { get; init; } =
+        ImmutableDictionary<string, ImmutableArray<RoundTotal>>.Empty;
+
     /// <summary>
     /// One per tie group whose next unevaluated rung is operational or
     /// UndefinedRequiresRuling (D5) — empty for the display ladder, for

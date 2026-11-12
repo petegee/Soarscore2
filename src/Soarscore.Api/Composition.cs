@@ -208,6 +208,7 @@ internal static class Composition
         builder.Services.AddScoped<IQueryHandler<ScoreTaskRound, IReadOnlyList<GroupScoreView>>, ScoreTaskRoundHandler>();
         builder.Services.AddScoped<IQueryHandler<ScoreCompetition, CompetitionScoreView>, ScoreCompetitionHandler>();
         builder.Services.AddScoped<IQueryHandler<GetPendingTieBreaks, PendingTieBreaksView>, GetPendingTieBreaksHandler>();
+        builder.Services.AddScoped<IQueryHandler<GetCompetitionProgress, CompetitionProgressView>, GetCompetitionProgressHandler>();
 
         // authentication-and-authorisation.md WI-9 step 6: the mode-dispatched
         // registrations. D1/D8 make enforcement opt-in per composition — under
