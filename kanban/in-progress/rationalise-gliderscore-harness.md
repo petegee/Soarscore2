@@ -1,5 +1,7 @@
 # Story — Rationalise the GliderScore replay harness
 
+**Started:** 2026-11-16
+
 **Raised:** 2026-11-16 (owner review of how the GliderScore corpus proves the
 engine; the duplication between test approaches made it hard to follow)
 
