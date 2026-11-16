@@ -120,12 +120,11 @@ list reconciled with WI-8.
   - INV-1 An undersized F3B group never refuses: for any eligible field of 2 to 65
     and any round count, drawing F3B succeeds, and each task-round whose resolved
     minimum exceeds the field carries exactly one `fieldTooSmall` warning naming
-    that task-round.
+    that task-round; and with no requested size, a task-round whose minimum the
+    field meets carries no `fieldTooSmall` warning.
   - INV-1b A requested F3B group size of 2 or more but below that task's minimum
     draws, with exactly one `groupBelowClassMinimum` warning per affected
-    task-round and none for tasks whose requested size meets the minimum. Converse
-    of INV-1: a task-round whose minimum the field meets carries no `fieldTooSmall`
-    warning. Example: 10 pilots, CD asks Duration groups of 3: each round draws
+    task-round and none for tasks whose requested size meets the minimum.  Example: 10 pilots, CD asks Duration groups of 3: each round draws
     3 + 3 + 4; two warnings over two rounds; Distance and Speed silent.
   - INV-2 A prescribed F3B group below its task's minimum but of two or more
     pilots is accepted with exactly one `groupBelowClassMinimum` warning per such
@@ -175,8 +174,8 @@ list reconciled with WI-8.
   `InfractionType` named as F3F names it (`safetyAreaObjectContact`), effect
   `DeductPoints 300`, once per attempt, comment `F3B.1.10 b` in words. It joins the
   `contact` exclusion group with the person contact.
-- **WI-3** Add the remaining F3B infractions, named: `lostPart` -100 (name as in
-  F3J/F3K), `outsideControl` (Disqualify), `turnaroundTornOut` -1000,
+- **WI-3** Add the remaining F3B infractions, named: `lostPart` -100 (the word F5L and
+  the F5K NDC seed use for the lost-part flag), `outsideControl` (Disqualify), `turnaroundTornOut` -1000,
   `winchTornOut` -1000 and `safetyAreaPersonContact` -1000 (name as in F3F) in the
   `contact` exclusion group with the object contact. Each
   carries its rule ref in words.
@@ -186,7 +185,7 @@ list reconciled with WI-8.
 - **WI-5** Change the tests that pin the old behaviour, deliberately (below). For
   "Shall still refuses" coverage, use `SeedF3K` or a `WithTaskGroup`-doctored F3B
   `Shall` group, not the F3B seed.
-- **WI-6** Add the new tests of the Test plan (INV-1 to INV-7, scenarios above),
+- **WI-6** Add the new tests of the Test plan (INV-1, INV-1b and INV-2 to INV-8, scenarios above),
   with a property over field size for INV-1.
 - **WI-7** `kanban/deferred-decisions.md`, entry "How SHOULD-level breaches surface
   as warnings" (the Draw section): replace "shall-hard unchanged: F3K 5, F3B 5/3/8,
