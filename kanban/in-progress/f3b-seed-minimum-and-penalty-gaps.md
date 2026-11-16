@@ -30,7 +30,8 @@ The **Organiser** and **Contest Director** (`docs/users.md`) run F3B events of 6
 19 pilots (the NZ master holds 36 F3B competitions, 26 flown). Worked example: a
 10-pilot club F3B day flies Duration groups of 3 and 4. Today the seed refuses to
 schedule them; after this story the CD gets the draw and a recorded warning on each
-undersized group. And a CD who must apply the contact penalty has no infraction to
+affected task-round (a requested size of 3 gives one Duration warning per round, not
+one per group). And a CD who must apply the contact penalty has no infraction to
 record. Both also block honest parallel runs of those competitions.
 
 ## Decisions (owner, 2026-11-16)
@@ -51,18 +52,27 @@ deliberately.
    marking records NZ club practice, not the rule.
 2. **Add the missing contact infraction** (owner Decision 4 in the same story) so
    comp 3's Duration -300 maps: contact with an object in the safety area, -300
-   (`F3B.1.10 b`). It is class data only (no new concept; NFR-2 additive).
+   (`F3B.1.10 b`). It is class data only (no new concept; NFR-2 additive). Widened
+   by Decision 4 below.
 3. **The Task C "eight competitors or all competitors" wording needs no new
    expression.** With a warning instead of a refusal, a field smaller than 8 flies
    one Speed group with a warning (`docs/high-level-architecture.md` already makes
    "a field smaller than `minPerGroup` flies as one group" a core-owned rule).
 
-3. **Add all six missing F3B penalties** (owner, 2026-11-16, option A): lost part
+4. **Add all six missing F3B penalties** (owner, 2026-11-16, option A — decided, not
+   open; the person-contact cases are plain requirements): lost part
    -100 (`F3B.1.7 b`), disqualification for outside control (`F3B.1.7 c`), pulley or
    turnaround torn out -1000 (`F3B.1.7 e`), winch torn out or parts separated -1000
    (`F3B.1.7 f`), object contact -300 and person contact -1000 (`F3B.1.10 b`, one
    exclusion group: maximum one penalty for one attempt). Wider than Decision 2's
    wording, approved explicitly. F3F already encodes the contact pair.
+
+## Corrections (2026-11-17, plan audit, owner-approved)
+
+Decisions renumbered (option A is decided); the six new infractions named and
+pinned by INV-8; INV-1b added for the requested-size path (one warning per
+task-round); the prescribe example uses Speed groups of 4 and 8; the changed-files
+list reconciled with WI-8.
 
 ## Premises verified (2026-11-16, against the tree)
 
@@ -111,6 +121,12 @@ deliberately.
     and any round count, drawing F3B succeeds, and each task-round whose resolved
     minimum exceeds the field carries exactly one `fieldTooSmall` warning naming
     that task-round.
+  - INV-1b A requested F3B group size of 2 or more but below that task's minimum
+    draws, with exactly one `groupBelowClassMinimum` warning per affected
+    task-round and none for tasks whose requested size meets the minimum. Converse
+    of INV-1: a task-round whose minimum the field meets carries no `fieldTooSmall`
+    warning. Example: 10 pilots, CD asks Duration groups of 3: each round draws
+    3 + 3 + 4; two warnings over two rounds; Distance and Speed silent.
   - INV-2 A prescribed F3B group below its task's minimum but of two or more
     pilots is accepted with exactly one `groupBelowClassMinimum` warning per such
     group; a group at or above the minimum adds none; the warnings are retained on
@@ -125,20 +141,27 @@ deliberately.
     per task as before (guarded by the seed drift check plus a diff limited to
     `20-f3b.json`).
   - INV-6 One contact penalty per attempt: an object contact recorded any number
-    of times on one flight deducts 300 once. Under option A, an object contact and a
+    of times on one flight deducts 300 once. An object contact and a
     person contact on one flight deduct 1000 in total (the larger wins), and a
     contact together with a safety-plane crossing on one flight both apply.
+  - INV-8 The F3B penalty list is exactly the eight rows of the `docs/rules/f3b.md`
+    penalty schedule, with their effects and amounts (`lostPart` -100,
+    `outsideControl` disqualify, `turnaroundTornOut` -1000, `winchTornOut` -1000,
+    `safetyAreaObjectContact` -300, `safetyAreaPersonContact` -1000,
+    `safetyPlaneCrossing` -300, `nonConformingWinch` zero flight and -1000). Only
+    the two contact infractions share the `contact` exclusion group.
   - INV-7 The existing infractions are unchanged: `safetyPlaneCrossing` -300 and
     `nonConformingWinch` zero flight plus -1000 keep their effects.
 - **Scenarios** (by feature file under `tests/Soarscore.Acceptance.Tests/Features/`):
   - `PerTaskGroupSizes.feature`: "A six-pilot F3B day draws Speed as one group with a
-    warning"; "The CD draws F3B Duration in groups of three and the draw carries a
-    warning for each".
-  - `PrescribingADraw.feature`: "An F3B Speed group of five prescribes with a
+    warning"; "The CD draws F3B Duration in groups of three and the draw carries one
+    Duration warning per round".
+  - `PrescribingADraw.feature`: "An F3B Speed group of four prescribes with a
     warning, retained on the phase"; "A single-pilot F3B group is still refused".
   - `PenaltiesPerAttempt.feature`: "An object contact on a Duration flight deducts
-    300 once however many contacts are recorded"; under option A, "A person contact
-    and an object contact on one flight deduct only 1000".
+    300 once however many contacts are recorded"; "A person contact and an object
+    contact on one flight deduct only 1000"; "A winch torn out takes 1000 off the
+    total"; "Outside control disqualifies the pilot".
 
 ## Work items
 
@@ -150,11 +173,12 @@ deliberately.
   (AGENTS.md "Code comments").
 - **WI-2** Add the object-contact infraction to `Penalties` in `SeedF3B.cs`:
   `InfractionType` named as F3F names it (`safetyAreaObjectContact`), effect
-  `DeductPoints 300`, once per attempt, comment `F3B.1.10 b` in words. (Under option A
-  it joins the `contact` exclusion group with the person contact.)
-- **WI-3** Add the remaining F3B infractions:
-  lost part -100, disqualification, pulley -1000, winch torn out -1000 and person
-  contact -1000 in the `contact` exclusion group with the object contact. Each
+  `DeductPoints 300`, once per attempt, comment `F3B.1.10 b` in words. It joins the
+  `contact` exclusion group with the person contact.
+- **WI-3** Add the remaining F3B infractions, named: `lostPart` -100 (name as in
+  F3J/F3K), `outsideControl` (Disqualify), `turnaroundTornOut` -1000,
+  `winchTornOut` -1000 and `safetyAreaPersonContact` -1000 (name as in F3F) in the
+  `contact` exclusion group with the object contact. Each
   carries its rule ref in words.
 - **WI-4** Regenerate `tools/Soarscore.SeedData/json/20-f3b.json` with
   `dotnet run --project tools/Soarscore.SeedData` and commit the result (CI's drift
@@ -185,11 +209,11 @@ deliberately.
 | `Soarscore.Domain.Tests/PrescribeDrawDecideTests.cs` `..._undersized_group_in_one_task_round_fails_naming_that_task_round` (~:290) and `ResolveSchedule_for_a_multi_task_prescription_names_the_task_round_under_the_prescribeDraw_prefix` (~:340) | both expect refusal on F3B Speed; now a warning |
 | `PerTaskGroupSizesDecideTests.Should_breach_on_one_task_round_warns_through_with_unchanged_codes` (~:136) and `PhaseDrawnDecideTests` `..._warns_through_a_should_minimum_on_one_task_round_only` (~:130) | still pass (they override groups with `WithTaskGroup`), but their comments say A and C are shall/silent; re-read and fix the wording, and re-assert that the other task-rounds are silent |
 
-Verified as not needing a change (they use F3K, F3J, F5J or doctored data):
+`MultiTaskDrawEventStoreTests` changes only its comment (WI-8). Verified as not
+needing a change (they use F3K, F3J, F5J or doctored data):
 `ShouldMinimaWarn*Tests`, `GroupConstraintHardnessTests`, `BackToBackWarnTests`,
 `PrescribingADraw.feature` (shall scenario uses F3K), `DrawPhaseHandlerTests`
-(12 pilots, within minimums), `MultiTaskDrawEventStoreTests`,
-`MultiTaskDrawPropertyTests`, `MultiTaskRoundDecideTests` and
+(12 pilots, within minimums), `MultiTaskDrawPropertyTests`, `MultiTaskRoundDecideTests` and
 `ScoringCorpusPropertyTests` (field of 12-20, no warning assertions; corpus guard
 stays 17). `ClassCorpusSeederTests` reads the JSON but pins no F3B penalty or
 minimum count. `RecordCompetitionPenaltyDecideTests` and
@@ -205,18 +229,21 @@ committed copy CI keeps in step.
 - `GET /competition` after a `draw-phase` for an F3B competition of 6 pilots returns
   a drawn phase with one Speed group of 6 and a `fieldTooSmall` warning naming that
   task-round; nothing is refused.
-- `prescribe-draw` for 12 F3B pilots with a Speed group of 5 and 7 is accepted, the
-  response carries a `groupBelowClassMinimum` advisory, and the phase retains it.
+- `prescribe-draw` for 12 F3B pilots with Speed groups of 4 and 8 is accepted, the
+  response carries exactly one `groupBelowClassMinimum` advisory (naming group 1, 4
+  pilots), and the phase retains it.
 - `prescribe-draw` with a group of one pilot in any F3B task is refused with
   `prescribeDraw.groupTooSmall`.
 - F3K's refusal for a group below 5 and F3F's below 10 are unchanged (existing tests
   green).
 - Recording an object-contact infraction on a Duration flight deducts exactly 300
   from the competition total; recording it twice on one flight still deducts 300;
-  `safetyPlaneCrossing` and `nonConformingWinch` are unchanged. (Option A: person
-  contact deducts 1000; object plus person deducts 1000.)
-- `git diff` shows changes only in `SeedF3B.cs`, `20-f3b.json`, the tests above and
-  the deferred-decisions entry; `dotnet run --project tools/Soarscore.SeedData`
+  `safetyPlaneCrossing` and `nonConformingWinch` are unchanged. Person contact
+  deducts 1000; object plus person deducts 1000. Recording `winchTornOut` on pilot
+  37's round-2 Distance flight takes 1000 off his total; recording `outsideControl`
+  disqualifies him.
+- `git diff` shows changes only in `SeedF3B.cs`, `20-f3b.json`, test projects
+  (including feature and step files) and `kanban/deferred-decisions.md`; `dotnet run --project tools/Soarscore.SeedData`
   leaves no drift; no change under `docs/` or `src/`.
 - The deferred-decisions entry no longer lists F3B 5/3/8 as shall-hard and says the
   marking records NZ club practice, not the rule.
