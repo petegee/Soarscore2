@@ -124,8 +124,8 @@ list reconciled with WI-8.
     field meets carries no `fieldTooSmall` warning.
   - INV-1b A requested F3B group size of 2 or more but below that task's minimum
     draws, with exactly one `groupBelowClassMinimum` warning per affected
-    task-round and none for tasks whose requested size meets the minimum.  Example: 10 pilots, CD asks Duration groups of 3: each round draws
-    3 + 3 + 4; two warnings over two rounds; Distance and Speed silent.
+    task-round and none for tasks whose requested size meets the minimum. Example: 10 pilots, CD asks Duration groups of 3: each round
+    draws 3 + 3 + 4; two warnings over two rounds; Distance and Speed silent.
   - INV-2 A prescribed F3B group below its task's minimum but of two or more
     pilots is accepted with exactly one `groupBelowClassMinimum` warning per such
     group; a group at or above the minimum adds none; the warnings are retained on
