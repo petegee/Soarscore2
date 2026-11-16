@@ -321,13 +321,15 @@ land only after human triage):
   none (rule `F3B.2.8` in words: "lowest partial of each task omitted when more than
   five rounds are flown");
 - the normalised rounding grid: GliderScore rounds comp 3's Duration and Distance to
-  1 decimal half-up and Speed to 2 (for example 17/32 -> 531.3; Speed 623.56); comps
+  1 decimal half-up and normalised Speed to 2 (for example 17/32 -> 531.3; Speed
+  623.56); comps
   173 and 134 show 2 decimals on Distance (for example 714.29) while the seed applies
   none (`F3B.2.6` states no precision), a structured cell block like the F5J pairs';
   the final ranking grain may or may not shift;
-- comp 3 Speed raw: GliderScore's mean of two timers is captured as the single course
-  time (stub Decision 1), so the raw matches by construction and any difference is
-  a defect, not a ledger entry;
+- comp 3 Speed raw: GliderScore's stored raw (98 of 123 two-timer rows the unrounded
+  mean, 22 rounded to 2 places, 3 matching no mean) is captured as the single course
+  time (multi-task story Decision 1), so the raw matches by construction and any
+  difference is a defect, not a ledger entry;
 - the in-place round 2 Distance re-flight: none expected (INV-14), unless
   GliderScore's totals took the original row for pilot 12.
 
@@ -356,8 +358,8 @@ the two NZ fixtures are provisional.
   `ledgerSize` pin), triage every difference (importer bug, engine defect, or
   intentional divergence), write `divergences.json`; fix or file the first two.
 - **WI-4 Parallel run, `f3b-international`.** Registry `parallel-run` mode, `expect`
-  per grain, the replay bindings (`minNewGroup` has no default and is bound from the
-  comp's smallest re-flight group; `minRounds` takes its default), the penalty
+  per grain, the replay bindings (`minNewGroup` is bound by the driver to a fixed 1,
+  which is fine for the four-pilot re-flight group; `minRounds` takes its default), the penalty
   mapping (Decision 4), the pair's `parallel-run/20-f3b.json` ledger with each
   entry citing its rule in words, `ledgerSize` pin, `seedPairing` status `done`.
 - **WI-5 NZ fixtures: comps 173 and 134, parity and parallel run.** Curate each as in
