@@ -1,5 +1,7 @@
 # Story — Close two F3B seed gaps found by replaying real F3B competitions
 
+**Started:** 2026-11-17
+
 **Raised:** 2026-11-16 (found while refining
 `kanban/backlog/f3b-nz-parallel-run-fixtures.md`; not fixed there, per house rule 6)
 **Refined:** 2026-11-16 (product-owner; premises re-verified against the tree, see
