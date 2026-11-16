@@ -117,15 +117,15 @@ list reconciled with WI-8.
 ## Test plan
 
 - **Invariants:**
-  - INV-1 An undersized F3B group never refuses: for any eligible field of 2 to 65
-    and any round count, drawing F3B succeeds, and each task-round whose resolved
-    minimum exceeds the field carries exactly one `fieldTooSmall` warning naming
-    that task-round; and with no requested size, a task-round whose minimum the
-    field meets carries no `fieldTooSmall` warning.
+  - INV-1 An undersized F3B group never refuses: for any eligible field of 2 to 65,
+    any round count and no requested group size, drawing F3B succeeds; each
+    task-round whose resolved minimum exceeds the field carries exactly one
+    `fieldTooSmall` warning naming that task-round, and a task-round whose minimum
+    the field meets carries none.
   - INV-1b A requested F3B group size of 2 or more but below that task's minimum
     draws, with exactly one `groupBelowClassMinimum` warning per affected
-    task-round and none for tasks whose requested size meets the minimum. Example: 10 pilots, CD asks Duration groups of 3: each round
-    draws 3 + 3 + 4; two warnings over two rounds; Distance and Speed silent.
+    task-round and none for tasks whose requested size meets the minimum. Example: 10 pilots, CD asks Duration groups of 3: each
+    round draws 3 + 3 + 4; two warnings over two rounds; Distance and Speed silent.
   - INV-2 A prescribed F3B group below its task's minimum but of two or more
     pilots is accepted with exactly one `groupBelowClassMinimum` warning per such
     group; a group at or above the minimum adds none; the warnings are retained on
@@ -143,14 +143,14 @@ list reconciled with WI-8.
     of times on one flight deducts 300 once. An object contact and a
     person contact on one flight deduct 1000 in total (the larger wins), and a
     contact together with a safety-plane crossing on one flight both apply.
+  - INV-7 The existing infractions are unchanged: `safetyPlaneCrossing` -300 and
+    `nonConformingWinch` zero flight plus -1000 keep their effects.
   - INV-8 The F3B penalty list is exactly the eight rows of the `docs/rules/f3b.md`
     penalty schedule, with their effects and amounts (`lostPart` -100,
     `outsideControl` disqualify, `turnaroundTornOut` -1000, `winchTornOut` -1000,
     `safetyAreaObjectContact` -300, `safetyAreaPersonContact` -1000,
     `safetyPlaneCrossing` -300, `nonConformingWinch` zero flight and -1000). Only
     the two contact infractions share the `contact` exclusion group.
-  - INV-7 The existing infractions are unchanged: `safetyPlaneCrossing` -300 and
-    `nonConformingWinch` zero flight plus -1000 keep their effects.
 - **Scenarios** (by feature file under `tests/Soarscore.Acceptance.Tests/Features/`):
   - `PerTaskGroupSizes.feature`: "A six-pilot F3B day draws Speed as one group with a
     warning"; "The CD draws F3B Duration in groups of three and the draw carries one
