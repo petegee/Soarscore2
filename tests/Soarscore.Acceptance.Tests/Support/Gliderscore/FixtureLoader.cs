@@ -3,9 +3,7 @@
 // corpus stays where it is; the harness resolves the directory from the test
 // assembly's location by walking up, so no build-output depth is hardcoded).
 //
-// GS 04 Step 3 — corpus-registry.json is the authoritative manifest; index.md
-// stays the human-readable manifest and ActiveSlugs cross-checks the two (a
-// drift on either side fails loudly naming the slug).
+// corpus-registry.json is the one manifest of fixtures.
 
 using System.Text.Json;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -22,98 +20,36 @@ public static class FixtureLoader
         PropertyNameCaseInsensitive = true,
     };
 
-    /// <summary>
-    /// Every slug the corpus runs: GS 04 Step 3 — the registry is
-    /// authoritative (its "active" entries, in registry order) and index.md is
-    /// cross-checked against it: a slug the index lists without a registry
-    /// entry, a registry entry without an index bullet, or a status mismatch
-    /// on either side throws naming the slug. When corpus-registry.json is
-    /// absent (a checkout predating the registry) the index governs alone, so
-    /// strict runs stay green there — the same authoritative-with-fallback
-    /// discipline as <see cref="CorpusReplayRegistry"/>.
-    /// </summary>
-    public static IReadOnlyList<string> ActiveSlugs()
-    {
-        var corpus = ResolveCorpusDirectory();
-        var index = IndexSlugs(corpus);
-
-        if (!CorpusReplayRegistry.RegistryGoverns)
-        {
-            return [.. index.Where(s => !s.Skipped).Select(s => s.Slug)];
-        }
-
-        var manifest = CorpusReplayRegistry.ManifestEntries();
-        var manifestBySlug = manifest.ToDictionary(e => e.Slug, StringComparer.Ordinal);
-        var indexBySlug = index.ToDictionary(s => s.Slug, StringComparer.Ordinal);
-
-        foreach (var slug in indexBySlug.Keys.Union(manifestBySlug.Keys).Order(StringComparer.Ordinal))
-        {
-            var inIndex = indexBySlug.TryGetValue(slug, out var indexRow);
-            var inRegistry = manifestBySlug.TryGetValue(slug, out var entry);
-
-            if (!inRegistry)
-            {
-                throw new InvalidOperationException(
-                    $"Fixture '{slug}' is listed in index.md but has no corpus-registry.json entry — "
-                    + "add the entry (status, modes, provenance refs) or drop the bullet.");
-            }
-
-            if (!inIndex)
-            {
-                throw new InvalidOperationException(
-                    $"Fixture '{slug}' has a corpus-registry.json entry but no index.md bullet — "
-                    + "the index stays the human-readable manifest; list it there.");
-            }
-
-            var indexActive = !indexRow!.Skipped;
-            var registryActive = entry!.Status == "active";
-
-            if (indexActive != registryActive)
-            {
-                throw new InvalidOperationException(
-                    $"Fixture '{slug}' status disagrees: index.md says "
-                    + (indexActive ? "active" : "skipped") + " but corpus-registry.json status is "
-                    + $"'{entry.Status}' — the two must agree.");
-            }
-        }
-
-        return [.. manifest.Where(e => e.Status == "active").Select(e => e.Slug)];
-    }
-
-    private sealed record IndexRow(string Slug, bool Skipped);
+    /// <summary>Every slug the corpus runs: the registry's active entries, in registry order.</summary>
+    public static IReadOnlyList<string> ActiveSlugs() =>
+        [.. CorpusReplayRegistry.ManifestEntries().Where(e => e.Status == "active").Select(e => e.Slug)];
 
     /// <summary>
-    /// The index.md tokenisation contract: under the "## Competitions"
-    /// heading each competition is one `- &lt;slug&gt; — &lt;status&gt; — …`
-    /// bullet, and a slug counts as SKIP-LISTED when its line contains
-    /// "skipped" anywhere. Bullets wrap over several lines; continuation
-    /// lines never start with "- " and are ignored. Dashes elsewhere in the
-    /// file (skip rules, diversity notes) are prose, never manifest entries —
-    /// scoping to the Competitions section keeps them out of the corpus.
+    /// The registry/folder completeness violations, one message per slug or
+    /// folder: an active entry without its folder, or a folder holding fixture
+    /// files (scores-raw.json) without an entry. Skipped entries may lack a
+    /// folder; folders without fixture files (extract, sources, webmine) are
+    /// ignored.
     /// </summary>
-    private static List<IndexRow> IndexSlugs(string corpus)
+    public static IReadOnlyList<string> CompletenessViolations(
+        string corpus, IReadOnlyList<CorpusManifestEntry> entries)
     {
-        var lines = File.ReadAllLines(Path.Combine(corpus, "index.md"));
-        var competitions = lines
-            .SkipWhile(line => line.Trim() != "## Competitions")
-            .Skip(1)
-            .TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
-            .ToList();
+        var violations = new List<string>();
+        var registered = entries.Select(e => e.Slug).ToHashSet(StringComparer.Ordinal);
 
-        if (competitions.Count == 0)
-        {
-            throw new InvalidOperationException(
-                $"index.md under {corpus} carries no '## Competitions' section — the manifest contract needs it.");
-        }
+        violations.AddRange(entries
+            .Where(e => e.Status == "active" && !Directory.Exists(Path.Combine(corpus, e.Slug)))
+            .Select(e => $"active registry entry '{e.Slug}' has no fixture folder under {corpus}"));
 
-        return [.. competitions
-            .Where(line => line.StartsWith("- ", StringComparison.Ordinal))
-            .Select(line => line[2..].Split(' ')[0])
-            .Where(slug => !string.IsNullOrWhiteSpace(slug))
-            .Select(slug => new IndexRow(
-                slug,
-                competitions.First(line => line.StartsWith($"- {slug} ", StringComparison.Ordinal))
-                    .Contains("skipped", StringComparison.Ordinal)))];
+        violations.AddRange(Directory.GetDirectories(corpus)
+            .Select(Path.GetFileName)
+            .Where(name => name is not null
+                && !registered.Contains(name)
+                && File.Exists(Path.Combine(corpus, name, "scores-raw.json")))
+            .Order(StringComparer.Ordinal)
+            .Select(name => $"fixture folder '{name}' holds fixture files but has no registry entry"));
+
+        return violations;
     }
 
     public static GliderscoreFixture Load(string slug)
@@ -169,12 +105,7 @@ public static class FixtureLoader
             ExpectedTeams: expectedTeams);
     }
 
-    /// <summary>
-    /// GS 04 Step 2 — the executable-corpus registry file
-    /// (tests/GliderscoreFixtures/corpus-registry.json). Consumed by
-    /// <see cref="CorpusReplayRegistry"/>; since Step 3 it also governs
-    /// <see cref="ActiveSlugs"/> (index.md is cross-checked, not read alone).
-    /// </summary>
+    /// <summary>The registry file, tests/GliderscoreFixtures/corpus-registry.json.</summary>
     public static string CorpusRegistryPath() =>
         Path.Combine(ResolveCorpusDirectory(), "corpus-registry.json");
 

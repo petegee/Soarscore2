@@ -11,7 +11,7 @@
 // shared store never collides (mirror ReplayDriver.cs:387-418).
 //
 // One instance per scenario (Reqnroll's default binding lifetime), so the
-// fields below are scenario-scoped — the same discipline as ReplaySteps.cs.
+// fields below are scenario-scoped — the same discipline as the replay tests.
 
 using System.Globalization;
 using System.Text.Json;
@@ -45,8 +45,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [GeneratedRegex(@"^(\d+):(\d{1,2})$")]
     private static partial Regex MmssPattern();
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — the citation
-    // discipline ReplaySteps.enforces over the committed ledger (D6).
+    // The citation tokens a ledgered reason must carry; the same rule
+    // ReplayVerdict enforces over the committed ledger.
     [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b")]
     private static partial Regex TriageCitationPattern();
 
@@ -1042,10 +1042,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [Then("^the three-grain oracle comparison over the same competition still runs exact$")]
     public async Task ThenTheThreeGrainOracleComparisonOverTheSameCompetitionStillRunsExact()
     {
-        // Story decision 6, belt and braces: the literal placings sit BESIDE
-        // the JSON harness's machinery, which stays the referee — the same
-        // three-grain exact comparison the ReplayingAGliderscoreFixture
-        // scenarios run, over the competition this scenario drove by hand.
+        // The hand-driven placings sit beside the JSON harness, which stays
+        // the referee: the same three-grain comparison the registry-driven
+        // replay runs, over this scenario's competition.
         var report = await Comparator.CompareAsync(
             this.fixture, this.outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 

@@ -1,9 +1,10 @@
 @gliderscore
 Feature: Recording a GliderScore fixture as a literal record
   A second kind of GliderScore replay: the competition itself is visible in the
-  feature file, beside the registry-driven replay of every fixture. One "<pilot> enters his scores" block per pilot carries the
-  whole draw — real flights as Time/Landing rows, unflown slots as explicit
-  "no flight" markers — hand-authored, and the scenario closes with
+  feature file, beside the registry-driven replay of every fixture. One
+  "<pilot> enters his scores" block per pilot carries the whole draw — real
+  flights as Time/Landing rows, unflown slots as explicit "no flight"
+  markers — hand-authored, and the scenario closes with
   completion/finalise steps and a literal placings table in GliderScore's own
   notation ("=n" tie strings). Blocks are ordered by final placing, winner
   first; entering out of draw order, across all rounds before any round

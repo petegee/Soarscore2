@@ -177,8 +177,8 @@ self-tests (11 parity + 5 parallel-run = the registry's 16 modes).
   `the fixture ledger records exactly N accepted divergences` and
   `the fixture carries no ledgered divergences` steps.
 - **WI-4 Registry-driven replay** (decision 2). One xunit theory over
-  registry entries × modes, trait `Category=gliderscore`, display name
-  `<slug> / <mode>[ / <seed>]`, running the grains the registry lists plus the
+  registry entries × modes, trait `Category=gliderscore`, display names
+  starting `<slug> / <mode>[ / <seed>]` followed by xunit's argument list, running the grains the registry lists plus the
   complete-result and conservation checks parity runs today. Per-pair
   parallel-run expectations are registry data (placings exact or split; which
   grains must show differences; team triage and witnessed-split counts), chosen
@@ -203,6 +203,32 @@ self-tests (11 parity + 5 parallel-run = the registry's 16 modes).
   counts on `ComparisonReport` and the parallel-run report. Run it on the old
   harness, again after WI-5 on the new one; attach both to this story; they
   must be equal. Run the GliderScore suite strict on SQLite and PostgreSQL.
+- **WI-7 Generate the Seed coverage list** (owner, 2026-11-16, folded in after
+  implementation review). The hand-written Seed coverage list in
+  `extract/templates/parallel-run-mapping.md` drifts silently when a fixture is
+  added or a status changes, because `regen --check` cannot see it. Generate it
+  from the registry: group entries by `seedPairing.seed`, print each as
+  `fixture (character, status)`, derive "refused rows only" from `refused`
+  statuses, and print `uncovered` for a seed file with no entries. The
+  per-seed `uncovered` reasons and any free-form notes (e.g. the rejected
+  alternate on `50-f3j.json`) move into a registry `seeds` section, one entry
+  per seed file in `tools/Soarscore.SeedData/json/`; `validate.py` fails when a
+  seed file has no entry, naming it. Extend the schema in all three places.
+  Output stays equivalent in meaning to today's list.
+
+## WI-6 evidence
+
+The recorder (`Support/Gliderscore/ComparedCellsRecorder.cs`, called from both
+comparators) writes `TestResults/gliderscore-compared-cells.json`: one count
+per fixture / mode / grain (75 keys over the 16 fixture-mode pairs).
+`rationalise-gliderscore-harness.baseline-cells.json` is that file from the old
+harness (SQLite, strict). The same recorder on the new harness gave a file equal
+to it key for key on SQLite and on PostgreSQL.
+
+Add-a-fixture demonstrated on a scratch copy of f5j-hawkes-bay-trials as
+f5j-wellington-2025: `regen --check` failed before `regen` and was clean after;
+`validate.py` passed with 12 active; the `30-f5j.json` seed line gained the new
+fixture; the replay theory builds its cases from the registry alone.
 
 ## Acceptance criteria
 
@@ -216,5 +242,8 @@ self-tests (11 parity + 5 parallel-run = the registry's 16 modes).
   `regen --check` is clean after `regen`).
 - A one-cell oracle perturbation, an unpinned extra ledger entry and an
   unwitnessed expected split each fail with the slug named.
+- Adding a fixture that pairs with an existing seed updates that seed's line in
+  `parallel-run-mapping.md` on `regen`, and a seed file with no `seeds` entry
+  fails `validate.py` naming the file (WI-7).
 - `corpus.py regen --check`, `dotnet format --verify-no-changes` and
   `build/check-inspections.sh` pass.

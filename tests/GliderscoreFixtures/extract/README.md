@@ -206,18 +206,18 @@ Access/Jet nomenclature: `Boolean`, `Byte`, `Integer`, `Long`, `Currency`,
 `extract/`) against the story's schema-v1 rules. It is stdlib-only, offline —
 same developer-tool status as `extract.py`; nothing in product builds invokes
 it. CI runs it as an offline gate over committed JSON only
-(`validate.py --index` for the registry/fixture/scenario contract, beside
+(`validate.py --registry` for the registry/fixture contract, beside
 `corpus.py regen --check`): no extraction, no Jet/SQL Server archives, no live
 services.
 
 ```sh
-python3 validate.py <fixture-dir> [--index PATH]
-python3 validate.py --index PATH
+python3 validate.py <fixture-dir> [--registry PATH]
+python3 validate.py --registry PATH
 python3 validate.py --self-test
 ```
 
 - `<fixture-dir>` — e.g. `../ales-sample-comp` from this directory.
-- `--index` — path to `tests/GliderscoreFixtures/index.md`. Only needed to prove
+- `--registry` — path to `tests/GliderscoreFixtures/corpus-registry.json`. Only needed to prove
   rule 5 for a fixture that trips a concept-gap triage flag. Given WITHOUT a
   fixture dir it runs the whole-corpus registry gate instead: the registry
   checks below plus rules 1–6 for every registry-listed fixture, in registry
@@ -255,8 +255,8 @@ a missing oracle remains a hard failure.
    competition identity, entries and `scores-raw`, matching `competition.json`.
 5. concept-gap triage flags (set series link `CompSeriesNo`, preliminary link
    `PrelimCompNo`, non-empty `MergedComps`) require the fixture to be
-   skip-listed in `index.md`: with `--index` given the run fails unless the
-   index marks the slug skipped; without `--index` it prints a warning naming the
+   a `skipped` registry status: with `--registry` given the run fails unless the
+   registry marks the slug skipped; without `--registry` it prints a warning naming the
    requirement. A series flag alone does not force the skip if `competition.json`
    records a sound `triageJustification` inside its `triage` object —
    `{"series": {"deadLinkCount": 0, "evidence": "<non-empty string>"}}`. The
@@ -280,18 +280,24 @@ a missing oracle remains a hard failure.
    {ReFlightNo}/{PilotNo}`, every key's pilot is among the entries members, and
    the declared key format is the canonical one.
 
-Corpus mode (`validate.py --index`, no fixture dir) adds the GS 04 registry
-gate over `corpus-registry.json` (schema v1, validated structurally here —
+Corpus mode (`validate.py --registry`, no fixture dir) adds the registry
+gate over `corpus-registry.json` (schema v3, validated structurally here —
 same shapes as `corpus-registry.schema.json`, stdlib-only). Every failure
 names the fixture slug and the field:
-- schema: required declarations per entry (`slug`, `status`, `modes`,
+- schema: required declarations per entry (`slug`, `status`, `notes`, `modes`,
   `sourceRef`, `oracleRef`, `comparison`, `evidenceLinks`, `replay`), known
-  statuses/modes, parallel-run modes carrying a seed, replay declarations
-  carrying their `basisRef`;
+  statuses/modes, parallel-run modes carrying a seed, a pinned `ledgerSize` on
+  every mode of an active entry, parallel-run `expect` values from the closed
+  vocabulary, `seedPairing` shape, replay declarations carrying their
+  `basisRef`;
+- the `seeds` section: one entry (`seed`, optional `uncoveredReason` and
+  `notes`) per file in `tools/Soarscore.SeedData/json/`, no duplicates; a seed
+  file with no entry, or an entry naming no file, fails naming the file;
 - duplicate slugs;
-- index ↔ registry agreement: same slug set under `## Competitions`, same
-  active/skipped status per slug;
-- per active fixture: directory and `class-definition.json` exist; the
+- completeness: every active entry has its fixture folder, and every folder
+  holding fixture files (a `scores-raw.json`) has an entry — folders without
+  one (`extract/`, `sources/`, `webmine/`) are ignored;
+- per active fixture: `class-definition.json` exists; the
   oracle's declared snapshot scope (`scoredWindow` + `lifecycle` +
   `excludedRounds`) describes the drawn rounds — window bounds are drawn
   rounds and `excludedRounds` is exactly the drawn rounds outside the window;
@@ -299,20 +305,19 @@ names the fixture slug and the field:
   `tools/Soarscore.SeedData/json/` AND the fixture's own
   `<slug>/parallel-run/<seed>.json` ledger; `replay.parallelRun`
   declarations require a parallel-run mode to own them; a `teamLadder`
-  comparison grain requires `expected-teams.json`;
-- scenario coverage: every active fixture has its replay scenario in
-  `ReplayingAGliderscoreFixture.feature`, every parallel-run mode its
-  scenario in `ParallelRunningAGliderscoreFixture.feature`, and no scenario
-  names an unlisted slug.
+  comparison grain requires `expected-teams.json`.
 
 `--self-test` proves each registry failure above both directions on a
 miniature corpus (incomplete entry, duplicate slug, orphaned seed, orphaned
-replay declaration, contradicting snapshot scope, missing scenario, index
-drift, missing directory).
+replay declaration, contradicting snapshot scope, unregistered folder,
+unpinned ledger, bad expectation, missing directory, seed file with no
+`seeds` entry, `seeds` entry naming no file).
 
-Coverage summaries (GS 04 Step 4) are generated, never hand-edited, by
-`corpus.py` (same directory, stdlib-only, offline — same developer-tool
-status as `validate.py`):
+`index.md` and `parallel-run-mapping.md` are generated whole, never
+hand-edited, by `corpus.py` (same directory, stdlib-only, offline — same
+developer-tool status as `validate.py`). Static prose lives in
+`templates/`, each competition's bullet text in the registry's `notes`, each
+mapping row in its `seedPairing`:
 
 ```sh
 python3 corpus.py regen
@@ -320,39 +325,33 @@ python3 corpus.py regen --check
 python3 corpus.py --self-test
 ```
 
-`regen` rewrites two marked sections from their authoritative inputs and
-nothing else: the oracle-coverage table + totals line in `index.md` (from
+`regen` writes both files from the templates, the registry and the measured
+inputs: the competition bullets and pairs table (registry), the
+oracle-coverage table + totals line in `index.md` (from
 the registry, `scores-raw.json` row counts, `expected-scores.json` keys,
 `expected-result.json` source/lifecycle/window/excludedRounds and
 totals/penalties/discards headers, `divergences.json` ledgers and the
 landed `parallel-run/*.json` witness ledgers) and the fixture-to-seed
 coverage view in `parallel-run-mapping.md` (registry modes, ledger
 entry/cell counts, every seed file under
-`tools/Soarscore.SeedData/json/`). Hand prose outside the
-`corpus-generated` markers is untouched; expected VALUES keep their one
+`tools/Soarscore.SeedData/json/`). Expected VALUES keep their one
 authoritative location each (the generator copies counts and shapes only).
-`--check` exits 1 with a diff on any drift (the CI gate, wired in by GS 05).
+`--check` exits 1 with a diff on any drift (the CI gate).
 `--self-test` proves byte-deterministic regen and drift detection
 on a throwaway miniature corpus.
 
 Exit code 0 on pass, 1 on any failure; warnings go to stderr and do not fail the
 run.
 
-### Index contract (rule 5)
+### Registry contract (rule 5)
 
-`index.md` lists one fixture per line as `- <slug> — <status> — …`. A slug counts
-as skip-listed when a line starts with that slug token and contains the word
-"skipped" (case-insensitive), e.g.:
-
-```
-- some-comp — skipped — set series link (concept gap)
-```
+A fixture that trips a concept-gap triage flag is listed in
+`corpus-registry.json` with `"status": "skipped"` and its reason in `notes`.
 
 ## Replay-and-compare harness
 
 The replay-and-compare harness lives in `tests/Soarscore.Acceptance.Tests`
-(feature `ReplayingAGliderscoreFixture`, support code in
-`Support/Gliderscore/`). It replays each active fixture through Soarscore's
+(`GliderscoreReplayTests`, support code in `Support/Gliderscore/`). It replays each active fixture through Soarscore's
 public command surface only — publish the authored class definition, create,
 register, prescribe the realised draw, accept, open entries/flights, capture,
 complete rounds, finalise — then compares GliderScore's persisted scores at
@@ -362,15 +361,15 @@ with EXACT decimal equality, no tolerance. See the story on the board
 
 ### How the corpus is consumed
 
-- `corpus-registry.json` is the authoritative manifest: fixture
-  identity/status, source and oracle references, historical/seed modes,
-  comparison grains and replay declarations (GS 04). `index.md` stays the
-  human-readable manifest — same slug set under `## Competitions`, same
-  active/skipped status — and the loader cross-checks the two, failing loudly
-  on any drift. The feature holds one literal-record scenario per active
-  fixture plus the harness's own self-checks (replay determinism, score
-  conservation, ledger strictness); scenario coverage is validated explicitly
-  (every active fixture and every parallel-run pair has its scenario).
+- `corpus-registry.json` is the one fixture list: identity/status, notes,
+  seed pairing, source and oracle references, historical/seed modes (with
+  their pinned `ledgerSize` and parallel-run `expect`), comparison grains and
+  replay declarations. `index.md` and `parallel-run-mapping.md` are generated
+  from it. `GliderscoreReplayTests` holds one test per active entry and mode,
+  named `<slug> / <mode>[ / <seed>]`, so a registry entry is all a new
+  fixture needs; fixture-specific extras are named tests beside it, and the
+  harness's own checks (replay determinism, conservation, ledger strictness,
+  pinned ledger size, witnessed splits) are xunit tests too.
 - Fixtures stay exactly where they are — nothing copies or moves them. The
   loader resolves the corpus by walking up from the test assembly's location
   until `tests/GliderscoreFixtures` appears, so build-output depth is never
@@ -393,12 +392,12 @@ with EXACT decimal equality, no tolerance. See the story on the board
   | `reason`  | must cite an arithmetic-story divergence ID (`D1`–`D6`) or story trap 3 |
 
   The comparator subtracts ledgered entries and fails on any remainder. The
-  citation rule is asserted by the feature steps, not merely convention.
+  citation rule is asserted by `ReplayVerdict`, not merely convention.
 
 ### Running
 
-The feature carries the `@gliderscore` tag, exposed as xUnit trait
-`Category=gliderscore`, so just that feature runs as:
+`GliderscoreReplayTests` and the literal-record scenarios carry the xUnit trait
+`Category=gliderscore`, so just they run as:
 
 ```sh
 dotnet test tests/Soarscore.Acceptance.Tests --filter "Category=gliderscore"
@@ -449,18 +448,16 @@ Drop the filter to run the rest of the acceptance suite alongside.
    The existing authored definitions are the templates — `ales-sample-comp`
    is the simplest; `jerilderie-2010` shows drop collapse and a competition
    penalty.
-3. **Add a scenario** to `ReplayingAGliderscoreFixture.feature`, asserting
-   the three grains plus conservation, and the ledger shape you expect
-   ("carries no ledgered divergences" or "records exactly N accepted
-   divergences"). **Register the fixture** in `corpus-registry.json`
-   (status, modes, provenance refs, grains, replay declarations with
-   `basisRef`) and list it in `index.md` — the corpus gate
-   (`validate.py --index`, plus the `CorpusCoverageTests` unit gate) fails an
-   active fixture without its scenario and any index ↔ registry drift.
-   **Refresh the generated summaries** from `tests/GliderscoreFixtures` with
-   `python3 extract/corpus.py regen` (hand prose is untouched; only the
-   `corpus-generated` blocks move) and keep `regen --check` green — GS 05
-   wired that check plus `validate.py --index` into CI, so drift reds the build.
+3. **Register the fixture** in `corpus-registry.json` (status, `notes`,
+   modes with their `ledgerSize`, provenance refs, grains, replay
+   declarations with `basisRef`; a parallel-run mode also its `expect`
+   and `seedPairing`). Its replay test appears on its own, named by slug —
+   there is no scenario to write. The corpus gate (`validate.py --registry`,
+   plus `ReplayVerdictTests`) fails an active entry without its folder, a
+   fixture folder without an entry, or an unpinned ledger.
+   **Refresh the generated files** from `tests/GliderscoreFixtures` with
+   `python3 extract/corpus.py regen` and keep `regen --check` green — CI runs
+   that check plus `validate.py --registry`, so drift reds the build.
 4. **Replay.** Any mismatch prints one diff table (pilot × round × grain,
    ours / expected / delta).
 5. **Triage** every difference: *importer/authoring bug* · *our engine

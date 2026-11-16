@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Regenerate the corpus coverage summaries from their authoritative inputs.
 
-GS 04 Step 4 — the corpus index's oracle-coverage table and the
-fixture-to-seed coverage view are GENERATED, never hand-edited. Every number
-in them is measured at regen time from the file that owns it:
+index.md and parallel-run-mapping.md are GENERATED whole, never hand-edited:
+static prose lives in extract/templates/, per-fixture prose in the registry,
+and every number is measured at regen time from the file that owns it:
 
 - registry (tests/GliderscoreFixtures/corpus-registry.json): manifest order,
-  status, modes/seeds, comparison grains;
+  status, notes, seedPairing, modes/seeds, comparison grains;
 - scores-raw.json: archive rows + drawn rounds;
 - expected-scores.json: compared-cell keys;
 - expected-result.json: oracle source/lifecycle/window/excludedRounds plus
@@ -22,23 +22,23 @@ Usage:
     python3 corpus.py regen --check [...]
     python3 corpus.py --self-test
 
-`regen` rewrites the marked sections of index.md and parallel-run-mapping.md
-in place (hand prose outside the markers is untouched). `--check` recomputes
-and exits 1 on any drift, printing a unified diff — the CI-ready gate (GS 05
-wires it in). Stdlib-only, offline, deterministic: registry order for
+`regen` rewrites index.md and parallel-run-mapping.md from the templates.
+`--check` recomputes and exits 1 on any drift, printing a unified diff — the
+CI gate. Stdlib-only, offline, deterministic: registry order for
 fixtures, ordinal sort for seeds, no timestamps, UTF-8, trailing newline.
 
 Offline contract: like extract.py/validate.py this is developer-run tooling.
-Nothing in src/, test builds or CI imports it; only its output (the marked
-sections) is consumed by readers.
+Nothing in src/ or test builds imports it; CI runs `regen --check` only.
 """
 
 import argparse
 import difflib
 import io
 import json
+import re
 import sys
 import tempfile
+import textwrap
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -47,9 +47,14 @@ DEFAULT_CORPUS_DIR = EXTRACT_DIR.parent
 DEFAULT_SEED_DIR = EXTRACT_DIR.parent.parent.parent / "tools" / "Soarscore.SeedData" / "json"
 
 REGISTRY_FILE = "corpus-registry.json"
+EXTRACT_SUBDIR = "extract"
 INDEX_FILE = "index.md"
 MAPPING_FILE = "parallel-run-mapping.md"
 
+TEMPLATES_DIR = "templates"
+SEED_LIST_BLOCK = "seed-list"
+COMPETITIONS_BLOCK = "competitions"
+PAIRS_BLOCK = "pairs"
 ORACLE_BLOCK = "oracle-coverage"
 SEED_BLOCK = "seed-coverage"
 
@@ -78,6 +83,13 @@ def registry_entries(corpus_dir):
     if not isinstance(document, dict) or not isinstance(document.get("entries"), list):
         fail(f"{REGISTRY_FILE} must hold an object with an entries array")
     return document["entries"]
+
+
+def registry_seeds(corpus_dir):
+    seeds = load_json(corpus_dir / REGISTRY_FILE).get("seeds")
+    if not isinstance(seeds, list):
+        fail(f"{REGISTRY_FILE} must hold a seeds array")
+    return seeds
 
 
 def drawn_rounds(rows):
@@ -407,11 +419,71 @@ def render_seed_coverage(entries, seed_dir, ledgers):
     )
 
 
-def splice(path, block_name, body):
-    text = Path(path).read_text(encoding="utf-8")
+SEED_FILE = re.compile(r"[\w-]+\.json")
+
+
+def seed_line(seed, entries, notes):
+    """One Seed coverage bullet: witnessing fixtures, or uncovered, then prose."""
+    pairings = [
+        (entry["slug"], entry["seedPairing"]) for entry in entries
+        if seed in SEED_FILE.findall(entry.get("seedPairing", {}).get("seed", ""))
+    ]
+    witnesses = [
+        f"{slug} ({pairing['character']}, {pairing['status']})"
+        for slug, pairing in pairings if pairing["status"] != "refused"
+    ]
+    if witnesses:
+        coverage = ", ".join(witnesses)
+    elif pairings:
+        coverage = "uncovered (refused rows only)"
+    else:
+        coverage = "uncovered"
+    parts = [coverage, notes.get("uncoveredReason"), notes.get("notes")]
+    return textwrap.fill(
+        f"- `{seed}` \u2014 " + " \u2014 ".join(part for part in parts if part),
+        width=80, subsequent_indent="  ",
+        break_long_words=False, break_on_hyphens=False,
+    )
+
+
+def render_seed_list(entries, seeds, seed_dir):
+    notes_by_seed = {item["seed"]: item for item in seeds}
+    return "\n".join(
+        seed_line(seed, entries, notes_by_seed.get(seed, {}))
+        for seed in seed_universe(seed_dir)
+    )
+
+
+def wrap_bullet(slug, status, notes):
+    return textwrap.fill(
+        f"- {slug} \u2014 {status} \u2014 {notes}",
+        width=80, subsequent_indent="  ",
+        break_long_words=False, break_on_hyphens=False,
+    )
+
+
+def render_competitions(entries):
+    return "\n".join(
+        wrap_bullet(entry["slug"], entry["status"], entry["notes"]) for entry in entries
+    )
+
+
+def render_pairs(entries):
+    rows = []
+    for entry in entries:
+        pairing = entry.get("seedPairing")
+        if pairing:
+            rows.append(
+                f"| {entry['slug']} | {pairing['seed']} | {pairing['character']} "
+                f"| {pairing['status']} | {pairing['why']} |"
+            )
+    return "\n".join(rows)
+
+
+def splice(text, block_name, body, label):
     start, end = BEGIN.format(name=block_name), END.format(name=block_name)
     if text.count(start) != 1 or text.count(end) != 1:
-        fail(f"{path} must carry exactly one {start} ... {end} pair")
+        fail(f"{label} must carry exactly one {start} ... {end} pair")
     before, rest = text.split(start)
     _, after = rest.split(end)
     return f"{before}{start}\n{body}\n{end}{after}"
@@ -433,14 +505,22 @@ def generated_texts(corpus_dir, seed_dir):
                 ledgers[(entry["slug"], mode["seed"])] = measure_pair_ledger(
                     corpus_dir, entry["slug"], mode["seed"]
                 )
+    templates = corpus_dir / EXTRACT_SUBDIR / TEMPLATES_DIR
+    index_text = (templates / INDEX_FILE).read_text(encoding="utf-8")
     index_text = splice(
-        corpus_dir / INDEX_FILE, ORACLE_BLOCK,
-        render_oracle_block(entries, measured_by_slug, ledgers),
-    )
+        index_text, COMPETITIONS_BLOCK, render_competitions(entries), INDEX_FILE)
+    index_text = splice(
+        index_text, ORACLE_BLOCK,
+        render_oracle_block(entries, measured_by_slug, ledgers), INDEX_FILE)
+    mapping_text = (templates / MAPPING_FILE).read_text(encoding="utf-8")
     mapping_text = splice(
-        corpus_dir / MAPPING_FILE, SEED_BLOCK,
-        render_seed_coverage(entries, seed_dir, ledgers),
-    )
+        mapping_text, PAIRS_BLOCK, render_pairs(entries), MAPPING_FILE)
+    mapping_text = splice(
+        mapping_text, SEED_LIST_BLOCK,
+        render_seed_list(entries, registry_seeds(corpus_dir), seed_dir), MAPPING_FILE)
+    mapping_text = splice(
+        mapping_text, SEED_BLOCK,
+        render_seed_coverage(entries, seed_dir, ledgers), MAPPING_FILE)
     return {corpus_dir / INDEX_FILE: index_text, corpus_dir / MAPPING_FILE: mapping_text}
 
 
@@ -448,15 +528,15 @@ def regen(corpus_dir, seed_dir, check):
     wanted = generated_texts(corpus_dir, seed_dir)
     drifted = []
     for path, text in wanted.items():
-        current = path.read_text(encoding="utf-8")
+        current = path.read_text(encoding="utf-8") if path.is_file() else ""
         if current != text:
             drifted.append(path)
     if check:
         if not drifted:
-            print("corpus.py: coverage summaries fresh (index.md, parallel-run-mapping.md)")
+            print("corpus.py: generated files fresh (index.md, parallel-run-mapping.md)")
             return 0
         for path in drifted:
-            current = path.read_text(encoding="utf-8").splitlines()
+            current = (path.read_text(encoding="utf-8") if path.is_file() else "").splitlines()
             updated = wanted[path].splitlines()
             diff = "\n".join(difflib.unified_diff(
                 current, updated, fromfile=f"a/{path.name}", tofile=f"b/{path.name}",
@@ -470,7 +550,7 @@ def regen(corpus_dir, seed_dir, check):
         return 1
     for path, text in wanted.items():
         path.write_text(text, encoding="utf-8")
-    print("corpus.py: regenerated coverage summaries (index.md, parallel-run-mapping.md)")
+    print("corpus.py: regenerated index.md and parallel-run-mapping.md")
     return 0
 
 
@@ -486,11 +566,19 @@ def build_mini_tree(root):
     corpus.mkdir(parents=True)
     seeds.mkdir(parents=True)
     registry = {
-        "schemaVersion": 1,
+        "schemaVersion": 3,
+        "seeds": [
+            {"seed": "mini-seed.json"},
+            {"seed": "other-seed.json", "uncoveredReason": "no fixture pairs here", "notes": "a free-form note"},
+        ],
         "entries": [
             {
                 "slug": "mini-active",
                 "status": "active",
+                "notes": "a self-test competition that is wrapped over more than one line so the bullet wrapping is exercised",
+                "seedPairing": {
+                    "seed": "mini-seed.json", "character": "witness", "status": "done", "why": "self-test pair",
+                },
                 "modes": [{"mode": "parity"}, {"mode": "parallel-run", "seed": "mini-seed"}],
                 "sourceRef": "self-test",
                 "oracleRef": "self-test",
@@ -501,6 +589,7 @@ def build_mini_tree(root):
             {
                 "slug": "mini-skipped",
                 "status": "skipped",
+                "notes": "self-test skip",
                 "modes": [{"mode": "parity"}],
                 "sourceRef": "self-test",
                 "oracleRef": "none (self-test skip)",
@@ -552,13 +641,19 @@ def build_mini_tree(root):
     })
     write_json(seeds / "mini-seed.json", {"name": "mini-seed"})
     write_json(seeds / "other-seed.json", {"name": "other-seed"})
-    (corpus / INDEX_FILE).write_text(
-        "# self-test\n\n## Complete-result oracle coverage\n\n"
+    templates = corpus / EXTRACT_SUBDIR / TEMPLATES_DIR
+    templates.mkdir(parents=True)
+    (templates / INDEX_FILE).write_text(
+        "# self-test\n\n## Competitions\n\n"
+        f"{BEGIN.format(name=COMPETITIONS_BLOCK)}\n{END.format(name=COMPETITIONS_BLOCK)}\n\n"
+        "## Complete-result oracle coverage\n\n"
         f"{BEGIN.format(name=ORACLE_BLOCK)}\nplaceholder\n{END.format(name=ORACLE_BLOCK)}\n",
         encoding="utf-8",
     )
-    (corpus / MAPPING_FILE).write_text(
+    (templates / MAPPING_FILE).write_text(
         "# self-test\n\n"
+        f"{BEGIN.format(name=PAIRS_BLOCK)}\n{END.format(name=PAIRS_BLOCK)}\n\n"
+        f"{BEGIN.format(name=SEED_LIST_BLOCK)}\n{END.format(name=SEED_LIST_BLOCK)}\n\n"
         f"{BEGIN.format(name=SEED_BLOCK)}\nplaceholder\n{END.format(name=SEED_BLOCK)}\n",
         encoding="utf-8",
     )
@@ -592,6 +687,19 @@ def self_test():
         check("unpaired seed uncovered",
               "other-seed.json | — | 0/0 | uncovered (no registry pair)" in mapping_text, mapping_text)
 
+        check("competition bullet carries slug, status and wrapped notes",
+              "- mini-active \u2014 active \u2014 a self-test competition" in index_text
+              and "\n  " in index_text.split("- mini-active")[1].split("- mini-skipped")[0], index_text)
+        check("skipped competition bullet follows", "- mini-skipped \u2014 skipped \u2014 self-test skip" in index_text, index_text)
+        check("pairs row comes from the registry",
+              "| mini-active | mini-seed.json | witness | done | self-test pair |" in mapping_text, mapping_text)
+
+        check("seed list names the witnessing fixture",
+              "- `mini-seed.json` \u2014 mini-active (witness, done)\n" in mapping_text, mapping_text)
+        check("uncovered seed carries its reason and note",
+              "- `other-seed.json` \u2014 uncovered \u2014 no fixture pairs here \u2014 a free-form note"
+              in mapping_text, mapping_text)
+
         first = {name: (corpus / name).read_bytes() for name in (INDEX_FILE, MAPPING_FILE)}
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             regen(corpus, seeds, check=False)
@@ -601,6 +709,26 @@ def self_test():
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             code = regen(corpus, seeds, check=True)
         check("fresh tree passes --check", code == 0)
+
+        registry_path = corpus / REGISTRY_FILE
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        registry["entries"][1]["seedPairing"] = {
+            "seed": "other-seed.json", "character": "not-expressible", "status": "refused", "why": "self-test",
+        }
+        registry["entries"][0]["seedPairing"]["status"] = "planned"
+        write_json(registry_path, registry)
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            regen(corpus, seeds, check=False)
+        paired = (corpus / MAPPING_FILE).read_text(encoding="utf-8")
+        check("refused-only seed is uncovered (refused rows only)",
+              "- `other-seed.json` \u2014 uncovered (refused rows only) \u2014 no fixture" in paired, paired)
+        check("witness status follows the registry",
+              "- `mini-seed.json` \u2014 mini-active (witness, planned)\n" in paired, paired)
+        registry["entries"][0]["seedPairing"]["status"] = "done"
+        del registry["entries"][1]["seedPairing"]
+        write_json(registry_path, registry)
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            regen(corpus, seeds, check=False)
 
         ledger_path = corpus / "mini-active" / "parallel-run" / "mini-seed.json"
         ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
@@ -636,7 +764,7 @@ def main(argv=None):
     )
     parser.add_argument(
         "command", nargs="?", choices=["regen"],
-        help="rewrite the marked sections of index.md and parallel-run-mapping.md",
+        help="rewrite index.md and parallel-run-mapping.md from the templates",
     )
     parser.add_argument(
         "--check", action="store_true",

@@ -6,13 +6,13 @@
 // status document (board rule 7); the write is best-effort because report
 // generation must never fail the run it summarises.
 //
-// GS 05 — the header now pins the run identity (store + ledger mode) and the
-// corpus snapshot (commit + registry active/skipped sets), and the tail names
-// the fixtures with no ledgered divergences and the skipped fixtures, so the
+// The header pins the run identity (store + ledger mode) and the corpus
+// snapshot (commit + registry active/skipped sets), and the tail names the
+// fixtures with no ledgered divergences and the skipped fixtures, so the
 // report distinguishes compared fixtures from never-compared ones. Compared-
 // cell totals are referenced (the generated index.md block), never copied.
-// Ledger visibility only: per-scenario outcomes live in the TRX, and a red
-// run claims no coverage from this file.
+// Ledger visibility only: per-test outcomes live in the TRX, and a red run
+// claims no coverage from this file.
 
 using System.Diagnostics.CodeAnalysis;
 using Reqnroll;
@@ -25,7 +25,6 @@ public static class CorpusDivergenceReport
         Justification = "Report rendering: emits the ledger-mode enum in its documented lowercase spelling — the same 'strict'/'ledgered' tokens the SOARSCORE_GS_LEDGER_MODE values and gs-ledger-modes.md use — into the generated TestResults report; the text is display-only, never compared, parsed or persisted case-sensitively, and no security decision reads it.")]
     public static string Write()
     {
-        var corpus = FixtureLoader.ResolveCorpusDirectory();
         var mode = GsLedgerModeReader.FromEnvironment();
         var store = Environment.GetEnvironmentVariable("SOARSCORE_TEST_STORE") ?? "postgres";
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
@@ -34,7 +33,7 @@ public static class CorpusDivergenceReport
         {
             "# SoarScore ↔ GliderScore divergence report",
             "",
-            $"Generated {DateTime.UtcNow:yyyy-MM-dd HH:mm}UTC by the @gliderscore acceptance run — "
+            $"Generated {DateTime.UtcNow:yyyy-MM-dd HH:mm}UTC by the gliderscore acceptance run — "
             + $"SOARSCORE_TEST_STORE={store}, {GsLedgerModeReader.EnvironmentVariableName}={mode.ToString().ToLowerInvariant()}.",
             "",
             SnapshotIdentityLine(),
@@ -59,14 +58,6 @@ public static class CorpusDivergenceReport
 
         foreach (var slug in FixtureLoader.ActiveSlugs())
         {
-            // index.md's bullets include non-fixture sections ("§6 concept
-            // gaps", open-work headers) — ActiveSlugs tokenises every bullet;
-            // only slugs with a fixture directory can carry a ledger.
-            if (!Directory.Exists(Path.Combine(corpus, slug)))
-            {
-                continue;
-            }
-
             var fixture = FixtureLoader.Load(slug);
 
             if (fixture.Divergences.Count == 0)
@@ -161,47 +152,39 @@ public static class CorpusDivergenceReport
             + (pairEntryTotal == 1 ? "y" : "ies") + ".");
         lines.Add("");
 
-        // GS 05 — compared vs never-compared, explicitly: fixtures with an
-        // empty ledger compare exact on every grain when their scenarios pass
-        // (TRX), while skipped registry fixtures never replay at all.
-        if (CorpusReplayRegistry.RegistryGoverns)
+        // Compared vs never-compared, explicitly: fixtures with an empty
+        // ledger compare exact on every grain when their tests pass (TRX),
+        // while skipped registry fixtures never replay at all.
+        var exactSlugs = new List<string>();
+
+        foreach (var slug in FixtureLoader.ActiveSlugs())
         {
-            var exactSlugs = new List<string>();
-
-            foreach (var slug in FixtureLoader.ActiveSlugs())
+            if (FixtureLoader.Load(slug).Divergences.Count == 0)
             {
-                if (!Directory.Exists(Path.Combine(corpus, slug)))
-                {
-                    continue;
-                }
-
-                if (FixtureLoader.Load(slug).Divergences.Count == 0)
-                {
-                    exactSlugs.Add(slug);
-                }
+                exactSlugs.Add(slug);
             }
-
-            lines.Add("## Fixtures with no ledgered divergences");
-            lines.Add("");
-            lines.Add(exactSlugs.Count == 0
-                ? "None — every active fixture carries ledgered entries above."
-                : string.Join(", ", exactSlugs)
-                    + " — exact on every compared grain when their scenarios pass (see the TRX).");
-            lines.Add("");
-
-            var skipped = CorpusReplayRegistry.ManifestEntries()
-                .Where(e => e.Status == "skipped")
-                .Select(e => e.Slug)
-                .ToList();
-
-            lines.Add("## Skipped fixtures (never compared)");
-            lines.Add("");
-            lines.Add(skipped.Count == 0
-                ? "None."
-                : string.Join(", ", skipped)
-                    + " — skip-listed in index.md; no replay runs and no comparison is claimed.");
-            lines.Add("");
         }
+
+        lines.Add("## Fixtures with no ledgered divergences");
+        lines.Add("");
+        lines.Add(exactSlugs.Count == 0
+            ? "None — every active fixture carries ledgered entries above."
+            : string.Join(", ", exactSlugs)
+                + " — exact on every compared grain when their tests pass (see the TRX).");
+        lines.Add("");
+
+        var skipped = CorpusReplayRegistry.ManifestEntries()
+            .Where(e => e.Status == "skipped")
+            .Select(e => e.Slug)
+            .ToList();
+
+        lines.Add("## Skipped fixtures (never compared)");
+        lines.Add("");
+        lines.Add(skipped.Count == 0
+            ? "None."
+            : string.Join(", ", skipped)
+                + " — skipped in the registry; no replay runs and no comparison is claimed.");
+        lines.Add("");
 
         var path = PathFor();
 
@@ -211,7 +194,7 @@ public static class CorpusDivergenceReport
         return path;
     }
 
-    /// <summary>GS 05 — the corpus snapshot identity: which commit and which
+    /// <summary>The corpus snapshot identity: which commit and which
     /// registry set this run's ledgers were read from. Compared-cell totals
     /// are referenced (the generated index.md block), never copied, so this
     /// line cannot drift from the summaries `corpus.py regen --check` gates.
@@ -224,17 +207,11 @@ public static class CorpusDivergenceReport
             ? "working tree (no GITHUB_SHA)"
             : $"commit {sha[..Math.Min(12, sha.Length)]}";
 
-        if (!CorpusReplayRegistry.RegistryGoverns)
-        {
-            return $"Corpus snapshot: {commit}; corpus-registry.json absent (pre-registry checkout) — "
-                + "the index alone governs the fixture set.";
-        }
-
         var manifest = CorpusReplayRegistry.ManifestEntries();
         var active = manifest.Where(e => e.Status == "active").Select(e => e.Slug).ToList();
         var skipped = manifest.Where(e => e.Status == "skipped").Select(e => e.Slug).ToList();
 
-        return $"Corpus snapshot: {commit}; corpus-registry.json schema v1 — "
+        return $"Corpus snapshot: {commit}; corpus-registry.json schema v3 — "
             + $"{active.Count} active ({string.Join(", ", active)}), "
             + $"{skipped.Count} skipped ({string.Join(", ", skipped)}). "
             + "Compared-cell totals per fixture: tests/GliderscoreFixtures/index.md "

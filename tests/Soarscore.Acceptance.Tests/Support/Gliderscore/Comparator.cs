@@ -397,7 +397,7 @@ public static class Comparator
         var conservationBreaks = BreaksOf(conservationRows);
         CompareCompleteResultGrains(fixture, outcome, finalScores, competition, conservationRows, rankingMismatches);
 
-        return BuildReport(
+        var report = BuildReport(
             fixture,
             rawMismatches,
             normalisedMismatches,
@@ -410,6 +410,17 @@ public static class Comparator
             fixture.ExpectedScores.Scores.Count,
             teamMismatches.Count == 0 && derivedStandings is { } standings ? standings.Standings.Length : 0,
             ladderStandingsCompared);
+
+        ComparedCellsRecorder.Record(fixture.Slug, "parity", new Dictionary<string, int>
+        {
+            ["raw"] = report.RawCellsCompared,
+            ["normalised"] = report.NormalisedCellsCompared,
+            ["ranking"] = report.RankingPilotsCompared,
+            ["teams"] = report.TeamsCompared,
+            ["teamLadder"] = report.LadderStandingsCompared,
+        });
+
+        return report;
     }
 
     /// <summary>

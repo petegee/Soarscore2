@@ -1,29 +1,77 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "entries": [
     {
       "slug": "ales-sample-comp",
       "status": "active",
+      "notes": "DurALES (ALES duration + landing) — exercises packed-mmss time encoding; landing-points-after-time-normalisation giving winner 1030 > 1000; integral scores via GroupScoreDecimals=0, so the float32 persist cast is unwitnessed; no drops active (Drop*=99); single-group rounds; no re-flights. Witnesses placeholder zero rounds (R2–R3 wholly unflown, Updated='False'); every other hunt item was witnessed by later growth — see Diversity wanted below.",
       "modes": [
-        { "mode": "parity" },
-        { "mode": "parallel-run", "seed": "80-nz-m-ales200" }
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "80-nz-m-ales200",
+          "ledgerSize": 3,
+          "expect": {
+            "ranking": "exact"
+          }
+        }
       ],
       "sourceRef": "fixture provenance.json (Jet export slice) + extract/ staged tables",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R3 full incl. unflown placeholders)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["index.md ales-sample-comp bullet", "kanban/completed/gs_02_complete-result-oracles.md"],
-      "replay": {}
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "index.md ales-sample-comp bullet",
+        "kanban/completed/gs_02_complete-result-oracles.md"
+      ],
+      "replay": {},
+      "seedPairing": {
+        "seed": "80-nz-m-ales200.json",
+        "character": "near-twin",
+        "status": "done",
+        "why": "Landed parallel run: exact final placings; difference set = three triaged kind-1 raw-grain entries (GS folds landing into pre-normalisation raw, seed-run adds it post-normalisation; final cells identical). `ledger tests/GliderscoreFixtures/ales-sample-comp/parallel-run/80-nz-m-ales200.json`"
+      }
     },
     {
       "slug": "f3j-international",
       "status": "active",
+      "notes": "F3J (duration + entered-distance landing) — exercises 16 four-group rounds × 30 pilots with multi-group normalisation throughout; first crossed drop threshold (Drop1@8 over 16 scored rounds: one worst-score drop per pilot, landing wherever the worst sits, R1–R16); late-landing deductions live (`durFlightPenalty=1`, 11 rows at −30); gs-report-transcript oracle verified against an independently recomputed ladder (30/30 ranks, 30/30 dropped-round picks); team-standings witness — a reconstructed GS team ladder (`expected-teams.json`) transcript-verified 8/8 against `team-results-transcript.csv`, asserted per-team by the harness's ladder grain (count, exact-decimal total, place identity + `=n` group membership, contributor set); GroupScoreDecimals=1 yet no binary32 widening visible anywhere — the float32 persist-cast witness remains open; no re-flights (the export's single re-flight row belongs to another comp).",
       "modes": [
-        { "mode": "parity" },
-        { "mode": "parallel-run", "seed": "50-f3j" }
+        {
+          "mode": "parity",
+          "ledgerSize": 2
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "50-f3j",
+          "ledgerSize": 18,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split",
+            "teams": "triaged"
+          }
+        }
       ],
       "sourceRef": "sources/gliderscore-example-comps-extract/ (shared extraction of record; DurTargetTimeByRound empty)",
       "oracleRef": "gs-report-transcript: expected-scores.json + expected-result.json (R1-R16 full) + expected-teams.json (8 teams)",
-      "comparison": { "grains": ["raw", "normalised", "ranking", "teamLadder", "teams"] },
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking",
+          "teamLadder",
+          "teams"
+        ]
+      },
       "evidenceLinks": [
         "overall-results-transcript.csv",
         "team-results-transcript.csv",
@@ -44,36 +92,99 @@
             "basisRef": "ReplayDriver.cs ParallelRunSkipParityRoundBinds + f3j-international-parallel-run-retriage.md decision 4: the seed declares no targetTime parameter at all (nothing to bind) and the R1 540 knowledge is triaged kind 1, never applied under the seed."
           }
         }
+      },
+      "seedPairing": {
+        "seed": "50-f3j.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured split over 16 scored rounds: the rounding grid materialised — 200 normalised cells (GS HalfUp-1dp vs rulebook Truncate-0.1, `F3J.10.11`) plus a 32-cell composition/renormalisation cascade (union 232 distinct normalised cells); R1 540 decay 22 raw cells; −30 late-landing deduction 11 raw rows (landing awards agree 0→0; union 32 distinct raw cells); the landing-0 sentinel now agrees 0→0 both sides and retires; 6-pilot final-placing split (18 ranking lines, 3 per pilot); teams grain runs: all 8 GS team totals split (deltas +5.3 to +148.7, each decomposing exactly into its counted members' triaged aggregate deltas — consequence-only, method agrees), places and counted sets agree 8/8 with no swaps (the stale 8-totals/swap predictions are retired — measured values replace them); 5 declared phantom exclusions held; drops agree — the original guaranteed-divergence claim stays withdrawn. `ledger tests/GliderscoreFixtures/f3j-international/parallel-run/50-f3j.json` (counts measured from the landed ledger; the generated fixture-to-seed view below aggregates 18 entries / 291 structured witness cells)"
       }
     },
     {
       "slug": "f3j-international-flyoff",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "notes": "DurGeneral (duration + entered-distance landing) — exercises a fly-off-shaped short comp: 7 pilots × 4 single-group scored rounds with integral scores (GroupScoreDecimals=0, so again unwitnessing the float32 persist cast); no drops configured (Drop*=99 over 4 rounds); gs-report-transcript oracle covering all four rounds, verified against an independently recomputed ladder (7/7 ranks and Score values, 28/28 round cells).",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        }
+      ],
       "sourceRef": "fixture provenance.json (Jet export slice)",
       "oracleRef": "gs-report-transcript: expected-scores.json + expected-result.json (R1-R4 full)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["overall-results-transcript.csv", "index.md f3j-international-flyoff bullet"],
-      "replay": {}
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "overall-results-transcript.csv",
+        "index.md f3j-international-flyoff bullet"
+      ],
+      "replay": {},
+      "seedPairing": {
+        "seed": "50-f3j.json",
+        "character": "witness",
+        "status": "planned",
+        "why": "Local fly-off shape: GS scored all 4 rounds to the 900 s target (flights to 898 s, R1 raw 996) vs the seed Preliminary's 600 pt cap — provable at the raw grain; second candidate: GS HalfUp-integer grid vs rulebook Truncate-0.1 (981 vs 980.9). Drops agree at 4 rounds. `config tests/GliderscoreFixtures/f3j-international-flyoff/competition.json familyRows.Dur.durTargetTime` `config tools/Soarscore.SeedData/json/50-f3j.json phases[0].tasks[0].score[0].cap` `rule f3j.md F3J.10.11`"
+      }
     },
     {
       "slug": "f3k-sample-comp",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "notes": "F3K (task-per-round catalogue) — exercises the corpus's first F3K-family witness: nine single-group rounds × 10 pilots with the per-round task schedule carried faithfully from F3KTaskByRound (G, A(1), F, D, C(3), X×4 — six distinct tasks over nine rounds; task identity lives in that table, Scores.TaskNo stays 5); live-drop witness with the precise activation story — option-0 drops count DISTINCT rounds with RawScore>0, so Drop1@5 crosses at exactly five scored rounds while Drop2@9 never activates, rounds 6–9 are NoTaskSet placeholder zeros that don't count toward activation yet sit in the candidate pool, and R9 drops for every pilot without ever touching a real score; integral scores via GroupScoreDecimals=0 (float32 persist cast again unwitnessed); teams + '1;2' series activated via sound triageJustification (dead CompSeries table; 4 populated teams never reaching persisted scores); gs-report-transcript oracle verified against an independently recomputed ladder (10/10 ranks, Score values and dropped-round picks).",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 1
+        }
+      ],
       "sourceRef": "fixture provenance.json (Jet export slice; per-round task schedule F3KTaskByRound in competition.json scheduleTables)",
       "oracleRef": "gs-report-transcript: expected-scores.json + expected-result.json (R1-R9 full incl. NoTaskSet placeholders)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["overall-results-transcript.csv", "kanban/completed/gs_02_complete-result-oracles.md"],
-      "replay": {}
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "overall-results-transcript.csv",
+        "kanban/completed/gs_02_complete-result-oracles.md"
+      ],
+      "replay": {},
+      "seedPairing": {
+        "seed": "10-f3k.json",
+        "character": "not-expressible",
+        "status": "refused",
+        "why": "G1: nine-round schedule G, A(1), F, D, C(3), X×4 vs the seed's FAI catalogue A–L,N — the GS sub-numbered variants A(1), C(3) and X are not catalogue codes (the hunt story records the mechanism refusing on the same variant encoding, A(2)). Not NZ-sourced (example-comps export), so no NDC candidate. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-sample-comp/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code`"
+      }
     },
     {
       "slug": "jerilderie-2010",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "notes": "DurGeneral (duration + entered-points landing) — exercises the corpus's largest fixture: 63 pilots × 14 scored rounds × 5 groups (70 groups of 11–14, 882 score rows) with multi-group normalisation throughout; the corpus's ONLY re-flight witness — R13/G1 SeqNo=14 carries OriginalRoundNo=12 (pilot 29 missed R12 entirely and re-flew inside R13, twice in one round; ReFlightNo=0 means the slot normalises within R13/G1 and aggregation keys it to the orig-12 cell); first TWO-drop witness — Drop1@6 + Drop2@12 both crossed over 14 scored rounds, so every pilot loses exactly two worst cells wherever they sit; per-pilot penalty subtraction witnessed (one −100); teams (14 populated) + '1;2' double dead-series activated via sound triageJustification; reconstructed-ladder oracle pending an Overall Results transcript — foundation is an independent recompute matching all 882 persisted RawScore and NormalisedScore values exactly.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 1
+        }
+      ],
       "sourceRef": "fixture provenance.json (Jet export slice)",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R14 full, 2 drops)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["kanban/completed/gs_02_complete-result-oracles.md", "reflight-aggregate-destination.md trap 3"],
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "kanban/completed/gs_02_complete-result-oracles.md",
+        "reflight-aggregate-destination.md trap 3"
+      ],
       "replay": {
         "syntheticSlots": {
           "prescriptionOnly": [
@@ -85,18 +196,43 @@
             }
           ]
         }
+      },
+      "seedPairing": {
+        "seed": "50-f3j.json",
+        "character": "not-expressible",
+        "status": "refused",
+        "why": "G5: the fixture's scheme-3 landings are readings on the NZ F3J-side tape — the rulebook distance lookup pre-composed on the tape (scheme-3 identity lookup; scores-raw Landing 93 → GS raw 262+93=355 is the tape's identity read, not a distance) — capturable by declaring tape-nz-f3j-side for landingDistance and submitting the marks verbatim naming that tape (expressible since the declared-instrument model landed, `kanban/completed/tape-points-landing-seeds.md` WI-0–WI-5), which no replay has yet run. The seed's metres metric and rulebook table stand unchanged and no tape-points seed exists: the instrument is declared, not derived. Pair still refused on two gates: the fixture's unrecorded 100-point penalty (R11/G3 pilot 2 — no infraction type recorded, owner disposition pending) and the unrun witness. `config tests/GliderscoreFixtures/jerilderie-2010/competition.json lookups.landingSchemes[0].Name` `config tools/Soarscore.SeedData/json/50-f3j.json phases[0].tasks[0].metrics.landingDistance` `stub kanban/blocked/gs_13_jerilderie-2010-tape-witness.md`"
       }
     },
     {
       "slug": "f5j-christchurch-2019",
       "status": "active",
+      "notes": "F5J (height-penalised duration + scheme-11 landing) — exercises the corpus's first ACTIVE F5J-family fixture and THE float32 persist-cast witness (G4): persisted NormalisedScore values are clean exact-1dp doubles while a simulated binary32 persist cast flips 99/162 scored values (secondary witness comp 98 uncited-in-corpus) — assert persisted values and emulate the cast in comparators, never expect dirty stores; a mid-comp snapshot: R1–R11 scored of 18 drawn rounds, ragged partial groups inside scored rounds (14–16 of 18 updated), R12–18 wholly-unflown placeholders; F5J arithmetic min(packed-mmss, 600) − two-rate height penalty (0.5/m ≤200 m then 100+3.0/m above; launch height stored in Scores.FlightScoreDeduction) + ADDITIVE scheme-11 \"F5J Enter Landing\" points; effective 1dp half-up points-normalisation while the stored scoring knobs are Jet nulls DB-wide (the first corpus fixtures whose Comps knobs are nulls); reconstructed-ladder oracle.",
       "modes": [
-        { "mode": "parity" },
-        { "mode": "parallel-run", "seed": "30-f5j" }
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "30-f5j",
+          "ledgerSize": 8,
+          "expect": {
+            "raw": "exact",
+            "normalised": "split",
+            "ranking": "split"
+          }
+        }
       ],
       "sourceRef": "fixture provenance.json (NZ master slice) + extract/ staged tables",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R18 drawn, standings R1-R11)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
       "evidenceLinks": [
         "ladder.py (TaskLastRound = MAX(RoundNo where Updated='True'))",
         "kanban/completed/f5j-christchurch-parallel-run-witness.md WI-2"
@@ -113,16 +249,37 @@
             "basisRef": "ReplayDriver.cs ParallelRunLandingTapes: the NZ landing tape the fixture's landings were read on, declared for landingDistance via POST /declare-instruments (WI-0 landed contract); scale snapshotted via TapeMapping.ToReadingScale."
           }
         }
+      },
+      "seedPairing": {
+        "seed": "30-f5j.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured split over R1–11: rulebook drop-from-5 moves 7 pilots (p79 12→13, p82 7→6, p83 6→8, p94 13→11, p129 8→9, p131 9→7, p133 11→12) vs GS unset thresholds; raw grain exact on the declared NZ F3J-side tape (canonical landingDistance unchanged); normalised grid declared as 127 structured cells (GS HalfUp-1dp vs the seed's exact values). R5 5-group prescribes under SHOULD warning. `ledger tests/GliderscoreFixtures/f5j-christchurch-2019/parallel-run/30-f5j.json`"
       }
     },
     {
       "slug": "f5j-hawkes-bay-trials",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "notes": "F5J (height-penalised duration + scheme-11 landing) — exercises FOUR re-flight cells (all pilot 128: R1→R5/G2, R2→R5/G3, R4→R6/G1, R3→R6/G3) with delete-on-reflight semantics — pilot 128 holds no rows in R1–R4 and OriginalRoundNo ≠ RoundNo is the only in-DB marker (ReFlightNo=0 throughout: a detection trap) — de-singularising the corpus's single-witness re-flight gap (jerilderie-2010); the orig→new mapping is many-originals-to-many-new-cells across two destination rounds, keyed on OriginalRoundNo alone; 'Team Trials' is name-only (sound triageJustification recorded); 16 drawn rounds × 18 pilots, R1–10 scored; reconstructed-ladder oracle with drops provably un-fireable (thresholds unset or '99-never' in the Comps row; drop config is unset DB-wide).",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        }
+      ],
       "sourceRef": "fixture provenance.json (NZ master slice) + extract/ staged tables",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R16 drawn, standings R1-R10)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["ladder.py", "reflight-aggregate-destination.md trap 3"],
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "ladder.py",
+        "reflight-aggregate-destination.md trap 3"
+      ],
       "replay": {
         "syntheticSlots": {
           "prescriptionOnly": [
@@ -152,16 +309,37 @@
             }
           ]
         }
+      },
+      "seedPairing": {
+        "seed": "30-f5j.json",
+        "character": "witness",
+        "status": "planned",
+        "why": "Christchurch precedent (F5J family; launch height captured). Witness split: rulebook drop-from-5 fires at 10 scored rounds vs GS thresholds unset/99 (configProvenance: none can fire). Candidates: scheme-11 landing scale (55–100→5–50) vs the nose-to-spot table; HalfUp-1dp effective grid vs the seed's exact values. Teams: the grain's gate stays shut today (NbrForTeamScore=3 but all 18 CompPilots carry Team='0' — verified in-tree, no populated teams), so its story must author expected-teams.json (transcript-verified GS team ladder, grow-corpus-team-parity-fixtures.md WI-1C) if it ever populates teams, or the grain's guard throws. `config tests/GliderscoreFixtures/f5j-hawkes-bay-trials/competition.json configProvenance.note` `rule f5j.md 5.5.11.13`"
       }
     },
     {
       "slug": "f3k-southern-fling",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "notes": "F3K (task-per-round catalogue) — exercises the corpus's FIRST per-group normalisation inside an F3K comp (15 rounds × G1–G3, best-in-group → 1000 at 1 dp exact on 218/218 rows); task letters E/I/J/K are first corpus sightings (catalogue K,I,A(2),E,H,G,J,C(1),D,F, B(1),H,G,B(2),C(1)); mid-comp retirement as silent absence — pilot 89 Retired=true after R8, no placeholder stubs afterwards, ranked on flown rounds only; ten tied-winner groups incl. a whole-group 5-way tie yet zero final-ladder ties; [REDACTION-NEEDED NOISE] phantom Landing=145.0 on 12/14 R9 rows kept verbatim, inert by construction (no landing scheme attaches anywhere in this F3K comp — never read it as touchdown evidence); reconstructed-ladder oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 14
+        }
+      ],
       "sourceRef": "fixture provenance.json (NZ master slice, comp 17) + extract/ staged tables",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R15 full, pilot 89 absent R9-R15)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["ladder.py", "reflight-aggregate-destination.md trap 3"],
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "ladder.py",
+        "reflight-aggregate-destination.md trap 3"
+      ],
       "replay": {
         "syntheticSlots": {
           "flightLess": [
@@ -209,16 +387,47 @@
             }
           ]
         }
+      },
+      "seedPairing": {
+        "seed": "10-f3k.json + 85b-nz-f3k-ndc.json",
+        "character": "not-expressible",
+        "status": "refused",
+        "why": "G1, NZ-sourced (NZContests.mdb slice): 15-round catalogue K,I,A(2),E,H,G,J,C(1),D,F,B(1),H,G,B(2),C(1) — vs 10-f3k's FAI A–L,N the variants A(2), C(1), B(1), B(2) refuse; vs 85b's NDC four (B,D,G,H) K, I, A(2), E, J, C(1), F, B(1), B(2) refuse (incl. index.md's first-sighting letters E/I/J/K) — no seed in the catalogue expresses the comp's task encoding. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-southern-fling/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
       }
     },
     {
       "slug": "f5j-nz-south-island",
       "status": "active",
-      "modes": [{ "mode": "parity" }, { "mode": "parallel-run", "seed": "30-f5j" }],
+      "notes": "F5J (height-penalised duration + scheme-11 landing) — exercises extreme height penalties: 19 scored rows over 200 m incl. a 1000 m launch whose computed raw −2026 persists UNfloored while its NormalisedScore clamps to 0.0 — flooring is witnessed at normalisation only; one motor-restart flag row (zeroed score fields, Updated=true) paired with its effect knob Dur.F5JMotorRestartOption=1; vacant-seat honesty — R7/G1 SeqNos {1,2,4,5}, occupant unknowable from data, noted and NOT invented; zero-time no-flight rows score trivially exact; 16 rounds × 13 pilots (129 genuine flights among 133 updated rows); reconstructed-ladder oracle asserting the clamp row and un-fireable drops.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "30-f5j",
+          "ledgerSize": 6,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          }
+        }
+      ],
       "sourceRef": "fixture provenance.json (NZ master slice) + extract/ staged tables",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R16 drawn, standings R1-R11)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["ladder.py", "index.md f5j-nz-south-island bullet"],
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "ladder.py",
+        "index.md f5j-nz-south-island bullet"
+      ],
       "replay": {
         "parallelRun": {
           "scoredWindowAssertion": {
@@ -231,26 +440,76 @@
             "basisRef": "ReplayDriver.cs ParallelRunLandingTapes: the NZ landing tape the fixture's landings were read on, declared for landingDistance via POST /declare-instruments (WI-0 landed contract); scale snapshotted via TapeMapping.ToReadingScale."
           }
         }
+      },
+      "seedPairing": {
+        "seed": "30-f5j.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured split over R1–11: rulebook drop-from-5 moves 4 pilots (p79 9→8, p104 4→3, p134 8→9, p158 3→4) vs GS unset thresholds (DropScoreOption 0 beside null/99 sentinels); raw grain carries exactly the triaged floor cell (R3/G3 P99 clamp row: GS −2026.0 unfloored vs seed-run 0 per FAI 5.5.11.12 f); normalised grid declared as 91 structured cells (GS HalfUp-1dp vs the seed's exact values; 52 exact: 33 winners at 1000.0, 15 zeros, 4 on-grid). Landing read on the declared NZ F3J-side tape and composed with canonical landingDistance (16 distinct recorded values; 29 off-tape zeros score 0 both sides). Motor-restart row (R6/G1 P131) and two 75 m-flagged rows are zero-time no-flights — 0 both sides by flight-lessness, never a causal penalty branch. R12–R16 outside the window; all drawn groups below min-6 prescribe under SHOULD warnings; R7 vacant seat uninvented. Per-pair NZ decision: FAI seed over the loser 85c-nz-f5j-ndc.json (4-round NDC format would erase the split). `ledger tests/GliderscoreFixtures/f5j-nz-south-island/parallel-run/30-f5j.json`"
       }
     },
     {
       "slug": "f3k-june-2020",
       "status": "active",
-      "modes": [{ "mode": "parity" }],
+      "notes": "F3K (task-per-round catalogue) — exercises the corpus's mid-comp group re-draw witness: R7's cancelled zeros re-flown as a NEW group G4 with re-flight bookkeeping untouched (ReFlightNo=0 everywhere and OriginalRoundNo==RoundNo — the re-draw lives entirely outside the re-flight model; cancellation flags mix True-flagged standing zeros and False stale placeholders side by side, so keep-highest-per-original-round dedup alone resolves the round); ragged empty seats G1 s1 / G2 s2+s3; five persisted R4/H slot-decode deviants kept raw untouched (slot-sum shortfalls 12.3/2/4/29.6/12 s — a hardened RawScore==decoded-slot-sum validator must whitelist those five keys, never repair them); normalisation exact 199/199 despite null stored knobs; reconstructed-ladder oracle settling the cancelled-zero aggregation.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 11
+        }
+      ],
       "sourceRef": "fixture provenance.json (NZ master slice, comp 54) + extract/ staged tables",
       "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R13 full with re-draw dedup)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["ladder.py", "kanban/completed/gs_02_complete-result-oracles.md"],
-      "replay": {}
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "ladder.py",
+        "kanban/completed/gs_02_complete-result-oracles.md"
+      ],
+      "replay": {},
+      "seedPairing": {
+        "seed": "10-f3k.json + 85b-nz-f3k-ndc.json",
+        "character": "not-expressible",
+        "status": "refused",
+        "why": "G1, NZ-sourced (NZContests.mdb slice): 13-round schedule B(1), D(1), G, H, M, A(2), E(1), C(1), I, J, K, L, F — vs 10-f3k's FAI A–L,N the variants B(1), D(1), A(2), E(1), C(1) and M refuse (the seed defines M only in its Flyoff phase); vs 85b's NDC four (B,D,G,H) all but G, H refuse. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-june-2020/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
+      }
     },
     {
       "slug": "f5k-ni-round-2",
       "status": "active",
-      "modes": [{ "mode": "parity" }, { "mode": "parallel-run", "seed": "40-f5k" }],
+      "notes": "F5K2024 (multiple-task duration scored against a per-round nominal launch height) — exercises the corpus's FIRST F5K-family witness and the FIRST server-DB acquisition (`extract/extract-mssql.py`, WI-1 tooling, PII redaction on — a new path beside the Jet one): 6 pilots × 10 rounds × 2 groups (55 rows); per-round task schedule A–D carried faithfully from F5KTaskandRefHeightByRound (A,B,C,D,A,B,C,D,B,D) with NLH 60 every round; launch-altitude band-integral scoring per flight (0.5/m bonus below the NLH under the ≥30 s guard, 1.0/m to 10 m over, 3.0/m beyond — SeedF5K LaunchBands exactly), decoded from GS's structured Flight1..4 strings in THREE coexisting serialisations (uppercase, lowercase, one legacy long-key row); task B's stored-last-flight shape replayed with NOF launch-count padding so the counted flight carries its true sequence for the cumulative launch cost (0/−10/−20); every scored group's winner at exactly 1000.000 under HalfUp-1dp points normalisation; mid-comp snapshot — R1–R6 scored, R7–R10 unscored placeholder stubs (Updated=False) replayed as flight-less zeros, GS's results never recomputed past R6; a never-flew pilot (88: zero stubs R1–R5, rows deleted from R6, group unknowable — prescription-only slots, no entry, oracle omits him from R6 on); drop activation Drop1@5 over the ten prescribed rounds — our drop lands on a placeholder zero where GS's scored-round-gated pool drops a real score, placing-identical (verified at curation and by the replay), the score-level difference formerly never compared by any grain; oracle = GS's own persisted round-6 progressive standings, independently recomputed cell-exact (30/30 raw, normalisation and drop arithmetic); empty divergence ledger. GS 01 (2026-10-01) closes the score-level gap as a finalised snapshot: the replay prescribes the full ten-round draw but enters and completes only R1-R6, then finalises (6 flown >= minRounds 1 -- no invented completion), so R7-R10 stay absent-not-zero (NFR-4, finding 5) and the drop lands on the worst real score exactly as GS's pool does; the oracle pins the five round-6 totals exactly (5000.000 / 4928.100 / 4796.100 / 4359.900 / 4319.200, places 1-5), declares pilot 88 zero-only unranked (registered, never flew), excludes R7-R10 from comparison (35 cells compared of 55 intact), and the ranking grain enforces bidirectional population equality.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "40-f5k",
+          "ledgerSize": 2,
+          "expect": {
+            "ranking": "exact"
+          }
+        }
+      ],
       "sourceRef": "server-DB acquisition (extract/extract-mssql.py, WI-1 tooling, PII redaction on) + fixture provenance.json",
       "oracleRef": "server-persisted-progressive: expected-scores.json + expected-result.json (snapshot R1-R6; R7-R10 excluded)",
-      "comparison": { "grains": ["raw", "normalised", "ranking"] },
-      "evidenceLinks": ["kanban/completed/gs_02_complete-result-oracles.md", "f5k-fixture-from-server-db.md WI-3"],
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "kanban/completed/gs_02_complete-result-oracles.md",
+        "f5k-fixture-from-server-db.md WI-3"
+      ],
       "replay": {
         "syntheticSlots": {
           "prescriptionOnly": [
@@ -286,17 +545,105 @@
             }
           ]
         }
+      },
+      "seedPairing": {
+        "seed": "40-f5k.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured split over the R1–R6 snapshot: rulebook whole-point policy moves 25 cells — 7 raw truncations (GS halves to whole, 5.5.10.15) + 18 normalised whole-point roundings (GS HalfUp-1dp vs whole, incl. the r4g1p79 boundary cross on own-truncation); the rulebook drop-from-7 never fires at 6 rounds vs GS Drop1At=5, totals split but final placings identical 80/75/82/79/102. `config tests/GliderscoreFixtures/f5k-ni-round-2/competition.json scoring.Drop1At` `config tools/Soarscore.SeedData/json/40-f5k.json phases[0].drops` `rule f5k.md 5.5.10.15` `rule f5k.md 5.5.10.16` `ledger tests/GliderscoreFixtures/f5k-ni-round-2/parallel-run/40-f5k.json`"
       }
     },
     {
       "slug": "f3b-international",
       "status": "skipped",
-      "modes": [{ "mode": "parity" }],
+      "notes": "multi-task-per-round (Duration+Speed+Distance) hits unsupportedRoundComposition; NO fixture directory was curated — it remains available only in the shared extraction of record sources/gliderscore-example-comps-extract/, which also makes it the export's only Speed/Distance family-row witness (Spd/Dis populated for this comp alone), so the class-family data exists if multi-task rounds ever land; shape verified there: 23 pilots × 9 rounds × 3 tasks/round, 579 score rows (rounds 1–8 fly all three tasks, round 9 is speed-only), grouped per task — duration in 4 groups, distance in 6 small groups, speed as one all-pilot group; UseTeams=true + dead series '1' flagged honestly, moot under this unconditional concept-gap skip.",
+      "modes": [
+        {
+          "mode": "parity"
+        }
+      ],
       "sourceRef": "sources/gliderscore-example-comps-extract/ (shared extraction of record; NO fixture directory curated)",
       "oracleRef": "none (skip-listed: multi-task-per-round hits unsupportedRoundComposition)",
-      "comparison": { "grains": [] },
-      "evidenceLinks": ["index.md f3b-international bullet"],
-      "replay": {}
+      "comparison": {
+        "grains": []
+      },
+      "evidenceLinks": [
+        "index.md f3b-international bullet"
+      ],
+      "replay": {},
+      "seedPairing": {
+        "seed": "20-f3b.json — moot",
+        "character": "not-expressible",
+        "status": "refused",
+        "why": "G2: multi-task-per-round — 23 pilots × 9 rounds × 3 tasks/round (rounds 1–8 fly all three tasks, round 9 is speed-only) hits the deferred unsupportedRoundComposition rejection; standing skip. No fixture directory — no config to verify; the pair is moot because the comp cannot run. `index f3b-international`"
+      }
+    }
+  ],
+  "seeds": [
+    {
+      "seed": "10-f3k.json",
+      "uncoveredReason": "named by all three refused F3K rows (sample-comp, southern-fling, june-2020): the GS sub-numbered variants (A(1)/A(2), B(1)/B(2), C(1)/C(3), D(1), E(1)), X and M refuse its FAI preliminary catalogue A–L,N under G1."
+    },
+    {
+      "seed": "20-f3b.json",
+      "uncoveredReason": "named only by the refused f3b-international row, where the pairing is moot (G2 multi-task refusal; no fixture directory was curated)."
+    },
+    {
+      "seed": "30-f5j.json"
+    },
+    {
+      "seed": "40-f5k.json"
+    },
+    {
+      "seed": "50-f3j.json",
+      "notes": "also named by refused jerilderie-2010 (G5 landing-evidence refusal): a rejection, not a witness."
+    },
+    {
+      "seed": "60-f5l.json",
+      "uncoveredReason": "F5L family absent corpus-wide (index.md \"Still open\": F5L/F5B families absent entirely); no F5L fixture exists to pair."
+    },
+    {
+      "seed": "70-f3f.json",
+      "uncoveredReason": "F3F family absent corpus-wide: no indexed comp is pure slope racing (index.md \"Still open\" records the sibling F5L/F5B absence; f3b-international's Speed/Distance rows are F3B and skip-listed)."
+    },
+    {
+      "seed": "80-nz-m-ales200.json"
+    },
+    {
+      "seed": "81-nz-m-ndc.json",
+      "uncoveredReason": "NZ class M in NDC format (maxRounds 4, drops []); the corpus's only class-M-shaped fixture (ales-sample-comp) pairs with 80 (done), and no NDC-format ALES comp exists in the corpus."
+    },
+    {
+      "seed": "83-nz-n-ales123.json",
+      "uncoveredReason": "NZ class N (ALES 123, maxRounds 3); no class-N fixture in the corpus (the NZ-master growth brought F5J/F3K fixtures only)."
+    },
+    {
+      "seed": "85-nz-p-radian.json",
+      "uncoveredReason": "NZ class P (ALES Radian, maxRounds 3); no Radian/class-P fixture in the corpus."
+    },
+    {
+      "seed": "85b-nz-f3k-ndc.json",
+      "uncoveredReason": "named only by the refused NZ-sourced F3K rows (southern-fling, june-2020) as the rejected NDC candidate: its four-task NDC catalogue (B,D,G,H) is narrower than every corpus F3K schedule."
+    },
+    {
+      "seed": "85c-nz-f5j-ndc.json",
+      "uncoveredReason": "lost the per-pair seed decision for f5j-nz-south-island (the row chose 30-f5j over 85c's 4-round NDC format, whose empty drops would erase the drop split); no other F5J fixture is NDC-format."
+    },
+    {
+      "seed": "85d-nz-f5k-ndc.json",
+      "uncoveredReason": "the corpus's only F5K fixture (f5k-ni-round-2) pairs with 40-f5k.json (single Preliminary phase, catalogue A–D); no NZ F5K NDC fixture exists."
+    },
+    {
+      "seed": "86-nz-x5j.json",
+      "uncoveredReason": "NZ X5J Unlimited (maxRounds 4); all three corpus F5J-family fixtures (christchurch, hawkes-bay, south-island) pair with 30-f5j.json; none is an X5J comp."
+    },
+    {
+      "seed": "87-nz-h-thermal-2m.json",
+      "uncoveredReason": "NZ class H, Thermal 2 Metre; no class-H fixture in the corpus."
+    },
+    {
+      "seed": "90-aggregate.json",
+      "uncoveredReason": "by design: NZ free-flight Aggregate (D5); the corpus is RC gliding, so the class cannot witness here."
     }
   ]
 }

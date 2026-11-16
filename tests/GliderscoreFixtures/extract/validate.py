@@ -2,10 +2,10 @@
 """Validate a curated GliderScore fixture directory against the WI-2 schema v1 rules.
 
 Usage:
-    python3 validate.py <fixture-dir> [--index PATH]
+    python3 validate.py <fixture-dir> [--registry PATH]
     python3 validate.py --self-test
 
-See README.md (same directory) for the enforced rules and index contract.
+See README.md (same directory) for the enforced rules and the registry contract.
 """
 
 import argparse
@@ -175,20 +175,20 @@ def justification_problem(concept, competition):
     return None
 
 
-def index_skips(index_path, slug, errors):
+def registry_skips(registry_path, slug, errors):
     try:
-        lines = index_path.read_text(encoding="utf-8").splitlines()
-    except OSError as exc:
-        fail(errors, f"index file unreadable: {index_path} ({exc})")
+        document = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        fail(errors, f"registry unreadable: {registry_path} ({exc})")
         return False
-    for line in lines:
-        token = line.strip().lstrip("-*").strip().split()
-        if token and token[0] == slug and "skipped" in line.lower():
-            return True
-    return False
+    entries = document.get("entries") if isinstance(document, dict) else None
+    return any(
+        isinstance(entry, dict) and entry.get("slug") == slug and entry.get("status") == "skipped"
+        for entry in entries or []
+    )
 
 
-def check_rule_5(competition, slug, index_path, warnings, errors):
+def check_rule_5(competition, slug, registry_path, warnings, errors):
     flags = gap_flags(competition)
     if not flags:
         return
@@ -204,15 +204,15 @@ def check_rule_5(competition, slug, index_path, warnings, errors):
     if not open_flags:
         return
     reason = "; ".join(open_flags)
-    if index_path is None:
+    if registry_path is None:
         warnings.append(
             f"rule 5 WARNING: {slug} trips a concept-gap flag ({reason}); "
-            f"it MUST be skip-listed in tests/GliderscoreFixtures/index.md before activation "
+            f"it MUST have status 'skipped' in tests/GliderscoreFixtures/corpus-registry.json before activation "
             f"(only a series flag can be excused by a sound competition.json triageJustification)"
         )
         return
-    if not index_skips(index_path, slug, errors):
-        fail(errors, f"rule 5: {slug} trips a concept-gap flag ({reason}) but is not skip-listed in {index_path}")
+    if not registry_skips(registry_path, slug, errors):
+        fail(errors, f"rule 5: {slug} trips a concept-gap flag ({reason}) but is not skipped in {registry_path}")
 
 
 def _as_int(value):
@@ -331,24 +331,26 @@ SOUND_SERIES = {"series": {"deadLinkCount": 0, "evidence": "CompSeries table is 
 
 
 # ---------------------------------------------------------------------------
-# GS 04 Step 3 — corpus-registry awareness. The registry
-# (tests/GliderscoreFixtures/corpus-registry.json, schema v1) is the
-# authoritative fixture manifest; index.md stays the human-readable manifest
-# and the two must agree. These checks are stdlib-only like the rest of this
-# tool: the schema below is validated structurally here, mirroring
-# corpus-registry.schema.json field for field (no jsonschema dependency, no
-# network). Every failure names the fixture slug and the field.
+# Corpus-registry checks. The registry
+# (tests/GliderscoreFixtures/corpus-registry.json, schema v3) is the one
+# fixture list; index.md and parallel-run-mapping.md are generated from it.
+# These checks are stdlib-only like the rest of this tool: the schema is
+# validated structurally here, mirroring corpus-registry.schema.json field for
+# field (no jsonschema dependency, no network). Every failure names the
+# fixture slug and the field.
 # ---------------------------------------------------------------------------
 
 REGISTRY_FILE = "corpus-registry.json"
-REGISTRY_SCHEMA_VERSION = 1
+REGISTRY_SCHEMA_VERSION = 3
 REGISTRY_STATUSES = {"active", "skipped"}
 REGISTRY_MODES = {"parity", "parallel-run"}
 
-REPLAY_SCENARIO = re.compile(r'replays the GliderScore fixture "([^"]+)"')
-PARALLEL_SCENARIO = re.compile(
-    r'parallel-runs the GliderScore fixture "([^"]+)" under the seed class "([^"]+)"'
-)
+SEED_PAIRING_CHARACTERS = {"near-twin", "witness", "not-expressible"}
+SEED_PAIRING_STATUSES = {"done", "stubbed", "planned", "refused"}
+COMPARISON_GRAINS = {"raw", "normalised", "ranking", "teams", "teamLadder"}
+CORE_GRAINS = ("raw", "normalised", "ranking")
+EXPECT_GRAINS = {"raw": {"exact", "split"}, "normalised": {"exact", "split"},
+                 "ranking": {"exact", "split"}, "teams": {"triaged"}}
 
 
 def _is_int(value):
@@ -360,21 +362,21 @@ def _is_number(value):
 
 
 def check_registry_schema(document, errors):
-    """Structural validation mirroring corpus-registry.schema.json (v1).
+    """Structural validation mirroring corpus-registry.schema.json (v3).
 
     Returns the entries list on success-shaped documents, None otherwise.
     Per-entry shape problems are recorded but do not stop the scan, so one
     run names every malformed entry.
     """
     if not isinstance(document, dict):
-        fail(errors, "registry: corpus-registry.json must hold a JSON object (schema v1)")
+        fail(errors, "registry: corpus-registry.json must hold a JSON object (schema v3)")
         return None
-    extra = sorted(set(document) - {"schemaVersion", "entries"})
+    extra = sorted(set(document) - {"schemaVersion", "entries", "seeds"})
     if extra:
         fail(
             errors,
             f"registry: unknown top-level field(s) {extra} "
-            f"(schema v1 allows schemaVersion, entries)",
+            f"(schema v3 allows schemaVersion, entries, seeds)",
         )
     if document.get("schemaVersion") != REGISTRY_SCHEMA_VERSION:
         fail(
@@ -388,7 +390,51 @@ def check_registry_schema(document, errors):
         return None
     for position, entry in enumerate(entries):
         check_registry_entry(entry, position, errors)
+    check_registry_seeds_shape(document.get("seeds"), errors)
     return entries
+
+
+def check_registry_seeds_shape(seeds, errors):
+    if not isinstance(seeds, list):
+        fail(errors, "registry: field seeds must hold a JSON array (one entry per seed file)")
+        return
+    seen = set()
+    for position, item in enumerate(seeds):
+        label = f"registry: seeds[{position}]"
+        if not isinstance(item, dict):
+            fail(errors, f"{label} must hold a JSON object")
+            continue
+        extra = sorted(set(item) - {"seed", "uncoveredReason", "notes"})
+        if extra:
+            fail(errors, f"{label} has unknown field(s) {extra}")
+        seed = item.get("seed")
+        if not isinstance(seed, str) or not seed.endswith(".json"):
+            fail(errors, f"{label} field seed must name a seed file ending in .json")
+            continue
+        if seed in seen:
+            fail(errors, f"registry: duplicate seeds entry {seed!r} (field seeds.seed)")
+        seen.add(seed)
+        for field in ("uncoveredReason", "notes"):
+            if field in item and (not isinstance(item[field], str) or not item[field]):
+                fail(errors, f"{label} ({seed}) field {field} must be a non-empty string")
+
+
+def check_registry_seeds_cover_files(seeds, seed_dir, errors):
+    declared = {
+        item.get("seed") for item in seeds if isinstance(item, dict)
+    } if isinstance(seeds, list) else set()
+    files = {path.name for path in seed_dir.glob("*.json") if path.is_file()}
+    for name in sorted(files - declared):
+        fail(
+            errors,
+            f"registry: seed file {name!r} has no seeds entry (field seeds.seed)",
+        )
+    for name in sorted(declared - files - {None}):
+        fail(
+            errors,
+            f"registry: seeds entry {name!r} names no file under {seed_dir.name} "
+            f"(field seeds.seed)",
+        )
 
 
 def check_registry_entry(entry, position, errors):
@@ -402,12 +448,12 @@ def check_registry_entry(entry, position, errors):
     else:
         fail(errors, f"{label} is missing its slug (field slug)")
     extra = sorted(set(entry) - {
-        "slug", "status", "modes", "sourceRef", "oracleRef",
+        "slug", "status", "notes", "seedPairing", "modes", "sourceRef", "oracleRef",
         "comparison", "evidenceLinks", "replay",
     })
     if extra:
         fail(errors, f"{label} carries unknown field(s) {extra}")
-    for field in ("slug", "status", "modes", "sourceRef", "oracleRef",
+    for field in ("slug", "status", "notes", "modes", "sourceRef", "oracleRef",
                   "comparison", "evidenceLinks", "replay"):
         if field not in entry:
             fail(errors, f"{label} is missing its declaration (field {field})")
@@ -417,13 +463,14 @@ def check_registry_entry(entry, position, errors):
             f"{label} declares status {entry['status']!r} "
             f"(field status; expected 'active' or 'skipped')",
         )
-    for field in ("sourceRef", "oracleRef"):
+    for field in ("sourceRef", "oracleRef", "notes"):
         if field in entry and (
             not isinstance(entry[field], str) or not entry[field].strip()
         ):
             fail(errors, f"{label} declares an empty reference (field {field})")
-    check_registry_modes_shape(entry.get("modes"), label, errors)
-    check_registry_comparison_shape(entry.get("comparison"), label, errors)
+    check_registry_seed_pairing_shape(entry.get("seedPairing"), label, errors)
+    check_registry_modes_shape(entry.get("modes"), label, entry.get("status"), errors)
+    check_registry_comparison_shape(entry.get("comparison"), label, entry.get("status"), errors)
     if "evidenceLinks" in entry and (
         not isinstance(entry["evidenceLinks"], list)
         or any(not isinstance(link, str) for link in entry["evidenceLinks"])
@@ -432,7 +479,35 @@ def check_registry_entry(entry, position, errors):
     check_registry_replay_shape(entry.get("replay"), label, errors)
 
 
-def check_registry_modes_shape(modes, label, errors):
+def check_registry_seed_pairing_shape(pairing, label, errors):
+    if pairing is None:
+        return
+    if not isinstance(pairing, dict) or sorted(pairing) != ["character", "seed", "status", "why"]:
+        fail(errors, f"{label} field seedPairing must declare seed, character, status and why")
+        return
+    if pairing["character"] not in SEED_PAIRING_CHARACTERS:
+        fail(errors, f"{label} field seedPairing.character {pairing['character']!r} is not a known character")
+    if pairing["status"] not in SEED_PAIRING_STATUSES:
+        fail(errors, f"{label} field seedPairing.status {pairing['status']!r} is not a known status")
+    for field in ("seed", "why"):
+        if not isinstance(pairing[field], str) or not pairing[field].strip():
+            fail(errors, f"{label} field seedPairing.{field} must be a non-empty string")
+
+
+def check_registry_expect_shape(expect, field, errors):
+    if not isinstance(expect, dict):
+        fail(errors, f"{field}.expect must hold a JSON object")
+        return
+    for grain, value in expect.items():
+        if grain not in EXPECT_GRAINS or value not in EXPECT_GRAINS[grain]:
+            fail(
+                errors,
+                f"{field}.expect declares {grain!r}: {value!r} "
+                f"(allowed: {sorted(EXPECT_GRAINS)} with per-grain values {EXPECT_GRAINS})",
+            )
+
+
+def check_registry_modes_shape(modes, label, status, errors):
     if not isinstance(modes, list) or not modes:
         fail(errors, f"{label} must declare at least one executable mode (field modes)")
         return
@@ -442,9 +517,18 @@ def check_registry_modes_shape(modes, label, errors):
         if not isinstance(mode, dict):
             fail(errors, f"{field} must hold a JSON object")
             continue
-        extra = sorted(set(mode) - {"mode", "seed"})
+        extra = sorted(set(mode) - {"mode", "seed", "ledgerSize", "expect"})
         if extra:
             fail(errors, f"{field} carries unknown field(s) {extra}")
+        ledger_size = mode.get("ledgerSize")
+        if "ledgerSize" in mode and (not _is_int(ledger_size) or ledger_size < 0):
+            fail(errors, f"{field} declares ledgerSize {ledger_size!r} (field ledgerSize; expected an integer >= 0)")
+        if status == "active" and "ledgerSize" not in mode:
+            fail(errors, f"{field} is missing its pinned ledger size (field ledgerSize)")
+        if "expect" in mode:
+            check_registry_expect_shape(mode["expect"], field, errors)
+        elif status == "active" and mode.get("mode") == "parallel-run":
+            fail(errors, f"{field} is a parallel-run mode of an active entry with no expectation (field expect)")
         name = mode.get("mode")
         if name not in REGISTRY_MODES:
             fail(
@@ -463,7 +547,7 @@ def check_registry_modes_shape(modes, label, errors):
         seen.add(key)
 
 
-def check_registry_comparison_shape(comparison, label, errors):
+def check_registry_comparison_shape(comparison, label, status, errors):
     if not isinstance(comparison, dict):
         fail(errors, f"{label} must declare its comparison grains (field comparison)")
         return
@@ -473,6 +557,15 @@ def check_registry_comparison_shape(comparison, label, errors):
     grains = comparison.get("grains")
     if not isinstance(grains, list) or any(not isinstance(g, str) for g in grains):
         fail(errors, f"{label} must list string comparison grains (field comparison.grains)")
+        return
+    unknown = sorted(set(grains) - COMPARISON_GRAINS)
+    if unknown:
+        fail(errors, f"{label} declares unknown comparison grain(s) {unknown} "
+                     f"(field comparison.grains; allowed {sorted(COMPARISON_GRAINS)})")
+    if status == "active":
+        missing = [g for g in CORE_GRAINS if g not in grains]
+        if missing:
+            fail(errors, f"{label} is active but lacks core grain(s) {missing} (field comparison.grains)")
 
 
 def check_registry_replay_shape(replay, label, errors):
@@ -585,41 +678,6 @@ def check_registry_replay_shape(replay, label, errors):
                     f"{label} field replay.parallelRun.skipParityRoundBinds "
                     f"must declare value (boolean) and basisRef",
                 )
-
-
-def parse_index_manifest(index_path, errors):
-    """Competitions-section slugs with their skip-listed state.
-
-    Same tokenisation the harness loader uses: one `- <slug> — …` bullet per
-    competition under `## Competitions`; a slug counts as skip-listed when its
-    line contains "skipped". Dashes elsewhere (skip rules, diversity notes)
-    are prose, never manifest entries.
-    """
-    try:
-        lines = index_path.read_text(encoding="utf-8").splitlines()
-    except OSError as exc:
-        fail(errors, f"registry: index file unreadable: {index_path} ({exc})")
-        return []
-    try:
-        start = next(
-            i for i, line in enumerate(lines) if line.strip() == "## Competitions"
-        )
-    except StopIteration:
-        fail(errors, f"registry: {index_path} carries no '## Competitions' section")
-        return []
-    section = []
-    for line in lines[start + 1:]:
-        if line.startswith("## "):
-            break
-        section.append(line)
-    rows = []
-    for line in section:
-        if not line.startswith("- "):
-            continue
-        slug = line[2:].split(" ")[0]
-        if slug:
-            rows.append((slug, "skipped" in line.lower()))
-    return rows
 
 
 def corpus_repo_root(corpus_dir, errors):
@@ -764,55 +822,14 @@ def check_registry_entry_refs(corpus_dir, seed_dir, slug, entry, errors):
         )
 
 
-def check_registry_scenarios(features_dir, slugs_active, parallel_pairs, errors):
-    """Every executable declaration needs its literal-record scenario.
-
-    Active slugs need a replay scenario; parallel-run modes need a
-    parallel-run scenario under their seed; scenarios naming unlisted slugs
-    are orphaned references. Failures name the fixture.
-    """
-    replay_path = features_dir / "ReplayingAGliderscoreFixture.feature"
-    parallel_path = features_dir / "ParallelRunningAGliderscoreFixture.feature"
-    try:
-        replay_text = replay_path.read_text(encoding="utf-8")
-        parallel_text = parallel_path.read_text(encoding="utf-8")
-    except OSError as exc:
-        fail(errors, f"registry: scenario files unreadable under {features_dir} ({exc})")
-        return set(), set()
-    replayed = set(REPLAY_SCENARIO.findall(replay_text))
-    paired = set(PARALLEL_SCENARIO.findall(parallel_text))
-    for slug in sorted(slugs_active):
-        if slug not in replayed:
-            fail(
-                errors,
-                f"registry: active fixture {slug!r} has no executable replay scenario "
-                f"(field modes: add the ReplayingAGliderscoreFixture scenario)",
-            )
-    for slug, seed in sorted(parallel_pairs):
-        if (slug, seed) not in paired:
-            fail(
-                errors,
-                f"registry: fixture {slug!r} declares parallel-run seed {seed!r} "
-                f"(field modes) with no executable parallel-run scenario",
-            )
-    known = set(slugs_active) | {slug for slug, _ in parallel_pairs}
-    for slug in sorted((replayed | {slug for slug, _ in paired}) - known):
-        fail(
-            errors,
-            f"registry: scenario names {slug!r} but the registry lists no such fixture "
-            f"(orphaned scenario reference)",
-        )
-    return replayed, paired
-
-
-def validate_corpus(corpus_dir, index_path, errors, warnings):
-    """Corpus gate: registry schema, duplicates, index agreement, per-active
-    entry references + snapshot scope, and scenario coverage. Returns
+def validate_corpus(corpus_dir, errors, warnings):
+    """Corpus gate: registry schema, duplicates, completeness against the
+    fixture folders, and per-active entry references + snapshot scope. Returns
     (active_count, skipped_count) for the PASS summary.
     """
     registry_path = corpus_dir / REGISTRY_FILE
     if not registry_path.is_file():
-        fail(errors, f"registry: missing file: {REGISTRY_FILE} beside {index_path.name}")
+        fail(errors, f"registry: missing file: {REGISTRY_FILE} under {corpus_dir}")
         return 0, 0
     try:
         document = json.loads(registry_path.read_text(encoding="utf-8"))
@@ -833,44 +850,24 @@ def validate_corpus(corpus_dir, index_path, errors, warnings):
             fail(errors, f"registry: duplicate slug {slug!r} (field entries.slug)")
         else:
             by_slug[slug] = entry
-    index_rows = parse_index_manifest(index_path, errors)
-    index_by_slug = dict(index_rows)
-    if len(index_by_slug) != len(index_rows):
-        fail(errors, "registry: index.md lists the same slug twice under ## Competitions")
-    for slug in sorted(set(by_slug) | set(index_by_slug)):
-        in_registry = slug in by_slug
-        in_index = slug in index_by_slug
-        if not in_registry:
+    for folder in sorted(corpus_dir.iterdir()):
+        if (
+            folder.is_dir()
+            and (folder / "scores-raw.json").is_file()
+            and folder.name not in by_slug
+        ):
             fail(
                 errors,
-                f"registry: fixture {slug!r} is listed in index.md but has no "
+                f"registry: fixture folder {folder.name!r} holds fixture files but has no "
                 f"{REGISTRY_FILE} entry (field entries)",
-            )
-        elif not in_index:
-            fail(
-                errors,
-                f"registry: fixture {slug!r} has a {REGISTRY_FILE} entry but no "
-                f"index.md bullet (the index stays the human-readable manifest)",
-            )
-        elif (by_slug[slug].get("status") == "active") == index_by_slug[slug]:
-            fail(
-                errors,
-                f"registry: fixture {slug!r} status disagrees: index.md says "
-                f"{'skipped' if index_by_slug[slug] else 'active'} but "
-                f"{REGISTRY_FILE} status is {by_slug[slug].get('status')!r} (field status)",
             )
     repo_root = corpus_repo_root(corpus_dir, errors)
     seed_dir = repo_root / "tools" / "Soarscore.SeedData" / "json" if repo_root else None
-    features_dir = (
-        repo_root / "tests" / "Soarscore.Acceptance.Tests" / "Features"
-        if repo_root else None
-    )
     if seed_dir is not None and not seed_dir.is_dir():
         fail(errors, f"registry: seed class directory missing: {seed_dir}")
         seed_dir = None
-    if features_dir is not None and not features_dir.is_dir():
-        fail(errors, f"registry: scenario directory missing: {features_dir}")
-        features_dir = None
+    if seed_dir is not None:
+        check_registry_seeds_cover_files(document.get("seeds"), seed_dir, errors)
     active = sorted(
         slug for slug, entry in by_slug.items() if entry.get("status") == "active"
     )
@@ -892,18 +889,6 @@ def validate_corpus(corpus_dir, index_path, errors, warnings):
         check_registry_snapshot(corpus_dir, slug, errors)
         if seed_dir is not None:
             check_registry_entry_refs(corpus_dir, seed_dir, slug, by_slug[slug], errors)
-    parallel_pairs = sorted({
-        (slug, mode.get("seed"))
-        for slug, entry in by_slug.items()
-        if isinstance(entry.get("modes"), list)
-        for mode in entry["modes"]
-        if isinstance(mode, dict)
-        and mode.get("mode") == "parallel-run"
-        and isinstance(mode.get("seed"), str)
-        and mode["seed"].strip()
-    })
-    if features_dir is not None:
-        check_registry_scenarios(features_dir, active, parallel_pairs, errors)
     skipped = sorted(
         slug for slug, entry in by_slug.items() if entry.get("status") == "skipped"
     )
@@ -955,13 +940,11 @@ def write_fixture(root, slug, triage, justification=None, extra_score_columns=No
 
 
 def build_mini_corpus(root):
-    """A complete miniature corpus: registry + index + one active fixture
-    (parity and parallel-run modes) + one skipped slug without a directory +
-    the scenario and seed files the cross-references resolve against."""
+    """A complete miniature corpus: registry + one active fixture (parity and
+    parallel-run modes) + one skipped slug without a directory + the seed
+    files the cross-references resolve against."""
     corpus = root / "tests" / "GliderscoreFixtures"
-    features = root / "tests" / "Soarscore.Acceptance.Tests" / "Features"
     seeds = root / "tools" / "Soarscore.SeedData" / "json"
-    features.mkdir(parents=True)
     seeds.mkdir(parents=True)
 
     write_fixture(corpus, "mini-active", TRIAGE_OFF, pilot_teams=(0, 0))
@@ -997,33 +980,26 @@ def build_mini_corpus(root):
     (seeds / "mini-seed.json").write_text(
         json.dumps({"name": "mini-seed"}, indent=2) + "\n", encoding="utf-8"
     )
-    (features / "ReplayingAGliderscoreFixture.feature").write_text(
-        "Feature: self-test\n"
-        "  Scenario: mini\n"
-        '    When the harness replays the GliderScore fixture "mini-active"\n',
-        encoding="utf-8",
-    )
-    (features / "ParallelRunningAGliderscoreFixture.feature").write_text(
-        "Feature: self-test\n"
-        "  Scenario: mini pair\n"
-        '    When the harness parallel-runs the GliderScore fixture "mini-active"'
-        ' under the seed class "mini-seed"\n',
-        encoding="utf-8",
-    )
     write_mini_registry(corpus, [
         {
             "slug": "mini-active",
             "status": "active",
-            "modes": [{"mode": "parity"}, {"mode": "parallel-run", "seed": "mini-seed"}],
+            "notes": "self-test",
+            "modes": [
+                {"mode": "parity", "ledgerSize": 0},
+                {"mode": "parallel-run", "seed": "mini-seed", "ledgerSize": 0,
+                 "expect": {"raw": "exact"}},
+            ],
             "sourceRef": "self-test",
             "oracleRef": "self-test",
-            "comparison": {"grains": ["raw"]},
+            "comparison": {"grains": ["raw", "normalised", "ranking"]},
             "evidenceLinks": [],
             "replay": {},
         },
         {
             "slug": "mini-skipped",
             "status": "skipped",
+            "notes": "self-test concept gap",
             "modes": [{"mode": "parity"}],
             "sourceRef": "self-test",
             "oracleRef": "none (self-test skip)",
@@ -1032,18 +1008,13 @@ def build_mini_corpus(root):
             "replay": {},
         },
     ])
-    (corpus / "index.md").write_text(
-        "# self-test index\n\n## Competitions\n\n"
-        "- mini-active \u2014 active \u2014 self-test\n"
-        "- mini-skipped \u2014 skipped \u2014 self-test concept gap\n",
-        encoding="utf-8",
-    )
     return corpus
 
 
 def write_mini_registry(corpus, entries):
+    document = {"schemaVersion": 3, "entries": entries, "seeds": [{"seed": "mini-seed.json"}]}
     (corpus / REGISTRY_FILE).write_text(
-        json.dumps({"schemaVersion": 1, "entries": entries}, indent=2) + "\n",
+        json.dumps(document, indent=2) + "\n",
         encoding="utf-8",
     )
 
@@ -1055,13 +1026,13 @@ def rewrite_json(path, mutate):
 
 
 def self_test_corpus(run, root):
-    """GS 04 Step 3 — deliberate incomplete/contradictory registries: each
+    """Deliberate incomplete/contradictory registries: each
     must fail naming the fixture and the field."""
     base = root / "mini-base"
     corpus = build_mini_corpus(base)
     run(
         "miniature corpus passes the registry gate",
-        ["--index", str(corpus / "index.md")], 0, ("corpus: PASS",), ("FAIL",),
+        ["--registry", str(corpus / REGISTRY_FILE)], 0, ("corpus: PASS",), ("FAIL",),
     )
 
     def fork(name):
@@ -1075,8 +1046,28 @@ def self_test_corpus(run, root):
     rewrite_json(forked / REGISTRY_FILE, lambda doc: doc["entries"][0].pop("modes"))
     run(
         "registry entry missing its modes fails naming fixture and field",
-        ["--index", str(forked / "index.md")], 1,
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
         ("mini-active", "modes"),
+    )
+
+    forked = fork("case-unlisted-seed")
+    (forked.parents[1] / "tools" / "Soarscore.SeedData" / "json" / "extra-seed.json").write_text(
+        "{}\n", encoding="utf-8")
+    run(
+        "seed file with no seeds entry fails naming the file",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("extra-seed.json", "seeds entry"),
+    )
+
+    forked = fork("case-ghost-seeds-entry")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["seeds"].append({"seed": "ghost-seed.json"}),
+    )
+    run(
+        "seeds entry naming no seed file fails naming the entry",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("ghost-seed.json", "names no file"),
     )
 
     forked = fork("case-duplicate")
@@ -1086,7 +1077,7 @@ def self_test_corpus(run, root):
     )
     run(
         "duplicate registry slug fails naming the slug",
-        ["--index", str(forked / "index.md")], 1,
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
         ("duplicate", "mini-active"),
     )
 
@@ -1097,7 +1088,7 @@ def self_test_corpus(run, root):
     )
     run(
         "parallel-run mode with no seed class or ledger fails naming fixture and field",
-        ["--index", str(forked / "index.md")], 1,
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
         ("mini-active", "ghost-seed", "seed"),
     )
 
@@ -1112,7 +1103,7 @@ def self_test_corpus(run, root):
     rewrite_json(forked / REGISTRY_FILE, strip_mode_add_replay)
     run(
         "parallelRun replay without a parallel-run mode fails naming fixture and field",
-        ["--index", str(forked / "index.md")], 1,
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
         ("mini-active", "replay.parallelRun"),
     )
 
@@ -1123,32 +1114,71 @@ def self_test_corpus(run, root):
     )
     run(
         "snapshot scope contradicting the drawn rounds fails naming fixture and field",
-        ["--index", str(forked / "index.md")], 1,
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
         ("mini-active", "excludedRounds"),
     )
 
-    forked = fork("case-no-scenario")
-    features = forked.parent / "Soarscore.Acceptance.Tests" / "Features"
-    (features / "ReplayingAGliderscoreFixture.feature").write_text(
-        "Feature: self-test\n", encoding="utf-8"
-    )
+    forked = fork("case-unregistered-folder")
+    write_fixture(forked, "stray-fixture", TRIAGE_OFF)
     run(
-        "active fixture without its replay scenario fails naming the fixture",
-        ["--index", str(forked / "index.md")], 1,
-        ("mini-active", "scenario"),
+        "fixture folder without a registry entry fails naming the folder",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("stray-fixture", "no corpus-registry.json entry"),
     )
 
-    forked = fork("case-index-drift")
-    (forked / "index.md").write_text(
-        "# self-test index\n\n## Competitions\n\n"
-        "- mini-active \u2014 skipped \u2014 drifted\n"
-        "- mini-skipped \u2014 skipped \u2014 self-test concept gap\n",
-        encoding="utf-8",
+    forked = fork("case-unpinned-ledger")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["modes"][0].pop("ledgerSize"),
     )
     run(
-        "index status disagreeing with the registry fails naming the slug",
-        ["--index", str(forked / "index.md")], 1,
-        ("mini-active", "status"),
+        "active mode without a pinned ledger size fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "ledgerSize"),
+    )
+
+    forked = fork("case-bad-expect")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["modes"][1].update(expect={"ranking": "triaged"}),
+    )
+    run(
+        "parallel-run expectation outside the closed vocabulary fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "expect"),
+    )
+
+    forked = fork("case-misspelled-grain")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["comparison"]["grains"].__setitem__(0, "rawe"),
+    )
+    run(
+        "misspelled comparison grain fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "comparison.grains", "rawe"),
+    )
+
+    forked = fork("case-missing-core-grain")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["comparison"]["grains"].remove("ranking"),
+    )
+    run(
+        "active entry without a core grain fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "comparison.grains", "ranking"),
+    )
+
+    forked = fork("case-missing-expect")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["modes"][1].pop("expect"),
+    )
+    run(
+        "active parallel-run mode without expect fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "expect"),
     )
 
     forked = fork("case-missing-dir")
@@ -1156,7 +1186,8 @@ def self_test_corpus(run, root):
         doc["entries"].append({
             "slug": "ghost-fixture",
             "status": "active",
-            "modes": [{"mode": "parity"}],
+            "notes": "self-test",
+            "modes": [{"mode": "parity", "ledgerSize": 0}],
             "sourceRef": "self-test",
             "oracleRef": "self-test",
             "comparison": {"grains": []},
@@ -1164,18 +1195,16 @@ def self_test_corpus(run, root):
             "replay": {},
         })
     rewrite_json(forked / REGISTRY_FILE, add_ghost)
-    with (forked / "index.md").open("a", encoding="utf-8") as handle:
-        handle.write("- ghost-fixture \u2014 active \u2014 self-test\n")
     run(
         "active registry entry without a fixture directory fails naming the slug",
-        ["--index", str(forked / "index.md")], 1,
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
         ("ghost-fixture",),
     )
 
 
 def self_test():
     corpus_dir = Path(__file__).resolve().parent.parent
-    index_path = corpus_dir / "index.md"
+    registry_path = corpus_dir / REGISTRY_FILE
     cases = []
 
     def run(name, argv, want_code, want_parts=(), forbid_parts=()):
@@ -1200,7 +1229,7 @@ def self_test():
         teamless_knobs = write_fixture(root, "teamless-knobs", {**TRIAGE_OFF, "UseTeams": True})
         run(
             "team knobs without populated teams need no expectation and no skip-listing",
-            [str(teamless_knobs), "--index", str(index_path)], 0, ("PASS",), ("rule 5",),
+            [str(teamless_knobs), "--registry", str(registry_path)], 0, ("PASS",), ("rule 5",),
         )
 
         series_no_count = write_fixture(
@@ -1209,7 +1238,7 @@ def self_test():
         )
         run(
             "series justification missing deadLinkCount fails",
-            [str(series_no_count), "--index", str(index_path)], 1,
+            [str(series_no_count), "--registry", str(registry_path)], 1,
             ("deadLinkCount",),
         )
 
@@ -1219,7 +1248,7 @@ def self_test():
         )
         run(
             "series justification non-zero deadLinkCount fails",
-            [str(series_live), "--index", str(index_path)], 1,
+            [str(series_live), "--registry", str(registry_path)], 1,
             ("non-zero",),
         )
 
@@ -1229,7 +1258,7 @@ def self_test():
         )
         run(
             "sound series justification activates without skip-listing",
-            [str(fully_sound), "--index", str(index_path)], 0, ("PASS",), ("rule 5",),
+            [str(fully_sound), "--registry", str(registry_path)], 0, ("PASS",), ("rule 5",),
         )
 
         stale_teams_excuse = write_fixture(
@@ -1238,13 +1267,13 @@ def self_test():
         )
         run(
             "a stale teams justification does not excuse flagged series",
-            [str(stale_teams_excuse), "--index", str(index_path)], 1,
+            [str(stale_teams_excuse), "--registry", str(registry_path)], 1,
             ("triageJustification.series",),
         )
 
         series_warn = write_fixture(root, "series-warn", {**TRIAGE_OFF, "CompSeriesNo": "1"})
         run(
-            "flagged series without --index warns instead of failing",
+            "flagged series without --registry warns instead of failing",
             [str(series_warn)], 0, ("rule 5 WARNING",), ("FAIL",),
         )
 
@@ -1254,13 +1283,13 @@ def self_test():
         )
         run(
             "team-bearing overlap fixture with the ladder oracle activates",
-            [str(overlap_ok), "--index", str(index_path)], 0, ("PASS",), ("rule 5",),
+            [str(overlap_ok), "--registry", str(registry_path)], 0, ("PASS",), ("rule 5",),
         )
 
         overlap_bare = write_fixture(root, "team-overlap-bare", overlap, pilot_teams=(4, 4, 4))
         run(
             "team-bearing overlap fixture without expected-teams.json fails",
-            [str(overlap_bare), "--index", str(index_path)], 1,
+            [str(overlap_bare), "--registry", str(registry_path)], 1,
             ("expected-teams.json",),
         )
 
@@ -1274,13 +1303,13 @@ def self_test():
         )
         run(
             "Nbr\u22603 team-bearing fixture with a T1 ledger entry activates",
-            [str(t1_ok), "--index", str(index_path)], 0, ("PASS",), ("rule 5",),
+            [str(t1_ok), "--registry", str(registry_path)], 0, ("PASS",), ("rule 5",),
         )
 
         t1_missing = write_fixture(root, "team-t1-missing", nbr_two, pilot_teams=(4, 4, 4))
         run(
             "Nbr\u22603 team-bearing fixture without a T1 ledger entry fails",
-            [str(t1_missing), "--index", str(index_path)], 1,
+            [str(t1_missing), "--registry", str(registry_path)], 1,
             ("T1",),
         )
 
@@ -1290,7 +1319,7 @@ def self_test():
         )
         run(
             "UseTeams=false with populated teams stays inert (no expectation demanded)",
-            [str(inert_by_knob), "--index", str(index_path)], 0, ("PASS",), ("rule 5",),
+            [str(inert_by_knob), "--registry", str(registry_path)], 0, ("PASS",), ("rule 5",),
         )
 
         dur_less_landing = write_fixture(root, "dur-less-landing", TRIAGE_OFF)
@@ -1327,7 +1356,7 @@ def self_test():
         prelim = write_fixture(root, "prelim-flagged", {**TRIAGE_OFF, "PrelimCompNo": 2})
         run(
             "prelim flag stays an unconditional skip",
-            [str(prelim), "--index", str(index_path)], 1, ("PrelimCompNo",),
+            [str(prelim), "--registry", str(registry_path)], 1, ("PrelimCompNo",),
         )
 
         staged = write_fixture(
@@ -1379,7 +1408,7 @@ def self_test():
 
     run(
         "ales-sample-comp regression",
-        [str(corpus_dir / "ales-sample-comp"), "--index", str(index_path)],
+        [str(corpus_dir / "ales-sample-comp"), "--registry", str(registry_path)],
         0, ("PASS",), ("FAIL", "WARNING"),
     )
 
@@ -1394,7 +1423,7 @@ def self_test():
     return 1 if failed else 0
 
 
-def validate_fixture(fixture_dir, index_path):
+def validate_fixture(fixture_dir, registry_path):
     errors = []
     warnings = []
 
@@ -1440,7 +1469,7 @@ def validate_fixture(fixture_dir, index_path):
     check_rule_2(competition, scores_raw, errors)
     check_rule_3(competition, errors, warnings)
     check_rule_4(competition, entries, scores_raw, errors)
-    check_rule_5(competition, slug, index_path, warnings, errors)
+    check_rule_5(competition, slug, registry_path, warnings, errors)
     check_team_expectations(competition, entries, fixture_dir, errors)
     check_integrity(expected_scores, scores_raw, entries, errors)
 
@@ -1461,15 +1490,15 @@ def validate_fixture(fixture_dir, index_path):
     return 0
 
 
-def run_corpus(index_path):
+def run_corpus(registry_path):
     """Corpus gate (GS 04 Step 3): the registry checks plus rules 1-6 for
     every registry-listed fixture that carries a directory, in registry
     order. Deterministic: registry order throughout, sorted sets elsewhere.
     """
-    corpus_dir = index_path.resolve().parent
+    corpus_dir = registry_path.resolve().parent
     errors: list = []
     warnings: list = []
-    active_count, skipped_count = validate_corpus(corpus_dir, index_path, errors, warnings)
+    active_count, skipped_count = validate_corpus(corpus_dir, errors, warnings)
     fixture_code = 0
     try:
         registry = json.loads((corpus_dir / REGISTRY_FILE).read_text(encoding="utf-8"))
@@ -1483,7 +1512,7 @@ def run_corpus(index_path):
     for slug in slugs:
         if not (corpus_dir / slug).is_dir():
             continue
-        if validate_fixture(corpus_dir / slug, index_path) != 0:
+        if validate_fixture(corpus_dir / slug, registry_path) != 0:
             fixture_code = 1
     for warning in warnings:
         print(warning, file=sys.stderr)
@@ -1497,8 +1526,8 @@ def run_corpus(index_path):
         return 1
     print(
         f"validate.py: corpus: PASS "
-        f"(registry schema v1; {active_count} active, {skipped_count} skipped; "
-        f"index, snapshot scopes, references and scenarios agree)"
+        f"(registry schema v3; {active_count} active, {skipped_count} skipped; "
+        f"folders, snapshot scopes and references agree)"
     )
     return 0
 
@@ -1510,11 +1539,11 @@ def main(argv=None):
     parser.add_argument(
         "fixture_dir", nargs="?", default=None,
         help="fixture directory containing the curated JSON files; "
-        "omit with --index to validate the whole corpus via the registry",
+        "omit with --registry to validate the whole corpus via the registry",
     )
     parser.add_argument(
-        "--index", default=None,
-        help="path to tests/GliderscoreFixtures/index.md; required to prove rule-5 skip-listing, "
+        "--registry", default=None,
+        help="path to tests/GliderscoreFixtures/corpus-registry.json; required to prove rule-5 skip-listing, "
         "or alone to run the whole-corpus registry gate",
     )
     parser.add_argument(
@@ -1526,16 +1555,16 @@ def main(argv=None):
     if args.self_test:
         return self_test()
     if not args.fixture_dir:
-        if not args.index:
-            parser.error("a fixture directory is required (or pass --index for the corpus gate, --self-test)")
-        return run_corpus(Path(args.index))
+        if not args.registry:
+            parser.error("a fixture directory is required (or pass --registry for the corpus gate, --self-test)")
+        return run_corpus(Path(args.registry))
 
     fixture_dir = Path(args.fixture_dir)
     if not fixture_dir.is_dir():
         raise SystemExit(f"validate.py: no such fixture directory: {fixture_dir}")
 
-    index_path = Path(args.index) if args.index else None
-    return validate_fixture(fixture_dir, index_path)
+    registry_path = Path(args.registry) if args.registry else None
+    return validate_fixture(fixture_dir, registry_path)
 
 
 if __name__ == "__main__":

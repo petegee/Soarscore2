@@ -193,14 +193,10 @@ public sealed class ReplayDriver(HttpClient client)
     // One POST = one count, in ReplayAsync order; reads (GETs) are not commands.
     private int commandsIssued;
 
-    // GS 04 Step 2 — round-scoped parameter bindings, keyed by fixture slug.
-    // The DATA now lives in corpus-registry.json (replay.roundParameterBinds,
-    // each with a basisRef); the mechanism stays generic (POST /bind-parameter
-    // per entry, phase 0 = the prescribed first phase). This member delegates
-    // to CorpusReplayRegistry (authoritative; code fallbacks only when the
-    // registry file is absent) — the table below is the verbatim-migrated
-    // fallback CorpusReplayRegistry verifies the registry against, never
-    // edited independently.
+    // Round-scoped parameter bindings, keyed by fixture slug. The data lives
+    // in corpus-registry.json (replay.roundParameterBinds, each with a
+    // basisRef); the mechanism stays generic (POST /bind-parameter per entry,
+    // phase 0 = the prescribed first phase).
     //
     // f3j-international: GS scored its round 1 against a 540 s target — every
     // one of the round's 22 over-target decay witnesses implies T = (t + TS)/2
@@ -215,18 +211,11 @@ public sealed class ReplayDriver(HttpClient client)
     private static IReadOnlyDictionary<string, IReadOnlyList<(string Parameter, int RoundNo, decimal Value)>>
         RoundParameterBindings => CorpusReplayRegistry.RoundParameterBinds();
 
-    // GS 04 Step 2 — slots a fixture needs prescribed although no scores-raw
-    // row backs them. The DATA now lives in corpus-registry.json
-    // (replay.syntheticSlots, each with a basisRef); both kinds are prescribed
-    // but only the flight-less kind gets an entry opened. These members
-    // delegate to CorpusReplayRegistry (authoritative; code fallbacks only
-    // when the registry file is absent) — the per-fixture why stays in the
-    // registry basisRefs, summarised here.
-    //
-    // reflight-aggregate-destination.md WI-4 (trap 3) splits the one table in
-    // two. BOTH kinds are prescribed — prescribeDraw.competitorMissing demands
-    // every registered competitor appear in every round — but only the second
-    // kind gets an entry opened.
+    // Slots a fixture needs prescribed although no scores-raw row backs them.
+    // The data lives in corpus-registry.json (replay.syntheticSlots, each with
+    // a basisRef). Both kinds are prescribed because prescribeDraw.competitorMissing
+    // demands every registered competitor appear in every round; only the
+    // flight-less kind gets an entry opened.
     //
     // SyntheticPrescriptionOnlySlots — make-up fixtures (jerilderie-2010 pilot
     // 29 R12; f5j-hawkes-bay-trials pilot 128 R1–R4; f5k-ni-round-2 pilot 88
@@ -241,13 +230,9 @@ public sealed class ReplayDriver(HttpClient client)
     private static IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>>
         SyntheticFlightLessSlots => CorpusReplayRegistry.FlightLessSlots();
 
-    // GS 04 Step 2 — parallel-run-only per-pair widenings for the
-    // f5j-christchurch-2019 witness pair (f5j-christchurch-parallel-run-
-    // witness.md WI-2). The DATA now lives in corpus-registry.json
-    // (replay.parallelRun, each with a basisRef); both maps are consulted ONLY
-    // when parallelRun is not null. These members delegate to
-    // CorpusReplayRegistry (authoritative; code fallbacks only when the
-    // registry file is absent).
+    // Parallel-run-only per-pair widenings. The data lives in
+    // corpus-registry.json (replay.parallelRun, each with a basisRef); both
+    // maps are consulted only when parallelRun is not null.
     //
     // ParallelRunScoredWindowRounds — the rollup window GS actually scored
     // (rounds 1–11, ladder.py TaskLastRound); R12–18 wholly-unflown
@@ -260,14 +245,11 @@ public sealed class ReplayDriver(HttpClient client)
     private static IReadOnlyDictionary<string, (string Instrument, string TapeFileName)> ParallelRunLandingTapes =>
         CorpusReplayRegistry.LandingTapes();
 
-    // GS 04 Step 2 — f3j-international-parallel-run-retriage.md decision 4:
-    // parallel-run pairs whose parity round-scoped binds are deliberately
-    // neither refused nor applied. The DATA now lives in corpus-registry.json
-    // (replay.parallelRun.skipParityRoundBinds with a basisRef); this member
-    // delegates to CorpusReplayRegistry (authoritative; code fallback only
-    // when the registry file is absent). For f3j-international the seed
-    // declares no targetTime parameter at all and the R1 540 knowledge is
-    // triaged kind 1, never applied under the seed.
+    // Parallel-run pairs whose parity round-scoped binds are deliberately
+    // neither refused nor applied. The data lives in corpus-registry.json
+    // (replay.parallelRun.skipParityRoundBinds with a basisRef). For
+    // f3j-international the seed declares no targetTime parameter at all and
+    // the R1 540 knowledge is triaged kind 1, never applied under the seed.
     private static IReadOnlySet<string> ParallelRunSkipParityRoundBinds =>
         CorpusReplayRegistry.SkipParityRoundBinds();
 

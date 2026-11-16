@@ -2,44 +2,113 @@
   "$schema": "./corpus-registry.schema.json",
   "$id": "https://soarscore/corpus-registry.schema.json",
   "title": "GliderScore executable corpus registry",
-  "description": "GS 04 Step 2: versioned registry for fixture identity/status, source and oracle references, historical/seed modes, comparison grains and replay declarations. Test metadata only: class arithmetic stays in class-definition.json, expected values stay in expected-*.json (this file holds references, never values).",
+  "description": "Versioned registry for fixture identity/status, prose notes, seed pairing, source and oracle references, historical/seed modes (with pinned ledger sizes and parallel-run expectations), comparison grains and replay declarations. Test metadata only: class arithmetic stays in class-definition.json, expected values stay in expected-*.json (this file holds references, never values). index.md and parallel-run-mapping.md are generated from it.",
   "type": "object",
-  "required": ["schemaVersion", "entries"],
+  "required": [
+    "schemaVersion",
+    "entries",
+    "seeds"
+  ],
   "additionalProperties": false,
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 1,
+      "const": 3,
       "description": "Registry schema version. Bump on any breaking shape change."
     },
     "entries": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["slug", "status", "modes", "sourceRef", "oracleRef", "comparison", "evidenceLinks", "replay"],
+        "required": [
+          "slug",
+          "status",
+          "notes",
+          "modes",
+          "sourceRef",
+          "oracleRef",
+          "comparison",
+          "evidenceLinks",
+          "replay"
+        ],
         "additionalProperties": false,
         "properties": {
           "slug": {
             "type": "string",
-            "description": "Fixture directory name; must match the index.md bullet token."
+            "description": "Fixture directory name."
           },
           "status": {
             "type": "string",
-            "enum": ["active", "skipped"],
-            "description": "Mirrors the index.md bullet status."
+            "enum": [
+              "active",
+              "skipped"
+            ],
+            "description": "active fixtures are replayed; skipped ones are listed and never compared."
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the fixture exercises; the index.md bullet text."
           },
           "modes": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "object",
-              "required": ["mode"],
+              "required": [
+                "mode"
+              ],
               "additionalProperties": false,
               "properties": {
-                "mode": { "type": "string", "enum": ["parity", "parallel-run"] },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "parity",
+                    "parallel-run"
+                  ]
+                },
                 "seed": {
                   "type": "string",
                   "description": "Parallel-run only: the seed-class slug under <fixture>/parallel-run/."
+                },
+                "ledgerSize": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Pinned size of the mode's ledger (divergences.json for parity, the pair's triagedDifferences for parallel-run); the harness fails when the file holds a different number. Required on every mode of an active entry."
+                },
+                "expect": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Parallel-run only: what the run must witness per grain beyond the triaged-set verdict. exact = no computed difference; split = at least one, and exactly the ledger's declared cells; triaged (teams only) = computed and declared team differences cover each other.",
+                  "properties": {
+                    "raw": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "split"
+                      ]
+                    },
+                    "normalised": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "split"
+                      ]
+                    },
+                    "ranking": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "split"
+                      ]
+                    },
+                    "teams": {
+                      "type": "string",
+                      "enum": [
+                        "triaged"
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -54,19 +123,33 @@
           },
           "comparison": {
             "type": "object",
-            "required": ["grains"],
+            "required": [
+              "grains"
+            ],
             "additionalProperties": false,
             "properties": {
               "grains": {
                 "type": "array",
-                "items": { "type": "string" },
-                "description": "Comparator grains asserted for this fixture (raw, normalised, ranking, teamLadder, ...). Empty for skip-listed fixtures that run no comparison."
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "raw",
+                    "normalised",
+                    "ranking",
+                    "teams",
+                    "teamLadder"
+                  ]
+                },
+                "description": "Comparator grains asserted for this fixture; a closed vocabulary. Every active entry carries raw, normalised and ranking. Empty for skip-listed fixtures that run no comparison.",
+                "uniqueItems": true
               }
             }
           },
           "evidenceLinks": {
             "type": "array",
-            "items": { "type": "string" },
+            "items": {
+              "type": "string"
+            },
             "description": "Evidence pointers (ladder.py, transcript csv, ledger, story file). References only."
           },
           "replay": {
@@ -77,13 +160,27 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["parameter", "roundNo", "value", "basisRef"],
+                  "required": [
+                    "parameter",
+                    "roundNo",
+                    "value",
+                    "basisRef"
+                  ],
                   "additionalProperties": false,
                   "properties": {
-                    "parameter": { "type": "string" },
-                    "roundNo": { "type": "integer", "minimum": 1 },
-                    "value": { "type": "number" },
-                    "basisRef": { "type": "string" }
+                    "parameter": {
+                      "type": "string"
+                    },
+                    "roundNo": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "basisRef": {
+                      "type": "string"
+                    }
                   }
                 }
               },
@@ -95,13 +192,28 @@
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "required": ["roundNo", "groupNo", "pilotNo", "basisRef"],
+                      "required": [
+                        "roundNo",
+                        "groupNo",
+                        "pilotNo",
+                        "basisRef"
+                      ],
                       "additionalProperties": false,
                       "properties": {
-                        "roundNo": { "type": "integer", "minimum": 1 },
-                        "groupNo": { "type": "integer", "minimum": 1 },
-                        "pilotNo": { "type": "integer" },
-                        "basisRef": { "type": "string" }
+                        "roundNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "groupNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "pilotNo": {
+                          "type": "integer"
+                        },
+                        "basisRef": {
+                          "type": "string"
+                        }
                       }
                     }
                   },
@@ -109,13 +221,28 @@
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "required": ["roundNo", "groupNo", "pilotNo", "basisRef"],
+                      "required": [
+                        "roundNo",
+                        "groupNo",
+                        "pilotNo",
+                        "basisRef"
+                      ],
                       "additionalProperties": false,
                       "properties": {
-                        "roundNo": { "type": "integer", "minimum": 1 },
-                        "groupNo": { "type": "integer", "minimum": 1 },
-                        "pilotNo": { "type": "integer" },
-                        "basisRef": { "type": "string" }
+                        "roundNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "groupNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "pilotNo": {
+                          "type": "integer"
+                        },
+                        "basisRef": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -127,35 +254,185 @@
                 "properties": {
                   "scoredWindowAssertion": {
                     "type": "object",
-                    "required": ["rounds", "basisRef"],
+                    "required": [
+                      "rounds",
+                      "basisRef"
+                    ],
                     "additionalProperties": false,
                     "properties": {
-                      "rounds": { "type": "integer", "minimum": 1 },
-                      "basisRef": { "type": "string" }
+                      "rounds": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "basisRef": {
+                        "type": "string"
+                      }
                     }
                   },
                   "landingInstrument": {
                     "type": "object",
-                    "required": ["instrument", "tapeFile", "basisRef"],
+                    "required": [
+                      "instrument",
+                      "tapeFile",
+                      "basisRef"
+                    ],
                     "additionalProperties": false,
                     "properties": {
-                      "instrument": { "type": "string" },
-                      "tapeFile": { "type": "string" },
-                      "basisRef": { "type": "string" }
+                      "instrument": {
+                        "type": "string"
+                      },
+                      "tapeFile": {
+                        "type": "string"
+                      },
+                      "basisRef": {
+                        "type": "string"
+                      }
                     }
                   },
                   "skipParityRoundBinds": {
                     "type": "object",
-                    "required": ["value", "basisRef"],
+                    "required": [
+                      "value",
+                      "basisRef"
+                    ],
                     "additionalProperties": false,
                     "properties": {
-                      "value": { "type": "boolean" },
-                      "basisRef": { "type": "string" }
+                      "value": {
+                        "type": "boolean"
+                      },
+                      "basisRef": {
+                        "type": "string"
+                      }
                     }
                   }
                 }
               }
             }
+          },
+          "seedPairing": {
+            "type": "object",
+            "required": [
+              "seed",
+              "character",
+              "status",
+              "why"
+            ],
+            "additionalProperties": false,
+            "description": "The fixture's row in parallel-run-mapping.md.",
+            "properties": {
+              "seed": {
+                "type": "string",
+                "minLength": 1
+              },
+              "character": {
+                "type": "string",
+                "enum": [
+                  "near-twin",
+                  "witness",
+                  "not-expressible"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "done",
+                  "stubbed",
+                  "planned",
+                  "refused"
+                ]
+              },
+              "why": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "status": {
+              "const": "active"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "properties": {
+            "comparison": {
+              "properties": {
+                "grains": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "const": "raw"
+                      }
+                    },
+                    {
+                      "contains": {
+                        "const": "normalised"
+                      }
+                    },
+                    {
+                      "contains": {
+                        "const": "ranking"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "modes": {
+              "items": {
+                "required": [
+                  "ledgerSize"
+                ],
+                "if": {
+                  "properties": {
+                    "mode": {
+                      "const": "parallel-run"
+                    }
+                  },
+                  "required": [
+                    "mode"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "expect"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "seeds": {
+      "type": "array",
+      "description": "One entry per seed class file in tools/Soarscore.SeedData/json/; carries what the registry entries cannot derive for the generated Seed coverage list.",
+      "items": {
+        "type": "object",
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "seed": {
+            "type": "string",
+            "pattern": "\\.json$",
+            "description": "Seed class file name."
+          },
+          "uncoveredReason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why no fixture witnesses the seed; printed after the derived coverage."
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Free-form note printed on the seed's line, e.g. a rejected alternate pairing."
           }
         }
       }

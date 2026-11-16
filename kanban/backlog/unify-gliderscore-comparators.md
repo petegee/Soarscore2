@@ -1,7 +1,7 @@
 # Story — Unify the parity and parallel-run comparators
 
 **Raised:** 2026-11-16 (split out of
-`kanban/in-progress/rationalise-gliderscore-harness.md` as its larger, optional
+`kanban/completed/rationalise-gliderscore-harness.md` as its larger, optional
 third step)
 
 ## What

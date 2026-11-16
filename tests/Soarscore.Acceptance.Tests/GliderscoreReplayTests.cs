@@ -1,0 +1,234 @@
+using AwesomeAssertions;
+using Soarscore.Acceptance.Tests.Support.Gliderscore;
+using Xunit;
+
+namespace Soarscore.Acceptance.Tests;
+
+/// <summary>
+/// Replays every active registry fixture in every mode it declares and
+/// compares it to GliderScore exactly: one test per fixture and mode, named
+/// <c>&lt;slug&gt; / &lt;mode&gt;[ / &lt;seed&gt;]</c>. Adding a fixture means a
+/// registry entry and its folder; the test appears on its own. Fixture-specific
+/// extras below share each fixture's replay with the registry-driven test.
+/// </summary>
+[Trait("Category", "gliderscore")]
+public sealed class GliderscoreReplayTests
+{
+    public static IEnumerable<TheoryDataRow<string, string, string>> Cases() =>
+        CorpusReplayRegistry.ManifestEntries()
+            .Where(entry => entry.Status == "active")
+            .SelectMany(entry => entry.Modes.Select(mode =>
+                new TheoryDataRow<string, string, string>(entry.Slug, mode.Mode, mode.Seed ?? string.Empty)
+                {
+                    TestDisplayName = mode.DisplayName(entry.Slug),
+                }));
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public async Task Replay_matches_GliderScore(string slug, string mode, string seed)
+    {
+        var entry = CorpusReplayRegistry.ManifestEntries().Single(e => e.Slug == slug);
+        var declared = entry.Modes.Single(m => m.Mode == mode && (m.Seed ?? string.Empty) == seed);
+
+        if (mode == "parity")
+        {
+            var run = await GliderscoreRuns.ParityAsync(slug);
+            ReplayVerdict.AssertParity(run.Fixture, run.Report, entry, declared);
+        }
+        else
+        {
+            var run = await GliderscoreRuns.ParallelRunAsync(slug, seed);
+            ReplayVerdict.AssertParallelRun(run.Fixture, run.Ledger, run.Report, declared);
+        }
+    }
+
+    [Fact]
+    public async Task Replaying_a_fixture_twice_in_one_run_issues_identical_commands_and_compares_exact()
+    {
+        var fixture = FixtureLoader.Load("ales-sample-comp");
+        var entry = CorpusReplayRegistry.ManifestEntries().Single(e => e.Slug == fixture.Slug);
+        var mode = entry.Modes.Single(m => m.Mode == "parity");
+
+        var (first, firstReport) = await GliderscoreRuns.ReplayAndCompareAsync(fixture);
+        var (second, secondReport) = await GliderscoreRuns.ReplayAndCompareAsync(fixture);
+
+        second.CompetitionId.Should().NotBe(
+            first.CompetitionId, "the second replay is a fresh competition in the same store");
+        first.CommandsIssued.Should().BePositive("a replay that issues no commands replayed nothing");
+        second.CommandsIssued.Should().Be(
+            first.CommandsIssued,
+            "two replays of one fixture issue identical command sequences; a difference means state bled across replays");
+
+        ReplayVerdict.AssertParity(fixture, firstReport, entry, mode);
+        ReplayVerdict.AssertParity(fixture, secondReport, entry, mode);
+    }
+
+    [Fact]
+    public async Task A_perturbed_oracle_cell_fails_naming_the_slug_grain_and_cell()
+    {
+        var fixture = FixtureLoader.Load("ales-sample-comp");
+        var entry = CorpusReplayRegistry.ManifestEntries().Single(e => e.Slug == fixture.Slug);
+        var mode = entry.Modes.Single(m => m.Mode == "parity");
+
+        var (key, cell) = fixture.ExpectedScores.Scores.First(c => c.Value.RawScore != 0m);
+        var perturbed = fixture with
+        {
+            ExpectedScores = new ExpectedScoresFile(
+                new Dictionary<string, ExpectedCell>(fixture.ExpectedScores.Scores)
+                {
+                    [key] = cell with { RawScore = cell.RawScore + 1m },
+                }),
+        };
+
+        var (_, report) = await GliderscoreRuns.ReplayAndCompareAsync(perturbed);
+
+        var assertion = () => ReplayVerdict.AssertParity(perturbed, report, entry, mode);
+
+        var cellParts = key.Split('/');
+        assertion.Should().Throw<Exception>()
+            .Which.Message.Should()
+            .Contain("ales-sample-comp / parity")
+            .And.Contain("raw")
+            .And.MatchRegex($@"raw\s*\|\s*{cellParts[1]}\s*\|\s*{cellParts[2]}\s*\|\s*{cellParts[4]}\s*\|");
+    }
+
+    // The GS team ladder, pinned verbatim so expected-teams.json cannot drift
+    // silently. Counted pilots compare as a set, never in GS's trim order.
+    private static readonly (int Team, string Rank, decimal TeamScore, long[] CountedPilots)[] F3JInternationalLadder =
+    [
+        (5, "1", 44471.7m, [62, 56, 21]),
+        (4, "2", 43413.6m, [47, 22, 11]),
+        (3, "3", 43229.1m, [26, 12, 28]),
+        (7, "4", 42670.6m, [49, 54, 46]),
+        (1, "5", 41194.4m, [30, 29, 42]),
+        (8, "6", 41127.6m, [13, 3, 2]),
+        (2, "7", 38068.6m, [32, 52, 44]),
+        (6, "8", 37094.3m, [43, 39, 7]),
+    ];
+
+    [Fact]
+    public async Task F3jInternational_reproduces_the_pinned_GS_team_ladder()
+    {
+        var run = await GliderscoreRuns.ParityAsync("f3j-international");
+        var oracle = run.Fixture.ExpectedTeams;
+
+        oracle.Should().NotBeNull("f3j-international carries the GS team ladder");
+        oracle.Standings.Should().HaveCount(F3JInternationalLadder.Length);
+        oracle.Standings.Select(s => s.Team).Should().OnlyHaveUniqueItems();
+
+        var byTeam = oracle.Standings.ToDictionary(s => s.Team);
+
+        foreach (var (team, rank, teamScore, countedPilots) in F3JInternationalLadder)
+        {
+            byTeam.Should().ContainKey(team);
+            byTeam[team].Rank.Should().Be(rank, $"team {team}'s GS rank");
+            byTeam[team].TeamScore.Should().Be(teamScore, $"team {team}'s GS team score");
+            byTeam[team].CountedPilots.Should().BeEquivalentTo(countedPilots, $"team {team}'s counted pilots");
+        }
+
+        run.Report.LadderStandingsCompared.Should().Be(F3JInternationalLadder.Length);
+        run.Report.TeamGrainMismatches.Should().BeEmpty(run.Report.DiffTable());
+    }
+
+    [Fact]
+    public async Task F5kNiRound2_pins_the_round_6_snapshot_totals_and_zero_only_pilot_88()
+    {
+        var run = await GliderscoreRuns.ParityAsync("f5k-ni-round-2");
+        var oracle = run.Fixture.ExpectedResult;
+
+        oracle.Totals.Should().NotBeNull();
+        oracle.Totals!.Select(t => (t.PilotNo, t.Total)).Should().BeEquivalentTo(
+            new (long, decimal)[]
+            {
+                (80, 5000.000m), (75, 4928.100m), (82, 4796.100m), (79, 4359.900m), (102, 4319.200m),
+            },
+            "the round-6 snapshot totals");
+
+        oracle.Ranks.Should().HaveCount(5);
+        oracle.UnrankedZeroOnly.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(
+                new { PilotNo = 88L, Total = 0.000m }, "pilot 88 is registered but never flew");
+        oracle.ScoredWindow.Should().NotBeNull();
+        oracle.ScoredWindow!.FirstRound.Should().Be(1);
+        oracle.ScoredWindow.LastRound.Should().Be(6);
+        oracle.ExcludedRounds.Should().BeEquivalentTo([7, 8, 9, 10], "rounds 7-10 are excluded placeholder stubs");
+
+        run.Report.RankingMismatches.Should().BeEmpty(run.Report.DiffTable());
+    }
+
+    [Fact]
+    public async Task F5kNiRound2_compares_only_the_six_scored_rounds_of_the_ten_round_source()
+    {
+        var run = await GliderscoreRuns.ParityAsync("f5k-ni-round-2");
+
+        run.Report.OracleCells.Should().Be(55, "the ten-round source record stays intact");
+        run.Report.RawCellsCompared.Should().Be(35, "30 flown cells plus pilot 88's five flight-less zeros");
+        run.Report.NormalisedCellsCompared.Should().Be(35);
+    }
+
+    // GS persists NormalisedScore through a binary32 cast. Re-rounding the
+    // cast value to 1 dp must give back the stored value for every scored
+    // cell, or the oracle's own storage would be lossy and exact comparison
+    // unsound. The two pins keep the property from going vacuous.
+    [Fact]
+    public void F5jChristchurch2019_oracle_survives_the_float32_persist_cast()
+    {
+        const int expectedScoredCells = 162;
+        const int expectedCastResidue = 99;
+
+        var scored = FixtureLoader.Load("f5j-christchurch-2019").ExpectedScores.Scores.Values
+            .Where(cell => cell.NormalisedScore != 0m)
+            .ToList();
+
+        scored.Should().HaveCount(expectedScoredCells);
+
+        var residue = 0;
+
+        foreach (var cell in scored)
+        {
+            var exact = (double)cell.NormalisedScore;
+            var asFloat = (float)exact;
+
+            if (!((double)asFloat).Equals(exact))
+            {
+                residue++;
+            }
+
+            Math.Round((decimal)(double)asFloat, 1, MidpointRounding.AwayFromZero)
+                .Should().Be(cell.NormalisedScore, "the binary32 cast re-rounds to the stored 1 dp value");
+        }
+
+        residue.Should().Be(
+            expectedCastResidue,
+            "a different cast-residue count means the binary32 arithmetic shifted");
+    }
+
+    // GS persists the clamp row's computed raw unfloored; the seed floors a
+    // negative task raw to 0 (F5J 5.5.11.12 f: a negative score is recorded as zero).
+    [Fact]
+    public async Task F5jNzSouthIsland_parallel_run_witnesses_the_rulebook_floor_row()
+    {
+        var run = await GliderscoreRuns.ParallelRunAsync("f5j-nz-south-island", "30-f5j");
+
+        var rawDifferences = run.Report.ComputedDifferences.Where(m => m.Grain == "raw").ToList();
+
+        rawDifferences.Should().ContainSingle(
+            "the clamp row is the pair's only raw-grain difference").Which.Should().BeEquivalentTo(
+            new
+            {
+                RoundNo = 3,
+                GroupNo = 3,
+                PilotNo = 99L,
+                Ours = 0m,
+                Expected = -2026.0m,
+            },
+            "GS persists -2026.0 unfloored while the seed run floors it to 0");
+    }
+
+    [Fact]
+    public void Display_names_follow_slug_mode_and_seed()
+    {
+        Cases().Select(row => row.TestDisplayName).Should().Contain(
+            ["ales-sample-comp / parity", "f3j-international / parallel-run / 50-f3j"]);
+    }
+}

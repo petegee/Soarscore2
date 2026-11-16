@@ -361,7 +361,7 @@ public static class ParallelRunComparator
             verdict = ParallelRunVerdict.Exact;
         }
 
-        return new ParallelRunReport(
+        var report = new ParallelRunReport(
             FixtureSlug: fixture.Slug,
             SeedSlug: ledger.Pair.Seed,
             Verdict: verdict,
@@ -376,6 +376,16 @@ public static class ParallelRunComparator
             TriagedEntries: ledger.TriagedDifferences.Count,
             TeamStandingsCompared: teamStandingsCompared,
             OracleTeamStandings: oracleTeamStandings);
+
+        ComparedCellsRecorder.Record(fixture.Slug, $"parallel-run / {ledger.Pair.Seed}", new Dictionary<string, int>
+        {
+            ["raw"] = report.RawCellsCompared,
+            ["normalised"] = report.NormalisedCellsCompared,
+            ["ranking"] = report.RankingPilotsCompared,
+            ["teams"] = report.TeamStandingsCompared,
+        });
+
+        return report;
     }
 
     /// <summary>

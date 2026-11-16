@@ -1,0 +1,227 @@
+{
+  "ales-sample-comp / parallel-run / 80-nz-m-ales200 / normalised": [
+    30
+  ],
+  "ales-sample-comp / parallel-run / 80-nz-m-ales200 / ranking": [
+    10
+  ],
+  "ales-sample-comp / parallel-run / 80-nz-m-ales200 / raw": [
+    30
+  ],
+  "ales-sample-comp / parallel-run / 80-nz-m-ales200 / teams": [
+    0
+  ],
+  "ales-sample-comp / parity / normalised": [
+    30
+  ],
+  "ales-sample-comp / parity / ranking": [
+    10
+  ],
+  "ales-sample-comp / parity / raw": [
+    30
+  ],
+  "ales-sample-comp / parity / teamLadder": [
+    0
+  ],
+  "ales-sample-comp / parity / teams": [
+    0
+  ],
+  "f3j-international / parallel-run / 50-f3j / normalised": [
+    480
+  ],
+  "f3j-international / parallel-run / 50-f3j / ranking": [
+    30
+  ],
+  "f3j-international / parallel-run / 50-f3j / raw": [
+    480
+  ],
+  "f3j-international / parallel-run / 50-f3j / teams": [
+    8
+  ],
+  "f3j-international / parity / normalised": [
+    480
+  ],
+  "f3j-international / parity / ranking": [
+    30
+  ],
+  "f3j-international / parity / raw": [
+    480
+  ],
+  "f3j-international / parity / teamLadder": [
+    8
+  ],
+  "f3j-international / parity / teams": [
+    8
+  ],
+  "f3j-international-flyoff / parity / normalised": [
+    28
+  ],
+  "f3j-international-flyoff / parity / ranking": [
+    7
+  ],
+  "f3j-international-flyoff / parity / raw": [
+    28
+  ],
+  "f3j-international-flyoff / parity / teamLadder": [
+    0
+  ],
+  "f3j-international-flyoff / parity / teams": [
+    0
+  ],
+  "f3k-june-2020 / parity / normalised": [
+    195
+  ],
+  "f3k-june-2020 / parity / ranking": [
+    15
+  ],
+  "f3k-june-2020 / parity / raw": [
+    195
+  ],
+  "f3k-june-2020 / parity / teamLadder": [
+    0
+  ],
+  "f3k-june-2020 / parity / teams": [
+    0
+  ],
+  "f3k-sample-comp / parity / normalised": [
+    90
+  ],
+  "f3k-sample-comp / parity / ranking": [
+    10
+  ],
+  "f3k-sample-comp / parity / raw": [
+    90
+  ],
+  "f3k-sample-comp / parity / teamLadder": [
+    0
+  ],
+  "f3k-sample-comp / parity / teams": [
+    0
+  ],
+  "f3k-southern-fling / parity / normalised": [
+    225
+  ],
+  "f3k-southern-fling / parity / ranking": [
+    15
+  ],
+  "f3k-southern-fling / parity / raw": [
+    225
+  ],
+  "f3k-southern-fling / parity / teamLadder": [
+    0
+  ],
+  "f3k-southern-fling / parity / teams": [
+    0
+  ],
+  "f5j-christchurch-2019 / parallel-run / 30-f5j / normalised": [
+    198
+  ],
+  "f5j-christchurch-2019 / parallel-run / 30-f5j / ranking": [
+    18
+  ],
+  "f5j-christchurch-2019 / parallel-run / 30-f5j / raw": [
+    198
+  ],
+  "f5j-christchurch-2019 / parallel-run / 30-f5j / teams": [
+    0
+  ],
+  "f5j-christchurch-2019 / parity / normalised": [
+    324
+  ],
+  "f5j-christchurch-2019 / parity / ranking": [
+    18
+  ],
+  "f5j-christchurch-2019 / parity / raw": [
+    324
+  ],
+  "f5j-christchurch-2019 / parity / teamLadder": [
+    0
+  ],
+  "f5j-christchurch-2019 / parity / teams": [
+    0
+  ],
+  "f5j-hawkes-bay-trials / parity / normalised": [
+    288
+  ],
+  "f5j-hawkes-bay-trials / parity / ranking": [
+    18
+  ],
+  "f5j-hawkes-bay-trials / parity / raw": [
+    288
+  ],
+  "f5j-hawkes-bay-trials / parity / teamLadder": [
+    0
+  ],
+  "f5j-hawkes-bay-trials / parity / teams": [
+    0
+  ],
+  "f5j-nz-south-island / parallel-run / 30-f5j / normalised": [
+    143
+  ],
+  "f5j-nz-south-island / parallel-run / 30-f5j / ranking": [
+    13
+  ],
+  "f5j-nz-south-island / parallel-run / 30-f5j / raw": [
+    143
+  ],
+  "f5j-nz-south-island / parallel-run / 30-f5j / teams": [
+    0
+  ],
+  "f5j-nz-south-island / parity / normalised": [
+    208
+  ],
+  "f5j-nz-south-island / parity / ranking": [
+    13
+  ],
+  "f5j-nz-south-island / parity / raw": [
+    208
+  ],
+  "f5j-nz-south-island / parity / teamLadder": [
+    0
+  ],
+  "f5j-nz-south-island / parity / teams": [
+    0
+  ],
+  "f5k-ni-round-2 / parallel-run / 40-f5k / normalised": [
+    35
+  ],
+  "f5k-ni-round-2 / parallel-run / 40-f5k / ranking": [
+    5
+  ],
+  "f5k-ni-round-2 / parallel-run / 40-f5k / raw": [
+    35
+  ],
+  "f5k-ni-round-2 / parallel-run / 40-f5k / teams": [
+    0
+  ],
+  "f5k-ni-round-2 / parity / normalised": [
+    35
+  ],
+  "f5k-ni-round-2 / parity / ranking": [
+    5
+  ],
+  "f5k-ni-round-2 / parity / raw": [
+    35
+  ],
+  "f5k-ni-round-2 / parity / teamLadder": [
+    0
+  ],
+  "f5k-ni-round-2 / parity / teams": [
+    0
+  ],
+  "jerilderie-2010 / parity / normalised": [
+    882
+  ],
+  "jerilderie-2010 / parity / ranking": [
+    63
+  ],
+  "jerilderie-2010 / parity / raw": [
+    882
+  ],
+  "jerilderie-2010 / parity / teamLadder": [
+    0
+  ],
+  "jerilderie-2010 / parity / teams": [
+    0
+  ]
+}
