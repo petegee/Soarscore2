@@ -74,3 +74,35 @@ Feature: Prescribing a draw
       | 1     | A    | 2     | 5, 6, 7, 8, 9, 10 |
     Then the prescription is refused as below the class minimum
     And the competition reads as having nothing drawn
+
+  Scenario: An F3B Speed group of four prescribes with a warning, retained on the phase
+    Given a published F3B rulebook for prescribed drawing
+    And a prescribed-draw competition with 12 registered competitors
+    When the contest director tries to prescribe the F3B round with these task-round groups
+      | task | group | flying order        |
+      | A    | 1     | 1, 2, 3, 4, 5, 6    |
+      | A    | 2     | 7, 8, 9, 10, 11, 12 |
+      | B    | 1     | 1, 2, 3             |
+      | B    | 2     | 4, 5, 6             |
+      | B    | 3     | 7, 8, 9             |
+      | B    | 4     | 10, 11, 12          |
+      | C    | 1     | 1, 2, 3, 4          |
+      | C    | 2     | 5, 6, 7, 8, 9, 10, 11, 12 |
+    Then the F3B prescription succeeds with one below-minimum warning naming Speed group 1 of 4 pilots
+    And the drawn phase retains that Speed warning
+
+  Scenario: A single-pilot F3B group is still refused
+    Given a published F3B rulebook for prescribed drawing
+    And a prescribed-draw competition with 12 registered competitors
+    When the contest director tries to prescribe the F3B round with these task-round groups
+      | task | group | flying order        |
+      | A    | 1     | 1, 2, 3, 4, 5, 6    |
+      | A    | 2     | 7, 8, 9, 10, 11, 12 |
+      | B    | 1     | 1, 2, 3             |
+      | B    | 2     | 4, 5, 6             |
+      | B    | 3     | 7, 8, 9             |
+      | B    | 4     | 10, 11, 12          |
+      | C    | 1     | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |
+      | C    | 2     | 12                  |
+    Then the F3B prescription is refused because a group has a single pilot
+    And the competition reads as having nothing drawn

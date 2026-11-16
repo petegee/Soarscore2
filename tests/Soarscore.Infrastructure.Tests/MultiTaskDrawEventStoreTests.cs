@@ -38,8 +38,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
     private const int FieldSize = 12;
     private const int RoundCount = 2;
 
-    // Definition order (20-f3b.json:98,313,374) and each task's own literal
-    // Group.MinPerGroup (20-f3b.json:157,344,414).
+    // Duration, Distance, Speed in definition order, each with its own literal group minimum.
     private static readonly (string TaskRef, int MinPerGroup)[] Tasks = [("A", 5), ("B", 3), ("C", 8)];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

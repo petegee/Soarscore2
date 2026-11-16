@@ -1,6 +1,6 @@
 // kanban/completed/per-task-group-sizes.md WI-2 — decide-function tests for
 // the TargetGroupSizes arm. Drives the real F3B seed (SeedF3B.Definition:
-// A min 5, B min 3, C min 8, all SHALL) over a 12-pilot field, so the blank
+// A min 5, B min 3, C min 8, all SHOULD) over a 12-pilot field, so the blank
 // oracle is A [6,6], B [3,3,3,3], C [12] throughout.
 
 using System.Collections.Immutable;
@@ -119,9 +119,10 @@ public class PerTaskGroupSizesDecideTests
     [Fact]
     public void Shall_breach_on_one_task_round_refuses_atomically_naming_it()
     {
-        // C's SHALL minimum is 8: asking for 3 there refuses the whole draw,
-        // even though A and B entries are fine.
-        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        // A doctored SHALL minimum of 8 on C: asking for 3 there refuses the
+        // whole draw, even though A and B entries are fine.
+        var definition = WithTaskGroup(SeedF3B.Definition, "C", new GroupConstraint { MinPerGroup = 8, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 12);
 
         var result = competition.DrawPhase(1, [], Now, targetGroupSizes: [null, null, 3]);
 
@@ -135,7 +136,7 @@ public class PerTaskGroupSizesDecideTests
     {
         // B's minimum restated SHOULD-level at 6: asking for 4 draws with a
         // recorded warning naming only that task-round; A and C stay silent
-        // at their class minima.
+        // at their class minima (the F3B seed's SHOULD 5 and 8).
         var definition = WithTaskGroup(SeedF3B.Definition, "B", new GroupConstraint { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should });
         var competition = CompetitionAdopting(definition, 12);
 
@@ -155,6 +156,7 @@ public class PerTaskGroupSizesDecideTests
         result.Advisories.Single(w => w.Code == "drawPhase.groupBelowClassMinimum").Message.Should().StartWith("Round 1, task-round 2 ('B'):");
         result.Value.Warnings!.Where(w => w.Code == "drawPhase.groupBelowClassMinimum").Should().ContainSingle()
             .Which.Code.Should().Be("drawPhase.groupBelowClassMinimum");
+        result.Value.Warnings!.Should().NotContain(w => w.Code == "drawPhase.fieldTooSmall");
     }
 
     [Fact]

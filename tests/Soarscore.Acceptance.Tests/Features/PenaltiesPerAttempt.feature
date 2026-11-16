@@ -103,3 +103,41 @@ Feature: Penalties per flight attempt
     Given competitor 1 has flown flight 1 in the round
     When the CD attempts to record a safetyAreaObjectContact penalty without a flight sequence for competitor 1
     Then the request is refused with error "recordPenalty.flightSequenceRequired"
+
+  @penalty-per-attempt @f3b
+  Scenario: An object contact on a Duration flight deducts 300 once however many contacts are recorded
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 flew Duration for 600 seconds, beating a clubmate who flew 500 seconds
+    When the CD records a safetyAreaObjectContact penalty on flight 1 for competitor 1
+    And the CD records a safetyAreaObjectContact penalty on flight 1 for competitor 1
+    Then competitor 1's total penalty deduction is 300 points
+
+  @penalty-per-attempt @f3b
+  Scenario: A person contact and an object contact on one flight deduct only 1000
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
+    When the CD records a safetyAreaObjectContact penalty against competitor 1 in round 1's Duration task-round
+    And the CD records a safetyAreaPersonContact penalty against competitor 1 in round 1's Duration task-round
+    Then competitor 1's competition total is 1000 points lower
+
+  @penalty-per-attempt @f3b
+  Scenario: A winch torn out takes 1000 off the total
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
+    When the CD records a winchTornOut penalty against competitor 1 in round 1's Distance task-round
+    Then competitor 1's competition total is 1000 points lower
+
+  @penalty-per-attempt @f3b
+  Scenario: Outside control disqualifies the pilot
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
+    When the CD records an outsideControl penalty against competitor 1 in round 1's Distance task-round
+    Then competitor 1 is disqualified and holds no placing

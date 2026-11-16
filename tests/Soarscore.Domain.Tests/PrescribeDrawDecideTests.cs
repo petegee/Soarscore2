@@ -49,6 +49,14 @@ public class PrescribeDrawDecideTests
         return competition;
     }
 
+    /// <summary>Replaces one task's Group constraint, leaving every other task of the first phase as the corpus defines it.</summary>
+    private static ClassDefinition WithTaskGroup(ClassDefinition definition, string taskCode, GroupConstraint group)
+    {
+        var phase = definition.Phases[0];
+        var tasks = phase.Tasks.Select(t => t.Code == taskCode ? t with { Group = group } : t);
+        return definition with { Phases = [phase with { Tasks = [.. tasks] }] };
+    }
+
     private static ImmutableArray<CompetitorId> EligibleField(Competition competition) =>
         [.. competition.Competitors.Where(c => c.WithdrawnAt is null).Select(c => c.Id)];
 
@@ -290,9 +298,10 @@ public class PrescribeDrawDecideTests
     [Fact]
     public void PrescribeDraw_multi_task_with_an_undersized_group_in_one_task_round_fails_naming_that_task_round()
     {
-        // F3B.1.8 b: task C's minimum is 8 (shall). Task A's 6+6 is fine; task
+        // A doctored shall minimum of 8 on task C. Task A's 6+6 is fine; task
         // C's 7+5 breaches its own minimum, not A's, and the message names it.
-        var competition = CompetitionAdopting(SeedF3B.Definition, 12);
+        var definition = WithTaskGroup(SeedF3B.Definition, "C", new GroupConstraint { MinPerGroup = 8, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 12);
         var field = EligibleField(competition).ToArray();
         var a = new PrescribedTaskRound([new PrescribedGroup([.. field.Take(6)]), new([.. field.Skip(6)])]);
         var b = new PrescribedTaskRound([.. Partition([.. field], 3).Select(g => new PrescribedGroup(g))]);
@@ -339,8 +348,9 @@ public class PrescribeDrawDecideTests
     public void ResolveSchedule_for_a_multi_task_prescription_names_the_task_round_under_the_prescribeDraw_prefix()
     {
         // The shared schedule validation keeps the caller's code prefix on the
-        // multi-task path too; 7 pilots cannot fill F3B's C minimum of 8.
-        var competition = CompetitionAdopting(SeedF3B.Definition, 7);
+        // multi-task path too; 7 pilots cannot fill a doctored shall minimum of 8 on C.
+        var definition = WithTaskGroup(SeedF3B.Definition, "C", new GroupConstraint { MinPerGroup = 8, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 7);
 
         var result = competition.ResolveSchedule(1, [], "prescribeDraw");
 

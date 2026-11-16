@@ -46,6 +46,7 @@ public sealed class PrescribingADrawSteps
     {
         var fileName = faiDesignation switch
         {
+            "F3B" => "20-f3b",
             "F3K" => "10-f3k",
             "F5J" => "30-f5j",
             _ => throw new ArgumentException($"No corpus file mapped for {faiDesignation}.", nameof(faiDesignation)),
@@ -110,6 +111,56 @@ public sealed class PrescribingADrawSteps
         this.namedTaskRefs = [.. table.Rows.Select(row => row["task"])];
         this.rawResponse = await ApiClient.PostCommandRawAsync(
             Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, BuildRounds(table), CdName));
+    }
+
+    // A multi-task (F3B) round is prescribed per task-round: rows are keyed by
+    // task (A, B, C in flying order) and group, and the round names no task.
+    [When("^the contest director tries to prescribe the F3B round with these task-round groups$")]
+    public async Task WhenTheContestDirectorTriesToPrescribeTheF3BRound(Table table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        var taskRounds = table.Rows
+            .GroupBy(row => row["task"])
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(taskRows => new PrescribedTaskRound([.. taskRows
+                .OrderBy(row => int.Parse(row["group"], System.Globalization.CultureInfo.InvariantCulture))
+                .Select(row => new PrescribedGroup(ParseFlyingOrder(row["flying order"])))]))
+            .ToList();
+
+        this.rawResponse = await ApiClient.PostCommandRawAsync(
+            Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, [new PrescribedRound(null, [], taskRounds)], CdName));
+    }
+
+    [Then("^the F3B prescription succeeds with one below-minimum warning naming Speed group 1 of 4 pilots$")]
+    public async Task ThenTheF3BPrescriptionSucceedsWithOneBelowMinimumWarning()
+    {
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK, "an undersized F3B group warns, it is never refused");
+        using var document = System.Text.Json.JsonDocument.Parse(
+            await this.rawResponse.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
+        document.RootElement.TryGetProperty("warnings", out var warningsElement).Should().BeTrue(
+            "a SHOULD breach returns the {{value, warnings}} envelope");
+        var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(warningsElement.GetRawText(), ApiClient.Options)!;
+        var below = warnings.Where(w => w.Code == "prescribeDraw.groupBelowClassMinimum").ToList();
+        var warning = below.Should().ContainSingle().Subject;
+        warning.Message.Should().StartWith("Round 1, task-round 3 ('C'), group 1:");
+        warning.Message.Should().Contain("4 member(s)");
+        warning.Message.Should().Contain("(8)");
+    }
+
+    [Then("^the drawn phase retains that Speed warning$")]
+    public async Task ThenTheDrawnPhaseRetainsThatSpeedWarning()
+    {
+        var phase = await CompetitionPhaseAsync();
+        var below = phase.Warnings.Where(w => w.Code == "prescribeDraw.groupBelowClassMinimum").ToList();
+        var warning = below.Should().ContainSingle().Subject;
+        warning.Message.Should().StartWith("Round 1, task-round 3 ('C'), group 1:");
+    }
+
+    [Then("^the F3B prescription is refused because a group has a single pilot$")]
+    public async Task ThenTheF3BPrescriptionIsRefusedBecauseAGroupHasASinglePilot()
+    {
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("prescribeDraw.groupTooSmall");
     }
 
     [When(@"^the contest director rejects the prescribed draw because ""(.+)""$")]

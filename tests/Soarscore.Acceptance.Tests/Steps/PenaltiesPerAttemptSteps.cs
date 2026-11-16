@@ -59,6 +59,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     // dual-scope scenario's own fixture relies on too.
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
+    private static readonly ClassDefinition F3BDefinition = Corpus.All.Single(c => c.FileName == "20-f3b").Definition;
+
     private static readonly ClassDefinition F5KDefinition = Corpus.All.Single(c => c.FileName == "40-f5k").Definition;
 
     private static readonly PenaltyDefinition LaunchHeightPerOccurrence = new()
@@ -392,6 +394,125 @@ public sealed partial class PenaltiesPerAttemptSteps
             Client,
             "/record-entry-penalty",
             new RecordEntryPenalty(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Flight, null, "the contest director"));
+    }
+
+    // ---------------------------------------------------------------- F3B scenarios
+
+    // The F3B seed's Task A (Duration) is task-round 1 and Task B (Distance) is
+    // task-round 2 of round 1; each is flown as one flight. Duration flies the
+    // landing distance at 20 m, which scores no landing bonus, so the raw is
+    // exactly the flight time (to 600 points).
+    private decimal f3bTotalBefore;
+
+    [Given("^the F3B class definition is published$")]
+    public async Task GivenTheF3BClassDefinitionIsPublished()
+    {
+        this.fixtureFlightTime = 170m;
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(F3BDefinition));
+        this.publishedClassIsF5K = false;
+    }
+
+    [Given("^the F3B preliminary phase is drawn for a single round$")]
+    public async Task GivenTheF3BPreliminaryPhaseIsDrawnForASingleRound()
+    {
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/draw-phase", new DrawPhase(this.competitionId, 1));
+        await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
+    }
+
+    [Given(@"^competitor (\d+) flew Duration for (\d+) seconds, beating a clubmate who flew (\d+) seconds$")]
+    public async Task GivenCompetitorFlewDurationBeatingAClubmate(int competitorNumber, decimal seconds, decimal clubmateSeconds)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        seconds.Should().BeLessThanOrEqualTo(600m, "the baseline assumes no overtime deduction");
+
+        this.entryIdByCompetitor[competitorRef] = await FlyF3BDurationAsync(competitorRef, 1, seconds);
+        await FlyF3BDurationAsync(await ClubmateInAsync(1, competitorRef), 1, clubmateSeconds);
+        this.entryBaselineByCompetitor[competitorRef] = seconds;
+    }
+
+    [Given("^competitor (\\d+) won both Duration and Distance in round 1 and the competition totals are noted$")]
+    public async Task GivenCompetitorWonDurationAndDistanceAndTotalsAreNoted(int competitorNumber)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        await FlyF3BDurationAsync(competitorRef, 1, 600m);
+        await FlyF3BDurationAsync(await ClubmateInAsync(1, competitorRef), 1, 500m);
+        await FlyF3BDistanceAsync(competitorRef, 8m);
+        await FlyF3BDistanceAsync(await ClubmateInAsync(2, competitorRef), 7m);
+
+        this.f3bTotalBefore = (await CompetitionResultAsync()).Scores.Single(s => s.CompetitorRef == competitorRef).Score;
+        this.f3bTotalBefore.Should().BeGreaterThan(1300m, "winning two tasks leaves a total above the largest combined deduction");
+    }
+
+    [When(@"^the CD records an? ([a-zA-Z]+) penalty against competitor (\d+) in round 1's (Duration|Distance) task-round$")]
+    public async Task WhenTheCdRecordsACompetitionPenaltyInATaskRound(string infractionType, int competitorNumber, string task)
+    {
+        var taskRoundOrdinal = task == "Duration" ? 1 : 2;
+        await ApiClient.PostCommandAsync<CompetitionId>(
+            Client, "/record-competition-penalty",
+            new RecordCompetitionPenalty(
+                this.competitionId, infractionType, PenaltyScope.Competition,
+                this.competitors[competitorNumber - 1], new TaskRoundCoordinate(0, 1, taskRoundOrdinal), "the contest director"));
+    }
+
+    [Then(@"^competitor (\d+)'s competition total is (\d+) points lower$")]
+    public async Task ThenCompetitorsCompetitionTotalIsPointsLower(int competitorNumber, decimal deduction)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var after = (await CompetitionResultAsync()).Scores.Single(s => s.CompetitorRef == competitorRef).Score;
+
+        after.Should().Be(this.f3bTotalBefore - deduction);
+    }
+
+    [Then(@"^competitor (\d+) is disqualified and holds no placing$")]
+    public async Task ThenCompetitorIsDisqualifiedAndHoldsNoPlacing(int competitorNumber)
+    {
+        var competitorRef = this.competitors[competitorNumber - 1];
+        var score = (await CompetitionResultAsync()).Scores.Single(s => s.CompetitorRef == competitorRef);
+
+        score.Disqualified.Should().BeTrue();
+        score.Placing.Should().BeNull();
+    }
+
+    private async Task<CompetitionScoreView> CompetitionResultAsync() =>
+        await ApiClient.GetAsync<CompetitionScoreView>(
+            Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+    private async Task<CompetitorId> ClubmateInAsync(int taskRoundOrdinal, CompetitorId competitorRef)
+    {
+        var group = await GroupOfAsync(taskRoundOrdinal, competitorRef);
+        return group.CompetitorRefs.First(c => c != competitorRef);
+    }
+
+    private async Task<Soarscore.Domain.Competitions.Group> GroupOfAsync(int taskRoundOrdinal, CompetitorId competitorRef)
+    {
+        var view = await ApiClient.GetAsync<CompetitionView>(
+            Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        var taskRound = view.Competition.Phases.Single().Rounds.Single().TaskRounds.Single(tr => tr.Ordinal == taskRoundOrdinal);
+        return taskRound.Groups.Single(g => g.CompetitorRefs.Contains(competitorRef));
+    }
+
+    private async Task<EntryId> FlyF3BDurationAsync(CompetitorId competitorRef, int taskRoundOrdinal, decimal seconds)
+    {
+        var entryId = await OpenF3BEntryAsync(competitorRef, taskRoundOrdinal);
+        await CaptureAsync(entryId, 1, "flightTime", MeasuredValue.Of(seconds));
+        await CaptureAsync(entryId, 1, "landingDistance", MeasuredValue.Of(20m));
+        return entryId;
+    }
+
+    private async Task FlyF3BDistanceAsync(CompetitorId competitorRef, decimal legs)
+    {
+        var entryId = await OpenF3BEntryAsync(competitorRef, 2);
+        await CaptureAsync(entryId, 1, "legs", MeasuredValue.Of(legs));
+    }
+
+    private async Task<EntryId> OpenF3BEntryAsync(CompetitorId competitorRef, int taskRoundOrdinal)
+    {
+        var group = await GroupOfAsync(taskRoundOrdinal, competitorRef);
+        var entryId = await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, taskRoundOrdinal, group.Id, competitorRef));
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId, 1));
+        return entryId;
     }
 
     // ---------------------------------------------------------------- Then: scoring

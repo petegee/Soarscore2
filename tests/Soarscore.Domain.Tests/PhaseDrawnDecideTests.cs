@@ -70,7 +70,7 @@ public class PhaseDrawnDecideTests
         result.Value.TasksPerRound.Should().Be(3);
         result.Value.TaskRefsByTaskRound.Should().Equal("A", "B", "C", "A", "B", "C");
         result.Value.MinPerGroupByTaskRound.Should().Equal(5, 3, 8, 5, 3, 8);
-        result.Value.EnforcementByTaskRound.Should().AllBeEquivalentTo(MinEnforcement.Shall);
+        result.Value.EnforcementByTaskRound.Should().AllBeEquivalentTo(MinEnforcement.Should);
         result.Value.HasGroupByTaskRound.Should().AllBeEquivalentTo(true);
     }
 
@@ -115,8 +115,9 @@ public class PhaseDrawnDecideTests
     [Fact]
     public void ResolveSchedule_for_a_multi_task_phase_names_the_task_round_when_a_shall_minimum_exceeds_the_field()
     {
-        // F3B C's minimum is 8 (shall); 7 eligible pilots cannot fill one C group.
-        var competition = CompetitionAdopting(SeedF3B.Definition, 7);
+        // A doctored Shall minimum of 8 on C; 7 eligible pilots cannot fill one C group.
+        var definition = WithTaskGroup(SeedF3B.Definition, "C", new GroupConstraint { MinPerGroup = 8, MinEnforcement = MinEnforcement.Shall });
+        var competition = CompetitionAdopting(definition, 7);
 
         var result = competition.ResolveSchedule(1, [], "drawPhase");
 
@@ -126,9 +127,23 @@ public class PhaseDrawnDecideTests
     }
 
     [Fact]
+    public void ResolveSchedule_for_F3B_warns_instead_of_refusing_when_the_Speed_minimum_exceeds_the_field()
+    {
+        // F3B C's minimum is 8 (should); 7 eligible pilots meet A (5) and B (3), so only C warns.
+        var competition = CompetitionAdopting(SeedF3B.Definition, 7);
+
+        var result = competition.ResolveSchedule(1, [], "drawPhase");
+
+        result.IsSuccess.Should().BeTrue(result.Code);
+        var warning = result.Value.Warnings.Should().ContainSingle().Subject;
+        warning.Code.Should().Be("drawPhase.fieldTooSmall");
+        warning.Message.Should().StartWith("Round 1, task-round 3 ('C'):");
+    }
+
+    [Fact]
     public void ResolveSchedule_for_a_multi_task_phase_warns_through_a_should_minimum_on_one_task_round_only()
     {
-        // B's minimum is 6 (should) against a field of 4: B warns through, A and C (shall, 3) do not.
+        // B's minimum is 6 (should) against a field of 4: B warns through, A and C (shall, 3) do not, so only B's task-round is named.
         var definition = WithTaskGroup(SeedF3B.Definition, "B", new GroupConstraint { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should });
         definition = WithTaskGroup(definition, "A", new GroupConstraint { MinPerGroup = 3 });
         definition = WithTaskGroup(definition, "C", new GroupConstraint { MinPerGroup = 3 });
