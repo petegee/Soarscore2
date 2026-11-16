@@ -94,7 +94,7 @@ Prior owner decisions this story **keeps** (it narrows my first proposal):
    today and only remove the fallback tables — less churn, but adding a comp
    still means editing three files. A gives one source of truth; B leaves the
    main duplication in place.
-2. **Do the 18 per-fixture Gherkin scenarios go?** **Option A
+2. **Do the 16 per-fixture Gherkin scenarios go?** **Option A
    (recommended):** yes — replaced by one registry-driven xunit theory; the
    fixture-specific extras (f3j-international's team ladder table, f5k's
    round-6 totals and pilot 88, Christchurch's float32 check) stay as named
@@ -103,6 +103,17 @@ Prior owner decisions this story **keeps** (it narrows my first proposal):
    `Scenario Outline` with an `Examples` row per fixture — still readable as
    Gherkin, but every new fixture still needs a row there and the coverage
    gate stays.
+
+**Plan audit corrections (2026-11-16, owner-approved).** The first audit found:
+`corpus.py` and `CorpusDivergenceReport` give no per-mode, per-grain compared-cell
+totals (WI-6 now adds a recorder); the five parallel-run scenarios check different
+things per pair (now registry data, WI-4); deleting the feature files also breaks
+`validate.py check_registry_scenarios`, the CI step naming `CorpusCoverageTests`,
+`extract/README.md` and the closed registry schema (WI-1/2/4/5 name them); two
+"unchanged" texts go stale (WI-5); the "no other file touched" criterion
+contradicted `regen --check`; the "Registry is complete" invariant read literally
+failed today; and "18 per-fixture scenarios" is 16 per-fixture plus 2 harness
+self-tests (11 parity + 5 parallel-run = the registry's 16 modes).
 
 ## Decisions (owner, 2026-11-16)
 
@@ -131,22 +142,32 @@ Prior owner decisions this story **keeps** (it narrows my first proposal):
     grain and cell.
   - *A silently grown ledger still fails* — adding a permanent entry to a
     fixture's `divergences.json` without updating its `ledgerSize` fails.
-  - *Registry is complete* — an active registry entry missing its fixture
-    folder, or a fixture folder missing its registry entry, fails with the slug
-    named.
+  - *Registry is complete* — every **active** registry entry has its fixture
+    folder; every folder under `tests/GliderscoreFixtures/` holding fixture
+    files (e.g. a `scores-raw.json`) has a registry entry; skipped entries
+    (e.g. `f3b-international`) may lack a folder; non-fixture folders
+    (`extract/`, `sources/`, `webmine/`) are ignored. A violation fails with the
+    slug named.
+  - *Expected splits are witnessed* — a parallel-run pair whose ledger triages a
+    placings split fails when the run does not witness that split.
 - **Scenarios:**
-  - `RecordingAGliderscoreFixture.feature` — unchanged.
+  - `RecordingAGliderscoreFixture.feature` — scenarios unchanged; description reworded (WI-5).
   - `ReplayingAGliderscoreFixture.feature` /
     `ParallelRunningAGliderscoreFixture.feature` — removed (decision 2).
 
 ## Work items
 
 - **WI-1 Remove the registry fallback.** Delete the fallback tables and the
-  absent-registry path from `CorpusReplayRegistry.cs`; a missing
-  `corpus-registry.json` fails loudly. Rewrite the file's comments to stand
+  absent-registry path from `CorpusReplayRegistry.cs`, including the
+  `RegistryGoverns` branches in `FixtureLoader.cs` and
+  `CorpusDivergenceReport.cs`; a missing `corpus-registry.json` fails loudly. Rewrite the file's comments to stand
   alone (no story or step references).
 - **WI-2 One fixture list** (decision 1). Add `notes` (and
-  the mapping's `character` / `why` / skip reason) to the registry schema;
+  the mapping's `character` / `why` / skip reason) to the registry schema,
+  opening it in all three places (`corpus-registry.schema.json`, its copy in
+  `validate.py`, and the schemaVersion check in `CorpusReplayRegistry.cs`);
+  retire `validate.py check_registry_scenarios` and its self-test cases and
+  rewrite the `extract/README.md` slug and "one scenario per fixture" text;
   `corpus.py regen` writes `index.md` and `parallel-run-mapping.md` whole;
   `regen --check` stays the CI drift gate; `FixtureLoader`, `validate.py` and
   `CorpusDivergenceReport` read the registry instead of tokenising
@@ -158,14 +179,29 @@ Prior owner decisions this story **keeps** (it narrows my first proposal):
 - **WI-4 Registry-driven replay** (decision 2). One xunit theory over
   registry entries × modes, trait `Category=gliderscore`, display name
   `<slug> / <mode>[ / <seed>]`, running the grains the registry lists plus the
-  complete-result and conservation checks parity runs today. Fixture-specific
-  extras move to named tests. Delete `CorpusCoverageTests`' scenario-presence
-  checks.
+  complete-result and conservation checks parity runs today. Per-pair
+  parallel-run expectations are registry data (placings exact or split; which
+  grains must show differences; team triage and witnessed-split counts), chosen
+  generically with no `if slug ==`; fixture-specific extras (team ladder, f5k
+  round 6, Christchurch float32, South Island rulebook floor row) move to named
+  tests. Delete `CorpusCoverageTests`' scenario-presence checks and update
+  `.github/workflows/build-and-test.yml` (the step selecting
+  `CorpusCoverageTests` by name and the scenario-coverage comment).
 - **WI-5 Harness self-tests to xunit.** Move the seeded-fake-mismatch and
   replay-twice scenarios (and `HarnessSelfCheckSteps`) beside
-  `ExactDivergenceContractTests` / `CompleteResultOracleTests`.
-- **WI-6 Prove nothing was lost.** Record compared-cell totals per fixture ×
-  mode × grain before WI-1 and after WI-5; attach both to this story; they
+  `ExactDivergenceContractTests` / `CompleteResultOracleTests`. Replay-twice
+  needs a store, so it carries `Category=gliderscore` and runs in the per-store
+  jobs; the seeded mismatch needs none and runs in the corpus-contract job, whose
+  class-name filter (`build-and-test.yml`) gains the new class and whose step
+  name loses "and scenario coverage".
+  Reword the `RecordingAGliderscoreFixture.feature` description (it cites the
+  deleted file) and the R1 entry in `kanban/deferred-decisions.md` (count is
+  pinned as `ledgerSize` in the registry, not in the scenario).
+- **WI-6 Prove nothing was lost.** Before WI-1, add a recorder that writes the
+  live compared-cell counts of each run (raw, normalised, ranking pilots,
+  team/ladder) per fixture × mode × grain to `TestResults/`, from the existing
+  counts on `ComparisonReport` and the parallel-run report. Run it on the old
+  harness, again after WI-5 on the new one; attach both to this story; they
   must be equal. Run the GliderScore suite strict on SQLite and PostgreSQL.
 
 ## Acceptance criteria
@@ -174,10 +210,11 @@ Prior owner decisions this story **keeps** (it narrows my first proposal):
   after (WI-6 attachment).
 - `dotnet test --filter "Category=gliderscore"` passes strict on both stores,
   and lists one test per active registry entry and mode by slug.
-- Adding a fixture needs only its folder and its registry entry (shown by
-  temporarily adding a copy of an existing fixture under a new slug: its test
-  appears and passes with no other file touched).
-- A one-cell oracle perturbation and an unpinned extra ledger entry each fail
-  with the slug named.
+- Adding a fixture hand-edits only its folder and its registry entry; `corpus.py
+  regen` refreshes the generated files (shown by temporarily adding a copy of an
+  existing fixture under a new slug: its test appears and passes, and
+  `regen --check` is clean after `regen`).
+- A one-cell oracle perturbation, an unpinned extra ledger entry and an
+  unwitnessed expected split each fail with the slug named.
 - `corpus.py regen --check`, `dotnet format --verify-no-changes` and
   `build/check-inspections.sh` pass.

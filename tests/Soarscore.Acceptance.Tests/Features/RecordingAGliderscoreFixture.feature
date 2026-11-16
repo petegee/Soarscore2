@@ -1,17 +1,15 @@
 @gliderscore
 Feature: Recording a GliderScore fixture as a literal record
-  A second kind of GliderScore replay scenario, beside
-  ReplayingAGliderscoreFixture's JSON-driven ones (kanban backlog story
-  literal-record-replay-scenarios): the competition itself is visible in the
-  feature file. One "<pilot> enters his scores" block per pilot carries the
+  A second kind of GliderScore replay: the competition itself is visible in the
+  feature file, beside the registry-driven replay of every fixture. One "<pilot> enters his scores" block per pilot carries the
   whole draw — real flights as Time/Landing rows, unflown slots as explicit
   "no flight" markers — hand-authored, and the scenario closes with
   completion/finalise steps and a literal placings table in GliderScore's own
   notation ("=n" tie strings). Blocks are ordered by final placing, winner
   first; entering out of draw order, across all rounds before any round
   completes, demonstrates NFR-4's no-imposed-ordering on score capture.
-  The JSON harness scenario for this same fixture stays the referee: its
-  three-grain exact comparison runs at the end of this scenario too.
+  The three-grain exact JSON comparison for this same fixture is the referee: it
+  runs at the end of this scenario too.
 
   Scenario: ALES sample comp — ten pilots, three rounds, one flown
     Given the GliderScore fixture "ales-sample-comp" is loaded for literal recording
