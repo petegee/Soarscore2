@@ -85,7 +85,7 @@ public class F3BSeedMinimumAndPenaltyTests
         var fieldSizes = Gen.OneOf(
             Gen.Int[2, 65],
             Gen.OneOfConst(2, 3, 4, 5, 6, 7, 8, 9, 65));
-        var gen = Gen.Select(fieldSizes, Gen.Int[1, 16]);
+        var gen = fieldSizes.Select(Gen.Int[1, 16]);
 
         gen.Sample(
             t =>
@@ -261,7 +261,7 @@ public class F3BSeedMinimumAndPenaltyTests
     [Fact]
     public void INV_6_one_contact_penalty_per_attempt_and_a_contact_still_stacks_with_a_safety_plane_crossing()
     {
-        var gen = Gen.Select(Gen.Int[0, 4], Gen.Int[0, 4], Gen.Int[0, 4], Gen.Int[1, 3]);
+        var gen = Gen.Int[0, 4].Select(Gen.Int[0, 4], Gen.Int[0, 4], Gen.Int[1, 3]);
 
         // Counts of 0..4 reach: object only (the once-however-many case),
         // person only, both together, neither, and each with a crossing.
@@ -298,12 +298,12 @@ public class F3BSeedMinimumAndPenaltyTests
     }
 
     [Fact]
-    public void INV_6_contacts_on_different_flights_are_each_charged()
+    public void INV_6_the_engine_charges_contacts_recorded_on_different_attempts_each()
     {
         ImmutableArray<RecordedPenalty> recorded =
         [
-            new RecordedPenalty("safetyAreaObjectContact", 1, 1),
-            new RecordedPenalty("safetyAreaPersonContact", 2, 1),
+            new("safetyAreaObjectContact", 1, 1),
+            new("safetyAreaPersonContact", 2, 1),
         ];
 
         var applied = PenaltyEngine.ApplyAggregatePenalties(5000m, recorded, SeedF3B.Definition.Penalties);
@@ -326,7 +326,7 @@ public class F3BSeedMinimumAndPenaltyTests
     [Fact]
     public void INV_7_nonConformingWinch_still_zeroes_the_flight_and_deducts_1000()
     {
-        ImmutableArray<RecordedPenalty> recorded = [new RecordedPenalty("nonConformingWinch", null, 1)];
+        ImmutableArray<RecordedPenalty> recorded = [new("nonConformingWinch", null, 1)];
         var result = new TaskResult(
             TaskResultState.Valid,
             new SelectedFlights([], new Dictionary<int, decimal?>()),
@@ -352,12 +352,12 @@ public class F3BSeedMinimumAndPenaltyTests
             "safetyPlaneCrossing", "nonConformingWinch");
         penalties.Should().HaveCount(8);
 
-        DeductionOf(penalties, "lostPart").Should().Be(100m);                // F3B.1.7 b
-        DeductionOf(penalties, "turnaroundTornOut").Should().Be(1000m);      // F3B.1.7 e
-        DeductionOf(penalties, "winchTornOut").Should().Be(1000m);           // F3B.1.7 f
-        DeductionOf(penalties, "safetyAreaObjectContact").Should().Be(300m); // F3B.1.10 b
-        DeductionOf(penalties, "safetyAreaPersonContact").Should().Be(1000m); // F3B.1.10 b
-        DeductionOf(penalties, "safetyPlaneCrossing").Should().Be(300m);     // F3B.2.5 h
+        DeductionOf(penalties, "lostPart").Should().Be(100m);                // F3B.1.7 b: a lost part costs 100
+        DeductionOf(penalties, "turnaroundTornOut").Should().Be(1000m);      // F3B.1.7 e: pulley loose or turnaround torn out costs 1000
+        DeductionOf(penalties, "winchTornOut").Should().Be(1000m);           // F3B.1.7 f: winch torn out or parts separated costs 1000
+        DeductionOf(penalties, "safetyAreaObjectContact").Should().Be(300m); // F3B.1.10 b: object contact in the safety area costs 300
+        DeductionOf(penalties, "safetyAreaPersonContact").Should().Be(1000m); // F3B.1.10 b: person contact in the safety area costs 1000
+        DeductionOf(penalties, "safetyPlaneCrossing").Should().Be(300m);     // F3B.2.5 h: crossing the safety plane costs 300
 
         EffectsOf(penalties, "lostPart").Should().Equal(PenaltyEffect.DeductPoints);
         EffectsOf(penalties, "turnaroundTornOut").Should().Equal(PenaltyEffect.DeductPoints);
@@ -365,9 +365,26 @@ public class F3BSeedMinimumAndPenaltyTests
         EffectsOf(penalties, "safetyAreaObjectContact").Should().Equal(PenaltyEffect.DeductPoints);
         EffectsOf(penalties, "safetyAreaPersonContact").Should().Equal(PenaltyEffect.DeductPoints);
         EffectsOf(penalties, "safetyPlaneCrossing").Should().Equal(PenaltyEffect.DeductPoints);
-        EffectsOf(penalties, "outsideControl").Should().Equal(PenaltyEffect.Disqualify);  // F3B.1.7 c
-        EffectsOf(penalties, "nonConformingWinch").Should().Equal(PenaltyEffect.ZeroFlight, PenaltyEffect.DeductPoints); // F3B.2.2 p
+        EffectsOf(penalties, "outsideControl").Should().Equal(PenaltyEffect.Disqualify);  // F3B.1.7 c: control by anyone but the competitor disqualifies
+        EffectsOf(penalties, "nonConformingWinch").Should().Equal(PenaltyEffect.ZeroFlight, PenaltyEffect.DeductPoints); // F3B.2.2 p: the flight is zeroed and 1000 is deducted
         DeductionOf(penalties, "nonConformingWinch").Should().Be(1000m);
+    }
+
+    [Fact]
+    public void INV_8_the_six_final_score_penalties_permit_only_task_round_and_competition_scope()
+    {
+        var penalties = SeedF3B.Definition.Penalties;
+        string[] finalScore =
+        [
+            "lostPart", "outsideControl", "turnaroundTornOut", "winchTornOut",
+            "safetyAreaObjectContact", "safetyAreaPersonContact",
+        ];
+
+        foreach (var name in finalScore)
+        {
+            penalties.Single(p => p.InfractionType == name).PermittedScopes!.Value
+                .Should().Equal(PenaltyScope.TaskRound, PenaltyScope.Competition);
+        }
     }
 
     [Fact]

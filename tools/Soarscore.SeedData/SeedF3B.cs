@@ -6,6 +6,7 @@
 // precision rather than the class or the round: every one of those differs
 // between A, B and C inside this one definition.
 
+using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
@@ -34,7 +35,9 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),                                            // F3B.1.5 unlimited attempts; the last is the attempt
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 720 },    // F3B.2.3 a 12 min from the order of the starter, incl. towing
-        Group = new() { MinPerGroup = 5, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c
+        // F3B.1.8 b says a group must have at least 5 competitors; Should records NZ club
+        // practice (a smaller group warns, not refuses), not the rule. F3B.1.8 c: at least 2 valid results.
+        Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should, MinValidResults = 2 },
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,
@@ -95,7 +98,9 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 420 },    // F3B.2.4 a 7 min incl. towing (the 4 min timed window inside it is not modelled)
-        Group = new() { MinPerGroup = 3, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c
+        // F3B.1.8 b says a group must have at least 3 competitors; Should records NZ club
+        // practice (a smaller group warns, not refuses), not the rule. F3B.1.8 c: at least 2 valid results.
+        Group = new() { MinPerGroup = 3, MinEnforcement = MinEnforcement.Should, MinValidResults = 2 },
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,
@@ -126,7 +131,9 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),                                            // F3B.2.5 i re-launch permitted only before Base A is first crossed
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 240 },    // F3B.2.5 a 4 min incl. towing
-        Group = new() { MinPerGroup = 8, MinValidResults = 2 },                // minPerGroup F3B.1.8 b; minValidResults F3B.1.8 c "minimum 8 competitors or all competitors"
+        // F3B.1.8 b: a Speed group is at least 8 competitors, or all of them. Should records NZ club
+        // practice (a smaller group warns, not refuses). F3B.1.8 c: at least 2 valid results.
+        Group = new() { MinPerGroup = 8, MinEnforcement = MinEnforcement.Should, MinValidResults = 2 },
         Normalise = new()
         {
             Direction = NormalisationDirection.LowerIsBetter,
@@ -194,6 +201,47 @@ internal static class SeedF3B
                     new(PenaltyEffect.ZeroFlight),                              // F3B.2.2 p the flight preceding the test is zeroed
                     new(PenaltyEffect.DeductPoints, 1000),                      // F3B.2.2 p
                 ],
+            },
+
+            // The six penalties below are deductions from the final score (F3B.1.7, F3B.1.10 b),
+            // so a Flight-scoped record, which acts before normalisation, is refused.
+            new()
+            {
+                InfractionType = "lostPart",
+                PermittedScopes = [PenaltyScope.TaskRound, PenaltyScope.Competition],
+                Effects = [new(PenaltyEffect.DeductPoints, 100)],               // F3B.1.7 b a part lost in flight costs 100 points
+            },
+            new()
+            {
+                InfractionType = "outsideControl",
+                PermittedScopes = [PenaltyScope.TaskRound, PenaltyScope.Competition],
+                Effects = [new(PenaltyEffect.Disqualify)],                      // F3B.1.7 c a model controlled by anyone but the competitor: disqualified
+            },
+            new()
+            {
+                InfractionType = "turnaroundTornOut",
+                PermittedScopes = [PenaltyScope.TaskRound, PenaltyScope.Competition],
+                Effects = [new(PenaltyEffect.DeductPoints, 1000)],              // F3B.1.7 e upwind pulley loose or turnaround device torn out: 1000 points
+            },
+            new()
+            {
+                InfractionType = "winchTornOut",
+                PermittedScopes = [PenaltyScope.TaskRound, PenaltyScope.Competition],
+                Effects = [new(PenaltyEffect.DeductPoints, 1000)],              // F3B.1.7 f winch torn out or rotating parts separated: 1000 points
+            },
+            new()
+            {
+                InfractionType = "safetyAreaObjectContact",
+                PermittedScopes = [PenaltyScope.TaskRound, PenaltyScope.Competition],
+                ExclusionGroups = ["contact"],
+                Effects = [new(PenaltyEffect.DeductPoints, 300)],               // F3B.1.10 b contact with an object in the safety area: 300 points, once per attempt
+            },
+            new()
+            {
+                InfractionType = "safetyAreaPersonContact",
+                PermittedScopes = [PenaltyScope.TaskRound, PenaltyScope.Competition],
+                ExclusionGroups = ["contact"],
+                Effects = [new(PenaltyEffect.DeductPoints, 1000)],              // F3B.1.10 b contact with a person in the safety area: 1000 points, once per attempt
             },
         ],
 

@@ -1,6 +1,7 @@
 # Story — Close two F3B seed gaps found by replaying real F3B competitions
 
 **Started:** 2026-11-17
+**Red commit:** 81eb697c08a59310b32a3d619cc459114b66174f
 
 **Raised:** 2026-11-16 (found while refining
 `kanban/backlog/f3b-nz-parallel-run-fixtures.md`; not fixed there, per house rule 6)
@@ -73,6 +74,15 @@ Decisions renumbered (option A is decided); the six new infractions named and
 pinned by INV-8; INV-1b added for the requested-size path (one warning per
 task-round); the prescribe example uses Speed groups of 4 and 8; the changed-files
 list reconciled with WI-8.
+
+Review corrections (owner-approved, 2026-11-17): the six new penalty rows permit only
+TaskRound and Competition scope, because the rules deduct them from the final score
+and a Flight-scoped record acts before normalisation (INV-8 pins it; the scenario
+"A final-score F3B penalty cannot be recorded on a flight" proves the refusal). The
+object-contact scenario now records at task-round scope and asserts the competition
+total. A penalty recorded at these scopes still counts once per competition, not once
+per task-round; that engine gap is `kanban/backlog/aggregate-penalties-accrue-per-task-round.md`.
+Slow-draw debt is in `kanban/tech-debt.md`.
 
 ## Premises verified (2026-11-16, against the tree)
 

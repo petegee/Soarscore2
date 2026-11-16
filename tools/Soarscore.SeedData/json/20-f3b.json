@@ -65,6 +65,99 @@
           "points": 1000
         }
       ]
+    },
+    {
+      "infractionType": "lostPart",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 100
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
+      ]
+    },
+    {
+      "infractionType": "outsideControl",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "Disqualify"
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
+      ]
+    },
+    {
+      "infractionType": "turnaroundTornOut",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 1000
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
+      ]
+    },
+    {
+      "infractionType": "winchTornOut",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 1000
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
+      ]
+    },
+    {
+      "infractionType": "safetyAreaObjectContact",
+      "exclusionGroups": [
+        "contact"
+      ],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 300
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
+      ]
+    },
+    {
+      "infractionType": "safetyAreaPersonContact",
+      "exclusionGroups": [
+        "contact"
+      ],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 1000
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
+      ]
     }
   ],
   "floorTotalAtZero": true,
@@ -159,7 +252,8 @@
           },
           "group": {
             "minPerGroup": 5,
-            "minValidResults": 2
+            "minValidResults": 2,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -346,7 +440,8 @@
           },
           "group": {
             "minPerGroup": 3,
-            "minValidResults": 2
+            "minValidResults": 2,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "HigherIsBetter",
@@ -416,7 +511,8 @@
           },
           "group": {
             "minPerGroup": 8,
-            "minValidResults": 2
+            "minValidResults": 2,
+            "minEnforcement": "Should"
           },
           "normalise": {
             "direction": "LowerIsBetter",

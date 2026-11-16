@@ -298,7 +298,7 @@ membership and order, not the number.
 
 ## Before starting
 
-- **Dependency order.** Owner order: (1) `kanban/in-progress/f3b-seed-minimum-and-penalty-gaps.md`
+- **Dependency order.** Owner order: (1) `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`
   (full) lands first; (2) `kanban/backlog/unify-gliderscore-comparators.md` only if the owner
   takes it, and if so it lands before this story (both edit `Comparator.cs`,
   `ParallelRunComparator.cs`, `ParallelRunLedger.cs` and the ledger records; never in parallel; with

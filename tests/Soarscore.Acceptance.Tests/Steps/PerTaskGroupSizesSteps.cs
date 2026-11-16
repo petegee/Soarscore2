@@ -128,7 +128,8 @@ public sealed class PerTaskGroupSizesSteps
         belowMinimum.Should().HaveCount(rounds);
         for (var round = 1; round <= rounds; round++)
         {
-            belowMinimum.Should().ContainSingle(m => m.StartsWith($"Round {round}, task-round 1 ('A'):", StringComparison.Ordinal));
+            var expectedPrefix = $"Round {round}, task-round 1 ('A'):";
+            belowMinimum.Should().ContainSingle(m => m.StartsWith(expectedPrefix, StringComparison.Ordinal));
         }
     }
 

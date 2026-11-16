@@ -80,7 +80,7 @@ written to the repo.
   `prescribeDraw.groupBelowClassMinimum` (`Competition.cs` ~:2022-2047) and a
   field below the minimum with `fieldTooSmall`. Decision 1 makes the three
   minimums warn instead; that class-data change is carried by
-  `kanban/in-progress/f3b-seed-minimum-and-penalty-gaps.md` (not yet landed). The
+  `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md` (not yet landed). The
   floor of two pilots per group (`prescribeDraw.groupTooSmall`, `Competition.cs`
   ~:1722) is generic and stays. The earlier premise that "only comp 3 can be
   parallel-run" is withdrawn.
@@ -193,7 +193,7 @@ be read from GliderScore's round totals at curation (WI-1).
    competitors*" (`F3B.1.8 b`); under Decision 1 the minimum only warns, so the
    concern falls away (stated in the seed-gaps story). The seed declares two of the
    eight F3B penalties, so the -300 on pilot 37's Duration flight has no infraction
-   to map to; that is item 2 of `kanban/in-progress/f3b-seed-minimum-and-penalty-gaps.md`
+   to map to; that is item 2 of `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`
    and gates the comp 3 parallel run only.
 3. `kanban/backlog/unify-gliderscore-comparators.md` edits the same comparator
    files as the harness story: see "Dependency order".
@@ -215,7 +215,7 @@ be read from GliderScore's round totals at curation (WI-1).
    rulebook (`docs/rules/` is untouched); the warning stays in the event log so the
    breach is visible. The floor of two pilots per group stays, because one pilot
    cannot group-score. The class data change is carried by
-   `kanban/in-progress/f3b-seed-minimum-and-penalty-gaps.md`.
+   `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`.
 2. **Corpus: `f3b-international` plus NZ comps 173 and 134**, each in parity and in
    a parallel run against `20-f3b.json` (Decision 1 makes 173 and 134 runnable).
    Comp 34 is rejected.
@@ -224,7 +224,7 @@ be read from GliderScore's round totals at curation (WI-1).
    and the per-task drop acts on 8 / 8 / 8 results. No round flies fewer tasks, so no
    new domain concept.
 4. **The two -300 penalties.** Land the seed data story first
-   (`kanban/in-progress/f3b-seed-minimum-and-penalty-gaps.md`, item 2), then map Speed
+   (`kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`, item 2), then map Speed
    -300 to `safetyPlaneCrossing` and Duration -300 to the contact infraction; mapping
    by task is an assumption, but both deduct 300 from the final total so it cannot
    change a score or place.
@@ -243,7 +243,7 @@ new **full** story (house rule 6), not a change here.
 
 This story cannot start until all three of these have landed in `completed/`:
 
-1. `kanban/in-progress/f3b-seed-minimum-and-penalty-gaps.md` (full; class data:
+1. `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md` (full; class data:
    minimums to `Should`, the contact infraction). Independent of the harness work,
    so it can go first or in parallel with the harness stories. It is not yet
    refined (no Test plan or work items) and needs its own refinement.

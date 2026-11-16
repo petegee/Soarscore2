@@ -2682,15 +2682,15 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs": {
-    "mtime": 1794864154.5513015,
-    "seen": 1794864342.4006615,
-    "ast_hash": "e99d784fa733f5ffa2e90409ae41577f",
+    "mtime": 1794867072.258712,
+    "seen": 1794871359.8376336,
+    "ast_hash": "23b663e995e196e8ac7dbb39ba7ff46c",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/PerTaskGroupSizesSteps.cs": {
-    "mtime": 1794864154.5502584,
-    "seen": 1794864342.400692,
-    "ast_hash": "c3495b918eb2b0bd42f45f6899174903",
+    "mtime": 1794867006.7844167,
+    "seen": 1794871359.8376553,
+    "ast_hash": "c4d8bf16b4e3d5e8838d2504cc24aea5",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/PilotGroupsSteps.cs": {
@@ -4512,9 +4512,9 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF3B.cs": {
-    "mtime": 1793245943.6681356,
-    "seen": 1793315267.2259479,
-    "ast_hash": "5e97a9fc72a65644c0f358c88bcfc5fa",
+    "mtime": 1794870641.9110427,
+    "seen": 1794871359.8443265,
+    "ast_hash": "1aecef34e1a4f6ebc1b1b5a7572bdc11",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/SeedF3F.cs": {
@@ -4656,128 +4656,128 @@
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/10-f3k.json": {
-    "mtime": 1793246336.2708673,
-    "seen": 1793315267.2260196,
+    "mtime": 1794870644.32507,
+    "seen": 1794871359.8447373,
     "ast_hash": "90692794657fb3c3f32b8e97863ad44f",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/20-f3b.json": {
-    "mtime": 1793246336.4018686,
-    "seen": 1793315267.226021,
-    "ast_hash": "99fe5540adcc8c3c134636efd88badee",
+    "mtime": 1794870644.4650714,
+    "seen": 1794871359.8447385,
+    "ast_hash": "99e64ea7a479f3d33ceb5e5edfdf7b15",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/30-f5j.json": {
-    "mtime": 1793246336.4088688,
-    "seen": 1793315267.226023,
+    "mtime": 1794870644.4760716,
+    "seen": 1794871359.8447402,
     "ast_hash": "6c255ea8f9f5e6bbc93f8212c6847c78",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/40-f5k.json": {
-    "mtime": 1793246336.4125438,
-    "seen": 1793315267.2260244,
+    "mtime": 1794870644.4799802,
+    "seen": 1794871359.8447413,
     "ast_hash": "24506b417ac5a8902afdc75710ba2177",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/50-f3j.json": {
-    "mtime": 1793246336.4148688,
-    "seen": 1793315267.2260258,
+    "mtime": 1794870644.4855096,
+    "seen": 1794871359.8447423,
     "ast_hash": "adc0d309846e6e29134eb347676bf112",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/60-f5l.json": {
-    "mtime": 1793246336.416869,
-    "seen": 1793315267.226027,
+    "mtime": 1794870644.4872682,
+    "seen": 1794871359.8447435,
     "ast_hash": "f9d23fb6505068fee2bb6a77994e29f9",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/70-f3f.json": {
-    "mtime": 1793246336.4178689,
-    "seen": 1793315267.2260284,
+    "mtime": 1794870644.4880717,
+    "seen": 1794871359.8447444,
     "ast_hash": "4ee5b0f3b6fc81cf6e5b80a070b9438a",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/80-nz-m-ales200.json": {
-    "mtime": 1793246336.4188688,
-    "seen": 1793315267.22603,
+    "mtime": 1794870644.4890718,
+    "seen": 1794871359.8447452,
     "ast_hash": "d4fb27aded7b1fcfce12b3304c92ea76",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/81-nz-m-ndc.json": {
-    "mtime": 1793246336.4251606,
-    "seen": 1793315267.2260315,
+    "mtime": 1794870644.4900718,
+    "seen": 1794871359.8447459,
     "ast_hash": "b9951041e9c21ea20237cced8dbf954f",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/83-nz-n-ales123.json": {
-    "mtime": 1793246336.4251606,
-    "seen": 1793315267.2260332,
+    "mtime": 1794870644.498072,
+    "seen": 1794871359.8447468,
     "ast_hash": "379a8e9fc8bfc1a590ca47e3aea5e34a",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85-nz-p-radian.json": {
-    "mtime": 1793246336.425869,
-    "seen": 1793315267.2260344,
+    "mtime": 1794870644.4990718,
+    "seen": 1794871359.8447478,
     "ast_hash": "cb37fe5890e54b8d98eea104fdc7aec0",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json": {
-    "mtime": 1793246336.4267561,
-    "seen": 1793315267.2260356,
+    "mtime": 1794870644.4990718,
+    "seen": 1794871359.8447485,
     "ast_hash": "ce6d71637d9b910910c055a422d20878",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85c-nz-f5j-ndc.json": {
-    "mtime": 1793246336.426869,
-    "seen": 1793315267.226037,
+    "mtime": 1794870644.501329,
+    "seen": 1794871359.844749,
     "ast_hash": "f7e4d7eafb34edee731abf5132ea7612",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/85d-nz-f5k-ndc.json": {
-    "mtime": 1793246336.4282155,
-    "seen": 1793315267.2260385,
+    "mtime": 1794870644.5019467,
+    "seen": 1794871359.84475,
     "ast_hash": "86bdda0cce1ee0ff17817a774bade3e3",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/86-nz-x5j.json": {
-    "mtime": 1793246336.428869,
-    "seen": 1793315267.2260401,
+    "mtime": 1794870644.5020719,
+    "seen": 1794871359.844751,
     "ast_hash": "0d9baa116a36d61fca54fbfb78fba127",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/87-nz-h-thermal-2m.json": {
-    "mtime": 1793246336.428869,
-    "seen": 1793315267.2260416,
+    "mtime": 1794870644.5034046,
+    "seen": 1794871359.844752,
     "ast_hash": "fdedbca678c175cd7c0b97f92bd01cb0",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/90-aggregate.json": {
-    "mtime": 1793246336.429869,
-    "seen": 1793315267.226043,
+    "mtime": 1794870644.5034046,
+    "seen": 1794871359.8447528,
     "ast_hash": "a7cf7f7077991a534ac99ce8d7670043",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-measure.json": {
-    "mtime": 1793246336.4388278,
-    "seen": 1793315267.2260442,
+    "mtime": 1794870644.51558,
+    "seen": 1794871359.844754,
     "ast_hash": "83aa7f7013b7547052fe259b0890da81",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-nz-ales-m-10m.json": {
-    "mtime": 1793246336.4368691,
-    "seen": 1793315267.2260456,
+    "mtime": 1794870644.514072,
+    "seen": 1794871359.844755,
     "ast_hash": "f5a276f3e0676af8504663c07c4e7822",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-nz-f3b-side.json": {
-    "mtime": 1793246336.4368691,
-    "seen": 1793315267.226047,
+    "mtime": 1794870644.514072,
+    "seen": 1794871359.8447556,
     "ast_hash": "9238ec5eba255b41cb9480d2dd33d378",
     "semantic_hash": ""
   },
   "tools/Soarscore.SeedData/json/tapes/tape-nz-f3j-side.json": {
-    "mtime": 1793246336.432869,
-    "seen": 1793315267.2260482,
+    "mtime": 1794870644.5073848,
+    "seen": 1794871359.8447568,
     "ast_hash": "086e67e2552f107ebd7e4560aa92cdf2",
     "semantic_hash": ""
   },
@@ -6132,15 +6132,15 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1794789844.1877606,
-    "seen": 1794798103.940019,
-    "ast_hash": "7356ffc7558c67b594d7010d5f7cea5b",
+    "mtime": 1794864725.3472917,
+    "seen": 1794871359.8494377,
+    "ast_hash": "92370e8ad2de55335f5fa109378f248b",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1794797559.1507041,
-    "seen": 1794798103.9400196,
-    "ast_hash": "8451cc5c2bddf0175683bbe5f1f0a6dc",
+    "mtime": 1794870781.1974,
+    "seen": 1794871359.849439,
+    "ast_hash": "e8d6c0c1962cb9c859233e295d02cdb2",
     "semantic_hash": ""
   },
   "ndc-sheet-findings.md": {
@@ -6420,15 +6420,15 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/F3BSeedMinimumAndPenaltyTests.cs": {
-    "mtime": 1794864154.5490427,
-    "seen": 1794864342.4042456,
-    "ast_hash": "b7a7220204459245274044acaf29c717",
+    "mtime": 1794870709.4814036,
+    "seen": 1794871359.8417861,
+    "ast_hash": "c6f4b28afd93ced5b354fa81f30dec8b",
     "semantic_hash": ""
   },
   "kanban/backlog/f3b-nz-parallel-run-fixtures.md": {
-    "mtime": 1794859735.2268121,
-    "seen": 1794864342.4088151,
-    "ast_hash": "1641abb310576a7e1ca96ae3979aaee7",
+    "mtime": 1794871341.9503758,
+    "seen": 1794871359.8467376,
+    "ast_hash": "506377fcac19956e5b6ddc750b770ab4",
     "semantic_hash": ""
   },
   "kanban/backlog/f3b-speed-two-course-times.md": {
@@ -6444,9 +6444,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/gliderscore-multi-task-replay.md": {
-    "mtime": 1794859735.2265747,
-    "seen": 1794864342.408894,
-    "ast_hash": "d01dd68edac7a989d465ab459043da21",
+    "mtime": 1794871341.9502823,
+    "seen": 1794871359.8468451,
+    "ast_hash": "22213e3167f74887309b89095159d593",
     "semantic_hash": ""
   },
   "kanban/blocked/f3k-gliderscore-variant-mapping.md": {
@@ -6455,10 +6455,16 @@
     "ast_hash": "47d2e568d33c27ede1bf3f16e4f3b579",
     "semantic_hash": ""
   },
-  "kanban/in-progress/f3b-seed-minimum-and-penalty-gaps.md": {
-    "mtime": 1794860801.8764737,
-    "seen": 1794864342.4112027,
-    "ast_hash": "f3f7d535df733b6af9a60924f980a7c6",
+  "kanban/backlog/aggregate-penalties-accrue-per-task-round.md": {
+    "mtime": 1794871341.950039,
+    "seen": 1794871359.8466334,
+    "ast_hash": "42bc9edb2032a0a443bfe66e5919af3c",
+    "semantic_hash": ""
+  },
+  "kanban/completed/f3b-seed-minimum-and-penalty-gaps.md": {
+    "mtime": 1794870786.1665826,
+    "seen": 1794871359.8476698,
+    "ast_hash": "4fc9342d48096f01828b4e39f1d5cffd",
     "semantic_hash": ""
   }
 }

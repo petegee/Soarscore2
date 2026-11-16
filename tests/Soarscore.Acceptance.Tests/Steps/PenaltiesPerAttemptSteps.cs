@@ -402,7 +402,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     // task-round 2 of round 1; each is flown as one flight. Duration flies the
     // landing distance at 20 m, which scores no landing bonus, so the raw is
     // exactly the flight time (to 600 points).
-    private decimal f3bTotalBefore;
+    private decimal totalBeforePenalty;
 
     [Given("^the F3B class definition is published$")]
     public async Task GivenTheF3BClassDefinitionIsPublished()
@@ -440,8 +440,8 @@ public sealed partial class PenaltiesPerAttemptSteps
         await FlyF3BDistanceAsync(competitorRef, 8m);
         await FlyF3BDistanceAsync(await ClubmateInAsync(2, competitorRef), 7m);
 
-        this.f3bTotalBefore = (await CompetitionResultAsync()).Scores.Single(s => s.CompetitorRef == competitorRef).Score;
-        this.f3bTotalBefore.Should().BeGreaterThan(1300m, "winning two tasks leaves a total above the largest combined deduction");
+        this.totalBeforePenalty = (await CompetitionResultAsync()).Scores.Single(s => s.CompetitorRef == competitorRef).Score;
+        this.totalBeforePenalty.Should().BeGreaterThan(1300m, "winning two tasks leaves a total above the largest combined deduction");
     }
 
     [When(@"^the CD records an? ([a-zA-Z]+) penalty against competitor (\d+) in round 1's (Duration|Distance) task-round$")]
@@ -461,7 +461,7 @@ public sealed partial class PenaltiesPerAttemptSteps
         var competitorRef = this.competitors[competitorNumber - 1];
         var after = (await CompetitionResultAsync()).Scores.Single(s => s.CompetitorRef == competitorRef).Score;
 
-        after.Should().Be(this.f3bTotalBefore - deduction);
+        after.Should().Be(this.totalBeforePenalty - deduction);
     }
 
     [Then(@"^competitor (\d+) is disqualified and holds no placing$")]
@@ -484,7 +484,7 @@ public sealed partial class PenaltiesPerAttemptSteps
         return group.CompetitorRefs.First(c => c != competitorRef);
     }
 
-    private async Task<Soarscore.Domain.Competitions.Group> GroupOfAsync(int taskRoundOrdinal, CompetitorId competitorRef)
+    private async Task<Domain.Competitions.Group> GroupOfAsync(int taskRoundOrdinal, CompetitorId competitorRef)
     {
         var view = await ApiClient.GetAsync<CompetitionView>(
             Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
