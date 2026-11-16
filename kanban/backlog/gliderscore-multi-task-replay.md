@@ -77,7 +77,43 @@ preserving for the 11 existing fixtures; precedent
 `kanban/completed/rationalise-gliderscore-harness.md`). The brief that raised
 this split asked for full; it becomes full only if an engine defect appears.
 
-Owner questions (for refinement, none decided):
+## Decisions (owner, 2026-11-16)
+
+1. **Two timekeepers on Speed: Option A.** Capture GliderScore's own averaged raw as
+   the single `courseTime`, so the comparison tests scoring, not timekeeping. No
+   second timer is modelled, so no new domain concept.
+2. **Same-round whole-group re-flight: Option A.** Replay it through the engine's
+   re-flight ruling path as `Replacement`/`BetterOf` per the seed, and let the
+   oracle follow the rule; any GliderScore difference is ledgered. Evidence of what
+   GliderScore actually did is below.
+
+### Evidence the decisions need (gathered 2026-11-16 from the NZ master, comp 3)
+
+- **Two timekeepers.** Of 207 flown Speed rows, 123 have both timers non-zero and 84
+  have both zero; none has exactly one zero, so the averaging never meets a lone
+  timer. The raw is the mean to 2 places, half-up, in every sampled row: 18.91 and
+  19.00 give 18.96; 23.98 and 23.91 give 23.95; 28.95 and 28.94 give 28.95. The
+  capture reads the stored raw (`RawScore`), not the two times, so the harness needs
+  no averaging code; the two-timekeeper refusal (~:1254) is narrowed to allow it for
+  Speed only when the fixture records the averaged raw.
+- **In-place re-flight.** GliderScore keeps both the `ReFlightNo` 0 and the
+  `ReFlightNo` 1 rows for all four pilots of round 2 Distance group 6, each
+  normalised in its own set. Pilots 13 (14 legs), 23 (0) and 47 (32) are identical in
+  both; pilot 12 flew 17 legs then 26. Under `Replacement` or `BetterOf` the engine's
+  official figure for pilot 12 is 26 either way, so the choice cannot move a score
+  here. What remains to read, at curation in the F3B story, is which row
+  GliderScore's round total used for pilot 12; a difference is ledgered.
+- **Needs the NZ F3B comps add** (comps 173 and 134 in
+  `kanban/backlog/f3b-nz-parallel-run-fixtures.md`): a make-up row for pilot 90
+  (Duration, `OriginalRoundNo` 1, `RoundNo` 2, `ReFlightNo` 0), which is the existing
+  destination-bearing make-up path and so needs the task-round ordinal (~:820, :845,
+  :857) and the `syntheticSlots` task key already listed above; and **sparse group
+  numbers** in Distance (for example round 4 groups 3, 6, 7, 8, 9). The realised
+  draw is membership and order, so the harness must accept a gap in `GroupNo`; add a
+  check for it to this story's work. Both comps have one Speed timekeeper and no
+  penalties, so nothing else is new.
+
+## Owner questions (answered; options retained)
 
 1. **Two timekeepers on Speed.** GliderScore stores both times and its raw score
    is their mean to 2 places, half-up (for example 18.91 and 19.00 give 18.96).
