@@ -972,46 +972,46 @@ public sealed class ReplayDriver(HttpClient client)
                 new CompleteTaskRound(competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal));
         }
 
-        // WI-4 — Scores.Penalty rows are post-sum per-pilot competition
-        // penalties (provenance; arithmetic story Drop-worst §6): GS subtracts
-        // each pilot's penalty total from the summed kept cells afterwards.
-        // One POST per occurrence row — GetAggregatePenalties counts rows per
-        // infraction type and PerOccurrence accrual multiplies the points, so
-        // pilot 56's two rows become one 200 deduction. Recorded before
-        // finalise, though RecordPenalty imposes no finalisation gate.
+        // Scores.Penalty rows are post-sum per-pilot competition penalties: GS
+        // subtracts each pilot's penalty total from the summed kept cells
+        // afterwards. One POST per occurrence row, because PerOccurrence
+        // accrual multiplies the points per row. Recorded before finalise.
         //
-        // WI-1 item 4 — under a seed class, GS penalty rows need a
-        // declared-infraction mapping authored FOR THAT PAIR (the seed declares
-        // its own infractions; the harness's GS-mapped 'competitionPenalty' is
-        // not one of them unless the pair's mapping says so). The engine's
-        // RecordPenalty already refuses an undeclared infraction — this guard
-        // surfaces the same fact one step earlier as what it is: a MAPPING GAP
-        // that fails the scenario, never a silent skip and never a harness
-        // workaround. Moot for the ales pair (no Scores.Penalty rows); the
-        // pair that needs a mapping authors it beside this check.
+        // Under a seed class the infraction comes from the pair's registry map
+        // (replay.parallelRun.penaltyInfractions, by GliderScore task number),
+        // else the GS-mirrored 'competitionPenalty'. An infraction the seed does
+        // not declare fails the run as a mapping gap, one step before the
+        // engine would refuse it.
+        var penaltyMap = parallelRun is null
+            ? new Dictionary<int, string>()
+            : CorpusReplayRegistry.PenaltyInfractions().GetValueOrDefault(fixture.Slug)
+                ?? new Dictionary<int, string>();
+        var penaltyRows = fixture.ScoresRaw.Rows.Where(r => r.Penalty > 0).ToList();
+
         if (parallelRun is not null)
         {
             var declaredInfractions = parallelRun.SeedDefinition.Penalties
                 .Select(p => p.InfractionType)
                 .ToHashSet(StringComparer.Ordinal);
+            var undeclared = UndeclaredPenaltyInfractions(penaltyRows, penaltyMap, declaredInfractions);
 
-            if (fixture.ScoresRaw.Rows.Any(r => r.Penalty > 0)
-                && !declaredInfractions.Contains(CompetitionPenaltyInfractionType))
+            if (undeclared.Count > 0)
             {
                 throw new NotSupportedException(
                     $"Fixture '{fixture.Slug}' under seed class '{parallelRun.SeedDefinition.Name}': Scores.Penalty rows exist "
-                    + $"but the harness's GS penalty infraction '{CompetitionPenaltyInfractionType}' is not declared by the seed "
-                    + "class — a per-pair mapping gap (seed-definition-parallel-run.md WI-1 item 4). Author the mapping; "
+                    + $"but the infraction(s) {string.Join(", ", undeclared)} (the registry's replay.parallelRun.penaltyInfractions "
+                    + $"map by task, else '{CompetitionPenaltyInfractionType}') are not declared by the seed "
+                    + "class — a per-pair mapping gap. Author the mapping; "
                     + $"declared infractions: {(declaredInfractions.Count == 0 ? "<none>" : string.Join(", ", declaredInfractions))}.");
             }
         }
 
-        foreach (var row in fixture.ScoresRaw.Rows.Where(r => r.Penalty > 0))
+        foreach (var row in penaltyRows)
         {
             await PostAsync<CompetitionId>(
                 "/record-competition-penalty",
                 new RecordCompetitionPenalty(
-                    competitionId, CompetitionPenaltyInfractionType, PenaltyScope.Competition,
+                    competitionId, PenaltyInfractionFor(penaltyMap, row.TaskNo), PenaltyScope.Competition,
                     competitorByPilotNo[row.PilotNo], TaskRound: null, By: CdName));
         }
 
@@ -1403,6 +1403,21 @@ public sealed class ReplayDriver(HttpClient client)
     // for its Scores.Penalty column (post-sum per-pilot competition penalty).
     // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps can record penalties.
     internal const string CompetitionPenaltyInfractionType = "competitionPenalty";
+
+    /// <summary>The infraction a penalty row on <paramref name="taskNo"/> records: the pair's mapped one, else the harness's GS-mirrored type.</summary>
+    internal static string PenaltyInfractionFor(IReadOnlyDictionary<int, string> mapByTask, int taskNo) =>
+        mapByTask.TryGetValue(taskNo, out var infraction) ? infraction : CompetitionPenaltyInfractionType;
+
+    /// <summary>The distinct infractions the penalty rows would record that the seed class does not declare.</summary>
+    internal static IReadOnlyList<string> UndeclaredPenaltyInfractions(
+        IEnumerable<ScoresRow> penaltyRows,
+        IReadOnlyDictionary<int, string> mapByTask,
+        IReadOnlySet<string> declaredInfractions) =>
+        [.. penaltyRows
+            .Select(r => PenaltyInfractionFor(mapByTask, r.TaskNo))
+            .Where(i => !declaredInfractions.Contains(i))
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)];
 
     /// <summary>
     /// One decoded slot value: the metric it is captured under, its value in

@@ -110,7 +110,9 @@ is not required to write a row.
 | f5j-nz-south-island | 30-f5j.json | witness | done | Measured split over R1–11: rulebook drop-from-5 moves 4 pilots (p79 9→8, p104 4→3, p134 8→9, p158 3→4) vs GS unset thresholds (DropScoreOption 0 beside null/99 sentinels); raw grain carries exactly the triaged floor cell (R3/G3 P99 clamp row: GS −2026.0 unfloored vs seed-run 0 per FAI 5.5.11.12 f); normalised grid declared as 91 structured cells (GS HalfUp-1dp vs the seed's exact values; 52 exact: 33 winners at 1000.0, 15 zeros, 4 on-grid). Landing read on the declared NZ F3J-side tape and composed with canonical landingDistance (16 distinct recorded values; 29 off-tape zeros score 0 both sides). Motor-restart row (R6/G1 P131) and two 75 m-flagged rows are zero-time no-flights — 0 both sides by flight-lessness, never a causal penalty branch. R12–R16 outside the window; all drawn groups below min-6 prescribe under SHOULD warnings; R7 vacant seat uninvented. Per-pair NZ decision: FAI seed over the loser 85c-nz-f5j-ndc.json (4-round NDC format would erase the split). `ledger tests/GliderscoreFixtures/f5j-nz-south-island/parallel-run/30-f5j.json` |
 | f3k-june-2020 | 10-f3k.json + 85b-nz-f3k-ndc.json | not-expressible | refused | G1, NZ-sourced (NZContests.mdb slice): 13-round schedule B(1), D(1), G, H, M, A(2), E(1), C(1), I, J, K, L, F — vs 10-f3k's FAI A–L,N the variants B(1), D(1), A(2), E(1), C(1) and M refuse (the seed defines M only in its Flyoff phase); vs 85b's NDC four (B,D,G,H) all but G, H refuse. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-june-2020/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code` |
 | f5k-ni-round-2 | 40-f5k.json | witness | done | Measured split over the R1–R6 snapshot: rulebook whole-point policy moves 25 cells — 7 raw truncations (GS halves to whole, 5.5.10.15) + 18 normalised whole-point roundings (GS HalfUp-1dp vs whole, incl. the r4g1p79 boundary cross on own-truncation); the rulebook drop-from-7 never fires at 6 rounds vs GS Drop1At=5, totals split but final placings identical 80/75/82/79/102. `config tests/GliderscoreFixtures/f5k-ni-round-2/competition.json scoring.Drop1At` `config tools/Soarscore.SeedData/json/40-f5k.json phases[0].drops` `rule f5k.md 5.5.10.15` `rule f5k.md 5.5.10.16` `ledger tests/GliderscoreFixtures/f5k-ni-round-2/parallel-run/40-f5k.json` |
-| f3b-international | 20-f3b.json — moot | not-expressible | refused | G2: multi-task-per-round — 23 pilots × 9 rounds × 3 tasks/round (rounds 1–8 fly all three tasks, round 9 is speed-only) hits the deferred unsupportedRoundComposition rejection; standing skip. No fixture directory — no config to verify; the pair is moot because the comp cannot run. `index f3b-international` |
+| f3b-international | 20-f3b.json | witness | done | Measured over rounds 1–8: the raw grain splits on Speed only (the seed truncates the course time to 1/100 s, so 55 GS averaged raws with a third decimal or a binary64 artefact differ by 0.005–0.01) plus one data anomaly (pilot 49's round 3 Duration, 228 vs the decoded 240); the normalised grain splits on GS's rounding grid (F3B.2.6 states no precision, the seed holds the exact ratio), its Speed ripple, that anomaly and four un-normalised GS cells; the four placing swaps (pilots 68/72 and 42/70) and the team 1/8 swap come from GS's stale stored cells (pilots 70's and 72's round 5 cells persisted as raw points), the same swaps the parity ledger shows with no drop declared; the per-task drop (F3B.2.8, one lowest partial per task) removes only zeros here (comp 3 flew five full rounds plus Duration and Speed of round 6) so it moves no total or place, and no fixture witnesses a non-zero per-task drop (discards check off, Decision 6); the re-flight (Decision 5) and the two mapped penalties (Decision 4) reproduce GS's figures; no undersized group (pinned 0 warnings). `config tests/GliderscoreFixtures/f3b-international/competition.json scoring.Drop1AtRound` `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].drops` `rule f3b.md F3B.2.8` `rule f3b.md F3B.2.6` `ledger tests/GliderscoreFixtures/f3b-international/parallel-run/20-f3b.json` |
+| f3b-nz-series-2 | 20-f3b.json | witness | done | Measured over four rounds: raw and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (F3B.2.6 states no precision, the seed holds the exact ratio — 66 cells, each under 0.005); no drop fires (four rounds, below F3B.2.8's more-than-five); the tape readings reproduce GS's landing points (raw exact); 32 PhaseDrawn warnings witness F3B.1.8 b under Decision 1 (an undersized group warns, never refused). `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-series-2/parallel-run/20-f3b.json` |
+| f3b-nz-ni-series-3 | 20-f3b.json | witness | done | Measured over four rounds: raw is exact on every real cell and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (82 cells, F3B.2.6 states no precision); the 12 retired-pilot slots are our-only cells in both grains (flight-less, no oracle cell); make-up pilot 90 counts for round 1 under the seed as under GS; no drop fires (four rounds); 30 PhaseDrawn warnings witness F3B.1.8 b under Decision 1. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-series-3/parallel-run/20-f3b.json` |
 <!-- corpus-generated:end:pairs -->
 
 ## Seed coverage
@@ -126,9 +128,8 @@ free-form notes come from the registry `seeds` section.
   rows (sample-comp, southern-fling, june-2020): the GS sub-numbered variants
   (A(1)/A(2), B(1)/B(2), C(1)/C(3), D(1), E(1)), X and M refuse its FAI
   preliminary catalogue A–L,N under G1.
-- `20-f3b.json` — uncovered (refused rows only) — named only by the refused
-  f3b-international row, where the pairing is moot (G2 multi-task refusal; no
-  fixture directory was curated).
+- `20-f3b.json` — f3b-international (witness, done), f3b-nz-series-2 (witness,
+  done), f3b-nz-ni-series-3 (witness, done)
 - `30-f5j.json` — f5j-christchurch-2019 (witness, done), f5j-hawkes-bay-trials
   (witness, planned), f5j-nz-south-island (witness, done)
 - `40-f5k.json` — f5k-ni-round-2 (witness, done)
@@ -193,14 +194,16 @@ Executable modes (from the registry; ledgers measured at regen time):
 | f5j-nz-south-island | active | yes | 30-f5j | landed (6 entries, 104 cells) | raw, normalised, ranking |
 | f3k-june-2020 | active | yes | — | — | raw, normalised, ranking |
 | f5k-ni-round-2 | active | yes | 40-f5k | landed (2 entries, 25 cells) | raw, normalised, ranking |
-| f3b-international | skipped | yes | — | — |  |
+| f3b-international | active | yes | 20-f3b | landed (11 entries, 342 cells) | raw, normalised, ranking |
+| f3b-nz-series-2 | active | yes | 20-f3b | landed (1 entries, 66 cells) | raw, normalised, ranking |
+| f3b-nz-ni-series-3 | active | yes | 20-f3b | landed (3 entries, 106 cells) | raw, normalised, ranking |
 
 Seed coverage (every seed file; pairs from the registry):
 
 | seed | registry pairs | ledgers landed | coverage |
 |---|---|---|---|
 | 10-f3k.json | — | 0/0 | uncovered (no registry pair) |
-| 20-f3b.json | — | 0/0 | uncovered (no registry pair) |
+| 20-f3b.json | f3b-international, f3b-nz-series-2, f3b-nz-ni-series-3 | 3/3 | witnessed (3 ledgers) |
 | 30-f5j.json | f5j-christchurch-2019, f5j-nz-south-island | 2/2 | witnessed (2 ledgers) |
 | 40-f5k.json | f5k-ni-round-2 | 1/1 | witnessed (1 ledger) |
 | 50-f3j.json | f3j-international | 1/1 | witnessed (1 ledger) |
@@ -217,5 +220,5 @@ Seed coverage (every seed file; pairs from the registry):
 | 87-nz-h-thermal-2m.json | — | 0/0 | uncovered (no registry pair) |
 | 90-aggregate.json | — | 0/0 | uncovered (no registry pair) |
 
-Seeds: 17 files (4 witnessed, 0 paired without a full ledger set, 13 uncovered).
+Seeds: 17 files (5 witnessed, 0 paired without a full ledger set, 12 uncovered).
 <!-- corpus-generated:end:seed-coverage -->

@@ -424,7 +424,10 @@ public sealed record DivergenceEntry(
             return;
         }
 
-        if (Ours is null || Expected is null)
+        // The ranking grain's tie-group lines carry null on the side that
+        // excludes the pilot, so a ranking entry may pin one null side but not both.
+        var isRanking = Grain.Equals("ranking", StringComparison.OrdinalIgnoreCase);
+        if (isRanking ? Ours is null && Expected is null : Ours is null || Expected is null)
         {
             throw new InvalidOperationException(
                 $"Ledger entry ({Grain} r{Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}/g{Group?.ToString(CultureInfo.InvariantCulture) ?? "*"} "

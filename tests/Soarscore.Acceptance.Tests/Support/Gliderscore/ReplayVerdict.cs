@@ -14,10 +14,14 @@ public static partial class ReplayVerdict
 {
     // The ledger citation tokens: D1-D6 (arithmetic divergences), trap 3
     // (GS's secondary ladder key), R1 (binary64 double-sum artefacts in GS's
-    // persisted raw) and T1 (a team method the MVP does not have). A ledgered
+    // persisted raw), T1 (a team method the MVP does not have) and A1 (a
+    // persisted GS cell that GS's own arithmetic over the same inputs does not
+    // reproduce: a stale rounding grid, an un-normalised cell). A ledgered
     // reason must cite one.
-    [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b|\bA1\b", RegexOptions.IgnoreCase)]
     private static partial Regex TriageCitationPattern();
+
+    internal static bool IsCitation(string reason) => TriageCitationPattern().IsMatch(reason);
 
     private static readonly string[] CompleteResultFields =
         ["total", "preDropTotal", "penaltyDeduction", "discards", "places", "population"];
@@ -25,7 +29,11 @@ public static partial class ReplayVerdict
     // ---------------------------------------------------------------- parity
 
     public static void AssertParity(
-        GliderscoreFixture fixture, ComparisonReport report, CorpusManifestEntry entry, CorpusManifestMode mode)
+        GliderscoreFixture fixture,
+        ComparisonReport report,
+        CorpusManifestEntry entry,
+        CorpusManifestMode mode,
+        int phaseDrawnWarnings)
     {
         ArgumentNullException.ThrowIfNull(fixture);
         ArgumentNullException.ThrowIfNull(report);
@@ -36,10 +44,11 @@ public static partial class ReplayVerdict
 
         AssertLedgerGate(fixture, report, who);
         AssertLedgerSize(who, fixture.Divergences.Count, mode);
+        AssertWarningCount(who, phaseDrawnWarnings, mode);
 
-        var unattributed = fixture.Divergences.Where(d => !TriageCitationPattern().IsMatch(d.Reason)).ToList();
+        var unattributed = fixture.Divergences.Where(d => !IsCitation(d.Reason)).ToList();
         unattributed.Should().BeEmpty(
-            $"{who}: every ledgered divergence must cite a divergence ID, trap 3, R1 or T1; "
+            $"{who}: every ledgered divergence must cite a divergence ID, trap 3, R1, T1 or A1; "
             + $"{unattributed.Count} cite none.");
 
         if (entry.Grains.Contains("raw"))
@@ -102,6 +111,21 @@ public static partial class ReplayVerdict
             mode.LedgerSize!.Value,
             $"{who}: the ledger holds {actual} entries but the registry pins {mode.LedgerSize}; "
             + "a changed ledger needs re-triage and a matching ledgerSize.");
+    }
+
+    public static void AssertWarningCount(string who, int actual, CorpusManifestMode mode)
+    {
+        ArgumentNullException.ThrowIfNull(mode);
+
+        if (mode.WarningCount is not { } pinned)
+        {
+            return;
+        }
+
+        actual.Should().Be(
+            pinned,
+            $"{who}: the event log holds {actual} PhaseDrawn warnings but the registry pins {pinned} "
+            + "(warningCount); a changed count needs re-measuring and a matching pin.");
     }
 
     private static void AssertLedgerGate(GliderscoreFixture fixture, ComparisonReport report, string who)
@@ -167,7 +191,11 @@ public static partial class ReplayVerdict
     // ----------------------------------------------------------- parallel-run
 
     public static void AssertParallelRun(
-        GliderscoreFixture fixture, ParallelRunLedger ledger, ParallelRunReport report, CorpusManifestMode mode)
+        GliderscoreFixture fixture,
+        ParallelRunLedger ledger,
+        ParallelRunReport report,
+        CorpusManifestMode mode,
+        int phaseDrawnWarnings)
     {
         ArgumentNullException.ThrowIfNull(fixture);
         ArgumentNullException.ThrowIfNull(ledger);
@@ -188,6 +216,7 @@ public static partial class ReplayVerdict
         }
 
         AssertLedgerSize(who, ledger.TriagedDifferences.Count, mode);
+        AssertWarningCount(who, phaseDrawnWarnings, mode);
 
         // Exact on a ledgered pair contradicts the ledger: re-triage, never an emptied ledger.
         report.Exact.Should().BeFalse(

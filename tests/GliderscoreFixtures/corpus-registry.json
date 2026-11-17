@@ -555,27 +555,273 @@
     },
     {
       "slug": "f3b-international",
-      "status": "skipped",
-      "notes": "multi-task-per-round (Duration+Speed+Distance) hits unsupportedRoundComposition; NO fixture directory was curated — it remains available only in the shared extraction of record sources/gliderscore-example-comps-extract/, which also makes it the export's only Speed/Distance family-row witness (Spd/Dis populated for this comp alone), so the class-family data exists if multi-task rounds ever land; shape verified there: 23 pilots × 9 rounds × 3 tasks/round, 579 score rows (rounds 1–8 fly all three tasks, round 9 is speed-only), grouped per task — duration in 4 groups, distance in 6 small groups, speed as one all-pilot group; UseTeams=true + dead series '1' flagged honestly, moot under this unconditional concept-gap skip.",
+      "status": "active",
+      "notes": "F3B (three tasks per round: Duration + Distance + Speed) — exercises the corpus's FIRST multi-task fixture and the first Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a Speed-only round, is not curated) × 3 tasks = 556 rows; Duration in groups of 5–6 with 30 over-target decay flights (maximum 613 s) and landing in metres (scheme 1), Distance in groups of 3–4 (integer legs), Speed one all-pilot group with two timekeepers (GS's averaged raw captured as the single course time) and 61 rows with no positive time replayed flight-less (never flown zeros, INV-6); the whole of round 2 Distance group 6 flew again (4 re-flight rows, all four pilots declared entitled — the repeat is the official score, F3B.1.5 e); two 300-point penalties (pilot 37 Duration, pilot 70 Speed); six populated teams with NbrForTeamScore 3 (expected-teams.json). GS's persisted normalised cells are NOT internally consistent: 56 cells sit in groups persisted on a 1 dp grid although the stored GroupScoreDecimals is 2, 9 Speed cells show double rounding, 4 cells equal the raw score (un-normalised) and pilot 49's round 3 raw does not follow from its stored time, so the parity ledger holds 123 numeric entries citing A1 (raw 1, normalised 70, total 20, pre-drop 20, place lines 12) and parity claims no team grain. GS's stored Drop1AtRound is 6 (the F3B.2.8 per-task drop, arithmetic story D6) but the oracle holds the undropped sum because the harness cannot yet name per-task discards (comp 3 flew five full rounds plus Duration and Speed of round 6, so a drop would remove only zeros); reconstructed-ladder oracle.",
       "modes": [
         {
-          "mode": "parity"
+          "mode": "parity",
+          "ledgerSize": 123
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "20-f3b",
+          "ledgerSize": 11,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split",
+            "teams": "triaged"
+          },
+          "warningCount": 0
         }
       ],
-      "sourceRef": "sources/gliderscore-example-comps-extract/ (shared extraction of record; NO fixture directory curated)",
-      "oracleRef": "none (skip-listed: multi-task-per-round hits unsupportedRoundComposition)",
+      "sourceRef": "sources/gliderscore-example-comps-extract/ (shared extraction of record, CompNo 3, rounds 1-8)",
+      "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R8 of 9, undropped) + expected-teams.json (6 teams, parallel run only)",
       "comparison": {
-        "grains": []
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
       },
       "evidenceLinks": [
-        "index.md f3b-international bullet"
+        "ladder.py",
+        "kanban/completed/f3b-nz-parallel-run-fixtures.md Decisions 3-6",
+        "kanban/backlog/gliderscore-multi-task-discard-identity.md"
       ],
-      "replay": {},
+      "replay": {
+        "sameRoundReflights": [
+          {
+            "taskNo": 2,
+            "roundNo": 2,
+            "groupNo": 6,
+            "entitledPilotNos": [
+              12,
+              13,
+              23,
+              47
+            ],
+            "basisRef": "Decision 5 of kanban/completed/f3b-nz-parallel-run-fixtures.md: the whole of round 2 Distance group 6 flew again (ReFlightNo 1, OriginalRoundNo = RoundNo); all four pilots (12, 13, 23, 47) are declared entitled, so the repeat is the official score (F3B.1.5 e); pilots 13, 23 and 47 scored identically both times and pilot 12 scored higher on the repeat (26 legs vs 17), so the figure is the same under Replacement and BetterOf."
+          }
+        ],
+        "parallelRun": {
+          "penaltyInfractions": [
+            {
+              "taskNo": 1,
+              "infractionType": "safetyAreaObjectContact",
+              "basisRef": "Decision 4 of kanban/completed/f3b-nz-parallel-run-fixtures.md: pilot 37's Duration round 4 penalty (300) maps to the F3B contact infraction (F3B.1.10 b, 300 points); mapping by task is an assumption, but both infractions deduct 300 from the final total, so it cannot change a score or place."
+            },
+            {
+              "taskNo": 3,
+              "infractionType": "safetyPlaneCrossing",
+              "basisRef": "Decision 4: pilot 70's Speed round 4 penalty (300) maps to the plane-crossing infraction (F3B.2.5 h, 300 points deducted from the final score)."
+            }
+          ]
+        }
+      },
       "seedPairing": {
-        "seed": "20-f3b.json — moot",
-        "character": "not-expressible",
-        "status": "refused",
-        "why": "G2: multi-task-per-round — 23 pilots × 9 rounds × 3 tasks/round (rounds 1–8 fly all three tasks, round 9 is speed-only) hits the deferred unsupportedRoundComposition rejection; standing skip. No fixture directory — no config to verify; the pair is moot because the comp cannot run. `index f3b-international`"
+        "seed": "20-f3b.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over rounds 1–8: the raw grain splits on Speed only (the seed truncates the course time to 1/100 s, so 55 GS averaged raws with a third decimal or a binary64 artefact differ by 0.005–0.01) plus one data anomaly (pilot 49's round 3 Duration, 228 vs the decoded 240); the normalised grain splits on GS's rounding grid (F3B.2.6 states no precision, the seed holds the exact ratio), its Speed ripple, that anomaly and four un-normalised GS cells; the four placing swaps (pilots 68/72 and 42/70) and the team 1/8 swap come from GS's stale stored cells (pilots 70's and 72's round 5 cells persisted as raw points), the same swaps the parity ledger shows with no drop declared; the per-task drop (F3B.2.8, one lowest partial per task) removes only zeros here (comp 3 flew five full rounds plus Duration and Speed of round 6) so it moves no total or place, and no fixture witnesses a non-zero per-task drop (discards check off, Decision 6); the re-flight (Decision 5) and the two mapped penalties (Decision 4) reproduce GS's figures; no undersized group (pinned 0 warnings). `config tests/GliderscoreFixtures/f3b-international/competition.json scoring.Drop1AtRound` `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].drops` `rule f3b.md F3B.2.8` `rule f3b.md F3B.2.6` `ledger tests/GliderscoreFixtures/f3b-international/parallel-run/20-f3b.json`"
+      }
+    },
+    {
+      "slug": "f3b-nz-series-2",
+      "status": "active",
+      "notes": "F3B (NZ club event, GliderScore class F3B) — exercises the corpus's first undersized-group witness under SHOULD-level minimums: 10 pilots × 4 rounds × 3 tasks = 120 rows with Duration in groups of 3–4 (all 12 below the F3B.1.8 b minimum of 5), Distance in five pairs per round (all 20 below 3) and Speed one group of 10 (at least 8); every undersized group is drawn with a recorded PhaseDrawn warning and none refused (32 warnings pinned); landing is NZ scheme 12 'F3B Enter Points' tape readings (70–100); 2 over-target decay flights; pilot 136's Duration rounds 1–3 and Speed rounds 1–4 are placeholder rows replayed as unflown; no re-flight, penalty, drop or team (every pilot is on team 0); GS's stored scoring knobs are null, effective 2 dp half-up points-basis normalisation; reconstructed-ladder oracle; parity exact.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "20-f3b",
+          "ledgerSize": 1,
+          "expect": {
+            "raw": "exact",
+            "normalised": "split",
+            "ranking": "exact"
+          },
+          "warningCount": 32
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, CompNo 173) + extract/ staged tables",
+      "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R4)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "ladder.py",
+        "kanban/completed/should-level-minima-warn-dont-refuse.md",
+        "kanban/completed/f3b-nz-parallel-run-fixtures.md Decision 1"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 12 'F3B Enter Points' (readings 30-90 in steps of 5 score their own value, 91-95 score 95, 96-100 score 100), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, whose boundaries refine 20-f3b's landing table) reproduces row for row; declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "20-f3b.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over four rounds: raw and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (F3B.2.6 states no precision, the seed holds the exact ratio — 66 cells, each under 0.005); no drop fires (four rounds, below F3B.2.8's more-than-five); the tape readings reproduce GS's landing points (raw exact); 32 PhaseDrawn warnings witness F3B.1.8 b under Decision 1 (an undersized group warns, never refused). `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-series-2/parallel-run/20-f3b.json`"
+      }
+    },
+    {
+      "slug": "f3b-nz-ni-series-3",
+      "status": "active",
+      "notes": "F3B (NZ club event, GliderScore class F3B) — exercises the corpus's first multi-task make-up and retired-pilot witnesses: 12 pilots × 4 rounds × 3 tasks = 132 rows; pilot 90's round 1 Duration flight was flown in round 2 group 2 (OriginalRoundNo 1; round 1 Duration has 11 pilots and a prescription-only slot, the make-up counts for round 1); pilots 100 and 136 are Retired after round 2 (no rows in rounds 3–4; 12 flight-less slots, one per task per round per pilot, ledgered as synthetic slots); sparse Distance group numbers (1,3,5,6,7,8 / 1–6 / 3–7 / 3,6,7,8,9); Duration groups of 3–5 and Distance pairs under SHOULD-level minimums (30 warnings pinned with the synthetic slots in the draw), Speed 12/12/10/10; landing is scheme 12 tape readings (50–100 incl. 91–98); 3 over-target decay flights; pilot 136's round 1–2 Duration and Speed rows are placeholders; no re-flight, penalty, drop or team; reconstructed-ladder oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 24
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "20-f3b",
+          "ledgerSize": 3,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "exact"
+          },
+          "warningCount": 30
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, CompNo 134) + extract/ staged tables",
+      "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R4)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "ladder.py",
+        "kanban/completed/f3b-nz-parallel-run-fixtures.md Decision 1"
+      ],
+      "replay": {
+        "syntheticSlots": {
+          "prescriptionOnly": [
+            {
+              "roundNo": 1,
+              "groupNo": 3,
+              "pilotNo": 90,
+              "taskNo": 1,
+              "basisRef": "Pilot 90's round 1 Duration flight was flown in round 2 group 2 (OriginalRoundNo 1, RoundNo 2, ReFlightNo 0), so he is absent from round 1 Duration; the draw still needs him in round 1 (prescribeDraw.competitorMissing) and no entry is opened, the make-up destination cell fills the slot. Round 1 Duration groups are 4/4/3, so group 3 (the smallest) takes him."
+            }
+          ],
+          "flightLess": [
+            {
+              "roundNo": 3,
+              "groupNo": 2,
+              "pilotNo": 100,
+              "taskNo": 1,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 2 is the smallest-group placement for task 1 round 3; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 3,
+              "groupNo": 3,
+              "pilotNo": 136,
+              "taskNo": 1,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 3 is the smallest-group placement for task 1 round 3; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 3,
+              "groupNo": 3,
+              "pilotNo": 100,
+              "taskNo": 2,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 3 is the smallest-group placement for task 2 round 3; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 3,
+              "groupNo": 4,
+              "pilotNo": 136,
+              "taskNo": 2,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 4 is the smallest-group placement for task 2 round 3; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 3,
+              "groupNo": 1,
+              "pilotNo": 100,
+              "taskNo": 3,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 1 is the smallest-group placement for task 3 round 3; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 3,
+              "groupNo": 1,
+              "pilotNo": 136,
+              "taskNo": 3,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 1 is the smallest-group placement for task 3 round 3; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 2,
+              "pilotNo": 100,
+              "taskNo": 1,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 2 is the smallest-group placement for task 1 round 4; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 3,
+              "pilotNo": 136,
+              "taskNo": 1,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 3 is the smallest-group placement for task 1 round 4; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 3,
+              "pilotNo": 100,
+              "taskNo": 2,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 3 is the smallest-group placement for task 2 round 4; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 6,
+              "pilotNo": 136,
+              "taskNo": 2,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 6 is the smallest-group placement for task 2 round 4; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 1,
+              "pilotNo": 100,
+              "taskNo": 3,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 1 is the smallest-group placement for task 3 round 4; the other retired pilot takes the next smallest where the task has several groups."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 1,
+              "pilotNo": 136,
+              "taskNo": 3,
+              "basisRef": "Pilots 100 and 136 are Retired and absent from rounds 3 and 4 of every task (no row exists); the draw needs every registered pilot, so each gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 1 is the smallest-group placement for task 3 round 4; the other retired pilot takes the next smallest where the task has several groups."
+            }
+          ]
+        },
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 12 'F3B Enter Points' (readings 30-90 in steps of 5 score their own value, 91-95 score 95, 96-100 score 100), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, whose boundaries refine 20-f3b's landing table) reproduces row for row; declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "20-f3b.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over four rounds: raw is exact on every real cell and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (82 cells, F3B.2.6 states no precision); the 12 retired-pilot slots are our-only cells in both grains (flight-less, no oracle cell); make-up pilot 90 counts for round 1 under the seed as under GS; no drop fires (four rounds); 30 PhaseDrawn warnings witness F3B.1.8 b under Decision 1. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-series-3/parallel-run/20-f3b.json`"
       }
     }
   ],
@@ -585,8 +831,7 @@
       "uncoveredReason": "named by all three refused F3K rows (sample-comp, southern-fling, june-2020): the GS sub-numbered variants (A(1)/A(2), B(1)/B(2), C(1)/C(3), D(1), E(1)), X and M refuse its FAI preliminary catalogue A–L,N under G1."
     },
     {
-      "seed": "20-f3b.json",
-      "uncoveredReason": "named only by the refused f3b-international row, where the pairing is moot (G2 multi-task refusal; no fixture directory was curated)."
+      "seed": "20-f3b.json"
     },
     {
       "seed": "30-f5j.json"

@@ -659,7 +659,18 @@ Kept briefly, because the reasoning still binds the code that resulted.
   F3B.1.8 b sets per-task minima (5/3/8) that each bind their own task-round, and only
   requires composition to change every round. A shared grouping per round was rejected.
   Consequence recorded: a pair meeting in all three task-rounds of a round counts three
-  meetings in the draw matrix. Task C starting order is not modelled.
+  meetings in the draw matrix. Task C starting order is not modelled. **Added
+  2026-11-17, corrected 2026-11-18:** comp 3's F3B parallel run leaves its oracle
+  undropped because the harness cannot name per-task discards. Comp 3 flew only five
+  full rounds plus Duration and Speed of round 6, so the seed's per-task drop (F3B.2.8)
+  removes only zeros and moves no total or place; its four ranking swaps and one team
+  swap are GliderScore's stale stored cells (for example pilot 70's round 5 Distance
+  cell stored as 18.0 against 818.18), the same swaps the parity ledger shows with no
+  drop declared. Example: the seed puts pilot 42 at 20 and pilot 70 at 19, while GS's
+  stale cells give 19 and 20. A non-zero per-task drop is witnessed by no fixture; it
+  needs a fixture with more than five full rounds
+  (`kanban/tech-debt.md`), and naming discards needs
+  `kanban/backlog/gliderscore-multi-task-discard-identity.md`.
 - **Catalogue-choice rounds.** **Decided 2026-08-08: each round's task is set at draw
   time** — `PhaseDrawn` grows a per-round task selection rather than a separate later
   event. Shipped as `kanban/completed/catalogue-choice-draws-plan.md`.

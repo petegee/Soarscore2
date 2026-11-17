@@ -1,0 +1,239 @@
+{
+  "identity": {
+    "CompNo": 134,
+    "CompName": "NZ F3B NI Series 3",
+    "GSCompClass": "F3B",
+    "CompDate": "",
+    "CompVenue": "Haumoana NZ"
+  },
+  "scoring": {
+    "GSCompClass": "F3B",
+    "GroupScoreOption": null,
+    "GroupScoreDecimals": null,
+    "RoundOrTruncate": null,
+    "DropScoreOption": 0,
+    "Drop1AtRound": null,
+    "Drop2AtRound": null,
+    "Drop3AtRound": 99,
+    "Drop4AtRound": 99,
+    "Drop5AtRound": null,
+    "F3QDrop6to10": "99,99,99,99,99"
+  },
+  "configProvenance": {
+    "note": "Stored-vs-effective record for the scoring knobs. The master's Comps row leaves GroupScoreOption, GroupScoreDecimals, Drop1AtRound, Drop2AtRound, Drop5AtRound and RoundOrTruncate EMPTY (Jet null recorded faithfully as null above), so stored config cannot prove scoring-time behaviour; where a definite value matters (the rounding grid, the normalisation basis) the arithmetic-verified effective value is given next to the stored state.",
+    "knobs": {
+      "GroupScoreOption": {
+        "stored": null,
+        "effective": 1,
+        "basis": "reconstructed from arithmetic: every group normalises on RawScore points-basis (the winner maps to exactly 1000, Duration winners included, which rules out the option-2 landing-after-time mechanism)"
+      },
+      "GroupScoreDecimals": {
+        "stored": null,
+        "effective": 2,
+        "basis": "reconstructed from arithmetic: every persisted NormalisedScore matches half-up rounding of the group-relative score to exactly 2 dp across Duration, Distance and Speed; no cell matches 1 dp or truncation"
+      },
+      "RoundOrTruncate": {
+        "stored": null,
+        "effective": 0,
+        "basis": "stored empty reads as 0 (rounded); consistent with the half-up finding"
+      },
+      "DropScoreOption": {
+        "stored": 0,
+        "effective": 0,
+        "basis": "stored 0 (drop worst task scores)"
+      },
+      "Drop1AtRound": {
+        "stored": null,
+        "basis": "unset; four rounds are flown, below any F3B drop threshold (six), so no drop fires"
+      },
+      "Drop2AtRound": {
+        "stored": null,
+        "basis": "unset"
+      },
+      "Drop3AtRound": {
+        "stored": 99,
+        "basis": "99 = never"
+      },
+      "Drop4AtRound": {
+        "stored": 99,
+        "basis": "99 = never"
+      },
+      "Drop5AtRound": {
+        "stored": null,
+        "basis": "unset"
+      },
+      "F3QDrop6to10": {
+        "stored": "99,99,99,99,99",
+        "basis": "never; recovered var-text column"
+      }
+    },
+    "effective-drop-conclusion": "Four rounds are flown; with the first threshold unset (or, at its F3B default, six rounds) no drop can activate."
+  },
+  "familyRows": {
+    "Dur": {
+      "CompNo": 134,
+      "durTargetTime": 600,
+      "DurPointsPerSecond": 1.0,
+      "durNumberOfTimekeepers": 1,
+      "durLndg": 12,
+      "durRefHeight": 200.0,
+      "durPenaltyUpToRefHeight": 0.5,
+      "durPenaltyOverRefHeight": 3.0,
+      "durFlightPenalty": 0
+    },
+    "Spd": {
+      "CompNo": 134,
+      "spdNumberOfTimekeepers": 1,
+      "spdDecimalsForTiming": 2
+    }
+  },
+  "scheduleTables": {
+    "DurTargetTimeByRound": {
+      "schema": {
+        "CompNo": "Long",
+        "RoundNo": "Long",
+        "TargetTime": "Long"
+      },
+      "rows": []
+    }
+  },
+  "lookups": {
+    "landingSchemes": [
+      {
+        "LndgNo": 12,
+        "Name": "F3B Enter Points",
+        "points": [
+          {
+            "LndgNo": 12,
+            "Distance": 100.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 99.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 98.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 97.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 96.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 95.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 94.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 93.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 92.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 91.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 90.0,
+            "Points": 90
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 85.0,
+            "Points": 85
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 80.0,
+            "Points": 80
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 75.0,
+            "Points": 75
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 70.0,
+            "Points": 70
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 65.0,
+            "Points": 65
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 60.0,
+            "Points": 60
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 55.0,
+            "Points": 55
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 50.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 45.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 40.0,
+            "Points": 40
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 35.0,
+            "Points": 35
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 30.0,
+            "Points": 30
+          }
+        ]
+      }
+    ],
+    "f5kBonusSchemes": []
+  },
+  "triage": {
+    "UseTeams": true,
+    "UseTeamProtection": true,
+    "NbrForTeamScore": 3,
+    "CompSeriesNo": "0",
+    "PrelimCompNo": -1,
+    "MergedComps": "",
+    "triageJustification": {
+      "teams": {
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. UseTeams=true with UseTeamProtection=true is an app-level default on every Comps row of this master, not a real assignment: all 12 CompPilots carry Team=0 (zero populated teams), NbrForTeamScore=3 is a stored default, and no team grain runs for this fixture."
+      }
+    }
+  }
+}

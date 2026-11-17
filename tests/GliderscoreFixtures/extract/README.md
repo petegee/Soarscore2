@@ -320,6 +320,14 @@ fixture needs only its folder and a registry entry, with:
   because two timekeepers is GliderScore's own option and its stored raw is its
   averaged result;
 - `taskNo` on every `replay.syntheticSlots` entry (refused without it);
+- `modes[].warningCount` (optional) — the number of warnings the run's
+  `PhaseDrawn` events carry in the event log (groups scheduled below a
+  SHOULD-level minimum), read through the event-log query and asserted by the
+  run; a changed count fails naming the slug and mode;
+- `replay.parallelRun.penaltyInfractions` — `taskNo`, `infractionType`,
+  `basisRef`: maps GliderScore `Scores.Penalty` rows to seed infractions by
+  GliderScore task number in a parallel run (a row on an unmapped task records
+  `competitionPenalty`, which the seed must then declare);
 - `replay.sameRoundReflights` — `taskNo`, `roundNo`, `groupNo`,
   `entitledPilotNos`, `basisRef` — for every whole-group re-flight (a row with
   `ReFlightNo` 1 and `OriginalRoundNo` = `RoundNo`); entitlement is declared,
@@ -414,7 +422,7 @@ with EXACT decimal equality, no tolerance. See the story on the board
   | `round`   | round number; null for the ranking grain                   |
   | `group`   | group number; null for the ranking grain                   |
   | `pilotNo` | pilot number, or `"*"` for all pilots                      |
-  | `reason`  | must cite an arithmetic-story divergence ID (`D1`–`D6`) or story trap 3 |
+  | `reason`  | must cite an arithmetic-story divergence ID (`D1`–`D6`), story trap 3, `R1` (binary64 artefact), `T1` (team method) or `A1` (a persisted GS cell that GS's own arithmetic over the same inputs does not reproduce: a stale rounding grid, an un-normalised cell) |
 
   The comparator subtracts ledgered entries and fails on any remainder. The
   citation rule is asserted by `ReplayVerdict`, not merely convention.

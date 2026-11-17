@@ -29,13 +29,15 @@ public sealed record CorpusManifestEntry(
 /// <summary>
 /// One executable mode: "parity", or "parallel-run" with its seed-class slug.
 /// LedgerSize pins the mode's ledger; Expect holds a parallel-run's per-grain
-/// expectations (grain to "exact" | "split" | "triaged").
+/// expectations (grain to "exact" | "split" | "triaged"). WarningCount, when
+/// set, pins the number of PhaseDrawn warnings the run's event log holds.
 /// </summary>
 public sealed record CorpusManifestMode(
     string Mode,
     string? Seed,
     int? LedgerSize,
-    IReadOnlyDictionary<string, string> Expect)
+    IReadOnlyDictionary<string, string> Expect,
+    int? WarningCount = null)
 {
     public string DisplayName(string slug) =>
         Seed is null ? $"{slug} / {Mode}" : $"{slug} / {Mode} / {Seed}";
@@ -73,7 +75,7 @@ public static class CorpusReplayRegistry
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
     private sealed record RegistryMode(
-        string Mode, string? Seed, int? LedgerSize, Dictionary<string, string>? Expect);
+        string Mode, string? Seed, int? LedgerSize, Dictionary<string, string>? Expect, int? WarningCount = null);
 
     [SuppressMessage("Major Bug", "S3218:Inner class members should not shadow outer class \"static\" or type members",
         Justification = "JSON property names of corpus-registry.json; they intentionally mirror the public accessors they feed")]
@@ -108,7 +110,12 @@ public static class CorpusReplayRegistry
     private sealed record RegistryParallelRun(
         RegistryScoredWindow? ScoredWindowAssertion = null,
         RegistryLandingInstrument? LandingInstrument = null,
-        RegistrySkipBinds? SkipParityRoundBinds = null);
+        RegistrySkipBinds? SkipParityRoundBinds = null,
+        List<RegistryPenaltyInfraction>? PenaltyInfractions = null);
+
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
+    private sealed record RegistryPenaltyInfraction(int TaskNo, string InfractionType);
 
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
@@ -131,7 +138,8 @@ public static class CorpusReplayRegistry
         IReadOnlyDictionary<string, IReadOnlyList<(int TaskNo, int RoundNo, int GroupNo, IReadOnlyList<long> EntitledPilotNos)>> SameRoundReflights,
         IReadOnlyDictionary<string, int> ScoredWindows,
         IReadOnlyDictionary<string, (string Instrument, string TapeFileName)> LandingTapes,
-        IReadOnlySet<string> SkipParityBinds);
+        IReadOnlySet<string> SkipParityBinds,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<int, string>> PenaltyInfractions);
 
     private static readonly Lazy<RegistryDocument> Document = new(
         ReadDocument, LazyThreadSafetyMode.ExecutionAndPublication);
@@ -166,6 +174,9 @@ public static class CorpusReplayRegistry
         LandingTapes() => Tables.Value.LandingTapes;
 
     public static IReadOnlySet<string> SkipParityRoundBinds() => Tables.Value.SkipParityBinds;
+
+    public static IReadOnlyDictionary<string, IReadOnlyDictionary<int, string>>
+        PenaltyInfractions() => Tables.Value.PenaltyInfractions;
 
     private static RegistryDocument ReadDocument()
     {
@@ -233,7 +244,8 @@ public static class CorpusReplayRegistry
                         $"Corpus registry entry '{entry.Slug}' declares a mode with no name (field modes.mode)."),
                     m.Seed,
                     m.LedgerSize,
-                    m.Expect ?? []))
+                    m.Expect ?? [],
+                    m.WarningCount))
                 .ToList();
 
             if (modes.Count == 0)
@@ -257,6 +269,7 @@ public static class CorpusReplayRegistry
         var scoredWindows = new Dictionary<string, int>();
         var landingTapes = new Dictionary<string, (string, string)>();
         var skipBinds = new HashSet<string>();
+        var penaltyInfractions = new Dictionary<string, IReadOnlyDictionary<int, string>>();
 
         foreach (var entry in document.Entries)
         {
@@ -296,6 +309,11 @@ public static class CorpusReplayRegistry
                 landingTapes[entry.Slug] = (tape.Instrument, tape.TapeFile);
             }
 
+            if (replay.ParallelRun?.PenaltyInfractions is { Count: > 0 } mapped)
+            {
+                penaltyInfractions[entry.Slug] = mapped.ToDictionary(m => m.TaskNo, m => m.InfractionType);
+            }
+
             if (replay.ParallelRun?.SkipParityRoundBinds is { Value: true })
             {
                 skipBinds.Add(entry.Slug);
@@ -303,6 +321,6 @@ public static class CorpusReplayRegistry
         }
 
         return new ResolvedTables(
-            roundBinds, prescriptionOnly, flightLess, sameRoundReflights, scoredWindows, landingTapes, skipBinds);
+            roundBinds, prescriptionOnly, flightLess, sameRoundReflights, scoredWindows, landingTapes, skipBinds, penaltyInfractions);
     }
 }

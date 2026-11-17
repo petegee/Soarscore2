@@ -109,6 +109,11 @@
                       ]
                     }
                   }
+                },
+                "warningCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Pinned number of warnings the run's PhaseDrawn events carry in the event log (undersized groups prescribed through under SHOULD-level minimums); the harness fails when the run holds a different number. Optional; absent means unpinned, except that validate.py requires it for a parallel-run mode against a seed whose minimums warn (20-f3b)."
                 }
               }
             }
@@ -352,6 +357,33 @@
                       },
                       "basisRef": {
                         "type": "string"
+                      }
+                    }
+                  },
+                  "penaltyInfractions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Parallel-run only: maps GliderScore Scores.Penalty rows to seed-class infractions by GliderScore task number, used in place of the fixed 'competitionPenalty'. A row on an unmapped task still records 'competitionPenalty', which the seed must then declare.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "taskNo",
+                        "infractionType",
+                        "basisRef"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "taskNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "infractionType": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "basisRef": {
+                          "type": "string"
+                        }
                       }
                     }
                   }

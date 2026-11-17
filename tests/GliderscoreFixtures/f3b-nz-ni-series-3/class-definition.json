@@ -1,0 +1,285 @@
+{
+  "name": "Gliderscore F3B (f3b-nz-ni-series-3)",
+  "faiDesignation": "",
+  "version": "GliderScore 6.78 NZ master (CompNo 134), authored per the replay harness D3 mapping (points basis, landing inside the Duration raw, 2 dp half-up)",
+  "parameters": [],
+  "reflight": {
+    "entitledScores": "Replacement",
+    "othersScore": "BetterOf",
+    "minNewGroupSize": 1
+  },
+  "penalties": [],
+  "phases": [
+    {
+      "ordinal": 1,
+      "type": "Preliminary",
+      "rounds": {
+        "kind": "FixedSequence",
+        "tasksPerRound": 3,
+        "requireDistinctTaskPerRound": false
+      },
+      "validity": {
+        "minRounds": 1
+      },
+      "drops": [],
+      "tasks": [
+        {
+          "code": "A",
+          "name": "Duration",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            },
+            {
+              "name": "landingDistance",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 0.1
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "single"
+          },
+          "timing": {
+            "kind": "UntilAllFlightsComplete",
+            "maxLaunches": 1
+          },
+          "group": {
+            "minPerGroup": 2
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "HalfUp",
+              "precision": 0.01
+            }
+          },
+          "score": [
+            {
+              "$kind": "piecewise",
+              "metricRef": "flightTime",
+              "bands": [
+                {
+                  "from": 0,
+                  "to": 600,
+                  "ratePerUnit": 1
+                },
+                {
+                  "from": 600,
+                  "ratePerUnit": -1
+                }
+              ]
+            },
+            {
+              "$kind": "lookup",
+              "metricRef": "landingDistance",
+              "rows": [
+                {
+                  "upTo": 0,
+                  "points": 0
+                },
+                {
+                  "upTo": 30,
+                  "points": 30
+                },
+                {
+                  "upTo": 35,
+                  "points": 35
+                },
+                {
+                  "upTo": 40,
+                  "points": 40
+                },
+                {
+                  "upTo": 45,
+                  "points": 45
+                },
+                {
+                  "upTo": 50,
+                  "points": 50
+                },
+                {
+                  "upTo": 55,
+                  "points": 55
+                },
+                {
+                  "upTo": 60,
+                  "points": 60
+                },
+                {
+                  "upTo": 65,
+                  "points": 65
+                },
+                {
+                  "upTo": 70,
+                  "points": 70
+                },
+                {
+                  "upTo": 75,
+                  "points": 75
+                },
+                {
+                  "upTo": 80,
+                  "points": 80
+                },
+                {
+                  "upTo": 85,
+                  "points": 85
+                },
+                {
+                  "upTo": 90,
+                  "points": 90
+                },
+                {
+                  "upTo": 91,
+                  "points": 95
+                },
+                {
+                  "upTo": 92,
+                  "points": 95
+                },
+                {
+                  "upTo": 93,
+                  "points": 95
+                },
+                {
+                  "upTo": 94,
+                  "points": 95
+                },
+                {
+                  "upTo": 95,
+                  "points": 95
+                },
+                {
+                  "upTo": 96,
+                  "points": 100
+                },
+                {
+                  "upTo": 97,
+                  "points": 100
+                },
+                {
+                  "upTo": 98,
+                  "points": 100
+                },
+                {
+                  "upTo": 99,
+                  "points": 100
+                },
+                {
+                  "upTo": 100,
+                  "points": 100
+                },
+                {
+                  "points": 0
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        },
+        {
+          "code": "B",
+          "name": "Distance",
+          "metrics": [
+            {
+              "name": "legs",
+              "kind": "Number",
+              "unit": "legs",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "single"
+          },
+          "timing": {
+            "kind": "UntilAllFlightsComplete",
+            "maxLaunches": 1
+          },
+          "group": {
+            "minPerGroup": 2
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "HalfUp",
+              "precision": 0.01
+            }
+          },
+          "score": [
+            {
+              "$kind": "rate",
+              "metricRef": "legs",
+              "rate": 1
+            }
+          ],
+          "scoreNormalised": []
+        },
+        {
+          "code": "C",
+          "name": "Speed",
+          "metrics": [
+            {
+              "name": "courseTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false
+            }
+          ],
+          "flights": {
+            "$kind": "single"
+          },
+          "timing": {
+            "kind": "UntilAllFlightsComplete",
+            "maxLaunches": 1
+          },
+          "group": {
+            "minPerGroup": 2
+          },
+          "normalise": {
+            "direction": "LowerIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "HalfUp",
+              "precision": 0.01
+            }
+          },
+          "validWhen": {
+            "$kind": "comparison",
+            "leftMetricRef": "courseTime",
+            "op": "GreaterThan",
+            "rightValue": {
+              "kind": "Number",
+              "number": 0
+            }
+          },
+          "score": [
+            {
+              "$kind": "rate",
+              "metricRef": "courseTime",
+              "rate": 1
+            }
+          ],
+          "scoreNormalised": []
+        }
+      ]
+    }
+  ]
+}

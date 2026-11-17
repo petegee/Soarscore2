@@ -1,0 +1,321 @@
+{
+  "source": "reconstructed-ladder",
+  "lifecycle": "finalised-full",
+  "scoredWindow": {
+    "firstRound": 1,
+    "lastRound": 4
+  },
+  "excludedRounds": [],
+  "notes": [
+    "No GliderScore report transcript exists for this comp, so ranks come from the documented ladder (arithmetic story, THE LADDER): best-per-original-round normalised sum over all three tasks, minus per-pilot penalty totals (all 0 here), report-time re-round to 2 dp, Score DESC / RawScore DESC; tied pilots would share '=n'. ladder.py is the derivation of record and verifies this file.",
+    "No drop-worst fires: Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3-4AtRound = 99, F3QDrop6to10 all 99, and only four rounds are flown (below F3B's six-round threshold), so Score equals the pre-drop total and the discards are proven empty.",
+    "Per-cell ground truth: the parity replay reproduces every persisted RawScore and NormalisedScore on the flown cells exactly (points-basis normalisation, half-up 2 dp, Speed inverted), so the aggregation step is the only part of this oracle not independently witnessed by a stored value.",
+    "Pilot 90's round 1 Duration flight was flown in round 2 and counts toward round 1 (OriginalRoundNo 1); pilots 100 and 136 are retired after round 2 and stay in the ranking on the cells they flew; the 12 retired-pilot slots of rounds 3 and 4 have no oracle cell."
+  ],
+  "totals": [
+    {
+      "pilotNo": 75,
+      "total": 11521.75
+    },
+    {
+      "pilotNo": 77,
+      "total": 11975.88
+    },
+    {
+      "pilotNo": 80,
+      "total": 10845.9
+    },
+    {
+      "pilotNo": 83,
+      "total": 9544.01
+    },
+    {
+      "pilotNo": 88,
+      "total": 10363.56
+    },
+    {
+      "pilotNo": 90,
+      "total": 9851.26
+    },
+    {
+      "pilotNo": 94,
+      "total": 9868.05
+    },
+    {
+      "pilotNo": 95,
+      "total": 11153.35
+    },
+    {
+      "pilotNo": 97,
+      "total": 9074.54
+    },
+    {
+      "pilotNo": 100,
+      "total": 3880.28
+    },
+    {
+      "pilotNo": 128,
+      "total": 9814.35
+    },
+    {
+      "pilotNo": 136,
+      "total": 1714.29
+    }
+  ],
+  "preDropTotals": [
+    {
+      "pilotNo": 75,
+      "total": 11521.75
+    },
+    {
+      "pilotNo": 77,
+      "total": 11975.88
+    },
+    {
+      "pilotNo": 80,
+      "total": 10845.9
+    },
+    {
+      "pilotNo": 83,
+      "total": 9544.01
+    },
+    {
+      "pilotNo": 88,
+      "total": 10363.56
+    },
+    {
+      "pilotNo": 90,
+      "total": 9851.26
+    },
+    {
+      "pilotNo": 94,
+      "total": 9868.05
+    },
+    {
+      "pilotNo": 95,
+      "total": 11153.35
+    },
+    {
+      "pilotNo": 97,
+      "total": 9074.54
+    },
+    {
+      "pilotNo": 100,
+      "total": 3880.28
+    },
+    {
+      "pilotNo": 128,
+      "total": 9814.35
+    },
+    {
+      "pilotNo": 136,
+      "total": 1714.29
+    }
+  ],
+  "penalties": [
+    {
+      "pilotNo": 75,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 77,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 80,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 83,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 88,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 90,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 94,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 95,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 97,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 100,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 128,
+      "deduction": 0.0
+    },
+    {
+      "pilotNo": 136,
+      "deduction": 0.0
+    }
+  ],
+  "discards": [
+    {
+      "pilotNo": 75,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 77,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 80,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 83,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 88,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 90,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 94,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 95,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 97,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 100,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 128,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    },
+    {
+      "pilotNo": 136,
+      "unit": "round",
+      "droppedRounds": [],
+      "droppedValues": []
+    }
+  ],
+  "fieldAvailability": [
+    {
+      "field": "total",
+      "status": "available",
+      "reason": "asserted per pilot; evidence: reconstructed ladder over persisted cells (ladder.py derivation of record beside the fixture; no transcript exists)"
+    },
+    {
+      "field": "preDropTotal",
+      "status": "available",
+      "reason": "asserted per pilot (best-per-original-round persisted-cell sum over every task); evidence: reconstructed ladder over persisted cells (ladder.py derivation of record beside the fixture; no transcript exists)"
+    },
+    {
+      "field": "penaltyDeduction",
+      "status": "available",
+      "reason": "asserted per pilot, explicit zero where none; evidence: scores-raw Penalty column (omission never means zero)"
+    },
+    {
+      "field": "discards",
+      "status": "available",
+      "reason": "asserted per ranked pilot as an empty set: the oracle holds the undropped sum (see notes)"
+    },
+    {
+      "field": "places",
+      "status": "available",
+      "reason": "asserted per pilot via rank strings incl '=n' tie membership; evidence: reconstructed ladder over persisted cells (ladder.py derivation of record beside the fixture; no transcript exists)"
+    },
+    {
+      "field": "population",
+      "status": "available",
+      "reason": "asserted bidirectionally (every registered pilot is ranked); evidence: reconstructed ladder over persisted cells (ladder.py derivation of record beside the fixture; no transcript exists)"
+    }
+  ],
+  "ranks": [
+    {
+      "pilotNo": 77,
+      "rank": "1"
+    },
+    {
+      "pilotNo": 75,
+      "rank": "2"
+    },
+    {
+      "pilotNo": 95,
+      "rank": "3"
+    },
+    {
+      "pilotNo": 80,
+      "rank": "4"
+    },
+    {
+      "pilotNo": 88,
+      "rank": "5"
+    },
+    {
+      "pilotNo": 94,
+      "rank": "6"
+    },
+    {
+      "pilotNo": 90,
+      "rank": "7"
+    },
+    {
+      "pilotNo": 128,
+      "rank": "8"
+    },
+    {
+      "pilotNo": 83,
+      "rank": "9"
+    },
+    {
+      "pilotNo": 97,
+      "rank": "10"
+    },
+    {
+      "pilotNo": 100,
+      "rank": "11"
+    },
+    {
+      "pilotNo": 136,
+      "rank": "12"
+    }
+  ]
+}

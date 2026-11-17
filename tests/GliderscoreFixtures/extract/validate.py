@@ -344,6 +344,8 @@ REGISTRY_FILE = "corpus-registry.json"
 REGISTRY_SCHEMA_VERSION = 3
 REGISTRY_STATUSES = {"active", "skipped"}
 REGISTRY_MODES = {"parity", "parallel-run"}
+# Seeds whose group minimums warn instead of refuse; their parallel runs must pin the warning count.
+WARNING_PINNED_SEEDS = frozenset({"20-f3b"})
 
 SEED_PAIRING_CHARACTERS = {"near-twin", "witness", "not-expressible"}
 SEED_PAIRING_STATUSES = {"done", "stubbed", "planned", "refused"}
@@ -517,7 +519,7 @@ def check_registry_modes_shape(modes, label, status, errors):
         if not isinstance(mode, dict):
             fail(errors, f"{field} must hold a JSON object")
             continue
-        extra = sorted(set(mode) - {"mode", "seed", "ledgerSize", "expect"})
+        extra = sorted(set(mode) - {"mode", "seed", "ledgerSize", "expect", "warningCount"})
         if extra:
             fail(errors, f"{field} carries unknown field(s) {extra}")
         ledger_size = mode.get("ledgerSize")
@@ -525,6 +527,23 @@ def check_registry_modes_shape(modes, label, status, errors):
             fail(errors, f"{field} declares ledgerSize {ledger_size!r} (field ledgerSize; expected an integer >= 0)")
         if status == "active" and "ledgerSize" not in mode:
             fail(errors, f"{field} is missing its pinned ledger size (field ledgerSize)")
+        warning_count = mode.get("warningCount")
+        if "warningCount" in mode and (not _is_int(warning_count) or warning_count < 0):
+            fail(
+                errors,
+                f"{field} declares warningCount {warning_count!r} (field warningCount; expected an integer >= 0)",
+            )
+        if (
+            status == "active"
+            and mode.get("mode") == "parallel-run"
+            and mode.get("seed") in WARNING_PINNED_SEEDS
+            and "warningCount" not in mode
+        ):
+            fail(
+                errors,
+                f"{field} is a parallel-run mode against seed {mode.get('seed')!r} with no pinned "
+                "warning count (field warningCount; its undersized groups warn and the count must be pinned)",
+            )
         if "expect" in mode:
             check_registry_expect_shape(mode["expect"], field, errors)
         elif status == "active" and mode.get("mode") == "parallel-run":
@@ -566,6 +585,34 @@ def check_registry_comparison_shape(comparison, label, status, errors):
         missing = [g for g in CORE_GRAINS if g not in grains]
         if missing:
             fail(errors, f"{label} is active but lacks core grain(s) {missing} (field comparison.grains)")
+
+
+def check_registry_penalty_infractions(mapping, label, errors):
+    """replay.parallelRun.penaltyInfractions: GS penalty rows to seed infractions by task."""
+    if mapping is None:
+        return
+    field = f"{label} field replay.parallelRun.penaltyInfractions"
+    if not isinstance(mapping, list) or not mapping:
+        fail(errors, f"{field} must hold a non-empty array")
+        return
+    seen = set()
+    for position, item in enumerate(mapping):
+        where = f"{field}[{position}]"
+        if (
+            not isinstance(item, dict)
+            or sorted(item) != ["basisRef", "infractionType", "taskNo"]
+            or not _is_int(item["taskNo"])
+            or item["taskNo"] < 1
+            or not isinstance(item["infractionType"], str)
+            or not item["infractionType"].strip()
+            or not isinstance(item["basisRef"], str)
+            or not item["basisRef"].strip()
+        ):
+            fail(errors, f"{where} must declare taskNo (>= 1), infractionType and basisRef")
+            continue
+        if item["taskNo"] in seen:
+            fail(errors, f"{where} maps task {item['taskNo']} twice")
+        seen.add(item["taskNo"])
 
 
 def check_registry_replay_shape(replay, label, errors):
@@ -648,7 +695,10 @@ def check_registry_replay_shape(replay, label, errors):
         else:
             extra_parallel = sorted(
                 set(parallel)
-                - {"scoredWindowAssertion", "landingInstrument", "skipParityRoundBinds"}
+                - {
+                    "scoredWindowAssertion", "landingInstrument", "skipParityRoundBinds",
+                    "penaltyInfractions",
+                }
             )
             if extra_parallel:
                 fail(
@@ -685,6 +735,7 @@ def check_registry_replay_shape(replay, label, errors):
                     f"{label} field replay.parallelRun.landingInstrument "
                     f"must declare instrument, tapeFile and basisRef",
                 )
+            check_registry_penalty_infractions(parallel.get("penaltyInfractions"), label, errors)
             skip = parallel.get("skipParityRoundBinds")
             if skip is not None and (
                 not isinstance(skip, dict)
@@ -825,6 +876,28 @@ def check_registry_entry_refs(corpus_dir, seed_dir, slug, entry, errors):
             f"registry: fixture {slug!r}: field replay.parallelRun declares "
             f"{sorted(parallel)} but no parallel-run mode owns them (orphaned replay declaration)",
         )
+    mapped = parallel.get("penaltyInfractions") if isinstance(parallel, dict) else None
+    if isinstance(mapped, list) and isinstance(modes, list):
+        for mode in modes:
+            seed = mode.get("seed") if isinstance(mode, dict) and mode.get("mode") == "parallel-run" else None
+            seed_file = seed_dir / f"{seed}.json" if isinstance(seed, str) else None
+            if seed_file is None or not seed_file.is_file():
+                continue
+            try:
+                declared = {
+                    p.get("infractionType")
+                    for p in json.loads(seed_file.read_text(encoding="utf-8")).get("penalties", [])
+                }
+            except (OSError, ValueError, AttributeError):
+                continue
+            for item in mapped:
+                if isinstance(item, dict) and item.get("infractionType") not in declared:
+                    fail(
+                        errors,
+                        f"registry: fixture {slug!r}: field replay.parallelRun.penaltyInfractions "
+                        f"maps task {item.get('taskNo')!r} to {item.get('infractionType')!r}, "
+                        f"which seed class {seed!r} does not declare",
+                    )
     comparison = entry.get("comparison") if isinstance(entry, dict) else None
     grains = comparison.get("grains") if isinstance(comparison, dict) else None
     # gs_10 — the parallel "teams" grain reads the same GS team-ladder oracle
@@ -1166,6 +1239,53 @@ def self_test_corpus(run, root):
         "parallel-run expectation outside the closed vocabulary fails naming fixture and field",
         ["--registry", str(forked / REGISTRY_FILE)], 1,
         ("mini-active", "expect"),
+    )
+
+    forked = fork("case-bad-warning-count")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["modes"][1].update(warningCount=-1),
+    )
+    run(
+        "negative warningCount fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "warningCount"),
+    )
+
+    forked = fork("case-unpinned-warning-count")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["modes"][1].update(seed="20-f3b"),
+    )
+    run(
+        "parallel-run mode of a warn-minimum seed without a warningCount fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "20-f3b", "no pinned warning count"),
+    )
+
+    forked = fork("case-penalty-map-undeclared")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["replay"].update(parallelRun={"penaltyInfractions": [
+            {"taskNo": 1, "infractionType": "ghostInfraction", "basisRef": "self-test"}]}),
+    )
+    run(
+        "penalty map naming an infraction the seed does not declare fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "penaltyInfractions", "ghostInfraction"),
+    )
+
+    forked = fork("case-penalty-map-duplicate-task")
+    rewrite_json(
+        forked / REGISTRY_FILE,
+        lambda doc: doc["entries"][0]["replay"].update(parallelRun={"penaltyInfractions": [
+            {"taskNo": 1, "infractionType": "a", "basisRef": "self-test"},
+            {"taskNo": 1, "infractionType": "b", "basisRef": "self-test"}]}),
+    )
+    run(
+        "penalty map naming a task twice fails naming fixture and field",
+        ["--registry", str(forked / REGISTRY_FILE)], 1,
+        ("mini-active", "penaltyInfractions", "twice"),
     )
 
     forked = fork("case-misspelled-grain")

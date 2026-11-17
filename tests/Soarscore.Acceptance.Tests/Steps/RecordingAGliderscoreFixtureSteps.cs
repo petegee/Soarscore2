@@ -47,7 +47,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
     // The citation tokens a ledgered reason must carry; the same rule
     // ReplayVerdict enforces over the committed ledger.
-    [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b")]
+    [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b|\bA1\b")]
     private static partial Regex TriageCitationPattern();
 
     [GeneratedRegex(@"\bT1\b", RegexOptions.IgnoreCase)]

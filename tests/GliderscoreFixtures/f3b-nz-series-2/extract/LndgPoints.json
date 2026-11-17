@@ -1,0 +1,124 @@
+{
+  "schema": {
+    "LndgNo": "Integer",
+    "Distance": "Double",
+    "Points": "Integer"
+  },
+  "rows": [
+    {
+      "LndgNo": 12,
+      "Distance": 100.0,
+      "Points": 100
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 99.0,
+      "Points": 100
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 98.0,
+      "Points": 100
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 97.0,
+      "Points": 100
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 96.0,
+      "Points": 100
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 95.0,
+      "Points": 95
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 94.0,
+      "Points": 95
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 93.0,
+      "Points": 95
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 92.0,
+      "Points": 95
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 91.0,
+      "Points": 95
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 90.0,
+      "Points": 90
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 85.0,
+      "Points": 85
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 80.0,
+      "Points": 80
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 75.0,
+      "Points": 75
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 70.0,
+      "Points": 70
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 65.0,
+      "Points": 65
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 60.0,
+      "Points": 60
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 55.0,
+      "Points": 55
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 50.0,
+      "Points": 50
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 45.0,
+      "Points": 45
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 40.0,
+      "Points": 40
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 35.0,
+      "Points": 35
+    },
+    {
+      "LndgNo": 12,
+      "Distance": 30.0,
+      "Points": 30
+    }
+  ]
+}

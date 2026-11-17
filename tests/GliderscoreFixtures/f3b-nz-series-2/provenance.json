@@ -1,0 +1,79 @@
+{
+  "slug": "f3b-nz-series-2",
+  "sourceKind": "master-db-slice",
+  "source": {
+    "originalFilename": "NZContests.mdb",
+    "masterSha256": "e62cbce8e11784e59938d5a39ef99d2f7052e52d7ef6f9a9af79fdc4fd1048e7",
+    "recoveryEvidence": {
+      "file": "tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json",
+      "sha256": "d2a9c74e207acb99ae9e3ba55c9ed857c814d547ef5488af2f7bb65543912d64"
+    },
+    "slices": [
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/CompPilots.json",
+        "sha256": "c0594e41e2b968abebe5c6a907b7945aae96a804f9216e595cceef44f7a3bb87"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/Comps.json",
+        "sha256": "3cff13b5664d122e2b1500306b012efb33a2a934a91639b194ebc01e8a50c0a4"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/DBParams.json",
+        "sha256": "6954d89c95f46ca3b4b518f2d533ffbbc967cc8d787bd9c357f51f73630be938"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/Dis.json",
+        "sha256": "34f2282ae5f10a2d0ff91b8daaec0e7635df82e1421b60568019ad4760a25903"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/Dur.json",
+        "sha256": "bbb375fb773ddb26f2499a416bdbf5bd1878b4d4f0de88ebbf630a5b4ca8da72"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/LndgNames.json",
+        "sha256": "2bc152298ada102fe1d8b3bd352978a5f6de095e4c2224dab24e024d8ed95b36"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/LndgPoints.json",
+        "sha256": "f64ec84f1cf3788447a9ee0a355c6c93d05575a642834f237b3c106bd3bc86d2"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/Scores.json",
+        "sha256": "dfafa57ae77bd7cd759f4a507cabcb9d0b2e05742939ee9254f5729088c542a0"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/Spd.json",
+        "sha256": "c413f1d0d5bb37dfa86cfb393b8403d3586c686298278a210dc60fe4bca9e132"
+      },
+      {
+        "file": "tests/GliderscoreFixtures/f3b-nz-series-2/extract/comps-field-provenance.json",
+        "sha256": "5dd4fc841daa3d23bb9ad2468d996794f70657e8558dcba3e6717f0a93cb0061"
+      }
+    ]
+  },
+  "deviationDeclaration": "sourceKind 'master-db-slice' — explicit deviation from the normal export route: no GliderScore GUI export exists for CompNo 173; the tables were cut at extraction time from the NZ competition manager's full master backup (gliderscore/NZContests.mdb, gitignored and never committed), sliced to CompNo=173 and committed under extract/. Per-file sha256s of every extract/ input consumed at curation are listed above.",
+  "producer": {
+    "product": "GliderScore",
+    "dbVersion": "6.78",
+    "source": "DBParams table of the master (DBVersion='6.78')"
+  },
+  "who": "soarscore developer pass 2026-11-17",
+  "curationDate": "2026-11-17",
+  "extraction": {
+    "tool": "tests/GliderscoreFixtures/extract/extract.py",
+    "invocation": "--tolerant --recovered-texts tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json",
+    "accessParser": "0.0.6",
+    "python": "3.10.12",
+    "extractedDate": "2026-11-17"
+  },
+  "notes": [
+    "[1] Shape: CompNo 173 'F3B Series 2' (Black Bridge), 10 pilots x 4 rounds x 3 tasks = 120 rows (Duration in groups of 3-4, Distance in five pairs, Speed one group of 10). GS TaskNo 1 Duration, 2 Distance, 3 Speed. Re-flights none (ReFlightNo 0, OriginalRoundNo = RoundNo on every row); penalties none; no make-up.",
+    "[2] Placeholders, not flown zeros: pilot 136's Duration rounds 1-3 and Speed rounds 1-4 are Updated='False' rows (7 of 120) persisting raw 0; his Duration round 4 is Updated='True' with a flown zero and his Distance rows are scored. Placeholders replay as unflown (absent-not-zero, NFR-4), never as flown zeros.",
+    "[3] Scoring arithmetic reproduced from the persisted cells: Duration raw = packed-mmss seconds, symmetric over-target decay (2 flights over 600 s: 601 s scores 599), plus the scheme-12 landing reading (on-table for every non-zero landing); Distance raw = Laps; Speed raw = Time1Mins (one timekeeper, 2 dp seconds). Normalisation is points-basis, winner 1000, half-up to exactly 2 dp on all 120 cells (Speed inverted: 1000 x winner time / own time); the stored GroupScoreOption / GroupScoreDecimals are null, so the effective values are recorded with their derivation in competition.json configProvenance.",
+    "[4] Landing scheme 12 'F3B Enter Points' (global LndgNames/LndgPoints): readings 30-90 in steps of 5 score their own value, 91-95 score 95, 96-100 score 100; this comp's readings run 70-100. The readings are tape readings, not metres.",
+    "[5] Drops: Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3-4AtRound 99, F3QDrop6to10 all 99; four rounds are flown, below F3B's six-round drop threshold, so no drop fires under either definition.",
+    "[6] Teams: UseTeams=true with NbrForTeamScore=3 is an app default; every CompPilots.Team is 0, so there are no real teams. The fixture carries no expected-teams.json and no team grain.",
+    "[7] PII: real NZ pilot names are carried (names only) as in the other NZ-master fixtures; every Pilots contact column is empty for the members and CompPilots carries no contact columns. The master .mdb itself is not committed.",
+    "[8] Oracle: expected-result.json is the reconstructed ladder (ladder.py, derivation of record): best-per-original-round normalised sum over every task, no drop, no penalty, report-time re-round to 2 dp, Score DESC / RawScore DESC. No GS report transcript exists for this comp."
+  ]
+}

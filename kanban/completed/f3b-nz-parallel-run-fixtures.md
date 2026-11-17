@@ -23,6 +23,18 @@ the two harness additions the plan assumed (a penalty-to-infraction map and a
 pinned warning count). WI-1, WI-2, WI-3, WI-5, INV-6, INV-9, INV-14 and
 acceptance criteria 2 and 5 are corrected as the audit found.
 
+**Correction 2026-11-18 (finish-story review, owner-approved):** comp 3 flew
+only five full rounds plus Duration and Speed of round 6 (Distance of round 6 and
+every task of rounds 7 and 8 are all zero), so the seed's per-task drop removes only
+zeros and moves no total or place. The four ranking swaps and the team 1/8 swap in
+the parallel run are GliderScore's stale stored cells, not the drop; no fixture
+witnesses a non-zero per-task drop. The ledger values and sizes are unchanged; the
+ledger's causes, rule text and provenance are rewritten, ten Duration and Speed
+cells move from the Speed ripple entry to the rounding-grid entry (counts 191 and
+70), and Decision 3, Decision 6, INV-5, INV-7, INV-9, INV-10, WI-1 and acceptance
+criterion 5 are corrected. The 630 s forfeit and the non-zero drop go to
+`kanban/tech-debt.md`.
+
 ## What
 
 Add three real F3B competitions from the NZ master to the GliderScore corpus and,
@@ -50,16 +62,19 @@ in the corpus registry (`f3b-international`) is skipped and has no fixture folde
 F3B is the one class with three tasks in every round, so a defect in Speed or
 Distance scoring has nowhere to show up.
 
-Worked example: in the F3B International (23 pilots, 8 full rounds) round 2
+Worked example: in the F3B International (23 pilots, 5 full rounds plus Duration and Speed of round 6) round 2
 Speed, the fastest pilot of the one all-pilot group scores 1000 and everyone else
 1000 x fastest time / own time. If Soarscore normalised or rounded differently
 from GliderScore, every pilot's Speed score, and so every final place, could
 move. With the parallel run the difference appears as named cells in a ledger
 instead of a surprise on results day. Likewise F3B drops the lowest partial of
-*each task* once more than five rounds are flown (`F3B.2.8`); GliderScore's drop
-thresholds are unset for this comp (`Drop3AtRound`/`Drop4AtRound` = 99), so the
-rule and GliderScore must disagree on totals, and the ledger should show by how
-much.
+*each task* once more than five rounds are flown (`F3B.2.8`); GliderScore's stored
+`Drop1AtRound` for this comp is 6, so it drops one partial per task from round 6,
+the same rule (corrected 2026-11-17: measured at implementation, not 99). The
+fixture's own oracle is undropped because the harness cannot yet name per-task
+discards. Corrected 2026-11-18: comp 3 flew only five full rounds plus Duration and
+Speed of round 6, so the drop removes only zeros and moves nothing; this story
+witnesses no non-zero per-task drop.
 
 A second example, from the NZ events: in "F3B Series 2" (10 pilots) Distance is
 flown in five pairs. The rulebook wants groups of 3 or more; the club flew pairs
@@ -75,7 +90,8 @@ written to the repo.
 - **Counts:** the master has 36 F3B competitions; 28 have any flown score:
   comp 3 (the known `f3b-international`), comp 14 ("F3B Sample Comp", Speed only)
   and 26 NZ events. The NZ events have 6-19 pilots and **3-8 rounds**. Comp 3 has
-  **9 rounds** (8 full plus a Speed-only round 9).
+  **9 rounds** (rounds 1-8 curated; 5 full rounds plus Duration and Speed of round 6,
+  Distance of round 6 and every task of rounds 7 and 8 all zero; round 9 Speed only).
 - **Not every comp flies all three tasks in each round.** Comp 14 flies Speed
   only, comp 35 Distance only, comp 82 has no Speed rows, comp 70 flies Distance
   in 4 of its 8 rounds, comp 154 flies Duration and Distance in 4 of 6 rounds, and
@@ -110,13 +126,14 @@ written to the repo.
   `f5j-christchurch-2019` and `f5j-nz-south-island` already do; no new code. Comp 3
   uses scheme 1 (metres, the FAI 15 m table), identical to the seed's table, and
   needs no tape.
-- **F3B International (comp 3) data facts:** 23 pilots, 579 rows, every flown row
-  scored; Duration in groups [5,6,6,6], Distance [3,4,4,4,4,4], Speed one group of
+- **F3B International (comp 3) data facts:** 23 pilots, 579 rows, every row
+  `Updated = True` (Distance of round 6 and rounds 7 and 8 are all zero); Duration in groups [5,6,6,6], Distance [3,4,4,4,4,4], Speed one group of
   23 (all within the seed minimums, so Decision 1 does not touch it); teams
   (UseTeams, six teams, NbrForTeamScore 3, so `expected-teams.json` is needed); 4
   re-flight rows (the whole of Distance group 6 flew again in round 2); two -300
   penalties (pilot 70 Speed R4, pilot 37 Duration R4); Speed has two timekeepers
-  and 84 flown Speed rows with time 0 (both timers zero); 30 Duration flights
+  and 61 Speed rows with no positive time (both timers zero), which replay
+  flight-less (INV-6); 30 Duration flights
   exceed 600 s, so the decay arm is exercised.
 - **Task C starting order not modelled** (`kanban/deferred-decisions.md`,
   "Multi-task rounds (F3B)") does not block this: a replay prescribes the
@@ -152,15 +169,16 @@ What the two NZ comps look like against `20-f3b.json` (measured 2026-11-16):
   arise.
 - **Duration landing readings:** 173 uses 70-100, 134 uses 50-100 (including 91-98),
   all on `tape-nz-f3j-side`; the decay arm is exercised (2 flights over 600 s in 173,
-  3 in 134); the 630 s landing forfeit is not exercised (no flight over 630 s), so
-  INV-7's forfeit clause is witnessed only by comp 3.
+  3 in 134); the 630 s landing forfeit is not exercised (no flight over 630 s), and comp 3's
+  longest flight is 613 s, so INV-7's forfeit clause is witnessed by no fixture.
 - **Teams:** both set `UseTeams` with `NbrForTeamScore` 3, but every pilot is on
   team 0, so there are no real teams. Neither fixture carries `expected-teams.json`
   or a teams grain; record this in the fixture provenance. Only comp 3 witnesses
   the team grain.
-- **Pilot 136 flies zero in Duration and Speed in every round** (Distance is
-  scored) in both comps, as flown zeros (`Updated = True`), not placeholders.
-  INV-6 covers the Speed zero; the Duration zero is an ordinary zero score.
+- **Pilot 136's Duration and Speed rows are placeholders** (`Updated = False`) in
+  both comps (Duration rounds 1-3 and Speed rounds 1-4 in comp 173, Duration and Speed
+  rounds 1-2 in comp 134); Distance is scored. Only comp 173's round 4 Duration is a
+  real flown zero (an ordinary zero score). INV-6 covers the Speed placeholders.
 - **Comp 134 retirements:** pilots 100 and 136 are `Retired` and absent from
   rounds 3 and 4 (Speed field 12, 12, 10, 10). Replays as silent absence, ranked on
   rounds flown (INV-9); precedent `f3k-southern-fling` (`index.md`).
@@ -184,8 +202,8 @@ both times, pilot 23 zero both times, pilot 47 32 both times, and pilot 12 flew 
 legs (531.3) then 26 (812.5). Only pilot 12's result differs, and it is higher on the
 re-flight. So under `F3B.1.5 e`, whether the re-flight replaces (entitled pilot) or
 is the better of two, the engine's official figure for all four pilots is identical;
-the oracle needs to know only which row GliderScore's totals took for pilot 12, to
-be read from GliderScore's round totals at curation (WI-1).
+the oracle needs to know only which row GliderScore's totals took for pilot 12, (GliderScore has no report for the comp, so the row is inferred: `ladder.py` keeps
+the highest re-flight row, pilot 12's 26 legs; WI-1).
 
 ### Conflicts and gaps (none reconciled silently)
 
@@ -223,7 +241,8 @@ be read from GliderScore's round totals at curation (WI-1).
    Comp 34 is rejected.
 3. **Round 9 of the F3B International: curate rounds 1-8 only** and say so in the
    fixture's provenance; the oracle is GliderScore's per-cell values for rounds 1-8
-   and the per-task drop acts on 8 / 8 / 8 results. No round flies fewer tasks, so no
+   (corrected 2026-11-18: comp 3 flew five full rounds plus Duration and Speed of
+   round 6, so the per-task drop acts on zeros only). No round flies fewer tasks, so no
    new domain concept.
 4. **The two -300 penalties.** Land the seed data story first
    (`kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`, item 2), then map Speed
@@ -237,7 +256,8 @@ be read from GliderScore's round totals at curation (WI-1).
    cannot change a figure: pilots 13, 23 and 47 scored the same both times and
    pilot 12 gets 26 legs under `Replacement` and `BetterOf` alike.
 6. **No discards check for comp 3's parallel run (2026-11-17).** The per-task drop
-   shows as named differences in each pilot's total, pre-drop total and place.
+   removes only zeros in comp 3 (corrected 2026-11-18) and moves nothing; the ranking
+   and team differences are GliderScore's stale cells.
    Per-task discard identity stays in
    `kanban/backlog/gliderscore-multi-task-discard-identity.md`.
 
@@ -277,26 +297,36 @@ Named invariants (each is a statement the replay and the ledger must satisfy):
 - **INV-5 Per-task drop (`F3B.2.8`).** With more than five complete rounds, for
   each task independently, exactly one lowest partial is omitted from the sum
   (when that task has more than five results); at five or fewer rounds none is.
-  Under the seed, F3B International's rounds 1-8 drop one partial per task; under
-  GliderScore's own definition (thresholds 99) none is dropped. Comps 173 and 134
+  Under the seed, F3B International's rounds 1-8 drop one partial per task, but comp 3
+  flew five full rounds plus Duration and Speed of round 6, so each drop removes only a
+  zero and moves no total or place; no fixture witnesses a non-zero per-task drop
+  (`kanban/tech-debt.md`). The GS-mirrored definition declares no drop and its oracle is undropped (GliderScore
+  itself stores `Drop1AtRound` 6; Decision 6). Comps 173 and 134
   (four rounds) drop nothing under either definition.
 - **INV-6 Speed validity.** A Speed row with no positive time is drawn with no
   flight, never sets the group winner and scores 0.
 - **INV-7 Landing.** A Duration landing reading maps to the bonus the class table
   gives (for the NZ comps, through `tape-nz-f3j-side` composed with the seed table,
   so reading 98 gives 100 and 93 gives 95); reading 0 (off tape) scores 0; the
-  bonus is forfeited above 630 s (witnessed by comp 3 only).
+  bonus is forfeited above 630 s (witnessed by no fixture: comp 3's longest flight is
+  613 s; `kanban/tech-debt.md`).
 - **INV-8 Penalty placement.** Each penalty row subtracts its amount from the
   pilot's final total after drops and before ranking; the place is computed
   after (comp 3 only; comps 173 and 134 have no penalty).
 - **INV-9 Absent-not-zero (NFR-4).** A placeholder slot (`Updated = False`)
   contributes no flown flight; a retired pilot's slots (comp 134 pilots 100 and 136,
   rounds 3 and 4) are drawn with no flight and compared as no result (cell 0), never
-  captured as flown zeros, while a flown zero (pilot 136's Duration and Speed rows
-  in the rounds they flew) stays a zero.
+  captured as flown zeros; pilot 136's Duration and Speed placeholders in both NZ comps
+  replay as unflown, while comp 173's round 4 Duration zero (`Updated = True`) stays a
+  flown zero.
 - **INV-10 Team grain.** Team standings equal `expected-teams.json` (`NbrForTeamScore`
   3: a team's three best pilots), for `f3b-international` only; comps 173 and 134
-  carry no team grain.
+  carry no team grain. Amended 2026-11-18: the parity run claims no team grain
+  (`expected-teams.json` notes), and the parallel run marks all six team totals as
+  differing because GliderScore's stale cells ripple into them (team 7 +16.35 from
+  pilot 49's raw anomaly; team 1 +1366.8 from pilots 70 and 72's stale cells; teams
+  2, 3, 6 and 8 within 2 points). No test shows the team ladder equal to the
+  GS-mirrored engine.
 - **INV-11 Ledger exactness (parallel run).** The computed difference set equals
   the declared `parallel-run/20-f3b.json` ledger exactly, in both directions, and
   its size equals the pinned `ledgerSize`, for each of the three fixtures.
@@ -318,9 +348,9 @@ Named invariants (each is a statement the replay and the ledger must satisfy):
 Predicted ledger content (to be **re-measured**; nothing is pre-ledgered, entries
 land only after human triage):
 
-- comp 3: per-task drop moves totals, and possibly places, against GliderScore's
-  none (rule `F3B.2.8` in words: "lowest partial of each task omitted when more than
-  five rounds are flown");
+- comp 3: the per-task drop was predicted to move totals and places; measured, it
+  removes only zeros (rule `F3B.2.8` in words: "lowest partial of each task omitted
+  when more than five rounds are flown") and the swaps are GliderScore's stale cells;
 - the normalised rounding grid: GliderScore rounds comp 3's Duration and Distance to
   1 decimal half-up and normalised Speed to 2 (for example 17/32 -> 531.3; Speed
   623.56); comps
@@ -352,12 +382,13 @@ Slug names for the two NZ fixtures are provisional.
   extraction's redaction rules. Comps 173 and 134 (WI-5) come from the gitignored
   NZ master `gliderscore/NZContests.mdb` through `extract.py --tolerant
   --recovered-texts` (README "NZ master caveat"); no master data is committed
-  beyond the slices. Read
-  GliderScore's round totals for round 2 Distance group 6 pilot 12 and record which
-  row they took (INV-14).
+  beyond the slices. Record which
+  row GliderScore's totals took for round 2 Distance group 6 pilot 12 (INV-14): no GS
+  report exists, so the row is inferred (`ladder.py` keeps the highest re-flight row).
 - **WI-2 Author `f3b-international/class-definition.json` by hand** (three tasks,
   GS-mirrored: points basis with landing inside the Duration raw, scheme 1 table,
-  Distance legs, Speed inverted, no drop because thresholds are 99; a same-round
+  Distance legs, Speed inverted, no drop declared (the oracle is undropped, Decision
+  6); a same-round
   re-flight rule, entitled `Replacement` and others `BetterOf`; and a
   `competitionPenalty` infraction, as `jerilderie-2010` declares), then the
   oracle files: `expected-scores.json`, `expected-result.json` (`ladder.py`), and
@@ -422,9 +453,11 @@ Slug names for the two NZ fixtures are provisional.
   `unsupportedRoundComposition`; all three seed pairings read `done`.
 - Every ledger entry cites its rule (`F3B.2.8`, `F3B.2.6`, `F3B.1.5 e` ...) and says
   the rule in words; no entry is pre-written before triage.
-- The comp 3 parallel-run ledger shows the per-task drop result: which pilots'
-  totals and places moved against GliderScore, or an empty difference if none did
-  (the discards check is off, Decision 6).
+- The comp 3 parallel-run ledger states the per-task drop result: the drop removes
+  only zeros (comp 3 flew five full rounds plus Duration and Speed of round 6) and
+  moves nothing; the placings and team swaps that differ come from GliderScore's
+  stale cells, and no fixture witnesses a non-zero per-task drop (the discards check
+  is off, Decision 6).
 - `python3 extract/corpus.py regen --check` and `validate.py --registry` are
   clean; all new tests carry `Category=gliderscore`; no NZ master file is
   committed beyond the curated slices.

@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
+using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
 
 namespace Soarscore.Acceptance.Tests;
@@ -33,12 +34,12 @@ public sealed class GliderscoreReplayTests
         if (mode == "parity")
         {
             var run = await GliderscoreRuns.ParityAsync(slug);
-            ReplayVerdict.AssertParity(run.Fixture, run.Report, entry, declared);
+            ReplayVerdict.AssertParity(run.Fixture, run.Report, entry, declared, run.PhaseDrawnWarnings);
         }
         else
         {
             var run = await GliderscoreRuns.ParallelRunAsync(slug, seed);
-            ReplayVerdict.AssertParallelRun(run.Fixture, run.Ledger, run.Report, declared);
+            ReplayVerdict.AssertParallelRun(run.Fixture, run.Ledger, run.Report, declared, run.PhaseDrawnWarnings);
         }
     }
 
@@ -51,6 +52,8 @@ public sealed class GliderscoreReplayTests
 
         var (first, firstReport) = await GliderscoreRuns.ReplayAndCompareAsync(fixture);
         var (second, secondReport) = await GliderscoreRuns.ReplayAndCompareAsync(fixture);
+        var firstWarnings = await GliderscoreRuns.PhaseDrawnWarningCountAsync(first.CompetitionId);
+        var secondWarnings = await GliderscoreRuns.PhaseDrawnWarningCountAsync(second.CompetitionId);
 
         second.CompetitionId.Should().NotBe(
             first.CompetitionId, "the second replay is a fresh competition in the same store");
@@ -59,8 +62,8 @@ public sealed class GliderscoreReplayTests
             first.CommandsIssued,
             "two replays of one fixture issue identical command sequences; a difference means state bled across replays");
 
-        ReplayVerdict.AssertParity(fixture, firstReport, entry, mode);
-        ReplayVerdict.AssertParity(fixture, secondReport, entry, mode);
+        ReplayVerdict.AssertParity(fixture, firstReport, entry, mode, firstWarnings);
+        ReplayVerdict.AssertParity(fixture, secondReport, entry, mode, secondWarnings);
     }
 
     [Fact]
@@ -80,9 +83,10 @@ public sealed class GliderscoreReplayTests
                 }),
         };
 
-        var (_, report) = await GliderscoreRuns.ReplayAndCompareAsync(perturbed);
+        var (outcome, report) = await GliderscoreRuns.ReplayAndCompareAsync(perturbed);
+        var warnings = await GliderscoreRuns.PhaseDrawnWarningCountAsync(outcome.CompetitionId);
 
-        var assertion = () => ReplayVerdict.AssertParity(perturbed, report, entry, mode);
+        var assertion = () => ReplayVerdict.AssertParity(perturbed, report, entry, mode, warnings);
 
         var cellParts = key.Split('/');
         assertion.Should().Throw<Exception>()
@@ -223,6 +227,66 @@ public sealed class GliderscoreReplayTests
                 Expected = -2026.0m,
             },
             "GS persists -2026.0 unfloored while the seed run floors it to 0");
+    }
+
+    [Fact]
+    public async Task A_perturbed_warning_pin_fails_naming_the_slug_and_mode()
+    {
+        var run = await GliderscoreRuns.ParallelRunAsync("f3b-nz-series-2", "20-f3b");
+        var entry = CorpusReplayRegistry.ManifestEntries().Single(e => e.Slug == run.Fixture.Slug);
+        var declared = entry.Modes.Single(m => m.Mode == "parallel-run");
+
+        declared.WarningCount.Should().Be(run.PhaseDrawnWarnings, "the registry pins the measured count");
+
+        var perturbed = declared with { WarningCount = declared.WarningCount + 1 };
+        var assertion = () => ReplayVerdict.AssertParallelRun(
+            run.Fixture, run.Ledger, run.Report, perturbed, run.PhaseDrawnWarnings);
+
+        assertion.Should().Throw<Exception>().Which.Message.Should()
+            .Contain("f3b-nz-series-2 / parallel-run / 20-f3b").And.Contain("PhaseDrawn warnings");
+    }
+
+    [Theory]
+    [InlineData("f3b-international")]
+    [InlineData("f3b-nz-series-2")]
+    [InlineData("f3b-nz-ni-series-3")]
+    public async Task F3b_undersized_groups_are_drawn_with_one_warning_each_and_never_refused(string slug)
+    {
+        var run = await GliderscoreRuns.ParallelRunAsync(slug, "20-f3b");
+
+        var drawn = new Dictionary<(int Task, int Round, int Group), HashSet<long>>();
+
+        void Add(int task, int round, int group, long pilot)
+        {
+            if (!drawn.TryGetValue((task, round, group), out var pilots))
+            {
+                drawn[(task, round, group)] = pilots = [];
+            }
+
+            pilots.Add(pilot);
+        }
+
+        // A make-up row (flown in another round than it counts for) is not part of the draw.
+        foreach (var row in run.Fixture.ScoresRaw.Rows.Where(r => r.OriginalRoundNo == r.RoundNo || r.ReFlightNo > 0))
+        {
+            Add(row.TaskNo, row.RoundNo, row.GroupNo, row.PilotNo);
+        }
+
+        foreach (var slot in (CorpusReplayRegistry.PrescriptionOnlySlots().GetValueOrDefault(slug) ?? [])
+            .Concat(CorpusReplayRegistry.FlightLessSlots().GetValueOrDefault(slug) ?? []))
+        {
+            Add(slot.TaskNo!.Value, slot.RoundNo, slot.GroupNo, slot.PilotNo);
+        }
+
+        var tasks = SeedDefinitionLoader.Load("20-f3b.json").Phases[0].Tasks;
+        int MinimumFor(int task) =>
+            (int)((NumberOrParam.Literal)tasks[task - 1].Group!.MinPerGroup).Value;
+
+        var undersized = drawn.Count(g => g.Value.Count < MinimumFor(g.Key.Task));
+
+        run.PhaseDrawnWarnings.Should().Be(
+            undersized, "each group below its task's seed minimum is scheduled with one recorded warning");
+        drawn.Values.Should().OnlyContain(g => g.Count >= 2, "no fixture group is below the two-pilot floor");
     }
 
     [Fact]

@@ -1,0 +1,153 @@
+{
+  "identity": {
+    "CompNo": 3,
+    "CompName": "F3B International",
+    "GSCompClass": "F3B",
+    "CompDate": "2010-03-05 00:00:00",
+    "CompVenue": "Milang"
+  },
+  "scoring": {
+    "GSCompClass": "F3B",
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 2,
+    "RoundOrTruncate": 0,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 6,
+    "Drop2AtRound": 99,
+    "Drop3AtRound": 99,
+    "Drop4AtRound": 99,
+    "Drop5AtRound": 99,
+    "F3QDrop6to10": "99,99,99,99,99"
+  },
+  "familyRows": {
+    "Dur": {
+      "CompNo": 3,
+      "durTargetTime": 600,
+      "DurPointsPerSecond": 1.0,
+      "durNumberOfTimekeepers": 1,
+      "durLndg": 1,
+      "durRefHeight": 200.0,
+      "durPenaltyUpToRefHeight": 0.0,
+      "durPenaltyOverRefHeight": 0.0,
+      "durFlightPenalty": 0
+    },
+    "Spd": {
+      "CompNo": 3,
+      "spdNumberOfTimekeepers": 2,
+      "spdDecimalsForTiming": 2
+    }
+  },
+  "scheduleTables": {
+    "DurTargetTimeByRound": {
+      "schema": {
+        "CompNo": "Long",
+        "RoundNo": "Long",
+        "TargetTime": "Long"
+      },
+      "rows": []
+    }
+  },
+  "lookups": {
+    "landingSchemes": [
+      {
+        "LndgNo": 1,
+        "Name": "FAI 15 Metre Tape",
+        "points": [
+          {
+            "LndgNo": 1,
+            "Distance": 1.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 2.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 3.0,
+            "Points": 90
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 4.0,
+            "Points": 85
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 5.0,
+            "Points": 80
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 6.0,
+            "Points": 75
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 7.0,
+            "Points": 70
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 8.0,
+            "Points": 65
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 9.0,
+            "Points": 60
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 10.0,
+            "Points": 55
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 11.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 12.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 13.0,
+            "Points": 40
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 14.0,
+            "Points": 35
+          },
+          {
+            "LndgNo": 1,
+            "Distance": 15.0,
+            "Points": 30
+          }
+        ]
+      }
+    ],
+    "f5kBonusSchemes": []
+  },
+  "triage": {
+    "UseTeams": true,
+    "UseTeamProtection": true,
+    "NbrForTeamScore": 3,
+    "CompSeriesNo": "1",
+    "PrelimCompNo": -1,
+    "MergedComps": "",
+    "triageJustification": {
+      "series": {
+        "deadLinkCount": 0,
+        "evidence": "The export's CompSeries table has zero rows, so this comp's CompSeriesNo='1' link references nothing and no series data can alter any individual score."
+      },
+      "teams": {
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. CompPilots.Team assignments are populated honestly: UseTeams=true with all 23 pilots assigned across 6 teams (sizes 3,4,4,4,4,4) and NbrForTeamScore=3; they reach no persisted score, and expected-teams.json carries the team ladder."
+      }
+    }
+  }
+}

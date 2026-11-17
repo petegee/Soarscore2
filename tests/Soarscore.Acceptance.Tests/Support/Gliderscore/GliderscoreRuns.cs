@@ -1,10 +1,13 @@
 using System.Collections.Concurrent;
+using Soarscore.Application.Queries.Competitions;
+using Soarscore.Domain.Competitions;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
-public sealed record ParityRun(GliderscoreFixture Fixture, ComparisonReport Report);
+public sealed record ParityRun(GliderscoreFixture Fixture, ComparisonReport Report, int PhaseDrawnWarnings);
 
-public sealed record ParallelRun(GliderscoreFixture Fixture, ParallelRunLedger Ledger, ParallelRunReport Report);
+public sealed record ParallelRun(
+    GliderscoreFixture Fixture, ParallelRunLedger Ledger, ParallelRunReport Report, int PhaseDrawnWarnings);
 
 /// <summary>
 /// Replays a fixture once per run and mode and hands the same comparison to
@@ -38,11 +41,32 @@ public static class GliderscoreRuns
         return (outcome, report);
     }
 
+    /// <summary>
+    /// The number of warnings the competition's PhaseDrawn events carry, read
+    /// through the event-log query (the audit view the organiser sees).
+    /// </summary>
+    public static async Task<int> PhaseDrawnWarningCountAsync(CompetitionId competitionId)
+    {
+        var log = await ApiClient.GetAsync<CompetitionEventLogView>(
+            AcceptanceFixture.Client,
+            new Uri($"/competition-event-log?id={competitionId.Value}&includePayload=true", UriKind.Relative));
+
+        return log.Streams
+            .Where(s => s.Kind == "competition")
+            .SelectMany(s => s.Events)
+            .Where(e => string.Equals(e.Name, nameof(PhaseDrawn), StringComparison.OrdinalIgnoreCase))
+            .Sum(e => e.Payload is { ValueKind: System.Text.Json.JsonValueKind.Object } payload
+                && payload.TryGetProperty("warnings", out var warnings)
+                && warnings.ValueKind == System.Text.Json.JsonValueKind.Array
+                    ? warnings.GetArrayLength()
+                    : 0);
+    }
+
     private static async Task<ParityRun> ReplayParityAsync(GliderscoreFixture fixture)
     {
-        var (_, report) = await ReplayAndCompareAsync(fixture);
+        var (outcome, report) = await ReplayAndCompareAsync(fixture);
 
-        return new ParityRun(fixture, report);
+        return new ParityRun(fixture, report, await PhaseDrawnWarningCountAsync(outcome.CompetitionId));
     }
 
     private static async Task<ParallelRun> ReplayParallelAsync(string slug, string seedSlug)
@@ -58,6 +82,7 @@ public static class GliderscoreRuns
         var report = await ParallelRunComparator.CompareAsync(
             fixture, ledger, outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 
-        return new ParallelRun(fixture, ledger, report);
+        return new ParallelRun(
+            fixture, ledger, report, await PhaseDrawnWarningCountAsync(outcome.CompetitionId));
     }
 }

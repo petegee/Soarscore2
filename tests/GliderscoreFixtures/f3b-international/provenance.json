@@ -1,0 +1,36 @@
+{
+  "slug": "f3b-international",
+  "source": {
+    "originalFilename": "GliderScoreDownload.txt",
+    "repoPath": "tests/GliderscoreFixtures/sources/gliderscore-example-comps.mdb",
+    "sha256": "89e8f2cbec91af6bf7f994c4e15fc2c0214e7c31944273ecbf3ca31d40d790df"
+  },
+  "producer": {
+    "product": "GliderScore",
+    "dbVersion": "6.78",
+    "source": "DBParams table of the export"
+  },
+  "exportedBy": "pete",
+  "exportDate": "2026-08-26T11:52:24+12:00",
+  "extraction": {
+    "tool": "tests/GliderscoreFixtures/extract/extract.py",
+    "accessParser": "0.0.6",
+    "python": "3.10.12",
+    "extracted": "2026-08-26"
+  },
+  "notes": [
+    "Shared extraction of record: tests/GliderscoreFixtures/sources/gliderscore-example-comps-extract/ — one export carries five comps (CompNo 1-5), so one extraction serves all five fixtures and each is split out at curation; this fixture is CompNo 3 only (F3B International, Milang 2010), sliced 2026-11-17.",
+    "Rounds 1-8 only (story Decision 3): the export holds nine rounds, round 9 being a Speed-only round (23 Speed rows) that is not curated; 556 of the comp's 579 rows are carried. Every carried row is Updated='True'.",
+    "Shape: 23 pilots x 8 rounds x 3 tasks. GS TaskNo 1 Duration (groups of 5-6), 2 Distance (groups of 3-4), 3 Speed (one group of 23). All group sizes are within the F3B.1.8 b minimums (5 / 3 / 8).",
+    "Zero cells: Distance of round 6 and every task of rounds 7 and 8 are all zero (Updated='True', no flight scored), so comp 3 flew five full rounds plus Duration and Speed of round 6; those groups have no valid results. Every zero is persisted as GS holds it; a Duration or Distance zero replays as a flown zero and a Speed row with no positive time replays flight-less.",
+    "Re-flight: round 2 Distance group 6 flew again as a whole group (4 rows with ReFlightNo 1, OriginalRoundNo = RoundNo): pilot 13 flew 14 legs both times, pilot 23 zero both times, pilot 47 32 both times, pilot 12 17 legs (531.3) then 26 (812.5); GS has no report for the comp, so the row GS's totals took for pilot 12 is inferred (ladder.py keeps the highest re-flight row, the 26-leg flight). Entitlement is declared in the registry (Decision 5).",
+    "Penalties: Scores.Penalty = 300 on pilot 37's Duration round 4 row and pilot 70's Speed round 4 row.",
+    "Speed has two timekeepers (Spd.spdNumberOfTimekeepers 2): Time1Mins/Time2Mins hold the two timer readings and RawScore GS's averaged result (measured over the 123 rows with both timers positive: 98 are the unrounded mean, 21 the mean rounded to 2 places, 4 match no mean); the replay captures GS's stored raw as the single course time. 61 Speed rows have a zero raw (both timers zero).",
+    "Duration: durLndg 1 (landing in metres, the FAI 15 m table), durFlightPenalty 0; 30 flights exceed 600 s (maximum 613 s, so the 630 s landing forfeit is never reached), scored with GS's symmetric over-target decay and the landing bonus added.",
+    "Scoring knobs as stored: GroupScoreOption 1 (points basis), GroupScoreDecimals 2, RoundOrTruncate 0, DropScoreOption 0, Drop1AtRound 6, Drop2AtRound-Drop5AtRound 99. The persisted normalised cells are NOT all on the stored 2 dp grid: 56 of the cells GS persisted sit in groups on a 1 dp grid, 9 Speed cells show double rounding, 4 cells equal the raw score (un-normalised), and pilot 49's round 3 Duration raw (228) does not follow from its stored time (360); all are ledgered in divergences.json.",
+    "Drop-worst: GS's own thresholds drop one partial per task from six rounds (DropScoreOption 0, Drop1AtRound 6), the F3B.2.8 rule. The fixture's definition declares no drop and its oracle is undropped, for the harness reason in expected-result.json notes. Because only five rounds are fully flown plus Duration and Speed of round 6, the drop would remove only zeros and move no total or place.",
+    "Teams: UseTeams=true with CompPilots.Team populated for all 23 pilots across six teams (1, 2, 3, 6, 7, 8) and NbrForTeamScore=3; CompSeriesNo='1' but the export's CompSeries table has zero rows, so the series link is dead; PrelimCompNo=-1 and MergedComps='' are off. expected-teams.json carries the reconstructed team ladder.",
+    "PII: the pilots are GliderScore's shipped ZZ-prefixed test names; every Pilots contact column is empty.",
+    "Oracle: expected-result.json and expected-teams.json are reconstructed by ladder.py (derivation of record); no GS report or Team Results transcript exists for this comp."
+  ]
+}

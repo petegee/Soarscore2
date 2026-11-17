@@ -62,7 +62,7 @@ Premises to re-verify (kanban rule 8). Counts from a scratch extraction of
   GL07 (comp 92) and F3K NI Round 2 (comp 132); large comps such as 2019 NI
   Series 1 3 heats (comp 33, 14 pilots, 15 rounds) and 2020 June F3K (comp 54,
   already in the corpus).
-- Related: `kanban/in-progress/f3b-nz-parallel-run-fixtures.md` (same master,
+- Related: `kanban/completed/f3b-nz-parallel-run-fixtures.md` (same master,
   same curation route). Adding fixtures needs only the folder and registry
   entry; `corpus.py regen` refreshes the generated files.
 - NZ master data is gitignored and must never be committed.

@@ -171,22 +171,21 @@ Witnessed:
 
 Still open:
 
-- Speed/Distance family rows in an ACTIVE fixture (they exist only for
-  skip-listed f3b-international; the replay reads `familyRows.Spd` and a
-  multi-task fixture needs only a fixture folder and a registry entry);
 - Divergence D6 proper (factory-default drop thresholds, GS default 12 vs
   official 6) — every crossed threshold so far is custom (8; 5/9; 6/12), and
   the NZ master confirms this unwitnessable from that source: Drop-config
   columns are unset on ALL 168 Comps rows of NZContests.mdb;
-- More than one timekeeper — absent DB-wide on the NZ master; every Dur row
-  carried by the corpus sets durNumberOfTimekeepers=1;
+- More than one Duration timekeeper — absent DB-wide on the NZ master; every
+  Dur row carried by the corpus sets durNumberOfTimekeepers=1 (f3b-international's
+  Speed has two timekeepers, captured as GliderScore's averaged raw);
 - F5L/F5B families — still absent entirely (the NZ growth added F5J/F3K only);
 - Merged/prelim comp (fly-off selected within one comp) — PrelimCompNo=-1 and
   MergedComps empty throughout, NZ fixtures included;
 - Second Nbr=3 team-standings witness — a second ACTIVE comp meeting the
   ladder grain's overlap condition (UseTeams=true, NbrForTeamScore=3, AND
-  populated teams — met today by f3j-international alone; f3b-international
-  meets all three but sits behind its multi-task-round skip); hunt recorded,
+  populated teams — met by f3j-international (parity ladder and parallel run)
+  and f3b-international (parallel-run teams grain only: its persisted stale
+  cells ripple into team totals, which a parity ledger cannot hold)); hunt recorded,
   acquisition pending — webmine permission gate unticked, nothing actionable
   offline (NZ master Team='0' on all 168 comps);
 - `OmitFromTeamScore=true` witness — a protection-only member excluded from

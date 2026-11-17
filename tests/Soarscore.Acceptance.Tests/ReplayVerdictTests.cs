@@ -38,6 +38,87 @@ public sealed class ReplayVerdictTests
     }
 
     [Fact]
+    public void A_warning_count_that_differs_from_its_pin_fails_naming_the_slug_and_mode()
+    {
+        var mode = new CorpusManifestMode(
+            "parallel-run", "seed", 1, new Dictionary<string, string>(), WarningCount: 32);
+
+        var assertion = () => ReplayVerdict.AssertWarningCount(mode.DisplayName(Slug), 33, mode);
+
+        assertion.Should().Throw<Exception>().Which.Message.Should()
+            .Contain("synthetic-fixture / parallel-run / seed").And.Contain("holds 33").And.Contain("pins 32");
+    }
+
+    [Fact]
+    public void A_warning_count_equal_to_its_pin_passes()
+    {
+        var mode = new CorpusManifestMode(
+            "parallel-run", "seed", 1, new Dictionary<string, string>(), WarningCount: 32);
+
+        ReplayVerdict.AssertWarningCount(mode.DisplayName(Slug), 32, mode);
+    }
+
+    [Fact]
+    public void A_mode_with_no_warning_pin_asserts_nothing_about_warnings()
+    {
+        var mode = new CorpusManifestMode("parity", null, 0, new Dictionary<string, string>());
+
+        ReplayVerdict.AssertWarningCount(mode.DisplayName(Slug), 5, mode);
+    }
+
+    [Fact]
+    public void A_penalty_row_on_a_mapped_task_records_the_mapped_infraction_else_the_harness_default()
+    {
+        var map = new Dictionary<int, string> { [1] = "safetyAreaObjectContact", [3] = "safetyPlaneCrossing" };
+
+        ReplayDriver.PenaltyInfractionFor(map, 1).Should().Be("safetyAreaObjectContact");
+        ReplayDriver.PenaltyInfractionFor(map, 3).Should().Be("safetyPlaneCrossing");
+        ReplayDriver.PenaltyInfractionFor(map, 2).Should().Be(ReplayDriver.CompetitionPenaltyInfractionType);
+    }
+
+    [Fact]
+    public void A_mapped_infraction_the_seed_does_not_declare_is_reported_by_name()
+    {
+        var map = new Dictionary<int, string> { [1] = "safetyAreaObjectContact", [3] = "ghostInfraction" };
+        var declared = new HashSet<string>(["safetyAreaObjectContact"], StringComparer.Ordinal);
+
+        ReplayDriver.UndeclaredPenaltyInfractions([PenaltyRow(1), PenaltyRow(3), PenaltyRow(2)], map, declared)
+            .Should().Equal("competitionPenalty", "ghostInfraction");
+        ReplayDriver.UndeclaredPenaltyInfractions([PenaltyRow(1)], map, declared).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_ranking_ledger_entry_may_pin_a_null_side_but_a_cell_entry_may_not()
+    {
+        var tieLine = new DivergenceEntry("ranking", null, null, JsonSerializer.SerializeToElement(68), "A1: reason", Ours: null, Expected: 12m);
+        var cell = new DivergenceEntry("normalised", 1, 1, JsonSerializer.SerializeToElement(68), "A1: reason", Ours: null, Expected: 12m, Task: 1);
+
+        tieLine.RequirePins();
+        var assertion = () => cell.RequirePins();
+
+        assertion.Should().Throw<InvalidOperationException>().Which.Message.Should().Contain("pins no values");
+    }
+
+    [Fact]
+    public void A_ranking_ledger_entry_pinning_null_on_both_sides_is_rejected()
+    {
+        var bothNull = new DivergenceEntry("ranking", null, null, JsonSerializer.SerializeToElement(68), "A1: reason", Ours: null, Expected: null);
+
+        var assertion = () => bothNull.RequirePins();
+
+        assertion.Should().Throw<InvalidOperationException>().Which.Message.Should().Contain("pins no values");
+    }
+
+    [Fact]
+    public void An_A1_reason_is_a_valid_ledger_citation()
+    {
+        var corpus = ReplayVerdict.IsCitation("A1: GS persisted a stale cell");
+
+        corpus.Should().BeTrue();
+        ReplayVerdict.IsCitation("a reason that cites nothing").Should().BeFalse();
+    }
+
+    [Fact]
     public void An_expected_placings_split_the_run_did_not_witness_fails_naming_the_slug_and_grain()
     {
         var mode = PairMode(new Dictionary<string, string> { ["ranking"] = "split" });
@@ -99,6 +180,9 @@ public sealed class ReplayVerdictTests
             Directory.Delete(corpus, recursive: true);
         }
     }
+
+    private static ScoresRow PenaltyRow(int taskNo) => new(
+        taskNo, 1, 1, 0, 7, 1, 0m, 0m, 0m, 0m, 0m, 0m, 0m, 300, 1);
 
     private static CorpusManifestMode PairMode(IReadOnlyDictionary<string, string> expect) =>
         new("parallel-run", "seed", 1, expect);

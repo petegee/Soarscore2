@@ -155,17 +155,53 @@ regen`.
   pilot 88 zero-only unranked (registered, never flew), excludes R7-R10 from
   comparison (35 cells compared of 55 intact), and the ranking grain enforces
   bidirectional population equality.
-- f3b-international — skipped — multi-task-per-round (Duration+Speed+Distance)
-  hits unsupportedRoundComposition; NO fixture directory was curated — it
-  remains available only in the shared extraction of record
-  sources/gliderscore-example-comps-extract/, which also makes it the export's
-  only Speed/Distance family-row witness (Spd/Dis populated for this comp
-  alone), so the class-family data exists if multi-task rounds ever land; shape
-  verified there: 23 pilots × 9 rounds × 3 tasks/round, 579 score rows (rounds
-  1–8 fly all three tasks, round 9 is speed-only), grouped per task — duration
-  in 4 groups, distance in 6 small groups, speed as one all-pilot group;
-  UseTeams=true + dead series '1' flagged honestly, moot under this
-  unconditional concept-gap skip.
+- f3b-international — active — F3B (three tasks per round: Duration + Distance +
+  Speed) — exercises the corpus's FIRST multi-task fixture and the first
+  Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a
+  Speed-only round, is not curated) × 3 tasks = 556 rows; Duration in groups of
+  5–6 with 30 over-target decay flights (maximum 613 s) and landing in metres
+  (scheme 1), Distance in groups of 3–4 (integer legs), Speed one all-pilot
+  group with two timekeepers (GS's averaged raw captured as the single course
+  time) and 61 rows with no positive time replayed flight-less (never flown
+  zeros, INV-6); the whole of round 2 Distance group 6 flew again (4 re-flight
+  rows, all four pilots declared entitled — the repeat is the official score,
+  F3B.1.5 e); two 300-point penalties (pilot 37 Duration, pilot 70 Speed); six
+  populated teams with NbrForTeamScore 3 (expected-teams.json). GS's persisted
+  normalised cells are NOT internally consistent: 56 cells sit in groups
+  persisted on a 1 dp grid although the stored GroupScoreDecimals is 2, 9 Speed
+  cells show double rounding, 4 cells equal the raw score (un-normalised) and
+  pilot 49's round 3 raw does not follow from its stored time, so the parity
+  ledger holds 123 numeric entries citing A1 (raw 1, normalised 70, total 20,
+  pre-drop 20, place lines 12) and parity claims no team grain. GS's stored
+  Drop1AtRound is 6 (the F3B.2.8 per-task drop, arithmetic story D6) but the
+  oracle holds the undropped sum because the harness cannot yet name per-task
+  discards (comp 3 flew five full rounds plus Duration and Speed of round 6, so
+  a drop would remove only zeros); reconstructed-ladder oracle.
+- f3b-nz-series-2 — active — F3B (NZ club event, GliderScore class F3B) —
+  exercises the corpus's first undersized-group witness under SHOULD-level
+  minimums: 10 pilots × 4 rounds × 3 tasks = 120 rows with Duration in groups of
+  3–4 (all 12 below the F3B.1.8 b minimum of 5), Distance in five pairs per
+  round (all 20 below 3) and Speed one group of 10 (at least 8); every
+  undersized group is drawn with a recorded PhaseDrawn warning and none refused
+  (32 warnings pinned); landing is NZ scheme 12 'F3B Enter Points' tape readings
+  (70–100); 2 over-target decay flights; pilot 136's Duration rounds 1–3 and
+  Speed rounds 1–4 are placeholder rows replayed as unflown; no re-flight,
+  penalty, drop or team (every pilot is on team 0); GS's stored scoring knobs
+  are null, effective 2 dp half-up points-basis normalisation;
+  reconstructed-ladder oracle; parity exact.
+- f3b-nz-ni-series-3 — active — F3B (NZ club event, GliderScore class F3B) —
+  exercises the corpus's first multi-task make-up and retired-pilot witnesses:
+  12 pilots × 4 rounds × 3 tasks = 132 rows; pilot 90's round 1 Duration flight
+  was flown in round 2 group 2 (OriginalRoundNo 1; round 1 Duration has 11
+  pilots and a prescription-only slot, the make-up counts for round 1); pilots
+  100 and 136 are Retired after round 2 (no rows in rounds 3–4; 12 flight-less
+  slots, one per task per round per pilot, ledgered as synthetic slots); sparse
+  Distance group numbers (1,3,5,6,7,8 / 1–6 / 3–7 / 3,6,7,8,9); Duration groups
+  of 3–5 and Distance pairs under SHOULD-level minimums (30 warnings pinned with
+  the synthetic slots in the draw), Speed 12/12/10/10; landing is scheme 12 tape
+  readings (50–100 incl. 91–98); 3 over-target decay flights; pilot 136's round
+  1–2 Duration and Speed rows are placeholders; no re-flight, penalty, drop or
+  team; reconstructed-ladder oracle.
 <!-- corpus-generated:end:competitions -->
 
 ## Complete-result oracle coverage (GS 02, 2026-10-01)
@@ -231,9 +267,11 @@ no fixture's coverage changed, only where each cell is owned:
 | f5j-nz-south-island | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 208 | 208 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 6 entries/104 cells (scored window R1–R11) |
 | f3k-june-2020 | reconstructed-ladder (reconstructed) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw) | 0 (round, proven empty) | 0 | parity only |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
-| f3b-international | none (skipped) | — | n/a (no directory) | n/a | n/a | n/a | n/a | skipped |
+| f3b-international | reconstructed-ladder (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (round, proven empty) | pilot 37:−300.0, pilot 70:−300.0 | 20-f3b: ledger 11 entries/342 cells |
+| f3b-nz-series-2 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (round, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
+| f3b-nz-ni-series-3 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (round, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 12 competitions (11 active, 1 skipped); 2807 archive rows; 2787 compared cells; 20 excluded-round cells uncompared; 29 ledgered divergence entries; 5 seed-witness pairs (5 ledgers landed, 571 structured witness cells); oracles 4 external / 7 reconstructed; team ladders 1.
+Corpus: 14 competitions (14 active, 0 skipped); 3615 archive rows; 3595 compared cells; 20 excluded-round cells uncompared; 176 ledgered divergence entries; 8 seed-witness pairs (8 ledgers landed, 1085 structured witness cells); oracles 4 external / 10 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and
@@ -326,22 +364,21 @@ Witnessed:
 
 Still open:
 
-- Speed/Distance family rows in an ACTIVE fixture (they exist only for
-  skip-listed f3b-international; the replay reads `familyRows.Spd` and a
-  multi-task fixture needs only a fixture folder and a registry entry);
 - Divergence D6 proper (factory-default drop thresholds, GS default 12 vs
   official 6) — every crossed threshold so far is custom (8; 5/9; 6/12), and
   the NZ master confirms this unwitnessable from that source: Drop-config
   columns are unset on ALL 168 Comps rows of NZContests.mdb;
-- More than one timekeeper — absent DB-wide on the NZ master; every Dur row
-  carried by the corpus sets durNumberOfTimekeepers=1;
+- More than one Duration timekeeper — absent DB-wide on the NZ master; every
+  Dur row carried by the corpus sets durNumberOfTimekeepers=1 (f3b-international's
+  Speed has two timekeepers, captured as GliderScore's averaged raw);
 - F5L/F5B families — still absent entirely (the NZ growth added F5J/F3K only);
 - Merged/prelim comp (fly-off selected within one comp) — PrelimCompNo=-1 and
   MergedComps empty throughout, NZ fixtures included;
 - Second Nbr=3 team-standings witness — a second ACTIVE comp meeting the
   ladder grain's overlap condition (UseTeams=true, NbrForTeamScore=3, AND
-  populated teams — met today by f3j-international alone; f3b-international
-  meets all three but sits behind its multi-task-round skip); hunt recorded,
+  populated teams — met by f3j-international (parity ladder and parallel run)
+  and f3b-international (parallel-run teams grain only: its persisted stale
+  cells ripple into team totals, which a parity ledger cannot hold)); hunt recorded,
   acquisition pending — webmine permission gate unticked, nothing actionable
   offline (NZ master Team='0' on all 168 comps);
 - `OmitFromTeamScore=true` witness — a protection-only member excluded from
