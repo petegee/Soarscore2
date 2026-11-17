@@ -150,18 +150,34 @@ public sealed record ParallelRunExcludedCell(
     int Round,
     int Group,
     JsonElement? PilotNo,
-    string Reason)
+    string Reason,
+    int? Task = null)
 {
-    /// <summary>True when this cell declares the given oracle cell's (round,
-    /// group, pilot): round and group equal, and the declared pilot is "*" or
-    /// the cell's pilot number. A cell with no pilot declaration covers
-    /// nothing — it matches no key and the comparator's provenance check
-    /// breaks loudly (a typo, not a silent shrink).</summary>
-    public bool Covers(int roundNo, int groupNo, long pilotNo) =>
-        Round == roundNo && Group == groupNo
+    /// <summary>True when this cell declares the given oracle cell's (task,
+    /// round, group, pilot): round and group equal, the declared task (if any)
+    /// equal, and the declared pilot is "*" or the cell's pilot number. A
+    /// task-less cell covers every task (single-task ledgers). A cell with no
+    /// pilot declaration covers nothing — it matches no key and the
+    /// comparator's provenance check breaks loudly (a typo, not a silent
+    /// shrink).</summary>
+    public bool Covers(int taskNo, int roundNo, int groupNo, long pilotNo) =>
+        (Task is null || Task == taskNo)
+        && Round == roundNo && Group == groupNo
         && PilotNo is { } pilot && (
             pilot.ValueKind == JsonValueKind.Number && pilot.TryGetInt64(out var n) && n == pilotNo
             || pilot.ValueKind == JsonValueKind.String && pilot.GetString() == "*");
+
+    /// <summary>Refuses a task-less excluded cell in a multi-task fixture: it
+    /// would silently exclude the same cell of every task.</summary>
+    public void RequireTask(string slug, bool multiTask)
+    {
+        if (multiTask && Task is null)
+        {
+            throw new InvalidOperationException(
+                $"Fixture '{slug}' flies several tasks per round, but the excluded oracle cell "
+                + $"r{Round}/g{Group} p{PilotToken()} names no task — name it (field task).");
+        }
+    }
 
     /// <summary>The pilot token as written ("13" or "*"), for provenance break lines.</summary>
     public string PilotToken()
@@ -191,7 +207,22 @@ public sealed record ParallelRunExpectedCell(
     int Group,
     long PilotNo,
     decimal? Gs,
-    decimal? Seed);
+    decimal? Seed,
+    int? Task = null,
+    int ReFlight = 0)
+{
+    /// <summary>
+    /// True when the cell's task and re-flight number match the mismatch's. A
+    /// task-less cell covers any task (single-task ledgers); a cell that names
+    /// a task covers that task's cells at its own re-flight number only.
+    /// </summary>
+    public bool CoversTask(GrainMismatch mismatch)
+    {
+        ArgumentNullException.ThrowIfNull(mismatch);
+
+        return Task is null || Task == mismatch.TaskNo && ReFlight == mismatch.ReFlightNo;
+    }
+}
 
 /// <summary>
 /// gs_03_exact-divergence-contracts.md — one declared difference the run no
@@ -235,7 +266,8 @@ public sealed record ParallelRunDifferenceEntry(
     string Difference,
     string Citation,
     string? Disposition = null,
-    IReadOnlyList<ParallelRunExpectedCell>? Cells = null)
+    IReadOnlyList<ParallelRunExpectedCell>? Cells = null,
+    int? Task = null)
 {
     /// <summary>True for a permanent-by-design entry (never fails strict mode);
     /// throws on any token other than pending/permanent — a typo must not
@@ -270,7 +302,9 @@ public sealed record ParallelRunDifferenceEntry(
             && (Cells ?? []).Any(cell =>
                 (Round is null || Round == cell.Round)
                 && (Group is null || Group == cell.Group)
+                && (Task is null || Task == cell.Task)
                 && PilotCovers(cell.PilotNo)
+                && cell.CoversTask(mismatch)
                 && cell.Round == mismatch.RoundNo
                 && cell.Group == mismatch.GroupNo
                 && cell.PilotNo == mismatch.PilotNo
@@ -293,7 +327,7 @@ public sealed record ParallelRunDifferenceEntry(
     /// <see cref="InvalidOperationException"/> — an authoring bug fails
     /// loudly in every mode, never as a quiet mismatch.
     /// </summary>
-    public void ValidateCells()
+    public void ValidateCells(string slug = "", bool multiTask = false)
     {
         // Touch the disposition first: an unknown token must fail even on an
         // otherwise well-formed entry.
@@ -309,8 +343,16 @@ public sealed record ParallelRunDifferenceEntry(
 
         foreach (var cell in Cells)
         {
+            if (multiTask && cell.Task is null && DivergenceEntry.IsCellGrain(Grain))
+            {
+                throw new InvalidOperationException(
+                    $"Fixture '{slug}' flies several tasks per round, but a parallel-run ledger cell "
+                    + $"({Grain} r{cell.Round}/g{cell.Group} p{cell.PilotNo}) names no task — name it (field task).");
+            }
+
             if (Round is not null && Round != cell.Round
                 || Group is not null && Group != cell.Group
+                || Task is not null && Task != cell.Task
                 || !PilotCovers(cell.PilotNo))
             {
                 throw new InvalidOperationException(

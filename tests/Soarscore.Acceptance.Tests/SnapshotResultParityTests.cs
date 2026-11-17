@@ -251,10 +251,9 @@ public sealed class SnapshotResultParityTests
         return new ReplayOutcome(
             CompetitionId: new CompetitionId(Guid.CreateVersion7()),
             PhaseOrdinal: 0,
-            TaskCodeByRoundNo: new Dictionary<int, string>(),
-            RoundOrdinalByRoundNo: new Dictionary<int, int>(),
-            GroupIdByRoundAndGroup: new Dictionary<(int RoundNo, int GroupNo), GroupId>(),
-            EntryIdBySlot: new Dictionary<(int RoundNo, int GroupNo, long PilotNo), EntryId>(),
+            TaskRounds: [],
+            GroupIdByGroup: new Dictionary<ReplayGroupKey, GroupId>(),
+            EntryIdBySlot: new Dictionary<ReplaySlotKey, EntryId>(),
             CompetitorByPilotNo: byPilot,
             CommandsIssued: 0);
     }

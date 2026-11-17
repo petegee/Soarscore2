@@ -211,6 +211,11 @@
                         "pilotNo": {
                           "type": "integer"
                         },
+                        "taskNo": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "GliderScore TaskNo of the slot's task-round. Required when the fixture flies more than one task per round; the harness refuses a slot without it there."
+                        },
                         "basisRef": {
                           "type": "string"
                         }
@@ -240,10 +245,55 @@
                         "pilotNo": {
                           "type": "integer"
                         },
+                        "taskNo": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "GliderScore TaskNo of the slot's task-round. Required when the fixture flies more than one task per round; the harness refuses a slot without it there."
+                        },
                         "basisRef": {
                           "type": "string"
                         }
                       }
+                    }
+                  }
+                }
+              },
+              "sameRoundReflights": {
+                "type": "array",
+                "description": "Whole-group re-flights flown in the same task-round (a scores-raw row with ReFlightNo 1 and OriginalRoundNo equal to RoundNo). Required for every such group: GliderScore's rows say who re-flew, not who was entitled, so entitlement is declared here and never inferred.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "taskNo",
+                    "roundNo",
+                    "groupNo",
+                    "entitledPilotNos",
+                    "basisRef"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "taskNo": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "roundNo": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "groupNo": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "entitledPilotNos": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "uniqueItems": true,
+                      "description": "Pilots of the re-flight group entitled to it; the others in the group are fillers. May be empty."
+                    },
+                    "basisRef": {
+                      "type": "string"
                     }
                   }
                 }

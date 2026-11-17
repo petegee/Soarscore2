@@ -62,7 +62,10 @@ Checked in order; first failure ⇒ character `not-expressible`, status
 - **G1 task catalogue** — every task code in the fixture's per-round schedule
   is in the seed's catalogue (F3K/F5K family); failure refuses with
   `prescribeDraw.taskNotInCatalogue`.
-- **G2 round composition** — single task per round; multi-task refuses with
+- **G2 round composition** — the seed's phase flies as many tasks per round as
+  the fixture's distinct GliderScore TaskNo values (one for a single-task
+  fixture, three for F3B, in ascending TaskNo = definition order); a catalogue
+  phase that chooses several tasks per round refuses with
   `unsupportedRoundComposition`.
 - **G3 metric observability** — every seed-declared metric is either captured
   by the fixture's capture map or `whenNotRecorded`-declared by the seed

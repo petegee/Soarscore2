@@ -117,7 +117,9 @@ public sealed record GrainMismatch(
     int GroupNo,
     decimal? Ours,
     decimal? Expected,
-    string Detail)
+    string Detail,
+    int? TaskNo = null,
+    int ReFlightNo = 0)
 {
     public string Delta =>
         Ours is { } ours && Expected is { } expected ? (ours - expected).ToString(CultureInfo.InvariantCulture) : "n/a";
@@ -189,7 +191,10 @@ public sealed record ComparisonReport(
     // unsupported-comparison entry whose declared method now runs (or never
     // applied). Unlike unwitnessed entries these never witness a computed
     // mismatch by design, so they fail here instead. Defaulted like above.
-    IReadOnlyList<string>? LedgerScopeBreaks = null)
+    IReadOnlyList<string>? LedgerScopeBreaks = null,
+    // The fixture flies more than one GliderScore task: the failure table
+    // then carries task and re-flight columns.
+    bool IsMultiTask = false)
 {
     private readonly IReadOnlyList<DivergenceEntry> unwitnessedLedgerEntries =
         UnwitnessedLedgerEntries ?? [];
@@ -227,22 +232,34 @@ public sealed record ComparisonReport(
     {
         var all = RawMismatches.Concat(NormalisedMismatches).Concat(RankingMismatches).ToList();
 
+        // A multi-task fixture names each cell's GliderScore task and re-flight
+        // number, so two scores of one (round, group, pilot) stay apart.
+        var named = IsMultiTask;
+
         var lines = new List<string>
         {
             $"GliderScore replay comparison failed — {all.Count} unledgered mismatch(es):",
-            "grain       | round | group | pilot | ours     | expected | delta",
-            "------------|-------|-------|-------|----------|----------|------",
+            named
+                ? "grain       | round | group | pilot | ours     | expected | delta    | task | refl"
+                : "grain       | round | group | pilot | ours     | expected | delta",
+            named
+                ? "------------|-------|-------|-------|----------|----------|----------|------|-----"
+                : "------------|-------|-------|-------|----------|----------|------",
         };
 
         lines.AddRange(all
-            .OrderBy(m => m.Grain).ThenBy(m => m.RoundNo).ThenBy(m => m.GroupNo).ThenBy(m => m.PilotNo)
+            .OrderBy(m => m.Grain).ThenBy(m => m.TaskNo).ThenBy(m => m.RoundNo).ThenBy(m => m.GroupNo)
+            .ThenBy(m => m.ReFlightNo).ThenBy(m => m.PilotNo)
             .Select(m => string.Format(
                 CultureInfo.InvariantCulture,
-                "{0,-11} | {1,5} | {2,5} | {3,5} | {4,-8} | {5,-8} | {6}",
+                named ? "{0,-11} | {1,5} | {2,5} | {3,5} | {4,-8} | {5,-8} | {6,-8} | {7,4} | {8,4}"
+                      : "{0,-11} | {1,5} | {2,5} | {3,5} | {4,-8} | {5,-8} | {6}",
                 m.Grain, m.RoundNo, m.GroupNo, m.PilotNo,
                 m.Ours?.ToString(CultureInfo.InvariantCulture) ?? "(none)",
                 m.Expected?.ToString(CultureInfo.InvariantCulture) ?? "(none)",
-                m.Delta)));
+                m.Delta,
+                m.TaskNo?.ToString(CultureInfo.InvariantCulture) ?? "-",
+                m.ReFlightNo)));
 
         // WI-9 — the team grain's deviations are prose-shaped (a contributor
         // set, a tie-break value), so they ride the same report under the
@@ -307,15 +324,6 @@ public static class Comparator
         ArgumentNullException.ThrowIfNull(eventStore);
         ArgumentNullException.ThrowIfNull(client);
 
-        // Single-task scope guard (story scope guard v1): the oracle key embeds
-        // GS's TaskNo, so the fixture must carry exactly one.
-        var taskNos = fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().ToList();
-        if (taskNos.Count != 1)
-        {
-            throw new NotSupportedException(
-                $"Fixture '{fixture.Slug}': expected exactly one GS TaskNo, found [{string.Join(", ", taskNos)}].");
-        }
-
         var competition = await LoadCompetitionAsync(eventStore, outcome);
         var entries = await LoadEntriesAsync(eventStore, outcome);
 
@@ -336,9 +344,10 @@ public static class Comparator
         // composes the ScoreNormalised contribution onto the fetched
         // preNormalisationScore (D1).
         await CompareRawGrainViaHttpAsync(
-            fixture, outcome, competition, entries, client, taskNos[0], comparedRaw, rawMismatches);
+            fixture, outcome, competition, entries, client, comparedRaw, rawMismatches);
         await CompareNormalisedGrainAsync(
-            fixture, outcome, client, entries, taskNos[0], comparedNormalised, normalisedMismatches, cellsByCompetitor);
+            fixture, outcome, client, entries, competition.AdoptedRules.Definition, comparedNormalised,
+            normalisedMismatches, cellsByCompetitor);
 
         // One fetch serves both the ranking grain and the conservation check.
         var finalScores = await GetAsync<CompetitionScoreView>(
@@ -459,6 +468,7 @@ public static class Comparator
             _ = entry.Permanent;
             _ = entry.KindNormalized;
             entry.RequirePins();
+            entry.RequireTask(fixture.Slug, fixture.IsMultiTask);
         }
 
         // gs-ledger-modes.md WI-2 — the witnessing arm, widened by gs_03 to
@@ -491,7 +501,8 @@ public static class Comparator
             TeamsCompared: teamsCompared,
             LadderStandingsCompared: ladderStandingsCompared,
             UnwitnessedLedgerEntries: unwitnessed,
-            LedgerScopeBreaks: scopeBreaks);
+            LedgerScopeBreaks: scopeBreaks,
+            IsMultiTask: fixture.IsMultiTask);
     }
 
     /// <summary>
@@ -525,6 +536,7 @@ public static class Comparator
         entry.Grain.Equals(mismatch.Grain, StringComparison.OrdinalIgnoreCase)
         && (entry.Round is null || entry.Round == mismatch.RoundNo)
         && (entry.Group is null || entry.Group == mismatch.GroupNo)
+        && entry.CoversTask(mismatch)
         && (entry.PilotNo is null || entry.Covers(mismatch.PilotNo));
 
     /// <summary>gs_03 — true for the coverage-gap shape EnsureOracleCoverage
@@ -617,31 +629,31 @@ public static class Comparator
         Competition competition,
         IReadOnlyDictionary<EntryId, Entry> entries,
         HttpClient client,
-        int taskNo,
         HashSet<string> compared,
         List<GrainMismatch> mismatches)
     {
         var classDef = competition.AdoptedRules.Definition;
-        var groupByGroupId = outcome.GroupIdByRoundAndGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
+        var groupByGroupId = outcome.GroupIdByGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
 
-        // D3 — the task resolves PER ROUND (WI-4 of the prior story: f3k
-        // prescribes a different task each round); cache per round number.
-        var resolvedTaskByRoundNo = new Dictionary<int, ResolvedTask>();
+        // The task resolves PER TASK-ROUND (f3k prescribes a different
+        // task each round; F3B flies three a round); cache per (task, round).
+        var resolvedTaskByTaskRound = new Dictionary<(int TaskNo, int RoundNo), ResolvedTask>();
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
+        foreach (var taskRound in outcome.TaskRounds)
         {
+            var roundNo = taskRound.RoundNo;
             var taskDef = classDef.Phases[outcome.PhaseOrdinal]
-                .Tasks.Single(t => t.Code == outcome.TaskCodeByRoundNo[roundNo]);
+                .Tasks.Single(t => t.Code == taskRound.TaskCode);
 
             // Round-scoped bindings win per per-round-parameter-bindings-plan.md;
             // the same flattening ScoreTaskRoundHandler performs over HTTP.
             var bindings = ScoringService.FlattenParameterBindings(
                 competition.ParameterBindings, outcome.PhaseOrdinal,
-                outcome.RoundOrdinalByRoundNo[roundNo]);
+                taskRound.RoundOrdinal);
 
             var resolvedTask = ParameterResolver.ResolveTask(taskDef, bindings, classDef.Parameters);
-            resolvedTaskByRoundNo[roundNo] = resolvedTask;
+            resolvedTaskByTaskRound[(taskRound.TaskNo, roundNo)] = resolvedTask;
 
             // D2.3 — target-clamp guard (http-grain-one-metric-bridge.md#WI-1):
             // the engine evaluates ScoreNormalised over metrics AFTER
@@ -661,22 +673,23 @@ public static class Comparator
                 client,
                 $"/task-round-result?competitionRef={outcome.CompetitionId.Value}"
                 + $"&phaseOrdinal={outcome.PhaseOrdinal}"
-                + $"&roundOrdinal={outcome.RoundOrdinalByRoundNo[roundNo]}"
-                + "&taskRoundOrdinal=1");
+                + $"&roundOrdinal={taskRound.RoundOrdinal}"
+                + $"&taskRoundOrdinal={taskRound.TaskRoundOrdinal}");
 
             foreach (var view in views)
             {
-                var (roundOfView, groupNo) = groupByGroupId[view.GroupRef];
+                var group = groupByGroupId[view.GroupRef];
+                var (taskNo, roundOfView, groupNo, reFlightNo) = (group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo);
 
                 foreach (var result in view.Results)
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
-                    RecordCell("raw", pilotNo, roundOfView, groupNo, taskNo, compared, mismatches);
+                    RecordCell("raw", pilotNo, roundOfView, groupNo, taskNo, reFlightNo, compared, mismatches);
 
-                    // D1 — the slot's entry, keyed by the hosting (round, group, pilot).
-                    var entry = entries[outcome.EntryIdBySlot[(roundOfView, groupNo, pilotNo)]];
+                    // The slot's entry, keyed by the hosting (task, round, group, re-flight, pilot).
+                    var entry = entries[outcome.EntryIdBySlot[new ReplaySlotKey(taskNo, roundOfView, groupNo, reFlightNo, pilotNo)]];
 
-                    // D1 — composed = fetched preNormalisationScore + the
+                    // Composed = fetched preNormalisationScore + the
                     // ScoreNormalised contribution, gated on the row state ONLY
                     // (trap 1: the row state is the only gate; NoResult
                     // contributes 0 even with flights on the entry).
@@ -684,7 +697,7 @@ public static class Comparator
 
                     if (result.State == TaskResultState.Valid)
                     {
-                        var roundResolvedTask = resolvedTaskByRoundNo[roundOfView];
+                        var roundResolvedTask = resolvedTaskByTaskRound[(taskNo, roundOfView)];
 
                         // D2.2 — contradiction guard: Valid with a flight-less
                         // entry is impossible under FlightSelector.
@@ -739,7 +752,8 @@ public static class Comparator
 
                     AddIfDifferent(
                         mismatches, "raw", pilotNo, roundOfView, groupNo, composed,
-                        OracleCell(fixture, taskNo, roundOfView, groupNo, pilotNo)?.RawScore);
+                        OracleCell(fixture, taskNo, roundOfView, groupNo, reFlightNo, pilotNo)?.RawScore,
+                        taskNo, reFlightNo);
                 }
             }
         }
@@ -820,26 +834,29 @@ public static class Comparator
         ReplayOutcome outcome,
         HttpClient client,
         IReadOnlyDictionary<EntryId, Entry> entries,
-        int taskNo,
+        ClassDefinition classDef,
         HashSet<string> compared,
         List<GrainMismatch> mismatches,
         Dictionary<CompetitorId, List<TaskRoundScore>> cellsByCompetitor)
     {
-        var groupByGroupId = outcome.GroupIdByRoundAndGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
+        var groupByGroupId = outcome.GroupIdByGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
+        var roleByCell = new Dictionary<(CompetitorId, int, int), ReflightRole>();
+        var collapsedCells = new HashSet<(CompetitorId, int, int)>();
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
+        foreach (var taskRound in outcome.TaskRounds)
         {
             var views = await GetAsync<IReadOnlyList<GroupScoreView>>(
                 client,
                 $"/task-round-result?competitionRef={outcome.CompetitionId.Value}"
                 + $"&phaseOrdinal={outcome.PhaseOrdinal}"
-                + $"&roundOrdinal={outcome.RoundOrdinalByRoundNo[roundNo]}"
-                + "&taskRoundOrdinal=1");
+                + $"&roundOrdinal={taskRound.RoundOrdinal}"
+                + $"&taskRoundOrdinal={taskRound.TaskRoundOrdinal}");
 
             foreach (var view in views)
             {
-                var (roundOfView, groupNo) = groupByGroupId[view.GroupRef];
+                var group = groupByGroupId[view.GroupRef];
+                var (taskNo, roundOfView, groupNo, reFlightNo) = (group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo);
 
                 // reflight-aggregate-destination.md WI-4 (trap 10): ALL rows
                 // compare, not just Original ones — a make-up row's oracle
@@ -849,11 +866,12 @@ public static class Comparator
                 foreach (var result in view.Results)
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
-                    RecordCell("normalised", pilotNo, roundOfView, groupNo, taskNo, compared, mismatches);
+                    RecordCell("normalised", pilotNo, roundOfView, groupNo, taskNo, reFlightNo, compared, mismatches);
 
                     AddIfDifferent(
                         mismatches, "normalised", pilotNo, roundOfView, groupNo, result.RawScore,
-                        OracleCell(fixture, taskNo, roundOfView, groupNo, pilotNo)?.NormalisedScore);
+                        OracleCell(fixture, taskNo, roundOfView, groupNo, reFlightNo, pilotNo)?.NormalisedScore,
+                        taskNo, reFlightNo);
 
                     // WI-5 — the cell as ScoreCompetition would arrange it,
                     // destination-aware per reflight-aggregate-destination.md
@@ -868,31 +886,90 @@ public static class Comparator
                     // from the HOSTING task-round; a second cell for one
                     // DESTINATION would mean two live entries collapsed into
                     // one slot — fail loudly here rather than let Aggregate's
-                    // FirstOrDefault pick one silently.
-                    var entry = entries[outcome.EntryIdBySlot[(roundOfView, groupNo, pilotNo)]];
+                    // FirstOrDefault pick one silently. An Original and its
+                    // same-round re-flight are the legal pair: they collapse
+                    // per the class's re-flight rule, as the engine does.
+                    var entry = entries[outcome.EntryIdBySlot[new ReplaySlotKey(taskNo, roundOfView, groupNo, reFlightNo, pilotNo)]];
                     var cell = new TaskRoundScore(
-                        outcome.TaskCodeByRoundNo[roundOfView],
-                        entry.CountsForRoundOrdinal ?? outcome.RoundOrdinalByRoundNo[roundOfView],
-                        TaskOrdinal: 1,
+                        taskRound.TaskCode,
+                        entry.CountsForRoundOrdinal ?? taskRound.RoundOrdinal,
+                        TaskOrdinal: taskRound.TaskRoundOrdinal,
                         result.RawScore);
 
-                    if (!cellsByCompetitor.TryGetValue(result.CompetitorRef, out var cells))
-                    {
-                        cellsByCompetitor[result.CompetitorRef] = cells = [];
-                    }
-
-                    if (cells.Exists(c => c.RoundOrdinal == cell.RoundOrdinal && c.TaskOrdinal == cell.TaskOrdinal))
-                    {
-                        throw new InvalidOperationException(
-                            $"Fixture '{fixture.Slug}': pilot {pilotNo} has two normalised cells for destination "
-                            + $"round {cell.RoundOrdinal} (hosting round {roundOfView}) — the destination-aware law "
-                            + "(D6) should have refused or collapsed that shape.");
-                    }
-
-                    cells.Add(cell);
+                    AddArrangedCell(
+                        cellsByCompetitor, roleByCell, collapsedCells, result.CompetitorRef, cell, entry.Role, classDef,
+                        $"Fixture '{fixture.Slug}': pilot {pilotNo} has two normalised cells for destination "
+                        + $"round {cell.RoundOrdinal} (hosting round {roundOfView}) — the destination-aware law "
+                        + "(D6) should have refused or collapsed that shape.");
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Adds one normalised cell to a competitor's arrangement the way
+    /// ScoreCompetition collapses them: a second cell for one (destination
+    /// round, task-round) is legal only as an Original plus one reflight-role
+    /// entry, and then the class's re-flight rule picks the official score
+    /// (Replacement takes the re-flight, BetterOf the better). Any other pair is
+    /// the destination collision the callers refuse.
+    /// </summary>
+    internal static void AddArrangedCell(
+        Dictionary<CompetitorId, List<TaskRoundScore>> cellsByCompetitor,
+        Dictionary<(CompetitorId, int, int), ReflightRole> roleByCell,
+        HashSet<(CompetitorId, int, int)> collapsedCells,
+        CompetitorId competitor,
+        TaskRoundScore cell,
+        ReflightRole role,
+        ClassDefinition classDef,
+        string collisionMessage)
+    {
+        if (!cellsByCompetitor.TryGetValue(competitor, out var cells))
+        {
+            cellsByCompetitor[competitor] = cells = [];
+        }
+
+        var index = cells.FindIndex(c => c.RoundOrdinal == cell.RoundOrdinal && c.TaskOrdinal == cell.TaskOrdinal);
+        var key = (competitor, cell.RoundOrdinal, cell.TaskOrdinal);
+
+        if (index < 0)
+        {
+            cells.Add(cell);
+            roleByCell[key] = role;
+
+            return;
+        }
+
+        var existingRole = roleByCell[key];
+
+        if (collapsedCells.Contains(key))
+        {
+            throw new InvalidOperationException(
+                $"{collisionMessage} The slot already holds an Original and a re-flight collapsed into one score; "
+                + "a further cell for it cannot be arranged.");
+        }
+
+        if (!ReflightSelector.ShapePermits([existingRole, role]))
+        {
+            throw new InvalidOperationException(collisionMessage);
+        }
+
+        var rule = classDef.Phases.SelectMany(p => p.Tasks).First(t => t.Code == cell.TaskCode).Reflight ?? classDef.Reflight;
+        var (original, reflight) = existingRole == ReflightRole.Original
+            ? (cells[index].Score, cell.Score)
+            : (cell.Score, cells[index].Score);
+        var reflightRole = existingRole == ReflightRole.Original ? role : existingRole;
+        var selected = ReflightSelector.Select(
+            [(ReflightRole.Original, original), (reflightRole, reflight)], rule);
+
+        if (selected.IsFailure)
+        {
+            throw new InvalidOperationException(
+                $"{collisionMessage} The class's re-flight rule refused the pair: {selected.Code} {selected.Message}");
+        }
+
+        cells[index] = cells[index] with { Score = selected.Value };
+        collapsedCells.Add(key);
     }
 
     // ------------------------------------------------------------- grain 3
@@ -1299,6 +1376,17 @@ public static class Comparator
         }
 
         var oracle = fixture.ExpectedResult;
+
+        // The oracle names dropped round numbers only: with several tasks a
+        // round number cannot say which task's cell was dropped.
+        if (fixture.IsMultiTask && (oracle.Discards ?? []).FirstOrDefault(d => d.DroppedRounds.Count > 0) is { } nonEmpty)
+        {
+            throw new NotSupportedException(
+                $"Fixture '{fixture.Slug}' flies several tasks per round, but its oracle declares discarded rounds "
+                + $"[{string.Join(", ", nonEmpty.DroppedRounds)}] for pilot {nonEmpty.PilotNo} — a discard needs the task "
+                + "named, which the oracle cannot express yet.");
+        }
+
         var zeroOnly = new HashSet<long>((oracle.UnrankedZeroOnly ?? []).Select(u => u.PilotNo));
         var expectedByPilot = (oracle.Discards ?? []).ToDictionary(d => d.PilotNo);
 
@@ -1490,47 +1578,41 @@ public static class Comparator
             client, $"/competition-result?competitionRef={outcome.CompetitionId.Value}");
 
         var cellsByCompetitor = new Dictionary<CompetitorId, List<TaskRoundScore>>();
-        var groupByGroupId = outcome.GroupIdByRoundAndGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
+        var groupByGroupId = outcome.GroupIdByGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
+        var roleByCell = new Dictionary<(CompetitorId, int, int), ReflightRole>();
+        var collapsedCells = new HashSet<(CompetitorId, int, int)>();
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
+        foreach (var taskRound in outcome.TaskRounds)
         {
             var views = await GetAsync<IReadOnlyList<GroupScoreView>>(
                 client,
                 $"/task-round-result?competitionRef={outcome.CompetitionId.Value}"
                 + $"&phaseOrdinal={outcome.PhaseOrdinal}"
-                + $"&roundOrdinal={outcome.RoundOrdinalByRoundNo[roundNo]}"
-                + "&taskRoundOrdinal=1");
+                + $"&roundOrdinal={taskRound.RoundOrdinal}"
+                + $"&taskRoundOrdinal={taskRound.TaskRoundOrdinal}");
 
             foreach (var view in views)
             {
-                var (roundOfView, groupNo) = groupByGroupId[view.GroupRef];
+                var group = groupByGroupId[view.GroupRef];
 
                 foreach (var result in view.Results)
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
-                    var entry = entries[outcome.EntryIdBySlot[(roundOfView, groupNo, pilotNo)]];
+                    var entry = entries[outcome.EntryIdBySlot[new ReplaySlotKey(
+                        group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo, pilotNo)]];
 
                     var cell = new TaskRoundScore(
-                        outcome.TaskCodeByRoundNo[roundOfView],
-                        entry.CountsForRoundOrdinal ?? outcome.RoundOrdinalByRoundNo[roundOfView],
-                        TaskOrdinal: 1,
+                        taskRound.TaskCode,
+                        entry.CountsForRoundOrdinal ?? taskRound.RoundOrdinal,
+                        TaskOrdinal: taskRound.TaskRoundOrdinal,
                         result.RawScore);
 
-                    if (!cellsByCompetitor.TryGetValue(result.CompetitorRef, out var cells))
-                    {
-                        cellsByCompetitor[result.CompetitorRef] = cells = [];
-                    }
-
-                    if (cells.Exists(c => c.RoundOrdinal == cell.RoundOrdinal && c.TaskOrdinal == cell.TaskOrdinal))
-                    {
-                        throw new InvalidOperationException(
-                            $"Competition {outcome.CompetitionId.Value}: pilot {pilotNo} has two normalised cells for "
-                            + $"destination round {cell.RoundOrdinal} (hosting round {roundOfView}) — the "
-                            + "destination-aware law (D6) should have refused or collapsed that shape.");
-                    }
-
-                    cells.Add(cell);
+                    AddArrangedCell(
+                        cellsByCompetitor, roleByCell, collapsedCells, result.CompetitorRef, cell, entry.Role, competition.AdoptedRules.Definition,
+                        $"Competition {outcome.CompetitionId.Value}: pilot {pilotNo} has two normalised cells for "
+                        + $"destination round {cell.RoundOrdinal} (hosting round {group.RoundNo}) — the "
+                        + "destination-aware law (D6) should have refused or collapsed that shape.");
                 }
             }
         }
@@ -2203,28 +2285,31 @@ public static class Comparator
     // comparison vocabulary across both harness modes.
 
     internal static void RecordCell(
-        string grain, long pilotNo, int roundNo, int groupNo, int taskNo,
+        string grain, long pilotNo, int roundNo, int groupNo, int taskNo, int reFlightNo,
         HashSet<string> compared, List<GrainMismatch> mismatches)
     {
-        if (!compared.Add($"{taskNo}/{roundNo}/{groupNo}/0/{pilotNo}"))
+        if (!compared.Add($"{taskNo}/{roundNo}/{groupNo}/{reFlightNo}/{pilotNo}"))
         {
             mismatches.Add(new GrainMismatch(grain, pilotNo, roundNo, groupNo, null, null,
-                "cell compared twice — duplicate replay slots for one (round, group, pilot)."));
+                "cell compared twice — duplicate replay slots for one (round, group, pilot).",
+                taskNo, reFlightNo));
         }
     }
 
     internal static void AddIfDifferent(
         List<GrainMismatch> mismatches,
-        string grain, long pilotNo, int roundNo, int groupNo, decimal ours, decimal? expected)
+        string grain, long pilotNo, int roundNo, int groupNo, decimal ours, decimal? expected,
+        int? taskNo = null, int reFlightNo = 0)
     {
         if (expected is null)
         {
             mismatches.Add(new GrainMismatch(grain, pilotNo, roundNo, groupNo, ours, null,
-                "no oracle cell for this (round, group, pilot)."));
+                "no oracle cell for this (round, group, pilot).", taskNo, reFlightNo));
         }
         else if (ours != expected.Value)
         {
-            mismatches.Add(new GrainMismatch(grain, pilotNo, roundNo, groupNo, ours, expected, "exact-decimal mismatch."));
+            mismatches.Add(new GrainMismatch(
+                grain, pilotNo, roundNo, groupNo, ours, expected, "exact-decimal mismatch.", taskNo, reFlightNo));
         }
     }
 
@@ -2246,13 +2331,16 @@ public static class Comparator
                     grain, long.Parse(parts[4], CultureInfo.InvariantCulture),
                     int.Parse(parts[1], CultureInfo.InvariantCulture),
                     int.Parse(parts[2], CultureInfo.InvariantCulture), null, null,
-                    $"oracle cell {key} was never compared — replay produced no slot for it."));
+                    $"oracle cell {key} was never compared — replay produced no slot for it.",
+                    int.Parse(parts[0], CultureInfo.InvariantCulture),
+                    int.Parse(parts[3], CultureInfo.InvariantCulture)));
             }
         }
     }
 
-    internal static ExpectedCell? OracleCell(GliderscoreFixture fixture, int taskNo, int roundNo, int groupNo, long pilotNo) =>
-        fixture.ExpectedScores.Scores.GetValueOrDefault($"{taskNo}/{roundNo}/{groupNo}/0/{pilotNo}");
+    internal static ExpectedCell? OracleCell(
+        GliderscoreFixture fixture, int taskNo, int roundNo, int groupNo, int reFlightNo, long pilotNo) =>
+        fixture.ExpectedScores.Scores.GetValueOrDefault($"{taskNo}/{roundNo}/{groupNo}/{reFlightNo}/{pilotNo}");
 
     /// <summary>gs_01 — one oracle key's RoundNo. The keyFormat is
     /// {"TaskNo"}/{"RoundNo"}/{"GroupNo"}/{"ReFlightNo"}/{"PilotNo"}.</summary>
@@ -2285,7 +2373,9 @@ public static class Comparator
                     roundNo, int.Parse(parts[2], CultureInfo.InvariantCulture),
                     null, null,
                     $"cell {key} lies outside the declared scored window R{window.FirstRound}–R{window.LastRound} — "
-                    + "no comparison is claimed for any unrun cell."));
+                    + "no comparison is claimed for any unrun cell.",
+                    int.Parse(parts[0], CultureInfo.InvariantCulture),
+                    int.Parse(parts[3], CultureInfo.InvariantCulture)));
             }
         }
     }

@@ -39,7 +39,7 @@ original times and a mis-average cannot be seen or corrected.
 
 - **Parallel-run fixture.** `kanban/backlog/f3b-nz-parallel-run-fixtures.md` (comp 3,
   `f3b-international`) captures GliderScore's stored Speed raw as a single
-  `courseTime`, per Decision 1 of `kanban/in-progress/gliderscore-multi-task-replay.md`,
+  `courseTime`, per Decision 1 of `kanban/completed/gliderscore-multi-task-replay.md`,
   so the raw matches by construction. That decision exists only because the model
   has one time; this story would supersede it.
   - Of comp 3's 123 two-timer Speed rows, GliderScore's stored raw is the unrounded

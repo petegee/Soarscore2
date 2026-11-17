@@ -87,7 +87,7 @@ identity. Percent stays display-only and deliberately unrecorded everywhere.
 
 ## Standing skip reasons
 
-A competition matching either of these is indexed as `- <slug> — skipped —
+A competition matching this is indexed as `- <slug> — skipped —
 <reason>` and never activated silently:
 
 - §6 concept gaps — series, merged/prelim. Amendment (2026-08-26): a series
@@ -102,8 +102,6 @@ A competition matching either of these is indexed as `- <slug> — skipped —
   oracle); any other Nbr requires a documentary `T1` entry (`grain: "team"`)
   in `divergences.json`. `extract/validate.py` enforces both arms (rule 5);
   the harness guard backstops the Nbr=3 arm at replay time.
-- Multi-task-per-round comps (F3B-style), until multi-task rounds exist — they
-  hit the deferred `unsupportedRoundComposition` draw rejection today.
 
 ## Diversity wanted
 
@@ -174,7 +172,8 @@ Witnessed:
 Still open:
 
 - Speed/Distance family rows in an ACTIVE fixture (they exist only for
-  skip-listed f3b-international);
+  skip-listed f3b-international; the replay reads `familyRows.Spd` and a
+  multi-task fixture needs only a fixture folder and a registry entry);
 - Divergence D6 proper (factory-default drop thresholds, GS default 12 vs
   official 6) — every crossed threshold so far is custom (8; 5/9; 6/12), and
   the NZ master confirms this unwitnessable from that source: Drop-config

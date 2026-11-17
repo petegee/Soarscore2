@@ -45,7 +45,14 @@ public sealed record CompetitionFile(
 /// </summary>
 public sealed record TriageTable(bool? UseTeams, bool? UseTeamProtection, int? NbrForTeamScore);
 
-public sealed record FamilyRowsTable(DurFamilyRow? Dur = null, F3KFamilyRow? F3K = null);
+public sealed record FamilyRowsTable(DurFamilyRow? Dur = null, F3KFamilyRow? F3K = null, SpdFamilyRow? Spd = null);
+
+/// <summary>
+/// The Spd family row (F3B's Speed task): how many timekeepers time one run and
+/// to how many decimals. The replay reads the count to refuse any shape it
+/// does not model; Distance has no capture-relevant family column.
+/// </summary>
+public sealed record SpdFamilyRow(int SpdNumberOfTimekeepers, int SpdDecimalsForTiming);
 
 /// <summary>
 /// The F3K family row — draw/timing state only, no scoring knobs (provenance):
@@ -337,8 +344,43 @@ public sealed record DivergenceEntry(
     string? Kind = null,
     decimal? Ours = null,
     decimal? Expected = null,
-    string? Evidence = null)
+    string? Evidence = null,
+    int? Task = null,
+    int? ReFlight = null)
 {
+    /// <summary>
+    /// True when the entry's task and re-flight number scope contains the
+    /// mismatch's. A task-less entry covers any task (single-task ledgers);
+    /// an entry that names a task covers that task's original cells unless it
+    /// also names a re-flight number.
+    /// </summary>
+    public bool CoversTask(GrainMismatch mismatch)
+    {
+        ArgumentNullException.ThrowIfNull(mismatch);
+
+        return Task is null || Task == mismatch.TaskNo && (ReFlight ?? 0) == mismatch.ReFlightNo;
+    }
+
+    /// <summary>
+    /// Throws when a multi-task fixture's cell-grain entry names no task: two
+    /// tasks can hold the same (round, group, pilot), so the entry could not
+    /// say which score it means.
+    /// </summary>
+    public void RequireTask(string slug, bool multiTask)
+    {
+        if (multiTask && Task is null && IsCellGrain(Grain))
+        {
+            throw new InvalidOperationException(
+                $"Fixture '{slug}' flies several tasks per round, but its ledger entry ({Grain} "
+                + $"r{Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}/g{Group?.ToString(CultureInfo.InvariantCulture) ?? "*"} "
+                + $"p{PilotToken()}) names no task — name it (field task).");
+        }
+    }
+
+    internal static bool IsCellGrain(string grain) =>
+        grain.Equals("raw", StringComparison.OrdinalIgnoreCase)
+        || grain.Equals("normalised", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>True when the entry names this pilot, or "*" for all pilots.</summary>
     public bool Covers(long pilotNo) => PilotNo is { } p && (
         p.ValueKind == JsonValueKind.Number && p.TryGetInt64(out var n) && n == pilotNo
@@ -426,6 +468,7 @@ public sealed record DivergenceEntry(
         return Grain.Equals(mismatch.Grain, StringComparison.OrdinalIgnoreCase)
             && (Round is null || Round == mismatch.RoundNo)
             && (Group is null || Group == mismatch.GroupNo)
+            && CoversTask(mismatch)
             && (PilotNo is null || Covers(mismatch.PilotNo))
             && Ours == mismatch.Ours
             && Expected == mismatch.Expected;
@@ -469,4 +512,8 @@ public sealed record GliderscoreFixture(
     ClassDefinition Definition,
     // grow-corpus-team-parity-fixtures.md WI-1D — the optional GS team-ladder
     // oracle; null when the fixture carries no expected-teams.json.
-    ExpectedTeamsFile? ExpectedTeams = null);
+    ExpectedTeamsFile? ExpectedTeams = null)
+{
+    /// <summary>True when a round flies more than one task (F3B), read from the distinct GliderScore TaskNo values.</summary>
+    public bool IsMultiTask => ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().Skip(1).Any();
+}

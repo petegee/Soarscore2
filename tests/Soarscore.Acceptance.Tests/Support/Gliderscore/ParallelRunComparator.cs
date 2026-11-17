@@ -135,7 +135,8 @@ public sealed record ParallelRunReport(
     int OracleCells,
     int TriagedEntries,
     int TeamStandingsCompared = 0,
-    int OracleTeamStandings = 0)
+    int OracleTeamStandings = 0,
+    bool IsMultiTask = false)
 {
     public bool Exact => Verdict == ParallelRunVerdict.Exact;
 
@@ -165,20 +166,29 @@ public sealed record ParallelRunReport(
                     + "difference set is NOT exactly the triaged set (seed-definition-parallel-run.md WI-2.3: "
                     + "never reclassify by editing the ledger to fit; escalate for human triage).",
             },
-            "grain       | round | group | pilot | seed-run  | GS oracle | delta",
-            "------------|-------|-------|-------|-----------|-----------|------",
+            IsMultiTask
+                ? "grain       | round | group | pilot | seed-run  | GS oracle | delta    | task | refl"
+                : "grain       | round | group | pilot | seed-run  | GS oracle | delta",
+            IsMultiTask
+                ? "------------|-------|-------|-------|-----------|-----------|----------|------|-----"
+                : "------------|-------|-------|-------|-----------|-----------|------",
         };
 
         lines.AddRange(ComputedDifferences
             .OrderBy(m => m.Grain, StringComparer.Ordinal)
-            .ThenBy(m => m.RoundNo).ThenBy(m => m.GroupNo).ThenBy(m => m.PilotNo)
+            .ThenBy(m => m.TaskNo).ThenBy(m => m.RoundNo).ThenBy(m => m.GroupNo)
+            .ThenBy(m => m.ReFlightNo).ThenBy(m => m.PilotNo)
             .Select(m => string.Format(
                 invariant,
-                "{0,-11} | {1,5} | {2,5} | {3,5} | {4,-9} | {5,-9} | {6}",
+                IsMultiTask
+                    ? "{0,-11} | {1,5} | {2,5} | {3,5} | {4,-9} | {5,-9} | {6,-8} | {7,4} | {8,4}"
+                    : "{0,-11} | {1,5} | {2,5} | {3,5} | {4,-9} | {5,-9} | {6}",
                 m.Grain, m.RoundNo, m.GroupNo, m.PilotNo,
                 m.Ours?.ToString(invariant) ?? "(none)",
                 m.Expected?.ToString(invariant) ?? "(none)",
-                m.Delta)));
+                m.Delta,
+                m.TaskNo?.ToString(invariant) ?? "-",
+                m.ReFlightNo)));
 
         if (ComputedDifferences.Count == 0)
         {
@@ -192,7 +202,7 @@ public sealed record ParallelRunReport(
                 $"UNTRIAGED computed differences ({UntriagedDifferences.Count}) — outside the triaged set; a "
                 + "genuine engine divergence (triage kind 3) escalates to a defect, never a ledger edit:");
             lines.AddRange(UntriagedDifferences.Select(m =>
-                $"  {m.Grain} r{m.RoundNo}/g{m.GroupNo} p{m.PilotNo}: seed-run {m.Ours?.ToString(invariant) ?? "(none)"} "
+                $"  {m.Grain} {TaskLabel(m.TaskNo, m.ReFlightNo)}r{m.RoundNo}/g{m.GroupNo} p{m.PilotNo}: seed-run {m.Ours?.ToString(invariant) ?? "(none)"} "
                 + $"vs GS oracle {m.Expected?.ToString(invariant) ?? "(none)"} — {m.Detail}"));
         }
 
@@ -207,7 +217,7 @@ public sealed record ParallelRunReport(
                 .OrderBy(m => m.Grain, StringComparer.Ordinal)
                 .ThenBy(m => m.Cell.Round).ThenBy(m => m.Cell.Group).ThenBy(m => m.Cell.PilotNo)
                 .Select(m =>
-                    $"  {m.Grain} r{m.Cell.Round}/g{m.Cell.Group} p{m.Cell.PilotNo}: the ledger declares seed-run "
+                    $"  {m.Grain} {TaskLabel(m.Cell.Task, m.Cell.ReFlight)}r{m.Cell.Round}/g{m.Cell.Group} p{m.Cell.PilotNo}: the ledger declares seed-run "
                     + $"{m.Cell.Seed?.ToString(invariant) ?? "(none)"} vs GS oracle "
                     + $"{m.Cell.Gs?.ToString(invariant) ?? "(none)"} but the run produced no such difference "
                     + $"— {FirstSentence(m.EntryDifference)}"));
@@ -223,6 +233,19 @@ public sealed record ParallelRunReport(
         }
 
         return string.Join(Environment.NewLine, lines);
+    }
+
+    /// <summary>"t2 " or "t2.1 " (task, then re-flight number above 0) naming a cell's task; empty for a single-task cell.</summary>
+    internal static string TaskLabel(int? taskNo, int reFlightNo)
+    {
+        if (taskNo is null)
+        {
+            return string.Empty;
+        }
+
+        var reFlight = reFlightNo > 0 ? $".{reFlightNo}" : string.Empty;
+
+        return string.Create(CultureInfo.InvariantCulture, $"t{taskNo}{reFlight} ");
     }
 
     /// <summary>The one-glance form of a long difference — the first
@@ -251,15 +274,6 @@ public static class ParallelRunComparator
         ArgumentNullException.ThrowIfNull(eventStore);
         ArgumentNullException.ThrowIfNull(client);
 
-        // Single-task scope guard, same as the parity compare: the oracle key
-        // embeds GS's TaskNo, so the fixture must carry exactly one.
-        var taskNos = fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().ToList();
-        if (taskNos.Count != 1)
-        {
-            throw new NotSupportedException(
-                $"Fixture '{fixture.Slug}': expected exactly one GS TaskNo, found [{string.Join(", ", taskNos)}].");
-        }
-
         // The adopted definition (what /publish-class-definition actually
         // accepted — the seed class in parallel-run mode) backs the provenance
         // verification; the entry streams back the normalised walk's
@@ -275,7 +289,7 @@ public static class ParallelRunComparator
 
         // WI-2 — the three grains over the seed-run, NO ledger subtraction.
         await CompareRawGrainAsProducedAsync(
-            fixture, outcome, client, taskNos[0], comparedRaw, rawMismatches);
+            fixture, outcome, client, comparedRaw, rawMismatches);
 
         // The normalised walk's destination-collision guard rides the
         // collected cells (the parity conservation check re-arranges the same
@@ -286,7 +300,8 @@ public static class ParallelRunComparator
         // discarded.
         var discardedCells = new Dictionary<CompetitorId, List<TaskRoundScore>>();
         await Comparator.CompareNormalisedGrainAsync(
-            fixture, outcome, client, entries, taskNos[0], comparedNormalised, normalisedMismatches, discardedCells);
+            fixture, outcome, client, entries, competition.AdoptedRules.Definition, comparedNormalised,
+            normalisedMismatches, discardedCells);
 
         var finalScores = await Comparator.GetAsync<CompetitionScoreView>(
             client, $"/competition-result?competitionRef={outcome.CompetitionId.Value}");
@@ -322,6 +337,12 @@ public static class ParallelRunComparator
         // Null or empty declares nothing: the ales and christchurch ledgers
         // carry none, no key is parsed, and the universe is exactly as before.
         var excludedCells = ledger.Provenance.ExcludedOracleCells;
+
+        foreach (var excluded in excludedCells ?? [])
+        {
+            excluded.RequireTask(fixture.Slug, fixture.IsMultiTask);
+        }
+
         var comparableUniverse = (excludedCells is not { Count: > 0 }
             ? oracleUniverse
             : oracleUniverse.Where(key => !IsDeclaredExcluded(key, excludedCells))).ToList();
@@ -339,7 +360,7 @@ public static class ParallelRunComparator
         // fail loudly in every mode (an authoring bug, never a quiet pass).
         foreach (var entry in ledger.TriagedDifferences)
         {
-            entry.ValidateCells();
+            entry.ValidateCells(fixture.Slug, fixture.IsMultiTask);
         }
 
         // Set-equality in both directions (WI-2.3), gs_03 exact: every
@@ -375,7 +396,8 @@ public static class ParallelRunComparator
             OracleCells: fixture.ExpectedScores.Scores.Count,
             TriagedEntries: ledger.TriagedDifferences.Count,
             TeamStandingsCompared: teamStandingsCompared,
-            OracleTeamStandings: oracleTeamStandings);
+            OracleTeamStandings: oracleTeamStandings,
+            IsMultiTask: fixture.IsMultiTask);
 
         ComparedCellsRecorder.Record(fixture.Slug, $"parallel-run / {ledger.Pair.Seed}", new Dictionary<string, int>
         {
@@ -423,6 +445,7 @@ public static class ParallelRunComparator
     internal static bool CellWitnesses(
         ParallelRunDifferenceEntry entry, ParallelRunExpectedCell cell, GrainMismatch mismatch) =>
         entry.Grain.Equals(mismatch.Grain, StringComparison.OrdinalIgnoreCase)
+        && cell.CoversTask(mismatch)
         && cell.Round == mismatch.RoundNo
         && cell.Group == mismatch.GroupNo
         && cell.PilotNo == mismatch.PilotNo
@@ -444,35 +467,36 @@ public static class ParallelRunComparator
         GliderscoreFixture fixture,
         ReplayOutcome outcome,
         HttpClient client,
-        int taskNo,
         HashSet<string> compared,
         List<GrainMismatch> mismatches)
     {
-        var groupByGroupId = outcome.GroupIdByRoundAndGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
+        var groupByGroupId = outcome.GroupIdByGroup.ToDictionary(kv => kv.Value, kv => kv.Key);
         var pilotByCompetitor = outcome.CompetitorByPilotNo.ToDictionary(kv => kv.Value, kv => kv.Key);
 
-        foreach (var roundNo in outcome.RoundOrdinalByRoundNo.Keys.Order())
+        foreach (var taskRound in outcome.TaskRounds)
         {
             var views = await Comparator.GetAsync<IReadOnlyList<GroupScoreView>>(
                 client,
                 $"/task-round-result?competitionRef={outcome.CompetitionId.Value}"
                 + $"&phaseOrdinal={outcome.PhaseOrdinal}"
-                + $"&roundOrdinal={outcome.RoundOrdinalByRoundNo[roundNo]}"
-                + "&taskRoundOrdinal=1");
+                + $"&roundOrdinal={taskRound.RoundOrdinal}"
+                + $"&taskRoundOrdinal={taskRound.TaskRoundOrdinal}");
 
             foreach (var view in views)
             {
-                var (roundOfView, groupNo) = groupByGroupId[view.GroupRef];
+                var group = groupByGroupId[view.GroupRef];
+                var (taskNo, roundOfView, groupNo, reFlightNo) = (group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo);
 
                 foreach (var result in view.Results)
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
-                    Comparator.RecordCell("raw", pilotNo, roundOfView, groupNo, taskNo, compared, mismatches);
+                    Comparator.RecordCell("raw", pilotNo, roundOfView, groupNo, taskNo, reFlightNo, compared, mismatches);
 
                     Comparator.AddIfDifferent(
                         mismatches, "raw", pilotNo, roundOfView, groupNo,
                         result.PreNormalisationScore,
-                        Comparator.OracleCell(fixture, taskNo, roundOfView, groupNo, pilotNo)?.RawScore);
+                        Comparator.OracleCell(fixture, taskNo, roundOfView, groupNo, reFlightNo, pilotNo)?.RawScore,
+                        taskNo, reFlightNo);
                 }
             }
         }
@@ -705,11 +729,12 @@ public static class ParallelRunComparator
         string oracleKey, IReadOnlyList<ParallelRunExcludedCell> excludedCells)
     {
         var parts = oracleKey.Split('/');
+        var taskNo = int.Parse(parts[0], CultureInfo.InvariantCulture);
         var roundNo = int.Parse(parts[1], CultureInfo.InvariantCulture);
         var groupNo = int.Parse(parts[2], CultureInfo.InvariantCulture);
         var pilotNo = long.Parse(parts[4], CultureInfo.InvariantCulture);
 
-        return excludedCells.Any(cell => cell.Covers(roundNo, groupNo, pilotNo));
+        return excludedCells.Any(cell => cell.Covers(taskNo, roundNo, groupNo, pilotNo));
     }
 
     /// <summary>

@@ -7,7 +7,7 @@ competition types, F3B first; the NZ master holds many F3B events)
 and a fresh read of the NZ master extraction).
 
 **Re-refined:** 2026-11-16 (product-owner, after the owner's Decisions 1-4 below
-and the two decisions in `kanban/in-progress/gliderscore-multi-task-replay.md`;
+and the two decisions in `kanban/completed/gliderscore-multi-task-replay.md`;
 comps 173 and 134 re-vetted against Decision 1 with a scratch extraction of the
 master, nothing written to the repo).
 
@@ -90,7 +90,7 @@ written to the repo.
   whose declared task count differs from `TasksPerRound`; F3B passes. The replay
   harness takes `TaskRounds.Single()` and task-round ordinal 1, has no Distance or
   Speed capture map, and the comparator throws on more than one `TaskNo`. That is
-  its own story, `kanban/in-progress/gliderscore-multi-task-replay.md`. **This story
+  its own story, `kanban/completed/gliderscore-multi-task-replay.md`. **This story
   depends on it.**
 - **Landing in the NZ events is tape readings, not metres.** Their Duration
   `Landing` is GliderScore scheme 12 ("F3B Enter Points", a fused table: readings
@@ -229,7 +229,7 @@ be read from GliderScore's round totals at curation (WI-1).
    by task is an assumption, but both deduct 300 from the final total so it cannot
    change a score or place.
 
-Related decisions in `kanban/in-progress/gliderscore-multi-task-replay.md` (both owner,
+Related decisions in `kanban/completed/gliderscore-multi-task-replay.md` (both owner,
 2026-11-16): Speed's two timekeepers are captured as GliderScore's own averaged raw
 (one `courseTime`); the same-round whole-group re-flight replays through the engine's
 re-flight ruling path.
@@ -252,7 +252,7 @@ This story cannot start until all three of these have landed in `completed/`:
    multi-task story both edit `Comparator.cs` and `ParallelRunComparator.cs`; never
    run them in parallel. If taken, it goes **before** the multi-task story so the
    comparator is widened once.
-3. `kanban/in-progress/gliderscore-multi-task-replay.md` (standard). If the unify story
+3. `kanban/completed/gliderscore-multi-task-replay.md` (standard). If the unify story
    is not taken, this one widens both comparators itself.
 
 Sequence: seed gaps and (unify, then multi-task replay) in either interleaving, as

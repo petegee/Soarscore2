@@ -886,13 +886,20 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         // The referee's ReplayOutcome — the same fields, keyed by the same
         // fixture coordinates, accumulated exactly as ReplayDriver's is — kept
         // for the three-grain comparison step.
+        var taskNo = this.fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().Single();
+
         this.outcome = new ReplayOutcome(
             CompetitionId: this.competitionId,
             PhaseOrdinal: this.phaseOrdinal,
-            TaskCodeByRoundNo: this.taskCodeByRoundNo,
-            RoundOrdinalByRoundNo: this.roundOrdinalByRoundNo,
-            GroupIdByRoundAndGroup: this.groupIdByRoundAndGroup,
-            EntryIdBySlot: this.entryIdBySlot,
+            TaskRounds:
+            [
+                .. this.roundOrdinalByRoundNo.OrderBy(kv => kv.Key)
+                    .Select(kv => new ReplayTaskRound(taskNo, kv.Key, this.taskCodeByRoundNo[kv.Key], kv.Value, 1)),
+            ],
+            GroupIdByGroup: this.groupIdByRoundAndGroup.ToDictionary(
+                kv => new ReplayGroupKey(taskNo, kv.Key.RoundNo, kv.Key.GroupNo, 0), kv => kv.Value),
+            EntryIdBySlot: this.entryIdBySlot.ToDictionary(
+                kv => new ReplaySlotKey(taskNo, kv.Key.RoundNo, kv.Key.GroupNo, 0, kv.Key.PilotNo), kv => kv.Value),
             CompetitorByPilotNo: this.competitorByPilotNo,
             CommandsIssued: this.commandsIssued,
             DefinitionContentHash: this.contentHash);

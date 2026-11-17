@@ -146,8 +146,29 @@ using Soarscore.SeedData;
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
 /// <summary>
+/// One replayed group, addressed by the oracle's own key coordinates: GliderScore
+/// TaskNo, RoundNo, GroupNo and ReFlightNo (a same-round re-flight group is the
+/// original group's coordinates with ReFlightNo above 0).
+/// </summary>
+public readonly record struct ReplayGroupKey(int TaskNo, int RoundNo, int GroupNo, int ReFlightNo);
+
+/// <summary>
+/// One replayed slot: a <see cref="ReplayGroupKey"/> plus the pilot — exactly
+/// the oracle's "{TaskNo}/{RoundNo}/{GroupNo}/{ReFlightNo}/{PilotNo}" key.
+/// </summary>
+public readonly record struct ReplaySlotKey(int TaskNo, int RoundNo, int GroupNo, int ReFlightNo, long PilotNo);
+
+/// <summary>
+/// One replayed task-round: where the engine holds the (GliderScore task, round)
+/// pair, and the task code the engine drew for it.
+/// </summary>
+public sealed record ReplayTaskRound(int TaskNo, int RoundNo, string TaskCode, int RoundOrdinal, int TaskRoundOrdinal);
+
+/// <summary>
 /// Everything the comparator needs to find its way around the replay.
 /// </summary>
+/// <param name="TaskRounds">Every replayed task-round, ascending by round then
+/// task.</param>
 /// <param name="CommandsIssued">WI-5 self-check: how many command POSTs this
 /// replay made — a pure function of the fixture data, so two replays of one
 /// fixture in one run must agree exactly (a difference means state bled across
@@ -155,10 +176,9 @@ namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 public sealed record ReplayOutcome(
     CompetitionId CompetitionId,
     int PhaseOrdinal,
-    IReadOnlyDictionary<int, string> TaskCodeByRoundNo,
-    IReadOnlyDictionary<int, int> RoundOrdinalByRoundNo,
-    IReadOnlyDictionary<(int RoundNo, int GroupNo), GroupId> GroupIdByRoundAndGroup,
-    IReadOnlyDictionary<(int RoundNo, int GroupNo, long PilotNo), EntryId> EntryIdBySlot,
+    IReadOnlyList<ReplayTaskRound> TaskRounds,
+    IReadOnlyDictionary<ReplayGroupKey, GroupId> GroupIdByGroup,
+    IReadOnlyDictionary<ReplaySlotKey, EntryId> EntryIdBySlot,
     IReadOnlyDictionary<long, CompetitorId> CompetitorByPilotNo,
     int CommandsIssued,
     // seed-definition-parallel-run.md WI-1 — what /publish-class-definition
@@ -170,7 +190,12 @@ public sealed record ReplayOutcome(
     // Recorded on the outcome so the WI-2 ledger's provenance block can name
     // exactly what was bound and why — the provenance the parallel-run claim
     // is stated *given*.
-    IReadOnlyDictionary<string, decimal>? ParallelRunBindings = null);
+    IReadOnlyDictionary<string, decimal>? ParallelRunBindings = null)
+{
+    /// <summary>Round ordinal by fixture RoundNo (a round holds one ordinal whatever its tasks).</summary>
+    public IReadOnlyDictionary<int, int> RoundOrdinalByRoundNo =>
+        TaskRounds.GroupBy(t => t.RoundNo).ToDictionary(g => g.Key, g => g.First().RoundOrdinal);
+}
 
 /// <summary>
 /// seed-definition-parallel-run.md WI-1 item 2 — the parallel-run mode switch:
@@ -184,6 +209,23 @@ public sealed record ReplayOutcome(
 /// tools/Soarscore.SeedData/json by SeedDefinitionLoader — the single source
 /// of truth, never a copy.</param>
 public sealed record ParallelRunMode(ClassDefinition SeedDefinition);
+
+/// <summary>
+/// The registry's per-fixture replay declarations: synthetic slots (a task is
+/// required where the fixture flies several per round) and same-round
+/// re-flight groups with their declared entitlement. A fixture with no
+/// registry entry — an in-memory self-test fixture — supplies its own.
+/// </summary>
+public sealed record ReplayScope(
+    IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)> PrescriptionOnly,
+    IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)> FlightLess,
+    IReadOnlyList<(int TaskNo, int RoundNo, int GroupNo, IReadOnlyList<long> EntitledPilotNos)> SameRoundReflights)
+{
+    public static ReplayScope FromRegistry(string slug) => new(
+        CorpusReplayRegistry.PrescriptionOnlySlots().GetValueOrDefault(slug) ?? [],
+        CorpusReplayRegistry.FlightLessSlots().GetValueOrDefault(slug) ?? [],
+        CorpusReplayRegistry.SameRoundReflights().GetValueOrDefault(slug) ?? []);
+}
 
 public sealed class ReplayDriver(HttpClient client)
 {
@@ -224,12 +266,6 @@ public sealed class ReplayDriver(HttpClient client)
     // pilot 89 retired R9–R15: NoResult ⇒ cell 0, GS placeholder zeros in the
     // drop-candidate pool). See the registry basisRefs for the full per-slot
     // derivations.
-    private static IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>>
-        SyntheticPrescriptionOnlySlots => CorpusReplayRegistry.PrescriptionOnlySlots();
-
-    private static IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>>
-        SyntheticFlightLessSlots => CorpusReplayRegistry.FlightLessSlots();
-
     // Parallel-run-only per-pair widenings. The data lives in
     // corpus-registry.json (replay.parallelRun, each with a basisRef); both
     // maps are consulted only when parallelRun is not null.
@@ -320,7 +356,10 @@ public sealed class ReplayDriver(HttpClient client)
     /// </para>
     /// </summary>
     private static List<(string Parameter, decimal Value)> DeriveParallelRunBindings(
-        GliderscoreFixture fixture, ClassDefinition seed, IReadOnlyList<ScoresRow> drawnRows)
+        GliderscoreFixture fixture,
+        ClassDefinition seed,
+        IReadOnlyList<ScoresRow> drawnRows,
+        HashSet<(int TaskNo, int RoundNo, int GroupNo, long PilotNo)> prescriptionOnly)
     {
         // The comp's actual shape, over the rows the realised draw keeps —
         // the same rows prescription will validate the seed's minPerGroup
@@ -338,15 +377,12 @@ public sealed class ReplayDriver(HttpClient client)
             ? drawnRows
             : [.. drawnRows.Where(r => r.RoundNo >= window.FirstRound && r.RoundNo <= window.LastRound)];
         var largestActualGroup = drawnRows
-            .GroupBy(r => (r.RoundNo, r.GroupNo))
+            .GroupBy(r => (r.TaskNo, r.RoundNo, r.GroupNo))
             .Max(g => g.Count());
         var roundsFlown = inWindow.Select(r => r.RoundNo).Distinct().Count();
-        var prescriptionOnly = (SyntheticPrescriptionOnlySlots.GetValueOrDefault(fixture.Slug) ?? [])
-            .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))
-            .ToHashSet();
         var smallestEnteredGroup = inWindow
-            .Where(r => !prescriptionOnly.Contains((r.RoundNo, r.GroupNo, r.PilotNo)))
-            .GroupBy(r => (r.RoundNo, r.GroupNo))
+            .Where(r => !prescriptionOnly.Contains((r.TaskNo, r.RoundNo, r.GroupNo, r.PilotNo)))
+            .GroupBy(r => (r.TaskNo, r.RoundNo, r.GroupNo))
             .Min(g => g.Count());
 
         var binds = new List<(string Parameter, decimal Value)>();
@@ -418,9 +454,12 @@ public sealed class ReplayDriver(HttpClient client)
 
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
         Justification = "Test-data seeding only: lowercases the e-mail addresses this replay freshly mints for the fixture's pilots (\"gliderscore-<slug>-pilot-<n>@example.com\"); the value flows solely into the register-person command of this same replay run, is never compared or round-tripped case-sensitively, and no security decision reads it.")]
-    public async Task<ReplayOutcome> ReplayAsync(GliderscoreFixture fixture, ParallelRunMode? parallelRun = null)
+    public async Task<ReplayOutcome> ReplayAsync(
+        GliderscoreFixture fixture, ParallelRunMode? parallelRun = null, ReplayScope? scope = null)
     {
         ArgumentNullException.ThrowIfNull(fixture);
+
+        scope ??= ReplayScope.FromRegistry(fixture.Slug);
 
         // ------------------------------------------------------------ publish
         // Fails loudly here if the authored definition does not pass adoption
@@ -528,7 +567,21 @@ public sealed class ReplayDriver(HttpClient client)
         await MapGliderscoreTeamsAsync(fixture, competitionId, competitorByPilotNo);
 
         // -------------------------------------------------------------- draw
-        var (keptRows, reflightRows) = DeriveDrawRows(fixture);
+        // GliderScore TaskNo values map to the definition's task positions by
+        // ascending order; the fixture must fly exactly as many tasks per
+        // round as the published phase declares.
+        var taskNosAscending = fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().Order().ToList();
+        var phaseDefinition = definition.Phases[0];
+        var tasksPerRound = phaseDefinition.Rounds.TasksPerRound;
+
+        if (taskNosAscending.Count != tasksPerRound)
+        {
+            throw new InvalidOperationException(
+                $"Fixture '{fixture.Slug}': its scores-raw rows carry GliderScore TaskNo [{string.Join(", ", taskNosAscending)}] "
+                + $"({taskNosAscending.Count} task(s)) but the published class definition flies {tasksPerRound} task(s) per round.");
+        }
+
+        var (keptRows, makeUpRows, reflightRows) = DeriveDrawRows(fixture);
 
         // f5j-christchurch-parallel-run-witness.md WI-2 item 1 — the scored
         // window, parallel-run mode only (the ales pair's shape is untouched).
@@ -551,27 +604,40 @@ public sealed class ReplayDriver(HttpClient client)
         // but the prescription-only kind is filtered out of the entry-opening
         // walk below (trap 3: no entry where a make-up's destination cell
         // fills the slot).
-        var prescriptionOnlySlots = (SyntheticPrescriptionOnlySlots.GetValueOrDefault(fixture.Slug) ?? [])
-            .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))
-            .ToHashSet();
+        var prescriptionOnlySlots = SyntheticSlotsOf(
+            scope.PrescriptionOnly, fixture, taskNosAscending, "prescriptionOnly");
+        var flightLessSlots = SyntheticSlotsOf(scope.FlightLess, fixture, taskNosAscending, "flightLess");
 
-        foreach (var (roundNo, groupNo, pilotNo) in SyntheticPrescriptionOnlySlots.GetValueOrDefault(fixture.Slug) ?? [])
+        foreach (var (taskNo, roundNo, groupNo, pilotNo) in prescriptionOnlySlots.Concat(flightLessSlots))
         {
             keptRows.Add(new ScoresRow(
-                TaskNo: 1, RoundNo: roundNo, GroupNo: groupNo, ReFlightNo: 0, PilotNo: pilotNo,
-                SeqNo: keptRows.Where(r => r.RoundNo == roundNo).Max(r => r.SeqNo) + 1,
+                TaskNo: taskNo, RoundNo: roundNo, GroupNo: groupNo, ReFlightNo: 0, PilotNo: pilotNo,
+                SeqNo: keptRows.Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo).Max(r => r.SeqNo) + 1,
                 Laps: 0m, Time1Mins: 0m, Time1Secs: 0m, Time2Mins: 0m, Time2Secs: 0m,
                 FlightScoreDeduction: 0m, Landing: 0m, Penalty: 0, OriginalRoundNo: roundNo));
         }
 
-        foreach (var (roundNo, groupNo, pilotNo) in SyntheticFlightLessSlots.GetValueOrDefault(fixture.Slug) ?? [])
+        var prescriptionOnlySet = prescriptionOnlySlots.ToHashSet();
+
+        // A round must carry every task the phase flies; a partial round is
+        // never replayed.
+        foreach (var roundNo in keptRows.Select(r => r.RoundNo).Distinct().Order())
         {
-            keptRows.Add(new ScoresRow(
-                TaskNo: 1, RoundNo: roundNo, GroupNo: groupNo, ReFlightNo: 0, PilotNo: pilotNo,
-                SeqNo: keptRows.Where(r => r.RoundNo == roundNo).Max(r => r.SeqNo) + 1,
-                Laps: 0m, Time1Mins: 0m, Time1Secs: 0m, Time2Mins: 0m, Time2Secs: 0m,
-                FlightScoreDeduction: 0m, Landing: 0m, Penalty: 0, OriginalRoundNo: roundNo));
+            foreach (var (taskNo, position) in taskNosAscending.Select((t, i) => (t, i)))
+            {
+                if (!keptRows.Exists(r => r.RoundNo == roundNo && r.TaskNo == taskNo))
+                {
+                    var taskName = tasksPerRound > 1 ? $" ('{phaseDefinition.Tasks[position].Code}')" : string.Empty;
+
+                    throw new InvalidOperationException(
+                        $"Fixture '{fixture.Slug}': round {roundNo} has no rows for GliderScore task {taskNo}{taskName} — "
+                        + $"the published phase flies {tasksPerRound} task(s) per round and a partial round is never replayed.");
+                }
+            }
         }
+
+        var sameRoundGroups = RequireSameRoundReflightDeclarations(
+            fixture, definition, taskNosAscending, reflightRows, scope.SameRoundReflights);
 
         // gs_01 — the snapshot window, read from the oracle contract (null for
         // every fixture without one: the whole draw replays exactly as
@@ -610,22 +676,29 @@ public sealed class ReplayDriver(HttpClient client)
         // TaskRef and repeat their single task).
         var taskByRoundNo = TaskByRound(fixture);
 
-        var prescribedRounds = keptRows
-            .GroupBy(r => r.RoundNo)
-            .OrderBy(g => g.Key)
-            .Select(roundRows =>
-            {
-                var groups = roundRows
-                    .GroupBy(r => r.GroupNo)
-                    .OrderBy(g => g.Key)
-                    .Select(g => new PrescribedGroup(
-                        [.. g.OrderBy(r => r.SeqNo).Select(r => competitorByPilotNo[r.PilotNo])]))
-                    .ToList();
+        List<PrescribedGroup> PrescribedGroupsOf(int taskNo, int roundNo) =>
+            [.. keptRows
+                .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo)
+                .GroupBy(r => r.GroupNo)
+                .OrderBy(g => g.Key)
+                .Select(g => new PrescribedGroup(
+                    [.. g.OrderBy(r => r.SeqNo).Select(r => competitorByPilotNo[r.PilotNo])]))];
 
-                return new PrescribedRound(
-                    TaskRef: taskByRoundNo.GetValueOrDefault(roundRows.Key),
-                    Groups: groups);
-            })
+        // A multi-task phase prescribes one task-round per task in definition
+        // order and no task choice; a single-task phase prescribes the round's
+        // groups (and its catalogue task, where the class has one).
+        var prescribedRounds = keptRows
+            .Select(r => r.RoundNo)
+            .Distinct()
+            .Order()
+            .Select(roundNo => tasksPerRound > 1
+                ? new PrescribedRound(
+                    TaskRef: null,
+                    Groups: [],
+                    TaskRounds: [.. taskNosAscending.Select(taskNo => new PrescribedTaskRound(PrescribedGroupsOf(taskNo, roundNo)))])
+                : new PrescribedRound(
+                    TaskRef: taskByRoundNo.GetValueOrDefault(roundNo),
+                    Groups: PrescribedGroupsOf(taskNosAscending[0], roundNo)))
             .ToList();
 
         // ------------------------------------------------- WI-1 item 2 binds
@@ -643,7 +716,8 @@ public sealed class ReplayDriver(HttpClient client)
 
         if (parallelRun is not null)
         {
-            var parallelBinds = DeriveParallelRunBindings(fixture, parallelRun.SeedDefinition, keptRows);
+            var parallelBinds = DeriveParallelRunBindings(
+                fixture, parallelRun.SeedDefinition, keptRows, prescriptionOnlySet);
 
             foreach (var (parameter, value) in parallelBinds)
             {
@@ -706,40 +780,47 @@ public sealed class ReplayDriver(HttpClient client)
         // PrescribeDraw): Phase.Ordinal is Phases.Length at draw time — 0 for a
         // first phase — while Round/TaskRound/Group ordinals are 1-based. Read
         // them back rather than assume, and key everything the comparator needs
-        // by FIXTURE coordinates (RoundNo/GroupNo/PilotNo), not engine ordinals.
+        // by FIXTURE coordinates (TaskNo/RoundNo/GroupNo/ReFlightNo/PilotNo),
+        // not engine ordinals.
         var view = await ApiClient.GetAsync<CompetitionView>(client, new Uri($"/competition?id={competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var roundsAscending = phase.Rounds.OrderBy(r => r.Ordinal).ToList();
 
-        var groupIdByRoundAndGroup = new Dictionary<(int RoundNo, int GroupNo), GroupId>();
-        var taskCodeByRoundNo = new Dictionary<int, string>();
+        var groupIdByGroup = new Dictionary<ReplayGroupKey, GroupId>();
+        var taskRounds = new List<ReplayTaskRound>();
 
         foreach (var roundNo in roundNosAscending)
         {
-            var taskRound = roundsAscending[roundOrdinalByRoundNo[roundNo] - 1].TaskRounds.Single();
-            taskCodeByRoundNo[roundNo] = taskRound.TaskRef;
-            var groupNosAscending = keptRows
-                .Where(r => r.RoundNo == roundNo)
-                .Select(r => r.GroupNo).Distinct().Order().ToList();
+            var round = roundsAscending[roundOrdinalByRoundNo[roundNo] - 1];
+            var engineTaskRounds = round.TaskRounds.OrderBy(t => t.Ordinal).ToList();
 
-            for (var i = 0; i < groupNosAscending.Count; i++)
+            for (var position = 0; position < taskNosAscending.Count; position++)
             {
-                groupIdByRoundAndGroup[(roundNo, groupNosAscending[i])] =
-                    taskRound.Groups.OrderBy(g => g.Ordinal).ElementAt(i).Id;
+                var taskNo = taskNosAscending[position];
+                var taskRound = engineTaskRounds[position];
+                taskRounds.Add(new ReplayTaskRound(taskNo, roundNo, taskRound.TaskRef, round.Ordinal, taskRound.Ordinal));
+                var groupNosAscending = keptRows
+                    .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo)
+                    .Select(r => r.GroupNo).Distinct().Order().ToList();
+
+                for (var i = 0; i < groupNosAscending.Count; i++)
+                {
+                    groupIdByGroup[new ReplayGroupKey(taskNo, roundNo, groupNosAscending[i], 0)] =
+                        taskRound.Groups.OrderBy(g => g.Ordinal).ElementAt(i).Id;
+                }
             }
         }
 
         // --------------------------------------------------- D4 cell universe
-        // Outer walk is per ROUND, inner per group: a round's groups share ONE
-        // task-round, and completing it closes the round to new entries
-        // (openEntry.taskRoundClosed) — WI-3 exposed this with f3j-
-        // international's four groups per round; single-group fixtures never
-        // noticed.
-        var entryIdBySlot = new Dictionary<(int RoundNo, int GroupNo, long PilotNo), EntryId>();
+        // Outer walk is per ROUND then TASK-ROUND, inner per group: a
+        // task-round's groups share ONE task-round, and completing it closes it
+        // to new entries (openEntry.taskRoundClosed), so every group's entries
+        // open before the task-round completes.
+        var entryIdBySlot = new Dictionary<ReplaySlotKey, EntryId>();
 
-        // The flight + capture half both passes share (reflight-aggregate-
-        // destination.md WI-4): every opened entry — regular, flight-less or
-        // make-up — is flown and captured identically (CaptureInputs unchanged).
+        // The flight + capture half every pass shares: every opened entry —
+        // regular, flight-less, re-flight or make-up — is flown and captured
+        // identically.
         //
         // WI-1 item 3 — the capture GATE (which metrics a decoded row may be
         // captured under) reads the PUBLISHED definition: the seed class in
@@ -784,11 +865,14 @@ public sealed class ReplayDriver(HttpClient client)
             }
         }
 
-        foreach (var roundNo in roundNosAscending)
+        foreach (var taskRound in taskRounds)
         {
+            var roundNo = taskRound.RoundNo;
+            var taskNo = taskRound.TaskNo;
+
             // gs_01 — rounds outside the snapshot window are prescribed but
-            // never entered and never completed: no entries opened (pass 1 and
-            // pass 2 both skipped), no /complete-task-round. Their task-rounds
+            // never entered and never completed: no entries opened (every pass
+            // skipped), no /complete-task-round. Their task-rounds
             // stay Drawn with no entries anywhere, so the engine omits them as
             // absent-not-zero (finding 5) — nothing invented, nothing zeroed.
             if (unscoredRounds.Contains(roundNo))
@@ -796,9 +880,8 @@ public sealed class ReplayDriver(HttpClient client)
                 continue;
             }
 
-            var roundOrdinal = roundOrdinalByRoundNo[roundNo];
             var groupNosAscending = keptRows
-                .Where(r => r.RoundNo == roundNo)
+                .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo)
                 .Select(r => r.GroupNo).Distinct().Order();
 
             // Pass 1 (trap 2) — every regular slot, group-ascending then
@@ -807,54 +890,86 @@ public sealed class ReplayDriver(HttpClient client)
             // counts-for).
             foreach (var groupNo in groupNosAscending)
             {
-                var groupId = groupIdByRoundAndGroup[(roundNo, groupNo)];
+                var groupId = groupIdByGroup[new ReplayGroupKey(taskNo, roundNo, groupNo, 0)];
 
                 foreach (var row in keptRows
-                    .Where(r => r.RoundNo == roundNo && r.GroupNo == groupNo
-                                && !prescriptionOnlySlots.Contains((r.RoundNo, r.GroupNo, r.PilotNo)))
+                    .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo && r.GroupNo == groupNo
+                                && !prescriptionOnlySet.Contains((r.TaskNo, r.RoundNo, r.GroupNo, r.PilotNo)))
                     .OrderBy(r => r.SeqNo))
                 {
                     var entryId = await PostAsync<EntryId>(
                         "/open-entry",
                         new OpenEntry(
-                            competitionId, phase.Ordinal, roundOrdinal, 1,
+                            competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal,
                             groupId, competitorByPilotNo[row.PilotNo]));
 
-                    entryIdBySlot[(row.RoundNo, row.GroupNo, row.PilotNo)] = entryId;
+                    entryIdBySlot[SlotOf(row)] = entryId;
                     await FlyAndCaptureAsync(entryId, row);
                 }
             }
 
-            // Pass 2 (trap 2) — the round's make-up rows, SeqNo order within
-            // the pass. Every competitor's Original in this task-round is open
-            // by now, which the handler's Original-branch law requires (any
-            // live entry blocks an Original open, so a make-up must never
+            // Pass 2 — the task-round's same-round re-flight groups: each
+            // whole-group re-flight is appended as ONE new group holding the
+            // ReFlightNo = 1 pilots in SeqNo order, and each member's entry
+            // opens under the registry-declared role (Entitled for the named
+            // pilots, Filler for the rest) with no counts-for round — a live
+            // Original does not block a reflight-role open.
+            foreach (var group in sameRoundGroups.Where(g => g.TaskNo == taskNo && g.RoundNo == roundNo))
+            {
+                var groupId = await PostAsync<GroupId>(
+                    "/append-reflight-group",
+                    new AppendReflightGroup(
+                        competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal,
+                        [.. group.Rows.Select(r => competitorByPilotNo[r.PilotNo])],
+                        $"Gliderscore re-flight group (task {taskNo}, round {roundNo}, group {group.GroupNo})"));
+
+                groupIdByGroup[new ReplayGroupKey(taskNo, roundNo, group.GroupNo, 1)] = groupId;
+
+                foreach (var row in group.Rows)
+                {
+                    var entryId = await PostAsync<EntryId>(
+                        "/open-entry",
+                        new OpenEntry(
+                            competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal,
+                            groupId, competitorByPilotNo[row.PilotNo],
+                            Role: group.EntitledPilotNos.Contains(row.PilotNo) ? ReflightRole.Entitled : ReflightRole.Filler));
+
+                    entryIdBySlot[SlotOf(row)] = entryId;
+                    await FlyAndCaptureAsync(entryId, row);
+                }
+            }
+
+            // Pass 3 — the task-round's make-up rows, SeqNo order
+            // within the pass. Every competitor's Original in this task-round
+            // is open by now, which the handler's Original-branch law requires
+            // (any live entry blocks an Original open, so a make-up must never
             // precede its competitor's Original in the same task-round) — GS's
-            // own flying order satisfies it. Role Entitled (D2), destination
-            // OriginalRoundNo, reason recorded (D4). Fixture rounds are
+            // own flying order satisfies it. Role Entitled, destination
+            // OriginalRoundNo, reason recorded; the destination is the
+            // same task's task-round of that round. Fixture rounds are
             // contiguous from 1 in every corpus fixture (verified: jerilderie
             // 1–14, comp 135 1–16), so the GS RoundNo IS the round ordinal.
-            foreach (var row in reflightRows
-                .Where(r => r.RoundNo == roundNo)
+            foreach (var row in makeUpRows
+                .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo)
                 .OrderBy(r => r.SeqNo).ThenBy(r => r.GroupNo))
             {
-                var groupId = groupIdByRoundAndGroup[(roundNo, row.GroupNo)];
+                var groupId = groupIdByGroup[new ReplayGroupKey(taskNo, roundNo, row.GroupNo, 0)];
                 var entryId = await PostAsync<EntryId>(
                     "/open-entry",
                     new OpenEntry(
-                        competitionId, phase.Ordinal, roundOrdinal, 1,
+                        competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal,
                         groupId, competitorByPilotNo[row.PilotNo],
                         Role: ReflightRole.Entitled,
                         CountsForRoundOrdinal: (int)row.OriginalRoundNo,
                         Reason: $"Gliderscore re-flight row (OriginalRoundNo={row.OriginalRoundNo})"));
 
-                entryIdBySlot[(row.RoundNo, row.GroupNo, row.PilotNo)] = entryId;
+                entryIdBySlot[SlotOf(row)] = entryId;
                 await FlyAndCaptureAsync(entryId, row);
             }
 
             await PostAsync<CompetitionId>(
                 "/complete-task-round",
-                new CompleteTaskRound(competitionId, phase.Ordinal, roundOrdinal, 1));
+                new CompleteTaskRound(competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal));
         }
 
         // WI-4 — Scores.Penalty rows are post-sum per-pilot competition
@@ -905,9 +1020,8 @@ public sealed class ReplayDriver(HttpClient client)
         return new ReplayOutcome(
             CompetitionId: competitionId,
             PhaseOrdinal: phase.Ordinal,
-            TaskCodeByRoundNo: taskCodeByRoundNo,
-            RoundOrdinalByRoundNo: roundOrdinalByRoundNo,
-            GroupIdByRoundAndGroup: groupIdByRoundAndGroup,
+            TaskRounds: taskRounds,
+            GroupIdByGroup: groupIdByGroup,
             EntryIdBySlot: entryIdBySlot,
             CompetitorByPilotNo: competitorByPilotNo,
             CommandsIssued: this.commandsIssued,
@@ -1079,37 +1193,60 @@ public sealed class ReplayDriver(HttpClient client)
 
     /// <summary>
     /// The scores-raw rows that form the realised draw, after D5's filters —
-    /// and the re-flight rows step 1 removes. reflight-aggregate-destination.md
-    /// WI-4: those rows are destination-bearing make-ups (every corpus row
-    /// carrying them is OriginalRoundNo ≠ RoundNo, ReFlightNo = 0); they stay
-    /// out of the draw (the prescription half stays deferred) but are now
-    /// COLLECTED so the replay can open each one's entry in the second pass.
+    /// split from the two kinds of re-flight row step 1 removes. Make-ups
+    /// (OriginalRoundNo ≠ RoundNo, ReFlightNo = 0) are destination-bearing;
+    /// they stay out of the draw but are COLLECTED so the replay can open each
+    /// one's entry after the originals. Same-round
+    /// re-flight rows (ReFlightNo = 1, OriginalRoundNo = RoundNo) replay as one
+    /// appended group per original group. Any other re-flight shape fails
+    /// loudly: it is never defaulted.
     /// </summary>
-    private static (List<ScoresRow> Kept, List<ScoresRow> ReflightRows) DeriveDrawRows(GliderscoreFixture fixture)
+    private static (List<ScoresRow> Kept, List<ScoresRow> MakeUpRows, List<ScoresRow> SameRoundReflightRows)
+        DeriveDrawRows(GliderscoreFixture fixture)
     {
-        // Step 1 — re-flight rows have no base-draw prescription path yet
-        // (deferred-decisions.md "Draw"); collected for the WI-4 make-up pass.
-        var reflightRows = new List<ScoresRow>();
-        var rows = fixture.ScoresRaw.Rows
-            .Where(r =>
+        var makeUpRows = new List<ScoresRow>();
+        var sameRoundRows = new List<ScoresRow>();
+        var rows = new List<ScoresRow>();
+
+        foreach (var row in fixture.ScoresRaw.Rows)
+        {
+            if (row.ReFlightNo > 1)
             {
-                if (r.ReFlightNo > 0 || r.OriginalRoundNo != r.RoundNo)
+                throw new NotSupportedException(
+                    $"Fixture '{fixture.Slug}': task {row.TaskNo} round {row.RoundNo} group {row.GroupNo} pilot {row.PilotNo} "
+                    + $"carries ReFlightNo {row.ReFlightNo}; only a first re-flight (ReFlightNo 1) is modelled.");
+            }
+
+            if (row.ReFlightNo == 1)
+            {
+                if (row.OriginalRoundNo != row.RoundNo)
                 {
-                    reflightRows.Add(r);
-                    return false;
+                    throw new NotSupportedException(
+                        $"Fixture '{fixture.Slug}': task {row.TaskNo} round {row.RoundNo} group {row.GroupNo} pilot {row.PilotNo} "
+                        + $"is a re-flight row with OriginalRoundNo {row.OriginalRoundNo} ≠ RoundNo — a re-flight that counts "
+                        + "for another round is a make-up row (ReFlightNo 0).");
                 }
 
-                return true;
-            })
-            .ToList();
+                sameRoundRows.Add(row);
+            }
+            else if (row.OriginalRoundNo != row.RoundNo)
+            {
+                makeUpRows.Add(row);
+            }
+            else
+            {
+                rows.Add(row);
+            }
+        }
 
         // Step 2 — phantom repeats (GS phantom groups, f3j-international R1/G5):
-        // a pilot twice in one round keeps the row whose oracle NormalisedScore
-        // is highest for that (pilot, original round) — GS's best-per-original-
-        // round aggregation, which is what makes the phantom neutral.
+        // a pilot twice in one task-round keeps the row whose oracle
+        // NormalisedScore is highest for that (pilot, original round) — GS's
+        // best-per-original-round aggregation, which is what makes the phantom
+        // neutral.
         var kept = new List<ScoresRow>();
 
-        foreach (var group in rows.GroupBy(r => (r.RoundNo, r.PilotNo)))
+        foreach (var group in rows.GroupBy(r => (r.TaskNo, r.RoundNo, r.PilotNo)))
         {
             kept.Add(group.Count() == 1
                 ? group.First()
@@ -1119,17 +1256,129 @@ public sealed class ReplayDriver(HttpClient client)
         // Step 3 — the survivor set must partition cleanly; anything else is a
         // derivation bug and fails loudly here rather than as a score diff.
         var duplicated = kept
-            .GroupBy(r => (r.RoundNo, r.PilotNo))
+            .GroupBy(r => (r.TaskNo, r.RoundNo, r.PilotNo))
             .FirstOrDefault(g => g.Count() > 1);
 
         if (duplicated is not null)
         {
             throw new InvalidOperationException(
                 $"Fixture '{fixture.Slug}': draw derivation failed — pilot {duplicated.Key.PilotNo} still appears "
-                + $"{duplicated.Count()} times in round {duplicated.Key.RoundNo} after deduplication.");
+                + $"{duplicated.Count()} times in task {duplicated.Key.TaskNo} round {duplicated.Key.RoundNo} after deduplication.");
         }
 
-        return (kept, reflightRows);
+        return (kept, makeUpRows, sameRoundRows);
+    }
+
+    /// <summary>One whole-group re-flight in the same task-round: its members in SeqNo order and the pilots the registry declares entitled.</summary>
+    private sealed record SameRoundReflightGroup(
+        int TaskNo, int RoundNo, int GroupNo, IReadOnlyList<ScoresRow> Rows, IReadOnlySet<long> EntitledPilotNos);
+
+    private static ReplaySlotKey SlotOf(ScoresRow row) =>
+        new(row.TaskNo, row.RoundNo, row.GroupNo, row.ReFlightNo, row.PilotNo);
+
+    /// <summary>
+    /// A registry synthetic-slot kind for one fixture with its task resolved: a
+    /// slot without a task is the sole task of a single-task fixture and fails
+    /// loudly in a multi-task one, where it could not say which task-round it
+    /// belongs to.
+    /// </summary>
+    internal static List<(int TaskNo, int RoundNo, int GroupNo, long PilotNo)> SyntheticSlotsOf(
+        IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)> slots,
+        GliderscoreFixture fixture,
+        List<int> taskNosAscending,
+        string kind) =>
+        [.. slots.Select(slot =>
+        {
+            if (slot.TaskNo is { } declared)
+            {
+                return (declared, slot.RoundNo, slot.GroupNo, slot.PilotNo);
+            }
+
+            if (taskNosAscending.Count > 1)
+            {
+                throw new InvalidOperationException(
+                    $"Fixture '{fixture.Slug}': replay.syntheticSlots.{kind} slot (round {slot.RoundNo}, group {slot.GroupNo}, "
+                    + $"pilot {slot.PilotNo}) names no taskNo, but the fixture flies {taskNosAscending.Count} tasks per round — "
+                    + "name the GliderScore TaskNo (field taskNo).");
+            }
+
+            return (taskNosAscending[0], slot.RoundNo, slot.GroupNo, slot.PilotNo);
+        })];
+
+    /// <summary>
+    /// Pairs every same-round re-flight group in the rows with its registry
+    /// declaration (replay.sameRoundReflights): entitlement is never inferred,
+    /// because GliderScore's rows say who re-flew, not who was entitled. A
+    /// missing declaration, a declared pilot outside the group, a declaration
+    /// naming no re-flight rows, or a task whose class rule is silent on the
+    /// role in use (UndefinedRequiresRuling) fails loudly naming the group.
+    /// </summary>
+    private static List<SameRoundReflightGroup> RequireSameRoundReflightDeclarations(
+        GliderscoreFixture fixture,
+        ClassDefinition definition,
+        List<int> taskNosAscending,
+        IReadOnlyList<ScoresRow> sameRoundRows,
+        IReadOnlyList<(int TaskNo, int RoundNo, int GroupNo, IReadOnlyList<long> EntitledPilotNos)> declarations)
+    {
+        var phaseDefinition = definition.Phases[0];
+        var groups = new List<SameRoundReflightGroup>();
+
+        foreach (var group in sameRoundRows
+            .GroupBy(r => (r.TaskNo, r.RoundNo, r.GroupNo))
+            .OrderBy(g => g.Key.TaskNo).ThenBy(g => g.Key.RoundNo).ThenBy(g => g.Key.GroupNo))
+        {
+            var (taskNo, roundNo, groupNo) = group.Key;
+            var where = $"task {taskNo} round {roundNo} group {groupNo}";
+            var declaration = declarations.FirstOrDefault(d => d.TaskNo == taskNo && d.RoundNo == roundNo && d.GroupNo == groupNo);
+
+            if (declaration.EntitledPilotNos is null)
+            {
+                throw new InvalidOperationException(
+                    $"Fixture '{fixture.Slug}': same-round re-flight group ({where}) has no replay.sameRoundReflights "
+                    + "declaration in corpus-registry.json — GliderScore's rows say who re-flew, not who was entitled, "
+                    + "so entitlement is never inferred.");
+            }
+
+            var rows = group.OrderBy(r => r.SeqNo).ToList();
+            var members = rows.Select(r => r.PilotNo).ToHashSet();
+            var outsider = declaration.EntitledPilotNos.FirstOrDefault(p => !members.Contains(p), -1);
+
+            if (outsider != -1)
+            {
+                throw new InvalidOperationException(
+                    $"Fixture '{fixture.Slug}': replay.sameRoundReflights ({where}) names entitled pilot {outsider}, "
+                    + "who is not in that re-flight group.");
+            }
+
+            var entitled = declaration.EntitledPilotNos.ToHashSet();
+            var position = taskNosAscending.IndexOf(taskNo);
+            var taskDefinition = phaseDefinition.Tasks.Length == taskNosAscending.Count
+                ? phaseDefinition.Tasks[position]
+                : phaseDefinition.Tasks.Single(t => t.Code == (TaskByRound(fixture).GetValueOrDefault(roundNo) ?? t.Code));
+            var rule = taskDefinition.Reflight ?? definition.Reflight;
+
+            if (entitled.Count > 0 && rule.EntitledScores == ReflightSelection.UndefinedRequiresRuling
+                || rows.Count > entitled.Count && rule.OthersScore == ReflightSelection.UndefinedRequiresRuling)
+            {
+                throw new NotSupportedException(
+                    $"Fixture '{fixture.Slug}': same-round re-flight group ({where}) is in task '{taskDefinition.Code}', whose "
+                    + "class rule is UndefinedRequiresRuling for the role in use — a re-flight ruling is out of scope for the replay.");
+            }
+
+            groups.Add(new SameRoundReflightGroup(taskNo, roundNo, groupNo, rows, entitled));
+        }
+
+        var unused = declarations.FirstOrDefault(d => d.EntitledPilotNos is not null
+            && !groups.Exists(g => g.TaskNo == d.TaskNo && g.RoundNo == d.RoundNo && g.GroupNo == d.GroupNo));
+
+        if (unused.EntitledPilotNos is not null)
+        {
+            throw new InvalidOperationException(
+                $"Fixture '{fixture.Slug}': replay.sameRoundReflights declares task {unused.TaskNo} round {unused.RoundNo} "
+                + $"group {unused.GroupNo}, but the fixture has no re-flight rows there.");
+        }
+
+        return groups;
     }
 
     /// <summary>
@@ -1171,7 +1420,7 @@ public sealed class ReplayDriver(HttpClient client)
     /// CaptureMeasurement's optional Instrument parameter. Null is the
     /// distance path, exactly as before (parity and unmapped pairs).
     /// </summary>
-    private sealed record SlotCapture(string Metric, decimal Value, int Flight, bool? FlagValue = null, string? Instrument = null)
+    internal sealed record SlotCapture(string Metric, decimal Value, int Flight, bool? FlagValue = null, string? Instrument = null)
     {
         /// <summary>A Flag-metric capture; Value is unused and 0.</summary>
         public static SlotCapture Flag(string metric, bool value, int flight) =>
@@ -1186,12 +1435,17 @@ public sealed class ReplayDriver(HttpClient client)
     /// landingDistance reading was read on (f5j-christchurch-parallel-run-
     /// witness.md WI-2, parallel-run only for the mapped fixture); null keeps
     /// the distance path.</summary>
-    private static List<SlotCapture>? CaptureInputs(
+    internal static List<SlotCapture>? CaptureInputs(
         GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument = null)
     {
         if (fixture.Competition.Identity.GsCompClass == "F3K")
         {
             return CaptureF3KInputs(fixture, row);
+        }
+
+        if (fixture.Competition.Identity.GsCompClass == "F3B")
+        {
+            return CaptureF3BInputs(fixture, captureGateDefinition, row, landingInstrument);
         }
 
         return IsF5KFamily(fixture)
@@ -1245,7 +1499,11 @@ public sealed class ReplayDriver(HttpClient client)
     /// </para>
     /// </summary>
     private static List<SlotCapture>? CaptureDurationInputs(
-        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument = null)
+        GliderscoreFixture fixture,
+        ClassDefinition captureGateDefinition,
+        ScoresRow row,
+        string? landingInstrument = null,
+        bool? flown = null)
     {
         var dur = DurFamilyRow.Of(fixture.Competition)
             ?? throw new InvalidOperationException(
@@ -1258,7 +1516,7 @@ public sealed class ReplayDriver(HttpClient client)
                 + "fixtures are not supported by the harness yet (index.md 'Still open'; story trap 5).");
         }
 
-        if (row.Time1Mins <= 0m)
+        if (!(flown ?? row.Time1Mins > 0m))
         {
             return null;
         }
@@ -1333,6 +1591,97 @@ public sealed class ReplayDriver(HttpClient client)
         }
 
         return captures;
+    }
+
+    // -------------------------------------------------------- F3B capture map
+
+    /// <summary>
+    /// <para>
+    /// The F3B capture map, PER GS TASK CODE (TaskNo 1 Duration, 2 Distance,
+    /// 3 Speed). A FLOWN row — Updated = True — captures its zero as a flown
+    /// zero, because GliderScore scores a zero-leg Distance attempt or a
+    /// zero-time Duration flight as a valid result of 0, and a flight-less
+    /// entry would leave the group short of its valid results; a row not flown
+    /// stays flight-less.
+    /// </para>
+    /// <para>
+    ///   Duration — the duration family's packed time plus landing metres.
+    ///   Distance — Laps captured as legs.
+    ///   Speed    — courseTime, taken from GliderScore's own stored raw in
+    ///              expected-scores.json: the one place the answer key is read
+    ///              as input. Two timekeepers is GliderScore's own option and
+    ///              its stored raw is its averaged result, so the Speed raw
+    ///              column compares GliderScore with itself and the comparison
+    ///              tests scoring, not timekeeping. A Speed row with no
+    ///              positive time stays flight-less: the class rejects a
+    ///              captured 0.
+    /// </para>
+    /// </summary>
+    private static List<SlotCapture>? CaptureF3BInputs(
+        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument)
+    {
+        var flown = string.Equals(row.Updated, "True", StringComparison.OrdinalIgnoreCase);
+
+        return row.TaskNo switch
+        {
+            1 => CaptureDurationInputs(fixture, captureGateDefinition, row, landingInstrument, flown),
+            2 => CaptureDistanceInputs(fixture, captureGateDefinition, row, flown),
+            3 => CaptureSpeedInputs(fixture, captureGateDefinition, row, flown),
+            _ => throw new NotSupportedException(
+                $"Fixture '{fixture.Slug}': GliderScore TaskNo {row.TaskNo} is not in the F3B capture map (1 Duration, 2 Distance, 3 Speed)."),
+        };
+    }
+
+    private static List<SlotCapture>? CaptureDistanceInputs(
+        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, bool flown)
+    {
+        RequireDeclared(fixture, captureGateDefinition, "legs", "Distance");
+
+        return flown ? [new SlotCapture("legs", row.Laps, Flight: 1)] : null;
+    }
+
+    private static List<SlotCapture>? CaptureSpeedInputs(
+        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, bool flown)
+    {
+        var spd = fixture.Competition.FamilyRows.Spd
+            ?? throw new InvalidOperationException(
+                $"Fixture '{fixture.Slug}': no Spd family row — the Speed timekeeper count is unknown.");
+
+        if (spd.SpdNumberOfTimekeepers is not (1 or 2))
+        {
+            throw new NotSupportedException(
+                $"Fixture '{fixture.Slug}': spdNumberOfTimekeepers = {spd.SpdNumberOfTimekeepers}. Only one or two "
+                + "timekeepers are modelled for Speed.");
+        }
+
+        RequireDeclared(fixture, captureGateDefinition, "courseTime", "Speed");
+
+        if (!flown)
+        {
+            return null;
+        }
+
+        var key = $"{row.TaskNo}/{row.RoundNo}/{row.GroupNo}/{row.ReFlightNo}/{row.PilotNo}";
+        var stored = fixture.ExpectedScores.Scores.GetValueOrDefault(key)
+            ?? throw new InvalidOperationException(
+                $"Fixture '{fixture.Slug}': Speed row {key} has no oracle cell to read GliderScore's stored raw time from.");
+
+        return stored.RawScore > 0m ? [new SlotCapture("courseTime", stored.RawScore, Flight: 1)] : null;
+    }
+
+    private static void RequireDeclared(
+        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, string metric, string task)
+    {
+        var declared = captureGateDefinition.Phases
+            .SelectMany(p => p.Tasks)
+            .SelectMany(t => t.Metrics)
+            .Any(m => m.Name == metric);
+
+        if (!declared)
+        {
+            throw new InvalidOperationException(
+                $"Fixture '{fixture.Slug}': the published class definition declares no '{metric}' metric, which the F3B {task} capture needs.");
+        }
     }
 
     // ------------------------------------------------------- F3K capture map

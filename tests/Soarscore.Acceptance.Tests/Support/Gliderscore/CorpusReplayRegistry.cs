@@ -80,7 +80,8 @@ public static class CorpusReplayRegistry
     private sealed record RegistryReplay(
         List<RegistryRoundBind>? RoundParameterBinds = null,
         RegistrySyntheticSlots? SyntheticSlots = null,
-        RegistryParallelRun? ParallelRun = null);
+        RegistryParallelRun? ParallelRun = null,
+        List<RegistrySameRoundReflight>? SameRoundReflights = null);
 
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
@@ -94,7 +95,11 @@ public static class CorpusReplayRegistry
 
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
-    private sealed record RegistrySlot(int RoundNo, int GroupNo, long PilotNo);
+    private sealed record RegistrySlot(int RoundNo, int GroupNo, long PilotNo, int? TaskNo = null);
+
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
+    private sealed record RegistrySameRoundReflight(int TaskNo, int RoundNo, int GroupNo, List<long> EntitledPilotNos);
 
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]
@@ -121,8 +126,9 @@ public static class CorpusReplayRegistry
         Justification = "The resolved tables intentionally mirror the public accessors that expose them")]
     private sealed record ResolvedTables(
         IReadOnlyDictionary<string, IReadOnlyList<(string Parameter, int RoundNo, decimal Value)>> RoundBinds,
-        IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>> PrescriptionOnly,
-        IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>> FlightLess,
+        IReadOnlyDictionary<string, IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)>> PrescriptionOnly,
+        IReadOnlyDictionary<string, IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)>> FlightLess,
+        IReadOnlyDictionary<string, IReadOnlyList<(int TaskNo, int RoundNo, int GroupNo, IReadOnlyList<long> EntitledPilotNos)>> SameRoundReflights,
         IReadOnlyDictionary<string, int> ScoredWindows,
         IReadOnlyDictionary<string, (string Instrument, string TapeFileName)> LandingTapes,
         IReadOnlySet<string> SkipParityBinds);
@@ -145,11 +151,14 @@ public static class CorpusReplayRegistry
     public static IReadOnlyDictionary<string, IReadOnlyList<(string Parameter, int RoundNo, decimal Value)>>
         RoundParameterBinds() => Tables.Value.RoundBinds;
 
-    public static IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>>
+    public static IReadOnlyDictionary<string, IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)>>
         PrescriptionOnlySlots() => Tables.Value.PrescriptionOnly;
 
-    public static IReadOnlyDictionary<string, IReadOnlyList<(int RoundNo, int GroupNo, long PilotNo)>>
+    public static IReadOnlyDictionary<string, IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)>>
         FlightLessSlots() => Tables.Value.FlightLess;
+
+    public static IReadOnlyDictionary<string, IReadOnlyList<(int TaskNo, int RoundNo, int GroupNo, IReadOnlyList<long> EntitledPilotNos)>>
+        SameRoundReflights() => Tables.Value.SameRoundReflights;
 
     public static IReadOnlyDictionary<string, int> ScoredWindowRounds() => Tables.Value.ScoredWindows;
 
@@ -242,8 +251,9 @@ public static class CorpusReplayRegistry
     private static ResolvedTables Resolve(RegistryDocument document)
     {
         var roundBinds = new Dictionary<string, IReadOnlyList<(string, int, decimal)>>();
-        var prescriptionOnly = new Dictionary<string, IReadOnlyList<(int, int, long)>>();
-        var flightLess = new Dictionary<string, IReadOnlyList<(int, int, long)>>();
+        var prescriptionOnly = new Dictionary<string, IReadOnlyList<(int?, int, int, long)>>();
+        var flightLess = new Dictionary<string, IReadOnlyList<(int?, int, int, long)>>();
+        var sameRoundReflights = new Dictionary<string, IReadOnlyList<(int, int, int, IReadOnlyList<long>)>>();
         var scoredWindows = new Dictionary<string, int>();
         var landingTapes = new Dictionary<string, (string, string)>();
         var skipBinds = new HashSet<string>();
@@ -261,13 +271,19 @@ public static class CorpusReplayRegistry
             if (replay.SyntheticSlots?.PrescriptionOnly is { Count: > 0 })
             {
                 prescriptionOnly[entry.Slug] = [.. replay.SyntheticSlots.PrescriptionOnly
-                    .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))];
+                    .Select(s => (s.TaskNo, s.RoundNo, s.GroupNo, s.PilotNo))];
             }
 
             if (replay.SyntheticSlots?.FlightLess is { Count: > 0 })
             {
                 flightLess[entry.Slug] = [.. replay.SyntheticSlots.FlightLess
-                    .Select(s => (s.RoundNo, s.GroupNo, s.PilotNo))];
+                    .Select(s => (s.TaskNo, s.RoundNo, s.GroupNo, s.PilotNo))];
+            }
+
+            if (replay.SameRoundReflights is { Count: > 0 })
+            {
+                sameRoundReflights[entry.Slug] = [.. replay.SameRoundReflights
+                    .Select(r => (r.TaskNo, r.RoundNo, r.GroupNo, (IReadOnlyList<long>)r.EntitledPilotNos))];
             }
 
             if (replay.ParallelRun?.ScoredWindowAssertion is { } window)
@@ -287,6 +303,6 @@ public static class CorpusReplayRegistry
         }
 
         return new ResolvedTables(
-            roundBinds, prescriptionOnly, flightLess, scoredWindows, landingTapes, skipBinds);
+            roundBinds, prescriptionOnly, flightLess, sameRoundReflights, scoredWindows, landingTapes, skipBinds);
     }
 }

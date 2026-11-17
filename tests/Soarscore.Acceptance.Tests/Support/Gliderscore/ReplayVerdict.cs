@@ -300,11 +300,11 @@ public static partial class ReplayVerdict
 
     // The distinct structured cells declared across a grain's entries; no
     // count is parsed from prose.
-    private static int DeclaredCellCount(ParallelRunLedger ledger, string grain) =>
+    internal static int DeclaredCellCount(ParallelRunLedger ledger, string grain) =>
         ledger.TriagedDifferences
             .Where(e => e.Grain.Equals(grain, StringComparison.OrdinalIgnoreCase))
             .SelectMany(e => e.Cells ?? [])
-            .Select(c => (c.Round, c.Group, c.PilotNo, c.Gs, c.Seed))
+            .Select(c => (c.Task, c.ReFlight, c.Round, c.Group, c.PilotNo, c.Gs, c.Seed))
             .Distinct()
             .Count();
 }

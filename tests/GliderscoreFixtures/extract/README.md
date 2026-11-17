@@ -307,6 +307,31 @@ names the fixture slug and the field:
   declarations require a parallel-run mode to own them; a `teamLadder`
   comparison grain requires `expected-teams.json`.
 
+Multi-task rounds (F3B): the replay addresses every slot by the oracle's own
+key (TaskNo, RoundNo, GroupNo, ReFlightNo, PilotNo) and maps GliderScore
+`TaskNo` values to the class definition's task positions by ascending order,
+so a fixture's distinct `TaskNo` count must equal the definition's tasks per
+round (a round missing a task fails naming the round and task). A multi-task
+fixture needs only its folder and a registry entry, with:
+- `familyRows.Spd` in `competition.json` when it flies Speed —
+  `spdNumberOfTimekeepers` (1 or 2; any other is refused) and
+  `spdDecimalsForTiming`; the Speed `courseTime` is GliderScore's own stored raw
+  time from `expected-scores.json` (the one place the answer key is an input),
+  because two timekeepers is GliderScore's own option and its stored raw is its
+  averaged result;
+- `taskNo` on every `replay.syntheticSlots` entry (refused without it);
+- `replay.sameRoundReflights` — `taskNo`, `roundNo`, `groupNo`,
+  `entitledPilotNos`, `basisRef` — for every whole-group re-flight (a row with
+  `ReFlightNo` 1 and `OriginalRoundNo` = `RoundNo`); entitlement is declared,
+  never inferred, and a task whose class rule is silent on a re-flight is
+  refused;
+- `task` (and `reFlight` above 0) on every raw/normalised `divergences.json`
+  entry, and `task` on every parallel-run ledger cell and excluded oracle cell (a
+  parallel-run entry scope may name one too, and then holds only that task's
+  cells); single-task ledgers need none.
+A multi-task oracle that declares discarded rounds is refused: the oracle names
+round numbers only, so it cannot say which task's cell was dropped.
+
 `--self-test` proves each registry failure above both directions on a
 miniature corpus (incomplete entry, duplicate slug, orphaned seed, orphaned
 replay declaration, contradicting snapshot scope, unregistered folder,

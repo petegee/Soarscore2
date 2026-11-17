@@ -573,7 +573,7 @@ def check_registry_replay_shape(replay, label, errors):
         fail(errors, f"{label} must declare its replay scope (field replay)")
         return
     extra = sorted(set(replay) - {
-        "roundParameterBinds", "syntheticSlots", "parallelRun",
+        "roundParameterBinds", "syntheticSlots", "sameRoundReflights", "parallelRun",
     })
     if extra:
         fail(errors, f"{label} field replay carries unknown field(s) {extra}")
@@ -610,9 +610,11 @@ def check_registry_replay_shape(replay, label, errors):
                     if not isinstance(slot, dict):
                         fail(errors, f"{field} must hold a JSON object")
                         continue
-                    if sorted(slot) != ["basisRef", "groupNo", "pilotNo", "roundNo"]:
-                        fail(errors, f"{field} must declare roundNo, groupNo, pilotNo, basisRef")
+                    if sorted(set(slot) - {"taskNo"}) != ["basisRef", "groupNo", "pilotNo", "roundNo"]:
+                        fail(errors, f"{field} must declare roundNo, groupNo, pilotNo, basisRef (and optionally taskNo)")
                         continue
+                    if "taskNo" in slot and (not _is_int(slot["taskNo"]) or slot["taskNo"] < 1):
+                        fail(errors, f"{field} declares taskNo {slot['taskNo']!r}")
                     if not _is_int(slot["roundNo"]) or slot["roundNo"] < 1:
                         fail(errors, f"{field} declares roundNo {slot['roundNo']!r}")
                     if not _is_int(slot["groupNo"]) or slot["groupNo"] < 1:
@@ -621,6 +623,24 @@ def check_registry_replay_shape(replay, label, errors):
                         fail(errors, f"{field} declares pilotNo {slot['pilotNo']!r}")
                     if not isinstance(slot["basisRef"], str) or not slot["basisRef"].strip():
                         fail(errors, f"{field} cites no basis (field basisRef)")
+    for position, group in enumerate(replay.get("sameRoundReflights") or []):
+        field = f"{label} field replay.sameRoundReflights[{position}]"
+        if not isinstance(group, dict):
+            fail(errors, f"{field} must hold a JSON object")
+            continue
+        if sorted(group) != ["basisRef", "entitledPilotNos", "groupNo", "roundNo", "taskNo"]:
+            fail(errors, f"{field} must declare taskNo, roundNo, groupNo, entitledPilotNos, basisRef")
+            continue
+        for name in ("taskNo", "roundNo", "groupNo"):
+            if not _is_int(group[name]) or group[name] < 1:
+                fail(errors, f"{field} declares {name} {group[name]!r}")
+        pilots = group["entitledPilotNos"]
+        if not isinstance(pilots, list) or not all(_is_int(p) for p in pilots):
+            fail(errors, f"{field} entitledPilotNos must be a list of pilot numbers")
+        elif len(set(pilots)) != len(pilots):
+            fail(errors, f"{field} entitledPilotNos names a pilot twice")
+        if not isinstance(group["basisRef"], str) or not group["basisRef"].strip():
+            fail(errors, f"{field} cites no basis (field basisRef)")
     parallel = replay.get("parallelRun")
     if parallel is not None:
         if not isinstance(parallel, dict):
