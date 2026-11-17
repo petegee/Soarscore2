@@ -88,8 +88,7 @@ Checked against the tree and `tests/GliderscoreFixtures/sources/gliderscore-exam
    `ParallelRunDifferenceEntry` and `ParallelRunExpectedCell`
    (`ParallelRunLedger.cs` :229, :189) identify a cell by grain, round, group,
    pilot only. In a multi-task fixture two different scores collide.
-4. **The stub's evidence for Decision 1 does not hold** (see Open owner
-   question 1). Fixture `scores-raw.json` rows carry no `RawScore`; GliderScore's
+4. **The stub's evidence for Decision 1 does not hold** (see Decision 1). Fixture `scores-raw.json` rows carry no `RawScore`; GliderScore's
    stored raw lives only in the oracle (`expected-scores.json`). And across all
    123 two-timer Speed rows the stored raw is the mean of the two timers to 2
    places in only 22 rows (21.79 and 21.92 store 21.86); 98 store the unrounded mean
@@ -313,13 +312,12 @@ membership and order, not the number.
 ## Before starting
 
 - **Dependency order.** Owner order: (1) `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`
-  (full) lands first; (2) `kanban/backlog/unify-gliderscore-comparators.md` only if the owner
+  (full) has landed, and the parallel-run self-test depends on it (the seed's `Should` group
+  minimums let a six-pilot fixture run); (2) `kanban/backlog/unify-gliderscore-comparators.md` only if the owner
   takes it, and if so it lands before this story (both edit `Comparator.cs`,
   `ParallelRunComparator.cs`, `ParallelRunLedger.cs` and the ledger records; never in parallel; with
   unify first, WI-8's task identity is added once to the one record); (3) this story;
-  (4) `kanban/backlog/f3b-nz-parallel-run-fixtures.md`. This story's code does not need the
-  seed-gaps story (its self-test uses a doctored definition), so the order is a sequencing
-  rule, not a build dependency.
+  (4) `kanban/backlog/f3b-nz-parallel-run-fixtures.md`.
 - Re-verify every line number above (rule 8), the 11 / 16 counts, and comp 3's `TaskNo`
   values 1 / 2 / 3 against the curated `scores-raw.json` once the F3B story slices it.
 - The corrections owed to `kanban/backlog/f3b-nz-parallel-run-fixtures.md` (the `minNewGroup`
