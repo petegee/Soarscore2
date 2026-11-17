@@ -4,7 +4,7 @@
 **Red commit:** 81eb697c08a59310b32a3d619cc459114b66174f
 
 **Raised:** 2026-11-16 (found while refining
-`kanban/backlog/f3b-nz-parallel-run-fixtures.md`; not fixed there, per house rule 6)
+`kanban/in-progress/f3b-nz-parallel-run-fixtures.md`; not fixed there, per house rule 6)
 **Refined:** 2026-11-16 (product-owner; premises re-verified against the tree, see
 "Premises verified")
 
@@ -42,7 +42,7 @@ list (scoring), and several existing tests pin the old behaviour and must change
 deliberately.
 
 1. **An undersized F3B group warns; it is never refused** (owner Decision 1,
-   recorded in `kanban/backlog/f3b-nz-parallel-run-fixtures.md`). NZ events do not
+   recorded in `kanban/in-progress/f3b-nz-parallel-run-fixtures.md`). NZ events do not
    always fly the minimum group size, and matching GliderScore matters more than
    enforcing it. The seed's three minimums (5 / 3 / 8) become
    `MinEnforcement.Should`, the existing mechanism from
@@ -266,5 +266,5 @@ committed copy CI keeps in step.
   F3B rule.
 - Dependency note: this story does not unblock a corpus fixture; the replay-harness
   story (`kanban/completed/gliderscore-multi-task-replay.md`) and
-  `kanban/backlog/f3b-nz-parallel-run-fixtures.md` need it landed first for comp 3's
+  `kanban/in-progress/f3b-nz-parallel-run-fixtures.md` need it landed first for comp 3's
   Duration -300 and for undersized groups.

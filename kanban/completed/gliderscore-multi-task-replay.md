@@ -3,7 +3,7 @@
 **Started:** 2026-11-17
 
 **Raised:** 2026-11-16 (split out of
-`kanban/backlog/f3b-nz-parallel-run-fixtures.md` during its refinement: the
+`kanban/in-progress/f3b-nz-parallel-run-fixtures.md` during its refinement: the
 harness, not the engine, still refuses multi-task replay)
 
 **Refined:** 2026-11-16 (product-owner; every premise re-checked against the
@@ -317,10 +317,10 @@ membership and order, not the number.
   takes it, and if so it lands before this story (both edit `Comparator.cs`,
   `ParallelRunComparator.cs`, `ParallelRunLedger.cs` and the ledger records; never in parallel; with
   unify first, WI-8's task identity is added once to the one record); (3) this story;
-  (4) `kanban/backlog/f3b-nz-parallel-run-fixtures.md`.
+  (4) `kanban/in-progress/f3b-nz-parallel-run-fixtures.md`.
 - Re-verify every line number above (rule 8), the 11 / 16 counts, and comp 3's `TaskNo`
   values 1 / 2 / 3 against the curated `scores-raw.json` once the F3B story slices it.
-- The corrections owed to `kanban/backlog/f3b-nz-parallel-run-fixtures.md` (the `minNewGroup`
+- The corrections owed to `kanban/in-progress/f3b-nz-parallel-run-fixtures.md` (the `minNewGroup`
   binding claim and the Speed "mean to 2 places" evidence) are already made there. Its
   INV-14 stands (pilot 12 official figure 26 under both selections).
 - Out of scope, recorded elsewhere: per-task discard identity in the oracle

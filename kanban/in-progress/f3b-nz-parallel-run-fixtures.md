@@ -1,5 +1,7 @@
 # Story — Add F3B competitions to the GliderScore corpus and parallel-run them against the F3B seed
 
+**Started:** 2026-11-17
+
 **Raised:** 2026-11-16 (owner: raise confidence by parallel-running more
 competition types, F3B first; the NZ master holds many F3B events)
 
