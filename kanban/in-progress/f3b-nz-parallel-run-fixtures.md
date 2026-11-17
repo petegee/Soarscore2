@@ -13,6 +13,16 @@ and the two decisions in `kanban/completed/gliderscore-multi-task-replay.md`;
 comps 173 and 134 re-vetted against Decision 1 with a scratch extraction of the
 master, nothing written to the repo).
 
+**Correction 2026-11-17 (plan audit, owner-approved):** both dependency stories
+have landed (`kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`,
+`kanban/completed/gliderscore-multi-task-replay.md`) and the comparator-unify
+story was not taken, so the stale "not yet landed" text is rewritten. Decision 4
+names `safetyAreaObjectContact`. New Decisions 5 (who was entitled to the comp 3
+re-flight) and 6 (no discards check for comp 3's parallel run). New WI-3a adds
+the two harness additions the plan assumed (a penalty-to-infraction map and a
+pinned warning count). WI-1, WI-2, WI-3, WI-5, INV-6, INV-9, INV-14 and
+acceptance criteria 2 and 5 are corrected as the audit found.
+
 ## What
 
 Add three real F3B competitions from the NZ master to the GliderScore corpus and,
@@ -76,24 +86,19 @@ written to the repo.
   has `ReFlightNo > 0` rows (4, all in round 2 Distance group 6) and only comps 3
   (2), 34 (1) and 49 (2) have a penalty. No NZ event has more than five *full*
   rounds, so only comp 3 can show the per-task drop.
-- **Group sizes below the F3B minimums (corrected 2026-11-16).** `20-f3b.json`
-  sets group minimums 5 / 3 / 8 for Duration / Distance / Speed, all `Shall`
-  today (`SeedF3B.cs`), so `prescribe-draw` refuses a smaller group with
-  `prescribeDraw.groupBelowClassMinimum` (`Competition.cs` ~:2022-2047) and a
-  field below the minimum with `fieldTooSmall`. Decision 1 makes the three
-  minimums warn instead; that class-data change is carried by
-  `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md` (not yet landed). The
-  floor of two pilots per group (`prescribeDraw.groupTooSmall`, `Competition.cs`
-  ~:1722) is generic and stays. The earlier premise that "only comp 3 can be
-  parallel-run" is withdrawn.
-- **Multi-task replay does not work today; the refusal is in the harness, not
-  the engine.** The registry's "unsupportedRoundComposition" reason is stale: that
-  code fires only for a multi-task catalogue-choice phase or a fixed-sequence phase
-  whose declared task count differs from `TasksPerRound`; F3B passes. The replay
-  harness takes `TaskRounds.Single()` and task-round ordinal 1, has no Distance or
-  Speed capture map, and the comparator throws on more than one `TaskNo`. That is
-  its own story, `kanban/completed/gliderscore-multi-task-replay.md`. **This story
-  depends on it.**
+- **Group sizes below the F3B minimums (corrected 2026-11-17).** `20-f3b.json`
+  sets group minimums 5 / 3 / 8 for Duration / Distance / Speed, now all
+  `MinEnforcement.Should` (`SeedF3B.cs`, landed in
+  `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`), so `prescribe-draw`
+  schedules a smaller group with a recorded `PhaseDrawn` warning. The floor of two
+  pilots per group (`prescribeDraw.groupTooSmall`, `Competition.cs` ~:1724) is
+  generic and stays. The earlier premise that "only comp 3 can be parallel-run" is
+  withdrawn.
+- **Multi-task replay (landed).** The registry's "unsupportedRoundComposition"
+  reason was stale: that code fires only for a multi-task catalogue-choice phase or
+  a fixed-sequence phase whose declared task count differs from `TasksPerRound`;
+  F3B passes. The harness now replays multi-task rounds in parity and in parallel
+  run (`kanban/completed/gliderscore-multi-task-replay.md`).
 - **Landing in the NZ events is tape readings, not metres.** Their Duration
   `Landing` is GliderScore scheme 12 ("F3B Enter Points", a fused table: readings
   30-90 in steps of 5 score their own value, 91-95 score 95, 96-100 score 100).
@@ -126,7 +131,7 @@ written to the repo.
 
 | Comp | Pilots x rounds | Verdict | Why |
 |---|---|---|---|
-| 3 (F3B International) | 23 x 8 (rounds 1-8) | **Parity + parallel run** | Within the minimums; needs both dependency stories, the penalty mapping (Decision 4) and `expected-teams.json` |
+| 3 (F3B International) | 23 x 8 (rounds 1-8) | **Parity + parallel run** | Within the minimums; needs the penalty mapping (Decision 4, via WI-3a) and `expected-teams.json` |
 | 173 (Series 2) | 10 x 4 | **Parity + parallel run** | Complete: 120 rows, 10 pilots in every task-round, no re-flight, make-up, retirement or penalty |
 | 134 (NI Series 3) | 12 x 4 | **Parity + parallel run** | Needs the make-up and retirement handling listed below, both with precedent |
 | 34 (2019 Series R1) | 12 x 5 | **Reject** (unchanged) | Distance R4 has a one-pilot group (below the two-pilot floor), 2 pilots absent from rounds, 79% flown; the floor is not waived |
@@ -140,7 +145,7 @@ What the two NZ comps look like against `20-f3b.json` (measured 2026-11-16):
   and 22 Distance pairs warn; Speed is one group of 12, 12, 10, 10 (no warning).
   So about 32 and 33 `PhaseDrawn.Warnings` are predicted, to be **re-measured**.
   No group is below the two-pilot floor, so none is refused.
-- **Penalties: none** in 173 or 134. The seed penalty gap does not gate them.
+- **Penalties: none** in 173 or 134.
 - **Two-pilot floor and annulment (`F3B.1.8 c`).** No group in either comp has
   fewer than two non-zero results, so no group is annulled.
 - **Speed timekeepers:** one in both, so the two-timer averaging decision does not
@@ -168,8 +173,8 @@ What the two NZ comps look like against `20-f3b.json` (measured 2026-11-16):
   `f5j-christchurch-2019`.
 - **Comp 134 Distance group numbers are sparse** (round 1 groups 1,3,5,6,7,8;
   round 3 groups 3-7; round 4 groups 3,6,7,8,9). The realised draw is the order and
-  membership, not the number; confirm at start that the importer and replay accept
-  a gap (if not, the fix belongs in the multi-task replay story, not here).
+  membership, not the number; the multi-task replay story's harness already
+  accepts a gap (a sparse group number replays).
 
 ### What GliderScore did with the in-place re-flight (comp 3 round 2 Distance, group 6)
 
@@ -184,21 +189,16 @@ be read from GliderScore's round totals at curation (WI-1).
 
 ### Conflicts and gaps (none reconciled silently)
 
-1. **Decision 1 vs `kanban/deferred-decisions.md`.** "How SHOULD-level breaches
-   surface as warnings" lists "shall-hard unchanged: ... F3B 5/3/8" and states the
-   principle for rules that read as SHOULD. Decision 1 marks F3B's minimum, which
-   `F3B.1.8 b` words as "must", as warn-only, deliberately looser than the FAI
-   rulebook. Not re-litigated; the seed-gaps story must update that deferred-decisions
-   line when it lands, and the `Should` marking should say in words that it records
-   NZ club practice, not the rule. Flagged here so it is not missed.
+1. **Decision 1 vs the FAI rulebook (settled).** Decision 1 marks F3B's minimum,
+   which `F3B.1.8 b` words as "must", as warn-only, deliberately looser than the
+   FAI rulebook. `kanban/deferred-decisions.md` already records "F3B 5/3/8 is also
+   `Should` by owner decision".
 2. The seed's flat Task C minimum of 8 cannot express "eight competitors *or all
    competitors*" (`F3B.1.8 b`); under Decision 1 the minimum only warns, so the
-   concern falls away (stated in the seed-gaps story). The seed declares two of the
-   eight F3B penalties, so the -300 on pilot 37's Duration flight has no infraction
-   to map to; that is item 2 of `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`
-   and gates the comp 3 parallel run only.
-3. `kanban/backlog/unify-gliderscore-comparators.md` edits the same comparator
-   files as the harness story: see "Dependency order".
+   concern falls away (stated in the seed-gaps story). The seed now declares all eight
+   F3B penalties, so comp 3's two -300s map as Decision 4 says, through the WI-3a map.
+3. `kanban/backlog/unify-gliderscore-comparators.md` was not taken; the harness story
+   widened both comparators itself.
 4. `docs/users.md`, the NFRs and the glossary say nothing that conflicts. NFR-4
    (no imposed ordering) is respected: placeholder rows replay as unflown, never
    as flown zeros. No new domain concept is needed: no second timer (stub Decision 1),
@@ -227,9 +227,19 @@ be read from GliderScore's round totals at curation (WI-1).
    new domain concept.
 4. **The two -300 penalties.** Land the seed data story first
    (`kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`, item 2), then map Speed
-   -300 to `safetyPlaneCrossing` and Duration -300 to the contact infraction; mapping
+   -300 to `safetyPlaneCrossing` and Duration -300 to `safetyAreaObjectContact` (300; the
+   seed's other contact infraction, `safetyAreaPersonContact`, is 1000); mapping
    by task is an assumption, but both deduct 300 from the final total so it cannot
    change a score or place.
+5. **Comp 3's round 2 Distance re-flight (2026-11-17).** All four re-flying pilots
+   (12, 13, 23, 47) are declared entitled in `replay.sameRoundReflights`: a
+   whole-group re-flight makes the repeat the official score (`F3B.1.5 e`). It
+   cannot change a figure: pilots 13, 23 and 47 scored the same both times and
+   pilot 12 gets 26 legs under `Replacement` and `BetterOf` alike.
+6. **No discards check for comp 3's parallel run (2026-11-17).** The per-task drop
+   shows as named differences in each pilot's total, pre-drop total and place.
+   Per-task discard identity stays in
+   `kanban/backlog/gliderscore-multi-task-discard-identity.md`.
 
 Related decisions in `kanban/completed/gliderscore-multi-task-replay.md` (both owner,
 2026-11-16): Speed's two timekeepers are captured as GliderScore's own averaged raw
@@ -243,23 +253,9 @@ new **full** story (house rule 6), not a change here.
 
 ## Dependency order
 
-This story cannot start until all three of these have landed in `completed/`:
-
-1. `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md` (full; class data:
-   minimums to `Should`, the contact infraction). Independent of the harness work,
-   so it can go first or in parallel with the harness stories. It is not yet
-   refined (no Test plan or work items) and needs its own refinement.
-2. `kanban/backlog/unify-gliderscore-comparators.md`, **only if the owner chooses
-   to take it** (its own open question 1: is the friction real yet). It and the
-   multi-task story both edit `Comparator.cs` and `ParallelRunComparator.cs`; never
-   run them in parallel. If taken, it goes **before** the multi-task story so the
-   comparator is widened once.
-3. `kanban/completed/gliderscore-multi-task-replay.md` (standard). If the unify story
-   is not taken, this one widens both comparators itself.
-
-Sequence: seed gaps and (unify, then multi-task replay) in either interleaving, as
-long as unify precedes multi-task replay; then this story. As of 2026-11-16 none of
-the three has landed, so this story is **not yet startable**.
+Both dependencies have landed: `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`
+(4066234) and `kanban/completed/gliderscore-multi-task-replay.md` (9b738d2). The
+comparator-unify story was not taken.
 
 ## Test plan
 
@@ -284,8 +280,8 @@ Named invariants (each is a statement the replay and the ledger must satisfy):
   Under the seed, F3B International's rounds 1-8 drop one partial per task; under
   GliderScore's own definition (thresholds 99) none is dropped. Comps 173 and 134
   (four rounds) drop nothing under either definition.
-- **INV-6 Speed validity.** A flown Speed row with time 0 never sets the group
-  winner and scores 0 (`validWhen` requires a positive course time).
+- **INV-6 Speed validity.** A Speed row with no positive time is drawn with no
+  flight, never sets the group winner and scores 0.
 - **INV-7 Landing.** A Duration landing reading maps to the bonus the class table
   gives (for the NZ comps, through `tape-nz-f3j-side` composed with the seed table,
   so reading 98 gives 100 and 93 gives 95); reading 0 (off tape) scores 0; the
@@ -294,9 +290,10 @@ Named invariants (each is a statement the replay and the ledger must satisfy):
   pilot's final total after drops and before ranking; the place is computed
   after (comp 3 only; comps 173 and 134 have no penalty).
 - **INV-9 Absent-not-zero (NFR-4).** A placeholder slot (`Updated = False`)
-  contributes no flown flight; a retired pilot's missing slots (comp 134 pilots 100
-  and 136, rounds 3 and 4) do not become zero scores, while a flown zero (pilot
-  136's Duration and Speed rows) stays a zero.
+  contributes no flown flight; a retired pilot's slots (comp 134 pilots 100 and 136,
+  rounds 3 and 4) are drawn with no flight and compared as no result (cell 0), never
+  captured as flown zeros, while a flown zero (pilot 136's Duration and Speed rows
+  in the rounds they flew) stays a zero.
 - **INV-10 Team grain.** Team standings equal `expected-teams.json` (`NbrForTeamScore`
   3: a team's three best pilots), for `f3b-international` only; comps 173 and 134
   carry no team grain.
@@ -305,13 +302,15 @@ Named invariants (each is a statement the replay and the ledger must satisfy):
   its size equals the pinned `ledgerSize`, for each of the three fixtures.
 - **INV-12 Undersized groups warn, never refuse (Decision 1).** Under `20-f3b.json`
   every group below the task's class minimum (Duration 5, Distance 3, Speed 8) is
-  drawn and carries exactly one `PhaseDrawn` warning, no group at or above its minimum
-  carries one, and a group of fewer than two pilots is still refused. Witnessed by
-  comps 173 and 134; comp 3 draws no warning.
+  drawn, none is refused, and the run's `PhaseDrawn` warning count equals the pinned
+  count, measured as the number of groups below their task's minimum. Witnessed by
+  comps 173 and 134; comp 3 pins 0. The refusal of a group of fewer than two pilots
+  is covered by the existing domain tests; no fixture has such a group.
 - **INV-13 Make-up counts for its origin (comp 134).** Pilot 90's round 2 Duration
   flight is flown in round 2 group 2 and scores toward round 1; round 1 Duration
   has 11 flying pilots and round 2 Duration 12.
-- **INV-14 Same-round re-flight (comp 3 round 2 Distance group 6).** Under the seed
+- **INV-14 Same-round re-flight (comp 3 round 2 Distance group 6, all four pilots
+  declared entitled, Decision 5).** Under the seed
   the official figure of each of the four pilots is the re-flight rule's outcome
   (`F3B.1.5 e`); for pilots 13, 23 and 47 it equals the original, for pilot 12 it is
   26 legs under both `Replacement` and `BetterOf`.
@@ -342,36 +341,63 @@ same two for `f3b-nz-series-2` and `f3b-nz-ni-series-3`.
 
 ## Work items
 
-Blocked until the three stories in "Dependency order" have landed. Slug names for
-the two NZ fixtures are provisional.
+Slug names for the two NZ fixtures are provisional.
 
-- **WI-1 Curate `f3b-international`.** Slice comp 3 from the master following
+- **WI-1 Curate `f3b-international`.** Slice comp 3 (CompNo 3 "F3B International")
+  from the committed shared extraction
+  `tests/GliderscoreFixtures/sources/gliderscore-example-comps-extract/` (as
+  `f3j-international` was), following
   `tests/GliderscoreFixtures/extract/README.md` "Adding a fixture" (extract, six
   JSON files, `validate.py` green), rounds 1-8 per Decision 3, with the shared
-  extraction's redaction rules; no master data committed beyond the slice. Read
+  extraction's redaction rules. Comps 173 and 134 (WI-5) come from the gitignored
+  NZ master `gliderscore/NZContests.mdb` through `extract.py --tolerant
+  --recovered-texts` (README "NZ master caveat"); no master data is committed
+  beyond the slices. Read
   GliderScore's round totals for round 2 Distance group 6 pilot 12 and record which
   row they took (INV-14).
 - **WI-2 Author `f3b-international/class-definition.json` by hand** (three tasks,
   GS-mirrored: points basis with landing inside the Duration raw, scheme 1 table,
-  Distance legs, Speed inverted, no drop because thresholds are 99), then the
+  Distance legs, Speed inverted, no drop because thresholds are 99; a same-round
+  re-flight rule, entitled `Replacement` and others `BetterOf`; and a
+  `competitionPenalty` infraction, as `jerilderie-2010` declares), then the
   oracle files: `expected-scores.json`, `expected-result.json` (`ladder.py`), and
   `expected-teams.json` (Nbr 3).
 - **WI-3 Parity run and ledger.** Register the entry (`status active`, parity mode,
   `ledgerSize` pin), triage every difference (importer bug, engine defect, or
   intentional divergence), write `divergences.json`; fix or file the first two.
+  Add the `replay.sameRoundReflights` entry for task Distance, round 2, group 6,
+  entitled pilots 12, 13, 23 and 47 (Decision 5, with its `basisRef`); one entry
+  covers both modes.
+- **WI-3a Two harness additions (tests only).** (1) A per-fixture registry map from
+  GliderScore penalty rows to seed infractions, keyed by task number (Duration to
+  `safetyAreaObjectContact`, Speed to `safetyPlaneCrossing`), used in a parallel run
+  in place of the fixed `competitionPenalty`; the driver's guard then checks the
+  mapped infractions instead (registry schema, `validate.py`,
+  `CorpusReplayRegistry.cs`, `ReplayDriver.cs`). (2) A pinned warning count per
+  mode, read from `PhaseDrawn.Warnings` through the event-log query and asserted
+  by the run, with the schema, `validate.py`, the mode records in
+  `CorpusReplayRegistry.cs` and the verdict class that asserts the pin
+  (`ReplayVerdict.cs`) all supporting it. Both come with
+  tests alongside; neither touches `src/`.
 - **WI-4 Parallel run, `f3b-international`.** Registry `parallel-run` mode, `expect`
   per grain, the replay bindings (`minNewGroup` is bound by the driver to a fixed 1,
   which is fine for the four-pilot re-flight group; `minRounds` takes its default), the penalty
-  mapping (Decision 4), the pair's `parallel-run/20-f3b.json` ledger with each
+  mapping (Decision 4, through the WI-3a map), the discards check left off
+  (Decision 6), the pair's `parallel-run/20-f3b.json` ledger with each
   entry citing its rule in words, `ledgerSize` pin, `seedPairing` status `done`.
 - **WI-5 NZ fixtures: comps 173 and 134, parity and parallel run.** Curate each as in
   WI-1 (no `expected-teams.json`, provenance says every pilot is on team 0). Author
   each class definition (scheme 12 landing table as GliderScore holds it; Duration
   600 s target, Distance legs, Speed with one timekeeper). Register both modes; for
   the parallel run declare `tape-nz-f3j-side` for `landingDistance`
-  (`replay.parallelRun.landingInstrument`), pin the expected warning set (INV-12),
-  and ledger the differences. For comp 134 add the task-keyed `syntheticSlots` entry
-  for pilot 90's absent round 1 Duration slot and cover the two retirements.
+  (`replay.parallelRun.landingInstrument`), pin the expected warning count (INV-12, WI-3a),
+  and ledger the differences. For comp 134 add the task-keyed `syntheticSlots`
+  entries: one `prescriptionOnly` entry (`taskNo` 1) for pilot 90's absent round 1
+  Duration slot, and 12 `flightLess` entries (pilots 100 and 136, rounds 3 and 4,
+  three tasks, each with its `taskNo`), as `f3k-southern-fling` does for pilot 89.
+  Every registered pilot must be in every round's draw, so these slots add pilots to
+  the round 3 and 4 groups and the predicted warning count (about 33) must be
+  re-measured with them included.
 - **WI-6 Retire the stale skip.** Replace the `f3b-international` row's
   multi-task refusal text in the registry, `index.md` and
   `extract/templates/`, update the `seeds` section for `20-f3b.json`, and refresh
@@ -389,15 +415,16 @@ the two NZ fixtures are provisional.
   perturbed ledger fails the run naming the slug, grain and cell).
 - In the two NZ parallel runs every undersized group is drawn with a warning in the
   event log (about 32 for comp 173 and 33 for comp 134, pinned from the measured
-  run), none is refused, and the warning count is asserted by the run.
+  run, with comp 134's retired-pilot slots included), none is refused, and the
+  warning count is asserted by the run (WI-3a).
 - `20-f3b.json` no longer reads "uncovered" in `parallel-run-mapping.md` and the
   registry `seeds` section; the `f3b-international` row no longer cites
   `unsupportedRoundComposition`; all three seed pairings read `done`.
 - Every ledger entry cites its rule (`F3B.2.8`, `F3B.2.6`, `F3B.1.5 e` ...) and says
   the rule in words; no entry is pre-written before triage.
-- The comp 3 parallel-run ledger shows the per-task drop result: for each task,
-  which pilots' totals and places moved against GliderScore, or an empty
-  difference if none did.
+- The comp 3 parallel-run ledger shows the per-task drop result: which pilots'
+  totals and places moved against GliderScore, or an empty difference if none did
+  (the discards check is off, Decision 6).
 - `python3 extract/corpus.py regen --check` and `validate.py --registry` are
   clean; all new tests carry `Category=gliderscore`; no NZ master file is
   committed beyond the curated slices.
