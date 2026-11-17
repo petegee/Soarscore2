@@ -75,8 +75,8 @@ Checked against the tree and `tests/GliderscoreFixtures/sources/gliderscore-exam
    (`ReplayDriver.cs` :155-161) keys `GroupIdByRoundAndGroup` by (round, group),
    `EntryIdBySlot` by (round, group, pilot), `TaskCodeByRoundNo` by round. In comp 3 the
    same (round, group, pilot) exists in several tasks, and pilot 12 holds two
-   Distance rows in group 6. Used 22 times in `Comparator.cs`, 4 in
-   `ParallelRunComparator.cs`, plus `SnapshotResultParityTests` and
+   Distance rows in group 6. Used heavily in `Comparator.cs` and `ParallelRunComparator.cs` (the three maps, plus
+   `RoundOrdinalByRoundNo`), plus `SnapshotResultParityTests` and
    `Steps/RecordingAGliderscoreFixtureSteps.cs`.
 2. **The comparators hard-code task 1 further than the stub listed:**
    `ParallelRunComparator.cs` :254-260 (guard) and :461 (query);
@@ -114,7 +114,7 @@ Checked against the tree and `tests/GliderscoreFixtures/sources/gliderscore-exam
    (`OpenEntry.cs`; a live Original does not block). GliderScore's rows say who
    re-flew, not who was entitled. F3B's own re-flight rule is `Replacement` /
    `BetterOf` for the class default (A and B) and `UndefinedRequiresRuling` for
-   Speed (`SeedF3B.cs` :138-141, :172-175).
+   Speed (`SeedF3B.cs` :145-148, :179-182).
 9. **The existing discards oracle has no task identity.** `ExpectedPilotDiscards`
    (`FixtureModels.cs` :258) lists dropped round numbers only, and the comparator's
    dropped-cell record is keyed by round (`Comparator.cs` ~:1468). A multi-task fixture
@@ -125,6 +125,12 @@ Checked against the tree and `tests/GliderscoreFixtures/sources/gliderscore-exam
     `PhaseAggregatorTests` `ByTask_drop_per_task_code`, the multi-task draw tests). The
     first multi-task replay is also that proof; an engine defect it exposes stops
     this story and becomes its own full-track story.
+
+## Correction 2026-11-17 (plan audit, owner-approved)
+
+SeedF3B.cs ranges re-pointed after the seed-gaps story; the answered owner question is
+Decision 1; no new stub is added; the owed F3B-story corrections are done; the parallel-run
+path gets its own self-test and INV-9 covers both ledgers.
 
 ## Decisions (owner, 2026-11-16)
 
@@ -197,7 +203,9 @@ membership and order, not the number.
   - **INV-8 Oracle coverage.** Every oracle key of a multi-task fixture is compared exactly
     once per grain, including `ReFlightNo = 1` keys; a replay cell with no oracle key, or
     an oracle key never compared, fails.
-  - **INV-9 Ledger identity.** In a multi-task fixture every ledger entry or cell names its
+  - **INV-9 Ledger identity.** In a multi-task fixture every ledger entry or cell, in the
+    parity ledger (`DivergenceEntry`) and the parallel-run ledger (`ParallelRunDifferenceEntry`,
+    `ParallelRunExpectedCell`) alike, names its
     task (and re-flight number where above 0) or fails to load; two mismatches that differ
     only by task are two cells; an entry for task 2 never covers task 3's mismatch.
     Single-task ledgers need no new field and stay byte-identical.
@@ -212,11 +220,13 @@ membership and order, not the number.
   `GliderscoreFixture` (precedent `CompleteResultOracleTests`): a hand-computed three-task,
   two-round, six-pilot fixture with a sparse group number, a same-round Distance re-flight,
   a Duration make-up, a zero-leg row and a zero-time Speed row, replayed under a doctored
-  F3B definition with lowered group minimums (so it does not depend on the seed-gaps story).
-  Test names: "A multi-task fixture replays and compares exact in parity", "The same pilot
+  F3B definition with lowered group minimums, and once in parallel run under the F3B seed
+  as it is (its group minimums are `Should`, so a six-pilot fixture runs).
+  Test names: "A multi-task fixture replays and compares exact in parity", "A multi-task
+  fixture replays in parallel run under the F3B seed", "The same pilot
   in three tasks gets three entries", "A sparse group number replays", "A same-round
   re-flight scores the class rule's figure", "A re-flight without a registry
-  declaration fails naming the group", "A ledger entry for task 2 does not cover task 3",
+  declaration fails naming the group", "A ledger entry for task 2 does not cover task 3" (run against both ledgers),
   "A missing task in a round fails naming it", "A zero-leg Distance row counts as a
   valid result", "A seeded mismatch in one task fails naming the task". Plus pure
   decode tests for the capture map and the registry-slot parse.
@@ -285,6 +295,8 @@ membership and order, not the number.
 - `MultiTaskReplayTests` pass on both stores: the in-memory three-task fixture replays and
   compares exact in parity; each of the loud-refusal cases in INV-3, INV-5, INV-6, INV-7 and
   INV-12 fails with a message naming the fixture and the round, task or group.
+- A multi-task fixture also replays in parallel run under the F3B seed, and a parallel-run
+  ledger entry or expected cell without a task fails to load.
 - A mismatch seeded in task 2 is reported with its task and is not absorbed by a ledger
   entry for task 3; a multi-task ledger entry without a task fails to load.
 - The same-round re-flight in the self-test yields `Replacement` for the declared entitled
@@ -292,7 +304,7 @@ membership and order, not the number.
   against their own oracle key.
 - `git diff` shows changes only under `tests/` (harness, tests, registry schema, `validate.py`,
   `CorpusReplayRegistry.cs`, extract README and templates, regenerated `index.md`), plus this
-  story and the new stub; nothing under `src/`, `docs/` or `tools/`.
+  story; nothing under `src/`, `docs/` or `tools/`.
 - A fixture folder plus a registry entry (with `sameRoundReflights` and task-keyed synthetic
   slots where needed) is all a multi-task fixture needs; no harness edit.
 - `validate.py --registry`, `corpus.py regen --check`, build, `dotnet format
@@ -310,10 +322,9 @@ membership and order, not the number.
   rule, not a build dependency.
 - Re-verify every line number above (rule 8), the 11 / 16 counts, and comp 3's `TaskNo`
   values 1 / 2 / 3 against the curated `scores-raw.json` once the F3B story slices it.
-- Owner question 1 answered before WI-5 starts.
-- Corrections owed to `kanban/backlog/f3b-nz-parallel-run-fixtures.md` (not edited here):
-  the `minNewGroup` binding claim (premise 7) and the Speed "mean to 2 places" evidence
-  (premise 4). Its INV-14 stands (pilot 12 official figure 26 under both selections).
+- The corrections owed to `kanban/backlog/f3b-nz-parallel-run-fixtures.md` (the `minNewGroup`
+  binding claim and the Speed "mean to 2 places" evidence) are already made there. Its
+  INV-14 stands (pilot 12 official figure 26 under both selections).
 - Out of scope, recorded elsewhere: per-task discard identity in the oracle
   (`kanban/backlog/gliderscore-multi-task-discard-identity.md`); a round that flies fewer tasks
   than the definition declares (needs a domain concept the owner has not approved; comp 3
