@@ -1,5 +1,7 @@
 # Story — Let the GliderScore replay harness run multi-task (F3B) rounds
 
+**Started:** 2026-11-17
+
 **Raised:** 2026-11-16 (split out of
 `kanban/backlog/f3b-nz-parallel-run-fixtures.md` during its refinement: the
 harness, not the engine, still refuses multi-task replay)

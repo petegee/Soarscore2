@@ -115,7 +115,7 @@ Slow-draw debt is in `kanban/tech-debt.md`.
   status `skipped`, `seedPairing.status` `refused`, reason
   `unsupportedRoundComposition`) is stale for the draw (multi-task fixed-sequence
   draws work) but stays skipped because the replay harness is separate
-  (`kanban/backlog/gliderscore-multi-task-replay.md`). **This story changes neither
+  (`kanban/in-progress/gliderscore-multi-task-replay.md`). **This story changes neither
   the row nor the `20-f3b.json` pairing note, and unblocks no corpus fixture.**
   Its only effect on the replay work is that undersized NZ groups will warn instead
   of refuse, and comp 3's Duration -300 gets an infraction to map to.
@@ -265,6 +265,6 @@ committed copy CI keeps in step.
   recorded looseness of Decision 1. Keep FAI and NZ separate: `docs/rules/nz/` has no
   F3B rule.
 - Dependency note: this story does not unblock a corpus fixture; the replay-harness
-  story (`kanban/backlog/gliderscore-multi-task-replay.md`) and
+  story (`kanban/in-progress/gliderscore-multi-task-replay.md`) and
   `kanban/backlog/f3b-nz-parallel-run-fixtures.md` need it landed first for comp 3's
   Duration -300 and for undersized groups.

@@ -1,7 +1,7 @@
 # Story — Let the GliderScore result oracle name which task a dropped score belongs to
 
 **Raised:** 2026-11-16 (found while refining
-`kanban/backlog/gliderscore-multi-task-replay.md`; not fixed there, per house rule 6)
+`kanban/in-progress/gliderscore-multi-task-replay.md`; not fixed there, per house rule 6)
 
 ## What
 
@@ -27,7 +27,7 @@ belongs to.
 
 ## Before starting
 
-- Depends on `kanban/backlog/gliderscore-multi-task-replay.md` (which adds the
+- Depends on `kanban/in-progress/gliderscore-multi-task-replay.md` (which adds the
   guard this story removes).
 - Needs the owner to confirm the oracle file shape change (an optional task code per
   dropped cell) before any fixture file changes.
