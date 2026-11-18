@@ -15,6 +15,7 @@ using Soarscore.Acceptance.Tests.Support;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Queries.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
+using Soarscore.SeedData;
 using Xunit;
 
 namespace Soarscore.Acceptance.Tests.Steps;
@@ -46,10 +47,8 @@ public sealed class SeedingTheClassCatalogueSteps
         this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
 
         var files = Directory.GetFiles(this.corpusDirectory, "*.json");
-        // 17 = Corpus.ExpectedCount's twin (bumped by nz-class-h-thermal-2m-seed in
-        // the commit that added 87-nz-h-thermal-2m); the seed tool pins the
-        // canonical literal.
-        files.Should().HaveCount(17, "the corpus count is pinned by the seed tool; the catalogue must carry all of it");
+        // Twins Corpus.ExpectedCount; the seed tool pins the canonical literal.
+        files.Should().HaveCount(18, "the corpus count is pinned by the seed tool; the catalogue must carry all of it");
 
         foreach (var file in files)
         {
@@ -60,6 +59,18 @@ public sealed class SeedingTheClassCatalogueSteps
             this.catalogue.Should().Contain(summary => summary.ContentHash == hash,
                 $"{Path.GetFileName(file)} must be in the catalogue after startup seeding");
         }
+    }
+
+    [Then("^the NZ F3K GliderScore class is listed under its content hash$")]
+    public void ThenTheNzF3KGliderScoreClassIsListedUnderItsContentHash()
+    {
+        this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
+
+        var definition = SeedNzF3KGliderscore.Definition;
+        var hash = ClassDefinitionHashing.ComputeContentHash(definition);
+
+        this.catalogue.Should().ContainSingle(summary => summary.ContentHash == hash)
+            .Which.Name.Should().Be(definition.Name);
     }
 
     private static string FindSeedJsonDirectory()

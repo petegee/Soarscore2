@@ -60,7 +60,7 @@ public sealed class TapeCatalogueTests
             "the pin moves only by an explicit catalogue change in the same commit");
 
         var classFiles = Directory.GetFiles(FindSeedJsonDirectory(), "*.json");
-        classFiles.Should().HaveCount(17,
+        classFiles.Should().HaveCount(18,
             "the tapes ship beside the classes, counted separately — the class corpus shows no delta from this story");
     }
 

@@ -10,3 +10,8 @@ Feature: Seeding the class catalogue
     Given the class corpus the application ships
     When the class catalogue is queried
     Then every seed class is listed under its content hash
+
+  Scenario: The class catalogue lists the NZ F3K GliderScore class
+    Given the class corpus the application ships
+    When the class catalogue is queried
+    Then the NZ F3K GliderScore class is listed under its content hash

@@ -6132,9 +6132,9 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1794975333.9023693,
-    "seen": 1795030529.9268153,
-    "ast_hash": "a99d14ef78597e0644076ecbc08f49b5",
+    "mtime": 1795037830.4282584,
+    "seen": 1795039298.367274,
+    "ast_hash": "2bcc9d30546bdefed6b5a23913ef5445",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
@@ -6768,15 +6768,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/f3k-gliderscore-fixture-pairing.md": {
-    "mtime": 1795036062.1297917,
-    "seen": 1795036089.4591212,
-    "ast_hash": "31624d3f78eac38a6bd11d1aaae73bdd",
-    "semantic_hash": ""
-  },
-  "kanban/backlog/f3k-gliderscore-variant-mapping.md": {
-    "mtime": 1795036062.1305754,
-    "seen": 1795036089.4591231,
-    "ast_hash": "95e313b982e5a1d825a0ce3dfe0ddfb2",
+    "mtime": 1795037830.428827,
+    "seen": 1795039298.36461,
+    "ast_hash": "aa85e050f0a8b5c1762d6745d804a3c1",
     "semantic_hash": ""
   },
   "kanban/completed/gliderscore-oracle-self-consistency-check.md": {
@@ -6804,9 +6798,21 @@
     "semantic_hash": ""
   },
   "kanban/completed/gliderscore-ladder-flight-selection.md": {
-    "mtime": 1795035835.523026,
-    "seen": 1795036089.4602554,
-    "ast_hash": "ca2f3e9f622e0e5dc5d48b212c55b890",
+    "mtime": 1795037830.4287012,
+    "seen": 1795039298.365632,
+    "ast_hash": "9017f5920305185073b9d5248c1ee439",
+    "semantic_hash": ""
+  },
+  "tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs": {
+    "mtime": 1795039204.9882765,
+    "seen": 1795039298.36195,
+    "ast_hash": "08f8dc547b51510d943384e77bea0a99",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/f3k-gliderscore-variant-mapping.md": {
+    "mtime": 1795039159.6712685,
+    "seen": 1795039298.3672755,
+    "ast_hash": "a48763da758d58f07c59a6ed69336459",
     "semantic_hash": ""
   }
 }

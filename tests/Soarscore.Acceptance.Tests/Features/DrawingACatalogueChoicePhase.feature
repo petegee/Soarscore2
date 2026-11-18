@@ -23,3 +23,22 @@ Feature: Drawing a catalogue-choice phase
       | 1     | A    |
       | 2     | A    |
     Then the draw is refused because the tasks are not distinct
+
+  Scenario: An NZ F3K day repeating a task across rounds draws
+    Given the NZ F3K GliderScore class is published and adopted by a competition with 6 registered competitors
+    When the CD draws the preliminary phase naming these tasks
+      | round | task |
+      | 1     | A(2) |
+      | 2     | B(1) |
+      | 3     | H    |
+      | 4     | G    |
+      | 5     | H    |
+      | 6     | C(1) |
+    Then each round is scheduled with its named task
+
+  Scenario: A round naming a task the class lacks is refused
+    Given the NZ F3K GliderScore class is published and adopted by a competition with 6 registered competitors
+    When the CD attempts to draw the preliminary phase naming these tasks
+      | round | task |
+      | 1     | X    |
+    Then the draw is refused because the task is not in the class's catalogue

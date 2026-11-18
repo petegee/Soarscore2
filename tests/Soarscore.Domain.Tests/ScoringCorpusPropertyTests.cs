@@ -24,8 +24,8 @@ namespace Soarscore.Domain.Tests;
 /// DERIVED from each class's own Rounds — not a hard-coded file list — so a
 /// corpus change is picked up automatically; the same "scan, don't hard-code"
 /// discipline BindParameterPropertyTests property 5 and
-/// CatalogueDrawPropertyTests property 6 already apply. That is all 17 of the
-/// 17 corpus classes.</para>
+/// CatalogueDrawPropertyTests property 6 already apply. That is every one of the
+/// corpus classes.</para>
 /// <para>Drives the Domain decide functions directly — Soarscore.Domain.Tests
 /// cannot reference Soarscore.Application, so there is no handler/dispatcher
 /// to call — mirroring OpenEntryDecideTests's and BindParameterPropertyTests's
@@ -79,10 +79,10 @@ public class ScoringCorpusPropertyTests
         // single-task classes and F3B's three-task rounds both qualify).
         var drawable = Corpus.All.Where(c => IsDrawable(c.Definition.Phases[0])).ToImmutableArray();
 
-        // Guards the premise: all 17 corpus classes. A corpus change that alters
+        // Guards the premise: every corpus class. A corpus change that alters
         // this set should fail here loudly, rather than silently under- or
         // over-testing.
-        drawable.Length.Should().Be(17);
+        drawable.Length.Should().Be(18);
 
         foreach (var seedClass in drawable)
         {

@@ -19,6 +19,7 @@ using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
+using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 
 namespace Soarscore.Acceptance.Tests.Steps;
@@ -33,9 +34,15 @@ public sealed class DrawingACatalogueChoicePhaseSteps
     private HttpResponseMessage? drawResponse;
 
     [Given(@"^the F3K class is published and adopted by a competition with (\d+) registered competitors$")]
-    public async Task GivenTheF3KClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count)
+    public Task GivenTheF3KClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count) =>
+        PublishAndAdoptAsync(Corpus.All.Single(c => c.FileName == "10-f3k").Definition, count);
+
+    [Given(@"^the NZ F3K GliderScore class is published and adopted by a competition with (\d+) registered competitors$")]
+    public Task GivenTheNzF3KGliderScoreClassIsPublishedAndAdoptedByACompetitionWithRegisteredCompetitors(int count) =>
+        PublishAndAdoptAsync(SeedNzF3KGliderscore.Definition, count);
+
+    private async Task PublishAndAdoptAsync(ClassDefinition definition, int count)
     {
-        var definition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
         var contentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
 
@@ -99,5 +106,16 @@ public sealed class DrawingACatalogueChoicePhaseSteps
         problem.Should().NotBeNull();
         problem.Title.Should().Be("drawPhase.taskSelectionNotDistinct");
         problem.Detail.Should().Contain("different task every round");
+    }
+
+    [Then("^the draw is refused because the task is not in the class's catalogue$")]
+    public async Task ThenTheDrawIsRefusedBecauseTheTaskIsNotInTheClassCatalogue()
+    {
+        this.drawResponse.Should().NotBeNull();
+        this.drawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var problem = await this.drawResponse.Content.ReadFromJsonAsync<ProblemDetails>(ApiClient.Options, cancellationToken: Xunit.TestContext.Current.CancellationToken);
+        problem.Should().NotBeNull();
+        problem.Title.Should().Be("drawPhase.taskNotInCatalogue");
     }
 }
