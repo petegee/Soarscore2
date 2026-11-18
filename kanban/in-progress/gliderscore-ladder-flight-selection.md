@@ -22,6 +22,9 @@ fixtures (`f3k-sample-comp`, `f3k-southern-fling`) cannot draw until it exists.
 The fixtures' present stand-in (`exactlyN` 7 in order, 30…120) scores the same
 only when every entered flight reaches its rung.
 
+Users (`docs/users.md`): the Scorer and Contest Director get GliderScore-matching
+ladder scores; the Pilot sees which rungs they were credited.
+
 ## Before starting
 
 - **Owner approval first.** This is a new concept: a model change plus glossary
@@ -105,59 +108,101 @@ whose result depends on the order and outcome of earlier flights).
    type and names no subtypes, and the glossary names none, so neither changes;
    the kind is named in the diagram, as `exactlyN` is.
 
+7. **A flight zeroed by the flight gate is a miss** (owner, 2026-11-18, plan
+   audit). It credits nothing and the target stays. *Sam's 52 s flight against
+   the 45 s target lands outside the field and is zeroed: the target stays at
+   45 and Sam retries it.*
+8. **Flying but reaching nothing is a Valid result of 0** (owner, 2026-11-18,
+   plan audit), not NoResult. *Sam flies 25, 28 and 20 s, never reaches 30,
+   and takes a 100-point penalty: he shows 0 with no selected flights and the
+   penalty still applies.*
+
 ## Test plan
+Definitions for every invariant below. **Reaches:** a flight reaches the current
+target when the metric the target clamp reads (the first metric-based score term,
+as for `exactlyN`) is a number `>=` the target. A missing or non-number metric, or
+a flight zeroed by the flight gate (Decision 7), is a miss. **Rung:** the credited
+flight's clamped metric (its `MetricConsumed` on that term); selection records no
+target assignments, and misses are not in the selection. Invariants 2, 5 and 6
+are stated for a task with one uncapped 1-point-per-unit rate term, no flight
+gate and no rounding; their generators build exactly that task.
+
 - **Invariants** (CsCheck properties over generated flight sequences):
   1. Credited rungs are exactly `startTarget, startTarget+step, …` in order,
      never skipped or repeated, and at most `count` of them.
   2. Score = sum of credited rungs = `c·start + step·c(c−1)/2` for `c` credited.
-  3. Inserting a missed attempt anywhere never changes the score or the
-     credited rungs (a miss never moves the target).
-  4. Every credited flight's metric is `>=` its rung, and it is the FIRST flight
-     after the previous credited one that reaches that rung.
+  3. Inserting a flight whose metric is below `startTarget`, at any position,
+     never changes the score or the credited rungs (it is always a miss, so the
+     property needs no model of the target in force); selected flights' sequence
+     numbers may shift.
+  4. Every credited flight reaches its rung, and it is the FIRST flight after the
+     previous credited one that does.
   5. Overshoot never matters: raising a credited flight's metric above its rung
      leaves the score unchanged.
   6. When every flight reaches its rung, the result equals the `exactlyN`
      stand-in with the same targets.
   7. Flights after `count` rungs are credited are never selected.
-  8. No flights, or no flight reaching `startTarget`, gives a zero credit
-     result under the existing no-flights rules, never an exception.
+  8. A round whose flights reach nothing (or has none selected) is a Valid
+     result with raw score 0 and no selected flights, never NoResult, so a
+     penalty on it still applies.
   9. Pending (not yet captured) flights are skipped, never treated as misses
      (NFR-4 and the existing pending-flight rule).
-  10. Core law: the selector contains no reference to a class or task code;
-      an Architecture test already guards the Domain, and the kind is
-      constructed only from class data.
-- **Scenarios** (`Features/F3KLadderScoring.feature`, new):
+  10. Scale invariance (the core law's property check): multiplying
+      `startTarget`, `step` and every flight's metric by the same `k > 0`
+      multiplies the score by `k` and selects the same flights, so no 30, 15, 7
+      or task code is hard-coded.
+  11. A flight zeroed by the flight gate never moves the target and is never
+      selected.
+- **Scenarios** (`Features/ScoringALadderTask.feature`, new; runs on a test-only
+  class, not a seed class):
   - A pilot reaches every rung and scores the full ladder
   - A missed attempt keeps the same target for the retry
   - A flight that overshoots its target credits only the target
   - Rungs stop being credited after seven reached targets
-  - A round with no flight reaching 30 seconds scores zero
+  - A round with no flight reaching 30 seconds scores zero and keeps its penalty
+  - A flight zeroed by the flight gate does not move the target
   - A flight still awaiting capture is not counted as a miss
   - A re-flight of a ladder round uses the same ladder
 
 ## Work items
-- **WI-1** Add `LadderFlights` (`startTarget`, `step`, `count`) to the
-  vocabulary and wire format (`ScoringVocabulary.cs`, seed JSON serialiser);
-  reject non-positive `startTarget`, `step` or `count` at class adoption.
-- **WI-2** Implement the selection in `FlightSelector` (credit = target, miss
-  skipped, stop at `count`) and teach `WindowPlausibility` the new count.
+- **WI-1** Add `LadderFlights` (`startTarget`, `step`, `count`; wire name
+  `ladder`) at each touchpoint the plan audit found:
+  - `ScoringVocabulary.cs`: the record, its `JsonDerivedType`, the "Six kinds"
+    comment; `Enumerations.cs` comment ("the six FlightSelection subtypes").
+  - `tools/Soarscore.SeedData/Json.cs`: `JsonSerializable(typeof(LadderFlights))`.
+  - `ClassDefinitionValidation.cs`: new adoption check 27 refuses a non-positive
+    `startTarget`, `step` or `count`, and a ladder task with no metric-based
+    score term.
+- **WI-2** Implement the selection in `FlightSelector`: an arm in the
+  `SelectFlights` switch (signature widened to read the target metric), a
+  `LadderFlights` branch in `ApplyTargets` (selected flight i is clamped to
+  `startTarget + i·step`), misses and gate-zeroed flights skipped, stop at
+  `count`, and a Valid zero result when nothing is selected (Decision 8). In
+  `WindowPlausibility`: the count in `IsPerLaunchWindow` and the ceiling in
+  `CeilingOf` (`count·startTarget + step·count(count−1)/2`, 525 for 30/15/7).
 - **WI-3** Contract, then QA writes the invariants and scenarios above red;
-  green follows (full-track lifecycle).
-- **WI-4** A throwaway seed task proves the round trip through seed JSON and
-  adoption; no real class takes the kind in this story (Decision 5).
+  green follows (full-track lifecycle). Tests also update
+  `Comparator.cs` `TargetBearing` (`LadderFlights => true`) and the "every
+  selection kind" generators in `MetricAbsenceSemanticsPropertyTests.cs` and
+  `IsRecordedPredicatePropertyTests.cs`.
+- **WI-4** A test-only class definition proves the round trip through
+  `SoarscoreJson` and adoption validation; nothing is added to
+  `tools/Soarscore.SeedData`'s catalogue (Decision 5).
 - **WI-5** Reconcile `docs/soaring-domain-class-diagram.md` (Decision 6),
   wording agreed with the owner first. Applied 2026-11-18 at refinement
   (class, inheritance line, "seven kinds"); the code still has to match it.
 
 ## Acceptance criteria
 - Given `startTarget 30`, `step 15`, `count 7`, Sam's sequence 34, 41, 52, 58,
-  71 scores 135 and shows credited rungs 30, 45, 60 through the task result.
+  71 scores 135; through the task-round result query flights 1, 3 and 5 are
+  selected with points 30, 45 and 60.
 - The same sequence with the 41 and 58 removed scores 135 (a miss changes
   nothing).
 - Seven reached rungs score 525; an eighth reached flight adds nothing.
-- All ten invariants hold as property tests; all seven scenarios pass on both
+- All eleven invariants hold as property tests; all eight scenarios pass on both
   stores.
-- A class definition using `ladder` adopts and round-trips through seed JSON;
-  one with a non-positive operand is refused at adoption.
-- No file outside the kind's own model, its engine branch and the class
-  diagram changes.
+- A test-only class using `ladder` adopts and round-trips through seed JSON;
+  one with a non-positive operand or no metric-based score term is refused at
+  adoption.
+- No other class's seed JSON in `tools/Soarscore.SeedData/json/` changes, and no
+  file outside the touchpoints named in WI-1 to WI-5 changes.
