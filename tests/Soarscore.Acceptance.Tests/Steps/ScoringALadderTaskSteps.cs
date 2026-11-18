@@ -1,14 +1,9 @@
-// Step definitions for Features/ScoringALadderTask.feature. Real HTTP against
-// the real Soarscore.Api (AcceptanceFixture.Client). Reqnroll binds step regexes
-// assembly-wide, so every step here says "ladder pilot" and cannot collide with
-// another feature's phrasing.
-//
-// The class is test-only: nothing is added to the seed catalogue. Its single
-// task (code L) selects a ladder of 30 s, +15 s a rung, 7 rungs and scores each
-// credited flight's clamped flight time at 1 point per second; flights that
-// land outside the field are zeroed by the flight gate; the landing penalty is
-// an aggregate 100-point deduction. flightTime is unassumed, so a flight
-// opened without it is awaiting capture.
+// Steps against the real API. Every phrase says "ladder pilot" so Reqnroll's
+// assembly-wide binding cannot collide with another feature. The test-only
+// class has one task that selects a 30 s ladder (+15 s a rung, 7 rungs) and
+// scores each credited flight's clamped time at 1 point per second; a flight
+// outside the field is zeroed by the flight gate; the landing penalty is an
+// aggregate 100-point deduction.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -102,7 +97,7 @@ public sealed partial class ScoringALadderTaskSteps
 
     // ---------------------------------------------------------------- Given
 
-    [Given(@"^a published ladder class of 30 seconds, rising 15 seconds a rung, up to 7 rungs$")]
+    [Given("^a published ladder class of 30 seconds, rising 15 seconds a rung, up to 7 rungs$")]
     public async Task GivenAPublishedLadderClass()
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(

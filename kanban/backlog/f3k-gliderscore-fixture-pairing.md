@@ -25,7 +25,7 @@ nothing until a real comp runs against it.
 
 - Depends on `kanban/backlog/f3k-gliderscore-variant-mapping.md` (the seed) and,
   for `f3k-southern-fling` and `f3k-sample-comp`, on the ladder `D`
-  (`kanban/in-progress/gliderscore-ladder-flight-selection.md`) and a ruling on how a
+  (`kanban/completed/gliderscore-ladder-flight-selection.md`) and a ruling on how a
   round with no task chosen (`X`) is handled.
 - Pair order: `f3k-june-2020` first (all 13 codes draw), then
   `f3k-southern-fling` and `f3k-sample-comp` after the ladder.

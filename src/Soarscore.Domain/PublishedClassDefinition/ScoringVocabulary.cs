@@ -71,8 +71,8 @@ public sealed record MetricDefinition
 // ------------------------------------------------------------ flight selection
 
 /// <summary>
-/// Seven kinds, and the kind IS the type. Fourteen of the corpus's thirty
-/// selections are `last` or `all` and carry no operand at all; `single`
+/// Seven kinds, and the kind IS the type. `last` and `all` carry no operand
+/// at all; `single`
 /// is for the task the rules allow exactly one attempt at — one flight per
 /// round, period (as against `last`, which selects the final flight of many);
 /// `ladder` is for a task whose target rises only when reached.

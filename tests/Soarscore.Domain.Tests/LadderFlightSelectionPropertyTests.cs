@@ -11,20 +11,11 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// The eleven invariants of the ladder flight selection. A ladder walks the
-/// flights in capture order against a target that starts at StartTarget and
-/// rises by Step only when a flight reaches it; a reaching flight is credited
-/// the target (its clamped metric), a miss credits nothing.
-/// <para>Generator coverage (asserted in
-/// <see cref="Generator_reaches_the_hard_cases"/>): ladders of 1 to 10 rungs
-/// with tenths-of-a-unit operands; flight sequences simulated against the
-/// ladder so that each flight is, in rough proportion, a near miss, a deep miss
-/// (below startTarget), an exact hit or an overshoot; sequences that are empty,
-/// that never reach the first rung, that interleave misses between credited
-/// flights, and that fill the whole ladder and carry flights beyond it.</para>
-/// <para>Invariants 2, 5, 6 and 10 are stated for one uncapped
-/// 1-point-per-unit rate term with no flight gate and no rounding, so the task
-/// built here is exactly that; invariant 11 adds a flight gate.</para>
+/// Properties of the ladder flight selection: flights are read in capture order
+/// against a target that rises by Step only when a flight reaches it, and a
+/// reaching flight is credited the target. Invariants 2, 5, 6 and 10 run on one
+/// uncapped 1-point-per-unit rate term with no flight gate and no rounding;
+/// invariant 11 adds a flight gate.
 /// </summary>
 public class LadderFlightSelectionPropertyTests
 {
@@ -550,7 +541,7 @@ public class LadderFlightSelectionPropertyTests
     // ----------------------------------------------- invariant 8 penalty fixture
 
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
-        [new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number }];
+        [new() { Name = "flightTime", Kind = MeasuredKind.Number }];
 
     private static (Competition Competition, Dictionary<EntryId, Entry> Entries, List<CompetitorId> Competitors)
         BuildLadderCompetition(int deduction, decimal[] zeroRoundFlights, decimal[] otherFlights)

@@ -729,7 +729,40 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckLadderFlightsWellFormed(ClassDefinition definition, List<Defect> defects)
     {
-        // Contract stub: reports no defects until implemented.
+        foreach (var (taskPath, _, task) in AllTasks(definition))
+        {
+            if (task.Flights is not LadderFlights ladder)
+                continue;
+
+            var path = $"{taskPath}.flights";
+            if (ladder.StartTarget <= 0)
+            {
+                defects.Add(new Defect("class-definition.check-27.ladder-start-target-not-positive",
+                    $"{path}.startTarget",
+                    string.Create(CultureInfo.InvariantCulture, $"Task '{task.Code}' starts its ladder at {ladder.StartTarget}, which is not positive.")));
+            }
+
+            if (ladder.Step <= 0)
+            {
+                defects.Add(new Defect("class-definition.check-27.ladder-step-not-positive",
+                    $"{path}.step",
+                    string.Create(CultureInfo.InvariantCulture, $"Task '{task.Code}' raises its ladder by {ladder.Step}, which is not positive.")));
+            }
+
+            if (ladder.Count <= 0)
+            {
+                defects.Add(new Defect("class-definition.check-27.ladder-count-not-positive",
+                    $"{path}.count",
+                    string.Create(CultureInfo.InvariantCulture, $"Task '{task.Code}' selects {ladder.Count} ladder flights, which is not positive.")));
+            }
+
+            if (!task.Score.Any(term => ScoreTermRefs.GetTermMetricRef(term) is not null))
+            {
+                defects.Add(new Defect("class-definition.check-27.ladder-without-metric-score-term",
+                    $"{taskPath}.score",
+                    $"Task '{task.Code}' selects a ladder but has no metric-based score term for the targets to clamp."));
+            }
+        }
     }
 
     // -------------------------------------------------------------- helpers

@@ -1,7 +1,6 @@
 using System.Text.Json;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
-using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;

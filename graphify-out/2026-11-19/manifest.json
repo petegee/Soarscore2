@@ -3858,9 +3858,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/IsRecordedPredicatePropertyTests.cs": {
-    "mtime": 1792625226.1545913,
-    "seen": 1793315267.2257845,
-    "ast_hash": "d7dab85123af06509c42dfc4857b04bb",
+    "mtime": 1795030574.7296145,
+    "seen": 1795031407.7516453,
+    "ast_hash": "ae6efaa3b4b6ea8493b9eac52b055440",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/LandingZeroAndFlyawayTests.cs": {
@@ -3876,9 +3876,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/MetricAbsenceSemanticsPropertyTests.cs": {
-    "mtime": 1792619507.4168878,
-    "seen": 1793315267.2257884,
-    "ast_hash": "abe52a024066a051d3adc6a7898d4501",
+    "mtime": 1795030579.1134593,
+    "seen": 1795031407.7516842,
+    "ast_hash": "db7a00646f0fb9850fbbe25b8147c7bc",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/MetricAbsenceSemanticsTests.cs": {
@@ -4278,9 +4278,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/WindowPlausibilityTests.cs": {
-    "mtime": 1792556539.5894666,
-    "seen": 1793315267.2258887,
-    "ast_hash": "b629311f4e202f0b49a57eba0430acf2",
+    "mtime": 1795030771.3056889,
+    "seen": 1795031407.7528796,
+    "ast_hash": "e4358e54596c101106bbc3a30e587aa0",
     "semantic_hash": ""
   },
   "tests/Soarscore.Infrastructure.Tests/AuthenticationEventStoreTests.cs": {
@@ -6789,6 +6789,24 @@
     "mtime": 1794984057.0764706,
     "seen": 1795030529.9268165,
     "ast_hash": "8a30c726364a8a86ffc3c1736ca53ee7",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/Steps/ScoringALadderTaskSteps.cs": {
+    "mtime": 1795030916.9398751,
+    "seen": 1795031407.7477858,
+    "ast_hash": "5812ee2dac2d4d57714485ef3bb64c60",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Commands/CompetitionClasses/LadderAdoptionTests.cs": {
+    "mtime": 1795030789.6486347,
+    "seen": 1795031407.7487626,
+    "ast_hash": "031962e8b7e98b2df565751433938a5c",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Domain.Tests/LadderFlightSelectionPropertyTests.cs": {
+    "mtime": 1795031307.0453942,
+    "seen": 1795031407.7516468,
+    "ast_hash": "e04f308ab2b3817e1068f930845765e2",
     "semantic_hash": ""
   }
 }

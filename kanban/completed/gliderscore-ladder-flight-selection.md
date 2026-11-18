@@ -1,6 +1,7 @@
 # Story — Ladder flight selection (target advances only when reached)
 
 **Started:** 2026-11-18
+**Red commit:** 7278ecb (unlocked by the owner at finish for four style-only inspection fixes and a comment trim; no assertion changed)
 
 **Raised:** 2026-11-18 (found while re-refining `kanban/backlog/f3k-gliderscore-variant-mapping.md`;
 the owner decides whether it is wanted, see that story's open question 2)

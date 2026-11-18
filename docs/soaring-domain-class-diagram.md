@@ -954,7 +954,8 @@ classDiagram
     %% after count flights have been selected. Units are those of the metric
     %% the task's scoring term consumes, as for targetValues. It carries no
     %% TargetAssignment: ExactlyNInOrder pairs targets to positions and counts
-    %% a miss, which is the one thing a ladder must not do.
+    %% a miss, which is the one thing a ladder must not do. Adoption refuses a
+    %% non-positive operand and a task with no metric-based score term.
 
     class ScoreTerm {
         <<abstract>>

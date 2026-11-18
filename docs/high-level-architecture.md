@@ -250,6 +250,10 @@ the combinations absence makes incoherent.
     diagram §3. Where one flight can ever exist, "the last of
     many" misstates the rule. A parameterised launch limit passes: the
     binding is a Competition-time fact.
+27. A `LadderFlights` selection has a positive `startTarget`, `step` and
+    `count`, and its task has a metric-based score term for the targets to
+    clamp — diagram §3. A non-positive operand never advances or ends the
+    ladder, and without a metric there is nothing for a rung to measure.
 
 One candidate is deliberately **not** here: `zeroFlight` and `zeroRound` are
 unusable in a `LowerIsBetter` task, because a raw zero is the fastest time in

@@ -154,8 +154,8 @@ public static class WindowPlausibility
             return SumOf(en.TargetValues);
         }
 
-        if (resolvedTask.Flights is LadderFlights)
-            throw new NotSupportedException("LadderFlights is not yet supported");
+        if (resolvedTask.Flights is LadderFlights lf)
+            return (lf.Count * lf.StartTarget) + (lf.Step * lf.Count * (lf.Count - 1) / 2m);
 
         var perFlight = 0m;
         var anyFlightTimeTerm = false;

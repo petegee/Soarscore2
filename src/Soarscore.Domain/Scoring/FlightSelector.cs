@@ -79,7 +79,10 @@ public static class FlightSelector
         // 2. Select flights based on FlightSelection kind.
         var selected = SelectFlights(complete, task);
 
-        if (selected.IsEmpty)
+        // A ladder over complete flights that never reached its start target is
+        // a Valid zero (aggregate penalties still apply); every other kind with
+        // nothing selected has no result.
+        if (selected.IsEmpty && task.Flights is not LadderFlights)
             return new TaskResult(TaskResultState.NoResult, null, 0m, AwaitingCapture: awaiting);
 
         // 3. If targets are assigned, clamp and re-score (before validWhen check).
@@ -148,7 +151,7 @@ public static class FlightSelector
             LastNFlights ln => SelectLastN(flights, ln.Count),
             BestNFlights bn => SelectBestN(flights, bn),
             ExactlyNInOrder en => SelectExactlyN(flights, en),
-            LadderFlights => throw new NotSupportedException("LadderFlights is not yet supported"),
+            LadderFlights lf => SelectLadder(flights, lf, task),
             _ => throw new ArgumentException($"Unknown FlightSelection subtype: {selection.GetType().Name}", nameof(task)),
         };
     }
@@ -211,6 +214,36 @@ public static class FlightSelector
         return [.. flights.Take(take)];
     }
 
+    private static ImmutableArray<InterpretedFlight> SelectLadder(
+        ImmutableArray<InterpretedFlight> flights, LadderFlights spec, ResolvedTask task)
+    {
+        var metric = FindPrimaryMetric(task.Score);
+        if (metric is null)
+            return [];
+
+        var selected = ImmutableArray.CreateBuilder<InterpretedFlight>();
+        var target = spec.StartTarget;
+        foreach (var flight in flights)
+        {
+            if (selected.Count >= spec.Count)
+                break;
+
+            if (IsZeroedByFlightGate(task.FlightValidWhen, flight))
+                continue;
+
+            if (flight.Metrics.TryGetValue(metric, out var value)
+                && value.Kind == MeasuredKind.Number
+                && value.Number is { } number
+                && number >= target)
+            {
+                selected.Add(flight);
+                target += spec.Step;
+            }
+        }
+
+        return selected.ToImmutable();
+    }
+
     // ---------------------------------------------------- target assignment
 
     private static ImmutableArray<InterpretedFlight> ApplyTargets(
@@ -269,8 +302,21 @@ public static class FlightSelector
             return result.ToImmutable();
         }
 
-        if (selection is LadderFlights)
-            throw new NotSupportedException("LadderFlights is not yet supported");
+        if (selection is LadderFlights lf)
+        {
+            var targetMetric = FindPrimaryMetric(scoreTerms);
+            if (targetMetric is null)
+                return selected;
+
+            var result = ImmutableArray.CreateBuilder<InterpretedFlight>(selected.Length);
+            for (var i = 0; i < selected.Length; i++)
+            {
+                var target = lf.StartTarget + (i * lf.Step);
+                result.Add(ClampAndRecompute(selected[i], targetMetric, target, scoreTerms, flightValidWhen, declaredInstruments, metricUnits));
+            }
+
+            return result.ToImmutable();
+        }
 
         return selected;
     }

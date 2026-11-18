@@ -58,7 +58,7 @@ before the seed is written.
    needed for the mapped tasks: each variant's working time, cap and launch
    count is a literal on its own task, copied from the FAI task it equals.
 4. **The ladder `D` is left out of this class for now** (owner, 2026-11-18). It is
-   its own full-track story (`kanban/in-progress/gliderscore-ladder-flight-selection.md`),
+   its own full-track story (`kanban/completed/gliderscore-ladder-flight-selection.md`),
    because "the target moves only when it is reached" is a new kind of flight
    selection. Rounds using `D` refuse at gate G1 until it lands (4 of the 25 scored
    comps use it).
@@ -357,7 +357,7 @@ Related:
 
 - `kanban/backlog/f3k-gliderscore-fixture-pairing.md` — pairs the three
   fixtures and adds more NZ F3K comps once this class exists.
-- `kanban/in-progress/gliderscore-ladder-flight-selection.md` — the ladder `D`,
+- `kanban/completed/gliderscore-ladder-flight-selection.md` — the ladder `D`,
   raised with this refinement.
 - `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` (F3K section)
   and `kanban/completed/nz-f3k-ndc-seed-class.md` (the NDC precedent,
