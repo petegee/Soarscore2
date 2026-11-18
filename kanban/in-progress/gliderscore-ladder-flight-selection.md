@@ -187,7 +187,7 @@ gate and no rounding; their generators build exactly that task.
   `startTarget + i·step`), misses and gate-zeroed flights skipped, stop at
   `count`, and a Valid zero result when nothing is selected (Decision 8) —
   ladder only; the empty-selection NoResult rule is unchanged for the other six
-  kinds, with a regression property that their results do not change. `SelectFlights`
+  kinds, and the existing selection tests pass unchanged. `SelectFlights`
   receives the `ResolvedTask` (score terms and flight gate), so a gate-zeroed
   flight is a miss before it moves the target. In
   `WindowPlausibility`: the count in `IsPerLaunchWindow` and the ceiling in
