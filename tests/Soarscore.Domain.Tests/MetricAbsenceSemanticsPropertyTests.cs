@@ -221,10 +221,10 @@ public class MetricAbsenceSemanticsPropertyTests
     /// (each misses flightTime, a declared referenced metric with no
     /// assumption) equals the score of the entry containing exactly S's flights
     /// — pending flights are arithmetically invisible ("score what it can").</para>
-    /// <para>All five generated selection kinds satisfy this BECAUSE pending flights
+    /// <para>All six generated selection kinds satisfy this BECAUSE pending flights
     /// are filtered before selection (FlightSelector.SelectAndScore step 1b):
-    /// AllFlights, LastFlight, LastNFlights, ExactlyNInOrder and BestNFlights
-    /// each rank and count over the complete flights only, and both entries
+    /// AllFlights, LastFlight, LastNFlights, ExactlyNInOrder, BestNFlights and
+    /// LadderFlights each rank and count over the complete flights only, and both entries
     /// carry the same complete flights under the same sequence numbers.</para>
     /// </summary>
     [Fact]
@@ -235,7 +235,8 @@ public class MetricAbsenceSemanticsPropertyTests
              new LastFlight(),
              new LastNFlights(2),
              new ExactlyNInOrder { Count = 2 },
-             new BestNFlights { Count = 2 })
+             new BestNFlights { Count = 2 },
+             new LadderFlights { StartTarget = 1, Step = 1, Count = 2 })
          from flightCount in Gen.Int[1, 3]
          from completeMask in Gen.Bool.Array[flightCount]
          from completePlans in SyntheticCompleteFlight.Array[flightCount]

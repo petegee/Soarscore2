@@ -182,6 +182,35 @@ public class WindowPlausibilityTests
         group.Warnings[r].Should().BeEmpty();
     }
 
+    // Ladder 30/15/7: ceiling = 7·30 + 15·(7·6/2) = 525. A window below it
+    // cannot hold the ladder, so the flights are per-launch windows and the
+    // sum check is skipped; a window at or above it applies the check.
+
+    private static TaskDefinition LadderTaskIn(int workingTime) => MakeTask(
+        new LadderFlights { StartTarget = 30, Step = 15, Count = 7 },
+        new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = workingTime },
+        [new RateTerm { MetricRef = "flightTime", Rate = 1 }]);
+
+    private static readonly decimal[] FullLadder = [30m, 45m, 60m, 75m, 90m, 105m, 120m];
+
+    [Fact]
+    public void A_ladder_window_just_below_its_525_ceiling_skips_the_check()
+    {
+        var (group, r) = ScoreOne(LadderTaskIn(524), FullLadder);
+
+        group.Results[r].RawScore.Should().Be(525m);
+        group.Warnings[r].Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_ladder_window_equal_to_its_525_ceiling_applies_the_check()
+    {
+        var (group, r) = ScoreOne(LadderTaskIn(525), FullLadder);
+
+        group.Results[r].RawScore.Should().Be(525m);
+        group.Warnings[r].Should().ContainSingle().Which.Code.Should().Be("score.windowSumExceeded");
+    }
+
     [Fact]
     public void Unbounded_ceiling_defaults_to_apply()
     {

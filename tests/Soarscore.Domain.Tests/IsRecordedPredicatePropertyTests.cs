@@ -87,7 +87,8 @@ public class IsRecordedPredicatePropertyTests
              new LastFlight(),
              new LastNFlights(2),
              new BestNFlights { Count = 2 },
-             new ExactlyNInOrder { Count = 2 })
+             new ExactlyNInOrder { Count = 2 },
+             new LadderFlights { StartTarget = 1, Step = 1, Count = 2 })
          from flightCount in Gen.Int[1, 3]
          from plans in CaptureSlotGen.Array[flightCount]
          select (selection, flightCount, plans))
