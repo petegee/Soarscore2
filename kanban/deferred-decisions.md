@@ -440,7 +440,7 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   actually needs them" clause anticipates. The conservation grain stays out;
   pairs where the gate stays shut (ales, christchurch) run unchanged.
 - **The NZ F3K GliderScore class leaves out the user tasks `U10` and `U15`.**
-  **Decided 2026-11-18** (`kanban/backlog/f3k-gliderscore-variant-mapping.md`). In
+  **Decided 2026-11-18** (`kanban/in-progress/f3k-gliderscore-variant-mapping.md`). In
   GliderScore they are "user task, all times count" over 10 or 15 minutes: the
   organiser's own rule, scored by hand. The class model holds task rules as data, and
   any rule chosen for them would be invented. No NZ-master competition schedules

@@ -1,5 +1,6 @@
 # Story — Add an NZ F3K seed class carrying GliderScore's F3K task table
 
+**Started:** 2026-11-19
 **Raised:** 2026-11-16 (owner: raise confidence by parallel-running more
 competition types; the NZ master holds many F3K events)
 **Re-refined:** 2026-11-18 (owner direction, below; parked 2026-11-16 in
