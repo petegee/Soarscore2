@@ -58,13 +58,26 @@ before the seed is written.
    `D` and `E` then still could not share names with the FAI `D` and `E`). No parameters are
    needed for the mapped tasks: each variant's working time, cap and launch
    count is a literal on its own task, copied from the FAI task it equals.
-4. **The ladder `D` is left out of this class for now** (owner, 2026-11-18). It is
-   its own full-track story (`kanban/completed/gliderscore-ladder-flight-selection.md`),
-   because "the target moves only when it is reached" is a new kind of flight
-   selection. Rounds using `D` refuse at gate G1 until it lands (4 of the 25 scored
-   comps use it).
+4. **The ladder `D` is in this class** (owner, 2026-11-19; supersedes the
+   2026-11-18 decision to leave it out). The ladder flight selection landed in
+   `kanban/completed/gliderscore-ladder-flight-selection.md` (`LadderFlights
+   { StartTarget, Step, Count }`), and that story hands the class entry to this
+   one. `D` is `LadderFlights { StartTarget = 30, Step = 15, Count = 7 }` with a
+   600 s window (4 of the 25 scored comps use it). Rounds naming `X` or `O`
+   still refuse at gate G1.
 5. **`U10` and `U15` are left out** (owner, 2026-11-18); recorded as a settled
    non-decision in `kanban/deferred-decisions.md`.
+
+## Corrections after the start audit (kanban rule 8, 2026-11-19)
+
+- **Ladder `D` is in** (Decision 4, owner 2026-11-19); the table row, invariants,
+  scenarios and fixture table below follow.
+- The refusal route is `/draw-phase`, so the error is `drawPhase.taskNotInCatalogue`.
+- Two pinned counts were missing from WI-2 (`TapeCatalogueTests.cs`,
+  `CatalogueDrawPropertyTests.cs`); invariants 1, 2 and 4 now state their input
+  ranges; the class is `SeedNzF3KGliderscore`.
+- Text below that says the ladder is "held back" or "left out" is superseded by
+  Decision 4.
 
 ## Corrections to the earlier text (kanban rule 8, 2026-11-18)
 
@@ -117,7 +130,7 @@ the glossary lacks, or a rule the model does not hold), **not a task**.
 | `B(1)` | Last 2, 240 s max, window 600 s | maps — FAI B, maxFlight 240, window 600 | `B(1)` |
 | `B(2)` | Last 2, 180 s max, window 420 s | maps — FAI B, maxFlight 180, window 420 | `B(2)` |
 | `C(1)` `C(2)` `C(3)` | All up, 180 s max, 3 / 4 / 5 flights | maps — FAI C, launches 3 / 4 / 5 | `C(1)` `C(2)` `C(3)` |
-| `D` | Ladder (Not FAI): first target 30 s, +15 s on each target reached, unlimited flights in 10 min, up to 7 scores | **left out** (Decision 4) — a target that advances only when reached is not in the vocabulary; `exactlyN`'s fixed per-slot targets differ when a flight misses | none (held back) |
+| `D` | Ladder (Not FAI): first target 30 s, +15 s on each target reached, unlimited flights in 10 min, up to 7 scores | needs new definition (Decision 4) — `LadderFlights { StartTarget = 30, Step = 15, Count = 7 }`, window 600; not an FAI task, so no FAI equivalence | `D` |
 | `D(1)` | Two flights, 300 s each, 10 min | maps — FAI D | `D(1)` |
 | `E` | Poker (Not FAI): up to 5 flights count, pilot chooses targets, 10 min | needs new definition — FAI E with `bestN 5` (FAI E is `bestN 3`); no new concept | `E` |
 | `E(1)` | Poker, up to 3 flights, 10 min | maps — FAI E, window 600 | `E(1)` |
@@ -187,7 +200,7 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
    surfaces as divergences in the pairing story, not here.
 7. **Landing-distance and deduction slots count as flight times** in GS's
    all-count paths (`D` ladder, `U10`, `U15`; `ScrArr(5)`, `ScrArr(6)`). Only
-   matters for the two codes left out by Decisions 4 and 5.
+   matters for `U10` and `U15` (left out, Decision 5) and the `D` ladder (Decision 4).
 8. **Existing fixtures' `D` encoding.** The fixtures define the ladder `D` as
    `exactlyN` 7 in order, targets 30…120 (clamping). That equals GS `D` only
    when every entered flight reaches its rung; GS retries the same rung after a
@@ -202,23 +215,30 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
      `L(1)`, `M`, `N`), for any generated flight list, the task's score equals
      the score of the matching FAI task in `SeedF3K` bound to the stated
      parameters (e.g. `B(2)` ≡ FAI `B` with maxFlight 180, window 420; `C(3)`
-     ≡ FAI `C` with launches 5).
-  2. **Agreement with the GliderScore arithmetic.** For any generated set of
-     slot values within each code's caps and window, the engine's score for the
-     task equals a reference transliterated from `CalcRawScoreF3K`
+     ≡ FAI `C` with launches 5). Flight lists are generated within the
+     smaller launch limit of any pair (`C(n)`: at most 3 flights).
+  2. **Agreement with the GliderScore arithmetic.** For every catalogue task
+     (including `D` and `E`), generate one captured flight per GliderScore
+     slot, with exactly that code's slot count (GliderScore reads the first N
+     slots; the engine selects from all flights). Slot values stay within the
+     code's caps, and their total stays at or below the window minus the count
+     of non-zero slots for the codes where GliderScore applies that cut. For
+     poker codes, capture `targetTime = flightTime =` the slot value. The
+     engine's score equals a reference transliterated from `CalcRawScoreF3K`
      (`Scoring_MOD.vb`), e.g. `H` sorts then clamps 240/180/120/60, `K` clamps
-     by slot, `L(1)` caps at 419.
+     by slot, `L(1)` caps at 419, `D` retries the same rung after a miss and
+     advances the target only on a reached rung.
   3. **Poker-5 bound.** `E` never credits more than five targets, and every
      credited target is one the flight reached; a flight below its target
      credits nothing.
   4. **Window parameters are literals.** `A(1)`/`A(2)` differ only in window
      (600/420); `B(1)`/`B(2)` only in maxFlight and window; `C(n)` only in
      launches; `L`/`L(1)` only in maxFlight and window; `E(1)`/`E(2)` only in
-     window — and no mapped task's score differs between the two members of a
-     pair for the same flights, except where a cap differs.
+     window. Structural check on the definitions only (the score equivalence
+     is invariant 1).
   5. **Catalogue is exactly the verdict table.** The preliminary catalogue's
      codes are exactly the "maps" and "needs new definition" rows of the table
-     (no `D`, `X`, `O`, `U10`, `U15`); codes are
+     (including `D`; no `X`, `O`, `U10`, `U15`); codes are
      unique; none is `X`.
   6. **Repeat tasks are allowed.** A schedule that repeats a task across rounds
      draws (GS comps repeat `H`, `G`, `C(1)`); distinct-task-per-round is off.
@@ -234,13 +254,15 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
     across rounds draws* (a competition on `85e-nz-f3k-gliderscore` with
     rounds `A(2)`, `B(1)`, `H`, `G`, `H`, `C(1)` draws without refusal).
   - `DrawingACatalogueChoicePhase.feature`: *a round naming a task the class
-    lacks is refused* (round `D` — the ladder — or `X` is refused with
-    `prescribeDraw.taskNotInCatalogue`).
+    lacks is refused* (round `X` is refused with
+    `drawPhase.taskNotInCatalogue`; the Given step needs a variant that adopts
+    `85e`, as the current one is tied to `10-f3k`).
 - **Not tested here:** parallel-run of the three fixtures (the pairing story).
 
 ## Work items
 
-- **WI-1 — `tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs`.** Copy
+- **WI-1 — `tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs`** (class
+  `SeedNzF3KGliderscore`, matching `SeedNzF3KNdc`). Copy
   `SeedF3K.cs`; keep `FlightMetrics`, penalties, reflight, floor, normalise
   (HalfUp 0.1, winner 1000), `Group` and `FlightValidWhen` as the FAI seed has
   them. Changes, each with a one-line comment stating why:
@@ -253,7 +275,9 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
     window`), the window literal, caps, launches and flight counts. `M` is a
     Preliminary task here. `E` is `bestN 5` Poker. Comment each task's FAI
     rule ref in words (`F3K.11.x`) and mark `E` "5 flights counting is
-    GliderScore practice, not F3K.11.5".
+    GliderScore practice, not F3K.11.5". `D` is built with `LadderFlights
+    { StartTarget = 30, Step = 15, Count = 7 }`, window 600, marked "ladder is
+    GliderScore practice, not FAI".
   - **Parameters:** none for mapped tasks; drop `workingTime.*`, `maxFlight.*`,
     `launches.C`, `flyoffSize`, `carryPenalties` (nothing reads them).
   - **Phases:** one Preliminary phase (GS has no fly-off), so no `FinalRanking`;
@@ -272,7 +296,11 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
   and the premise comments),
   `tests/Soarscore.Acceptance.Tests/Steps/SeedingTheClassCatalogueSteps.cs`
   (`HaveCount(17)`), `tests/Soarscore.Domain.Tests/TapeLandingScaleProofTests.cs`
-  (:270). Re-check by grep for other literal `17`s tied to `Corpus.All`.
+  (:270), `tests/Soarscore.Application.Tests/Tapes/TapeCatalogueTests.cs`
+  (:63, `HaveCount(17)` on the seed JSON folder) and
+  `tests/Soarscore.Domain.Tests/CatalogueDrawPropertyTests.cs` (:349, the
+  catalogue-class count `5` → `6`, and its comment listing the classes).
+  Re-check by grep for other literal `17`s tied to `Corpus.All`.
 - **WI-3 — tests (QA, red first, locked).** Properties 1–6 and 8 in
   `tests/Soarscore.Domain.Tests` with the reference function for invariant 2
   written from `Scoring_MOD.vb` (cited in the test's comment by what it does,
@@ -283,7 +311,10 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
   `seeds`: an `85e-nz-f3k-gliderscore.json` entry with `uncoveredReason`
   "pairing owned by `kanban/backlog/f3k-gliderscore-fixture-pairing.md`", then
   `corpus.py regen` and `validate.py` so `parallel-run-mapping.md` lists the
-  seed. The three F3K entries keep `refused` until the pairing story.
+  seed. The three F3K entries keep `refused` until the pairing story; add to
+  each refusal reason (`corpus-registry.json` ~lines 162, 395, 479) that `85e`
+  now carries the codes and pairing belongs to
+  `kanban/backlog/f3k-gliderscore-fixture-pairing.md`.
 - **WI-5 — emit and verify.** `dotnet run --project tools/Soarscore.SeedData`
   (checked-in `json/85e-nz-f3k-gliderscore.json`; round-trip, source-gen and
   depth checks), then the full gate (build, tests on both stores, format,
@@ -296,13 +327,12 @@ refuse:
 
 | fixture | schedule codes | draws against `85e` | still refused |
 |---|---|---|---|
-| `f3k-sample-comp` | `G, A(1), F, D, C(3), X×4` | `G`, `A(1)`, `F`, `C(3)` | `D` (ladder, Decision 4), `X` (no task set) |
-| `f3k-southern-fling` | `K, I, A(2), E, H, G, J, C(1), D, F, B(1), H, G, B(2), C(1)` | all but `D` (`E` is the 5-flight poker) | `D` (Decision 4) |
+| `f3k-sample-comp` | `G, A(1), F, D, C(3), X×4` | `G`, `A(1)`, `F`, `D`, `C(3)` | `X` (no task set) |
+| `f3k-southern-fling` | `K, I, A(2), E, H, G, J, C(1), D, F, B(1), H, G, B(2), C(1)` | all 15 (`E` is the 5-flight poker, `D` the ladder) | none |
 | `f3k-june-2020` | `B(1), D(1), G, H, M, A(2), E(1), C(1), I, J, K, L, F` | all 13 | none |
 
-So `f3k-june-2020` is the first pairing that can run end to end; the other two
-need the ladder (Decision 4) and, for `f3k-sample-comp`, a decision on how a round with no
-task chosen (`X`) is handled. The registry rows, `F3KSlotMap` poker capture and
+So `f3k-june-2020` and `f3k-southern-fling` can run end to end; `f3k-sample-comp`
+needs a decision on how a round with no task chosen (`X`) is handled. The registry rows, `F3KSlotMap` poker capture and
 divergence ledgers belong to `kanban/backlog/f3k-gliderscore-fixture-pairing.md`.
 
 ## Acceptance criteria
@@ -314,8 +344,9 @@ divergence ledgers belong to `kanban/backlog/f3k-gliderscore-fixture-pairing.md`
   `GET /class-definitions`; the corpus count is 18 everywhere it is pinned.
 - [ ] A competition on the class draws a schedule that repeats a task and uses
   `A(2)`, `B(1)`, `C(1)`, `E(1)`, `L` (checked by the scenarios).
-- [ ] A round naming `D`, `X`, `U10` or `U15` is refused with
-  `prescribeDraw.taskNotInCatalogue` .
+- [ ] A round naming `X`, `U10` or `U15` is refused with
+  `drawPhase.taskNotInCatalogue` (the replay harness sees the same refusal as
+  `prescribeDraw.taskNotInCatalogue` at gate G1).
 - [ ] Invariants 1–6 and 8 pass as property tests; invariant 7 holds (the
   diff touches no file under `src/`).
 - [ ] Every difference in "Arithmetic differences" is either a comment in the
@@ -337,7 +368,8 @@ Premises to re-verify (kanban rule 8):
   the same terms with `Count = 5` (no model change).
 - Adoption accepts a definition with no parameters, no Flyoff phase, a
   `TieBreakFlyoff` directive and `RequireDistinctTaskPerRound = false`; adoption
-  check 25 (single-flight tasks need `MaxLaunches = 1`) holds for `A(n)`, `L`, `L(1)`.
+  check 25 holds: `L` and `L(1)` (`SingleFlight`) carry `MaxLaunches = 1`, and
+  `A(n)` (`LastFlight`) carries no literal `MaxLaunches = 1`.
 - The follow-on counts (33 / 25 / usage by code) come from a scratch
   extraction of the gitignored `.mdb`; NZ master data is never committed.
 - Core law: the class is data. If a task seems to need an `if` on a code
@@ -352,7 +384,7 @@ Premises to re-verify (kanban rule 8):
   `kanban/deferred-decisions.md`.
 - No new glossary concept is needed for the mapped tasks. The glossary's
   "Task" and "Measurements" (declared target time for Poker) cover them. The
-  ladder is the one case that needs a new concept and is held back (Decision 4).
+  ladder is the one case that needs a new concept (now in the vocabulary, Decision 4).
 
 Related:
 
