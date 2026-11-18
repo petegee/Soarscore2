@@ -879,10 +879,10 @@ classDiagram
     class FlightSelection {
         <<abstract>>
     }
-    %% Six kinds, and the kind IS the type. What each may hold is a table
+    %% Seven kinds, and the kind IS the type. What each may hold is a table
     %% rather than a sentence — `count` says nothing to Last or All,
-    %% `rankByMetric` nothing to five of the six, `targets`/`targetValues`
-    %% nothing to four — so the table is drawn instead of written. Fourteen of
+    %% `rankByMetric` nothing to six of the seven, `targets`/`targetValues`
+    %% nothing to five — so the table is drawn instead of written. Fourteen of
     %% the corpus's thirty selections are `last` or `all` and carry no operand
     %% at all. `single` is the sixth: the task the rules allow exactly one
     %% attempt at — one flight per round, period (F5J 5.5.11.5 b, F3F.1.5,
@@ -939,6 +939,22 @@ classDiagram
     %% One residual: ExactlyNInOrder's `targets` can only ever be InOrder, since
     %% the subtype's name is that statement — a redundant field, kept because
     %% the wire format carries it.
+
+    class LadderFlights {
+        <<value object>>
+        +decimal startTarget
+        +decimal step
+        +int count
+    }
+    %% The target moves only when it is reached. Flights are read in order
+    %% against a target that starts at startTarget and rises by step each time
+    %% a flight reaches it; a reaching flight is selected and scores the
+    %% target (an overshoot adds nothing); a flight that falls short is not
+    %% selected, and the next flight faces the same target. Selection stops
+    %% after count flights have been selected. Units are those of the metric
+    %% the task's scoring term consumes, as for targetValues. It carries no
+    %% TargetAssignment: ExactlyNInOrder pairs targets to positions and counts
+    %% a miss, which is the one thing a ladder must not do.
 
     class ScoreTerm {
         <<abstract>>
@@ -1175,6 +1191,7 @@ classDiagram
     FlightSelection <|-- BestNFlights
     FlightSelection <|-- AllFlights
     FlightSelection <|-- ExactlyNInOrder
+    FlightSelection <|-- LadderFlights
 
     ScoreTerm <|-- RateTerm
     ScoreTerm <|-- LookupTerm
