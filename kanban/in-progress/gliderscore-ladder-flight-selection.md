@@ -1,5 +1,7 @@
 # Story — Ladder flight selection (target advances only when reached)
 
+**Started:** 2026-11-18
+
 **Raised:** 2026-11-18 (found while re-refining `kanban/backlog/f3k-gliderscore-variant-mapping.md`;
 the owner decides whether it is wanted, see that story's open question 2)
 
