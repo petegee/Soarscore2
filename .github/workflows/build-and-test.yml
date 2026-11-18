@@ -162,6 +162,9 @@ jobs:
       - name: Validate registry and fixture contracts
         run: python3 tests/GliderscoreFixtures/extract/validate.py --registry tests/GliderscoreFixtures/corpus-registry.json
 
+      - name: Validator self-test
+        run: python3 tests/GliderscoreFixtures/extract/validate.py --self-test
+
       - name: Generated-file drift check
         run: python3 tests/GliderscoreFixtures/extract/corpus.py regen --check
 

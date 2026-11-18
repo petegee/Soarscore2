@@ -220,12 +220,14 @@ python3 validate.py --self-test
 - `--registry` — path to `tests/GliderscoreFixtures/corpus-registry.json`. Only needed to prove
   rule 5 for a fixture that trips a concept-gap triage flag. Given WITHOUT a
   fixture dir it runs the whole-corpus registry gate instead: the registry
-  checks below plus rules 1–6 for every registry-listed fixture, in registry
+  checks below plus rules 1–7 for every registry-listed fixture, in registry
   order — deterministic, one command.
 - `--self-test` — builds throwaway minimal fixtures in a temp directory and
   asserts rule 5 in both directions (flagged without/with unsound/sound
   `triageJustification`; the team-grain expectation requirement with and
-  without its oracle / T1 ledger; plus the `ales-sample-comp` regression);
+  without its oracle / T1 ledger; the oracle self-consistency cases: 3:60 times, raw and
+  normalised cells, A1 excusal, target-time and missing-field handling; plus the
+  `ales-sample-comp` regression);
   exits non-zero if any case fails.
 
 Enforced rules (story WI-2):
@@ -279,6 +281,35 @@ a missing oracle remains a hard failure.
    `scores-raw` rows on the composite key `{TaskNo}/{RoundNo}/{GroupNo}/
    {ReFlightNo}/{PilotNo}`, every key's pilot is among the entries members, and
    the declared key format is the canonical one.
+7. oracle self-consistency (runs after integrity passes): the persisted scores
+   must follow from the persisted inputs, or `divergences.json` must excuse the
+   cell. Two checks:
+   - *Check 1, valid packed times* (every fixture with a `Dur` family row): a
+     Duration flight (`TaskNo` 1) whose `Time1Mins` has 60 or more in its last
+     two digits (360 is 3:60, not a time) is flagged as a raw-grain, task 1 cell.
+   - *Check 2, persisted cells follow from persisted inputs* (only when
+     `competition.json` `identity.GSCompClass` is `F3B`): a Duration flight's raw
+     must equal `DurPointsPerSecond` x (min(t, T) - max(0, t - T)) + landing
+     points (F3B 2.3: one point per full second up to the target time, minus one
+     per second over it), with t the decoded seconds and T the round's
+     `scheduleTables.DurTargetTimeByRound` `TargetTime`, else `Dur.durTargetTime`;
+     flights over 630 s are skipped. Each normalised cell of Duration, Distance
+     and Speed must equal 1000 x its stored raw over the group's highest stored
+     raw (Duration, Distance), or 1000 x the group's smallest positive stored raw
+     over its own raw (Speed, from GliderScore's stored raw, not the time field).
+     A group is one task, round, group number and re-flight number. A zero own
+     raw (Speed) or zero group best (Duration, Distance) must be stored as 0. A
+     fixture whose `DurPointsPerSecond` is not 1.0 fails outright; no ledger line
+     excuses that.
+   - *Allowance:* a cell passes when it is within 0.05 inclusive of the
+     recomputed value, compared exactly in decimal, since GliderScore stores
+     cells on a 1 dp grid (17/32 = 531.25 is stored as 531.3).
+   - *Fail rule:* a flagged cell fails validation unless `divergences.json` holds
+     a raw or normalised line whose reason starts `A1:` with the same task,
+     round, group, re-flight (missing means 0), pilot and grain. A `pilotNo` of
+     `"*"` excuses nothing, and a fixture without `divergences.json` has no
+     excuses. The failure names the check, task, round, group, re-flight and
+     pilot. The stage only reads fixture files.
 
 Corpus mode (`validate.py --registry`, no fixture dir) adds the registry
 gate over `corpus-registry.json` (schema v3, validated structurally here —

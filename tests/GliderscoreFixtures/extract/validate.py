@@ -16,6 +16,7 @@ import re
 import shutil
 import sys
 import tempfile
+from decimal import Decimal
 from pathlib import Path
 
 REQUIRED_FILES = [
@@ -49,6 +50,12 @@ def load_json(fixture_dir, name, errors):
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         fail(errors, f"{name} is not valid JSON: {exc}")
         return None
+
+
+def load_optional_json(fixture_dir, name, errors):
+    if not (fixture_dir / name).is_file():
+        return None
+    return load_json(fixture_dir, name, errors)
 
 
 def member_pilot_nos(entries, errors):
@@ -324,6 +331,146 @@ def check_integrity(expected_scores, scores_raw, entries, errors):
     duplicates = len(raw_keys) != len(scores_raw.get("rows") or [])
     if duplicates:
         fail(errors, "integrity: duplicate composite keys across scores-raw rows")
+
+DURATION_TASK, DISTANCE_TASK, SPEED_TASK = 1, 2, 3
+ORACLE_ALLOWANCE = Decimal("0.05")
+# F3B.2.3 d: no landing bonus for a flight over 630 s; the raw check skips such flights.
+DURATION_SKIP_OVER_SECONDS = 630
+
+
+def cell_label(grain, task, round_no, group, re_flight, pilot):
+    return (
+        f"{grain} cell task {task} round {round_no} group {group} "
+        f"re-flight {re_flight} pilot {pilot}"
+    )
+
+
+def decode_packed_time(packed):
+    whole = int(packed)
+    return whole // 100 * 60 + whole % 100
+
+
+def a1_excused_cells(divergences):
+    excused = set()
+    for line in divergences or []:
+        if not isinstance(line, dict) or line.get("grain") not in ("raw", "normalised"):
+            continue
+        if not str(line.get("reason", "")).startswith("A1:"):
+            continue
+        excused.add((
+            line.get("grain"), line.get("task"), line.get("round"), line.get("group"),
+            line.get("reFlight") or 0, line.get("pilotNo"),
+        ))
+    return excused
+
+
+def row_cell(row, grain):
+    return (grain, row["TaskNo"], row["RoundNo"], row["GroupNo"], row["ReFlightNo"], row["PilotNo"])
+
+
+def duration_target_seconds(competition, round_no):
+    rows = ((competition.get("scheduleTables") or {}).get("DurTargetTimeByRound") or {}).get("rows") or []
+    for entry in rows:
+        if entry.get("RoundNo") == round_no and entry.get("TargetTime") is not None:
+            return entry["TargetTime"]
+    return competition["familyRows"]["Dur"].get("durTargetTime")
+
+
+def landing_points_by_distance(competition):
+    scheme_no = competition["familyRows"]["Dur"].get("durLndg")
+    for scheme in competition.get("lookups", {}).get("landingSchemes", []):
+        if scheme.get("LndgNo") == scheme_no:
+            return {p.get("Distance"): p.get("Points") for p in scheme.get("points") or []}
+    return {}
+
+
+def oracle_flags(competition, scores_raw, expected_scores, errors):
+    """Return {cell: [message, ...]} for every cell the fixture's oracle cannot justify."""
+    flags = {}
+
+    def flag(cell, message):
+        flags.setdefault(cell, []).append(message)
+
+    rows = scores_raw.get("rows") or []
+    dur = (competition.get("familyRows") or {}).get("Dur")
+    if isinstance(dur, dict):
+        for row in rows:
+            if row.get("TaskNo") != DURATION_TASK or row.get("Time1Mins") is None:
+                continue
+            if int(row["Time1Mins"]) % 100 >= 60:
+                flag(
+                    row_cell(row, "raw"),
+                    f"oracle check 1: {cell_label(*row_cell(row, 'raw'))} packed time "
+                    f"{row['Time1Mins']:g} has {int(row['Time1Mins']) % 100} seconds (60 or more)",
+                )
+
+    if (competition.get("identity") or {}).get("GSCompClass") != "F3B" or not isinstance(dur, dict):
+        return flags
+
+    rate = dur.get("DurPointsPerSecond")
+    if rate != 1.0:
+        fail(errors, f"oracle check 2: DurPointsPerSecond is {rate!r}, F3B fixes 1.0 point per second")
+        return flags
+
+    scores = expected_scores.get("scores") or {}
+    landing_points = landing_points_by_distance(competition)
+    stored = {}
+    for row in rows:
+        cell = scores.get(composite_key(row))
+        if cell is not None:
+            stored[composite_key(row)] = (row, Decimal(str(cell["RawScore"])), Decimal(str(cell["NormalisedScore"])))
+
+    for row, raw, _ in stored.values():
+        if row["TaskNo"] != DURATION_TASK or row.get("Time1Mins") is None:
+            continue
+        seconds = decode_packed_time(row["Time1Mins"])
+        if seconds > DURATION_SKIP_OVER_SECONDS:
+            continue
+        target = duration_target_seconds(competition, row["RoundNo"])
+        if target is None:
+            fail(errors, f"oracle check 2: round {row['RoundNo']} has no target time "
+                         "(familyRows.Dur.durTargetTime and DurTargetTimeByRound both lack one)")
+            return flags
+        # F3B 2.3: one point per full second up to the target time, minus one per second over it.
+        expected = Decimal(min(seconds, target) - max(0, seconds - target))
+        expected += Decimal(str(landing_points.get(row.get("Landing"), 0) if row.get("Landing") else 0))
+        if abs(raw - expected) > ORACLE_ALLOWANCE:
+            cell = row_cell(row, "raw")
+            flag(cell, f"oracle check 2: {cell_label(*cell)} stored raw {raw} but time {seconds} s "
+                       f"and landing {row.get('Landing')} give {expected}")
+
+    groups = {}
+    for row, raw, _ in stored.values():
+        groups.setdefault((row["TaskNo"], row["RoundNo"], row["GroupNo"], row["ReFlightNo"]), []).append(raw)
+    for row, raw, normalised in stored.values():
+        task = row["TaskNo"]
+        if task not in (DURATION_TASK, DISTANCE_TASK, SPEED_TASK):
+            continue
+        members = groups[(task, row["RoundNo"], row["GroupNo"], row["ReFlightNo"])]
+        if task == SPEED_TASK:
+            positive = [value for value in members if value > 0]
+            if raw == 0 or not positive:
+                expected = Decimal(0)
+            else:
+                expected = 1000 * min(positive) / raw
+        else:
+            best = max(members)
+            expected = Decimal(0) if best == 0 else 1000 * raw / best
+        if abs(normalised - expected) > ORACLE_ALLOWANCE:
+            cell = row_cell(row, "normalised")
+            flag(cell, f"oracle check 2: {cell_label(*cell)} stored normalised {normalised} "
+                       f"but its raw and group give {expected:.3f}")
+    return flags
+
+
+def check_oracle_self_consistency(competition, scores_raw, expected_scores, divergences, errors):
+    excused = a1_excused_cells(divergences)
+    flags = oracle_flags(competition, scores_raw, expected_scores, errors)
+    for cell in sorted(flags, key=str):
+        if cell in excused:
+            continue
+        for message in flags[cell]:
+            fail(errors, f"{message}; no matching A1 line in divergences.json")
 
 
 TRIAGE_OFF = {"UseTeams": False, "CompSeriesNo": "0", "PrelimCompNo": -1, "MergedComps": ""}
@@ -1118,6 +1265,123 @@ def rewrite_json(path, mutate):
     path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
 
 
+def flight(task, pilot, raw, norm, time=0, landing=0, round_no=1, group=1, re_flight=0):
+    return {"TaskNo": task, "PilotNo": pilot, "RoundNo": round_no, "GroupNo": group,
+            "ReFlightNo": re_flight, "Time1Mins": float(time), "Landing": float(landing),
+            "raw": raw, "norm": norm}
+
+
+def a1_line(task, pilot, grain="raw", round_no=1, group=1, re_flight=0, reason="A1: self-test"):
+    line = {"grain": grain, "task": task, "round": round_no, "group": group,
+            "pilotNo": pilot, "reason": reason}
+    if re_flight:
+        line["reFlight"] = re_flight
+    return line
+
+
+def write_oracle_fixture(root, slug, flights, f3b=True, rate=1.0, divergences=None,
+                         no_dur=False, no_target=False):
+    fixture = write_fixture(
+        root, slug, TRIAGE_OFF, pilot_teams=("",) * 6, divergences=divergences,
+    )
+
+    def competition(document):
+        if f3b:
+            document["identity"]["GSCompClass"] = "F3B"
+        document["familyRows"]["Dur"].update({"durTargetTime": 600, "DurPointsPerSecond": rate})
+        document["lookups"]["landingSchemes"][0]["points"] = [
+            {"LndgNo": 1, "Distance": 1.0, "Points": 100}]
+        document["scheduleTables"] = {"DurTargetTimeByRound": {"rows": [
+            {"CompNo": 1, "RoundNo": 2, "TargetTime": 300}]}}
+
+    def adjust(document):
+        competition(document)
+        if no_dur:
+            document["familyRows"].pop("Dur")
+        if no_target:
+            document["familyRows"]["Dur"].pop("durTargetTime")
+            document["scheduleTables"] = {}
+
+    rewrite_json(fixture / "competition.json", adjust)
+    rewrite_json(fixture / "scores-raw.json", lambda d: d["rows"].extend(
+        {"CompNo": 1, "SeqNo": 1, **{k: v for k, v in f.items() if k not in ("raw", "norm")}}
+        for f in flights))
+    rewrite_json(fixture / "expected-scores.json", lambda d: d["scores"].update({
+        f"{f['TaskNo']}/{f['RoundNo']}/{f['GroupNo']}/{f['ReFlightNo']}/{f['PilotNo']}":
+            {"RawScore": f["raw"], "NormalisedScore": f["norm"]} for f in flights}))
+    return fixture
+
+
+def self_test_oracle(run, root, registry_path):
+    def case(name, flights, want_code, want_parts=(), forbid_parts=(), **options):
+        slug = f"oracle-{len(list(root.iterdir()))}"
+        fixture = write_oracle_fixture(root, slug, flights, **options)
+        run(name, [str(fixture), "--registry", str(registry_path)], want_code, want_parts, forbid_parts)
+
+    sixty = [flight(1, 1, 228, 1000, time=360)]
+    cell = ("check 1", "task 1 round 1 group 1 re-flight 0 pilot 1")
+    case("oracle: a 3:60 packed time fails without its A1 line", sixty, 1, cell)
+    case("oracle: a 3:60 packed time passes with its raw A1 line", sixty, 0, ("PASS",),
+         divergences=[a1_line(1, 1)])
+    case("oracle: a 3:59 packed time is valid", [flight(1, 1, 239, 1000, time=359)], 0, ("PASS",))
+    case("oracle: a normalised A1 line does not excuse a raw flag", sixty, 1, cell,
+         divergences=[a1_line(1, 1, grain="normalised")])
+    case("oracle: a non-A1 line does not excuse", sixty, 1, cell,
+         divergences=[a1_line(1, 1, reason="D1: other")])
+    case("oracle: a pilotNo * line excuses nothing", sixty, 1, cell,
+         divergences=[a1_line(1, "*")])
+    case("oracle: a raw that disagrees with its time fails",
+         [flight(1, 1, 500, 1000, time=957)], 1, ("check 2", "stored raw"))
+    case("oracle: seconds over the target time are subtracted (612 s, landing 1)",
+         [flight(1, 1, 688, 1000, time=1012, landing=1)], 0, ("PASS",))
+    case("oracle: landing points are added",
+         [flight(1, 1, 700, 1000, time=1000, landing=1)], 0, ("PASS",))
+    case("oracle: the round's target time replaces the family target",
+         [flight(1, 1, 240, 1000, time=600, round_no=2)], 0, ("PASS",))
+    case("oracle: a flight over 630 s is skipped by the raw check",
+         [flight(1, 1, 5, 1000, time=1031)], 0, ("PASS",))
+    case("oracle: a zero-time flight with zero raw passes",
+         [flight(1, 1, 0, 0, time=0)], 0, ("PASS",))
+    case("oracle: an F3B fixture with DurPointsPerSecond 2.0 fails",
+         [flight(1, 1, 357, 1000, time=357)], 1, ("DurPointsPerSecond",), rate=2.0)
+    case("oracle: an un-normalised cell fails",
+         [flight(2, 1, 600, 1000), flight(2, 2, 300, 300)], 1,
+         ("check 2", "normalised", "task 2 round 1 group 1 re-flight 0 pilot 2"))
+    case("oracle: an un-normalised cell passes with its normalised A1 line",
+         [flight(2, 1, 600, 1000), flight(2, 2, 300, 300)], 0, ("PASS",),
+         divergences=[a1_line(2, 2, grain="normalised")])
+    case("oracle: a 1 dp-grid cell passes (17/32 stored as 531.3)",
+         [flight(2, 1, 32, 1000), flight(2, 2, 17, 531.3)], 0, ("PASS",))
+    case("oracle: an exact 1.25 stored as 1.3 passes (miss equals the allowance)",
+         [flight(2, 1, 800, 1000), flight(2, 2, 1, 1.3)], 0, ("PASS",))
+    case("oracle: a miss just over the allowance fails",
+         [flight(2, 1, 32, 1000), flight(2, 2, 17, 531.1)], 1, ("normalised",))
+    case("oracle: Speed normalises from the smallest positive raw",
+         [flight(3, 1, 15.2, 1000), flight(3, 2, 16.0, 950.0), flight(3, 3, 0, 0)], 0, ("PASS",))
+    case("oracle: a Speed cell with zero raw stored non-zero fails",
+         [flight(3, 1, 15.2, 1000), flight(3, 3, 0, 5)], 1, ("pilot 3",))
+    case("oracle: a Duration or Distance group with best raw 0 and zero cells passes",
+         [flight(2, 1, 0, 0), flight(2, 2, 0, 0)], 0, ("PASS",))
+    case("oracle: a re-flight's A1 line does not excuse the first flight",
+         [flight(2, 1, 600, 1000, group=2), flight(2, 2, 300, 300, group=2),
+          flight(2, 2, 300, 300, group=2, re_flight=1), flight(2, 1, 600, 1000, group=2, re_flight=1),
+          flight(2, 3, 900, 1000, group=2, re_flight=1)],
+         1, ("re-flight 0 pilot 2",), ("re-flight 1 pilot 2",),
+         divergences=[a1_line(2, 2, grain="normalised", group=2, re_flight=1)])
+    case("oracle: a fixture with no Dur family row skips check 1 (F3K-shaped)",
+         [flight(1, 1, 360, 1000, time=360)], 0, ("PASS",), f3b=False, no_dur=True)
+    case("oracle: an F3B fixture with no target time fails naming the field",
+         [flight(1, 1, 300, 1000, time=500)], 1, ("durTargetTime",), no_target=True)
+    case("oracle: a re-flight group normalises against its own best",
+         [flight(2, 1, 600, 1000, group=2), flight(2, 2, 300, 500, group=2),
+          flight(2, 3, 900, 1000, group=2, re_flight=1)], 0, ("PASS",))
+    anomalies = [flight(1, 1, 500, 1000, time=360), flight(2, 1, 600, 1000), flight(2, 2, 300, 300)]
+    case("oracle: a non-F3B fixture is left alone by check 2 but a 3:60 time is flagged",
+         anomalies, 1, ("check 1",), ("check 2",), f3b=False)
+    case("oracle: a non-F3B fixture with only check 2 anomalies passes",
+         anomalies[1:] + [flight(1, 1, 500, 1000, time=957)], 0, ("PASS",), f3b=False)
+
+
 def self_test_corpus(run, root):
     """Deliberate incomplete/contradictory registries: each
     must fail naming the fixture and the field."""
@@ -1545,6 +1809,7 @@ def self_test():
         )
 
         self_test_corpus(run, root)
+        self_test_oracle(run, root, registry_path)
 
     run(
         "ales-sample-comp regression",
@@ -1612,6 +1877,11 @@ def validate_fixture(fixture_dir, registry_path):
     check_rule_5(competition, slug, registry_path, warnings, errors)
     check_team_expectations(competition, entries, fixture_dir, errors)
     check_integrity(expected_scores, scores_raw, entries, errors)
+    if not any(message.startswith("integrity:") for message in errors):
+        check_oracle_self_consistency(
+            competition, scores_raw, expected_scores,
+            load_optional_json(fixture_dir, "divergences.json", errors), errors,
+        )
 
     for warning in warnings:
         print(warning, file=sys.stderr)
@@ -1625,7 +1895,7 @@ def validate_fixture(fixture_dir, registry_path):
     key_count = len((expected_scores.get("scores") or {}))
     print(
         f"validate.py: {slug}: PASS "
-        f"(rules 1-5, integrity; scores-raw rows={row_count}, expected-score keys={key_count})"
+        f"(rules 1-5, integrity, oracle self-consistency; scores-raw rows={row_count}, expected-score keys={key_count})"
     )
     return 0
 
