@@ -113,9 +113,13 @@ whose result depends on the order and outcome of earlier flights).
    the 45 s target lands outside the field and is zeroed: the target stays at
    45 and Sam retries it.*
 8. **Flying but reaching nothing is a Valid result of 0** (owner, 2026-11-18,
-   plan audit), not NoResult. *Sam flies 25, 28 and 20 s, never reaches 30,
-   and takes a 100-point penalty: he shows 0 with no selected flights and the
-   penalty still applies.*
+   plan audit), not NoResult — for the ladder only; the other six kinds'
+   empty-selection behaviour is unchanged. *Sam flies 25, 28 and 20 s and never
+   reaches 30: his round shows 0 with no selected flights. A 100-point landing
+   penalty is an aggregate one: it comes off his total while the round still
+   shows 0 (a raw penalty is floored at 0, so on a score of 0 it changes
+   nothing). With no flights, or only flights awaiting capture, the result
+   stays NoResult.*
 
 ## Test plan
 Definitions for every invariant below. **Reaches:** a flight reaches the current
@@ -123,7 +127,7 @@ target when the metric the target clamp reads (the first metric-based score term
 as for `exactlyN`) is a number `>=` the target. A missing or non-number metric, or
 a flight zeroed by the flight gate (Decision 7), is a miss. **Rung:** the credited
 flight's clamped metric (its `MetricConsumed` on that term); selection records no
-target assignments, and misses are not in the selection. Invariants 2, 5 and 6
+target assignments, and misses are not in the selection. Invariants 2, 5, 6 and 10
 are stated for a task with one uncapped 1-point-per-unit rate term, no flight
 gate and no rounding; their generators build exactly that task.
 
@@ -139,12 +143,16 @@ gate and no rounding; their generators build exactly that task.
      previous credited one that does.
   5. Overshoot never matters: raising a credited flight's metric above its rung
      leaves the score unchanged.
-  6. When every flight reaches its rung, the result equals the `exactlyN`
-     stand-in with the same targets.
+  6. When the i-th complete flight (counting from 0) reaches
+     `startTarget + i·step` for every i below `count`, the result equals
+     `ExactlyNInOrder { Count = count, TargetValues = [startTarget + i·step for
+     i below count] }`: same raw score, same selected sequence numbers, same
+     score per flight.
   7. Flights after `count` rungs are credited are never selected.
-  8. A round whose flights reach nothing (or has none selected) is a Valid
-     result with raw score 0 and no selected flights, never NoResult, so a
-     penalty on it still applies.
+  8. With at least one complete flight and none reaching `startTarget`, the
+     result is Valid, raw score 0, no selected flights. No flights, or only
+     flights awaiting capture, stays NoResult. An aggregate penalty on such a
+     round still comes off the total.
   9. Pending (not yet captured) flights are skipped, never treated as misses
      (NFR-4 and the existing pending-flight rule).
   10. Scale invariance (the core law's property check): multiplying
@@ -177,7 +185,11 @@ gate and no rounding; their generators build exactly that task.
   `SelectFlights` switch (signature widened to read the target metric), a
   `LadderFlights` branch in `ApplyTargets` (selected flight i is clamped to
   `startTarget + i·step`), misses and gate-zeroed flights skipped, stop at
-  `count`, and a Valid zero result when nothing is selected (Decision 8). In
+  `count`, and a Valid zero result when nothing is selected (Decision 8) —
+  ladder only; the empty-selection NoResult rule is unchanged for the other six
+  kinds, with a regression property that their results do not change. `SelectFlights`
+  receives the `ResolvedTask` (score terms and flight gate), so a gate-zeroed
+  flight is a miss before it moves the target. In
   `WindowPlausibility`: the count in `IsPerLaunchWindow` and the ceiling in
   `CeilingOf` (`count·startTarget + step·count(count−1)/2`, 525 for 30/15/7).
 - **WI-3** Contract, then QA writes the invariants and scenarios above red;
