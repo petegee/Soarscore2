@@ -71,11 +71,11 @@ public sealed record MetricDefinition
 // ------------------------------------------------------------ flight selection
 
 /// <summary>
-/// Six kinds, and the kind IS the type. Fourteen of the corpus's thirty
+/// Seven kinds, and the kind IS the type. Fourteen of the corpus's thirty
 /// selections are `last` or `all` and carry no operand at all; `single`
-/// is the sixth, for the task the rules allow exactly one attempt at —
-/// one flight per round, period (as against `last`, which selects the
-/// final flight of many).
+/// is for the task the rules allow exactly one attempt at — one flight per
+/// round, period (as against `last`, which selects the final flight of many);
+/// `ladder` is for a task whose target rises only when reached.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
 [JsonDerivedType(typeof(LastFlight), "last")]
@@ -84,6 +84,7 @@ public sealed record MetricDefinition
 [JsonDerivedType(typeof(LastNFlights), "lastN")]
 [JsonDerivedType(typeof(BestNFlights), "bestN")]
 [JsonDerivedType(typeof(ExactlyNInOrder), "exactlyN")]
+[JsonDerivedType(typeof(LadderFlights), "ladder")]
 public abstract record FlightSelection
 {
     private protected FlightSelection() { }
@@ -148,6 +149,22 @@ public sealed record ExactlyNInOrder : FlightSelection
     public TargetAssignment Targets { get; init; } = TargetAssignment.InOrder;
 
     public ImmutableArray<decimal> TargetValues { get; init; } = [];
+}
+
+/// <summary>
+/// Flights read in capture order against a target that starts at
+/// <see cref="StartTarget"/> and rises by <see cref="Step"/> only when a flight
+/// reaches it; a reaching flight is selected and scores the target, a miss is
+/// not selected, and selection stops after <see cref="Count"/> flights. Targets
+/// are in the units of the scored metric.
+/// </summary>
+public sealed record LadderFlights : FlightSelection
+{
+    public required decimal StartTarget { get; init; }
+
+    public required decimal Step { get; init; }
+
+    public required int Count { get; init; }
 }
 
 // ------------------------------------------------------------------ predicates

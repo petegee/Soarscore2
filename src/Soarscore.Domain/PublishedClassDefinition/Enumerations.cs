@@ -5,7 +5,7 @@
 // records of one fact, and only one of them can be wrong:
 //
 //   ScoreTermKind  -> the five ScoreTerm subtypes
-//   SelectionKind  -> the six FlightSelection subtypes
+//   SelectionKind  -> the seven FlightSelection subtypes
 //   ScoreStage     -> the two Task term lists (see TaskDefinition)
 //
 // WorkingTimeKind and PromotionKind stayed, because in both cases splitting the

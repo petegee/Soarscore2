@@ -127,6 +127,7 @@ public static class WindowPlausibility
             BestNFlights bn => bn.Count,
             LastNFlights ln => ln.Count,
             ExactlyNInOrder en => en.Count,
+            LadderFlights lf => lf.Count,
             AllFlights => resolvedTask.Timing.MaxLaunches,
             LastFlight => 1,
             SingleFlight => 1,
@@ -152,6 +153,9 @@ public static class WindowPlausibility
         {
             return SumOf(en.TargetValues);
         }
+
+        if (resolvedTask.Flights is LadderFlights)
+            throw new NotSupportedException("LadderFlights is not yet supported");
 
         var perFlight = 0m;
         var anyFlightTimeTerm = false;

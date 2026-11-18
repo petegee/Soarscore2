@@ -3,7 +3,7 @@
 // kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-2; 22:
 // kanban/completed/metric-absence-semantics.md#wi-2; 23–24:
 // kanban/completed/add-recorded-predicate.md#wi-2; 25: single-flight
-// coherence).
+// coherence; 27: ladder-flights well-formedness).
 // kanban/completed/class-definition-adoption-steel-thread-plan.md
 // WI-2, LADR-0002 §4 ("deserialise -> Validate -> canonicalise+hash -> append"),
 // docs/high-level-architecture.md "Validated at adoption" (the numbered, canonical
@@ -72,6 +72,7 @@ public static class ClassDefinitionValidation
         CheckIsRecordedConfinedToFlightGate(definition, defects);
         CheckWhenNotRecordedNotOnIsRecordedReferencedMetric(definition, defects);
         CheckSingleFlightCoherence(definition, defects);
+        CheckLadderFlightsWellFormed(definition, defects);
 
         return defects;
     }
@@ -716,6 +717,19 @@ public static class ClassDefinitionValidation
                     $"Task '{task.Code}' allows one launch but selects the last flight: where one flight can ever exist, write the single-flight selection."));
             }
         }
+    }
+
+    /// <summary>
+    /// Check 27 — a `LadderFlights` selection must have a strictly positive
+    /// StartTarget, Step and Count, and its task must have at least one
+    /// metric-based score term for the targets to clamp. Codes:
+    /// `class-definition.check-27.ladder-start-target-not-positive`,
+    /// `...ladder-step-not-positive`, `...ladder-count-not-positive`,
+    /// `...ladder-without-metric-score-term`.
+    /// </summary>
+    private static void CheckLadderFlightsWellFormed(ClassDefinition definition, List<Defect> defects)
+    {
+        // Contract stub: reports no defects until implemented.
     }
 
     // -------------------------------------------------------------- helpers

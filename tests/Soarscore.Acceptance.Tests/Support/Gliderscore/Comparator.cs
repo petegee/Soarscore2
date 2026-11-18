@@ -772,6 +772,7 @@ public static class Comparator
         {
             BestNFlights bn => bn.TargetValues.Length > 0,
             ExactlyNInOrder en => en.TargetValues.Length > 0,
+            LadderFlights => true,
             _ => false,
         };
     }

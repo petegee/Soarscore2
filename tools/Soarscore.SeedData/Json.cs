@@ -93,6 +93,7 @@ internal static class SoarscoreJson
 [JsonSerializable(typeof(LastNFlights))]
 [JsonSerializable(typeof(BestNFlights))]
 [JsonSerializable(typeof(ExactlyNInOrder))]
+[JsonSerializable(typeof(LadderFlights))]
 [JsonSerializable(typeof(TieBreakDirective))]
 [JsonSerializable(typeof(BestDroppedScore))]
 [JsonSerializable(typeof(QualifyingPosition))]

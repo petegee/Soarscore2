@@ -77,7 +77,7 @@ public static class FlightSelector
             return new TaskResult(TaskResultState.NoResult, null, 0m, AwaitingCapture: awaiting);
 
         // 2. Select flights based on FlightSelection kind.
-        var selected = SelectFlights(complete, task.Flights);
+        var selected = SelectFlights(complete, task);
 
         if (selected.IsEmpty)
             return new TaskResult(TaskResultState.NoResult, null, 0m, AwaitingCapture: awaiting);
@@ -137,8 +137,9 @@ public static class FlightSelector
 
     private static ImmutableArray<InterpretedFlight> SelectFlights(
         ImmutableArray<InterpretedFlight> flights,
-        FlightSelection selection)
+        ResolvedTask task)
     {
+        var selection = task.Flights;
         return selection switch
         {
             LastFlight => SelectLast(flights),
@@ -147,7 +148,8 @@ public static class FlightSelector
             LastNFlights ln => SelectLastN(flights, ln.Count),
             BestNFlights bn => SelectBestN(flights, bn),
             ExactlyNInOrder en => SelectExactlyN(flights, en),
-            _ => throw new ArgumentException($"Unknown FlightSelection subtype: {selection.GetType().Name}", nameof(selection)),
+            LadderFlights => throw new NotSupportedException("LadderFlights is not yet supported"),
+            _ => throw new ArgumentException($"Unknown FlightSelection subtype: {selection.GetType().Name}", nameof(task)),
         };
     }
 
@@ -266,6 +268,9 @@ public static class FlightSelector
 
             return result.ToImmutable();
         }
+
+        if (selection is LadderFlights)
+            throw new NotSupportedException("LadderFlights is not yet supported");
 
         return selected;
     }
