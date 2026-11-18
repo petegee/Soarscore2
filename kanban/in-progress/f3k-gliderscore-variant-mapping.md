@@ -200,12 +200,15 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
    surfaces as divergences in the pairing story, not here.
 7. **Landing-distance and deduction slots count as flight times** in GS's
    all-count paths (`D` ladder, `U10`, `U15`; `ScrArr(5)`, `ScrArr(6)`). Only
-   matters for `U10` and `U15` (left out, Decision 5) and the `D` ladder (Decision 4).
+   matters for `U10` and `U15` (left out, Decision 5) and the `D` ladder, where
+   the quirk is not copied (ladder story Decision 3): the pairing story ledgers
+   any `D` score that used slots 6–7.
 8. **Existing fixtures' `D` encoding.** The fixtures define the ladder `D` as
    `exactlyN` 7 in order, targets 30…120 (clamping). That equals GS `D` only
    when every entered flight reaches its rung; GS retries the same rung after a
    miss (`D`: target advances only on `ScrArr(x) >= TgtTime`). Not a seed
-   difference; it bears on Decision 4.
+   difference; the pairing story drops the fixtures' fixed-target `D` in favour
+   of `85e`'s ladder `D`.
 
 ## Test plan
 
