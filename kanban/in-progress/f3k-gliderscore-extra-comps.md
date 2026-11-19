@@ -36,8 +36,9 @@ with scored rows:
   no re-flights, one zero row (R8 `G`), `PrelimCompNo = -1` (off), no `CompSeries` rows,
   all `TaskNo = 5`. Schedule: `A(2) B(1) I K E D C(1) G J H F B(2) K E B(2)`. It repeats
   `K`, `E` and `B(2)`; has two poker `E` rounds and one ladder `D` round whose rows use
-  the landing/deduction slots in 8 of 14 cases (the GS quirk of counting those slots as
-  flight times). One `Penalty = 300` (R5 G2 pilot 80).
+  the landing/deduction slots in 8 of 14 cases (4 of those also use the deduction
+  slot): those slots hold real ladder rungs 6 and 7 stored as minutes-and-seconds (145 is
+  1:45, 200 is 2:00), so `85e`'s ladder scores them as GS does. One `Penalty = 300` (R5 G2 pilot 80).
 - **Comp 52** (fallback): 16 pilots × 7 rounds × 3 groups; `Penalty = 100` on `E(1)`
   (R4 G1 pilot 101); `D(1) E(1) F G J` only, no ladder or poker-5.
 - Not chosen: 15 (no penalty), 84 and 96 (codes already covered by `f3k-june-2020`),
@@ -70,8 +71,8 @@ with scored rows:
 
 ## Decisions (owner, 2026-11-19)
 
-**Track:** standard — fixture, registry and ledger data, plus wiring if the penalty
-mapping needs a harness change; no new scoring behaviour and nothing under `src/`.
+**Track:** standard — fixture, registry and ledger data, no harness change
+(the penalty mapping and registry pins already exist); no new scoring behaviour and nothing under `src/`.
 A real scoring defect found in triage stops the story: the fix is a new **full** story
 (house rule 6).
 
@@ -80,10 +81,11 @@ A real scoring defect found in triage stops the story: the fix is a new **full**
    so existing citations survive; a second penalty witness (comp 52) would be its own story.
 2. **Ledger, not seed edit**, as in the pairing story: GS rounding, drop slots and
    tie-break differences are ledger entries.
-3. **The D ladder quirk is a ledger entry, not a copy.** GS counts the landing and
-   deduction slots (6–7) as flight times in the ladder; the seed does not (ladder
-   story Decision 3). Each of the 8 `D` rows that uses them is ledgered with GS's slot
-   values.
+3. **The D ladder rows need no ledger entry (corrected 2026-11-20, owner ruling on the
+   plan audit).** The landing and deduction slots hold real rungs 6 and 7, and the replay
+   records every non-zero slot as a flight, so `85e` scores all 14 round-6 rows exactly
+   as GS does (pilot 80 flew 30/45/60/75/90/105/120 s; GS 525, seed 525; the same held
+   for southern-fling round 9). This replaces the earlier plan to ledger 8 rows.
 
 4. **The untyped 300-point penalty is mapped by amount (owner, 2026-11-19, Option A).**
    GS records `Penalty = 300` (R5 G2 pilot 80) with no cause. In F3K, −300 is the
@@ -113,16 +115,21 @@ matches" holds only if no drop changes a place; the ledger will say which.
      deduction; the pilot's total equals the sum of kept normalised cells minus 300.
   3. **Raw grain exact unless ledgered.** Every in-window `(round, group, pilot)` cell
      equals GS's `RawScore`, or is in the ledger with a stated cause.
-  4. **The ladder quirk is bounded.** Every raw difference in round 6 (`D`) is one of
-     the 8 landing/deduction rows; the other 6 rows are exact.
+  4. **The ladder is exact.** Round 6 (`D`) raw equals GS's `RawScore` on all 14 rows,
+     including the 8 that use rung 6 and the 4 of those that also use rung 7.
+  4a. **Group-minimum warnings are exactly 15.** Each round draws groups of 5/5/4, so
+     each records one warning, for group 3 at 4 pilots against the seed's minimum of 5
+     (a "should"); no round is refused.
   5. **Ledger is complete and minimal.** Strict ledger mode passes: every difference has
      an entry, every entry names a real difference.
   6. **Normalised and ranking differences have a stated cause**: GS decimals or
      `RoundOrTruncate` for the former; the drop or tie-break configuration for the latter.
   7. **The seed is untouched** (byte-identical `85e`), nothing under `src/` or `docs/`
      changes, and no master data is committed (the fixture holds comp 33 only).
-  8. **Registry and index coherence**: `corpus.py regen --check` and
-     `validate.py --index` pass; the fixture appears once.
+  8. **Registry and index coherence**: `corpus.py regen --check` passes,
+     `validate.py tests/GliderscoreFixtures/<slug> --registry
+     tests/GliderscoreFixtures/corpus-registry.json` and `validate.py --registry
+     tests/GliderscoreFixtures/corpus-registry.json` pass; the fixture appears once.
 - **Scenarios** (the seed replay suite in `tests/Soarscore.Acceptance.Tests`, beside the
   pairing story's two):
   - *comp 33 replays against the NZ F3K GliderScore class, poker penalty included.*
@@ -135,18 +142,22 @@ matches" holds only if no drop changes a place; the ledger will say which.
   comp's name first) with the same files as `f3k-june-2020` (class-definition, competition,
   entries, scores-raw, expected-scores, expected-result, `ladder.py`, provenance,
   divergences, and the `extract/` folder),
-  PII re-checked, no master data committed. Parity (literal-record) path green.
+  PII re-checked, no master data committed. The fixture's class-definition declares
+  `competitionPenalty` with `DeductPoints 300`, in the shape `f3k-sample-comp` uses, so
+  the parity replay accepts pilot 80's penalty row. Parity (literal-record) path green.
 - **WI-2 — penalty mapping** (Decision 4): a
   `penaltyInfractions` entry for the fixture and a provenance note separating the
   observed 300 from its unrecorded cause.
 - **WI-3 — replay and ledger.** Replay all 15 rounds against `85e`, triage every
   difference into `parallel-run/85e-nz-f3k-gliderscore.json`, record the measured
-  outcome by grain and cause; include the 8 ladder rows (Decision 3) and the GS-versus-seed
-  rounding, drop and tie-break settings.
-- **WI-4 — registry, index and mapping.** Add the fixture to `corpus-registry.json`,
-  `index.md` and `parallel-run-mapping.md` as a `done` pair with `config` and `ledger`
-  citations; run `corpus.py regen` and `validate.py`; update the `85e` seed row to list the
-  comp as a witness alongside the pairing story's two.
+  outcome by grain and cause; include the GS-versus-seed rounding, drop and tie-break
+  settings. No round-6 entry is expected (Decision 3).
+- **WI-4 — registry.** Edit only `corpus-registry.json` (`index.md` and
+  `parallel-run-mapping.md` are generated): add the fixture with a parity mode and a
+  parallel-run mode, each pinning `ledgerSize`, the parallel-run mode also its `expect`
+  per grain and `warningCount: 15`; add the `penaltyInfractions` entry and `seedPairing`;
+  change "two" to "three" in the two `uncoveredReason` notes that count the NZ F3K comps.
+  Then run `corpus.py regen` and `validate.py` as in invariant 8.
 - **WI-5 — gate.** Full gate on both stores: build, tests, `dotnet format
   --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,
   `build/check-citations.sh` silent.
@@ -159,9 +170,10 @@ matches" holds only if no drop changes a place; the ledger will say which.
   passes strict mode with every difference explained.
 - [ ] Pilot 80's 300-point deduction is applied once and shown exact; the provenance
   states the cause is inferred from the amount (or the owner's alternative ruling).
-- [ ] The 8 ladder rows using landing/deduction slots are ledgered with GS's slot values.
+- [ ] Round 6 (`D`) raw is exact on all 14 rows, and the registry pins exactly 15
+  group-minimum warnings.
 - [ ] Registry, index and mapping show the pair `done`; `corpus.py regen --check` and
-  `validate.py --index` pass.
+  both `validate.py` commands in invariant 8 pass.
 - [ ] `85e` regenerates byte-identical; the diff touches nothing under `src/` or `docs/`;
   no NZ-master file is committed.
 - [ ] The measured outcome (differences by grain and cause) is in the story's completion note.
