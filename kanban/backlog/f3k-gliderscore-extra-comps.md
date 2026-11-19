@@ -1,0 +1,149 @@
+# Story — Curate NZ-master comp 33 and pair it with the NZ F3K GliderScore seed
+
+**Raised:** 2026-11-19 (split out of `kanban/backlog/f3k-gliderscore-fixture-pairing.md`;
+the shipped sample comp is not paired, so a real NZ comp is the third witness)
+**Refined:** 2026-11-19
+
+## What
+
+Curate NZ-master competition 33 (noted earlier as "2019 NI Series 1"; confirm the name
+at curation) into a new fixture, then pair it with `85e-nz-f3k-gliderscore`: replay,
+ledger every difference, flip the registry row. One comp, not two or three: comp 33 is
+the one that adds evidence the two paired fixtures lack, and a further comp would add
+none (see the survey).
+
+## Why it matters
+
+The **Organiser** and **Pilot** (`docs/users.md`) need F3K evidence beyond two comps,
+and in particular evidence for a **penalised round**: the two paired fixtures have no
+penalty rows, so no GliderScore F3K penalty has ever been parallel-run.
+
+Worked example: in comp 33 round 5 is the poker `E`; in group 2 pilot 80 flies a
+poker round (raw 418, normalised 793.2) and GliderScore subtracts 300 from their
+total. After this story the ledger shows whether Soarscore takes the same 300 off the
+same pilot, and whether the 14-pilot, 15-round order matches GliderScore's.
+
+## Survey (2026-11-19)
+
+Scratch extraction of the NZ master (gitignored, never committed), the 25 F3K comps
+with scored rows:
+
+- No comp uses a code the two paired fixtures lack. `C(2)`, `C(3)`, `E(2)`, `L(1)`,
+  `U10`, `U15` appear in no schedule, and `A(1)` only in the unpaired sample comp.
+- Only comps 33 and 52 carry a penalty row besides the sample comp.
+- **Comp 33**: 14 pilots × 15 rounds × 3 groups, 210 rows, every pilot in every round,
+  no re-flights, one zero row (R8 `G`), `PrelimCompNo = -1` (off), no `CompSeries` rows,
+  all `TaskNo = 5`. Schedule: `A(2) B(1) I K E D C(1) G J H F B(2) K E B(2)`. It repeats
+  `K`, `E` and `B(2)`; has two poker `E` rounds and one ladder `D` round whose rows use
+  the landing/deduction slots in 8 of 14 cases (the GS quirk of counting those slots as
+  flight times). One `Penalty = 300` (R5 G2 pilot 80).
+- **Comp 52** (fallback): 16 pilots × 7 rounds × 3 groups; `Penalty = 100` on `E(1)`
+  (R4 G1 pilot 101); `D(1) E(1) F G J` only, no ladder or poker-5.
+- Not chosen: 15 (no penalty), 84 and 96 (codes already covered by `f3k-june-2020`),
+  92 and 132 (nothing the two paired comps lack).
+
+## Before starting
+
+- Depends on `kanban/backlog/f3k-gliderscore-fixture-pairing.md` (poker capture and the
+  first two ledgers) — landed first, so the harness and ledger form are settled.
+- Re-verify (kanban rule 8): comp 33's counts and the penalty row against a fresh
+  extraction (`extract.py --tolerant`, as `tests/GliderscoreFixtures/extract/README.md`
+  describes); the `85e` penalty list; `CorpusReplayRegistry.PenaltyInfractions`.
+- PII re-check of comp 33's 14 pilots is mandatory at curation, as for every fixture.
+
+## Decisions (owner, 2026-11-19)
+
+**Track:** standard — fixture, registry and ledger data, plus wiring if the penalty
+mapping needs a harness change; no new scoring behaviour and nothing under `src/`.
+A real scoring defect found in triage stops the story: the fix is a new **full** story
+(house rule 6).
+
+1. **One comp, comp 33**, with comp 52 only if the penalty question below goes against 33.
+2. **Ledger, not seed edit**, as in the pairing story: GS rounding, drop slots and
+   tie-break differences are ledger entries.
+3. **The D ladder quirk is a ledger entry, not a copy.** GS counts the landing and
+   deduction slots (6–7) as flight times in the ladder; the seed does not (ladder
+   story Decision 3). Each of the 8 `D` rows that uses them is ledgered with GS's slot
+   values.
+
+4. **The untyped 300-point penalty is mapped by amount (owner, 2026-11-19, Option A).**
+   GS records `Penalty = 300` (R5 G2 pilot 80) with no cause. In F3K, −300 is the
+   penalty for airborne contact with a person inside a safety area (`F3K.4.3` 2), and
+   `85e` declares exactly that as `safetyAreaPersonContact` (300 points). The row is
+   mapped to it through the fixture's `penaltyInfractions` entry in the registry, and
+   the provenance states the cause is **inferred from the amount, not recorded**: the
+   replay proves the arithmetic (300 deducted once), not the cause. No harness or class
+   change. Option B (hold the pair until someone who ran the comp confirms the cause)
+   was declined. Comp 52 would not avoid the question: its single 100 is as untyped.
+
+## Test plan
+
+- **Invariants** (witness cells pinned; properties where generation helps):
+  1. **No refusal at G1 or G4.** Every task code in comp 33's 15 rounds is in `85e`
+     and the penalty row's infraction is declared by the seed: no
+     `prescribeDraw.taskNotInCatalogue`, no mapping-gap refusal.
+  2. **The penalty is exact.** Pilot 80 loses exactly 300 once; no other pilot has a
+     deduction; the pilot's total equals the sum of kept normalised cells minus 300.
+  3. **Raw grain exact unless ledgered.** Every in-window `(round, group, pilot)` cell
+     equals GS's `RawScore`, or is in the ledger with a stated cause.
+  4. **The ladder quirk is bounded.** Every raw difference in round 6 (`D`) is one of
+     the 8 landing/deduction rows; the other 6 rows are exact.
+  5. **Ledger is complete and minimal.** Strict ledger mode passes: every difference has
+     an entry, every entry names a real difference.
+  6. **Normalised and ranking differences have a stated cause**: GS decimals or
+     `RoundOrTruncate` for the former; the drop or tie-break configuration for the latter.
+  7. **The seed is untouched** (byte-identical `85e`), nothing under `src/` or `docs/`
+     changes, and no master data is committed (the fixture holds comp 33 only).
+  8. **Registry and index coherence**: `corpus.py regen --check` and
+     `validate.py --index` pass; the fixture appears once.
+- **Scenarios** (the seed replay suite in `tests/Soarscore.Acceptance.Tests`, beside the
+  pairing story's two):
+  - *comp 33 replays against the NZ F3K GliderScore class, poker penalty included.*
+  Runs on both stores (`SOARSCORE_TEST_STORE`).
+
+## Work items
+
+- **WI-1 — curate the fixture.** Extract comp 33 (tolerant mode), slice it into
+  `tests/GliderscoreFixtures/<slug>/` (suggested slug `f3k-ni-series-1-2019`; confirm the
+  comp's name first) with the same files as `f3k-june-2020` (class-definition, competition,
+  entries, scores-raw, expected-scores, expected-result, ladder, provenance, divergences),
+  PII re-checked, no master data committed. Parity (literal-record) path green.
+- **WI-2 — penalty mapping** (Decision 4): a
+  `penaltyInfractions` entry for the fixture and a provenance note separating the
+  observed 300 from its unrecorded cause.
+- **WI-3 — replay and ledger.** Replay all 15 rounds against `85e`, triage every
+  difference into `parallel-run/85e-nz-f3k-gliderscore.json`, record the measured
+  outcome by grain and cause; include the 8 ladder rows (Decision 3) and the GS-versus-seed
+  rounding, drop and tie-break settings.
+- **WI-4 — registry, index and mapping.** Add the fixture to `corpus-registry.json`,
+  `index.md` and `parallel-run-mapping.md` as a `done` pair with `config` and `ledger`
+  citations; run `corpus.py regen` and `validate.py`; update the `85e` seed row to list the
+  comp as a witness alongside the pairing story's two.
+- **WI-5 — gate.** Full gate on both stores: build, tests, `dotnet format
+  --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,
+  `build/check-citations.sh` silent.
+
+## Acceptance criteria
+
+- [ ] Comp 33 exists as a fixture (own folder, PII checked), passes parity, and replays
+  against `85e-nz-f3k-gliderscore` with no G1 or G4 refusal, on sqlite and postgres.
+- [ ] Its ledger at `tests/GliderscoreFixtures/<slug>/parallel-run/85e-nz-f3k-gliderscore.json`
+  passes strict mode with every difference explained.
+- [ ] Pilot 80's 300-point deduction is applied once and shown exact; the provenance
+  states the cause is inferred from the amount (or the owner's alternative ruling).
+- [ ] The 8 ladder rows using landing/deduction slots are ledgered with GS's slot values.
+- [ ] Registry, index and mapping show the pair `done`; `corpus.py regen --check` and
+  `validate.py --index` pass.
+- [ ] `85e` regenerates byte-identical; the diff touches nothing under `src/` or `docs/`;
+  no NZ-master file is committed.
+- [ ] The measured outcome (differences by grain and cause) is in the story's completion note.
+
+## Cross-reference (house rule 2)
+
+Checked against `docs/users.md` (Organiser, Pilot: trustworthy standings), NFR-1/2 (class
+is data, seed untouched), NFR-4 (a missing score never gates results; no pilot is missing
+here) and `docs/rules/f3k.md` § penalties (`F3K.4.3` 2: −300 for airborne contact with a
+person inside a safety area). `docs/rules/nz/` has no non-NDC penalty, so ledger reasons
+cite GS settings. No new glossary concept. The related backlog story
+`kanban/backlog/aggregate-penalties-accrue-per-task-round.md` does not bite: there is one
+penalty, so once-per-attempt accrual cannot over- or under-count it.
