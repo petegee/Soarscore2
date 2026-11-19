@@ -95,8 +95,9 @@ dropped score, so the ledger shows, pilot by pilot, where that moves a placing.
 - `85e` sets `minPerGroup: 5` on all 22 tasks and no `minEnforcement`, so an undersized
   group is a hard refusal (`prescribeDraw.groupBelowClassMinimum`,
   `Competition.cs` `CheckPrescribedGroups`); `kanban/deferred-decisions.md` keeps F3K's 5
-  hard in the FAI seed. june-2020 round 7, after the re-draw clean-up, has groups of 4, 3
-  and 4 (audit figures; re-derive in WI-0), so the whole draw would refuse. The parity
+  hard in the FAI seed. june-2020 round 7, after the re-draw clean-up (group 3's four cancelled
+  zero rows dropped), has four groups of 4, 3, 4 and 4 (all other rounds 5/5/5), so the
+  whole draw would refuse. The parity
   replay passes only because the fixture's own class allows groups of 2. Southern-fling
   draws 5/5/5 in rounds 9–15 once pilot 89's 7 flight-less slots sit in group 3.
 
@@ -122,7 +123,7 @@ is a new **full** story (house rule 6).
    NZ club practice, not the rulebook: GliderScore itself flew 3- and 4-pilot groups, as
    the F3B seed does (owner decision 2026-11-16). `MinEnforcement = Should` on every
    `85e` group constraint; the FAI `10-f3k` seed stays hard. june-2020 then replays with
-   three recorded warnings (round 7, groups 1, 2 and 4) and southern-fling with none.
+   four recorded warnings (round 7, groups 1–4) and southern-fling with none.
    This is the only seed edit; it is class data, so nothing under `src/` changes and the
    track stays standard. Option B (leave the seed, refuse june-2020) was declined.
 
@@ -132,7 +133,7 @@ is a new **full** story (house rule 6).
   1. **No draw refusal.** Every task code in each paired fixture's replayed round
      window is in `85e`'s catalogue and no group is refused: the draw never raises
      `prescribeDraw.taskNotInCatalogue` or `prescribeDraw.groupBelowClassMinimum`.
-     june-2020 records exactly three group-minimum warnings (round 7, groups 1, 2, 4),
+     june-2020 records exactly four group-minimum warnings (round 7, groups 1–4, sizes 4/3/4/4),
      southern-fling none.
   2. **Poker capture sends exact values.** For every poker round (`E`, `E(1)`) under a
      class that declares `targetTime`, each captured flight is sent with
@@ -171,8 +172,8 @@ is a new **full** story (house rule 6).
 - **WI-0 — group minimum.** In `tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs` set
   `MinEnforcement = MinEnforcement.Should` on every group constraint with a comment saying
   why in words (GS flew groups under 5; NZ club practice, not the rulebook), as `SeedF3B.cs`
-  does; regenerate `json/85e-nz-f3k-gliderscore.json`; re-derive june-2020 round-7 group
-  sizes; re-check any test that pins `85e` (`NzF3KGliderscoreSeedPropertyTests`, the
+  does; regenerate `json/85e-nz-f3k-gliderscore.json`; confirm june-2020 round-7 group
+  sizes (4/3/4/4); re-check any test that pins `85e` (`NzF3KGliderscoreSeedPropertyTests`, the
   catalogue steps) and its content hash; amend the F3K line of
   `kanban/deferred-decisions.md` ("shall-hard unchanged: F3K 5") to say the FAI seed stays
   hard and `85e` is "should" by owner decision 2026-11-19.
@@ -198,8 +199,8 @@ is a new **full** story (house rule 6).
   the ledger's causes (variant-mapping story difference 6).
 - **WI-5 — registry and mapping.** For each paired fixture: add a `modes` entry
   `{mode: "parallel-run", seed: "85e-nz-f3k-gliderscore", ledgerSize, expect: {raw,
-  normalised, ranking}, warningCount}` (pin `warningCount`: undersized groups warn — june-2020 pins 3, round 7
-  groups 1, 2 and 4 against `85e`'s 5-pilot minimum; southern-fling pins 0); replace the row's `seedPairing` with `{seed: "85e-nz-f3k-gliderscore.json",
+  normalised, ranking}, warningCount}` (pin `warningCount`: undersized groups warn — june-2020 pins 4, round 7
+  groups 1–4 against `85e`'s 5-pilot minimum; southern-fling pins 0); replace the row's `seedPairing` with `{seed: "85e-nz-f3k-gliderscore.json",
   character: "witness", status: "done", why: "… \`ledger
   tests/GliderscoreFixtures/<slug>/parallel-run/85e-nz-f3k-gliderscore.json\`"}`; delete
   `uncoveredReason` from the `85e` seed entry; update the `10-f3k.json` and
@@ -217,7 +218,7 @@ is a new **full** story (house rule 6).
 
 - [ ] `f3k-june-2020` and `f3k-southern-fling` each replay against
   `85e-nz-f3k-gliderscore` with no draw refusal (neither `taskNotInCatalogue` nor
-  `groupBelowClassMinimum`), on sqlite and postgres; june-2020 shows 3 group-minimum
+  `groupBelowClassMinimum`), on sqlite and postgres; june-2020 shows 4 group-minimum
   warnings, southern-fling none.
 - [ ] Each pair has a ledger at
   `tests/GliderscoreFixtures/<slug>/parallel-run/85e-nz-f3k-gliderscore.json`;
