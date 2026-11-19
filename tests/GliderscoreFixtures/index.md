@@ -122,6 +122,16 @@ regen`.
   s — a hardened RawScore==decoded-slot-sum validator must whitelist those five
   keys, never repair them); normalisation exact 199/199 despite null stored
   knobs; reconstructed-ladder oracle settling the cancelled-zero aggregation.
+- f3k-ni-series-1-2019 — active — F3K (task-per-round catalogue) — exercises the
+  corpus's FIRST GliderScore F3K penalty: 14 pilots × 15 rounds × 3 groups of
+  5/5/4 (210 rows, no re-flights, no retirements) with one Penalty=300 row (R5
+  G2 pilot 80, poker E, raw 418) whose cause GliderScore does not record, mapped
+  to safetyAreaPersonContact by its amount (inferred, not recorded); repeats K,
+  E and B(2) and flies poker E twice (rounds 5 and 14); ladder D (round 6) uses
+  real rungs 6 and 7 on 8 of 14 rows (4 also rung 7); one unscored placeholder
+  zero (R8 G3 pilot 120, Updated='False'); twelve rows carry a stale F5J
+  motor-restart flag, inert on F3K; normalisation exact 210/210 despite null
+  stored knobs; reconstructed-ladder oracle asserting the penalty once.
 - f5k-ni-round-2 — active — F5K2024 (multiple-task duration scored against a
   per-round nominal launch height) — exercises the corpus's FIRST F5K-family
   witness and the FIRST server-DB acquisition (`extract/extract-mssql.py`, WI-1
@@ -265,12 +275,13 @@ no fixture's coverage changed, only where each cell is owned:
 | f3k-southern-fling | reconstructed-ladder (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 0 (round, proven empty) | 0 | 85e-nz-f3k-gliderscore: ledger 2 entries/14 cells |
 | f5j-nz-south-island | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 208 | 208 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 6 entries/104 cells (scored window R1–R11) |
 | f3k-june-2020 | reconstructed-ladder (reconstructed) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw); parallel-run excluded 4 cells | 0 (round, proven empty) | 0 | 85e-nz-f3k-gliderscore: ledger 9 entries/29 cells, 4 excluded |
+| f3k-ni-series-1-2019 | reconstructed-ladder (reconstructed) | R1–R15, finalised-full-with-one-penalty | 210 | 210 | none | 0 (round, proven empty) | pilot 80:−300 | 85e-nz-f3k-gliderscore: ledger 8 entries/24 cells |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
 | f3b-international | reconstructed-ladder (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (round, proven empty) | pilot 37:−300.0, pilot 70:−300.0 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (round, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (round, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 14 competitions (14 active, 0 skipped); 3615 archive rows; 3595 compared cells; 20 excluded-round cells uncompared; 176 ledgered divergence entries; 10 seed-witness pairs (10 ledgers landed, 1128 structured witness cells); oracles 4 external / 10 reconstructed; team ladders 2.
+Corpus: 15 competitions (15 active, 0 skipped); 3825 archive rows; 3805 compared cells; 20 excluded-round cells uncompared; 176 ledgered divergence entries; 11 seed-witness pairs (11 ledgers landed, 1152 structured witness cells); oracles 4 external / 11 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

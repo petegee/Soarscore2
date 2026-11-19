@@ -502,6 +502,57 @@
       }
     },
     {
+      "slug": "f3k-ni-series-1-2019",
+      "status": "active",
+      "notes": "F3K (task-per-round catalogue) — exercises the corpus's FIRST GliderScore F3K penalty: 14 pilots × 15 rounds × 3 groups of 5/5/4 (210 rows, no re-flights, no retirements) with one Penalty=300 row (R5 G2 pilot 80, poker E, raw 418) whose cause GliderScore does not record, mapped to safetyAreaPersonContact by its amount (inferred, not recorded); repeats K, E and B(2) and flies poker E twice (rounds 5 and 14); ladder D (round 6) uses real rungs 6 and 7 on 8 of 14 rows (4 also rung 7); one unscored placeholder zero (R8 G3 pilot 120, Updated='False'); twelve rows carry a stale F5J motor-restart flag, inert on F3K; normalisation exact 210/210 despite null stored knobs; reconstructed-ladder oracle asserting the penalty once.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "85e-nz-f3k-gliderscore",
+          "ledgerSize": 8,
+          "expect": {
+            "raw": "exact",
+            "normalised": "exact",
+            "ranking": "split"
+          },
+          "warningCount": 15
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 33) + extract/ staged tables",
+      "oracleRef": "reconstructed-ladder: expected-scores.json + expected-result.json (R1-R15 full, one penalty on pilot 80)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "ladder.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "penaltyInfractions": [
+            {
+              "taskNo": 5,
+              "infractionType": "safetyAreaPersonContact",
+              "basisRef": "GliderScore records Penalty=300 on pilot 80 (round 5 group 2) with no cause; the cause is inferred from the 300 amount (F3K.4.3 2: airborne contact with a person inside a safety area, minus 300), not recorded by GliderScore. The mapping is by task, so it covers the fixture's single penalty row."
+            }
+          ]
+        }
+      },
+      "seedPairing": {
+        "seed": "85e-nz-f3k-gliderscore.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1–15, no draw refusal: raw and normalised grains match GS exactly on all 210 oracle cells, including ladder D (round 6, 8 rows reach real rung 6 and 4 of them rung 7), poker E (rounds 5 and 14) and the one Penalty=300 row (round 5 group 2, pilot 80), which the replay deducts once and leaves pilot 80's total and place exact (the 300 maps to safetyAreaPersonContact by its amount, inferred and not recorded by GS). The only differences are eight placings (pilots 76, 77, 78, 79, 82, 83, 90, 103) that follow the seed's one drop from six rounds against GS's no drops; no tie-break decides a place. Every round draws 5/5/4 under the seed's SHOULD minimum of 5 (15 recorded warnings). `ledger tests/GliderscoreFixtures/f3k-ni-series-1-2019/parallel-run/85e-nz-f3k-gliderscore.json`"
+      }
+    },
+    {
       "slug": "f5k-ni-round-2",
       "status": "active",
       "notes": "F5K2024 (multiple-task duration scored against a per-round nominal launch height) — exercises the corpus's FIRST F5K-family witness and the FIRST server-DB acquisition (`extract/extract-mssql.py`, WI-1 tooling, PII redaction on — a new path beside the Jet one): 6 pilots × 10 rounds × 2 groups (55 rows); per-round task schedule A–D carried faithfully from F5KTaskandRefHeightByRound (A,B,C,D,A,B,C,D,B,D) with NLH 60 every round; launch-altitude band-integral scoring per flight (0.5/m bonus below the NLH under the ≥30 s guard, 1.0/m to 10 m over, 3.0/m beyond — SeedF5K LaunchBands exactly), decoded from GS's structured Flight1..4 strings in THREE coexisting serialisations (uppercase, lowercase, one legacy long-key row); task B's stored-last-flight shape replayed with NOF launch-count padding so the counted flight carries its true sequence for the cumulative launch cost (0/−10/−20); every scored group's winner at exactly 1000.000 under HalfUp-1dp points normalisation; mid-comp snapshot — R1–R6 scored, R7–R10 unscored placeholder stubs (Updated=False) replayed as flight-less zeros, GS's results never recomputed past R6; a never-flew pilot (88: zero stubs R1–R5, rows deleted from R6, group unknowable — prescription-only slots, no entry, oracle omits him from R6 on); drop activation Drop1@5 over the ten prescribed rounds — our drop lands on a placeholder zero where GS's scored-round-gated pool drops a real score, placing-identical (verified at curation and by the replay), the score-level difference formerly never compared by any grain; oracle = GS's own persisted round-6 progressive standings, independently recomputed cell-exact (30/30 raw, normalisation and drop arithmetic); empty divergence ledger. GS 01 (2026-10-01) closes the score-level gap as a finalised snapshot: the replay prescribes the full ten-round draw but enters and completes only R1-R6, then finalises (6 flown >= minRounds 1 -- no invented completion), so R7-R10 stay absent-not-zero (NFR-4, finding 5) and the drop lands on the worst real score exactly as GS's pool does; the oracle pins the five round-6 totals exactly (5000.000 / 4928.100 / 4796.100 / 4359.900 / 4319.200, places 1-5), declares pilot 88 zero-only unranked (registered, never flew), excludes R7-R10 from comparison (35 cells compared of 55 intact), and the ranking grain enforces bidirectional population equality.",
@@ -850,7 +901,7 @@
   "seeds": [
     {
       "seed": "10-f3k.json",
-      "uncoveredReason": "named only by the refused f3k-sample-comp row: its schedule G, A(1), F, D, C(3), X×4 uses GS sub-numbered variants and X, which the FAI preliminary catalogue A–L,N refuses under G1; the two NZ F3K rows pair with 85e-nz-f3k-gliderscore instead."
+      "uncoveredReason": "named only by the refused f3k-sample-comp row: its schedule G, A(1), F, D, C(3), X×4 uses GS sub-numbered variants and X, which the FAI preliminary catalogue A–L,N refuses under G1; the three NZ F3K rows pair with 85e-nz-f3k-gliderscore instead."
     },
     {
       "seed": "20-f3b.json"
@@ -890,7 +941,7 @@
     },
     {
       "seed": "85b-nz-f3k-ndc.json",
-      "uncoveredReason": "no row names it: the two NZ-sourced F3K rows (southern-fling, june-2020) pair with 85e-nz-f3k-gliderscore, and its four-task NDC catalogue (B,D,G,H) is narrower than every corpus F3K schedule."
+      "uncoveredReason": "no row names it: the three NZ-sourced F3K rows (southern-fling, june-2020, ni-series-1-2019) pair with 85e-nz-f3k-gliderscore, and its four-task NDC catalogue (B,D,G,H) is narrower than every corpus F3K schedule."
     },
     {
       "seed": "85c-nz-f5j-ndc.json",

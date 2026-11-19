@@ -109,6 +109,7 @@ is not required to write a row.
 | f3k-southern-fling | 85e-nz-f3k-gliderscore.json | witness | done | Measured over R1–15, no draw refusal: raw and normalised grains match GS exactly on all 218 oracle cells, including five-flight poker E (round 4) and ladder D (round 9, 12 rows reach real rung 6 and 6 of them rung 7); the seed's one drop moves no placing. The only differences are pilot 89's seven retired flight-less seats (rounds 9–15 group 3, seed 0 against no GS cell, raw and normalised). Groups draw 5/5/5, no warnings. `ledger tests/GliderscoreFixtures/f3k-southern-fling/parallel-run/85e-nz-f3k-gliderscore.json` |
 | f5j-nz-south-island | 30-f5j.json | witness | done | Measured split over R1–11: rulebook drop-from-5 moves 4 pilots (p79 9→8, p104 4→3, p134 8→9, p158 3→4) vs GS unset thresholds (DropScoreOption 0 beside null/99 sentinels); raw grain carries exactly the triaged floor cell (R3/G3 P99 clamp row: GS −2026.0 unfloored vs seed-run 0 per FAI 5.5.11.12 f); normalised grid declared as 91 structured cells (GS HalfUp-1dp vs the seed's exact values; 52 exact: 33 winners at 1000.0, 15 zeros, 4 on-grid). Landing read on the declared NZ F3J-side tape and composed with canonical landingDistance (16 distinct recorded values; 29 off-tape zeros score 0 both sides). Motor-restart row (R6/G1 P131) and two 75 m-flagged rows are zero-time no-flights — 0 both sides by flight-lessness, never a causal penalty branch. R12–R16 outside the window; all drawn groups below min-6 prescribe under SHOULD warnings; R7 vacant seat uninvented. Per-pair NZ decision: FAI seed over the loser 85c-nz-f5j-ndc.json (4-round NDC format would erase the split). `ledger tests/GliderscoreFixtures/f5j-nz-south-island/parallel-run/30-f5j.json` |
 | f3k-june-2020 | 85e-nz-f3k-gliderscore.json | witness | done | Measured over R1–13, no draw refusal: 6 raw cells (3 binary64 artefacts R4 P85, R5 P77, R5 P128; 3 fractional round 7 poker cells P75, P77, P82, whole-second seed target against a fractional GS slot), 5 normalised cells (the round 7 cascade from those poker cells) and 6 placings in 3 swaps (4/5, 7/8, 10/11) that follow the seed's one drop from six rounds against GS's no drops; no tie-break decides a place. Round 7 draws 4/3/4/4 under the seed's SHOULD minimum of 5 (4 recorded warnings); the re-draw dedup holds with 4 excluded oracle cells. `ledger tests/GliderscoreFixtures/f3k-june-2020/parallel-run/85e-nz-f3k-gliderscore.json` |
+| f3k-ni-series-1-2019 | 85e-nz-f3k-gliderscore.json | witness | done | Measured over R1–15, no draw refusal: raw and normalised grains match GS exactly on all 210 oracle cells, including ladder D (round 6, 8 rows reach real rung 6 and 4 of them rung 7), poker E (rounds 5 and 14) and the one Penalty=300 row (round 5 group 2, pilot 80), which the replay deducts once and leaves pilot 80's total and place exact (the 300 maps to safetyAreaPersonContact by its amount, inferred and not recorded by GS). The only differences are eight placings (pilots 76, 77, 78, 79, 82, 83, 90, 103) that follow the seed's one drop from six rounds against GS's no drops; no tie-break decides a place. Every round draws 5/5/4 under the seed's SHOULD minimum of 5 (15 recorded warnings). `ledger tests/GliderscoreFixtures/f3k-ni-series-1-2019/parallel-run/85e-nz-f3k-gliderscore.json` |
 | f5k-ni-round-2 | 40-f5k.json | witness | done | Measured split over the R1–R6 snapshot: rulebook whole-point policy moves 25 cells — 7 raw truncations (GS halves to whole, 5.5.10.15) + 18 normalised whole-point roundings (GS HalfUp-1dp vs whole, incl. the r4g1p79 boundary cross on own-truncation); the rulebook drop-from-7 never fires at 6 rounds vs GS Drop1At=5, totals split but final placings identical 80/75/82/79/102. `config tests/GliderscoreFixtures/f5k-ni-round-2/competition.json scoring.Drop1At` `config tools/Soarscore.SeedData/json/40-f5k.json phases[0].drops` `rule f5k.md 5.5.10.15` `rule f5k.md 5.5.10.16` `ledger tests/GliderscoreFixtures/f5k-ni-round-2/parallel-run/40-f5k.json` |
 | f3b-international | 20-f3b.json | witness | done | Measured over rounds 1–8: the raw grain splits on Speed only (the seed truncates the course time to 1/100 s, so 55 GS averaged raws with a third decimal or a binary64 artefact differ by 0.005–0.01) plus one data anomaly (pilot 49's round 3 Duration, 228 vs the decoded 240); the normalised grain splits on GS's rounding grid (F3B.2.6 states no precision, the seed holds the exact ratio), its Speed ripple, that anomaly and four un-normalised GS cells; the four placing swaps (pilots 68/72 and 42/70) and the team 1/8 swap come from GS's stale stored cells (pilots 70's and 72's round 5 cells persisted as raw points), the same swaps the parity ledger shows with no drop declared; the per-task drop (F3B.2.8, one lowest partial per task) removes only zeros here (comp 3 flew five full rounds plus Duration and Speed of round 6) so it moves no total or place, and no fixture witnesses a non-zero per-task drop (discards check off, Decision 6); the re-flight (Decision 5) and the two mapped penalties (Decision 4) reproduce GS's figures; no undersized group (pinned 0 warnings). `config tests/GliderscoreFixtures/f3b-international/competition.json scoring.Drop1AtRound` `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].drops` `rule f3b.md F3B.2.8` `rule f3b.md F3B.2.6` `ledger tests/GliderscoreFixtures/f3b-international/parallel-run/20-f3b.json` |
 | f3b-nz-series-2 | 20-f3b.json | witness | done | Measured over four rounds: raw and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (F3B.2.6 states no precision, the seed holds the exact ratio — 66 cells, each under 0.005); no drop fires (four rounds, below F3B.2.8's more-than-five); the tape readings reproduce GS's landing points (raw exact); 32 PhaseDrawn warnings witness F3B.1.8 b under Decision 1 (an undersized group warns, never refused). `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-series-2/parallel-run/20-f3b.json` |
@@ -127,7 +128,7 @@ free-form notes come from the registry `seeds` section.
 - `10-f3k.json` — uncovered (refused rows only) — named only by the refused
   f3k-sample-comp row: its schedule G, A(1), F, D, C(3), X×4 uses GS
   sub-numbered variants and X, which the FAI preliminary catalogue A–L,N refuses
-  under G1; the two NZ F3K rows pair with 85e-nz-f3k-gliderscore instead.
+  under G1; the three NZ F3K rows pair with 85e-nz-f3k-gliderscore instead.
 - `20-f3b.json` — f3b-international (witness, done), f3b-nz-series-2 (witness,
   done), f3b-nz-ni-series-3 (witness, done)
 - `30-f5j.json` — f5j-christchurch-2019 (witness, done), f5j-hawkes-bay-trials
@@ -150,9 +151,10 @@ free-form notes come from the registry `seeds` section.
   only).
 - `85-nz-p-radian.json` — uncovered — NZ class P (ALES Radian, maxRounds 3); no
   Radian/class-P fixture in the corpus.
-- `85b-nz-f3k-ndc.json` — uncovered — no row names it: the two NZ-sourced F3K
-  rows (southern-fling, june-2020) pair with 85e-nz-f3k-gliderscore, and its
-  four-task NDC catalogue (B,D,G,H) is narrower than every corpus F3K schedule.
+- `85b-nz-f3k-ndc.json` — uncovered — no row names it: the three NZ-sourced F3K
+  rows (southern-fling, june-2020, ni-series-1-2019) pair with
+  85e-nz-f3k-gliderscore, and its four-task NDC catalogue (B,D,G,H) is narrower
+  than every corpus F3K schedule.
 - `85c-nz-f5j-ndc.json` — uncovered — lost the per-pair seed decision for
   f5j-nz-south-island (the row chose 30-f5j over 85c's 4-round NDC format, whose
   empty drops would erase the drop split); no other F5J fixture is NDC-format.
@@ -160,7 +162,7 @@ free-form notes come from the registry `seeds` section.
   (f5k-ni-round-2) pairs with 40-f5k.json (single Preliminary phase, catalogue
   A–D); no NZ F5K NDC fixture exists.
 - `85e-nz-f3k-gliderscore.json` — f3k-southern-fling (witness, done),
-  f3k-june-2020 (witness, done)
+  f3k-june-2020 (witness, done), f3k-ni-series-1-2019 (witness, done)
 - `86-nz-x5j.json` — uncovered — NZ X5J Unlimited (maxRounds 4); all three
   corpus F5J-family fixtures (christchurch, hawkes-bay, south-island) pair with
   30-f5j.json; none is an X5J comp.
@@ -194,6 +196,7 @@ Executable modes (from the registry; ledgers measured at regen time):
 | f3k-southern-fling | active | yes | 85e-nz-f3k-gliderscore | landed (2 entries, 14 cells) | raw, normalised, ranking |
 | f5j-nz-south-island | active | yes | 30-f5j | landed (6 entries, 104 cells) | raw, normalised, ranking |
 | f3k-june-2020 | active | yes | 85e-nz-f3k-gliderscore | landed (9 entries, 29 cells) | raw, normalised, ranking |
+| f3k-ni-series-1-2019 | active | yes | 85e-nz-f3k-gliderscore | landed (8 entries, 24 cells) | raw, normalised, ranking |
 | f5k-ni-round-2 | active | yes | 40-f5k | landed (2 entries, 25 cells) | raw, normalised, ranking |
 | f3b-international | active | yes | 20-f3b | landed (11 entries, 342 cells) | raw, normalised, ranking |
 | f3b-nz-series-2 | active | yes | 20-f3b | landed (1 entries, 66 cells) | raw, normalised, ranking |
@@ -217,7 +220,7 @@ Seed coverage (every seed file; pairs from the registry):
 | 85b-nz-f3k-ndc.json | — | 0/0 | uncovered (no registry pair) |
 | 85c-nz-f5j-ndc.json | — | 0/0 | uncovered (no registry pair) |
 | 85d-nz-f5k-ndc.json | — | 0/0 | uncovered (no registry pair) |
-| 85e-nz-f3k-gliderscore.json | f3k-southern-fling, f3k-june-2020 | 2/2 | witnessed (2 ledgers) |
+| 85e-nz-f3k-gliderscore.json | f3k-southern-fling, f3k-june-2020, f3k-ni-series-1-2019 | 3/3 | witnessed (3 ledgers) |
 | 86-nz-x5j.json | — | 0/0 | uncovered (no registry pair) |
 | 87-nz-h-thermal-2m.json | — | 0/0 | uncovered (no registry pair) |
 | 90-aggregate.json | — | 0/0 | uncovered (no registry pair) |

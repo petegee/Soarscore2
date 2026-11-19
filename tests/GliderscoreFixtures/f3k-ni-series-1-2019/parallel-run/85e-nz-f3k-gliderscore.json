@@ -1,0 +1,310 @@
+{
+  "pair": {
+    "fixture": "f3k-ni-series-1-2019",
+    "seed": "85e-nz-f3k-gliderscore"
+  },
+  "seedClass": {
+    "name": "RC Hand-Launch Gliders (GliderScore F3K task table)",
+    "version": "GliderScore F3K task table, NZ club practice (not NZMAA or FAI)"
+  },
+  "provenance": {
+    "parameterBindings": [],
+    "metricMappings": [
+      {
+        "metric": "landedWithinWindow",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine; the harness emits no value for it.",
+        "justification": "P1 (assumed compliant unless recorded otherwise): F3K.9.3 - a model landing after the 30 s landing window scores zero. GliderScore records no such flag, so absence stands for a compliant flight."
+      },
+      {
+        "metric": "launchedInWorkingTime",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine; the harness emits no value for it.",
+        "justification": "P1 (assumed compliant unless recorded otherwise): F3K.7 - a launch before the working time scores zero. GliderScore records no such flag, so absence stands for a compliant flight."
+      },
+      {
+        "metric": "launchedOnSignal",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine; the harness emits no value for it.",
+        "justification": "P1 (assumed compliant unless recorded otherwise): F3K.11.3 - a launch before or over 3 s after the signal scores zero. GliderScore records no such flag, so absence stands for a compliant flight."
+      }
+    ],
+    "notes": [
+      "Pairing is the class named for the data: 85e is GliderScore's own F3K task table (NZ club practice, not NZMAA or FAI), and the fixture's GSCompClass is F3K. The seed declares no parameters, so there is nothing to bind.",
+      "The seed's group minimum is 5 with SHOULD enforcement (NZ club practice: GliderScore flew smaller groups), so an undersized group prescribes with a recorded warning instead of refusing. Every round draws groups of 5, 5 and 4, so each of the 15 rounds records one warning, for group 3 at 4 pilots: 15 warnings in all. The FAI 10-f3k seed keeps the minimum hard.",
+      "Poker rounds (E) are captured under the seed with targetTime equal to flightTime equal to the GliderScore slot value, one flight per non-zero slot in slot order: GliderScore stores only an achieved slot, so the target was reached and the pairing never changes whether a flight scores. Rounds 5 and 14 are poker with no fractional slot, so no poker cell differs.",
+      "Round 5 group 2 carries pilot 80's one Penalty=300 row (raw 418, normalised 793.2). GliderScore records the amount, not a cause; the registry maps it by task to the seed's safetyAreaPersonContact infraction (F3K.4.3 2, airborne contact with a person inside a safety area, minus 300), a cause inferred from the 300 amount and not recorded. The seed deducts 300 once from the pilot's total, as GliderScore does from its sum, so the penalty produces no difference of its own and pilot 80 places 4 under both.",
+      "Round 6 is ladder D: 8 of its 14 rows reach rung 6 (Landing=145, 1:45 stored as minutes-and-seconds) and 4 of those also rung 7 (Deduction=200, 2:00); both columns hold real ladder rungs. The seed's ladder (start 30 s, step 15 s, seven rungs) scores every row to the GliderScore RawScore, so no D row differs.",
+      "Ladder and every other task score the same under the seed as under GliderScore on this data: all 210 raw cells and all 210 normalised cells match exactly. Round 8 group 3 holds one all-zero placeholder row (pilot 120, Updated='False'); it scores 0 under the seed as in GliderScore.",
+      "GliderScore effective settings for this comp: the Comps row stores GroupScoreOption, GroupScoreDecimals, RoundOrTruncate and DropScoreOption as null, Drop1AtRound and Drop2AtRound null, Drop3-5 as 99 (competition.json scoring; provenance.json). The effective grid is points normalisation rounded half-up at 1 dp (expected-result.json notes), and no drop can fire. The seed normalises half-up to 0.1 as well, so no normalised cell differs for the rounding grid.",
+      "Drop and tie-break are the seed's by design: one ByRound drop once six rounds are complete, then ties by best dropped score, then fly-off (F3K.10). GliderScore sums all 15 cells, so the seed's totals sit below GliderScore's by each pilot's worst round and eight of the 14 pilots change place (pilots 76, 77, 78, 79, 82, 83, 90 and 103, in three clusters: places 2-3, places 5-8 and places 9-10); the other six (75, 80, 81, 97, 102, 120) keep their place. No Score tie arises under either, so the best-dropped-score and fly-off links decide nothing here."
+    ],
+    "excludedOracleCells": []
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 76,
+      "difference": "Pilot 76 places 6 under the seed and 8 in the GliderScore ladder. The seed drops pilot 76's worst round (165.1 points, round 5) for 12032.1, above 103 (11959.0) and 79 (11762.3); the GliderScore sum puts 76 (12197.2) below 79 (12333.7), 103 (12289.6) and 78 (12227.6).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 76,
+          "gs": 8,
+          "seed": 6
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 76,
+          "gs": 8,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 76,
+          "gs": null,
+          "seed": 6
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 77,
+      "difference": "Pilot 77 places 2 under the seed and 3 in the GliderScore ladder, swapped with pilot 82: the seed drops 666.7 points (round 7) from 77 and 775.9 (round 9) from 82 (see pilot 82).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 77,
+          "gs": 3,
+          "seed": 2
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 77,
+          "gs": 3,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 2
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 78,
+      "difference": "Pilot 78 places 5 under the seed and 7 in the GliderScore ladder. The seed drops pilot 78's worst round (165.1 points, round 5) for 12062.5, above 76 (12032.1), 103 (11959.0) and 79 (11762.3); the GliderScore sum puts 78 (12227.6) below 79 (12333.7) and 103 (12289.6) and above 76 (12197.2).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 78,
+          "gs": 7,
+          "seed": 5
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 78,
+          "gs": 7,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 78,
+          "gs": null,
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 79,
+      "difference": "Pilot 79 places 8 under the seed and 5 in the GliderScore ladder, the largest move in the middle block of places 5 to 8 (pilots 79, 103, 78, 76). The seed drops pilot 79's worst round (571.4 points, round 15) for 11762.3, below 103 (11959.0), 78 (12062.5) and 76 (12032.1) whose drops are smaller (330.6, 165.1, 165.1); the GliderScore sum puts 79 (12333.7) above all three (12289.6, 12227.6, 12197.2).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 79,
+          "gs": 5,
+          "seed": 8
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 79,
+          "gs": 5,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 79,
+          "gs": null,
+          "seed": 8
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 82,
+      "difference": "Pilot 82 places 3 under the seed and 2 in the GliderScore ladder, swapped with pilot 77. The seed drops pilot 82's worst round (775.9 points, round 9) and pilot 77's (666.7, round 7), so the seed puts 77 (13673.3) above 82 (13651.2); the GliderScore sum puts 82 (14427.1) above 77 (14340.0).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 82,
+          "gs": 2,
+          "seed": 3
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 82,
+          "gs": 2,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 82,
+          "gs": null,
+          "seed": 3
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 83,
+      "difference": "Pilot 83 places 10 under the seed and 9 in the GliderScore ladder, swapped with pilot 90. The seed drops pilot 83's worst round (441.2 points, round 14) and pilot 90's (303.5, round 5), so the seed puts 90 (11750.0) above 83 (11631.5); the GliderScore sum puts 83 (12072.7) above 90 (12053.5).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 83,
+          "gs": 9,
+          "seed": 10
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 83,
+          "gs": 9,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 83,
+          "gs": null,
+          "seed": 10
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 90,
+      "difference": "Pilot 90 places 9 under the seed and 10 in the GliderScore ladder, swapped with pilot 83: the seed drops 303.5 points (round 5) from 90 and 441.2 (round 14) from 83 (see pilot 83).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 90,
+          "gs": 10,
+          "seed": 9
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 90,
+          "gs": 10,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 90,
+          "gs": null,
+          "seed": 9
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": 103,
+      "difference": "Pilot 103 places 7 under the seed and 6 in the GliderScore ladder. The seed drops pilot 103's worst round (330.6 points, round 12) for 11959.0, below 78 (12062.5) and 76 (12032.1) but above 79 (11762.3); the GliderScore sum puts 103 (12289.6) above 78 (12227.6) and 76 (12197.2) and below 79 (12333.7).",
+      "citation": "Seed: one ByRound drop once six rounds are complete (F3K.10), applied in the seed's own Preliminary phase. GliderScore stored no drop setting and no drop fires, so its Score is the plain sum of 15 round cells.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 103,
+          "gs": 6,
+          "seed": 7
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 103,
+          "gs": 6,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 103,
+          "gs": null,
+          "seed": 7
+        }
+      ]
+    }
+  ]
+}

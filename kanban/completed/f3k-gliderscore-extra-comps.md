@@ -189,3 +189,22 @@ person inside a safety area). `docs/rules/nz/` has no non-NDC penalty, so ledger
 cite GS settings. No new glossary concept. The related backlog story
 `kanban/backlog/aggregate-penalties-accrue-per-task-round.md` does not bite: there is one
 penalty, so once-per-attempt accrual cannot over- or under-count it.
+
+## Completion note (2026-11-20)
+
+Measured outcome of `f3k-ni-series-1-2019` against `85e-nz-f3k-gliderscore`:
+
+- **Raw:** 210 of 210 cells exact, including the round-6 ladder (all 14 rows; 8 use
+  rung 6, 4 of those also rung 7) and poker `E` in rounds 5 and 14. No ledger entry.
+- **Normalised:** 210 of 210 exact.
+- **Ranking:** 8 pilots change place (76, 77, 78, 79, 82, 83, 90, 103), one cause: the
+  seed drops each pilot's worst round once six rounds are complete and GS drops nothing
+  (stored knobs null/99). Ledger: 8 entries, 24 cells. No Score ties.
+- **Penalty:** pilot 80's 300 is deducted once (GS 12935.8 = 13235.8 − 300); the cause
+  (`safetyAreaPersonContact`) is inferred from the amount, not recorded by GS.
+- **Warnings:** 15 group-minimum warnings (groups of 5/5/4 each round), pinned.
+- **Gate:** build, 2593 tests, format, inspections, and the replay suite on sqlite and
+  postgres pass. `CorsPreflightSmokeTests` fails intermittently in the parallel
+  acceptance run (environment-variable race, already in `kanban/tech-debt.md`).
+- **Review:** code-reviewer, ACCEPT: YES; one P3 (a stale story path in the fixture's
+  class-definition) fixed.
