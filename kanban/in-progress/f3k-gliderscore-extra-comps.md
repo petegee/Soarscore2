@@ -156,7 +156,9 @@ matches" holds only if no drop changes a place; the ledger will say which.
   `parallel-run-mapping.md` are generated): add the fixture with a parity mode and a
   parallel-run mode, each pinning `ledgerSize`, the parallel-run mode also its `expect`
   per grain and `warningCount: 15`; add the `penaltyInfractions` entry and `seedPairing`;
-  change "two" to "three" in the two `uncoveredReason` notes that count the NZ F3K comps.
+  change "two" to "three" in the two `uncoveredReason` notes that count the NZ F3K comps
+  (lines ~853 and ~893), and add the new slug to the list line ~893 names
+  ("southern-fling, june-2020, <slug>").
   Then run `corpus.py regen` and `validate.py` as in invariant 8.
 - **WI-5 — gate.** Full gate on both stores: build, tests, `dotnet format
   --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,
