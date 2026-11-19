@@ -159,7 +159,7 @@
         "seed": "10-f3k.json",
         "character": "not-expressible",
         "status": "refused",
-        "why": "G1: nine-round schedule G, A(1), F, D, C(3), X×4 vs the seed's FAI catalogue A–L,N — the GS sub-numbered variants A(1), C(3) and X are not catalogue codes (the hunt story records the mechanism refusing on the same variant encoding, A(2)). Not NZ-sourced (example-comps export), so no NDC candidate. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-sample-comp/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code`"
+        "why": "G1: nine-round schedule G, A(1), F, D, C(3), X×4 vs the seed's FAI catalogue A–L,N — the GS sub-numbered variants A(1), C(3) and X are not catalogue codes (the hunt story records the mechanism refusing on the same variant encoding, A(2)). Not NZ-sourced (example-comps export), so no NDC candidate. `85e-nz-f3k-gliderscore` now carries A(1) and C(3) but X still refuses; pairing belongs to kanban/backlog/f3k-gliderscore-fixture-pairing.md. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-sample-comp/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code`"
       }
     },
     {
@@ -392,7 +392,7 @@
         "seed": "10-f3k.json + 85b-nz-f3k-ndc.json",
         "character": "not-expressible",
         "status": "refused",
-        "why": "G1, NZ-sourced (NZContests.mdb slice): 15-round catalogue K,I,A(2),E,H,G,J,C(1),D,F,B(1),H,G,B(2),C(1) — vs 10-f3k's FAI A–L,N the variants A(2), C(1), B(1), B(2) refuse; vs 85b's NDC four (B,D,G,H) K, I, A(2), E, J, C(1), F, B(1), B(2) refuse (incl. index.md's first-sighting letters E/I/J/K) — no seed in the catalogue expresses the comp's task encoding. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-southern-fling/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
+        "why": "G1, NZ-sourced (NZContests.mdb slice): 15-round catalogue K,I,A(2),E,H,G,J,C(1),D,F,B(1),H,G,B(2),C(1) — vs 10-f3k's FAI A–L,N the variants A(2), C(1), B(1), B(2) refuse; vs 85b's NDC four (B,D,G,H) K, I, A(2), E, J, C(1), F, B(1), B(2) refuse (incl. index.md's first-sighting letters E/I/J/K) — no seed in the catalogue expresses the comp's task encoding. `85e-nz-f3k-gliderscore` now carries A(1) and C(3) but X still refuses; pairing belongs to kanban/backlog/f3k-gliderscore-fixture-pairing.md. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-southern-fling/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
       }
     },
     {
@@ -476,7 +476,7 @@
         "seed": "10-f3k.json + 85b-nz-f3k-ndc.json",
         "character": "not-expressible",
         "status": "refused",
-        "why": "G1, NZ-sourced (NZContests.mdb slice): 13-round schedule B(1), D(1), G, H, M, A(2), E(1), C(1), I, J, K, L, F — vs 10-f3k's FAI A–L,N the variants B(1), D(1), A(2), E(1), C(1) and M refuse (the seed defines M only in its Flyoff phase); vs 85b's NDC four (B,D,G,H) all but G, H refuse. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-june-2020/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
+        "why": "G1, NZ-sourced (NZContests.mdb slice): 13-round schedule B(1), D(1), G, H, M, A(2), E(1), C(1), I, J, K, L, F — vs 10-f3k's FAI A–L,N the variants B(1), D(1), A(2), E(1), C(1) and M refuse (the seed defines M only in its Flyoff phase); vs 85b's NDC four (B,D,G,H) all but G, H refuse. `85e-nz-f3k-gliderscore` now carries A(1) and C(3) but X still refuses; pairing belongs to kanban/backlog/f3k-gliderscore-fixture-pairing.md. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-june-2020/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
       }
     },
     {
@@ -877,6 +877,10 @@
     {
       "seed": "85d-nz-f5k-ndc.json",
       "uncoveredReason": "the corpus's only F5K fixture (f5k-ni-round-2) pairs with 40-f5k.json (single Preliminary phase, catalogue A–D); no NZ F5K NDC fixture exists."
+    },
+    {
+      "seed": "85e-nz-f3k-gliderscore.json",
+      "uncoveredReason": "pairing owned by kanban/backlog/f3k-gliderscore-fixture-pairing.md"
     },
     {
       "seed": "86-nz-x5j.json",

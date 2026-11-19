@@ -1,6 +1,7 @@
 # Story — Add an NZ F3K seed class carrying GliderScore's F3K task table
 
 **Started:** 2026-11-19
+**Red commit:** 32b50d3d
 **Raised:** 2026-11-16 (owner: raise confidence by parallel-running more
 competition types; the NZ master holds many F3K events)
 **Re-refined:** 2026-11-18 (owner direction, below; parked 2026-11-16 in
@@ -209,6 +210,14 @@ in `kanban/completed/resolve-gliderscore-scoring-arithmetic.md` or new here.
    miss (`D`: target advances only on `ScrArr(x) >= TgtTime`). Not a seed
    difference; the pairing story drops the fixtures' fixed-target `D` in favour
    of `85e`'s ladder `D`.
+
+## Post-red test edits (owner-approved unlock, 2026-11-19)
+
+After the red commit the tests were edited only to add checks or satisfy the
+inspection gate, never to weaken one: class renamed and a `char` overload
+(inspection findings); a data-driven pin of every code's window and launch
+limit (review gap); `E(1)` and `L` rows in the repeating-task scenario and a
+`U10` refusal (acceptance gap).
 
 ## Test plan
 

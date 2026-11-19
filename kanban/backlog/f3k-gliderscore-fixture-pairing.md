@@ -1,6 +1,6 @@
 # Story — Pair the GliderScore F3K fixtures with the NZ F3K GliderScore seed
 
-**Raised:** 2026-11-18 (split out of `kanban/in-progress/f3k-gliderscore-variant-mapping.md`
+**Raised:** 2026-11-18 (split out of `kanban/completed/f3k-gliderscore-variant-mapping.md`
 re-refinement)
 
 ## What
@@ -23,7 +23,7 @@ nothing until a real comp runs against it.
 
 ## Before starting
 
-- Depends on `kanban/in-progress/f3k-gliderscore-variant-mapping.md` (the seed) and,
+- Depends on `kanban/completed/f3k-gliderscore-variant-mapping.md` (the seed) and,
   for `f3k-southern-fling` and `f3k-sample-comp`, on the ladder `D`
   (`kanban/completed/gliderscore-ladder-flight-selection.md`) and a ruling on how a
   round with no task chosen (`X`) is handled.

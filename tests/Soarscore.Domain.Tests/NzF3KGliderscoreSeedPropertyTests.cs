@@ -17,7 +17,7 @@ namespace Soarscore.Domain.Tests;
 /// property reads the class through SeedNzF3KGliderscore.Definition on every
 /// call, never from a static field, so a missing class fails inside the test.
 /// </summary>
-public class NzF3kGliderscoreSeedPropertyTests
+public class NzF3KGliderscoreSeedPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 16, 9, 0, 0, TimeSpan.Zero);
 
@@ -387,7 +387,7 @@ public class NzF3kGliderscoreSeedPropertyTests
             var result = RunSlots(t.Code, t.Values);
 
             result.State.Should().Be(TaskResultState.Valid, t.Code.Code);
-            result.RawScore.Should().Be(GliderScoreRawF3K(t.Code.Code, t.Values), $"{t.Code.Code} {string.Join(",", t.Values)}");
+            result.RawScore.Should().Be(GliderScoreRawF3K(t.Code.Code, t.Values), $"{t.Code.Code} {string.Join(',', t.Values)}");
         }, iter: 2_000);
     }
 
@@ -537,6 +537,44 @@ public class NzF3kGliderscoreSeedPropertyTests
 
             Json(neutral).Should().Be(Json(b), $"{p.A} and {p.B} differ in nothing else");
         });
+    }
+
+    private static readonly (string Code, decimal Window)[] Windows =
+    [
+        ("A(1)", 600), ("A(2)", 420), ("B(1)", 600), ("B(2)", 420),
+        ("D", 600), ("D(1)", 600), ("E", 600), ("E(1)", 600), ("E(2)", 900),
+        ("F", 600), ("G", 600), ("H", 600), ("I", 600), ("J", 600), ("K", 600),
+        ("L", 600), ("L(1)", 420), ("M", 900), ("N", 600),
+    ];
+
+    private static readonly (string Code, decimal Launches)[] LaunchCaps =
+        [("D(1)", 2), ("F", 6), ("L", 1), ("L(1)", 1)];
+
+    [Fact]
+    public void P4_every_code_carries_its_working_time_window_and_launch_cap_as_literals()
+    {
+        var timed = Windows.Select(w => w.Code).Append("C(1)").Append("C(2)").Append("C(3)");
+        timed.Should().BeEquivalentTo(ExpectedCodes);
+
+        foreach (var (code, window) in Windows)
+        {
+            var timing = GsCatalogue.Single(t => t.Code == code).Timing;
+            timing.Kind.Should().Be(WorkingTimeKind.Fixed, code);
+            Literal(timing.WorkingTime).Should().Be(window, code);
+        }
+
+        foreach (var code in new[] { "C(1)", "C(2)", "C(3)" })
+        {
+            var timing = GsCatalogue.Single(t => t.Code == code).Timing;
+            timing.Kind.Should().Be(WorkingTimeKind.UntilAllFlightsComplete, code);
+            timing.WorkingTime.Should().BeNull(code);
+        }
+
+        foreach (var (code, launches) in LaunchCaps)
+            Literal(GsCatalogue.Single(t => t.Code == code).Timing.MaxLaunches).Should().Be(launches, code);
+
+        var ladder = GsCatalogue.Single(t => t.Code == "D").Flights.Should().BeOfType<LadderFlights>().Subject;
+        (ladder.StartTarget, ladder.Step, ladder.Count).Should().Be((30m, 15m, 7));
     }
 
     // ============================================================ invariant 5

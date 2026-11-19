@@ -3,7 +3,7 @@
 **Started:** 2026-11-18
 **Red commit:** 7278ecb (unlocked by the owner at finish for four style-only inspection fixes and a comment trim; no assertion changed)
 
-**Raised:** 2026-11-18 (found while re-refining `kanban/in-progress/f3k-gliderscore-variant-mapping.md`;
+**Raised:** 2026-11-18 (found while re-refining `kanban/completed/f3k-gliderscore-variant-mapping.md`;
 the owner decides whether it is wanted, see that story's open question 2)
 
 ## What
@@ -98,7 +98,7 @@ whose result depends on the order and outcome of earlier flights).
 5. **Scope ends at the model.** This story delivers the kind, its engine
    behaviour, wire format and seed round-trip. Putting `D` into the NZ F3K
    GliderScore seed class and un-sticking `f3k-sample-comp` and
-   `f3k-southern-fling` belongs to `kanban/in-progress/f3k-gliderscore-variant-mapping.md`
+   `f3k-southern-fling` belongs to `kanban/completed/f3k-gliderscore-variant-mapping.md`
    and `kanban/backlog/f3k-gliderscore-fixture-pairing.md`, which pick up
    this kind once it lands.
 6. **Docs reconciled in this story, wording proposed to the owner first**

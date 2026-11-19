@@ -34,11 +34,18 @@ Feature: Drawing a catalogue-choice phase
       | 4     | G    |
       | 5     | H    |
       | 6     | C(1) |
+      | 7     | E(1) |
+      | 8     | L    |
     Then each round is scheduled with its named task
 
-  Scenario: A round naming a task the class lacks is refused
+  Scenario Outline: A round naming a task the class lacks is refused
     Given the NZ F3K GliderScore class is published and adopted by a competition with 6 registered competitors
     When the CD attempts to draw the preliminary phase naming these tasks
-      | round | task |
-      | 1     | X    |
+      | round | task   |
+      | 1     | <task> |
     Then the draw is refused because the task is not in the class's catalogue
+
+    Examples:
+      | task |
+      | X    |
+      | U10  |
