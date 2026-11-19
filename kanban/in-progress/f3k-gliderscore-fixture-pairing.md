@@ -67,9 +67,12 @@ dropped score, so the ledger shows, pilot by pilot, where that moves a placing.
   Deduction columns hold real rungs 6 and 7 (e.g. pilot 79 flew 30/45/60/75/90/105/120;
   GS stored 525). `85e`'s ladder (start 30 s, step 15 s, 7 rungs) scores those rows the
   same, so they do not differ.
-- GS effective settings are in each fixture's `provenance.json`, not `competition.json`
-  `scoring` (stored null): half-up to one decimal, no drops, as `85e` also normalises
-  half-up to 0.1. The real expected difference is the seed's one-drop-from-six and its
+- GS effective settings are in the fixtures' notes, not in a stored setting: southern-fling's
+  `provenance.json` records half-up to one decimal and that no drop can fire (its
+  `competition.json` `scoring` is null); june-2020's `provenance.json` records only the
+  half-up 1 dp rounding, and "no drops" is in `competition.json` `scoringCaveats` and the
+  `expected-result.json` notes (its `scoring` holds `RoundOrTruncate` 0 and
+  `DropScoreOption` 0). `85e` also normalises half-up to 0.1. The real expected difference is the seed's one-drop-from-six and its
   tie-break chain (best dropped score, then fly-off), shown at the ranking grain.
 - The fixtures already carry `divergences.json` for the *literal-record*
   (parity) path. The seed path needs its own ledger under `parallel-run/`, as
@@ -77,9 +80,10 @@ dropped score, so the ledger shows, pilot by pilot, where that moves a placing.
   `tests/GliderscoreFixtures/<slug>/parallel-run/85e-nz-f3k-gliderscore.json`.
 - june-2020 round 7: four pilots (85, 101, 102, 128) were cancelled in group 3 and
   re-flown in a new group 4; the parity ledger holds 8 `excludedOracleCell` entries
-  (4 pilots × 2 grains). Southern-fling pilot 89 (retired, absent R9–R15) is a
-  `syntheticSlot` from the registry's `replay.syntheticSlots` (14 entries), used by both
-  replay modes. june-2020 also carries 3 double-precision raw cells (deferred decision R1:
+  (4 pilots × 2 grains). Southern-fling pilot 89 (retired, absent R9–R15) is carried by
+  7 `flightLess` slots (rounds 9–15, group 3) in the registry's `replay.syntheticSlots`,
+  used by both replay modes; the parity ledger shows them as 14 `syntheticSlot` entries
+  (7 slots × 2 grains). june-2020 also carries 3 double-precision raw cells (deferred decision R1:
   ledgered, never tolerated).
 - The seed parallel-run host is `GliderscoreReplayTests.Replay_matches_GliderScore`,
   driven by the registry, not `MultiTaskReplayTests.cs` (the F3B multi-task self-test).
@@ -159,22 +163,27 @@ is a new **full** story (house rule 6).
   seed path as on the parity path. Ledger a `D` row only where its raw score actually
   differs.
 - **WI-4 — effective GS-versus-seed settings.** For each fixture read the comp's
-  effective rounding, drop and tie-break behaviour from `provenance.json` (as the `30-f5j`
-  ledger words "stored null, effective 1") and show which seed values differ; these become
+  effective rounding, drop and tie-break behaviour from the notes named in the premises
+  (`provenance.json`; for june-2020 also `scoringCaveats` and the `expected-result.json`
+  notes), wording stored-null settings as the `30-f5j` ledger does ("stored null, effective 1") and show which seed values differ; these become
   the ledger's causes (variant-mapping story difference 6).
 - **WI-5 — registry and mapping.** For each paired fixture: add a `modes` entry
   `{mode: "parallel-run", seed: "85e-nz-f3k-gliderscore", ledgerSize, expect: {raw,
-  normalised, ranking}, warningCount}` (pin `warningCount`: window-plausibility warnings
-  fire on F3K); replace the row's `seedPairing` with `{seed: "85e-nz-f3k-gliderscore.json",
+  normalised, ranking}, warningCount}` (pin `warningCount`: undersized groups warn,
+  `85e`'s 5-pilot minimum against a 4-pilot group in southern-fling group 3, rounds 9–15,
+  and june-2020 round-7 group 4); replace the row's `seedPairing` with `{seed: "85e-nz-f3k-gliderscore.json",
   character: "witness", status: "done", why: "… \`ledger
   tests/GliderscoreFixtures/<slug>/parallel-run/85e-nz-f3k-gliderscore.json\`"}`; delete
   `uncoveredReason` from the `85e` seed entry; update the `10-f3k.json` and
-  `85b-nz-f3k-ndc.json` reasons that name these two rows as refused; correct the
+  `85b-nz-f3k-ndc.json` reasons that name these two rows as refused; rewrite the
+  `f3k-sample-comp` row's `why` (not paired, owner 2026-11-19; `X` refuses under `85e` too;
+  no citation of this story, which moves to `completed/`); correct the
   southern-fling registry note that calls `Landing=145.0` a phantom (it is ladder rung 6).
   Run `corpus.py regen` and `validate.py --registry …`.
 - **WI-6 — gate.** Full gate on both stores: build, tests, `dotnet format
   --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,
-  `build/check-citations.sh` silent.
+  `build/check-citations.sh` silent. At finish, re-point the citations in
+  `kanban/backlog/f3k-gliderscore-extra-comps.md` to the `completed/` path (kanban rule 2).
 
 ## Acceptance criteria
 
