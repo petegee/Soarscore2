@@ -1,8 +1,9 @@
 # Story — Curate NZ-master comp 33 and pair it with the NZ F3K GliderScore seed
 
+**Started:** 2026-11-20
 **Raised:** 2026-11-19 (split out of `kanban/completed/f3k-gliderscore-fixture-pairing.md`;
 the shipped sample comp is not paired, so a real NZ comp is the third witness)
-**Refined:** 2026-11-19
+**Refined:** 2026-11-19; premises re-checked 2026-11-20
 
 ## What
 
@@ -48,7 +49,23 @@ with scored rows:
   first two ledgers) — landed first, so the harness and ledger form are settled.
 - Re-verify (kanban rule 8): comp 33's counts and the penalty row against a fresh
   extraction (`extract.py --tolerant`, as `tests/GliderscoreFixtures/extract/README.md`
-  describes); the `85e` penalty list; `CorpusReplayRegistry.PenaltyInfractions`.
+  describes). **Re-verified 2026-11-20** against `gliderscore/NZContests.mdb` (gitignored),
+  tolerant extraction: comp 33 is named "2019 F3K NI Series 1 3 heats" (`GSCompClass`
+  F3K, so the suggested slug `f3k-ni-series-1-2019` stands); 210 score rows, 14 pilots,
+  rounds 1–15, 3 groups, every `TaskNo = 5`, no re-flights, one zero row (R8 G3 pilot
+  120), and one `Penalty = 300` (R5 G2 pilot 80, raw 418). `PrelimCompNo = -1`.
+  Stored GS settings: `GroupScoreOption`, `GroupScoreDecimals`, `RoundOrTruncate`,
+  `Drop1AtRound`, `Drop2AtRound` and `DropScoreOption` are null, `Drop3AtRound` is 99
+  — the same pattern as `f3k-june-2020`, so GS drops nothing.
+- **Re-verified 2026-11-20 against the tree:** `85e` (`SeedNzF3kGliderscore.cs`) declares
+  `safetyAreaPersonContact` at 300 (in the `F3K.4.3` exclusion group), and the
+  replay driver posts a `Scores.Penalty` row as a post-sum, competition-scope penalty.
+  So a 300 from comp 33 is deducted once from the pilot's total, never per round.
+- The registry maps a penalty **by GliderScore task number**, not by round or pilot
+  (`CorpusReplayRegistry`, `replay.parallelRun.penaltyInfractions`). Comp 33's rows are
+  all `TaskNo = 5`, so one entry `{taskNo: 5, infractionType: safetyAreaPersonContact,
+  basisRef: <the inferred-from-amount note>}` covers the single row. An undeclared
+  infraction fails the run as a mapping gap, which is invariant 1's G4 check.
 - PII re-check of comp 33's 14 pilots is mandatory at curation, as for every fixture.
 
 ## Decisions (owner, 2026-11-19)
@@ -59,6 +76,8 @@ A real scoring defect found in triage stops the story: the fix is a new **full**
 (house rule 6).
 
 1. **One comp, comp 33**, with comp 52 only if the penalty question below goes against 33.
+   Reconfirmed 2026-11-20: no second comp. The filename says "extra-comps" but is kept
+   so existing citations survive; a second penalty witness (comp 52) would be its own story.
 2. **Ledger, not seed edit**, as in the pairing story: GS rounding, drop slots and
    tie-break differences are ledger entries.
 3. **The D ladder quirk is a ledger entry, not a copy.** GS counts the landing and
@@ -75,6 +94,14 @@ A real scoring defect found in triage stops the story: the fix is a new **full**
    replay proves the arithmetic (300 deducted once), not the cause. No harness or class
    change. Option B (hold the pair until someone who ran the comp confirms the cause)
    was declined. Comp 52 would not avoid the question: its single 100 is as untyped.
+
+**Expectation to set before replay (2026-11-20).** The seed drops one `ByRound` score
+once six rounds are complete; comp 33 has 15. Comp 33's stored GS drop settings are
+null or 99 as in `f3k-june-2020` (checked), so GS drops nothing and most totals, and
+possibly places, will differ from the seed by the dropped round. That is the expected,
+ledgered "drop configuration" cause (invariant 6), not a defect — say so in the ledger
+reason. It also means the worked example's "order
+matches" holds only if no drop changes a place; the ledger will say which.
 
 ## Test plan
 
@@ -106,7 +133,8 @@ A real scoring defect found in triage stops the story: the fix is a new **full**
 - **WI-1 — curate the fixture.** Extract comp 33 (tolerant mode), slice it into
   `tests/GliderscoreFixtures/<slug>/` (suggested slug `f3k-ni-series-1-2019`; confirm the
   comp's name first) with the same files as `f3k-june-2020` (class-definition, competition,
-  entries, scores-raw, expected-scores, expected-result, ladder, provenance, divergences),
+  entries, scores-raw, expected-scores, expected-result, `ladder.py`, provenance,
+  divergences, and the `extract/` folder),
   PII re-checked, no master data committed. Parity (literal-record) path green.
 - **WI-2 — penalty mapping** (Decision 4): a
   `penaltyInfractions` entry for the fixture and a provenance note separating the
