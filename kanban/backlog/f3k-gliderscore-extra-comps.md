@@ -1,6 +1,6 @@
 # Story — Curate NZ-master comp 33 and pair it with the NZ F3K GliderScore seed
 
-**Raised:** 2026-11-19 (split out of `kanban/in-progress/f3k-gliderscore-fixture-pairing.md`;
+**Raised:** 2026-11-19 (split out of `kanban/completed/f3k-gliderscore-fixture-pairing.md`;
 the shipped sample comp is not paired, so a real NZ comp is the third witness)
 **Refined:** 2026-11-19
 
@@ -44,7 +44,7 @@ with scored rows:
 
 ## Before starting
 
-- Depends on `kanban/in-progress/f3k-gliderscore-fixture-pairing.md` (poker capture and the
+- Depends on `kanban/completed/f3k-gliderscore-fixture-pairing.md` (poker capture and the
   first two ledgers) — landed first, so the harness and ledger form are settled.
 - Re-verify (kanban rule 8): comp 33's counts and the penalty row against a fresh
   extraction (`extract.py --tolerant`, as `tests/GliderscoreFixtures/extract/README.md`

@@ -98,10 +98,9 @@ regen`.
   B(1),H,G,B(2),C(1)); mid-comp retirement as silent absence — pilot 89
   Retired=true after R8, no placeholder stubs afterwards, ranked on flown rounds
   only; ten tied-winner groups incl. a whole-group 5-way tie yet zero
-  final-ladder ties; [REDACTION-NEEDED NOISE] phantom Landing=145.0 on 12/14 R9
-  rows kept verbatim, inert by construction (no landing scheme attaches anywhere
-  in this F3K comp — never read it as touchdown evidence); reconstructed-ladder
-  oracle.
+  final-ladder ties; [REDACTION-NEEDED NOISE] Landing=145.0 on 12/14 R9 rows
+  (rung 6) and Deduction=200.0 on 6 of those (rung 7) are real ladder rungs
+  (ladder D), kept verbatim; reconstructed-ladder oracle.
 - f5j-nz-south-island — active — F5J (height-penalised duration + scheme-11
   landing) — exercises extreme height penalties: 19 scored rows over 200 m incl.
   a 1000 m launch whose computed raw −2026 persists UNfloored while its
@@ -263,15 +262,15 @@ no fixture's coverage changed, only where each cell is owned:
 | jerilderie-2010 | reconstructed-ladder (reconstructed) | R1–R14, finalised-full | 882 | 882 | ledger 1 (1 team) | 2 (task, 63/63 pilots) | pilot 2:−100 | parity only |
 | f5j-christchurch-2019 | reconstructed-ladder (reconstructed) | R1–R18, finalised-full-including-unflown-placeholders | 324 | 324 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 8 entries/148 cells (scored window R1–R11) |
 | f5j-hawkes-bay-trials | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 288 | 288 | none | 0 (round, proven empty) | 0 | parity only |
-| f3k-southern-fling | reconstructed-ladder (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 0 (round, proven empty) | 0 | parity only |
+| f3k-southern-fling | reconstructed-ladder (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 0 (round, proven empty) | 0 | 85e-nz-f3k-gliderscore: ledger 2 entries/14 cells |
 | f5j-nz-south-island | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 208 | 208 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 6 entries/104 cells (scored window R1–R11) |
-| f3k-june-2020 | reconstructed-ladder (reconstructed) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw) | 0 (round, proven empty) | 0 | parity only |
+| f3k-june-2020 | reconstructed-ladder (reconstructed) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw); parallel-run excluded 4 cells | 0 (round, proven empty) | 0 | 85e-nz-f3k-gliderscore: ledger 9 entries/29 cells, 4 excluded |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
 | f3b-international | reconstructed-ladder (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (round, proven empty) | pilot 37:−300.0, pilot 70:−300.0 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (round, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (round, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 14 competitions (14 active, 0 skipped); 3615 archive rows; 3595 compared cells; 20 excluded-round cells uncompared; 176 ledgered divergence entries; 8 seed-witness pairs (8 ledgers landed, 1085 structured witness cells); oracles 4 external / 10 reconstructed; team ladders 2.
+Corpus: 14 competitions (14 active, 0 skipped); 3615 archive rows; 3595 compared cells; 20 excluded-round cells uncompared; 176 ledgered divergence entries; 10 seed-witness pairs (10 ledgers landed, 1128 structured witness cells); oracles 4 external / 10 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

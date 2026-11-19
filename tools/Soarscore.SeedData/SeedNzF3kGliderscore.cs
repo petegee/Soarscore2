@@ -39,7 +39,9 @@ internal static class SeedNzF3KGliderscore
         Metrics = FlightMetrics,
         Flights = new LastFlight(),
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
-        Group = new() { MinPerGroup = 5 },  // F3K.9.1 a group has at least 5 competitors
+        // F3K.9.1 says a group has at least 5 competitors; Should records NZ club practice
+        // (GliderScore flew smaller groups; a smaller group warns, not refuses), not the rule.
+        Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should },
         Normalise = new()
         {
             Direction = NormalisationDirection.HigherIsBetter,

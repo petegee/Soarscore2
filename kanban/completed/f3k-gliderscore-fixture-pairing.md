@@ -246,3 +246,28 @@ non-NDC tasks, so the ledger reasons cite GS settings, not a rulebook. No new gl
 concept. `kanban/deferred-decisions.md` already settles `U10`/`U15` as left out (no
 pairing fixture uses them) and that double-precision leftovers are ledgered, never
 tolerated.
+
+## Completion note (2026-11-20)
+
+Track: standard. Nothing under `src/` or `docs/` changed. `85e-nz-f3k-gliderscore`
+differs only by `minEnforcement: "Should"` on the group minimum (owner, 2026-11-19).
+
+**f3k-june-2020** — 4 group-minimum warnings (round 7 draws 4/3/4/4). 9 ledger entries,
+195 of 199 oracle cells compared (4 excluded cells, pilots 85, 101, 102, 128).
+- Raw, 6 cells: 3 binary64 artefacts (R4 P85, R5 P77, R5 P128) and 3 fractional poker
+  cells, because the seed truncates `targetTime` to whole seconds (R7 P82 585.5→585,
+  P75 577.5→577, P77 567.6→567).
+- Normalised, 5 cells: the round 7 cascade from those poker cells.
+- Ranking, 3 swaps (4/5, 7/8, 10/11), 6 pilots: all caused by the seed's one drop. The
+  poker cascade alone changes no placing.
+
+**f3k-southern-fling** — 0 warnings. Raw and normalised match GS on all 218 oracle
+cells, including five-flight poker `E` and ladder `D`, so no `D` row is ledgered. The
+only differences are pilot 89's seven retired flight-less seats (R9–15), 14 cells in 2
+entries. Ranking exact.
+
+No scoring defect found. Gate: build, format, inspections, citations clean; 2589 of 2590
+tests (the one failure, `CorsPreflightSmokeTests`, returned 401 once in the sqlite full
+run, passes alone and passed on postgres: a flake outside this story); BDD postgres
+404 of 404. Review fixes: round 9 ladder wording (12 rows reach rung 6, 6 of them rung 7)
+and a zero-slot poker test case.

@@ -1455,7 +1455,7 @@ public sealed class ReplayDriver(HttpClient client)
     {
         if (fixture.Competition.Identity.GsCompClass == "F3K")
         {
-            return CaptureF3KInputs(fixture, row);
+            return CaptureF3KInputs(fixture, captureGateDefinition, row);
         }
 
         if (fixture.Competition.Identity.GsCompClass == "F3B")
@@ -1830,7 +1830,8 @@ public sealed class ReplayDriver(HttpClient client)
             ["X"] = [],
         };
 
-    private static List<SlotCapture>? CaptureF3KInputs(GliderscoreFixture fixture, ScoresRow row)
+    internal static List<SlotCapture>? CaptureF3KInputs(
+        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row)
     {
         var taskByRound = TaskByRound(fixture);
         var taskCode = taskByRound.GetValueOrDefault(row.RoundNo)
@@ -1871,8 +1872,33 @@ public sealed class ReplayDriver(HttpClient client)
         {
             "K" => CaptureKSlotsInSlotOrder(row, F3KSlotMap[taskCode]),
             "H" => CaptureHSlotsSortedDescending(row, F3KSlotMap[taskCode]),
+            "E" or "E(1)" when DeclaresTargetTime(captureGateDefinition, taskCode) =>
+                CapturePokerSlots(row, F3KSlotMap[taskCode]),
             _ => CaptureSlotsSkippingZeros(fixture, row, taskCode, F3KSlotMap[taskCode]),
         };
+    }
+
+    private static bool DeclaresTargetTime(ClassDefinition definition, string taskCode) =>
+        definition.Phases
+            .SelectMany(p => p.Tasks)
+            .Any(t => t.Code == taskCode && t.Metrics.Any(m => m.Name == "targetTime"));
+
+    /// <summary>Poker: GS stores only an achieved slot, so each non-zero slot is one
+    /// flight whose target and flight time are both the slot value.</summary>
+    private static List<SlotCapture>? CapturePokerSlots(ScoresRow row, IReadOnlyList<string> slots)
+    {
+        var decoded = slots
+            .Select(s => DecodePackedMinutesSeconds(ColumnValue(row, s)))
+            .Where(v => v != 0m)
+            .ToList();
+
+        return decoded.Count == 0
+            ? null
+            : [.. decoded.SelectMany((value, index) => new[]
+            {
+                new SlotCapture("targetTime", value, Flight: index + 1),
+                new SlotCapture("flightTime", value, Flight: index + 1),
+            })];
     }
 
     /// <summary>Task K (nz-fixture-replay-scenarios.md D5 item 4): all five

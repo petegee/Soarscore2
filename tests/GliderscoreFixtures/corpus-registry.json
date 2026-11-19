@@ -159,7 +159,7 @@
         "seed": "10-f3k.json",
         "character": "not-expressible",
         "status": "refused",
-        "why": "G1: nine-round schedule G, A(1), F, D, C(3), X×4 vs the seed's FAI catalogue A–L,N — the GS sub-numbered variants A(1), C(3) and X are not catalogue codes (the hunt story records the mechanism refusing on the same variant encoding, A(2)). Not NZ-sourced (example-comps export), so no NDC candidate. `85e-nz-f3k-gliderscore` now carries A(1) and C(3) but X still refuses; pairing belongs to kanban/in-progress/f3k-gliderscore-fixture-pairing.md. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-sample-comp/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code`"
+        "why": "G1: nine-round schedule G, A(1), F, D, C(3), X×4 vs the seed's FAI catalogue A–L,N — the GS sub-numbered variants A(1), C(3) and X are not catalogue codes (the hunt story records the mechanism refusing on the same variant encoding, A(2)). Not paired with `85e-nz-f3k-gliderscore` (owner decision 2026-11-19): the fixture is GliderScore's shipped example data (ZZ test names) and four of its nine rounds are `X` placeholders, which `85e` does not carry either, so it refuses there too. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-sample-comp/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code`"
       }
     },
     {
@@ -320,11 +320,22 @@
     {
       "slug": "f3k-southern-fling",
       "status": "active",
-      "notes": "F3K (task-per-round catalogue) — exercises the corpus's FIRST per-group normalisation inside an F3K comp (15 rounds × G1–G3, best-in-group → 1000 at 1 dp exact on 218/218 rows); task letters E/I/J/K are first corpus sightings (catalogue K,I,A(2),E,H,G,J,C(1),D,F, B(1),H,G,B(2),C(1)); mid-comp retirement as silent absence — pilot 89 Retired=true after R8, no placeholder stubs afterwards, ranked on flown rounds only; ten tied-winner groups incl. a whole-group 5-way tie yet zero final-ladder ties; [REDACTION-NEEDED NOISE] phantom Landing=145.0 on 12/14 R9 rows kept verbatim, inert by construction (no landing scheme attaches anywhere in this F3K comp — never read it as touchdown evidence); reconstructed-ladder oracle.",
+      "notes": "F3K (task-per-round catalogue) — exercises the corpus's FIRST per-group normalisation inside an F3K comp (15 rounds × G1–G3, best-in-group → 1000 at 1 dp exact on 218/218 rows); task letters E/I/J/K are first corpus sightings (catalogue K,I,A(2),E,H,G,J,C(1),D,F, B(1),H,G,B(2),C(1)); mid-comp retirement as silent absence — pilot 89 Retired=true after R8, no placeholder stubs afterwards, ranked on flown rounds only; ten tied-winner groups incl. a whole-group 5-way tie yet zero final-ladder ties; [REDACTION-NEEDED NOISE] Landing=145.0 on 12/14 R9 rows (rung 6) and Deduction=200.0 on 6 of those (rung 7) are real ladder rungs (ladder D), kept verbatim; reconstructed-ladder oracle.",
       "modes": [
         {
           "mode": "parity",
           "ledgerSize": 14
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "85e-nz-f3k-gliderscore",
+          "ledgerSize": 2,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "exact"
+          },
+          "warningCount": 0
         }
       ],
       "sourceRef": "fixture provenance.json (NZ master slice, comp 17) + extract/ staged tables",
@@ -389,10 +400,10 @@
         }
       },
       "seedPairing": {
-        "seed": "10-f3k.json + 85b-nz-f3k-ndc.json",
-        "character": "not-expressible",
-        "status": "refused",
-        "why": "G1, NZ-sourced (NZContests.mdb slice): 15-round catalogue K,I,A(2),E,H,G,J,C(1),D,F,B(1),H,G,B(2),C(1) — vs 10-f3k's FAI A–L,N the variants A(2), C(1), B(1), B(2) refuse; vs 85b's NDC four (B,D,G,H) K, I, A(2), E, J, C(1), F, B(1), B(2) refuse (incl. index.md's first-sighting letters E/I/J/K) — no seed in the catalogue expresses the comp's task encoding. `85e-nz-f3k-gliderscore` now carries A(1) and C(3) but X still refuses; pairing belongs to kanban/in-progress/f3k-gliderscore-fixture-pairing.md. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-southern-fling/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
+        "seed": "85e-nz-f3k-gliderscore.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1–15, no draw refusal: raw and normalised grains match GS exactly on all 218 oracle cells, including five-flight poker E (round 4) and ladder D (round 9, 12 rows reach real rung 6 and 6 of them rung 7); the seed's one drop moves no placing. The only differences are pilot 89's seven retired flight-less seats (rounds 9–15 group 3, seed 0 against no GS cell, raw and normalised). Groups draw 5/5/5, no warnings. `ledger tests/GliderscoreFixtures/f3k-southern-fling/parallel-run/85e-nz-f3k-gliderscore.json`"
       }
     },
     {
@@ -456,6 +467,17 @@
         {
           "mode": "parity",
           "ledgerSize": 11
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "85e-nz-f3k-gliderscore",
+          "ledgerSize": 9,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          },
+          "warningCount": 4
         }
       ],
       "sourceRef": "fixture provenance.json (NZ master slice, comp 54) + extract/ staged tables",
@@ -473,10 +495,10 @@
       ],
       "replay": {},
       "seedPairing": {
-        "seed": "10-f3k.json + 85b-nz-f3k-ndc.json",
-        "character": "not-expressible",
-        "status": "refused",
-        "why": "G1, NZ-sourced (NZContests.mdb slice): 13-round schedule B(1), D(1), G, H, M, A(2), E(1), C(1), I, J, K, L, F — vs 10-f3k's FAI A–L,N the variants B(1), D(1), A(2), E(1), C(1) and M refuse (the seed defines M only in its Flyoff phase); vs 85b's NDC four (B,D,G,H) all but G, H refuse. `85e-nz-f3k-gliderscore` now carries A(1) and C(3) but X still refuses; pairing belongs to kanban/in-progress/f3k-gliderscore-fixture-pairing.md. `refusal prescribeDraw.taskNotInCatalogue kanban/blocked/gs_08_fai-conformant-f3k-fixture-hunt.md` `config tests/GliderscoreFixtures/f3k-june-2020/competition.json scheduleTables.F3KTaskByRound.rows[*].Task` `config tools/Soarscore.SeedData/json/10-f3k.json phases[0].tasks[*].code` `config tools/Soarscore.SeedData/json/85b-nz-f3k-ndc.json phases[0].tasks[*].code`"
+        "seed": "85e-nz-f3k-gliderscore.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1–13, no draw refusal: 6 raw cells (3 binary64 artefacts R4 P85, R5 P77, R5 P128; 3 fractional round 7 poker cells P75, P77, P82, whole-second seed target against a fractional GS slot), 5 normalised cells (the round 7 cascade from those poker cells) and 6 placings in 3 swaps (4/5, 7/8, 10/11) that follow the seed's one drop from six rounds against GS's no drops; no tie-break decides a place. Round 7 draws 4/3/4/4 under the seed's SHOULD minimum of 5 (4 recorded warnings); the re-draw dedup holds with 4 excluded oracle cells. `ledger tests/GliderscoreFixtures/f3k-june-2020/parallel-run/85e-nz-f3k-gliderscore.json`"
       }
     },
     {
@@ -828,7 +850,7 @@
   "seeds": [
     {
       "seed": "10-f3k.json",
-      "uncoveredReason": "named by all three refused F3K rows (sample-comp, southern-fling, june-2020): the GS sub-numbered variants (A(1)/A(2), B(1)/B(2), C(1)/C(3), D(1), E(1)), X and M refuse its FAI preliminary catalogue A–L,N under G1."
+      "uncoveredReason": "named only by the refused f3k-sample-comp row: its schedule G, A(1), F, D, C(3), X×4 uses GS sub-numbered variants and X, which the FAI preliminary catalogue A–L,N refuses under G1; the two NZ F3K rows pair with 85e-nz-f3k-gliderscore instead."
     },
     {
       "seed": "20-f3b.json"
@@ -868,7 +890,7 @@
     },
     {
       "seed": "85b-nz-f3k-ndc.json",
-      "uncoveredReason": "named only by the refused NZ-sourced F3K rows (southern-fling, june-2020) as the rejected NDC candidate: its four-task NDC catalogue (B,D,G,H) is narrower than every corpus F3K schedule."
+      "uncoveredReason": "no row names it: the two NZ-sourced F3K rows (southern-fling, june-2020) pair with 85e-nz-f3k-gliderscore, and its four-task NDC catalogue (B,D,G,H) is narrower than every corpus F3K schedule."
     },
     {
       "seed": "85c-nz-f5j-ndc.json",
@@ -879,8 +901,7 @@
       "uncoveredReason": "the corpus's only F5K fixture (f5k-ni-round-2) pairs with 40-f5k.json (single Preliminary phase, catalogue A–D); no NZ F5K NDC fixture exists."
     },
     {
-      "seed": "85e-nz-f3k-gliderscore.json",
-      "uncoveredReason": "pairing owned by kanban/in-progress/f3k-gliderscore-fixture-pairing.md"
+      "seed": "85e-nz-f3k-gliderscore.json"
     },
     {
       "seed": "86-nz-x5j.json",

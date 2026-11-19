@@ -1,0 +1,169 @@
+{
+  "pair": {
+    "fixture": "f3k-southern-fling",
+    "seed": "85e-nz-f3k-gliderscore"
+  },
+  "seedClass": {
+    "name": "RC Hand-Launch Gliders (GliderScore F3K task table)",
+    "version": "GliderScore F3K task table, NZ club practice (not NZMAA or FAI)"
+  },
+  "provenance": {
+    "parameterBindings": [],
+    "metricMappings": [
+      {
+        "metric": "landedWithinWindow",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine; the harness emits no value for it.",
+        "justification": "P1 (assumed compliant unless recorded otherwise): F3K.9.3 - a model landing after the 30 s landing window scores zero. GliderScore records no such flag, so absence stands for a compliant flight."
+      },
+      {
+        "metric": "launchedInWorkingTime",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine; the harness emits no value for it.",
+        "justification": "P1 (assumed compliant unless recorded otherwise): F3K.7 - a launch before the working time scores zero. GliderScore records no such flag, so absence stands for a compliant flight."
+      },
+      {
+        "metric": "launchedOnSignal",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine; the harness emits no value for it.",
+        "justification": "P1 (assumed compliant unless recorded otherwise): F3K.11.3 - a launch before or over 3 s after the signal scores zero. GliderScore records no such flag, so absence stands for a compliant flight."
+      }
+    ],
+    "notes": [
+      "Pairing is the class named for the data: 85e is GliderScore's own F3K task table (NZ club practice, not NZMAA or FAI), and the fixture's GSCompClass is F3K. The seed declares no parameters, so there is nothing to bind.",
+      "The seed's group minimum is 5 with SHOULD enforcement (NZ club practice: GliderScore flew smaller groups), so an undersized group prescribes with a recorded warning instead of refusing. The FAI 10-f3k seed keeps the minimum hard.",
+      "Poker rounds (E, E(1)) are captured under the seed with targetTime equal to flightTime equal to the GliderScore slot value, one flight per non-zero slot in slot order: GliderScore stores only an achieved slot, so the target was reached and the pairing never changes whether a flight scores. The seed cuts targetTime to the whole second while flightTime keeps 0.1 s.",
+      "Ladder and every other task score the same under the seed as under GliderScore on this data; no raw cell other than those entered below differs.",
+      "Drop and tie-break are the seed's by design: one ByRound drop once six rounds are complete, then ties by best dropped score, then fly-off (F3K.10). GliderScore stored no drop setting and none can fire, so its Score is the plain sum of the round cells and its ladder ranks by Score then RawScore.",
+      "GliderScore effective settings for this comp: the Comps row stores GroupScoreOption, GroupScoreDecimals, RoundOrTruncate and DropScoreOption as null, Drop1AtRound and Drop2AtRound null, Drop3-5 as 99 (competition.json scoring is null; provenance.json). The effective grid is points normalisation rounded half-up at 1 dp (expected-result.json notes), and no drop can fire. The seed normalises half-up to 0.1 as well, so no normalised cell differs for the rounding grid.",
+      "Pilot 89 retired after round 8 and is absent from rounds 9-15. The registry's synthetic slots carry him as seven flight-less seats in group 3, so the seven groups draw 5/5/5 and record no warning; his seats score 0 under the seed and have no GliderScore cell.",
+      "Round 9 is ladder D: 12 of its 14 rows reach rung 6 (Landing=145) and 6 of those also reach rung 7 (Deduction=200); both columns hold real ladder rungs. The seed's ladder (start 30 s, step 15 s, seven rungs) scores every row to the GliderScore RawScore, so no D row differs.",
+      "Round 4 is five-flight poker E with no fractional slot, so no poker cell differs. The seed's drop moves no placing: all 15 ranked pilots hold the same place as the GliderScore ladder, and no Score tie arises."
+    ],
+    "excludedOracleCells": []
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": null,
+      "group": 3,
+      "pilotNo": 89,
+      "difference": "Pilot 89's retired seats, rounds 9-15 group 3: the harness replays seven flight-less seats so the draw keeps groups of 5, and the seed scores each 0. GliderScore holds no raw cell for them (the retired pilot has no row after round 8).",
+      "citation": "Harness scope: registry replay.syntheticSlots (flight-less, retired zeros, not make-ups). GliderScore silently omits a retired pilot, as in the parity ledger.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 9,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 10,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 11,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 12,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 13,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 14,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 15,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": 3,
+      "pilotNo": 89,
+      "difference": "Pilot 89's retired seats, rounds 9-15 group 3: the harness replays seven flight-less seats so the draw keeps groups of 5, and the seed scores each 0. GliderScore holds no normalised cell for them (the retired pilot has no row after round 8).",
+      "citation": "Harness scope: registry replay.syntheticSlots (flight-less, retired zeros, not make-ups). GliderScore silently omits a retired pilot, as in the parity ledger.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 9,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 10,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 11,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 12,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 13,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 14,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        },
+        {
+          "round": 15,
+          "group": 3,
+          "pilotNo": 89,
+          "gs": null,
+          "seed": 0
+        }
+      ]
+    }
+  ]
+}
