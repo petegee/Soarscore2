@@ -1,5 +1,6 @@
 # Story — Pair the GliderScore F3K fixtures with the NZ F3K GliderScore seed
 
+**Started:** 2026-11-19
 **Raised:** 2026-11-18 (split out of `kanban/completed/f3k-gliderscore-variant-mapping.md`
 re-refinement)
 **Refined:** 2026-11-19 (sample comp dropped, owner)

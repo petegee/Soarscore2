@@ -18,7 +18,7 @@ codes (`A(1)`, `A(2)`, `B(1)`, …), each task's arithmetic copied from the
 matching FAI F3K task, so a GliderScore F3K schedule can be drawn against it
 without any code translation. The three F3K fixtures the corpus already holds
 then have a seed they can pair with (the pairing itself is the follow-on story
-`kanban/backlog/f3k-gliderscore-fixture-pairing.md`).
+`kanban/in-progress/f3k-gliderscore-fixture-pairing.md`).
 
 ## Why it matters
 
@@ -321,12 +321,12 @@ limit (review gap); `E(1)` and `L` rows in the repeating-task scenario and a
   catalogue-choice sanity floor.
 - **WI-4 — registry entry.** `tests/GliderscoreFixtures/corpus-registry.json`
   `seeds`: an `85e-nz-f3k-gliderscore.json` entry with `uncoveredReason`
-  "pairing owned by `kanban/backlog/f3k-gliderscore-fixture-pairing.md`", then
+  "pairing owned by `kanban/in-progress/f3k-gliderscore-fixture-pairing.md`", then
   `corpus.py regen` and `validate.py` so `parallel-run-mapping.md` lists the
   seed. The three F3K entries keep `refused` until the pairing story; add to
   each refusal reason (`corpus-registry.json` ~lines 162, 395, 479) that `85e`
   now carries the codes and pairing belongs to
-  `kanban/backlog/f3k-gliderscore-fixture-pairing.md`.
+  `kanban/in-progress/f3k-gliderscore-fixture-pairing.md`.
 - **WI-5 — emit and verify.** `dotnet run --project tools/Soarscore.SeedData`
   (checked-in `json/85e-nz-f3k-gliderscore.json`; round-trip, source-gen and
   depth checks), then the full gate (build, tests on both stores, format,
@@ -345,7 +345,7 @@ refuse:
 
 So `f3k-june-2020` and `f3k-southern-fling` can run end to end; `f3k-sample-comp`
 needs a decision on how a round with no task chosen (`X`) is handled. The registry rows, `F3KSlotMap` poker capture and
-divergence ledgers belong to `kanban/backlog/f3k-gliderscore-fixture-pairing.md`.
+divergence ledgers belong to `kanban/in-progress/f3k-gliderscore-fixture-pairing.md`.
 
 ## Acceptance criteria
 
@@ -400,7 +400,7 @@ Premises to re-verify (kanban rule 8):
 
 Related:
 
-- `kanban/backlog/f3k-gliderscore-fixture-pairing.md` — pairs the three
+- `kanban/in-progress/f3k-gliderscore-fixture-pairing.md` — pairs the three
   fixtures and adds more NZ F3K comps once this class exists.
 - `kanban/completed/gliderscore-ladder-flight-selection.md` — the ladder `D`,
   raised with this refinement.
