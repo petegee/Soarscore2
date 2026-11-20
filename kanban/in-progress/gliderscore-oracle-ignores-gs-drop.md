@@ -176,7 +176,14 @@ and called from `corpus.py`'s self-check.
   (Hiscock 10289.3 vs 10290.1, Rhodes 7801.0 vs 7801.4, Wurts 11962.9 vs 11962.7 all
   differ by the poker cascade only), and that the VB refs above still match
   `gliderscore/GliderScore_Master/` (gitignored: the story assumes it is in the checkout).
-- **Waiting on the owner:** the full June 2020 report CSV (needed for WI-3). Southern
+- **June 2020 report received 2026-11-20** at
+  `gliderscore/oracle-reports/2020 June F3K - Overall Results R1-R13.csv` (gitignored
+  tree). It has 15 rows, not 14: the 14 pilots plus `DUMMY, D` (3337.5), and exactly one
+  starred (dropped) cell per pilot over 13 rounds. Its header has no `Team` or `Pilot`
+  columns and no `Penalty` column, unlike `f3k-sample-comp`'s, so the proxy's CSV shape
+  follows each report's own columns. WI-3 copies it to
+  `f3k-june-2020/overall-results-transcript.csv`. The comparison tooling's 14-pilot
+  Score list lacks `DUMMY, D`. Southern
   Fling and NI Series 1 have no observed report and are validated through the proxy only
   (`kanban/blocked/gs_06b_result-report-followup-acquisition.md` still wants real
   reports); say so in each oracle's notes.
