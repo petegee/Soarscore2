@@ -1,5 +1,6 @@
 # Story — Generate GliderScore Overall Results oracles from a transpiled GS report, and fix the oracle's missing drop-worst
 
+**Started:** 2026-11-20
 **Raised:** 2026-11-20 (found while comparing the June 2020 fixture with the GliderScore
 Overall Results report; not fixed in `kanban/completed/f3k-gliderscore-fixture-pairing.md`
 or `kanban/completed/f3k-gliderscore-extra-comps.md`, per house rule 6)
