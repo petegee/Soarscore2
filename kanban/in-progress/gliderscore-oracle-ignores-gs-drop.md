@@ -60,7 +60,7 @@ the plan audit; refinement had said full.)
   an observed GS report. A fixture whose full real report is held as
   `overall-results-transcript.csv` is `gs-report-transcript`. In `corpus.py`
   `proxy-gs-report` counts as reconstructed, not external.
-- **June 2020:** the owner supplies the full report as
+- **June 2020:** the owner supplied the full report, to be committed as
   `f3k-june-2020/overall-results-transcript.csv`. That makes it a fourth byte-for-byte
   check and makes its oracle `gs-report-transcript`. The Score column held in
   `compare_f3k.py` is not enough alone (no Raw Score, round cells or starred cells).
@@ -79,8 +79,8 @@ and called from `corpus.py`'s self-check.
 
 - **Invariants** (one per line):
   - Validation: for each fixture with a full real GS report (`f3j-international`,
-    `f3j-international-flyoff`, `f3k-sample-comp`, and `f3k-june-2020` once the owner
-    supplies its CSV) the proxy report equals the real one byte for byte.
+    `f3j-international-flyoff`, `f3k-sample-comp`, and `f3k-june-2020`)
+    the proxy report equals the real one byte for byte.
   - A pilot's drop count equals the number of thresholds j whose `DropjAtRound` is <= the
     pilot's counted rounds; 99 never fires. Each threshold fires on its own, so Drop1 at 5
     and Drop2 at 3 with 4 counted rounds gives one drop. Counted rounds are per task for
@@ -125,7 +125,7 @@ and called from `corpus.py`'s self-check.
   names the VB function it ports, not a file:line. Port the F3B team-ladder step as a
   separate output.
 - **WI-3 — Validate the proxy against every real report we hold.** Reproduce the three
-  committed transcripts and, once the owner supplies it, the June 2020 CSV exactly; any
+  committed transcripts and the June 2020 CSV (received) exactly; any
   mismatch is a transpilation bug, fixed before anything else moves.
 - **WI-4 — Regenerate the 11 reconstructed oracles from the proxy**; set the new
   `source`; diff each old oracle against the new one and list every changed rank or total
