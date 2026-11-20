@@ -93,12 +93,9 @@ public sealed record CompetitionIdentity(
     string GsCompClass,
     string CompDate);
 
-// nz-fixture-replay-scenarios.md — the five NZ competition.json files carry
-// the verbatim stored state for these knobs: GroupScoreOption and
-// GroupScoreDecimals are null in ALL FIVE, RoundOrTruncate null in three
-// (comps 135/121/17). Nothing in the harness reads them (WI-2 sentinel
-// stop-and-triage finding), so the properties widen to int? — deserialisation
-// must not falsify committed provenance to load.
+// The scoring knobs competition.json records. Nothing in the harness reads
+// them, so the properties are nullable: a fixture that omits a knob must load
+// without inventing a value.
 public sealed record CompetitionScoring(
     int? GroupScoreOption,
     int? GroupScoreDecimals,
@@ -421,6 +418,20 @@ public sealed record DivergenceEntry(
     {
         if (KindNormalized is not "numeric")
         {
+            return;
+        }
+
+        if (Grain.Equals("discard", StringComparison.OrdinalIgnoreCase))
+        {
+            // A discard mismatch compares identities, not values, so it pins no values; it
+            // must name one pilot, since a wildcard would excuse any pilot's drops.
+            if (PilotNo is not { ValueKind: JsonValueKind.Number })
+            {
+                throw new InvalidOperationException(
+                    $"Ledger entry (discard r{Round?.ToString(CultureInfo.InvariantCulture) ?? "*"}) "
+                    + $"names pilot {PilotToken()}: a discard entry needs a concrete pilot number.");
+            }
+
             return;
         }
 

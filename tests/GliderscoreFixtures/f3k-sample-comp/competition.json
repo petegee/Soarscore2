@@ -3,7 +3,8 @@
     "CompNo": 5,
     "CompName": "F3K Sample Comp",
     "GSCompClass": "F3K",
-    "CompDate": "2020-01-01 00:00:00"
+    "CompDate": "2020-01-01 00:00:00",
+    "CompVenue": "Sample"
   },
   "scoring": {
     "GSCompClass": "F3K",
@@ -122,5 +123,21 @@
         "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. CompPilots.Team assignments are nonetheless populated honestly: UseTeams=true with all 10 pilots assigned across 4 teams (sizes 2,2,4,2); they reach no persisted score."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": true,
+    "UsePilotNumbering": true,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full-including-unflown-placeholders",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 9
+    },
+    "excludedRounds": [],
+    "notes": []
   }
 }

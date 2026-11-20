@@ -52,6 +52,11 @@
           "applyWhenRoundsCompletedAtLeast": 6
         }
       ],
+      "tieBreaks": [
+        {
+          "$kind": "equalPlaces"
+        }
+      ],
       "tasks": [
         {
           "code": "D",

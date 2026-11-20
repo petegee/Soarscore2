@@ -3,28 +3,27 @@
     "CompNo": 54,
     "CompName": "2020 June F3K",
     "GSCompClass": "F3K",
-    "CompDate": null,
+    "CompDate": "2020-06-06 00:00:00",
     "CompVenue": "Levin New Zealand",
     "CompID": "4364bbfcbe3"
   },
   "scoring": {
     "GSCompClass": "F3K",
-    "GroupScoreOption": null,
-    "GroupScoreDecimals": null,
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 1,
     "RoundOrTruncate": 0,
     "DropScoreOption": 0,
-    "Drop1AtRound": null,
-    "Drop2AtRound": null,
+    "Drop1AtRound": 12,
+    "Drop2AtRound": 99,
     "Drop3AtRound": 99,
     "Drop4AtRound": 99,
     "Drop5AtRound": 99,
     "F3QDrop6to10": "99,99,99,99,99"
   },
   "scoringCaveats": [
-    "Knobs are the verbatim Comps-row values; null is recorded where the DB stores NULL - nothing was substituted. The three meaningful unset knobs are GroupScoreOption, GroupScoreDecimals and Drop1/Drop2AtRound.",
-    "Observed effective normalisation grid, pinned on all 199 rows by the stage verification and re-verified at curation: NormalisedScore == round(RawScore/groupMax*1000, 1 dp) half-up, i.e. points-basis per-group scaling rounded at one decimal. For F3K-family task 5, GS options 1 and 2 share the same code path (Scoring_MOD.vb:416-439), so the stored null GroupScoreOption cannot be distinguished between them observationally; the F3K UI additionally coerces option 2 to 1. Effective grid to use until WI-3 rules otherwise: option 1 semantics at Decs=1.",
-    "A stored NULL knob does not zero or stale GliderScore's persisted scores here (199/199 rows carry well-formed persisted values), which is why the faithful nulls are recorded rather than treated as an invalid fixture: GS substitutes an in-code default when loading config; the arithmetic story cites DBNull fallbacks on its config-read paths.",
-    "Drop1/Drop2AtRound are NULL while Drop3..5 are 99 and DropScoreOption=0. Unset drop configuration never fires drops - batch resolution from the comp-135 analysis ('drop config unset DB-wide => NO drops fire'); assumed here identically and left to WI-3's ladder reconstruction to honour."
+    "Scoring knobs and report shape are the corrected Comps row (read with the right null bitmap): GroupScoreOption=1, GroupScoreDecimals=1, RoundOrTruncate=0, DropScoreOption=0, Drop1AtRound=12, Drop2-5AtRound=99. GliderScore's own report drops one round per pilot.",
+    "Normalisation grid, pinned on all 199 rows and matching the stored knobs: NormalisedScore == round(RawScore/groupMax*1000, 1 dp) half-up, i.e. points-basis per-group scaling rounded at one decimal (option 1, Decs=1).",
+    "The triage block (UseTeams, UseTeamProtection, NbrForTeamScore) still carries the earlier misread; the corrected row has UseTeams=false (kanban/backlog/nz-master-slice-triage-switches-misread.md)."
   ],
   "familyRows": {
     "F3K": {
@@ -133,5 +132,28 @@
         "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The team knobs are app defaults only: UseTeams=true/UseTeamProtection=true/NbrForTeamScore=3 are stored, but CompPilots.Team='0' on all 15 pilots - zero real team assignments exist in the data."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full-with-redraw-dedup",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 13
+    },
+    "excludedRounds": [],
+    "discardUnit": "round",
+    "notes": [
+      "Aggregation: single task (TaskNo=5 on all 199 rows; task identity lives in F3KTaskByRound, E(1)=task letter on schedule round 7), ReFlightNo=0 and OriginalRoundNo==RoundNo everywhere, so report cells key on original round per pilot (arithmetic story section 7). Every pilot holds at least one row in all 13 rounds (verified); the multi-row pilot-rounds are EXACTLY the four round-7 re-draw pairs.",
+      "MID-COMP GROUP RE-DRAW, round 7 (the anchor property this oracle pins): three standing cancelled-zero rows R7/G3 seq2=P101, seq3=P102, seq4=P128 (Updated='True', RawScore=0, contributing nothing) and the superseded appended-seq7 placeholder P85 (Updated='False') are EXCLUDED from round-7 contributions; each affected pilot enters ONCE from his replacement G4 cell (keys 5/7/4/0/<PilotNo>): P101 723.7, P128 1000.0, P102 276.3, P85 157.9. The unaffected live G3 seats stand (P78 1000.0 anchor, P81 909.1, P84 636.4, P140 181.8); empty drawn seats R7/G1 seq1 and R7/G2 seq2-3 are inert. Exclusion needs no cancellation-flag heuristic: GS's own rollup de-duplication (keep the highest NormalisedScore per original round) discards the zeros/lower duplicates; gs_report.py applies that generic rule alone, and its report equals the real GS report.",
+      "Zero-cell policy: genuine Updated='True' zeros {P81x6, P84x6, P101x1 (superseded R7 row), P102x1 (same), P128x2 (R7 superseded + a real flown zero R12/G2)} contribute 0 cells; Updated='False' placeholder rows (P84 x2, P85 x3, P90 x6) form 0-valued cells only where they are the pilot's sole row for that round (P84 R12/R13, P90 R9-R13) and are excluded wherever any live row exists. Inventory asserted 16 genuine / 11 placeholder against provenance.json.",
+      "Deviance discipline: the five round-4 H-task decode-deviant cells (R4/G1 P89, R4/G1 P83, R4/G1 P140, R4/G2 P101, R4/G3 P78) feed the report AS PERSISTED - gs_report.py never reads slot columns nor re-derives RawScore, so nothing can 'repair' them (flagged, not fixed). The 199/199 normalisation invariant (NS == round(Raw/groupMax*1000, 1 dp), anchors 1000.0 in all 40 groups) holds on every row, including those five cells' persisted values.",
+      "GS 02 complete-result oracle (2026-10-01): Scope: 13 drawn rounds (199 rows); included-in-standings R1-R13 with the R7 re-draw resolved by keep-highest-per-original-round (the 4 cancelled G3 zeros are ledgered, never compared)."
+    ]
   }
 }

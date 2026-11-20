@@ -4,14 +4,15 @@
 
 ## Scope
 
-Obtain independently observed GliderScore Overall Results reports for the five
-NZ-master fixtures whose ladders remain `reconstructed-ladder`, then deliver
+Obtain independently observed GliderScore Overall Results reports for the
+NZ-master fixtures below. `f3k-june-2020` now holds a real report
+(`gs-report-transcript`); the others are `proxy-gs-report`. Then deliver
 each per the parent story's per-report protocol (identity/rounds/config/version
 evidence → double transcription → triage → GS 02 oracle population → both-store
 comparisons → `corpus.py` regen). Each item delivers independently.
 
 - [ ] `f5j-hawkes-bay-trials` — CompNo 135 "F5J Hawkes Bay and Team Trials" (18 pilots, R1–R10 scored of 16 drawn). Caution: a public Facebook post for a same-named event shows 16 pilots and top-4 totals only — verify identity (pilot count, dates) before accepting any report as this snapshot; the full table it cites lives on gliderscore.com.
-- [ ] `f3k-june-2020` — CompNo 54 "2020 June F3K", Levin NZ. Public-catalogue CompID `4364bbfcbe3` on record (competition.json identity) for post-gate webmine fetch.
+- [x] `f3k-june-2020` (real report now held) — CompNo 54 "2020 June F3K", Levin NZ. Public-catalogue CompID `4364bbfcbe3` on record (competition.json identity) for post-gate webmine fetch.
 - [ ] `f3k-southern-fling` — CompNo 17 "Southern Fling", F3K, CompDate null.
 - [ ] `f5j-christchurch-2019` — CompNo 45 "2019 F5J Christchurch", Lincoln.
 - [ ] `f5j-nz-south-island` — CompNo 121 "NZ South Island F5J", Lincoln NZ.
@@ -24,7 +25,7 @@ real-world report for a same-named event.
 ## Unblock routes (in order)
 
 1. **Webmine gate:** send the courtesy email to gerry.carter(at)gliderscore.com
-   per `tests/GliderscoreFixtures/webmine/README.md`, then fetch the five comps'
+   per `tests/GliderscoreFixtures/webmine/README.md`, then fetch the comps'
    public catalogue entries (CompIDs where known; others via catalogue mine).
    gliderscore.com must not be touched before the gate is ticked.
 2. **Organizer direct:** NZ competition manager (supplier of NZContests.mdb) or

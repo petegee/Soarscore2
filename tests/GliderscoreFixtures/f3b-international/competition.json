@@ -149,5 +149,26 @@
         "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. CompPilots.Team assignments are populated honestly: UseTeams=true with all 23 pilots assigned across 6 teams (sizes 3,4,4,4,4,4) and NbrForTeamScore=3; they reach no persisted score, and expected-teams.json carries the team ladder."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": true,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 8
+    },
+    "excludedRounds": [],
+    "notes": [
+      "Window: rounds 1-8 only (story Decision 3). Round 9 is a Speed-only round (23 Speed rows) and is not curated, so this oracle is not GliderScore's full nine-round report.",
+      "Re-flight: round 2 Distance group 6 flew twice (ReFlightNo 0 and 1, the same four pilots); GS aggregates best-per-original-round keeping the highest NormalisedScore, so pilot 12 counts the repeat (26 legs, 1000) and pilots 13, 23 and 47 count either row (identical). GS's totals table is not in the export, so the choice for pilot 12 is the documented aggregation rule, not a read value.",
+      "Ties: none; ranks 1-23 are distinct. Percent is display-only and not recorded.",
+      "A mismatch against this oracle needs source-level triage before it can indict the Soarscore engine: the persisted cells include stale rounding grids and four un-normalised cells (divergences.json)."
+    ]
   }
 }

@@ -117,9 +117,8 @@ def check_rule_3(competition, errors, warnings):
         ("RoundOrTruncate", rot, (0, 1)),
     ):
         if value is None:
-            # Persisted Jet null (unset): scores demonstrably survive it (DB-wide
-            # pattern), unlike an out-of-range VALUE which zeroes/stales them.
-            # Record-and-warn; coercing to a default would falsify curation.
+            # An unset value is recorded and warned about; coercing it to a
+            # default would falsify curation.
             warnings.append(
                 f"rule 3 note: {field} unset (null) \u2014 recorded faithfully; "
                 f"the out-of-range guard concerns actual values only"

@@ -3,16 +3,16 @@
     "CompNo": 17,
     "CompName": "Southern Fling",
     "GSCompClass": "F3K",
-    "CompDate": null
+    "CompDate": "2018-09-22 00:00:00"
   },
   "scoring": {
     "GSCompClass": "F3K",
-    "GroupScoreOption": null,
-    "GroupScoreDecimals": null,
-    "RoundOrTruncate": null,
-    "DropScoreOption": null,
-    "Drop1AtRound": null,
-    "Drop2AtRound": null,
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 1,
+    "RoundOrTruncate": 0,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 5,
+    "Drop2AtRound": 99,
     "Drop3AtRound": 99,
     "Drop4AtRound": 99,
     "Drop5AtRound": 99,
@@ -154,5 +154,28 @@
         "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. UseTeams=true sits app-default on every row of this 168-comp master; all 15 CompPilots.Team cells hold the single unassigned value 0 (Team='0' x15), so no team assignments reach any persisted score."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": true,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full-with-retirement-absence",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 15
+    },
+    "excludedRounds": [],
+    "discardUnit": "round",
+    "notes": [
+      "Per-cell ground truth re-verified in-run: all 218/218 persisted NormalisedScore values equal round-half-up(1000 x RawScore / best-in-(TaskNo,RoundNo,GroupNo,ReFlightNo), 1 dp) under BOTH exact-decimal AND GS binary64 Int(Nbr+0.5e-d) emulation; per-cell normalisation basis is the GROUP throughout (F3K).",
+      "Retired-pilot semantics: pilot 89 (Gavin Rhodes, CompPilots.Retired=true) flew R1-R8 (his R4G2 RawScore=0 cell is accepted-as-flown and counts) and is silently absent R9-R15 with zero placeholder stubs; he IS ranked on his flown rounds only - unflown rounds contribute nothing (no zeros injected, no penalty, no retirement branch). Group sizes witness it: 5/5/5 through R8, 5/5/4 from R9.",
+      "[REDACTION-NEEDED NOISE] R9 phantom Landing=145.0 on 12/14 rows (six with FlightScoreDeduction=200.0) influences NOTHING: no landing scheme exists in this comp's schema (no Dur family row; empty landingSchemes - validate.py rule 2 applies vacuously) and the pipeline never reads Landing/FlightScoreDeduction. They scored by task points alone (R9 RawScore takes only 210/405/525).",
+      "Round-winner tie census: 10 of 45 groups carry tied winners (widths 2-5, including R9G1's whole-group 5-way tie at 1000.0), yet every final Score came out distinct, so no '=n' marks appear below; the '=n' ranking (standard competition numbering) is implemented in gs_report.py and unit-tested there.",
+      "GS 02 complete-result oracle (2026-10-01): Scope: 15 drawn rounds (218 rows); included-in-standings R1-R15. Pilot 89 (Retired) flew R1-R8 and is silently absent R9-R15 — ranked on flown rounds only, no zeros injected."
+    ]
   }
 }

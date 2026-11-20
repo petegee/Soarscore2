@@ -1,1 +1,24 @@
-[]
+[
+  {
+    "grain": "total",
+    "round": null,
+    "group": null,
+    "pilotNo": 131,
+    "reason": "D6: Pilot 131's round 6 is a motor-restart zero and this comp's Dur.F5JMotorRestartOption is 1 (allowed, cannot discard), so GliderScore keeps that zero and drops his lowest other round (R8, 362.2): 6149.6 - 362.2 = 5787.4. Soarscore's class model has no undroppable zero, so its drop-worst takes the restart zero and the total stays 6149.6. Tracked in kanban/backlog/f5j-undroppable-motor-restart-zero.md.",
+    "disposition": "permanent",
+    "kind": "numeric",
+    "ours": 6149.6,
+    "expected": 5787.4,
+    "evidence": "scores-raw.json 1/6/1/0/131 F5JMotorReStarted=true; competition.json familyRows.Dur.F5JMotorRestartOption=1; expected-result.json discards pilot 131"
+  },
+  {
+    "grain": "discard",
+    "round": null,
+    "group": null,
+    "pilotNo": 131,
+    "reason": "D6: Same row as the total entry: GliderScore discards round 8 (362.2) for pilot 131, Soarscore discards the round 6 motor-restart zero. Tracked in kanban/backlog/f5j-undroppable-motor-restart-zero.md.",
+    "disposition": "permanent",
+    "kind": "numeric",
+    "evidence": "scores-raw.json 1/6/1/0/131 F5JMotorReStarted=true; expected-result.json discards pilot 131 (round 8, 362.2)"
+  }
+]

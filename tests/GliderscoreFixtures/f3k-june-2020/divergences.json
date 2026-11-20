@@ -4,10 +4,10 @@
     "round": 7,
     "group": 3,
     "pilotNo": 101,
-    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 101 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (723.7 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/101 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (ladder.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
+    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 101 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (723.7 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/101 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (gs_report.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/101; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/101; gs_report.py best-per-original-round"
   },
   {
     "grain": "normalised",
@@ -17,17 +17,17 @@
     "reason": "D5: same excluded round-7 cancelled G3 row as the raw-grain entry - oracle cell 5/7/3/0/101 (NormalisedScore 0.0) is intentionally never replayed or compared.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/101; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/101; gs_report.py best-per-original-round"
   },
   {
     "grain": "raw",
     "round": 7,
     "group": 3,
     "pilotNo": 102,
-    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 102 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (276.3 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/102 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (ladder.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
+    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 102 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (276.3 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/102 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (gs_report.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/102; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/102; gs_report.py best-per-original-round"
   },
   {
     "grain": "normalised",
@@ -37,17 +37,17 @@
     "reason": "D5: same excluded round-7 cancelled G3 row as the raw-grain entry - oracle cell 5/7/3/0/102 (NormalisedScore 0.0) is intentionally never replayed or compared.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/102; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/102; gs_report.py best-per-original-round"
   },
   {
     "grain": "raw",
     "round": 7,
     "group": 3,
     "pilotNo": 128,
-    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 128 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (1000.0 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/128 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (ladder.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
+    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 128 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (1000.0 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/128 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (gs_report.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/128; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/128; gs_report.py best-per-original-round"
   },
   {
     "grain": "normalised",
@@ -57,17 +57,17 @@
     "reason": "D5: same excluded round-7 cancelled G3 row as the raw-grain entry - oracle cell 5/7/3/0/128 (NormalisedScore 0.0) is intentionally never replayed or compared.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/128; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/128; gs_report.py best-per-original-round"
   },
   {
     "grain": "raw",
     "round": 7,
     "group": 3,
     "pilotNo": 85,
-    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 85 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (157.9 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/85 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (ladder.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
+    "reason": "D5: draw-derivation step 2 (oracle-keyed keep-highest dedup) fires for real on this fixture's round-7 re-draw: pilot 85 was drawn in G3, cancelled (all-zero row) and re-flown in the new G4. The re-flown G4 row keeps the (round, pilot) seat on its higher oracle NormalisedScore (157.9 vs 0), so the cancelled G3 row is never replayed and oracle cell 5/7/3/0/85 (raw 0.0) is intentionally never compared. GS's own ladder rollup keeps each pilot's highest cell per original round (gs_report.py), so the cancelled cell contributes nothing on either side and no ranking divergence follows.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/85; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/85; gs_report.py best-per-original-round"
   },
   {
     "grain": "normalised",
@@ -77,7 +77,7 @@
     "reason": "D5: same excluded round-7 cancelled G3 row as the raw-grain entry - oracle cell 5/7/3/0/85 (NormalisedScore 0.0) is intentionally never replayed or compared.",
     "disposition": "permanent",
     "kind": "excludedOracleCell",
-    "evidence": "expected-scores.json key 5/7/3/0/85; ladder.py best-per-original-round"
+    "evidence": "expected-scores.json key 5/7/3/0/85; gs_report.py best-per-original-round"
   },
   {
     "grain": "raw",

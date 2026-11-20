@@ -39,6 +39,7 @@ import re
 import sys
 import tempfile
 import textwrap
+import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -64,6 +65,8 @@ END = "<!-- corpus-generated:end:{name} -->"
 # Oracle sources that pin expectations against an external record versus a
 # recomputation. The classification lives here (a reading of the source
 # vocabulary), the per-fixture source value lives in expected-result.json.
+# "proxy-gs-report" is gs_report.py's own recomputation of GliderScore's report,
+# so it counts as reconstructed, never as an observed report.
 EXTERNAL_SOURCES = {"gs-report-transcript", "server-persisted-progressive"}
 
 
@@ -613,7 +616,7 @@ def build_mini_tree(root):
         "scores": {f"1/{r['RoundNo']}/1/0/{r['PilotNo']}": {} for r in rows},
     })
     write_json(fixture / "expected-result.json", {
-        "source": "reconstructed-ladder",
+        "source": "proxy-gs-report",
         "lifecycle": "finalised-full",
         "scoredWindow": {"firstRound": 1, "lastRound": 2},
         "excludedRounds": [],
@@ -674,7 +677,7 @@ def self_test():
         check("regen exits 0", code == 0, out.getvalue() + err.getvalue())
         index_text = (corpus / INDEX_FILE).read_text(encoding="utf-8")
         mapping_text = (corpus / MAPPING_FILE).read_text(encoding="utf-8")
-        check("oracle table measures archive rows", "| mini-active | reconstructed-ladder (reconstructed)" in index_text, index_text)
+        check("oracle table measures archive rows", "| mini-active | proxy-gs-report (reconstructed)" in index_text, index_text)
         check("compared cells measured", "| 4 | 4 |" in index_text, index_text)
         check("ledgered exclusion referenced", "ledger 1 (1 raw)" in index_text, index_text)
         check("seed witness measured", "mini-seed: ledger 1 entries/2 cells" in index_text, index_text)
@@ -747,6 +750,10 @@ def self_test():
         refreshed = (corpus / MAPPING_FILE).read_text(encoding="utf-8")
         check("refreshed witness count follows the ledger", "1 entries, 3 cells" in refreshed, refreshed)
 
+    proxy_result = run_proxy_tests()
+    check("gs_report.py unit tests pass", proxy_result.wasSuccessful(),
+          f"{len(proxy_result.failures)} failure(s), {len(proxy_result.errors)} error(s)")
+
     failed = 0
     for name, ok, detail in cases:
         if not ok:
@@ -756,6 +763,16 @@ def self_test():
             print(detail.replace("\n", "\n     ")[:2000])
     print(f"self-test: {len(cases) - failed}/{len(cases)} cases passed")
     return 1 if failed else 0
+
+
+def run_proxy_tests():
+    """Run the gs_report.py unit tests (test_gs_report.py beside this file)."""
+    suite = unittest.defaultTestLoader.discover(str(EXTRACT_DIR), pattern="test_gs_report.py")
+    stream = io.StringIO()
+    result = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
+    if not result.wasSuccessful():
+        sys.stderr.write(stream.getvalue())
+    return result
 
 
 def main(argv=None):

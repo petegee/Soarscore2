@@ -63,9 +63,9 @@ regen`.
   Drop2@12 both crossed over 14 scored rounds, so every pilot loses exactly two
   worst cells wherever they sit; per-pilot penalty subtraction witnessed (one
   −100); teams (14 populated) + '1;2' double dead-series activated via sound
-  triageJustification; reconstructed-ladder oracle pending an Overall Results
-  transcript — foundation is an independent recompute matching all 882 persisted
-  RawScore and NormalisedScore values exactly.
+  triageJustification; proxy-gs-report oracle (no real GliderScore Overall
+  Results report is held for this comp) — foundation is an independent recompute
+  matching all 882 persisted RawScore and NormalisedScore values exactly.
 - f5j-christchurch-2019 — active — F5J (height-penalised duration + scheme-11
   landing) — exercises the corpus's first ACTIVE F5J-family fixture and THE
   float32 persist-cast witness (G4): persisted NormalisedScore values are clean
@@ -77,9 +77,9 @@ regen`.
   arithmetic min(packed-mmss, 600) − two-rate height penalty (0.5/m ≤200 m then
   100+3.0/m above; launch height stored in Scores.FlightScoreDeduction) +
   ADDITIVE scheme-11 "F5J Enter Landing" points; effective 1dp half-up
-  points-normalisation while the stored scoring knobs are Jet nulls DB-wide (the
-  first corpus fixtures whose Comps knobs are nulls); reconstructed-ladder
-  oracle.
+  points-normalisation (GliderScore's Comps row stores GroupScoreOption 1 and
+  GroupScoreDecimals 1; Drop1AtRound is 5, so one worst round per pilot drops at
+  11 scored rounds); proxy-gs-report oracle.
 - f5j-hawkes-bay-trials — active — F5J (height-penalised duration + scheme-11
   landing) — exercises FOUR re-flight cells (all pilot 128: R1→R5/G2, R2→R5/G3,
   R4→R6/G1, R3→R6/G3) with delete-on-reflight semantics — pilot 128 holds no
@@ -88,9 +88,9 @@ regen`.
   single-witness re-flight gap (jerilderie-2010); the orig→new mapping is
   many-originals-to-many-new-cells across two destination rounds, keyed on
   OriginalRoundNo alone; 'Team Trials' is name-only (sound triageJustification
-  recorded); 16 drawn rounds × 18 pilots, R1–10 scored; reconstructed-ladder
-  oracle with drops provably un-fireable (thresholds unset or '99-never' in the
-  Comps row; drop config is unset DB-wide).
+  recorded); 16 drawn rounds × 18 pilots, R1–10 scored; proxy-gs-report oracle
+  with GliderScore's real drop (Drop1AtRound 5, so one worst round per pilot at
+  10 scored rounds).
 - f3k-southern-fling — active — F3K (task-per-round catalogue) — exercises the
   corpus's FIRST per-group normalisation inside an F3K comp (15 rounds × G1–G3,
   best-in-group → 1000 at 1 dp exact on 218/218 rows); task letters E/I/J/K are
@@ -100,7 +100,7 @@ regen`.
   only; ten tied-winner groups incl. a whole-group 5-way tie yet zero
   final-ladder ties; [REDACTION-NEEDED NOISE] Landing=145.0 on 12/14 R9 rows
   (rung 6) and Deduction=200.0 on 6 of those (rung 7) are real ladder rungs
-  (ladder D), kept verbatim; reconstructed-ladder oracle.
+  (ladder D), kept verbatim; proxy-gs-report oracle.
 - f5j-nz-south-island — active — F5J (height-penalised duration + scheme-11
   landing) — exercises extreme height penalties: 19 scored rows over 200 m incl.
   a 1000 m launch whose computed raw −2026 persists UNfloored while its
@@ -109,8 +109,9 @@ regen`.
   effect knob Dur.F5JMotorRestartOption=1; vacant-seat honesty — R7/G1 SeqNos
   {1,2,4,5}, occupant unknowable from data, noted and NOT invented; zero-time
   no-flight rows score trivially exact; 16 rounds × 13 pilots (129 genuine
-  flights among 133 updated rows); reconstructed-ladder oracle asserting the
-  clamp row and un-fireable drops.
+  flights among 133 updated rows); proxy-gs-report oracle asserting the clamp
+  row; GliderScore's Drop1AtRound 5 fires at 11 scored rounds, and pilot 131's
+  motor-restart zero is undroppable.
 - f3k-june-2020 — active — F3K (task-per-round catalogue) — exercises the
   corpus's mid-comp group re-draw witness: R7's cancelled zeros re-flown as a
   NEW group G4 with re-flight bookkeeping untouched (ReFlightNo=0 everywhere and
@@ -120,8 +121,9 @@ regen`.
   resolves the round); ragged empty seats G1 s1 / G2 s2+s3; five persisted R4/H
   slot-decode deviants kept raw untouched (slot-sum shortfalls 12.3/2/4/29.6/12
   s — a hardened RawScore==decoded-slot-sum validator must whitelist those five
-  keys, never repair them); normalisation exact 199/199 despite null stored
-  knobs; reconstructed-ladder oracle settling the cancelled-zero aggregation.
+  keys, never repair them); normalisation exact 199/199 (GroupScoreOption 1 at 1
+  dp stored; Drop1AtRound 12 drops one round per pilot at 13 rounds flown);
+  gs-report-transcript oracle settling the cancelled-zero aggregation.
 - f3k-ni-series-1-2019 — active — F3K (task-per-round catalogue) — exercises the
   corpus's FIRST GliderScore F3K penalty: 14 pilots × 15 rounds × 3 groups of
   5/5/4 (210 rows, no re-flights, no retirements) with one Penalty=300 row (R5
@@ -130,8 +132,9 @@ regen`.
   E and B(2) and flies poker E twice (rounds 5 and 14); ladder D (round 6) uses
   real rungs 6 and 7 on 8 of 14 rows (4 also rung 7); one unscored placeholder
   zero (R8 G3 pilot 120, Updated='False'); twelve rows carry a stale F5J
-  motor-restart flag, inert on F3K; normalisation exact 210/210 despite null
-  stored knobs; reconstructed-ladder oracle asserting the penalty once.
+  motor-restart flag, inert on F3K; normalisation exact 210/210
+  (GroupScoreOption 1 at 1 dp stored; Drop1AtRound 5 drops one round per pilot);
+  proxy-gs-report oracle asserting the penalty once.
 - f5k-ni-round-2 — active — F5K2024 (multiple-task duration scored against a
   per-round nominal launch height) — exercises the corpus's FIRST F5K-family
   witness and the FIRST server-DB acquisition (`extract/extract-mssql.py`, WI-1
@@ -182,10 +185,10 @@ regen`.
   pilot 49's round 3 raw does not follow from its stored time, so the parity
   ledger holds 123 numeric entries citing A1 (raw 1, normalised 70, total 20,
   pre-drop 20, place lines 12) and parity claims no team grain. GS's stored
-  Drop1AtRound is 6 (the F3B.2.8 per-task drop, arithmetic story D6) but the
-  oracle holds the undropped sum because the harness cannot yet name per-task
-  discards (comp 3 flew five full rounds plus Duration and Speed of round 6, so
-  a drop would remove only zeros); reconstructed-ladder oracle.
+  Drop1AtRound is 6 (the F3B.2.8 per-task drop, arithmetic story D6) and
+  GliderScore does drop, but every dropped cell is a zero (comp 3 flew five full
+  rounds plus Duration and Speed of round 6), so totals and places are
+  unchanged; proxy-gs-report oracle.
 - f3b-nz-series-2 — active — F3B (NZ club event, GliderScore class F3B) —
   exercises the corpus's first undersized-group witness under SHOULD-level
   minimums: 10 pilots × 4 rounds × 3 tasks = 120 rows with Duration in groups of
@@ -195,9 +198,10 @@ regen`.
   (32 warnings pinned); landing is NZ scheme 12 'F3B Enter Points' tape readings
   (70–100); 2 over-target decay flights; pilot 136's Duration rounds 1–3 and
   Speed rounds 1–4 are placeholder rows replayed as unflown; no re-flight,
-  penalty, drop or team (every pilot is on team 0); GS's stored scoring knobs
-  are null, effective 2 dp half-up points-basis normalisation;
-  reconstructed-ladder oracle; parity exact.
+  penalty, drop or team (every pilot is on team 0); GS stores GroupScoreOption 1
+  and GroupScoreDecimals 2 (2 dp half-up points-basis normalisation;
+  Drop1AtRound 6 does not fire in four rounds); proxy-gs-report oracle; parity
+  exact.
 - f3b-nz-ni-series-3 — active — F3B (NZ club event, GliderScore class F3B) —
   exercises the corpus's first multi-task make-up and retired-pilot witnesses:
   12 pilots × 4 rounds × 3 tasks = 132 rows; pilot 90's round 1 Duration flight
@@ -210,7 +214,7 @@ regen`.
   the synthetic slots in the draw), Speed 12/12/10/10; landing is scheme 12 tape
   readings (50–100 incl. 91–98); 3 over-target decay flights; pilot 136's round
   1–2 Duration and Speed rows are placeholders; no re-flight, penalty, drop or
-  team; reconstructed-ladder oracle.
+  team; proxy-gs-report oracle.
 <!-- corpus-generated:end:competitions -->
 
 ## Complete-result oracle coverage (GS 02, 2026-10-01)
@@ -235,7 +239,8 @@ no fixture's coverage changed, only where each cell is owned:
 
 - `source` → `oracle`: `expected-result.json: source`, classed external
   (`gs-report-transcript`, `server-persisted-progressive`) vs reconstructed
-  (`reconstructed-ladder`) by the generator's source reading.
+  (`proxy-gs-report`, the `gs_report.py` recomputation of GliderScore's Overall
+  Results report) by the generator's source reading.
 - `window` → `window`: `expected-result.json: scoredWindow` first–last plus
   `lifecycle`; snapshot scope renders "of drawn R…–R…" when the window is a
   strict subset, and `excludedRounds` moved into `exclusions` with its
@@ -255,33 +260,32 @@ no fixture's coverage changed, only where each cell is owned:
 - Prose-only, accepted openly (no machine-readable home): the parity
   standings-scope nuance on the three F5J bullets ("standings R1–R11/R1–R10")
   lives only in the bullet prose and the registry `oracleRef` parenthetical —
-  `expected-result.json` scoredWindow pins the COMPARED window (full drawn
-  scope including placeholder zeros), not the standings reach. The only
-  machine-readable scored window is the parallel-run assertion
-  (christchurch R1–R11), and it governs the parallel-run rollup, never parity
-  scope. Unify into a schema field if a consumer ever needs standings reach
-  corpus-wide.
+  `expected-result.json` scoredWindow pins the COMPARED window, which is the
+  full drawn scope including placeholder zeros for most fixtures but the scored
+  window (last round flown, later rounds in `excludedRounds`) for the three
+  F5J fixtures. The parallel-run assertion (christchurch R1–R11) governs the
+  parallel-run rollup, never parity scope.
 
 <!-- corpus-generated:begin:oracle-coverage -->
 | fixture | oracle | window | archive rows | compared cells | exclusions | drops (unit) | penalties | seed witnesses |
 |---|---|---|---|---|---|---|---|---|
-| ales-sample-comp | reconstructed-ladder (reconstructed) | R1–R3, finalised-full-including-unflown-placeholders | 30 | 30 | none | 0 (round, proven empty) | 0 | 80-nz-m-ales200: ledger 3 entries/3 cells |
+| ales-sample-comp | proxy-gs-report (reconstructed) | R1–R3, finalised-full-including-unflown-placeholders | 30 | 30 | none | 0 (task, proven empty) | 0 | 80-nz-m-ales200: ledger 3 entries/3 cells |
 | f3j-international | gs-report-transcript (external) | R1–R16, finalised-full | 485 | 485 | ledger 2 (1 normalised, 1 raw); parallel-run excluded 1 cell | 1 (task, 30/30 pilots) | 0 | 50-f3j: ledger 18 entries/291 cells, 1 excluded |
 | f3j-international-flyoff | gs-report-transcript (external) | R1–R4, finalised-full | 28 | 28 | none | 0 (round, proven empty) | 0 | parity only |
 | f3k-sample-comp | gs-report-transcript (external) | R1–R9, finalised-full-including-unflown-placeholders | 90 | 90 | ledger 1 (1 team) | 1 (task, 10/10 pilots) | pilot 42:−100, pilot 56:−200, pilot 65:−100 | parity only |
-| jerilderie-2010 | reconstructed-ladder (reconstructed) | R1–R14, finalised-full | 882 | 882 | ledger 1 (1 team) | 2 (task, 63/63 pilots) | pilot 2:−100 | parity only |
-| f5j-christchurch-2019 | reconstructed-ladder (reconstructed) | R1–R18, finalised-full-including-unflown-placeholders | 324 | 324 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 8 entries/148 cells (scored window R1–R11) |
-| f5j-hawkes-bay-trials | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 288 | 288 | none | 0 (round, proven empty) | 0 | parity only |
-| f3k-southern-fling | reconstructed-ladder (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 0 (round, proven empty) | 0 | 85e-nz-f3k-gliderscore: ledger 2 entries/14 cells |
-| f5j-nz-south-island | reconstructed-ladder (reconstructed) | R1–R16, finalised-full-including-unflown-placeholders | 208 | 208 | none | 0 (round, proven empty) | 0 | 30-f5j: ledger 6 entries/104 cells (scored window R1–R11) |
-| f3k-june-2020 | reconstructed-ladder (reconstructed) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw); parallel-run excluded 4 cells | 0 (round, proven empty) | 0 | 85e-nz-f3k-gliderscore: ledger 9 entries/29 cells, 4 excluded |
-| f3k-ni-series-1-2019 | reconstructed-ladder (reconstructed) | R1–R15, finalised-full-with-one-penalty | 210 | 210 | none | 0 (round, proven empty) | pilot 80:−300 | 85e-nz-f3k-gliderscore: ledger 8 entries/24 cells |
+| jerilderie-2010 | proxy-gs-report (reconstructed) | R1–R14, finalised-full | 882 | 882 | ledger 1 (1 team) | 2 (task, 63/63 pilots) | pilot 2:−100 | parity only |
+| f5j-christchurch-2019 | proxy-gs-report (reconstructed) | R1–R11 of drawn R1–R18, finalised-snapshot-of-scored-window | 324 | 198 | excludedRounds=[12, 13, 14, 15, 16, 17, 18] (126 cells uncompared) | 1 (task, 18/18 pilots) | 0 | 30-f5j: ledger 1 entries/127 cells (scored window R1–R11) |
+| f5j-hawkes-bay-trials | proxy-gs-report (reconstructed) | R1–R10 of drawn R1–R16, finalised-snapshot-of-scored-window | 288 | 180 | excludedRounds=[11, 12, 13, 14, 15, 16] (108 cells uncompared) | 1 (task, 18/18 pilots) | 0 | parity only |
+| f3k-southern-fling | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 1 (round, 15/15 pilots) | 0 | 85e-nz-f3k-gliderscore: ledger 2 entries/14 cells |
+| f5j-nz-south-island | proxy-gs-report (reconstructed) | R1–R11 of drawn R1–R16, finalised-snapshot-of-scored-window | 208 | 143 | excludedRounds=[12, 13, 14, 15, 16] (65 cells uncompared); ledger 2 (1 discard, 1 total) | 1 (task, 13/13 pilots) | 0 | 30-f5j: ledger 2 entries/92 cells (scored window R1–R11) |
+| f3k-june-2020 | gs-report-transcript (external) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw); parallel-run excluded 4 cells | 1 (round, 15/15 pilots) | 0 | 85e-nz-f3k-gliderscore: ledger 3 entries/11 cells, 4 excluded |
+| f3k-ni-series-1-2019 | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-one-penalty | 210 | 210 | none | 1 (round, 14/14 pilots) | pilot 80:−300 | 85e-nz-f3k-gliderscore: ledger 0 entries/0 cells |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
-| f3b-international | reconstructed-ladder (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (round, proven empty) | pilot 37:−300.0, pilot 70:−300.0 | 20-f3b: ledger 11 entries/342 cells |
-| f3b-nz-series-2 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (round, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
-| f3b-nz-ni-series-3 | reconstructed-ladder (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (round, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
+| f3b-international | proxy-gs-report (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (task, proven empty) | pilot 37:−300, pilot 70:−300 | 20-f3b: ledger 11 entries/342 cells |
+| f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
+| f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 15 competitions (15 active, 0 skipped); 3825 archive rows; 3805 compared cells; 20 excluded-round cells uncompared; 176 ledgered divergence entries; 11 seed-witness pairs (11 ledgers landed, 1152 structured witness cells); oracles 4 external / 11 reconstructed; team ladders 2.
+Corpus: 15 competitions (15 active, 0 skipped); 3825 archive rows; 3506 compared cells; 319 excluded-round cells uncompared; 178 ledgered divergence entries; 11 seed-witness pairs (11 ledgers landed, 1077 structured witness cells); oracles 5 external / 10 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and
@@ -352,10 +356,9 @@ Witnessed:
   corpus sightings; catalogue K,I,A(2),E,H,G,J,C(1),D,F,B(1),H,G,B(2),C(1));
 - Decimal vs integral scoring — stored knobs: GroupScoreDecimals=1
   (f3j-international) against 0 in all four others; NOTE the NZ master stores
-  GroupScoreDecimals/GroupScoreOption as Jet nulls DB-wide, so the five NZ
-  fixtures record their behaviourally-derived effective grids (e.g. 1 dp
-  half-up points-normalisation) via configProvenance/knobProvenance in each
-  competition.json instead of stored values;
+  GroupScoreOption 1 and GroupScoreDecimals 1 (F3K, F5J) or 2 (F3B), read from
+  the corrected `Comps` extract (the earlier nulls came from an extraction bug),
+  so the NZ fixtures carry them as stored values in competition.json;
 - Placeholder zero rounds — ales-sample-comp (R2–R3 wholly unflown,
   Updated='False'), f3k-sample-comp (NoTaskSet rounds 6–9), f3j-international
   (phantom R1 group 5), f5j-christchurch-2019 (R12–18 wholly unflown);

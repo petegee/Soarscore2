@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """One-off: GS vs SS (F3B seed) comparison tables for the three F3B fixtures.
 
-GS = the fixture oracle (persisted GliderScore cells, ladder.py).
+GS = the fixture oracle (persisted GliderScore cells; totals and places from
+expected-result.json, which gs_report.py builds with GliderScore's own drop).
 SS = the same cells with every differing cell replaced by the seed value recorded in
-the committed parallel-run ledger, then totals and ranks recomputed with ladder.py's
-rules. The seed's per-task drop removes only zeros in these comps, so it moves nothing.
+the committed parallel-run ledger, then totals and ranks recomputed with gs_report.py's
+rules. GS and the seed both drop the lowest cell of each task once six rounds are flown;
+in these comps the cells they drop are zeros, so neither drop moves a total or a place.
 """
 import json, html, sys
 from decimal import Decimal, ROUND_HALF_UP

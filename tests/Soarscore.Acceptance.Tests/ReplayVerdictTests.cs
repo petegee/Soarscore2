@@ -109,6 +109,29 @@ public sealed class ReplayVerdictTests
         assertion.Should().Throw<InvalidOperationException>().Which.Message.Should().Contain("pins no values");
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("*")]
+    public void A_discard_ledger_entry_must_name_a_concrete_pilot(string? pilot)
+    {
+        var pilotNo = pilot is null ? (JsonElement?)null : JsonSerializer.SerializeToElement(pilot);
+        var entry = new DivergenceEntry("discard", null, null, pilotNo, "D6: reason");
+
+        var assertion = () => entry.RequirePins();
+
+        assertion.Should().Throw<InvalidOperationException>().Which.Message.Should().Contain("concrete pilot number");
+    }
+
+    [Fact]
+    public void A_discard_ledger_entry_naming_a_pilot_needs_no_pinned_values()
+    {
+        var entry = new DivergenceEntry("discard", null, null, JsonSerializer.SerializeToElement(131), "D6: reason");
+
+        var assertion = () => entry.RequirePins();
+
+        assertion.Should().NotThrow();
+    }
+
     [Fact]
     public void An_A1_reason_is_a_valid_ledger_citation()
     {

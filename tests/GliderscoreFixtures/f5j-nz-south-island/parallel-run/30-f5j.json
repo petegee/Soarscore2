@@ -28,7 +28,7 @@
       {
         "metric": "startHeight",
         "source": "Scores.FlightScoreDeduction",
-        "derivation": "P2 re-expression under the seed's metric name: a flown row with a positive payload captures startHeight = payload — the capture itself satisfies the seed's recordedness gate (Predicate.IsRecorded, add-recorded-predicate.md); a flown row with a zero payload would capture NOTHING, startHeight absent being the gate's false — the flight is cancelled and recorded as a zero score, still FLOWN (never exercised here — all 129 flown rows carry 81–1000 m). GS's FlightScoreDeduction column carries the start height on an F5J fixture ('misleadingly named', ladder.py:26-27).",
+        "derivation": "P2 re-expression under the seed's metric name: a flown row with a positive payload captures startHeight = payload — the capture itself satisfies the seed's recordedness gate (Predicate.IsRecorded, add-recorded-predicate.md); a flown row with a zero payload would capture NOTHING, startHeight absent being the gate's false — the flight is cancelled and recorded as a zero score, still FLOWN (never exercised here — all 129 flown rows carry 81–1000 m). GS's FlightScoreDeduction column carries the start height on an F5J fixture (the column is misleadingly named).",
         "justification": "FAI 5.5.11.12 d — 'The recorded Start Height in metres shall be truncated to the nearest metre' — the recorded quantity exists on every flown row here (81–1000 m); 5.5.11.12 e prices it (half a point per metre to 200 m, three points above). The seed's two-rate bands are byte-identical to GS's deduction. The height-less-zero outcome is FAI 5.5.11.7 e — 'the AMRT does not record any Start Height data' cancels the flight — carried by the seed's flightValidWhen recordedness gate (add-recorded-predicate.md: the rejected startHeightRecorded companion flag is gone)."
       }
     ],
@@ -45,7 +45,7 @@
       "No parameter bindings: the seed's two parameters (flyoffMaxGroup 14, flyoffMinRounds 3) both carry declared defaults bound at CompetitionSetup and neither is ever exercised — the fly-off never draws (second-phase draw refused; RankingEngine never reads promotion/finalRanking) — so DeriveParallelRunBindings' documented defaulted-parameter arm binds nothing and ParallelRunBindings is an empty dictionary, verified against this empty block.",
       "Landing is NOT a derived metric: landingDistance carries the reading exactly as recorded (Scores.Landing), verbatim and naming the nz-f3j-side instrument, including 0 for the off-the-tape reading. The award is composed from the seed's own 5.5.11.12 h rows under the declared NZ.2.4.4 scale via the landed tape contract. GS scheme 11 is that same composition pre-composed (70/75/80/85/90/91–100 → 20/25/30/35/40/45/50 row for row over the fixture's 16 distinct recorded values) — a verification target for the composition, never adapter logic. The 29 off-the-tape zeros score 0 both sides (GS exact-match miss; seed OffScaleReading). A reading is not points (mark 55 would award 5) and not a claim about the physical tape's calibration.",
       "WITNESSED — the extreme-height clamp row (the story's headline): R3/G3 SeqNo 2 PilotNo 99, launch height 1000 m (packed-mmss 714 → 434 s; landing 90 → award 40; penalty 100 + 3·800 = 2500; computed raw 434 + 40 − 2500 = −2026). GS persists the computed raw UNFLOORED at −2026.0 (pass-through identity, deferred-decisions.md §GliderScore replay harness D4) and normalises max(0, raw) → 0.0; the seed floors at the task-round grain per FAI 5.5.11.12 f ('Where the score is negative (below zero), a zero score will be recorded') BEFORE normalisation consumes it, so the seed-run raw is 0 and its normalised cell 0.0. Raw grain differs −2026 vs 0 (triaged entry); normalised agrees 0.0 vs 0.0. Only computed-negative row in the matrix; all other 128 flown raws are ≥ 0 on both sides.",
-      "Motor-restart row — observed zero, cause unproven (acceptance criterion): exactly one flagged row, R6/G1 SeqNo 2 PilotNo 131, F5JMotorReStarted=true with zero time, zero height, zero landing and Updated='True', beside Dur.F5JMotorRestartOption=1 (ladder.py asserts the knob and the all-zero score fields, and applies no scoring effect — the row is a zeroed no-flight contributing 0). What the flag proves: a restart was recorded and no flight time exists. What it does NOT prove: the FAI 5.5.11.7 g offence ('The propeller continued turning after the 30-second motor-run period') — the fixture carries no motor-run timing evidence, and GS's flag semantics are GS's own. The seed declares the propellerTurningAfterRun ZeroFlight penalty, but the harness emits NO infraction (Penalty is 0 on every row; the loud infraction-mapping refusal never fires). The seed-run zero arises from flight-lessness (zero time → no flight opened → NoResult ⇒ cell 0), exactly as GS's 0.0 — equivalent by construction, never a harness-emitted zeroing, and this replay does NOT validate the causal 7 g penalty branch.",
+      "Motor-restart row — observed zero, cause unproven (acceptance criterion): exactly one flagged row, R6/G1 SeqNo 2 PilotNo 131, F5JMotorReStarted=true with zero time, zero height, zero landing and Updated='True', beside Dur.F5JMotorRestartOption=1 (the row is a zeroed no-flight contributing 0 to the total; with the knob at 1 GliderScore cannot drop it). What the flag proves: a restart was recorded and no flight time exists. What it does NOT prove: the FAI 5.5.11.7 g offence ('The propeller continued turning after the 30-second motor-run period') — the fixture carries no motor-run timing evidence, and GS's flag semantics are GS's own. The seed declares the propellerTurningAfterRun ZeroFlight penalty, but the harness emits NO infraction (Penalty is 0 on every row; the loud infraction-mapping refusal never fires). The seed-run zero arises from flight-lessness (zero time → no flight opened → NoResult ⇒ cell 0), exactly as GS's 0.0 — equivalent by construction, never a harness-emitted zeroing, and this replay does NOT validate the causal 7 g penalty branch.",
       "75 m rows flight-less both sides: R2/G1 P79 and R5/G2 P99 carry LandingOver75m=true AND zero time/height/landing (both are among the four zero-time no-flights) with persisted 0.0 cells. The harness's zero-row rule (Time1Mins <= 0 → flight-less, no flight opened) makes them flight-less in the seed-run too — the landedWithin75m gate (FAI 5.5.11.7 d, whenNotRecorded true) is never evaluated on them and the harness maps no 75 m capture; absent resolves true. Cell 0 both sides. Equivalent; a provenance note. No other row carries the flag.",
       "Zero-time no-flights (4 Updated rows, all cell 0 both sides): R1/G2 P79, R2/G1 P79 (75 m-flagged), R5/G2 P99 (75 m-flagged), R6/G1 P131 (motor-restart). Contrast set: the remaining 129 updated rows are genuine flights with positive time and height.",
       "Overfly corroboration: the longest decoded flight is 599 s — nobody reached the 600 s working time, let alone overflew it — so the overflySeconds → 0 assumption is also what the foil's own data implies (FAI 5.5.11.12 g). The seed's 599 flight-points cap and its flightTime < 600 horn gate for the landing lookup never bind (no 600 reading exists).",
@@ -66,7 +66,7 @@
       "group": 3,
       "pilotNo": 99,
       "difference": "Extreme-height clamp row R3/G3 P99 (launch height 1000 m): GS persists the computed raw UNFLOORED at -2026.0 while the seed floors the negative task raw to 0 per the rulebook before normalisation consumes it. The single raw-grain witness of the pair.",
-      "citation": "Rulebook: FAI 5.5.11.12 f ('Where the score is negative (below zero), a zero score will be recorded') implemented by 30-f5j TaskD FloorAtZero (SeedF5J.cs:119, minimum-score-floor.md WI-3 — floor acts at the task-round grain BEFORE the group-score sentences). Local practice: GS pass-through identity — no option-0 floor replicated (deferred-decisions.md §GliderScore replay harness D4); comp 121's persisted RawScore is -2026.0 verbatim (ladder.py CLAMP_RAW_EXPECTED; expected-scores.json valuesAsPersisted). Normalisation agrees 0.0 both sides (GS max(0, raw) clamp; seed floored raw). Triage kind 1 — local variation: correct on both sides.",
+      "citation": "Rulebook: FAI 5.5.11.12 f ('Where the score is negative (below zero), a zero score will be recorded') implemented by 30-f5j TaskD FloorAtZero (SeedF5J.cs:119, minimum-score-floor.md WI-3 — floor acts at the task-round grain BEFORE the group-score sentences). Local practice: GS pass-through identity — no option-0 floor replicated (deferred-decisions.md §GliderScore replay harness D4); comp 121's persisted RawScore is -2026.0 verbatim (expected-scores.json valuesAsPersisted). Normalisation agrees 0.0 both sides (GS max(0, raw) clamp; seed floored raw). Triage kind 1 — local variation: correct on both sides.",
       "disposition": "permanent",
       "cells": [
         {
@@ -724,138 +724,6 @@
           "pilotNo": 137,
           "gs": 597.8,
           "seed": 597.78597785977859778597785978
-        }
-      ]
-    },
-    {
-      "triageKind": 1,
-      "grain": "ranking",
-      "round": null,
-      "group": null,
-      "pilotNo": 79,
-      "difference": "Final-placing split, pilot 79: GS rank 9 vs seed-run placing 8 (up 1). The pilot's lowest cells tie at 0.0 — R1/G2 and R2/G1, both zero-time no-flights (R2/G1 also carries the 75 m flag) — so the seed's drop eats a 0 and the aggregate is unchanged (GS 7831.0 vs seed-run Σ exact 7831.0665); the pilot rises relatively as the drop sheds rivals' positive cells, positioned by the HalfUp-1dp cascade. Covers the pilot’s rank-placement line and both tie-group membership lines.",
-      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum ties 0.0 across R1 and R2, so the Latest arm drops R2 (the later round).",
-      "disposition": "permanent",
-      "cells": [
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 79,
-          "gs": 9,
-          "seed": 8
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 79,
-          "gs": 9,
-          "seed": null
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 79,
-          "gs": null,
-          "seed": 8
-        }
-      ]
-    },
-    {
-      "triageKind": 1,
-      "grain": "ranking",
-      "round": null,
-      "group": null,
-      "pilotNo": 104,
-      "difference": "Final-placing split, pilot 104: GS rank 4 vs seed-run placing 3 (up 1). The seed drops the pilot's lowest round score — R1/G1 304.9, flown and uniquely lowest (next-lowest R5/G1 687.4, far beyond rounding-reorder reach) — while GS summed all 11; the HalfUp-1dp grid cascades through the aggregate at sub-0.05/cell level. Covers the pilot’s rank-placement line and both tie-group membership lines.",
-      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum is unique, arm untriggered.",
-      "disposition": "permanent",
-      "cells": [
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 104,
-          "gs": 4,
-          "seed": 3
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 104,
-          "gs": 4,
-          "seed": null
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 104,
-          "gs": null,
-          "seed": 3
-        }
-      ]
-    },
-    {
-      "triageKind": 1,
-      "grain": "ranking",
-      "round": null,
-      "group": null,
-      "pilotNo": 134,
-      "difference": "Final-placing split, pilot 134: GS rank 8 vs seed-run placing 9 (down 1). The seed drops the pilot's lowest round score — R8/G1 291.2, flown and uniquely lowest (next-lowest R4/G1 396.7, far beyond rounding-reorder reach) — while GS summed all 11; the HalfUp-1dp grid cascades through the aggregate at sub-0.05/cell level. Covers the pilot’s rank-placement line and both tie-group membership lines.",
-      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum is unique, arm untriggered.",
-      "disposition": "permanent",
-      "cells": [
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 134,
-          "gs": 8,
-          "seed": 9
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 134,
-          "gs": 8,
-          "seed": null
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 134,
-          "gs": null,
-          "seed": 9
-        }
-      ]
-    },
-    {
-      "triageKind": 1,
-      "grain": "ranking",
-      "round": null,
-      "group": null,
-      "pilotNo": 158,
-      "difference": "Final-placing split, pilot 158: GS rank 3 vs seed-run placing 4 (down 1). The seed drops the pilot's lowest round score — R3/G3 451.7, flown and uniquely lowest (next-lowest R7/G1 740.9, far beyond rounding-reorder reach) — while GS summed all 11; the HalfUp-1dp grid cascades through the aggregate at sub-0.05/cell level. Covers the pilot’s rank-placement line and both tie-group membership lines.",
-      "citation": "Rulebook drop: FAI 5.5.11.13 ('if more than 4 [rounds flown], the lowest round score is dropped') implemented by 30-f5j phases[0].drops[0] (ByRound, dropCount 1, applyWhenRoundsCompletedAtLeast 5 — 11 completed rounds, fires on real rounds; SeedF5J.cs:250-258). Local practice: the club's GS grid carries no drop thresholds (competition.json scoring: DropScoreOption 0 beside Drop1AtRound/Drop2AtRound/Drop5AtRound unset, Drop3/Drop4AtRound 99, F3QDrop6to10 all '99' — no drop-worst can activate within rounds 1–11). Rounding cascade: GroupScoreDecimals effective 1 HalfUp vs FAI 5.5.11.12 l–m silence on normalised precision. Triage kind 1 — local variation: correct on both sides. Minimum-tie rule 30-f5j tieBreak Latest (30-f5j.json phases[0].drops[0]): the pilot's minimum is unique, arm untriggered.",
-      "disposition": "permanent",
-      "cells": [
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 158,
-          "gs": 3,
-          "seed": 4
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 158,
-          "gs": 3,
-          "seed": null
-        },
-        {
-          "round": 0,
-          "group": 0,
-          "pilotNo": 158,
-          "gs": null,
-          "seed": 4
         }
       ]
     }

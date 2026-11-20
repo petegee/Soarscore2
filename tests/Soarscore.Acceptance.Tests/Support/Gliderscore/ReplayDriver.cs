@@ -271,7 +271,7 @@ public sealed class ReplayDriver(HttpClient client)
     // maps are consulted only when parallelRun is not null.
     //
     // ParallelRunScoredWindowRounds — the rollup window GS actually scored
-    // (rounds 1–11, ladder.py TaskLastRound); R12–18 wholly-unflown
+    // (rounds 1–11: the last round GS flagged Updated); R12–18 wholly-unflown
     // placeholders. ParallelRunLandingTapes — the NZ landing tape declared for
     // landingDistance (instrument + TapeCorpus stem, scale snapshotted via
     // TapeMapping.ToReadingScale). See the registry basisRefs.
@@ -1583,23 +1583,13 @@ public sealed class ReplayDriver(HttpClient client)
             captures.Add(new SlotCapture("launchHeight", row.FlightScoreDeduction, Flight: 1));
         }
 
-        // f5j-christchurch-parallel-run-witness.md WI-2 item 3 — the P2 height
-        // derivation, beside the parity launchHeight arm above. GS's
-        // FlightScoreDeduction column carries the start height on an F5J
-        // fixture ("misleadingly named", ladder.py:26-27), and the seed reads
-        // it as startHeight: a flown row with a positive payload captures
-        // startHeight = payload — the capture itself satisfies the recordedness
-        // gate (5.5.11.7 e via Predicate.IsRecorded). A flown row with a zero
-        // payload captures NOTHING: startHeight absent is the gate's false —
-        // the flight is cancelled and recorded as a zero score (5.5.11.7 e),
-        // still FLOWN. One input, no companion flag (the rejected
-        // startHeightRecorded encoding is gone — add-recorded-predicate.md).
-        // The zero-payload arm never fires on the witness pair (all 162 flown
-        // non-cancelled rows carry 66–271 m — a provenance note). The mutual
-        // exclusion with the launchHeight arm is by DEFINITION CONTENT, not
-        // driver branching: the F5J seed declares startHeight, the fixture's
-        // own GS-mirrored definition declares launchHeight — never both — so
-        // parity stays numerically unchanged.
+        // On an F5J fixture GS's FlightScoreDeduction column holds the start
+        // height. A flown row with a positive height captures startHeight, which
+        // satisfies the recordedness gate (5.5.11.7 e: a flight without a recorded
+        // start height is cancelled and scores zero). A zero height captures
+        // nothing, so the flight stays flown but is cancelled. The seed declares
+        // startHeight and the GS-mirrored definition declares launchHeight, never
+        // both, so the two arms never fire together.
         if (declared.Contains("startHeight") && row.FlightScoreDeduction > 0m)
         {
             captures.Add(new SlotCapture("startHeight", row.FlightScoreDeduction, Flight: 1));

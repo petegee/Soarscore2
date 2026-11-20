@@ -15,7 +15,7 @@
       },
       {
         "file": "tests/GliderscoreFixtures/f3b-nz-ni-series-3/extract/Comps.json",
-        "sha256": "f6a9ed869a9fa7202825a1329a699bf152dfcb247ed0da6aab4560a80f3f0ddd"
+        "sha256": "1017c240271911e315bbbe329253234d75ea04b3b88941be3c53da7e22e512b3"
       },
       {
         "file": "tests/GliderscoreFixtures/f3b-nz-ni-series-3/extract/DBParams.json",
@@ -73,9 +73,10 @@
     "[4] Placeholders: pilot 136's Duration rounds 1-2 and Speed rounds 1-2 are Updated='False' rows (4 of 132) persisting raw 0; his Distance rounds 1-2 are scored.",
     "[5] Scoring arithmetic reproduced from the persisted cells exactly as for the sibling fixture: symmetric over-target decay (3 Duration flights over 600 s), scheme-12 landing readings on-table (50-100, including 91-98), Distance raw = Laps, Speed raw = Time1Mins (one timekeeper); points-basis normalisation, winner 1000, half-up to exactly 2 dp on all 132 cells (stored knobs null; effective values in competition.json configProvenance).",
     "[6] Landing scheme 12 'F3B Enter Points': readings 30-90 in steps of 5 score their own value, 91-95 score 95, 96-100 score 100.",
-    "[7] Drops: unset or 99 as in the sibling fixture; four rounds flown, so no drop fires under either definition.",
+    "[7] Drops: Drop1AtRound is 6 and the rest 99; four rounds flown, so no drop fires under either definition.",
     "[8] Teams: UseTeams=true with NbrForTeamScore=3 is an app default; every CompPilots.Team is 0 (no real teams); no expected-teams.json and no team grain.",
     "[9] PII: real NZ pilot names carried (names only); contact columns empty; the master .mdb is not committed.",
-    "[10] Oracle: expected-result.json is the reconstructed ladder (ladder.py): best-per-original-round normalised sum over every task (pilot 90's make-up counts for round 1), no drop, no penalty, re-round to 2 dp, Score DESC / RawScore DESC. No GS report transcript exists for this comp."
+    "[10] Oracle: expected-result.json is built by extract/gs_report.py, a proxy of GliderScore's Overall Results report, over the persisted cells and the corrected settings (source proxy-gs-report). No real GS report is held for this comp. Best-per-original-round normalised sum over every task (pilot 90's make-up counts for round 1), no drop fires, no penalty, re-round to 2 dp, Score DESC / RawScore DESC.",
+    "Scoring settings (corrected): the earlier extraction read the Comps null bitmap one byte short, so nulls and Booleans were misread. The committed extract/Comps.json now carries the corrected row: DropScoreOption=0, Drop1AtRound=6, Drop2AtRound=99, Drop3-5AtRound=99, GroupScoreOption=1, GroupScoreDecimals=2, RoundOrTruncate=0, and the real CompDate. Drops fire from 6 rounds flown. The triage block of competition.json still holds the earlier UseTeams/UseTeamProtection/NbrForTeamScore read (kanban/backlog/nz-master-slice-triage-switches-misread.md)."
   ]
 }

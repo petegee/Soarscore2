@@ -35,7 +35,8 @@ no fixture's coverage changed, only where each cell is owned:
 
 - `source` → `oracle`: `expected-result.json: source`, classed external
   (`gs-report-transcript`, `server-persisted-progressive`) vs reconstructed
-  (`reconstructed-ladder`) by the generator's source reading.
+  (`proxy-gs-report`, the `gs_report.py` recomputation of GliderScore's Overall
+  Results report) by the generator's source reading.
 - `window` → `window`: `expected-result.json: scoredWindow` first–last plus
   `lifecycle`; snapshot scope renders "of drawn R…–R…" when the window is a
   strict subset, and `excludedRounds` moved into `exclusions` with its
@@ -55,12 +56,11 @@ no fixture's coverage changed, only where each cell is owned:
 - Prose-only, accepted openly (no machine-readable home): the parity
   standings-scope nuance on the three F5J bullets ("standings R1–R11/R1–R10")
   lives only in the bullet prose and the registry `oracleRef` parenthetical —
-  `expected-result.json` scoredWindow pins the COMPARED window (full drawn
-  scope including placeholder zeros), not the standings reach. The only
-  machine-readable scored window is the parallel-run assertion
-  (christchurch R1–R11), and it governs the parallel-run rollup, never parity
-  scope. Unify into a schema field if a consumer ever needs standings reach
-  corpus-wide.
+  `expected-result.json` scoredWindow pins the COMPARED window, which is the
+  full drawn scope including placeholder zeros for most fixtures but the scored
+  window (last round flown, later rounds in `excludedRounds`) for the three
+  F5J fixtures. The parallel-run assertion (christchurch R1–R11) governs the
+  parallel-run rollup, never parity scope.
 
 <!-- corpus-generated:begin:oracle-coverage -->
 | fixture | oracle | window | archive rows | compared cells | exclusions | drops (unit) | penalties | seed witnesses |
@@ -149,10 +149,9 @@ Witnessed:
   corpus sightings; catalogue K,I,A(2),E,H,G,J,C(1),D,F,B(1),H,G,B(2),C(1));
 - Decimal vs integral scoring — stored knobs: GroupScoreDecimals=1
   (f3j-international) against 0 in all four others; NOTE the NZ master stores
-  GroupScoreDecimals/GroupScoreOption as Jet nulls DB-wide, so the five NZ
-  fixtures record their behaviourally-derived effective grids (e.g. 1 dp
-  half-up points-normalisation) via configProvenance/knobProvenance in each
-  competition.json instead of stored values;
+  GroupScoreOption 1 and GroupScoreDecimals 1 (F3K, F5J) or 2 (F3B), read from
+  the corrected `Comps` extract (the earlier nulls came from an extraction bug),
+  so the NZ fixtures carry them as stored values in competition.json;
 - Placeholder zero rounds — ales-sample-comp (R2–R3 wholly unflown,
   Updated='False'), f3k-sample-comp (NoTaskSet rounds 6–9), f3j-international
   (phantom R1 group 5), f5j-christchurch-2019 (R12–18 wholly unflown);

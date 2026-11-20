@@ -1,7 +1,7 @@
 # Story — Re-read the team switches of the NZ master fixtures
 
 **Raised:** 2026-11-20 (found while correcting the GliderScore oracles in
-`kanban/in-progress/gliderscore-oracle-ignores-gs-drop.md`; not fixed there, per house rule 6)
+`kanban/completed/gliderscore-oracle-ignores-gs-drop.md`; not fixed there, per house rule 6)
 
 ## What
 

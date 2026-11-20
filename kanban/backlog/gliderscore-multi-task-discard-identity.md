@@ -15,11 +15,11 @@ identity for each dropped cell, so a multi-task fixture can pin and compare its 
 ## Why it matters
 
 The **Organiser** and **Pilot** (`docs/users.md`) need to see which F3B scores a
-pilot's total dropped. The F3B International as GliderScore scored it drops nothing
-(its drop thresholds are 99), but the seed drops one partial per task once more than
-five rounds are flown, so a parallel run of that comp will want to say which scores
-moved. Until then the replay harness refuses a multi-task fixture whose oracle
-declares a non-empty discard set.
+pilot's total dropped. GliderScore drops the lowest partial of each task once six rounds
+are flown (the F3B International's `Drop1AtRound` is 6; in that comp the cells it drops
+are zeros, so its totals are unchanged), and the seed does the same, so a parallel run of
+that comp will want to say which scores moved. Until then the replay harness refuses a
+multi-task fixture whose oracle declares a non-empty discard set.
 
 Worked example: pilot 12 drops round 3's Duration, round 5's Distance and round 2's
 Speed. Today the oracle can say "rounds 2, 3, 5" and nothing about which task each

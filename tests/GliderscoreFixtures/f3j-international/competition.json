@@ -3,7 +3,8 @@
     "CompNo": 1,
     "CompName": "F3J International",
     "GSCompClass": "F3J",
-    "CompDate": "2009-03-06 00:00:00"
+    "CompDate": "2009-03-06 00:00:00",
+    "CompVenue": "Milang"
   },
   "scoring": {
     "GSCompClass": "F3J",
@@ -183,5 +184,21 @@
         "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. CompPilots.Team assignments are nonetheless populated honestly: UseTeams=true with all 30 pilots assigned across 8 teams (sizes 4,3,4,4,4,3,4,4); they reach no persisted score."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": true,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 16
+    },
+    "excludedRounds": [],
+    "notes": []
   }
 }

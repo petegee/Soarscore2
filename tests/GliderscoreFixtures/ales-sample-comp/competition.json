@@ -109,5 +109,24 @@
     "CompSeriesNo": "0",
     "PrelimCompNo": -1,
     "MergedComps": ""
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full-including-unflown-placeholders",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 3
+    },
+    "excludedRounds": [],
+    "notes": [
+      "Totals behind the ranks: pilot 70 Score/RawScore 1030, pilot 48 835, pilot 13 440, remaining seven 0. Intra-tie ordering of the '=4' group is not significant (identical displayed rank; HiddenRanking within ties is implementation-defined). Percent is display-only and deliberately not recorded.",
+      "GS 02 complete-result oracle (2026-10-01): Scope: 3 drawn rounds x 10 pilots (30 rows); only R1 carries flights — R2-R3 are wholly-unflown Updated=False placeholder zeros, replayed and compared as zero cells (30 of 30 cells compared). Included-in-standings: R1-R3 (zeros contribute nothing, no drops fire, so the full-window sum IS the standings total)."
+    ]
   }
 }

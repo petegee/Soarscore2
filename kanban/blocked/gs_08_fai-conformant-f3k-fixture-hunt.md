@@ -95,8 +95,8 @@ webmine permission gate still unticked, `webmine/README.md:15`):**
    GS's own per-code Select Case — `D` is a 30 s +15 s ladder, `H` sorts and
    clamps 240/180/120/60, no working-time windows, violations `MsgBox` to
    zero, timing decimals display-only (full-Double math, no 0.1 s truncate),
-   drop config unset DB-wide (index.md "Still open": D6 proper unwitnessable
-   from this source). Plain letters exist in the GS catalogue but carry GS
+   drop config not stored in this source (index.md "Still open": D6 proper
+   unwitnessable from this source). Plain letters exist in the GS catalogue but carry GS
    semantics — the 2026-08-29 by-code diff stands: only K coincides. A
    plain-letter GS comp would therefore be a *witness* pair, never a
    near-twin — and no such comp exists in either in-tree source anyway.

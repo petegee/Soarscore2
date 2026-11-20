@@ -33,7 +33,13 @@
       "validity": {
         "minRounds": 1
       },
-      "drops": [],
+      "drops": [
+        {
+          "dimension": "ByRound",
+          "dropCount": 1,
+          "applyWhenRoundsCompletedAtLeast": 5
+        }
+      ],
       "tasks": [
         {
           "code": "K",

@@ -218,10 +218,18 @@ public static partial class ReplayVerdict
         AssertLedgerSize(who, ledger.TriagedDifferences.Count, mode);
         AssertWarningCount(who, phaseDrawnWarnings, mode);
 
-        // Exact on a ledgered pair contradicts the ledger: re-triage, never an emptied ledger.
-        report.Exact.Should().BeFalse(
-            $"{who}: the run is exact but the ledger carries {report.TriagedEntries} triaged entries — "
-            + $"the ledger no longer describes the pair; re-triage.{rendered}");
+        // A pair that declares every grain exact and carries no ledger must run exact; on any other
+        // pair an exact run contradicts the ledger: re-triage, never an emptied ledger.
+        var exactPair = ledger.TriagedDifferences.Count == 0
+            && mode.Expect.Count > 0
+            && mode.Expect.Values.All(expectation => expectation == "exact");
+
+        report.Exact.Should().Be(
+            exactPair,
+            exactPair
+                ? $"{who}: the pair declares every grain exact and holds no ledger, so the run must be exact.{rendered}"
+                : $"{who}: the run is exact but the ledger carries {report.TriagedEntries} triaged entries — "
+                    + $"the ledger no longer describes the pair; re-triage.{rendered}");
         report.TriagedSetMatches.Should().BeTrue(
             $"{who}: the differences must be exactly the triaged set; compared raw {report.RawCellsCompared}/"
             + $"{report.OracleCells} oracle cells, normalised {report.NormalisedCellsCompared}/{report.OracleCells}, "
@@ -234,7 +242,10 @@ public static partial class ReplayVerdict
         report.ProvenanceBreaks.Should().BeEmpty(
             $"{who}: the run must have run under the ledger's disclosed provenance.{rendered}");
 
-        ledger.TriagedDifferences.Should().NotBeEmpty($"{who}: a pair's ledger carries its triaged set.");
+        if (!exactPair)
+        {
+            ledger.TriagedDifferences.Should().NotBeEmpty($"{who}: a pair's ledger carries its triaged set.");
+        }
 
         // Triage kinds 1 (local variation) and 2 (seed-class authoring gap)
         // are the differences a ledger may hold; kind 3 (engine divergence)

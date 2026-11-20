@@ -3,16 +3,16 @@
     "CompNo": 33,
     "CompName": "2019 F3K NI Series 1 3 heats",
     "GSCompClass": "F3K",
-    "CompDate": null
+    "CompDate": "2019-03-30 00:00:00"
   },
   "scoring": {
     "GSCompClass": "F3K",
-    "GroupScoreOption": null,
-    "GroupScoreDecimals": null,
-    "RoundOrTruncate": null,
-    "DropScoreOption": null,
-    "Drop1AtRound": null,
-    "Drop2AtRound": null,
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 1,
+    "RoundOrTruncate": 0,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 5,
+    "Drop2AtRound": 99,
     "Drop3AtRound": 99,
     "Drop4AtRound": 99,
     "Drop5AtRound": 99,
@@ -154,5 +154,29 @@
         "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. UseTeams=true sits app-default on every row of this 168-comp master; all 14 CompPilots.Team cells hold the single unassigned value 0 (Team='0' x14), so no team assignments reach any persisted score."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full-with-one-penalty",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 15
+    },
+    "excludedRounds": [],
+    "discardUnit": "round",
+    "notes": [
+      "Per-cell ground truth re-verified in-run: all 210/210 persisted NormalisedScore values equal round-half-up(1000 x RawScore / best-in-(TaskNo,RoundNo,GroupNo,ReFlightNo), 1 dp) under BOTH exact-decimal AND GS binary64 Int(Nbr+0.5e-d) emulation; per-cell normalisation basis is the GROUP throughout (F3K).",
+      "Penalty: the single Penalty=300 row (round 5, group 2, pilot 80, raw 418, normalised 793.2) is subtracted once from that pilot's sum of round cells, as GliderScore does (f3k-sample-comp transcript: 3602 - 200 = 3402); the round cell itself stays pre-penalty and no other pilot has a deduction. GliderScore records no cause for the 300.",
+      "Round 6 is ladder D: 8 of 14 rows use the landing slot and 4 of those also the deduction slot; both columns hold real ladder rungs 6 and 7 stored as minutes-and-seconds, not landing or deduction evidence. No landing scheme exists in this comp's schema (no Dur family row; empty landingSchemes), and the pipeline never reads Landing or FlightScoreDeduction.",
+      "Round 8 group 3 holds one all-zero row for pilot 120 with Updated='False' (an unscored placeholder); it is the comp's only zero and counts as a zero cell in the rollup.",
+      "Round-winner tie census: 7 of 45 groups carry tied winners at 1000.0, yet every final Score is distinct, so no '=n' marks appear below.",
+      "GS 02 complete-result oracle: Scope: 15 drawn rounds (210 rows); included-in-standings R1-R15. All 14 entrants fly every round; no retirements."
+    ]
   }
 }

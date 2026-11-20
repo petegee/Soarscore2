@@ -183,5 +183,24 @@
         "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. CompPilots.Team assignments are nonetheless populated honestly: UseTeams=true with NbrForTeamScore=4 and all 63 pilots assigned across 14 teams (sizes 3,5,4,4,4,4,4,5,5,5,5,5,5,5); they reach no persisted score."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": true,
+    "UsePilotNumbering": false,
+    "UseClasses": true,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 14
+    },
+    "excludedRounds": [],
+    "notes": [
+      "The per-cell ground truth is strong: all 882 persisted NormalisedScore values (and all 882 RawScore values) were reproduced exactly by an independent recompute from the raw inputs and comp config (2026-08-26, WI-8 curation) before the report was applied to them; what remains unverified against GliderScore itself is only the report-level aggregation step, which no transcript covers yet.",
+      "GS 02 complete-result oracle (2026-10-01): Scope: 14 drawn and scored rounds x 63 pilots (882 rows); included-in-standings R1-R14. Pilot 29's R13/G1 make-up cell aggregates into orig-R12 (destination-aware law)."
+    ]
   }
 }

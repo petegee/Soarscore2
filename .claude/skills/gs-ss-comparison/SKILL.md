@@ -12,19 +12,21 @@ cells are shaded (yellow tiny, red material).
 
 ## How the numbers are made (no engine run)
 
-- **GS** = the fixture oracle: `expected-scores.json` cells, `expected-result.json`
-  totals and ranks.
+- **GS** = the fixture oracle: `expected-scores.json` cells, and `expected-result.json`
+  totals, dropped rounds and ranks. The oracle already applies GliderScore's own drop
+  (`extract/gs_report.py`), so the scripts read the drop from it and do not apply one to
+  the GS side.
 - **SS** = the GS cells with every raw/normalised cell in the committed ledger
   `<fixture>/parallel-run/<seed>.json` replaced by its `seed` value, cells the harness
-  adds (retired-pilot synthetic seats) included; then, for F3K, the one-round drop
-  (worst round once 6 rounds are complete) is applied to BOTH sides, because the
-  GliderScore Overall Results report for June 2020 shows GS dropping one round although
-  the stored settings suggest otherwise; totals and places recomputed.
-- **Self-checks** (the script asserts): the pre-drop GS totals equal the oracle's; where
-  a real GS report is held (`REPORT` in the script, June 2020 only) the dropped GS totals
-  equal it. Other comps are labelled UNVERIFIED on the page. The oracle's own ranks and
-  the ledger's `ranking` entries are pre-drop reconstructions and are NOT used. Cells not
-  in the ledger are equal by construction.
+  adds (retired-pilot synthetic seats) included; then, for F3K, the seed's one-round drop
+  (worst round once 6 rounds are complete) is applied to the SS side; totals and places
+  recomputed.
+- **Self-checks** (the script asserts): the oracle's pre-drop totals equal the cell sums,
+  and its totals equal cells minus penalties minus its dropped values. A fixture whose
+  oracle `source` is `gs-report-transcript` (June 2020) is VERIFIED on the page; the others
+  are labelled UNVERIFIED because their oracle is the `gs_report.py` proxy of the report.
+  The ledger's `ranking` entries are checked against the SS places. Cells not in the
+  ledger are equal by construction.
 
 Because SS is derived from the ledger, the page is only as current as the ledger:
 regenerate after any ledger or fixture change, never hand-edit the HTML.
@@ -48,17 +50,18 @@ differ by grain, and the cause in one line.
 ## Adding a family or a fixture
 
 Copy the nearest script and change only: the fixture list, the ledger filename, the
-per-fixture `NOTES` text, and whatever the seed does that GS does not (F3K: the drop;
-F3B: none that moves anything). Re-write the `NOTES` from the ledger's own
+per-fixture `NOTES` text, and whatever the seed does that GS does not (F3K: the seed's
+drop threshold; F3B: none that moves anything, since both drop only zeros). Re-write the `NOTES` from the ledger's own
 `difference` text, not from memory, and refresh counts from the script's printed
 summary. Keep the shape: assertions first, then rendering. Fixtures without a
 committed ledger for that seed cannot be compared.
 
 ## Gotchas
 
-- Add a real GS Overall Results report to `REPORT` whenever you get one; it is the only
-  ground truth for the drop. The F3B script still assumes the old no-GS-drop premise
-  and has not been re-checked.
+- When a real GS Overall Results report arrives, add it to the fixture as
+  `overall-results-transcript.csv` and rebuild the oracle (`gs-oracle-from-report` skill);
+  the page then marks the fixture VERIFIED. F3B: GS drops the lowest cell of each task once
+  six rounds are flown; in these comps the dropped cells are zeros, so totals are unchanged.
 - Ledger `ranking` cells come in three shapes (`gs`+`seed`, `gs` only, `seed` only):
   skip cells whose `seed` is null when checking places.
 - Poker/ladder rows and re-draws: take the best normalised row per original round, as

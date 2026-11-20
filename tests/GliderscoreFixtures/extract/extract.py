@@ -4,8 +4,9 @@
 Usage:
     python3 extract.py <export-file> [--out DIR] [--slug NAME]
 
-Tolerant mode for exports the pinned access_parser 0.0.6 cannot read as-is
-(the NZContests.mdb master off-by-one; opt-in, default behaviour unchanged):
+Tolerant mode for exports the pinned access_parser 0.0.6 misreads (tables that
+had columns deleted get a short null bitmap, the NZContests.mdb master case;
+opt-in, default behaviour unchanged):
 
     python3 extract.py <export-file> --tolerant \
         [--recovered-texts PATH] [--out DIR] [--slug NAME]
@@ -31,37 +32,20 @@ from access_parser import utils as apu
 # Opt-in tolerant parsing (default OFF: without --tolerant nothing below runs
 # and behaviour is byte-identical to the plain pinned-library extraction).
 #
-# Crash fingerprint this tolerates (NZContests.mdb, access_parser 0.0.6):
-#   Table `Comps`, every row, inside access_parser/access_parser.py
-#   `_parse_fixed_length_data`: the bounds check at line 315
-#   (`if column.column_id > len(null_table)`) lets column_id ==
-#   len(null_table) through to `null_table[column.column_id]` at line 320,
-#   which raises IndexError on the first column past the null-bitmap
-#   (here Comps.IsPublic, id 40 against a 40-slot bitmap; UseRegistration 41
-#   and UseRegistrationIdx 42 fall into the adjacent `>` warning branch and
-#   degrade instead of raising). The narrow fix wraps ONLY this method: the
-#   out-of-range read is resolved exactly the way upstream resolves its own
-#   warning branch — read what is readable (fixed-offset bytes; booleans
-#   carry their value in the bitmap and degrade to None) and keep going,
-#   recording each degraded table.column. No other table or column parses
-#   differently: everything in range delegates to the pristine function, so
-#   returned Python types are exactly the library's own.
+# Each record's own field count sizes its null bitmap (access_parser 0.0.6 uses
+# the live column count, one byte short on tables with deleted columns). The
+# replacement _parse_row is identical on a clean export.
 #
-# Note the library additionally SILENTLY DROPS Comps' 12 variable-length Text
-# columns on this database (independent of the crash above). They are not
-# restorable from within access_parser; when --recovered-texts points at the
-# byte-validated recovery JSON they are ingested into the Comps payload and a
-# field-provenance sibling file is emitted.
+# The library additionally drops Comps' 12 variable-length Text columns on the
+# NZ master. They are not restorable from within access_parser; when
+# --recovered-texts points at the byte-validated recovery JSON they are
+# ingested into the Comps payload and a field-provenance sibling file is
+# emitted.
 # ---------------------------------------------------------------------------
 
 RECOVERED_TARGET_TABLE = "Comps"
 
-TOLERANT_STATE = {
-    "enabled": False,
-    "table": None,          # table currently being parsed by the wrapper
-    "hits": {},             # {(table, column): {"rows": int, "column_id": int}}
-    "reported": set(),      # hit keys already loudly warned about
-}
+TOLERANT_STATE = {"enabled": False}
 
 
 def warn(message):
@@ -69,93 +53,43 @@ def warn(message):
 
 
 def _install_tolerant_parser_patch():
-    """Monkeypatch AccessTable._parse_fixed_length_data, and only that."""
+    """Monkeypatch AccessTable._parse_row, and only that."""
     import logging
+    import struct
 
     import access_parser.access_parser as ap
 
-    # Mirror the proven analysis-machinery setup: with the off-by-one active,
-    # upstream logs one warning per out-of-range read (2 per Comps row here);
-    # degrade notices for humans are emitted once per affected table.column
-    # below instead. Tolerant-mode-only; plain runs keep library defaults.
     logging.getLogger("access_parser").setLevel(logging.ERROR)
 
-    state = TOLERANT_STATE
-    original_fixed = ap.AccessTable._parse_fixed_length_data
-    original_parse_table = ap.AccessParser.parse_table
+    def parse_row_with_record_field_count(self, record):
+        original_record = record
+        reverse_record = record[::-1]
+        field_count = struct.unpack_from("h" if self.version > 3 else "b", record)[0]
+        library_null_len = (self.table_header.column_count + 7) // 8
+        null_table_len = (max(field_count, self.table_header.column_count) + 7) // 8
+        if not null_table_len or null_table_len >= len(original_record):
+            ap.LOGGER.error(f"Failed to parse null table column count {self.table_header.column_count}")
+            return
+        bitmap = record[-null_table_len:]
+        null_table = [((bitmap[i // 8]) & (1 << (i % 8))) != 0 for i in range(len(bitmap) * 8)]
+        record = record[2:] if self.version > 3 else record[1:]
 
-    def parse_table_with_context(self, table_name):
-        previous = state["table"]
-        state["table"] = table_name
-        try:
-            return original_parse_table(self, table_name)
-        finally:
-            state["table"] = previous
-
-    def tolerant_fixed_length_data(self, original_record, column, null_table):
-        try:
-            return original_fixed(self, original_record, column, null_table)
-        except IndexError:
-            # The lone IndexError site in the wrapped body is the
-            # `null_table[column.column_id]` read past the bitmap end
-            # (access_parser.py line ~320, off-by-one `>` at line ~315).
-            # Mirror upstream's own out-of-range branch gracefully: booleans
-            # encode their value in the bitmap and have nothing left to read
-            # (degrade to None); for everything else read the fixed-offset
-            # bytes verbatim, i.e. read what is readable.
-            name = column.col_name_str
-            hit = state["hits"].setdefault(
-                (state["table"], name),
-                {"rows": 0, "column_id": column.column_id},
-            )
-            hit["rows"] += 1
-            if column.type == apu.TYPE_BOOLEAN:
-                self.parsed_table[name].append(None)
+        variable_columns = {}
+        for index, column in self.columns.items():
+            if not column.column_flags.fixed_length:
+                variable_columns[index] = column
+                continue
+            self._parse_fixed_length_data(record, column, null_table)
+        if variable_columns:
+            variable_columns = dict(sorted(variable_columns.items()))
+            metadata = self._parse_dynamic_length_records_metadata(reverse_record, original_record, library_null_len)
+            if not metadata:
                 return
-            record = original_record[column.fixed_offset:]
-            self.parsed_table[name].append(
-                ap.parse_type(
-                    column.type,
-                    record,
-                    version=self.version,
-                    props=column.extra_props or None,
-                )
-            )
+            if metadata.variable_length_field_offsets:
+                self._parse_dynamic_length_data(original_record, metadata, variable_columns, null_table)
 
-    ap.AccessTable._parse_fixed_length_data = tolerant_fixed_length_data
-    ap.AccessParser.parse_table = parse_table_with_context
-    state["enabled"] = True
-
-
-def report_degraded_hits(table_name):
-    """Loudly warn (once per affected table.column) about degraded reads."""
-    state = TOLERANT_STATE
-    for (hit_table, column), info in sorted(state["hits"].items()):
-        if hit_table != table_name or (hit_table, column) in state["reported"]:
-            continue
-        state["reported"].add((hit_table, column))
-        warn(
-            f"degraded-column: {hit_table}.{column} (Jet column id "
-            f"{info['column_id']} lies past the null-bitmap; read via the "
-            f"opt-in tolerant bounds workaround on {info['rows']} row(s); "
-            f"its stored value/bit is not backed by the null-bitmap)"
-        )
-
-
-def summarize_tolerant_run():
-    state = TOLERANT_STATE
-    if not state["enabled"]:
-        return
-    if not state["hits"]:
-        print("tolerant: no column needed the null-bitmap bounds workaround")
-        return
-    total = sum(info["rows"] for info in state["hits"].values())
-    print(
-        f"tolerant: {len(state['hits'])} degraded column(s) "
-        f"(null-bitmap bounds workaround), {total} degraded read(s) total:"
-    )
-    for (hit_table, column), info in sorted(state["hits"].items()):
-        print(f"  {hit_table}.{column}: {info['rows']} row(s)")
+    ap.AccessTable._parse_row = parse_row_with_record_field_count
+    TOLERANT_STATE["enabled"] = True
 
 
 def load_recovered_texts(path):
@@ -462,9 +396,9 @@ def main(argv=None):
         "--tolerant",
         action="store_true",
         help=(
-            "opt-in: tolerate the access_parser 0.0.6 null-bitmap off-by-one "
-            "(IndexError in AccessTable._parse_fixed_length_data) by reading "
-            "past-boundary columns gracefully and warning; default OFF"
+            "opt-in: size each record's null bitmap from the record's own field "
+            "count (access_parser 0.0.6 uses the live column count, which misreads "
+            "nulls and Booleans on tables with deleted columns); default OFF"
         ),
     )
     parser.add_argument(
@@ -501,8 +435,6 @@ def main(argv=None):
     for table_name in tables:
         payload = extract_table(db, table_name, recovery=recovery)
         total_rows += len(payload["rows"])
-        if args.tolerant:
-            report_degraded_hits(table_name)
         target = out_dir / f"{table_name}.json"
         text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         target.write_text(text, encoding="utf-8")
@@ -516,7 +448,6 @@ def main(argv=None):
             provenance_target.write_text(provenance_text, encoding="utf-8")
             print(f"{provenance_target}: provenance for recovered text columns")
 
-    summarize_tolerant_run()
     if merged_provenance is not None:
         column_names = list(merged_provenance["columns"])
         print(

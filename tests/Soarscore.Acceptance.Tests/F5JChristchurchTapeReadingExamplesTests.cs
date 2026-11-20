@@ -5,8 +5,7 @@
 //
 // These are integration examples, not a mapping table: no GS scheme is
 // re-transcribed into harness code. The scheme-11 award expectations below are
-// the story's own verified decision-2 table (GS scheme 11 is 5.5.11.12 h
-// pre-composed on the NZ F3J-side tape — verified row for row by the parent's
+// the verified table (GS scheme 11 is 5.5.11.12 h pre-composed on the NZ F3J-side tape — verified row for row by the parent's
 // TapeCompositionTests.F3J_side_tape_reproduces_F5J_enter_landing_row_for_row),
 // asserted here per recorded mark through the real pipeline: declare the tape,
 // submit the reading verbatim, read the composed award off the group view.
@@ -50,10 +49,9 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
     private const string Instrument = "nz-f3j-side";
 
     /// <summary>
-    /// The story's decision-2 table: GS scheme 11 IS 5.5.11.12 h composed on
-    /// the NZ F3J-side tape, so each recorded reading's composed award is this
-    /// cell. Cited, not transcribed from ladder.py into harness code — these
-    /// are the verification targets the parent's composition must hit.
+    /// GS scheme 11 is 5.5.11.12 h composed on the NZ F3J-side tape, so each
+    /// recorded reading's composed award is this cell. Stated here, not read
+    /// from the fixture: these are the targets the composition must hit.
     /// </summary>
     private static readonly IReadOnlyDictionary<decimal, decimal> Scheme11AwardByReading =
         new Dictionary<decimal, decimal>

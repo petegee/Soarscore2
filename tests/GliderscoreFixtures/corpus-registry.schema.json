@@ -155,7 +155,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Evidence pointers (ladder.py, transcript csv, ledger, story file). References only."
+            "description": "Evidence pointers (gs_report.py, transcript csv, ledger, story file). References only."
           },
           "replay": {
             "type": "object",

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """One-off: GS vs SS (85e F3K seed) comparison tables for the three F3K fixtures.
 
-GS = the fixture oracle (persisted GliderScore cells). SS = the same cells with every
-differing raw/normalised cell replaced by the seed value from the committed parallel-run
-ledger; the seed's one drop (worst round, once 6 rounds are complete) is applied, totals
-are recomputed and places are checked against the ledger's ranking entries.
+GS = the fixture oracle: persisted GliderScore cells, and the totals, dropped rounds and
+places in expected-result.json (the oracle already applies GliderScore's own drop). SS =
+the same cells with every differing raw/normalised cell replaced by the seed value from
+the committed parallel-run ledger; the seed's one drop (worst round, once 6 rounds are
+complete) is applied, totals are recomputed and places are checked against the ledger's
+ranking entries.
 """
 import json, html, sys
 from decimal import Decimal, ROUND_HALF_UP
@@ -13,11 +15,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4] / "tests" / "GliderscoreFixtures"
 OUT = Path(sys.argv[1])  # usage: compare_f3k.py <output.html>
 SEED = "85e-nz-f3k-gliderscore.json"
-# GliderScore Overall Results report, June 2020 (Score column), the only transcript held.
-REPORT = {"f3k-june-2020": {"WURTS": 11962.9, "WILLIAMS": 11947.6, "BOTHERWAY": 11663.9, "MOLONEY": 10704.2,
-                            "HISCOCK": 10289.3, "CAMPBELL": 10126.9, "DRABBLE": 9258.7, "KLEYNHANS": 9255.3,
-                            "WARNER": 8795.2, "RHODES": 7801.0, "HALL": 7629.3, "KING": 5580.9,
-                            "JAMES": 5347.4, "WHITCHER": 5263.1}}
 FX = [("f3k-june-2020", "June 2020 (comp 54)"),
       ("f3k-southern-fling", "Southern Fling"),
       ("f3k-ni-series-1-2019", "NI Series 1 2019 (comp 33)")]
@@ -107,23 +104,24 @@ def build(fx):
             tot[p] = max(s - pen[p], Decimal(0))
         return pre, tot, dropped
 
-    # GS applies the same one-round drop (evidence: the GliderScore Overall Results
-    # report for June 2020; the committed oracle is a pre-drop reconstruction).
+    # GS side: totals, dropped rounds and places come from the oracle. Check that the
+    # persisted cells, the penalties and the oracle's drops add up to the oracle's totals.
     opre, otot, _ = totals(gb, False)
-    assert all(q2(otot[t["pilotNo"]]) == q2(t["total"]) for t in res["totals"]), fx + ": pre-drop total mismatch"
-    gpre, gtot, gdrop = totals(gb, True)
+    assert all(q2(opre[t["pilotNo"]]) == q2(t["total"]) for t in res["preDropTotals"]), fx + ": pre-drop total mismatch"
+    gpre = {t["pilotNo"]: D(t["total"]) for t in res["preDropTotals"]}
+    gtot = {t["pilotNo"]: D(t["total"]) for t in res["totals"]}
+    gdrop = {d["pilotNo"]: (d["droppedRounds"][0] if d["droppedRounds"] else None) for d in res["discards"]}
+    for t in res["totals"]:
+        p = t["pilotNo"]
+        dropped = sum((D(v) for v in next(d for d in res["discards"] if d["pilotNo"] == p)["droppedValues"]), Decimal(0))
+        assert q2(max(gpre[p] - pen[p], Decimal(0)) - dropped) == q2(gtot[p]), (fx, p, "oracle total != cells - penalty - drops")
+    grank = {r["pilotNo"]: r["rank"] for r in res["ranks"]}
     spre, stot, sdrop = totals(sb, True)
-    grank = ranks_of(gtot, gpre, members)
     srank = ranks_of(stot, spre, members)
-    ref = REPORT.get(fx)
-    if ref:
-        by_last = {n.split()[-1].upper(): p for p, n in names.items()}
-        for last, v in ref.items():
-            p = by_last.get(last)
-            assert p is not None and fmt(gtot[p], 1) == fmt(v, 1), (fx, last, p and gtot[p], v)
+    verified = res["source"] == "gs-report-transcript"
     return dict(fx=fx, names=names, members=members, rounds=rounds, sched=sched, gb=gb, sb=sb,
                 gpre=gpre, spre=spre, gtot=gtot, stot=stot, pen=pen, grank=grank, srank=srank,
-                sdrop=sdrop, gdrop=gdrop, verified=bool(ref))
+                sdrop=sdrop, gdrop=gdrop, verified=verified)
 
 
 def fmt(v, dp=2):
@@ -224,9 +222,9 @@ function mode(c,m){var p=document.getElementById('c'+c);p.querySelectorAll('.vie
 """
 
 NOTES = {
-    "f3k-june-2020": "VERIFIED against the GliderScore Overall Results report: GS totals (after its one-round drop) match the report for all 14 pilots. 14 pilots, 13 rounds × 3 groups; round 7 is poker E(1). Round 7 draws 4/3/4/4 under the seed (four group-minimum warnings; the seed's minimum is a SHOULD). Raw: three GS binary64 artefacts (no visible difference) and three fractional poker cells (the seed truncates the target to the whole second: 585.5→585, 577.5→577, 567.6→567), which cascade into five round 7 normalised cells. Both sides drop the same round per pilot, so totals differ only by that cascade (at most 0.8) and no place moves.",
-    "f3k-southern-fling": "UNVERIFIED GS side: assumes GS drops one round as the June 2020 report shows (no report held for this comp). 15 pilots, 15 rounds × 3 groups; round 4 is five-flight poker E, round 9 is ladder D. Raw and normalised match GS on every cell. The only differences are pilot 89's seven retired seats (rounds 9-15): the harness replays them as flight-less seats scoring 0, GS holds no cell (–). No place changes.",
-    "f3k-ni-series-1-2019": "UNVERIFIED GS side: assumes GS drops one round as the June 2020 report shows (no report held for this comp). 14 pilots, 15 rounds × 3 groups; rounds 5 and 14 are poker E, round 6 is ladder D. Pilot 80 carries the −300 penalty in round 5 (the cause is inferred from the amount, not recorded by GS) and loses exactly 300 on both sides. Raw and normalised cells all match, so totals and places match.",
+    "f3k-june-2020": "VERIFIED: the oracle is the GliderScore Overall Results report (all 15 rows, DUMMY included; GS totals are after its one-round drop). 15 pilots, 13 rounds × 3 groups; round 7 is poker E(1). Round 7 draws 4/3/4/4 under the seed (four group-minimum warnings; the seed's minimum is a SHOULD). Raw: three GS binary64 artefacts (no visible difference) and three fractional poker cells (the seed truncates the target to the whole second: 585.5→585, 577.5→577, 567.6→567), which cascade into five round 7 normalised cells. Both sides drop the same round per pilot, so totals differ only by that cascade (at most 0.8) and no place moves.",
+    "f3k-southern-fling": "UNVERIFIED GS side: the oracle is the gs_report.py proxy of the GliderScore report (no real report held for this comp). 15 pilots, 15 rounds × 3 groups; round 4 is five-flight poker E, round 9 is ladder D. Raw and normalised match GS on every cell. The only differences are pilot 89's seven retired seats (rounds 9-15): the harness replays them as flight-less seats scoring 0, GS holds no cell (–). No place changes.",
+    "f3k-ni-series-1-2019": "UNVERIFIED GS side: the oracle is the gs_report.py proxy of the GliderScore report (no real report held for this comp). 14 pilots, 15 rounds × 3 groups; rounds 5 and 14 are poker E, round 6 is ladder D. Pilot 80 carries the −300 penalty in round 5 (the cause is inferred from the amount, not recorded by GS) and loses exactly 300 on both sides. Raw and normalised cells all match, so totals and places match.",
 }
 
 
@@ -234,7 +232,7 @@ def main():
     data = [build(fx) for fx, _ in FX]
     parts = [f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>F3K GS vs SS</title><style>{CSS}</style></head><body>",
              "<h1>F3K parallel run: GliderScore (GS) vs Soarscore (SS)</h1>",
-             '<p class="sub">GS is the committed oracle (GliderScore\'s own stored cells). SS is the same data scored under the F3K seed <code>85e-nz-f3k-gliderscore</code>: every differing cell is the seed value recorded in the parallel-run ledger, both sides drop each pilot\'s worst round (once 6 rounds are complete) and totals and places are recomputed. The committed oracle holds pre-drop totals only; the dropped GS totals are checked against the GliderScore Overall Results report where one is held (June 2020 only). Cells not in the ledger are equal by construction.</p>',
+             '<p class="sub">GS is the committed oracle (GliderScore\'s own stored cells). SS is the same data scored under the F3K seed <code>85e-nz-f3k-gliderscore</code>: every differing cell is the seed value recorded in the parallel-run ledger, GS drops come from the oracle, SS drops each pilot\'s worst round (once 6 rounds are complete), and SS totals and places are recomputed. GS totals, dropped rounds and places are read from the oracle: a real GliderScore report for June 2020, the gs_report.py proxy of one for the others. Cells not in the ledger are equal by construction.</p>',
              '<p class="legend"><span>equal</span><span class="tiny">tiny difference</span><span class="big">material difference</span></p>',
              '<div class="tabs">' + "".join(f'<button class="{"on" if i == 0 else ""}" onclick="pick({i})">{html.escape(t)}</button>' for i, (_, t) in enumerate(FX)) + "</div>"]
     for i, d in enumerate(data):

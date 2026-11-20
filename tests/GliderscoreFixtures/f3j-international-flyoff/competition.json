@@ -3,7 +3,8 @@
     "CompNo": 2,
     "CompName": "F3J International Flyoff",
     "GSCompClass": "DurGeneral",
-    "CompDate": "2009-03-08 00:00:00"
+    "CompDate": "2009-03-08 00:00:00",
+    "CompVenue": "Milang"
   },
   "scoring": {
     "GSCompClass": "DurGeneral",
@@ -180,5 +181,21 @@
         "evidence": "The export's CompSeries table has zero rows, so this comp's CompSeriesNo='2' link references nothing and no series data can alter any individual score."
       }
     }
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 4
+    },
+    "excludedRounds": [],
+    "notes": []
   }
 }

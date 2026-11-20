@@ -3,7 +3,7 @@
   "keyFormat": "teamNumber",
   "notes": [
     "Reconstructed with GetTeamScores (Rpt_Results_TeamResults_MOD.vb:303-468) and Resolve_Team_Rank_If_Same_Scores (Reports_MOD.vb:157-244) semantics: each team's three best individual Scores (NbrForTeamScore 3) summed, teams sorted TeamScore DESC, sum of the counted pilots' individual ranks ASC, best counted placing ASC; '=n' only when those three keys tie.",
-    "Individual inputs are this fixture's reconstructed ladder totals (expected-result.json, rounds 1-8, undropped, GS persisted cells verbatim); no GS Team Results transcript exists for this comp, so the ladder is reconstructed, not transcribed. Team from entries.json CompPilots: six teams (1, 2, 3, 6, 7, 8), 23 pilots, no OmitFromTeamScore.",
+    "Individual inputs are this fixture's proxy-gs-report totals (expected-result.json, rounds 1-8, GS persisted cells verbatim; GS's per-task drops remove only zeros here); no GS Team Results transcript exists for this comp, so the ladder is reconstructed, not transcribed. Team from entries.json CompPilots: six teams (1, 2, 3, 6, 7, 8), 23 pilots, no OmitFromTeamScore.",
     "No tie fired: all six team scores are distinct, so ranks display 1-6 with no '=n'. At each team's cut the third and fourth individual scores differ, so GS's row-order tie branch is never exercised.",
     "The team ladder is compared only in the parallel run (the teams grain, triaged): in parity the persisted stale cells ripple into team totals and a team-grain mismatch cannot be ledgered, so parity claims no team grain."
   ],

@@ -1,7 +1,7 @@
 # Story — Keep a motor-restart zero out of the F5J drop-worst
 
 **Raised:** 2026-11-20 (found while correcting the GliderScore oracles in
-`kanban/in-progress/gliderscore-oracle-ignores-gs-drop.md`; not fixed there, per house rule 6)
+`kanban/completed/gliderscore-oracle-ignores-gs-drop.md`; not fixed there, per house rule 6)
 
 ## What
 
@@ -119,7 +119,7 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
 
 - Whether a restart row recorded as a `ZeroFlight` infraction (flown, zero) scores the same
   as today's flight-less placeholder everywhere except the drop. GliderScore ignores
-  placeholder rounds in its drop (see `kanban/in-progress/gliderscore-oracle-ignores-gs-drop.md`),
+  placeholder rounds in its drop (see `kanban/completed/gliderscore-oracle-ignores-gs-drop.md`),
   so WI-4 must not change which rounds count as flown for other pilots.
 - `5.5.11.7 g` zeroes a propeller still turning after the 30 s motor run; the harness maps
   GliderScore's restart flag to that infraction. State this as a provenance note in the

@@ -54,8 +54,9 @@ the discharging story and git history are the record.
   `configProvenance` blocks ({stored, effective, basis} per knob); the other
   three (`f3k-southern-fling`, `f5j-nz-south-island`, `f3k-june-2020`) record
   their behaviourally-derived effective-grid reasoning in provenance notes only
-  (GroupScoreOption / GroupScoreDecimals / RoundOrTruncate are Jet-null DB-wide
-  on the NZ master, so stored config cannot prove scoring-time behaviour).
+  (the stored GroupScoreOption / GroupScoreDecimals / RoundOrTruncate now read
+  correctly from the corrected `Comps` extract, so the effective grid equals the
+  stored one and the provenance notes only record how that was checked).
   Unify to the structured shape if any consumer ever needs machine-readable
   effective knobs corpus-wide.
 - [ ] Per-round F5K NLH parameter bindings — `ReplayDriver` binds parameters
@@ -247,3 +248,5 @@ the discharging story and git history are the record.
 - [ ] The adoption-check list in `docs/high-level-architecture.md` omits checks 23, 24 and 26 although it claims to be the complete inventory. Add a line for each, with the owner's approval of the wording.
 - [ ] CorsPreflightSmokeTests fail intermittently in the full SQLite BDD run. A different test fails each run (for example A_simple_get_from_a_configured_origin_carries_the_allow_origin_header, The_SOARSCORE_CORS_ORIGINS_alias_is_honoured_comma_separated, or "Soarscore:Auth:Mock:SigningKey is missing"); they pass alone. Suspect shared env or config state between tests.
 - [ ] No test shows what a tied final looks like for a class with a TieBreakFlyoff directive and no Flyoff phase (85e). It matters when the pairing story replays a real F3K competition.
+- [ ] `gs_report.py` leaves parts of GliderScore's Overall Results code unported. The F3J/F5J fly-off tie resolution (`Resolve_FlyOff_Rank_If_Same_Scores`), the F3Q drop thresholds 6 to 10 (ported, never run on a fixture) and the report's per-install column switches (Country, Club, Percent and Raw Score are assumed on, as every held report shows) have no corpus comp to check them against. Add a fixture or a real report for each before relying on it.
+- [ ] The null-bitmap fix lives only in `extract.py --tolerant`. The default (plain) mode still misreads nulls and Booleans on a table with deleted columns, and nothing stops a new extraction from forgetting the flag. Make `--tolerant` the default once no committed extract depends on the plain output.

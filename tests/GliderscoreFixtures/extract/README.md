@@ -27,9 +27,9 @@ python3 extract.py <export-file> --tolerant [--recovered-texts PATH] \
   extension).
 - `--out` — output root directory, default: current directory.
 - `--slug` — fixture slug, default: input filename stem.
-- `--tolerant` — opt-in toleration of the access_parser 0.0.6 null-bitmap
-  off-by-one (see *NZ master caveat* below); without it the tool's behaviour
-  is unchanged from the plain pinned-library run, byte for byte.
+- `--tolerant` — opt-in correction of the access_parser 0.0.6 null-bitmap size (see
+  *NZ master caveat* below); without it the tool's behaviour is unchanged from the plain
+  pinned-library run, byte for byte. Use it for every comp whose settings matter.
 - `--recovered-texts PATH` — requires `--tolerant`; ingests a
   `comps-var-columns.json`-style recovery evidence file into the `Comps`
   table and emits `comps-field-provenance.json` beside it (see below).
@@ -49,14 +49,17 @@ the file is gitignored and must never be committed — slice, don't ship). That
 master trips two defects in the pinned access_parser 0.0.6, and both PRE
 staging agents (2026-08-27) verified every other table parses clean:
 
-1. **Crash fingerprint.** Table `Comps`, every row: inside
-   `access_parser.py::_parse_fixed_length_data` the bounds check at line 315
-   (`if column.column_id > len(null_table)`) lets `column_id ==
-   len(null_table)` through to `null_table[column.column_id]` at line 320,
-   which raises `IndexError`. The master's wider Comps schema puts column ids
-   up to 42 against a 40-slot null bitmap, so `IsPublic` (id 40) raises on
-   every row while `UseRegistration` (41) / `UseRegistrationIdx` (42) take the
-   adjacent `>` warning branch and degrade instead.
+1. **Short null bitmap.** The library sizes each record's null bitmap from the table
+   header's live column count. A record carries its own field count, which also counts
+   deleted columns; the master's `Comps` has 40 live columns and 43 stored fields, so the
+   bitmap is one byte short. Every null flag and every Boolean (both live in the bitmap)
+   is then read from the wrong bit, and `IsPublic` (id 40) raises `IndexError` on every
+   row. Stored values still come from the right fixed-length bytes, so the damage shows as
+   nulls where a value exists and flipped Booleans: June 2020's `Drop1AtRound` read null
+   when it is 12, and `UseTeams` read true when it is false. The extracts committed before
+   the fix carry that misread (the eight NZ master slices' `extract/Comps.json` were
+   re-cut with the fix; their `competition.json` triage block still holds the old
+   `UseTeams` read — see `kanban/backlog/nz-master-slice-triage-switches-misread.md`).
 2. **Silent drop of the 12 variable-length Text columns** of `Comps`
    (independent of the crash — this happens even with the bounds bug worked
    around): `CompName, CompVenue, CompSeriesNo, BadgeSpecs, MergedComps,
@@ -64,14 +67,12 @@ staging agents (2026-08-27) verified every other table parses clean:
    WasLastUploadPublic, F3QDrop6to10`. They are not restorable from within
    access_parser.
 
-`--tolerant` addresses only defect 1, surgically: it wraps
-`AccessTable._parse_fixed_length_data` such that an out-of-range read resolves
-exactly the way upstream resolves its own out-of-range branch — read what is
-readable (fixed-offset bytes; booleans encode their value in the bitmap and
-degrade to `None`). Every in-range cell still goes through the pristine
-library function untouched, so values keep the exact Python types the library
-returns. Each affected `table.column` is loudly warned once, and a summary
-line (table, degraded column count, row count) prints after the run.
+`--tolerant` addresses only defect 1, surgically: it replaces `AccessTable._parse_row`
+with a copy that sizes the bitmap from the record's own field count. Variable-length
+column handling keeps the library's own bitmap length, so which columns the library
+returns does not change. Where the field count equals the live column count (a clean
+export, such as `sources/ales-sample-comp.mdb` and `sources/gliderscore-example-comps.mdb`)
+the output is identical to the plain run.
 
 Defect 2 is addressed by ingesting pre-recovered cells rather than by porting
 any cracking code: `--recovered-texts` points at

@@ -3,34 +3,34 @@
     "CompNo": 45,
     "CompName": "2019 F5J Christchurch",
     "GSCompClass": "F5J",
-    "CompDate": "",
+    "CompDate": "2019-12-07 00:00:00",
     "CompVenue": "Lincoln"
   },
   "scoring": {
     "GSCompClass": "F5J",
-    "GroupScoreOption": null,
-    "GroupScoreDecimals": null,
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 1,
     "RoundOrTruncate": 0,
-    "DropScoreOption": null,
-    "Drop1AtRound": null,
-    "Drop2AtRound": null,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 5,
+    "Drop2AtRound": 99,
     "Drop3AtRound": 99,
     "Drop4AtRound": 99,
     "Drop5AtRound": 99,
     "F3QDrop6to10": "99,99,99,99,99"
   },
   "configProvenance": {
-    "note": "Stored-vs-effective record for the Handoff §1 scoring-knob whitelist. The master's Comps row leaves several knobs EMPTY (Jet null recorded faithfully as null above; DB-wide unset on all 168 rows), so stored config cannot prove scoring-time behaviour. Where a definite value matters downstream (the rounding grid, the normalisation basis), the arithmetic-verified effective value is given here next to the verbatim stored state. The full row exactly as extracted (including its mixed ''/null conventions) sits in compsRowVerbatim.",
+    "note": "Stored-vs-effective record for the scoring knobs. The corrected Comps row (extract/Comps.json) stores every knob below, and the arithmetic evidence in each basis agrees with the stored value; the earlier null reading was an extraction artefact (a null bitmap read one byte short).",
     "knobs": {
       "GroupScoreOption": {
-        "stored": null,
+        "stored": 1,
         "effective": 1,
-        "basis": "reconstructed from arithmetic: every one of the 33 scored round-groups normalises on RawScore points-basis (winner maps to exactly 1000.0 even where the winner holds landing points - 32 of 33 groups - which rules out the option-2 landing-after-time mechanism); corroborated by GS guarded-reload DBNull fallback option->1 (GlobalFunctions_MOD.vb:1564-1580)"
+        "basis": "agrees with the arithmetic: every one of the 33 scored round-groups normalises on RawScore points-basis (winner maps to exactly 1000.0 even where the winner holds landing points - 32 of 33 groups - which rules out the option-2 landing-after-time mechanism); corroborated by GS guarded-reload DBNull fallback option->1 (GlobalFunctions_MOD.vb:1564-1580)"
       },
       "GroupScoreDecimals": {
-        "stored": null,
+        "stored": 1,
         "effective": 1,
-        "basis": "reconstructed from arithmetic: all 162 positive NormalisedScore values match half-up rounding of 1000*Raw/group-max to exactly 1 dp and none match truncation or any other grid; persisted at 1 dp despite Decs being unset; corroborated by the new-comp factory default GroupScoreDecimals=1 (CompNew.vb:692-693)"
+        "basis": "agrees with the arithmetic: all 162 positive NormalisedScore values match half-up rounding of 1000*Raw/group-max to exactly 1 dp and none match truncation or any other grid; persisted at 1 dp despite Decs being unset; corroborated by the new-comp factory default GroupScoreDecimals=1 (CompNew.vb:692-693)"
       },
       "RoundOrTruncate": {
         "stored": 0,
@@ -38,17 +38,17 @@
         "basis": "stored present (0 = rounded); consistent with the none-match-truncation finding"
       },
       "DropScoreOption": {
-        "stored": null,
+        "stored": 0,
         "effective": 0,
-        "basis": "stored empty reads as 0 (drop worst task scores); moot while thresholds never activate"
+        "basis": "stored 0 (drop worst task scores)"
       },
       "Drop1AtRound": {
-        "stored": null,
-        "basis": "unset; story notes drop config unset DB-wide => NO drops fire anywhere in this corpus batch"
+        "stored": 5,
+        "basis": "stored 5; fires from 5 rounds flown"
       },
       "Drop2AtRound": {
-        "stored": null,
-        "basis": "unset"
+        "stored": 99,
+        "basis": "stored 99"
       },
       "Drop3AtRound": {
         "stored": 99,
@@ -60,7 +60,7 @@
       },
       "Drop5AtRound": {
         "stored": 99,
-        "basis": "99 = never"
+        "basis": "stored 99"
       },
       "F3QDrop6to10": {
         "stored": "99,99,99,99,99",
@@ -71,7 +71,7 @@
         "basis": "recovered var-text; corroborated by comp name and F5J-shaped Dur config (durRefHeight/motor-restart field)"
       }
     },
-    "effective-drop-conclusion": "With Drop1/Drop2 unset and Drop3-5 = 99 (= never), no drop-worst can activate within rounds 1-11; recorded explicitly rather than assumed from UI defaults."
+    "effective-drop-conclusion": "Drop1AtRound=5 fires from five rounds flown, so one drop applies across rounds 1-11; Drop2-5AtRound=99 never fire."
   },
   "familyRows": {
     "Dur": {
@@ -212,48 +212,77 @@
     }
   },
   "compsRowVerbatim": {
-    "conventionsNote": "Verbatim extraction of the single Comps row (40 columns) with its inherent convention mix: Jet-nulls in fixed-length columns appear as \"\" (machinery encodings retained by the degraded assembly); UseRegistration carries JSON null because it was read through the patched path; the 12 variable-length Text columns are recovered (byte-validated) values, not parser output. 'NotRecorded' in WasLastUploadPublic is the literal stored text. See extract/comps-field-provenance.json for per-column recovery method.",
+    "conventionsNote": "The single Comps row as extract/Comps.json holds it, read with the corrected null bitmap; the 12 variable-length Text columns are recovered (byte-validated) values, not parser output. 'NotRecorded' in WasLastUploadPublic is the literal stored text. See extract/comps-field-provenance.json for per-column recovery method.",
     "row": {
       "CompNo": 45,
       "CompName": "2019 F5J Christchurch",
-      "CompDate": "",
+      "CompDate": "2019-12-07 00:00:00",
       "CompVenue": "Lincoln",
-      "Drop1AtRound": "",
-      "Drop2AtRound": "",
+      "Drop1AtRound": 5,
+      "Drop2AtRound": 99,
       "Drop3AtRound": 99,
       "Drop4AtRound": 99,
       "Drop5AtRound": 99,
-      "UseTeams": true,
-      "UseTeamProtection": true,
+      "UseTeams": false,
+      "UseTeamProtection": false,
       "UseClasses": false,
-      "UseModels": true,
-      "UsePilotNumbering": true,
+      "UseModels": false,
+      "UsePilotNumbering": false,
       "Enforce20KHz": true,
-      "GroupScoreDecimals": "",
-      "ScoresLocked": false,
+      "GroupScoreDecimals": 1,
+      "ScoresLocked": true,
       "NbrForTeamScore": 2,
       "CompSeriesNo": "0",
-      "printCountry": true,
+      "printCountry": false,
       "RoundOrTruncate": 0,
-      "GroupScoreOption": "",
+      "GroupScoreOption": 1,
       "printRegistration": 0,
-      "UseRoles": true,
+      "UseRoles": false,
       "BadgeSpecs": "",
-      "DropScoreOption": "",
+      "DropScoreOption": 0,
       "MergedComps": "",
       "CompID": "2CDAA176c8d4",
-      "AssignHelpers": true,
+      "AssignHelpers": false,
       "AudioProfileDT": "",
       "AudioProfileAP": "",
       "AudioProfileBT": "",
-      "DrawMode": "",
+      "DrawMode": 0,
       "GSCompClass": "F5J",
       "WasLastUploadPublic": "NotRecorded",
-      "PrelimCompNo": "",
+      "PrelimCompNo": -1,
       "F3QDrop6to10": "99,99,99,99,99",
       "IsPublic": 1,
-      "UseRegistration": null,
+      "UseRegistration": false,
       "UseRegistrationIdx": 0
     }
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-snapshot-of-scored-window",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 11
+    },
+    "excludedRounds": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "notes": [
+      "Mid-comp snapshot (the comp was captured after R11 and abandoned; rounds 12-18 are wholly-unflown placeholder rows Updated='False'): the rollup window ends at TaskLastRound = MAX(RoundNo where Updated='True') = 11 - the report covers exactly what exists, with ragged unflown slots contributing nothing and no backfilling. Single task, no re-flights (OriginalRoundNo == RoundNo on all 324 rows).",
+      "Per-cell ground truth is exact: an independent recompute of all 324 persisted RawScore and NormalisedScore values from scores-raw inputs and the effective knobs (points-basis option-1 normalisation, half-up rounded to 1 dp) agrees on every cell, and validate.py checks the same. The report-level aggregation is the proxy's (gs_report.py); no real GS report is held for this comp.",
+      "G4 float32 persist-cast discipline: stored values in expected-scores.json are clean exact-1dp doubles; binary32 residue appears only when the GS Single-typed persist cast is simulated (99/162 scored NormalisedScore values flip under pack/unpack('<f')). The oracle therefore ASSERTS persisted values numerically, never compares raw repr bits nor recomputed widened binary32 forms.",
+      "GS 02 complete-result oracle (2026-10-01): Scope: 18 drawn rounds x 18 pilots (324 rows); scored content lives on R1-R11 (TaskLastRound=MAX(RoundNo where Updated=True)=11) and R12-R18 are wholly-unflown placeholder zeros, excluded from the scored window and the comparison: GS's drop looks at R1-R11 only, so a replayed zero round would be dropped instead of a flown score. Included-in-standings R1-R11."
+    ]
   }
 }
