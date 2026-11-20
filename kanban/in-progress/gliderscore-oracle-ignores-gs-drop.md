@@ -40,9 +40,11 @@ for pilots the real report ranks identically.
 
 ## Decisions (owner, 2026-11-20)
 
-**Track:** full — it changes the expected values every F3K (and possibly F3B/F3J/F5J)
-parallel run is judged against, and the transpiled report is scoring logic that needs
-test-first invariants. The skill and its scripts are tooling and carry no `src/` change.
+**Track:** standard — changes no `src/` behaviour: a Python proxy plus regenerated test
+oracles, so there is no C# contract for a red phase to lock. The proxy's tests are written
+alongside it and WI-3 (matching the real reports) is the gate. If WI-5 finds a real
+Soarscore scoring gap, that fix is its own full story. (The owner chose standard after
+the plan audit; refinement had said full.)
 
 - The proxy is a **transpilation of the GS report code**, not a rewrite from the
   arithmetic story. Where the VB is ambiguous, the real reports win.
@@ -50,34 +52,45 @@ test-first invariants. The skill and its scripts are tooling and carry no `src/`
   `f3b-international`, `f3b-nz-ni-series-3`, `f3b-nz-series-2`, `f3k-june-2020`,
   `f3k-ni-series-1-2019`, `f3k-southern-fling`, `f5j-christchurch-2019`,
   `f5j-hawkes-bay-trials`, `f5j-nz-south-island`, `jerilderie-2010`. `f5k-ni-round-2`
-  (server-persisted) stays out; the three `gs-report-transcript` fixtures are the
-  proxy's validation set, not its targets.
-- Oracle `source` becomes a new value naming the proxy (e.g. `proxy-gs-report`), kept
-  distinct from `gs-report-transcript`, so the corpus never presents transpiled output
-  as an observed GS report. Where a real report is held it stays the stronger source.
+  (server-persisted) stays out; the transcript fixtures are the proxy's validation set.
+- Oracle `source` for a proxy-built oracle is a new value, `proxy-gs-report`, kept
+  distinct from `gs-report-transcript`, so the corpus never presents transpiled output as
+  an observed GS report. A fixture whose full real report is held as
+  `overall-results-transcript.csv` keeps `gs-report-transcript`. In `corpus.py`
+  `proxy-gs-report` counts as reconstructed, not external.
+- **June 2020:** the owner supplies the full report as
+  `f3k-june-2020/overall-results-transcript.csv`. That makes it a fourth byte-for-byte
+  check and lets its oracle stay `gs-report-transcript`. The Score column held in
+  `compare_f3k.py` is not enough alone (no Raw Score, round cells or starred cells).
+- **Team step:** deleting `ladder.py` would lose the only rebuild of
+  `f3b-international/expected-teams.json`, so the small team-ladder step is ported into
+  the proxy as a separate output, never claimed to be the GS Team Results report.
+- The proxy writes `expected-result.json` from its internal results (including
+  `Discards`, `PreDropTotals` and `FieldAvailability`), not by parsing its own CSV.
 - Completed stories are history: corrections go here, not into them.
 
 ## Test plan
 
-- **Invariants** (one per line; the proxy's own tests, CsCheck where generative):
-  - Validation: for each fixture with a real GS report (`f3j-international`,
-    `f3j-international-flyoff`, `f3k-sample-comp` transcripts, and the June 2020 report
-    held by `gs-ss-comparison`), the proxy report equals the real one on every rank,
-    Score, Raw Score and round cell (to the printed decimals).
-  - A drop is applied only when the stored threshold is reached, with each null/99
-    reading taken exactly as `GetDropXAtRound` and the drop code take it; null
-    thresholds never silently mean "no drop" unless the VB says so.
-  - Dropped totals: `Score == preDropTotal − sum(dropped cells)` and `Score <= Raw
-    Score` for every pilot.
-  - Drop count per pilot equals the number of thresholds crossed by the rounds flown.
-  - Ranking is `Score DESC, Raw Score DESC`, re-rounded to the effective decimals first;
-    ties print `=n` and the tied pilots share a rank.
+Tests are stdlib `unittest` (table cases plus a seeded `random` generator for the
+generative ones), run with `python3 -m unittest discover tests/GliderscoreFixtures/extract`
+and called from `corpus.py`'s self-check.
+
+- **Invariants** (one per line):
+  - Validation: for each fixture with a full real GS report (`f3j-international`,
+    `f3j-international-flyoff`, `f3k-sample-comp`, and `f3k-june-2020` once the owner
+    supplies its CSV) the proxy report equals the real one byte for byte.
+  - With `DropNAtRound = k` (1 <= k < 99), a pilot whose counted rounds are >= k has at
+    least N drops; 99 never drops. Counted rounds are per task for `DropScoreOption` 0 and
+    per round for option 1. How a null threshold reads is fixed by WI-1, then stated here
+    as its own invariant.
+  - One total formula, confirmed against the VB in WI-1:
+    `Score = max(0, preDropTotal - dropped - penalties)`, and `Score <= Raw Score`.
+  - Ranking is `Score DESC, Raw Score DESC`, both re-rounded to `GroupScoreDecimals`
+    (when null, the GS default read in WI-1) first; ties print `=n` and share a rank.
   - Re-flights and re-draws: each original round contributes the pilot's highest
     normalised cell once.
-  - Penalties are subtracted once from the pilot total and the total never goes below 0.
-  - The proxy is deterministic: same fixture in, byte-identical CSV out.
-  - Every oracle derived by the proxy passes the existing fixture schema/validator
-    (`tests/GliderscoreFixtures/extract/validate.py`).
+  - The proxy is deterministic: same fixture in, byte-identical output.
+  - Every oracle the proxy writes passes `tests/GliderscoreFixtures/extract/validate.py`.
 - **Scenarios:** none new in `Features/`. Existing parallel-run acceptance and
   Infrastructure suites must pass on both stores with the corrected oracles, with the
   ledger entries that vanish removed and no new entry left untriaged.
@@ -85,29 +98,43 @@ test-first invariants. The skill and its scripts are tooling and carry no `src/`
 ## Work items
 
 - **WI-1 — Find why GS drops with null settings.** Read `GetDropXAtRound`
-  (`GlobalFunctions_MOD.vb:4323`) and the drop code (`Rpt_Results_Calculations_MOD.vb:292-540`).
-  Lead to confirm, not assume: a null `Drop1AtRound` is read through `CInt(ExecuteScalar)`
-  and may land as 0, which would satisfy `RndsFlown >= Drop1AtRound` from round 1.
-  Record the answer and the full rule (null/0/99 per threshold, per `DropScoreOption`,
-  F3K `Drop1F3K…Drop5F3K` fields) in the story's closing notes. Correct
+  (`GlobalFunctions_MOD.vb:4323`) and the drop and penalty code
+  (`Rpt_Results_Calculations_MOD.vb` 292-728: `dtCompResults_ApplyDropScores`,
+  `_UpdateScores_DropTasks`, `_UpdateScores_DropRounds`, `GetTotalPenalties`, the
+  drop-marker helpers). Leads to confirm, not assume: `CInt(ExecuteScalar)` on a NULL
+  column throws in VB.NET rather than returning 0, so the exported nulls are probably not
+  what GS saw when the report printed. Candidates: the comp's settings differ from the
+  exported row; the export or parser loses a value; GS writes defaults on open. If the
+  answer is "the export does not show what GS used", the proxy takes an explicit,
+  recorded drop setting per fixture instead of a VB-faithful reading of null. Record the
+  answer and the full rule (null/0/99 per threshold, per `DropScoreOption`, F3K
+  `Drop1F3K…Drop5F3K` fields) in the story's closing notes. Correct
   `kanban/completed/resolve-gliderscore-scoring-arithmetic.md`'s wrong "no drop fires"
   finding by a note here, not an edit there.
 - **WI-2 — Transpile the Overall Results report to Python** under
-  `tests/GliderscoreFixtures/extract/` (stdlib only, like `ladder.py`): inputs are a
-  fixture's `expected-scores.json`, `competition.json`, `entries.json`, and the stored
-  settings in `extract/Comps.json`; output is the Overall Results CSV in the transcript
-  shape. Cover aggregation per original round, drop-worst (both `DropScoreOption`
-  variants, F3K fields), penalties, re-round, rank and `=n` ties, and the F3K rescue chain
-  (`Rpt_Results_Calculations_MOD.vb:806-1029`). Each ported function cites its VB source
-  line in the *script*, as `ladder.py` does.
+  `tests/GliderscoreFixtures/extract/` (stdlib only): inputs are a fixture's
+  `competition.json` (knobs and family rows), `entries.json` and `expected-scores.json`;
+  outputs are the Overall Results CSV in the transcript shape and `expected-result.json`
+  (from internal results, not the CSV). Cover aggregation per original round, drop-worst
+  (both `DropScoreOption` variants, F3K fields), penalties, re-round, rank and `=n` ties,
+  and the F3K tie-separation chain (`dtCompResults_FillPilotRankAndPcnt` and the chain
+  after it, `Rpt_Results_Calculations_MOD.vb` 730-1047). Each ported function's comment
+  names the VB function it ports, not a file:line. Port the F3B team-ladder step as a
+  separate output.
 - **WI-3 — Validate the proxy against every real report we hold.** Reproduce the three
-  committed transcripts and the June 2020 report exactly; any mismatch is a transpilation
-  bug, fixed before anything else moves.
+  committed transcripts and, once the owner supplies it, the June 2020 CSV exactly; any
+  mismatch is a transpilation bug, fixed before anything else moves.
 - **WI-4 — Regenerate the 11 reconstructed oracles from the proxy**; set the new
-  `source`; diff each old oracle against the new one and list every changed rank or
-  total in the story notes. Delete the per-fixture `ladder.py` files (owner, 2026-11-20:
-  no wrappers) and anything that cites them, and update `corpus-registry.json`, then
-  `python3 extract/corpus.py regen`.
+  `source`; diff each old oracle against the new one and list every changed rank or total
+  in the story notes. Delete the nine per-fixture `ladder.py` files (owner: no wrappers;
+  `ales-sample-comp` and `jerilderie-2010` have none) after porting the F3B team step.
+  Re-point every citer except `kanban/completed/`: each fixture's `provenance.json` and
+  `expected-result.json` notes, `divergences.json` (f3b-international, f3k-june-2020), the
+  f5j `parallel-run/30-f5j.json` ledgers, `corpus-registry.json` and
+  `corpus-registry.schema.json:158`, `compare_f3b.py`, `extract/corpus.py`
+  (`EXTERNAL_SOURCES` near line 67, the self-check near 616-683) and
+  `extract/templates/index.md`. Reword only the pointer in ledger and divergence `reason`
+  text, never the finding. Then `python3 extract/corpus.py regen`.
 - **WI-5 — Correct the ledgers.** Re-run the parallel-run comparisons on both stores;
   remove the F3K ledger rank entries that were oracle artefacts (june-2020 4/5, 7/8,
   10/11; NI Series 1 eight pilots); triage anything the new oracle exposes in the F3B,
@@ -115,40 +142,46 @@ test-first invariants. The skill and its scripts are tooling and carry no `src/`
   ledger entry or a `kanban/backlog/` stub per rule 6). Update the F3B script note in
   `.claude/skills/gs-ss-comparison/` that still assumes the old no-drop premise, and let
   the F3K script take its drop from the oracle instead of applying it itself.
-- **WI-6 — Write the skill** `.claude/skills/gs-oracle-from-report/` (name to confirm at
-  refinement of the skill, not here): the repeatable procedure to add a comp's oracle in
-  parallel with other comps. It states: extract the comp (`extract.py --tolerant`), run
-  the proxy, compare against a real report when one exists, write `expected-result.json`,
-  set `source`/`provenance`, regenerate the index, and what to do on a mismatch. It lists
-  the exact commands and the files each step touches, so several comps can be added at
-  once without two steps writing the same file. It follows `skill-creator` conventions and
-  is registered in the `AGENTS.md` skills table. Done when a fresh comp added only from the
-  skill produces an oracle with no manual edits to `expected-result.json`.
+- **WI-6 — Write the skill** `.claude/skills/gs-oracle-from-report/` (name to confirm):
+  the repeatable procedure to add a comp's oracle in parallel with other comps. It
+  states: extract the comp (`extract.py --tolerant`), run the proxy, compare against a
+  real report when one exists, write `expected-result.json`, set `source`/`provenance`,
+  regenerate the index, and what to do on a mismatch. It lists the exact commands and the
+  files each step touches, so several comps can be added at once without two steps writing
+  the same file. It follows `skill-creator` conventions; discovery is by its own
+  description, with no `AGENTS.md` table change. Done when re-adding
+  `f5j-hawkes-bay-trials` from its committed `.mdb` under a scratch slug, following only
+  the skill, gives an empty diff against the committed oracle.
 
 ## Acceptance criteria
 
 - `python3 <proxy> f3k-june-2020` prints an Overall Results CSV with Wurts at 11962.9
-  and every pilot's rank and total matching the real June 2020 report.
+  and every pilot's rank, total and round cell matching the real June 2020 report.
 - The proxy reproduces `overall-results-transcript.csv` byte-for-byte for
-  `f3j-international`, `f3j-international-flyoff` and `f3k-sample-comp`.
+  `f3j-international`, `f3j-international-flyoff`, `f3k-sample-comp` and `f3k-june-2020`.
+- `python3 -m unittest discover tests/GliderscoreFixtures/extract` passes.
 - All 11 reconstructed-ladder fixtures have proxy-generated `expected-result.json` with
-  the new `source`; the registry and `index.md` are regenerated and `validate.py` passes.
+  the new `source` (June 2020 stays `gs-report-transcript`); the registry and `index.md`
+  are regenerated and `validate.py` passes.
 - The June 2020, Southern Fling and NI Series 1 ledgers carry no rank entry that the real
   or proxy report contradicts; the three completion notes' claims are corrected here.
 - Store-backed and acceptance suites pass on PostgreSQL and SQLite; build, format and
   `build/check-inspections.sh` are clean.
-- The skill exists, is listed in `AGENTS.md`, and a dry run adding one comp follows it
-  end to end without edits outside the steps it lists.
+- The skill exists and the `f5j-hawkes-bay-trials` dry run follows it end to end without
+  edits outside the steps it lists.
 
 ## Before starting
 
 - Re-verify (kanban rule 8): the June 2020 report totals against the seed's values
   (Hiscock 10289.3 vs 10290.1, Rhodes 7801.0 vs 7801.4, Wurts 11962.9 vs 11962.7 all
-  differ by the poker cascade only), and that the VB line numbers above still match
-  `gliderscore/GliderScore_Master/` (that tree is gitignored: the story assumes it is
-  present in the checkout).
-- Only June 2020 has an observed real report for an F3K comp; Southern Fling and NI
-  Series 1 are validated through the proxy only (`kanban/blocked/gs_06b_result-report-followup-acquisition.md`
-  still wants real reports). Say so in each oracle's notes.
-- Open for the owner at start: the skill's name.
+  differ by the poker cascade only), and that the VB refs above still match
+  `gliderscore/GliderScore_Master/` (gitignored: the story assumes it is in the checkout).
+- **Waiting on the owner:** the full June 2020 report CSV (needed for WI-3). Southern
+  Fling and NI Series 1 have no observed report and are validated through the proxy only
+  (`kanban/blocked/gs_06b_result-report-followup-acquisition.md` still wants real
+  reports); say so in each oracle's notes.
+- Open for the owner: the skill's name.
+- Plan audit 2026-11-20 raised 13 problems; the corrections above (track, inputs, VB refs,
+  WI-1 lead, invariants, test runner, `ladder.py` citers, team oracle, comment rule,
+  dry-run comp) were applied from it.
 - Out of scope, stub if wanted: the Team Results and By-Task reports; `f5k-ni-round-2`.
