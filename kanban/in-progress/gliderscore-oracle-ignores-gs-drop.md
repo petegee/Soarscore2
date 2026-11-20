@@ -53,14 +53,16 @@ the plan audit; refinement had said full.)
   `f3k-ni-series-1-2019`, `f3k-southern-fling`, `f5j-christchurch-2019`,
   `f5j-hawkes-bay-trials`, `f5j-nz-south-island`, `jerilderie-2010`. `f5k-ni-round-2`
   (server-persisted) stays out; the transcript fixtures are the proxy's validation set.
+- **Sources after WI-4:** ten fixtures become `proxy-gs-report`; `f3k-june-2020` becomes
+  `gs-report-transcript` (today every one of the eleven is `reconstructed-ladder`).
 - Oracle `source` for a proxy-built oracle is a new value, `proxy-gs-report`, kept
   distinct from `gs-report-transcript`, so the corpus never presents transpiled output as
   an observed GS report. A fixture whose full real report is held as
-  `overall-results-transcript.csv` keeps `gs-report-transcript`. In `corpus.py`
+  `overall-results-transcript.csv` is `gs-report-transcript`. In `corpus.py`
   `proxy-gs-report` counts as reconstructed, not external.
 - **June 2020:** the owner supplies the full report as
   `f3k-june-2020/overall-results-transcript.csv`. That makes it a fourth byte-for-byte
-  check and lets its oracle stay `gs-report-transcript`. The Score column held in
+  check and makes its oracle `gs-report-transcript`. The Score column held in
   `compare_f3k.py` is not enough alone (no Raw Score, round cells or starred cells).
 - **Team step:** deleting `ladder.py` would lose the only rebuild of
   `f3b-international/expected-teams.json`, so the small team-ladder step is ported into
@@ -79,9 +81,10 @@ and called from `corpus.py`'s self-check.
   - Validation: for each fixture with a full real GS report (`f3j-international`,
     `f3j-international-flyoff`, `f3k-sample-comp`, and `f3k-june-2020` once the owner
     supplies its CSV) the proxy report equals the real one byte for byte.
-  - With `DropNAtRound = k` (1 <= k < 99), a pilot whose counted rounds are >= k has at
-    least N drops; 99 never drops. Counted rounds are per task for `DropScoreOption` 0 and
-    per round for option 1. How a null threshold reads is fixed by WI-1, then stated here
+  - A pilot's drop count equals the number of thresholds j whose `DropjAtRound` is <= the
+    pilot's counted rounds; 99 never fires. Each threshold fires on its own, so Drop1 at 5
+    and Drop2 at 3 with 4 counted rounds gives one drop. Counted rounds are per task for
+    `DropScoreOption` 0 and per round for option 1. How a null threshold reads is fixed by WI-1, then stated here
     as its own invariant.
   - One total formula, confirmed against the VB in WI-1:
     `Score = max(0, preDropTotal - dropped - penalties)`, and `Score <= Raw Score`.
@@ -117,8 +120,8 @@ and called from `corpus.py`'s self-check.
   outputs are the Overall Results CSV in the transcript shape and `expected-result.json`
   (from internal results, not the CSV). Cover aggregation per original round, drop-worst
   (both `DropScoreOption` variants, F3K fields), penalties, re-round, rank and `=n` ties,
-  and the F3K tie-separation chain (`dtCompResults_FillPilotRankAndPcnt` and the chain
-  after it, `Rpt_Results_Calculations_MOD.vb` 730-1047). Each ported function's comment
+  and the F3K tie-separation block (inside `dtCompResults_FillPilotRankAndPcnt`,
+  `Rpt_Results_Calculations_MOD.vb` 730-1048). Each ported function's comment
   names the VB function it ports, not a file:line. Port the F3B team-ladder step as a
   separate output.
 - **WI-3 — Validate the proxy against every real report we hold.** Reproduce the three
@@ -129,8 +132,11 @@ and called from `corpus.py`'s self-check.
   in the story notes. Delete the nine per-fixture `ladder.py` files (owner: no wrappers;
   `ales-sample-comp` and `jerilderie-2010` have none) after porting the F3B team step.
   Re-point every citer except `kanban/completed/`: each fixture's `provenance.json` and
-  `expected-result.json` notes, `divergences.json` (f3b-international, f3k-june-2020), the
-  f5j `parallel-run/30-f5j.json` ledgers, `corpus-registry.json` and
+  `expected-result.json` notes, `divergences.json` (f3b-international, f3k-june-2020, f3j-international), the
+  f5j `parallel-run/30-f5j.json` ledgers, the comments citing `ladder.py` in
+  `tests/Soarscore.Acceptance.Tests/Support/Gliderscore/ReplayDriver.cs` (lines ~274 and
+  ~1589) and `F5JChristchurchTapeReadingExamplesTests.cs` (~55), reworded to state their
+  reason themselves, `corpus-registry.json` and
   `corpus-registry.schema.json:158`, `compare_f3b.py`, `extract/corpus.py`
   (`EXTERNAL_SOURCES` near line 67, the self-check near 616-683) and
   `extract/templates/index.md`. Reword only the pointer in ledger and divergence `reason`
@@ -149,9 +155,10 @@ and called from `corpus.py`'s self-check.
   regenerate the index, and what to do on a mismatch. It lists the exact commands and the
   files each step touches, so several comps can be added at once without two steps writing
   the same file. It follows `skill-creator` conventions; discovery is by its own
-  description, with no `AGENTS.md` table change. Done when re-adding
-  `f5j-hawkes-bay-trials` from its committed `.mdb` under a scratch slug, following only
-  the skill, gives an empty diff against the committed oracle.
+  description, with no `AGENTS.md` table change. Done when re-adding `ales-sample-comp`
+  from its committed `.mdb` (`tests/GliderscoreFixtures/sources/`) under a scratch slug,
+  following only the skill, gives an empty diff against the committed oracle. (Hawkes Bay
+  was rejected: its source is the uncommitted `NZContests.mdb`.)
 
 ## Acceptance criteria
 
@@ -161,13 +168,13 @@ and called from `corpus.py`'s self-check.
   `f3j-international`, `f3j-international-flyoff`, `f3k-sample-comp` and `f3k-june-2020`.
 - `python3 -m unittest discover tests/GliderscoreFixtures/extract` passes.
 - All 11 reconstructed-ladder fixtures have proxy-generated `expected-result.json` with
-  the new `source` (June 2020 stays `gs-report-transcript`); the registry and `index.md`
+  the new `source` (June 2020 becomes `gs-report-transcript`); the registry and `index.md`
   are regenerated and `validate.py` passes.
 - The June 2020, Southern Fling and NI Series 1 ledgers carry no rank entry that the real
   or proxy report contradicts; the three completion notes' claims are corrected here.
 - Store-backed and acceptance suites pass on PostgreSQL and SQLite; build, format and
   `build/check-inspections.sh` are clean.
-- The skill exists and the `f5j-hawkes-bay-trials` dry run follows it end to end without
+- The skill exists and the `ales-sample-comp` dry run follows it end to end without
   edits outside the steps it lists.
 
 ## Before starting
