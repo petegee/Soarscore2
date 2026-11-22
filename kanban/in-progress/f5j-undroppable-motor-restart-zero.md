@@ -54,67 +54,92 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
 4. **A GliderScore-parity F5J variant class carries the opt-in**, on the
    `SeedNzF3kGliderscore` precedent. `30-f5j.json` is unchanged, and Christchurch (a comp
    whose `F5JMotorRestartOption` is null) stays paired with it.
+5. **The parity fixture is fixed too (owner, 2026-11-23, plan-audit option A).**
+   `f5j-nz-south-island` replays in two modes: the parity mode against its own
+   `class-definition.json` (ledger `divergences.json`), and the parallel run against a seed
+   class (ledger `parallel-run/<seed>.json`). Pilot 131's D6 entries are in the parity
+   ledger, so the fixture's own class definition declares the infraction and lists it on its
+   drop, and both modes then agree with GliderScore.
 
 ## Test plan
 
 - **Invariants** (CsCheck, `Soarscore.Domain.Tests`):
-  - With an empty infraction list, the scored result equals today's result for every input
-    (existing classes are untouched).
-  - A cell zeroed by a listed infraction is never the dropped cell, whatever the other
-    cells' scores.
+  - With no infraction list on the drop policy, the scored result equals today's result for
+    every input (existing classes are untouched).
+  - A cell is undroppable when the entry selected for it carries a recorded penalty whose
+    infraction is listed, at flight, entry or task-round scope. An undroppable cell is never
+    the dropped cell, whatever the other cells' scores.
   - It still counts in the total: total = sum of cells − the dropped eligible cell.
   - The dropped cell is the lowest eligible cell, with the tie-break unchanged.
   - When fewer eligible cells exist than `DropCount`, only that many are dropped; an
     undroppable cell is never taken instead.
   - A cell zeroed by any unlisted cause (outside the 75 m, `launchOutsideCorridor`) stays
     droppable.
-  - An undroppable zero still counts as a completed round toward
-    `ApplyWhenRoundsCompletedAtLeast`.
-  - On a by-round drop, a round with several flights is undroppable if any flight in it was
-    zeroed by a listed infraction.
-- **Adoption check** (next number after 26): every listed infraction type exists in the
-  class's penalty definitions and has a `ZeroFlight` effect; otherwise the definition is
-  rejected.
+  - An undroppable cell still counts as a completed round toward
+    `ApplyWhenRoundsCompletedAtLeast` and as a result toward `ApplyWhenResultsAtLeast`.
+  - On a by-round drop, a round is undroppable if any of its cells is undroppable.
+  - If a re-flight replaces the penalised entry, the cell is droppable.
+- **Adoption check 28** (`ClassDefinitionValidation.cs`, defect code
+  `class-definition.check-28.<slug>`): every listed infraction type exists in the class's
+  penalty definitions and has a `ZeroFlight` effect; otherwise the definition is rejected.
 - **Scenarios:**
   - `ScoringACompetition.feature`: "A motor-restart zero is kept and the next-lowest round
-    is dropped" (pilot with rounds 600, 0 by restart, 362, 580 and a drop of one: total is
-    600 + 0 + 580 = 1180 and the 362 comes off).
-  - Same feature: "A zero for any other cause is still dropped as the worst round".
-  - Same feature: "A class without the opt-in drops the motor-restart zero".
-  - `RecordingAGliderscoreFixture.feature`: the South Island parallel run against the
-    variant class, showing pilot 131 at 5787.4 with round 8 discarded.
+    is dropped". Five completed rounds of 600, 0 (restart), 362, 580, 700 with the F5J drop
+    (from five rounds): the variant keeps the zero and drops 362, so Score is 1880,
+    PreDropScore 2242 and BestDroppedScore 362.
+  - Same feature: "A zero for any other cause is still dropped as the worst round" (same
+    rounds, the zero from a landing outside 75 m: Score 2242).
+  - Same feature: "A class without the opt-in drops the motor-restart zero" (`30-f5j`: Score
+    2242).
+  - `RecordingAGliderscoreFixture.feature`: the South Island fixture in both modes shows
+    pilot 131 at 5787.4 with round 8 discarded.
 
 ## Work items
 
-- **WI-0** *(owner-gated paperwork, house rules 4 and 7)* Propose wording for the
-  glossary's Round entry, the class diagram's `DropPolicy` and `aggregate-roots.md`, and
-  get approval before any `docs/` edit: "a drop policy may name infractions whose zeroed
-  flights cannot be dropped". Reconcile the three in this story.
-- **WI-1** Add the infraction-type list to `DropPolicy` in `ClassDefinition.cs`, serialised
-  only when non-empty, and the adoption check above.
-- **WI-2** Make the drop candidate selection in `ScoringService.cs` read the list
-  generically (no discipline branch), for the by-round and by-task dimensions.
-- **WI-3** Add the GliderScore-parity F5J variant class to `tools/Soarscore.SeedData/`,
-  emit its JSON, and register it in `corpus-registry.json`.
-- **WI-4** Replay: make the harness record a `propellerTurningAfterRun` infraction on a row
-  whose `F5JMotorReStarted` is true when the comp's `F5JMotorRestartOption` is 1 (today
-  these rows ride the flight-less placeholder, `ReplayDriver.cs`). Re-point
-  `f5j-nz-south-island`'s pairing to the variant and regenerate `parallel-run-mapping.md`
-  (`python3 extract/corpus.py regen`).
-- **WI-5** Delete the two D6 entries (pilot 131's total and discard) from
-  `tests/GliderscoreFixtures/f5j-nz-south-island/divergences.json`; both grains run exact.
+- **WI-0** *(owner-gated paperwork, house rules 4 and 7)* Propose wording for the glossary's
+  Round entry (`docs/soaring-domain-glossary.md:55`) and the class diagram's `DropPolicy`
+  block (`docs/soaring-domain-class-diagram.md:508`); `aggregate-roots.md:119` shows only
+  dimension and drop count and may need no change. Get approval before any `docs/` edit:
+  "a drop policy may name infractions whose zeroed flights cannot be dropped".
+- **WI-1** Add the infraction-type list to `DropPolicy` in `ClassDefinition.cs` as a nullable
+  `ImmutableArray<string>?` (like `PenaltyDefinition.PermittedScopes`) so a null is omitted
+  from the JSON and no existing content hash changes; add adoption check 28.
+- **WI-2** Add an `Undroppable` marker (default false) to `TaskRoundScore`; `ScoringService`
+  sets it from the recorded penalties of the entry selected for the cell (after the re-flight
+  collapse), and `PhaseAggregator` (`ApplyByRoundDrop`, `ApplyByTaskDrop`) skips marked cells
+  as drop candidates. Generic: no discipline branch.
+- **WI-3** Add the GliderScore-parity F5J variant class to `tools/Soarscore.SeedData/`, emit
+  its JSON, add it to `Corpus.All` in `Corpus.cs`, and register it in `corpus-registry.json`
+  (`seeds`). Its name or version differs from `30-f5j`.
+- **WI-4** Replay: when a row's `F5JMotorReStarted` is true and the comp's
+  `F5JMotorRestartOption` is 1, the harness records a `propellerTurningAfterRun` infraction at
+  **entry** scope through `/record-entry-penalty` (the row has zero time, so no flight is
+  opened and a flight-scoped record is refused). Other pilots' flown-round counts do not
+  change. Re-point `f5j-nz-south-island`'s parallel-run pairing to the variant (registry
+  `modes[].seed` and `seedPairing`), add `parallel-run/<variant>.json` carrying the two
+  existing triaged differences, rewrite its provenance (today's note says the harness emits no
+  infraction), and regenerate `parallel-run-mapping.md` (`python3 extract/corpus.py regen`).
+- **WI-5** Declare `propellerTurningAfterRun` (zero-flight) in the fixture's own
+  `class-definition.json` and list it on its by-task drop; record why in `provenance.json`;
+  delete the two D6 entries from `divergences.json`; set the registry's parity `ledgerSize`
+  from 2 to 0. Both grains run exact.
 
 ## Acceptance criteria
 
-- A variant-class competition with a restart zero and a drop of one keeps the zero in the
-  total and drops the lowest other round (the example above, through the API).
-- The same data on `30-f5j.json` drops the zero, as now.
-- The South Island parallel run reports pilot 131 at 5787.4 with round 8 discarded, with no
-  ledger entry.
+- The first scenario above, through the API: the variant keeps the restart zero and
+  `Score`, `PreDropScore` and `BestDroppedScore` are 1880, 2242 and 362.
+- The same data on `30-f5j.json` drops the zero (Score 2242), as now.
+- The South Island fixture reports pilot 131 at 5787.4 with round 8 discarded in parity mode
+  and in the parallel run, with no D6 ledger entry.
 - Every other seed class's JSON content hash is unchanged.
-- The adoption check rejects a listed infraction that does not exist or has no
-  `ZeroFlight` effect.
+- Adoption check 28 rejects a listed infraction that does not exist or has no `ZeroFlight`
+  effect.
 - Build, tests, `dotnet format --verify-no-changes` and `build/check-inspections.sh` pass.
+
+**Plan-audit note (2026-11-23):** the first audit corrected the check number (28, in
+`ClassDefinitionValidation.cs`), the drop wiring (`PhaseAggregator.cs`, not
+`ScoringService.cs`), the ledger the D6 entries live in (decision 5 and WI-5), the
+four-round example (the drop needs five rounds) and the invariants above.
 
 ## Before starting (re-verify, rule 8)
 
