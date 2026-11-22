@@ -79,7 +79,8 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
   - An undroppable cell still counts as a completed round toward
     `ApplyWhenRoundsCompletedAtLeast` and as a result toward `ApplyWhenResultsAtLeast`.
   - On a by-round drop, a round is undroppable if any of its cells is undroppable.
-  - If a re-flight replaces the penalised entry, the cell is droppable: the Contest Director
+  - If a re-flight replaces the penalised entry, the original entry's penalty no longer marks
+    the cell; only the re-flight's own flight- or entry-scope penalties can. The Contest Director
     never grants a re-flight for a pilot's own motor restart, so a re-flight only arises when
     the whole group is re-flown and the original attempt, restart included, is annulled.
   - A listed infraction recorded at task-round scope does not mark a cell (it would outlive
@@ -101,7 +102,8 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
     2242).
   - `RecordingAGliderscoreFixture.feature`: the South Island fixture in parity mode shows
     pilot 131 at 5787.4 with round 8 discarded and a ledger of 0; the parallel run against
-    the variant stays exact on raw scores, normalised scores and placings.
+    the variant has the same raw and normalised splits as today (its two-entry ledger,
+    unchanged) and exact placings.
 
 ## Work items
 
@@ -110,9 +112,11 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
   block (`docs/soaring-domain-class-diagram.md:508`); `aggregate-roots.md:119` shows only
   dimension and drop count and may need no change. Get approval before any `docs/` edit:
   "a drop policy may name infractions whose zeroed flights cannot be dropped".
-- **WI-1** Add the infraction-type list to `DropPolicy` in `ClassDefinition.cs` as a nullable
-  `ImmutableArray<string>?` (like `PenaltyDefinition.PermittedScopes`) so a null is omitted
-  from the JSON and no existing content hash changes; add adoption check 28.
+- **WI-1** Add `UndroppableInfractions` (JSON key `undroppableInfractions`) to `DropPolicy` in
+  `ClassDefinition.cs` as a nullable `ImmutableArray<string>?` (like `PenaltyDefinition.PermittedScopes`) so a null is omitted
+  from the JSON and no existing content hash changes; add adoption check 28 with defect codes
+  `class-definition.check-28.undroppable-infraction-undeclared` and
+  `class-definition.check-28.undroppable-infraction-not-zero-flight`.
 - **WI-2** Add an `Undroppable` marker (default false) to `TaskRoundScore`; `ScoringService`
   sets it from the flight- and entry-scope penalties of the entry selected for the cell (after
   the re-flight collapse; task-round-scope records never mark), and `PhaseAggregator` (`ApplyByRoundDrop`, `ApplyByTaskDrop`) skips marked cells
@@ -120,7 +124,8 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
 - **WI-3** Add the GliderScore-parity F5J variant class to `tools/Soarscore.SeedData/`, emit
   its JSON, add it to `Corpus.All` and raise `Corpus.ExpectedCount` from 18 to 19 in
   `Corpus.cs`, and register it in `corpus-registry.json`
-  (`seeds`). Its name or version differs from `30-f5j`.
+  (`seeds`). The file is `31-f5j-gliderscore.json`, with the
+  same name as `30-f5j` and version "FAI F5 Electric 2026 ed.2 (GliderScore restart parity)".
 - **WI-4** Replay: when a row's `F5JMotorReStarted` is true and the comp's
   `F5JMotorRestartOption` is 1, the harness records a `propellerTurningAfterRun` infraction at
   **entry** scope through `/record-entry-penalty` (the row has zero time, so no flight is
@@ -130,7 +135,9 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
   existing triaged differences, rewrite its provenance (today's note says the harness emits no
   infraction), rewrite the fixture's `seedPairing.why` (it still says the restart row is
   "undroppable in GS only"), update `85c-nz-f5j-ndc`'s `uncoveredReason` (it says South Island
-  chose `30-f5j`) to name the variant, and regenerate `parallel-run-mapping.md` (`python3 extract/corpus.py regen`).
+  chose `30-f5j`) and `86-nz-x5j`'s (it says all three F5J-family fixtures pair with
+  `30-f5j.json`) to name the variant, move `f5j-nz-south-island/parallel-run/30-f5j.json` to
+  `parallel-run/<variant>.json` (rewritten, not left behind), and regenerate `parallel-run-mapping.md` (`python3 extract/corpus.py regen`).
 - **WI-5** Declare `propellerTurningAfterRun` (zero-flight) in the fixture's own
   `class-definition.json` and list it on its by-task drop; record why in `provenance.json`;
   delete the two D6 entries from `divergences.json`; set the registry's parity `ledgerSize`
@@ -142,8 +149,8 @@ restart (zero). His other scores run from 362.2 (round 8) up. GliderScore drops 
   round 3 (362) excluded, and the Domain test shows PreDropScore 2242 and BestDroppedScore 362.
 - The same data on `30-f5j.json` drops the zero (Score 2242), as now.
 - The South Island fixture reports pilot 131 at 5787.4 with round 8 discarded in parity mode
-  with a ledger of 0; the parallel run against the variant stays exact on raw scores,
-  normalised scores and placings, with its ledger of 2.
+  with a ledger of 0; the parallel run against the variant has the same raw and normalised
+  splits as today (its two-entry ledger, unchanged) and exact placings.
 - Every other seed class's JSON content hash is unchanged.
 - Adoption check 28 rejects a listed infraction that does not exist or has no `ZeroFlight`
   effect.
@@ -175,3 +182,8 @@ totals or discards, so the pilot 131 total and discard are parity-mode checks; a
 annuls the restart (owner: the CD never re-flies a restart on its own, so only a whole-group
 re-flight reaches it), so task-round-scope records are not read; `Corpus.ExpectedCount` and
 two stale registry texts joined WI-3 and WI-4.
+
+**Third audit (2026-11-23):** the re-flight invariant now allows a re-flight's own restart to
+mark its cell; the parallel-run claim is the unchanged two-entry ledger plus exact placings;
+the contract names (`UndroppableInfractions`, the two check-28 codes, `31-f5j-gliderscore.json`)
+are fixed; the `86-nz-x5j` registry text and the old parallel-run ledger file joined WI-4.
