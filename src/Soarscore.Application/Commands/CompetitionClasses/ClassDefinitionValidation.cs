@@ -73,6 +73,7 @@ public static class ClassDefinitionValidation
         CheckWhenNotRecordedNotOnIsRecordedReferencedMetric(definition, defects);
         CheckSingleFlightCoherence(definition, defects);
         CheckLadderFlightsWellFormed(definition, defects);
+        CheckUndroppableInfractionsWellFormed(definition, defects);
 
         return defects;
     }
@@ -764,6 +765,27 @@ public static class ClassDefinitionValidation
             }
         }
     }
+
+    /// <summary>
+    /// Check 28 — every code in a DropPolicy's UndroppableInfractions must name a
+    /// declared penalty whose effect is a zero-flight. Codes:
+    /// `class-definition.check-28.undroppable-infraction-undeclared`,
+    /// `class-definition.check-28.undroppable-infraction-not-zero-flight`.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1172:Unused method parameters should be removed",
+        Justification = "Contract stub: the green step uses defects.")]
+    private static void CheckUndroppableInfractionsWellFormed(ClassDefinition definition, List<Defect> defects)
+    {
+        if (!HasUndroppableInfractions(definition))
+            return;
+
+#pragma warning disable MA0025 // Contract stub, replaced by the green step.
+        throw new NotImplementedException();
+#pragma warning restore MA0025
+    }
+
+    private static bool HasUndroppableInfractions(ClassDefinition definition) =>
+        definition.Phases.Any(phase => phase.Drops.Any(drop => drop.UndroppableInfractions is not null));
 
     // -------------------------------------------------------------- helpers
 

@@ -190,7 +190,8 @@ public sealed record TaskRoundScore(
     string TaskCode,
     int RoundOrdinal,
     int TaskOrdinal,
-    decimal Score
+    decimal Score,
+    bool Undroppable = false
 );
 
 /// <summary>One competitor's scores across a phase, after drops.</summary>

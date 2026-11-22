@@ -179,6 +179,12 @@ public sealed record DropPolicy
     /// drop rule generally, not per-fixture.
     /// </summary>
     public DropTieBreak TieBreak { get; init; } = DropTieBreak.Latest;
+
+    /// <summary>
+    /// Penalty codes whose zero-flight result is never dropped. Null (absent) means
+    /// every score is droppable; omitted from the canonical JSON when null.
+    /// </summary>
+    public ImmutableArray<string>? UndroppableInfractions { get; init; }
 }
 
 public sealed record ValidityRule
