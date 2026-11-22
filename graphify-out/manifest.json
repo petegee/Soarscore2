@@ -2724,9 +2724,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ScoringACompetitionSteps.cs": {
-    "mtime": 1793301649.6331587,
-    "seen": 1793315267.2255135,
-    "ast_hash": "185c6a2c760d520efe90c2742b7b2c35",
+    "mtime": 1795385911.177916,
+    "seen": 1795386253.007008,
+    "ast_hash": "d16f34d7ee8c5ac95c4becbc425eb7a4",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Steps/ScoringRefusalErrorsSteps.cs": {
@@ -6951,6 +6951,24 @@
     "mtime": 1795384993.7824512,
     "seen": 1795385438.0154703,
     "ast_hash": "5e8b40377694941ecff3ae368f08be96",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Application.Tests/Commands/CompetitionClasses/UndroppableInfractionAdoptionTests.cs": {
+    "mtime": 1795385891.827328,
+    "seen": 1795386253.0080829,
+    "ast_hash": "7b4071939cd89b9b0b116117b7f1c56f",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Domain.Tests/UndroppableDropPropertyTests.cs": {
+    "mtime": 1795385692.1721065,
+    "seen": 1795386253.012165,
+    "ast_hash": "fe15c723ec07eb33535dd8e695909150",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Domain.Tests/UndroppableMarkingScoringTests.cs": {
+    "mtime": 1795385822.8191187,
+    "seen": 1795386253.0121665,
+    "ast_hash": "6f35f79c194feb4ac325e6e5b7d4afc4",
     "semantic_hash": ""
   }
 }

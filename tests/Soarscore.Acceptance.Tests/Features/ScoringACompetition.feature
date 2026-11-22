@@ -87,3 +87,24 @@ Feature: Scoring a competition
     When every competitor flies, competitor 1 committing an object contact and a person contact outside the safety area
     Then competitor 1's leaderboard score reflects one 100-point deduction, not two
     And every other competitor's score is unchanged
+
+  Scenario: A motor-restart zero is kept and the next-lowest round is dropped
+    Given the F5J class is published with a motor-restart zero that cannot be dropped
+    And a competition is created adopting it, with 6 registered competitors
+    And the preliminary phase is drawn for 5 rounds
+    When every competitor flies five rounds, competitor 1's round 2 flight zeroed for a motor restart
+    Then the competition leaderboard excludes competitor 1's round 3 score from their final aggregate
+
+  Scenario: A zero for any other cause is still dropped as the worst round
+    Given the F5J class is published with a motor-restart zero that cannot be dropped
+    And a competition is created adopting it, with 6 registered competitors
+    And the preliminary phase is drawn for 5 rounds
+    When every competitor flies five rounds, competitor 1's round 2 flight zeroed for a landing outside 75 m
+    Then competitor 1's leaderboard score is 2242
+
+  Scenario: A class without the opt-in drops the motor-restart zero
+    Given the F5J class is published
+    And a competition is created adopting it, with 6 registered competitors
+    And the preliminary phase is drawn for 5 rounds
+    When every competitor flies five rounds, competitor 1's round 2 flight zeroed for a motor restart
+    Then competitor 1's leaderboard score is 2242

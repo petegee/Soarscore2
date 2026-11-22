@@ -140,6 +140,22 @@ public sealed class ScoringACompetitionSteps
         Penalties = [.. F5JDefinition.Penalties, SafetyAreaObjectContact, PersonContactOutsideSafetyArea],
     };
 
+    // The F5J class with its drop-worst opting in to keeping a motor-restart zero,
+    // built here rather than taken from the seed catalogue.
+    private static readonly ClassDefinition F5JWithUndroppableMotorRestart = F5JDefinition with
+    {
+        Name = "RC Electric Powered Thermal Duration Gliders (acceptance fixture: undroppable motor restart)",
+        Version = "FAI F5 Electric 2026 ed.2 + acceptance undroppable motor restart",
+        Phases =
+        [
+            F5JDefinition.Phases[0] with
+            {
+                Drops = [.. F5JDefinition.Phases[0].Drops.Select(d => d with { UndroppableInfractions = ["propellerTurningAfterRun"] })],
+            },
+            .. F5JDefinition.Phases.Skip(1),
+        ],
+    };
+
     private string? classContentHash;
     private CompetitionId competitionId;
 
@@ -194,6 +210,13 @@ public sealed class ScoringACompetitionSteps
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
+    }
+
+    [Given("^the F5J class is published with a motor-restart zero that cannot be dropped$")]
+    public async Task GivenTheF5JClassIsPublishedWithAMotorRestartZeroThatCannotBeDropped()
+    {
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(F5JWithUndroppableMotorRestart));
     }
 
     [Given("^a scoring class with a safetyInfraction exclusion group is published$")]
@@ -444,6 +467,46 @@ public sealed class ScoringACompetitionSteps
         // (round 3's 200) is removed.
         this.expectedWithoutDrop = (4 * (2m * skillByCompetitor[this.competitor1])) + (2m * shortFlightTime);
         this.expectedWithDrop = 4 * (2m * skillByCompetitor[this.competitor1]);
+    }
+
+    [When("^every competitor flies five rounds, competitor 1's round 2 flight zeroed for (a motor restart|a landing outside 75 m)$")]
+    public async Task WhenEveryCompetitorFliesFiveRoundsCompetitor1sRound2FlightZeroedFor(string cause)
+    {
+        // Winner-anchor 500 in every round, so competitor 1's normalised score is 2 * flight time:
+        // 600, (zeroed), 362, 580, 700. The zeroed round flies 250 first, so only the zeroing
+        // takes it to 0. Pre-drop total 2242; keeping the zero drops round 3 (362) -> 1880;
+        // dropping the zero keeps round 3 -> 2242.
+        var competitor1Times = new[] { 300m, 250m, 181m, 290m, 350m };
+        var group = await ResolveGroupAsync(roundOrdinal: 1);
+        this.competitor1 = group.CompetitorRefs[0];
+
+        for (var roundOrdinal = 1; roundOrdinal <= 5; roundOrdinal++)
+        {
+            var roundGroup = roundOrdinal == 1 ? group : await ResolveGroupAsync(roundOrdinal);
+            foreach (var competitorRef in roundGroup.CompetitorRefs)
+            {
+                var isCompetitor1 = competitorRef == this.competitor1;
+                var entryId = await CaptureFlightAsync(
+                    roundOrdinal, roundGroup.Id, competitorRef, isCompetitor1 ? competitor1Times[roundOrdinal - 1] : 500m);
+
+                if (isCompetitor1 && roundOrdinal == 2)
+                {
+                    if (cause == "a motor restart")
+                    {
+                        await ApiClient.PostCommandAsync<EntryId>(
+                            Client, "/record-entry-penalty",
+                            new RecordEntryPenalty(entryId, "propellerTurningAfterRun", PenaltyScope.Entry, null, "the scorer"));
+                    }
+                    else
+                    {
+                        await CaptureAsync(entryId, "landedWithin75m", MeasuredValue.Of(false));
+                    }
+                }
+            }
+        }
+
+        this.expectedWithDrop = 1880m;
+        this.expectedWithoutDrop = 2242m;
     }
 
     [When("^every competitor flies rounds 1 and 2, and nobody flies round 3$")]
@@ -820,6 +883,14 @@ public sealed class ScoringACompetitionSteps
         score.Disqualified.Should().BeFalse();
         score.Score.Should().Be(this.expectedWithDrop);
         score.Score.Should().NotBe(this.expectedWithoutDrop);
+    }
+
+    [Then(@"^competitor 1's leaderboard score is (\d+)$")]
+    public async Task ThenCompetitor1sLeaderboardScoreIs(int expected)
+    {
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+
+        view.Scores.Single(s => s.CompetitorRef == this.competitor1).Score.Should().Be(expected);
     }
 
     [Then("^the competition leaderboard scores every competitor as the sum of rounds 1 and 2 only$")]

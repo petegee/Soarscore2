@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs": {
-    "mtime": 1795031436.3170862,
-    "seen": 1795036089.4380922,
-    "ast_hash": "3eb984e551b983c30d9d184fd39f8b24",
+    "mtime": 1795385035.6212125,
+    "seen": 1795385437.9945114,
+    "ast_hash": "8945e580653596a2bb7c710ff7ca672b",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Commands/CompetitionClasses/PublishClassDefinition.cs": {
@@ -1002,9 +1002,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs": {
-    "mtime": 1793245933.7905672,
-    "seen": 1793315267.2250743,
-    "ast_hash": "3b74f60f5cc1c044e10db9dc3033fc98",
+    "mtime": 1795385017.9047742,
+    "seen": 1795385437.9970002,
+    "ast_hash": "08b83b8afab1ebe23ef813ecbcd93e5e",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinitionEvents.cs": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringResultTypes.cs": {
-    "mtime": 1794457875.8233263,
-    "seen": 1794462337.2421496,
-    "ast_hash": "7d5950f8c58c059537d258059f54e463",
+    "mtime": 1795385017.904966,
+    "seen": 1795385437.9974065,
+    "ast_hash": "2fbaa12aadcf209bda96820b6989a712",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/ScoringService.cs": {
@@ -2094,15 +2094,15 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/competition.json": {
-    "mtime": 1795138928.0752475,
-    "seen": 1795144234.7893455,
-    "ast_hash": "48d557f257eab4502e486106f08b2cf6",
+    "mtime": 1795379069.7902892,
+    "seen": 1795385438.0019908,
+    "ast_hash": "83ff7d1a5ed7913ac7e4de335d6b164d",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/divergences.json": {
-    "mtime": 1795139441.8416836,
-    "seen": 1795144234.7893465,
-    "ast_hash": "1b006b23170998982d1d02fe5ad0acd3",
+    "mtime": 1795379069.7901814,
+    "seen": 1795385438.0019925,
+    "ast_hash": "c8180af1baff238f954d53e906410c74",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/entries.json": {
@@ -2112,9 +2112,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/expected-result.json": {
-    "mtime": 1795143560.2117305,
-    "seen": 1795144234.789373,
-    "ast_hash": "04afe4f79ca6fe652fb99664eabb0cde",
+    "mtime": 1795379069.7914732,
+    "seen": 1795385438.0020125,
+    "ast_hash": "ae35539bd86844e511b56f3c97fd8630",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/expected-scores.json": {
@@ -6929,12 +6929,6 @@
     "ast_hash": "eca83792a1e6018a236b98c33ad41861",
     "semantic_hash": ""
   },
-  "kanban/backlog/f5j-undroppable-motor-restart-zero.md": {
-    "mtime": 1795144216.5059047,
-    "seen": 1795144234.800103,
-    "ast_hash": "04bef35c505b7e50c2d77876614f2684",
-    "semantic_hash": ""
-  },
   "kanban/backlog/nz-master-slice-triage-switches-misread.md": {
     "mtime": 1795144216.506058,
     "seen": 1795144234.8001957,
@@ -6951,6 +6945,12 @@
     "mtime": 1795143436.4590576,
     "seen": 1795144234.8011253,
     "ast_hash": "5c27503745a3e9e79ee31a3f21aa5b6a",
+    "semantic_hash": ""
+  },
+  "kanban/in-progress/f5j-undroppable-motor-restart-zero.md": {
+    "mtime": 1795384993.7824512,
+    "seen": 1795385438.0154703,
+    "ast_hash": "5e8b40377694941ecff3ae368f08be96",
     "semantic_hash": ""
   }
 }
