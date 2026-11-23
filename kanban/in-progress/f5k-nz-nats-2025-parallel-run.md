@@ -1,5 +1,7 @@
 # Story stub - F5K NATs 2025 (NZ master comp 148) parity and parallel run
 
+**Started:** 2026-11-23
+
 **Raised:** 2026-11-23 (owner: add an F5K competition from the NZ master to the
 parallel-run set)
 
