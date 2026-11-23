@@ -7,6 +7,8 @@ pilots' `Pilots.json` rows for the init; Decision 3 no longer ledgers the drop (
 never fires in four rounds); WI-2 lists what the sibling `competition.json` really
 carries (no `F5K` family row) and two stale "Before starting" bullets are struck;
 invariant 4 and WI-5 describe the eight-round prescription and `excludedOracleCells`.
+Re-audit (same day): WI-2 no longer adds `scheduleTables.F5KDataByRound` (no such
+table in the master) and takes the NZ-master triage block, not the server one.
 
 **Raised:** 2026-11-23 (owner: add an F5K competition from the NZ master to the
 parallel-run set)
@@ -152,10 +154,15 @@ rule 6), never a quiet change.
   present in the fixture's `extract/` (copied from the scratch extract and removed
   before staging, as the sibling slices did), so `entries.json` carries all 11 pilot
   rows with names. Hand-extend `competition.json` with
-  `scheduleTables.F5KTaskandRefHeightByRound`, `scheduleTables.F5KDataByRound`,
-  `lookups.f5kBonusSchemes` and the triage block, as `f5k-ni-round-2` carries them
-  (its `familyRows` is empty, so no `F5K` family row is added). Then
-  `gs_report.py --write`. Check invariant 1.
+  `scheduleTables.F5KTaskandRefHeightByRound` (the 8 rows: A, B, C, D, A, B, C, D at
+  60 m) and `lookups.f5kBonusSchemes`, as `f5k-ni-round-2` carries them
+  (its `familyRows` is empty, so no `F5K` family row is added). Do not add
+  `scheduleTables.F5KDataByRound`: it is server-only curation metadata, the NZ
+  master has no `F5KData` table, and the replay never reads it. The triage block is
+  the NZ-master form (`f3b-nz-series-2`): the `UseTeams`, `UseTeamProtection` and
+  `NbrForTeamScore` the init writes, plus `CompSeriesNo`, `PrelimCompNo` and
+  `MergedComps` from comp 148's `Comps` row, so `validate.py` really checks gate G6.
+  Then `gs_report.py --write`. Check invariant 1.
 - **WI-3 - class definition and provenance.** Author `class-definition.json`
   (Decision 4) and `provenance.json` (source, extraction, derivation, the four
   drop and window facts, oracle by `gs_report.py`).
