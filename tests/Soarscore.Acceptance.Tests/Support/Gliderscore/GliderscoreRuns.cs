@@ -28,6 +28,22 @@ public static class GliderscoreRuns
             static (_, args) => new Lazy<Task<ParallelRun>>(() => ReplayParallelAsync(args.slug, args.seed)),
             (slug, seed)).Value;
 
+    /// <summary>Every parallel-run pair replayed so far in this process, whether it finished, failed or is
+    /// still running, so a run-level report can show them all.</summary>
+    public static IReadOnlyList<(string Slug, string Seed, Task<ParallelRun> Run)> ParallelRunsStarted() =>
+        [
+            .. Parallel
+            .Where(pair => pair.Value.IsValueCreated)
+            .Select(pair =>
+            {
+                var split = pair.Key.IndexOf('/', StringComparison.Ordinal);
+
+                return (pair.Key[..split], pair.Key[(split + 1)..], pair.Value.Value);
+            })
+            .OrderBy(run => run.Item1, StringComparer.Ordinal)
+            .ThenBy(run => run.Item2, StringComparer.Ordinal),
+        ];
+
     /// <summary>Replays and compares a fixture as given, without caching (for perturbed or repeated runs).</summary>
     public static async Task<(ReplayOutcome Outcome, ComparisonReport Report)> ReplayAndCompareAsync(
         GliderscoreFixture fixture)

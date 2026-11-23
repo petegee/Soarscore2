@@ -268,13 +268,10 @@ public static class CorpusDivergenceReport
 
     /// <summary>TestResults/ off the repository root — the same walk-up
     /// FixtureLoader uses, so the path follows the tree, not the runner.</summary>
-    private static string PathFor()
-    {
-        var corpus = FixtureLoader.ResolveCorpusDirectory();
+    private static string PathFor() => Path.Combine(ResultsDirectory(), "gs-divergences.md");
 
-        return Path.Combine(
-            Directory.GetParent(corpus)!.Parent!.FullName, "TestResults", "gs-divergences.md");
-    }
+    internal static string ResultsDirectory() =>
+        Path.Combine(Directory.GetParent(FixtureLoader.ResolveCorpusDirectory())!.Parent!.FullName, "TestResults");
 }
 
 /// <summary>The Reqnroll hook — one report per test run, after everything.</summary>
@@ -296,6 +293,22 @@ public sealed class CorpusDivergenceReportHook
         catch (Exception ex)
         {
             Console.Error.WriteLine($"GS divergence report could not be written: {ex.Message}");
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Boundary catch in a Reqnroll AfterTestRun hook: the parallel-run HTML report is visibility, never a gate, and Write() can fail in unrelated ways (file IO, a read-only CI volume, path policy, a faulted replay) that must not fail the run it summarises; the hook reports the failure's message to stderr and lets the run continue.")]
+    [AfterTestRun]
+    public static void AfterTestRunParallelRunHtml()
+    {
+        try
+        {
+            var path = ParallelRunHtmlReport.Write();
+            Console.WriteLine($"GS parallel-run HTML report: {path}");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"GS parallel-run HTML report could not be written: {ex.Message}");
         }
     }
 }

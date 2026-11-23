@@ -1548,9 +1548,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/extract.py": {
-    "mtime": 1795143594.2316008,
-    "seen": 1795144234.7873769,
-    "ast_hash": "c1163a39238ef10615a670790ef77c80",
+    "mtime": 1795403552.5073085,
+    "seen": 1795406384.6718276,
+    "ast_hash": "163b6479841943ac8623821ad00203fe",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json": {
@@ -1560,9 +1560,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/validate.py": {
-    "mtime": 1795143541.6099787,
-    "seen": 1795144234.7874043,
-    "ast_hash": "945d4291e5bd0817be4f36d3f1097099",
+    "mtime": 1795402629.5125773,
+    "seen": 1795406384.6718686,
+    "ast_hash": "701a573010759a460e31d0b060fc0f9a",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3j-international-flyoff/class-definition.json": {
@@ -1674,9 +1674,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-june-2020/competition.json": {
-    "mtime": 1795138928.0733511,
-    "seen": 1795144234.7883844,
-    "ast_hash": "ed0877168113f036a370b1d9a87a8c4f",
+    "mtime": 1795400280.0548038,
+    "seen": 1795406384.673,
+    "ast_hash": "5d72ead255bd2af5a5d1619cf768527e",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-june-2020/divergences.json": {
@@ -1746,9 +1746,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-june-2020/provenance.json": {
-    "mtime": 1795138857.890346,
-    "seen": 1795144234.7885485,
-    "ast_hash": "3126987656426d2648fd5b0f0a079aab",
+    "mtime": 1795400280.0548038,
+    "seen": 1795406384.6732244,
+    "ast_hash": "1fcdc96a45304528386f778cc05bb463",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-june-2020/scores-raw.json": {
@@ -1812,9 +1812,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-southern-fling/competition.json": {
-    "mtime": 1795138928.0741115,
-    "seen": 1795144234.7887206,
-    "ast_hash": "eef53e3db9a0e9a46062d8d36617b903",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.6736743,
+    "ast_hash": "34e985f4ad7685f253f5fab27fe68750",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-southern-fling/divergences.json": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-southern-fling/provenance.json": {
-    "mtime": 1795138857.8909528,
-    "seen": 1795144234.7889006,
-    "ast_hash": "ef5e5068d49fc669d16696995d209dd5",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.6739,
+    "ast_hash": "c5549845337ed87375c3047e1b121772",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-southern-fling/scores-raw.json": {
@@ -1902,9 +1902,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-christchurch-2019/competition.json": {
-    "mtime": 1795138928.074351,
-    "seen": 1795144234.7889214,
-    "ast_hash": "a62f3707a66656c31473572a1681ed2d",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.6739361,
+    "ast_hash": "eb02ab0a57f74d797c853a13a74e4d00",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-christchurch-2019/entries.json": {
@@ -1980,9 +1980,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-christchurch-2019/provenance.json": {
-    "mtime": 1795138857.8912964,
-    "seen": 1795144234.7891011,
-    "ast_hash": "8c8e49e4c4ea768d08802703e1bdb181",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.6741612,
+    "ast_hash": "d7c0a1eeebd7216ce031bde6c4baafea",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-christchurch-2019/scores-raw.json": {
@@ -1992,15 +1992,15 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-hawkes-bay-trials/class-definition.json": {
-    "mtime": 1795137764.5879064,
-    "seen": 1795144234.789121,
-    "ast_hash": "b4e03d42f22c41c66f671ec9c312dc08",
+    "mtime": 1795397012.6780202,
+    "seen": 1795406384.6741796,
+    "ast_hash": "a205f2de7a7926d7155d8f3382729f85",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-hawkes-bay-trials/competition.json": {
-    "mtime": 1795138928.074916,
-    "seen": 1795144234.7891226,
-    "ast_hash": "f08c58c596570c7659805782598a6802",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.67418,
+    "ast_hash": "87ff921b7dbda08056b3a107c6933313",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-hawkes-bay-trials/divergences.json": {
@@ -2076,9 +2076,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-hawkes-bay-trials/provenance.json": {
-    "mtime": 1795394921.502417,
-    "seen": 1795396283.5363142,
-    "ast_hash": "8af129bbd3b23d7bb7948cdb9869f037",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.6744063,
+    "ast_hash": "5734bd5b8447126230fdc7c95de9561a",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-hawkes-bay-trials/scores-raw.json": {
@@ -2094,9 +2094,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/competition.json": {
-    "mtime": 1795394915.152573,
-    "seen": 1795396283.5363357,
-    "ast_hash": "ade297b05b7431e11642a6dd6e8a340b",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.674444,
+    "ast_hash": "7cfd4357145104b5a2ceabe9653f75d0",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/entries.json": {
@@ -2166,9 +2166,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/provenance.json": {
-    "mtime": 1795386429.9075,
-    "seen": 1795396283.5365276,
-    "ast_hash": "83f938d812762b40ce50ff17e9f8c8f6",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.674677,
+    "ast_hash": "b6bb3084e94a1937f3b99da8c7e0dc07",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f5j-nz-south-island/scores-raw.json": {
@@ -2814,9 +2814,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/CorpusDivergenceReport.cs": {
-    "mtime": 1794797537.1626787,
-    "seen": 1794798103.9303808,
-    "ast_hash": "15fea954da03f330fb885d3d8e5e97f8",
+    "mtime": 1795404146.83418,
+    "seen": 1795406384.6768382,
+    "ast_hash": "d53fdcc5e5e7b42bcfd55b3423150417",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/CorpusReplayRegistry.cs": {
@@ -4962,9 +4962,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/build-and-test.yml": {
-    "mtime": 1794970830.4732037,
-    "seen": 1795030529.9232438,
-    "ast_hash": "8afe4169e06ca6858b06c44318182c50",
+    "mtime": 1795406248.9390569,
+    "seen": 1795406384.6836615,
+    "ast_hash": "e940a368968b57f1a7ae3e077caab1b6",
     "semantic_hash": ""
   },
   ".opencode/agents/architect.md": {
@@ -5298,9 +5298,9 @@
     "semantic_hash": ""
   },
   "kanban/backlog/christchurch-teams-method-split.md": {
-    "mtime": 1792994704.732226,
-    "seen": 1793315267.2261827,
-    "ast_hash": "10af58688cff8a93397acf3d1a3888aa",
+    "mtime": 1795400280.053804,
+    "seen": 1795406384.6845822,
+    "ast_hash": "56172d49aee248459562902feafa1c5b",
     "semantic_hash": ""
   },
   "kanban/backlog/draw-screen-group-size-control.md": {
@@ -6096,9 +6096,9 @@
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1795394982.4781053,
-    "seen": 1795396283.548247,
-    "ast_hash": "0c546737892e192f584238ce293c6431",
+    "mtime": 1795403570.0201368,
+    "seen": 1795406384.6871777,
+    "ast_hash": "cd6be4a01a113a2e3dad47978f42f11c",
     "semantic_hash": ""
   },
   "ndc-sheet-findings.md": {
@@ -6114,9 +6114,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/README.md": {
-    "mtime": 1795139795.9733434,
-    "seen": 1795144234.8027775,
-    "ast_hash": "6614eca14a3cc5db99ff63be456defc1",
+    "mtime": 1795403561.2144606,
+    "seen": 1795406384.687214,
+    "ast_hash": "4cf747b81a42da35295aac97f44e6f6f",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/index.md": {
@@ -6342,9 +6342,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/GliderscoreRuns.cs": {
-    "mtime": 1794887070.8856387,
-    "seen": 1794943136.1839204,
-    "ast_hash": "196b6d4715e0a47c1de56cad59fcf5d6",
+    "mtime": 1795404770.2758276,
+    "seen": 1795406384.6768982,
+    "ast_hash": "eea31fdcf5f812d268709efd28c3da4c",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/ReplayVerdict.cs": {
@@ -6486,9 +6486,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-ni-series-3/competition.json": {
-    "mtime": 1795138881.6121004,
-    "seen": 1795144234.7875295,
-    "ast_hash": "11a35f821868e1c60a29b04ffc942ad5",
+    "mtime": 1795400280.0548038,
+    "seen": 1795406384.672067,
+    "ast_hash": "5e7001a71afb5a64134036463bdbfced",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-ni-series-3/divergences.json": {
@@ -6582,9 +6582,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-ni-series-3/provenance.json": {
-    "mtime": 1795138857.889795,
-    "seen": 1795144234.7877698,
-    "ast_hash": "1f20ad6c09999099af8fed6035c637fe",
+    "mtime": 1795400280.0548038,
+    "seen": 1795406384.672349,
+    "ast_hash": "a835e581bd10ec3d22ad5b0e94a2528b",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-ni-series-3/scores-raw.json": {
@@ -6600,9 +6600,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-series-2/competition.json": {
-    "mtime": 1795138881.6131847,
-    "seen": 1795144234.787808,
-    "ast_hash": "be4831a11bcd5e71b38db56b955d5376",
+    "mtime": 1795400280.0548038,
+    "seen": 1795406384.6723871,
+    "ast_hash": "8ccff18a434e17efa0a8018e434b7705",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-series-2/entries.json": {
@@ -6690,9 +6690,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-series-2/provenance.json": {
-    "mtime": 1795143496.2382252,
-    "seen": 1795144234.7880816,
-    "ast_hash": "cc82baf477f40ba8f4b4cad3bc0f3620",
+    "mtime": 1795400280.0548038,
+    "seen": 1795406384.6726623,
+    "ast_hash": "b50d34b1155e18d0cc127944ca7d1b9c",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3b-nz-series-2/scores-raw.json": {
@@ -6798,9 +6798,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/gs_report.py": {
-    "mtime": 1795143555.648512,
-    "seen": 1795144234.787378,
-    "ast_hash": "120329c7c5287da1fe03d301b7e16e82",
+    "mtime": 1795403570.0144048,
+    "seen": 1795406384.6718287,
+    "ast_hash": "ce1b5feea4bf321935be64514bac99f4",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/extract/test_gs_report.py": {
@@ -6816,9 +6816,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-ni-series-1-2019/competition.json": {
-    "mtime": 1795138928.0738075,
-    "seen": 1795144234.7885704,
-    "ast_hash": "0bec8b4aaeea083f65b8f3b9b352c229",
+    "mtime": 1795400280.0548038,
+    "seen": 1795406384.6732616,
+    "ast_hash": "db0924c0d06d8b4a02ff3adda8db7ae3",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-ni-series-1-2019/divergences.json": {
@@ -6894,9 +6894,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-ni-series-1-2019/provenance.json": {
-    "mtime": 1795138857.890658,
-    "seen": 1795144234.7885823,
-    "ast_hash": "b4a1475b43df70a94aefb7d8ca299e3d",
+    "mtime": 1795400280.055804,
+    "seen": 1795406384.6734881,
+    "ast_hash": "93dc2d4b6753c781155e42887c7529ee",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/f3k-ni-series-1-2019/scores-raw.json": {
@@ -6906,21 +6906,15 @@
     "semantic_hash": ""
   },
   ".claude/skills/gs-oracle-from-report/SKILL.md": {
-    "mtime": 1795139768.5508862,
-    "seen": 1795144234.7985697,
-    "ast_hash": "de9a0ee809bc0f0e22ff94b9b1154352",
+    "mtime": 1795403561.214647,
+    "seen": 1795406384.683298,
+    "ast_hash": "56ce1cc6e60e3df69dbb00b2de86e2f0",
     "semantic_hash": ""
   },
   ".claude/skills/gs-ss-comparison/SKILL.md": {
-    "mtime": 1795139200.546821,
-    "seen": 1795144234.798571,
-    "ast_hash": "eca83792a1e6018a236b98c33ad41861",
-    "semantic_hash": ""
-  },
-  "kanban/backlog/nz-master-slice-triage-switches-misread.md": {
-    "mtime": 1795144216.506058,
-    "seen": 1795144234.8001957,
-    "ast_hash": "29f23f7f9c22b0ddde5b5cd291bbc2e8",
+    "mtime": 1795406248.9391198,
+    "seen": 1795406384.683299,
+    "ast_hash": "5565b5c9eed981e6fcaa4493ebd62dce",
     "semantic_hash": ""
   },
   "kanban/completed/f3k-gliderscore-extra-comps.md": {
@@ -6981,6 +6975,66 @@
     "mtime": 1795386253.9117818,
     "seen": 1795396283.5467541,
     "ast_hash": "d06b97a1b843e9e03cf83f6379e06da7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/gs-ss-comparison/scripts/compare_single_task.py": {
+    "mtime": 1795406234.6852648,
+    "seen": 1795406384.666991,
+    "ast_hash": "33e4aebe24927231676724d80d62bf8a",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/ParallelRunHtmlReportTests.cs": {
+    "mtime": 1795405112.8124657,
+    "seen": 1795406384.6760194,
+    "ast_hash": "a59e294e1733856f2cfcbdea180ae4de",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/ParallelRunHtmlReport.cs": {
+    "mtime": 1795405112.8089995,
+    "seen": 1795406384.6769567,
+    "ast_hash": "0906ee0245a97f33abd7d9717ea7adc6",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/ales200-nz-nats-2020-parallel-run.md": {
+    "mtime": 1795405897.6256595,
+    "seen": 1795406384.6845467,
+    "ast_hash": "c38129827f53567372210f36e0fcf23a",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/f3b-nz-nats-2020-parallel-run.md": {
+    "mtime": 1795406008.4405298,
+    "seen": 1795406384.6846216,
+    "ast_hash": "6f89fff9055ece4a9160ebd35d0c1ac9",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/f3j-nz-nats-2020-parallel-run.md": {
+    "mtime": 1795406008.6215296,
+    "seen": 1795406384.684657,
+    "ast_hash": "518e78fd7126c929adbc6d033086bd54",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/f5k-nz-nats-2025-parallel-run.md": {
+    "mtime": 1795405891.1186671,
+    "seen": 1795406384.6847076,
+    "ast_hash": "9c12dc2997e8be838a3a283171b20cd3",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/f5l-nz-nats-2024-parallel-run.md": {
+    "mtime": 1795406008.34053,
+    "seen": 1795406384.6847084,
+    "ast_hash": "2335d6fe66685bcf987245258bd592fb",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/radian-nz-nats-2022-parallel-run.md": {
+    "mtime": 1795406008.5365295,
+    "seen": 1795406384.6848068,
+    "ast_hash": "ec5653e05062198967808b4fd3827ab8",
+    "semantic_hash": ""
+  },
+  "kanban/completed/nz-master-slice-triage-switches-misread.md": {
+    "mtime": 1795400566.2001865,
+    "seen": 1795406384.6862166,
+    "ast_hash": "37c0301172c0c734309c56a7c26b766a",
     "semantic_hash": ""
   }
 }

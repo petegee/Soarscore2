@@ -38,7 +38,16 @@ python3 .claude/skills/gs-ss-comparison/scripts/compare_f3k.py "$TMPDIR/f3k-gs-v
 python3 .claude/skills/gs-ss-comparison/scripts/compare_f3b.py "$TMPDIR/f3b-gs-vs-ss.html"
 ```
 
-Write output to the session scratchpad, never into the repo, then deliver it with
+`build/gs-ss-comparison.sh [dir]` writes every page into `TestResults/` (gitignored): F3K and F3B
+from their own scripts, and every other single-task pair (ALES, F3J, F5J, F5K, anything added)
+from `compare_single_task.py`, which discovers pairs from `parallel-run/*.json` and writes one
+`<family>-gs-vs-ss.html` per fixture-slug prefix, with notes taken from the ledger. A new F3K/F3B
+fixture still needs adding to its script's `FX`/`NOTES` (the script warns); a multi-task pair
+other than F3B needs its own script. CI runs
+it in the `gs-sqlite` and `gs-postgres` jobs and uploads the pages in the `gs-results-*`
+artifact, so each run has them; pages are uploaded by the `TestResults/*-gs-vs-ss.html` glob.
+
+Otherwise write output to the session scratchpad, never into the repo, then deliver it with
 `SendUserFile` (`display: render`). Report per fixture: places that differ, cells that
 differ by grain, and the cause in one line.
 

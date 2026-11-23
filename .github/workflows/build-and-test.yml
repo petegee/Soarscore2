@@ -206,14 +206,25 @@ jobs:
           SOARSCORE_GS_LEDGER_MODE: strict
         run: dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "Category=gliderscore" --report-xunit-trx --report-xunit-trx-filename gs-sqlite.trx --results-directory TestResults/gs-sqlite
 
+      - name: GS vs SS side-by-side comparison pages
+        if: always()
+        run: build/gs-ss-comparison.sh
+
+      - name: Point the run summary at the parallel-run report
+        if: always()
+        run: echo "GS vs SS parallel-run report (sqlite) - download the gs-results-sqlite artifact and open gs-parallel-run.html" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload per-backend results and divergence report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gs-results-sqlite
+          if-no-files-found: warn
           path: |
             TestResults/gs-sqlite/
             TestResults/gs-divergences.md
+            TestResults/gs-parallel-run.html
+            TestResults/*-gs-vs-ss.html
 
   gs-postgres:
     name: GliderScore strict (postgres)
@@ -241,14 +252,25 @@ jobs:
           SOARSCORE_GS_LEDGER_MODE: strict
         run: dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --configuration Release --no-build --filter "Category=gliderscore" --report-xunit-trx --report-xunit-trx-filename gs-postgres.trx --results-directory TestResults/gs-postgres
 
+      - name: GS vs SS side-by-side comparison pages
+        if: always()
+        run: build/gs-ss-comparison.sh
+
+      - name: Point the run summary at the parallel-run report
+        if: always()
+        run: echo "GS vs SS parallel-run report (postgres) - download the gs-results-postgres artifact and open gs-parallel-run.html" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload per-backend results and divergence report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gs-results-postgres
+          if-no-files-found: warn
           path: |
             TestResults/gs-postgres/
             TestResults/gs-divergences.md
+            TestResults/gs-parallel-run.html
+            TestResults/*-gs-vs-ss.html
 
   deploy:
     name: Deploy app
