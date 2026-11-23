@@ -9,20 +9,23 @@ Make "this change did not make the code harder to read" a failing check, not a
 review opinion. Three parts, all deterministic static analysis:
 
 1. **Absolute caps on the Roslyn complexity rules we already ship.** Set each
-   threshold explicitly in `.editorconfig` (and a `CodeMetricsConfig.txt` for the
-   CA rules) and raise the rule to `warning`: cognitive complexity (S3776),
+   threshold explicitly and raise the rule to `warning` in `.editorconfig`. The
+   numbers live in `SonarLint.xml` for the Sonar rules and `CodeMetricsConfig.txt`
+   for the CA rules (neither reads a number from `.editorconfig`), both registered
+   as `AdditionalFiles` in `Directory.Build.props`: cognitive complexity (S3776),
    expression complexity (S1067), nesting depth (S134), parameter count (S107),
    file length (S104), cyclomatic complexity (CA1502), maintainability index
    (CA1505), class coupling (CA1506).
 2. **A per-file metrics ratchet.** Run `Microsoft.CodeAnalysis.Metrics` over the
-   solution, record per-file worst-method complexity and file size in a baseline
-   JSON beside `build/inspection-baseline.json`, and fail when a touched file's
-   numbers get worse. This catches slow drift that stays under the absolute caps.
-3. **A duplicate-code run** (`dotnet jb dupfinder`, from the ReSharper tool
-   already installed) in the same gate, ratcheted per file like the inspections.
+   solution (excluding `tests/`), record per file the cognitive complexity of its
+   worst method and its lines of code in a baseline JSON beside
+   `build/inspection-baseline.json`, and fail when any file's numbers rise above
+   its baseline. This catches slow drift that stays under the absolute caps.
+3. **A duplicate-code run** (PMD CPD; the installed ReSharper tool has no
+   dupfinder) in the same gate, ratcheted per file like the inspections.
 
-Both gates join `build/check-inspections.sh`'s place in the "work is not done"
-checklist in `AGENTS.md`.
+Both gates run once at `/finish-story` and in CI, beside
+`build/check-inspections.sh`; they are not added to the pre-commit hook.
 
 Out of scope: splitting the over-limit methods and promoting `MA0051` to
 `warning` (own story, see below); evaluating CodeScene (commercial, deferred).
@@ -39,8 +42,16 @@ make a file harder for the next agent to edit.
 ## Before starting
 - **Re-verify (rule 8):** `kanban/tech-debt.md` says 19 methods exceed the `MA0051`
   limit; `build/inspection-baseline.json` lists 20 (`Competition.cs` 5,
-  `ScoringService.cs` 2). No S3776, S1067, S134, S107, S104 or CA15xx setting
-  exists in `.editorconfig` today, so each is at its analyser default or off.
+  `ScoringService.cs` 2; the missing one is `Commands.cs`). No S3776, S1067,
+  S134, S107, S104 or CA15xx setting exists in `.editorconfig` today, so each is
+  at its analyser default or off. `AnalysisMode=All` probably already enforces
+  CA1502, CA1505 and CA1506, and Sonar's defaults probably cover S3776 and S107;
+  if so today's code passes them. WI-1 confirms rather than assumes.
+- **Corrections from the 2026-11-24 plan audit:** the tool manifest is
+  `dotnet-tools.json` at the repo root (not `.config/`); CI runs on `master`;
+  `global.json` pins no SDK (CI uses `10.0.x`), so the determinism check runs
+  locally and on CI. A metrics package must be build-only (`PrivateAssets=all`)
+  with a version in `Directory.Packages.props`.
 - **Day-one tension (resolved 2026-11-24: owner confirmed the proposed resolution).** The owner chose absolute caps, and
   chose to split the method-splitting into its own story. If a cap is set at the
   analyser default and existing code already exceeds it, the build fails and
@@ -50,6 +61,8 @@ make a file harder for the next agent to edit.
   them, plus the cap tightened in the story that fixes them.
 - **Tests are exempt** from the new rules (`MA0051` is already declined in
   `tests/`, decided 2026-10-21): BDD scenarios and fixtures are naturally long.
+  `tools/Soarscore.SeedData` (long, data-shaped C#) is a question for WI-2 to
+  answer from the measurements: exempt it deliberately, or cap it deliberately.
 - **Over-splitting risk.** Hard caps can push agents to chop a long method into
   poorly named fragments that score better and read worse. The code-reviewer's
   judgment in `/finish-story` is the backstop.
@@ -61,15 +74,21 @@ make a file harder for the next agent to edit.
 2. Method-splitting and the `MA0051` promotion are a separate story
    (`kanban/backlog/split-over-long-methods.md`).
 3. The duplicate-code run is in this story; CodeScene is not.
+4. Plan audit 2026-11-24, owner answers: duplication runs on **PMD CPD**
+   (`dotnet jb dupfinder` does not exist); the ratchet measures **cognitive
+   complexity** of each file's worst method, plus file lines of code; if the
+   `Microsoft.CodeAnalysis.Metrics` spike in WI-1 cannot give byte-identical
+   output on Linux, **stop and ask the owner** before choosing a fallback.
 
 ## Test plan
-- **Invariants** (for the per-file ratchet comparison):
-  - A file whose worst-method complexity or size is greater than its baseline
-    fails the gate; equal or lower passes.
-  - A file absent from the baseline is treated as baseline zero growth: a new
-    file over the caps fails, a new file under them passes.
-  - Improving a file never fails the gate, and `--update-baseline` only ever
-    lowers recorded values unless explicitly told to accept a regression.
+- **Invariants** (for the per-file ratchet comparison; whole tree, `tests/`
+  excluded):
+  - A file whose worst-method cognitive complexity or lines of code is above its
+    baseline fails the gate; equal or lower passes.
+  - A file not in the baseline is checked against the absolute caps only.
+  - A baseline entry with no file is ignored, and dropped on update.
+  - `--update-baseline` never raises a recorded value; `--accept-regression
+    <file>` is the only way to raise one.
   - The same tree produces byte-identical metrics output on two runs.
   - Files under `tests/` are never measured.
 - **Scenarios:** none. No user-facing behaviour, so no feature file. The
@@ -77,23 +96,35 @@ make a file harder for the next agent to edit.
   files kept with the gate script.
 
 ## Work items
-- **WI-1** Measure: build with each rule enabled at its default and at candidate
-  caps; record the counts. Choose each cap per the resolution above.
-- **WI-2** Set the caps and severities in `.editorconfig` and
-  `CodeMetricsConfig.txt`; add tech-debt items for any offenders.
+- **WI-1** Spike first: run `Microsoft.CodeAnalysis.Metrics` under `dotnet build`
+  on Linux and show two runs give byte-identical output; if not, stop and ask the
+  owner. Then measure: build with each rule enabled at its default and at
+  candidate caps; record the counts. Choose each cap per the resolution above.
+- **WI-2** Set severities in `.editorconfig`, Sonar thresholds in
+  `SonarLint.xml` and CA thresholds in `CodeMetricsConfig.txt`, registering both
+  files as `AdditionalFiles` in `Directory.Build.props`; add the
+  `[tests/**.cs]` `severity = none` entries for the new rules; decide
+  `tools/Soarscore.SeedData` (exempt or capped) from the measurements; add
+  tech-debt items for any offenders (and add `Commands.cs` to the `MA0051`
+  count, which lists 19 against the baseline's 20).
 - **WI-3** Per-file metrics script and baseline, with the self-test for the
-  invariants above, wired next to `build/check-inspections.sh`.
-- **WI-4** Duplicate-code run with its own baseline in the same gate.
-- **WI-5** Add the new gates to the "work is not done until" line in
-  `AGENTS.md` (proposed to the owner first, house rule 4) and to CI and the
-  git hook alongside the existing inspection gate.
+  invariants above. Settle in this item, before writing the self-test: the
+  script name, the baseline path, the `--update-baseline` and
+  `--accept-regression <file>` flags, and exit codes (0 pass, non-zero fail).
+- **WI-4** PMD CPD duplicate-code run (C# language) with its own per-file
+  baseline in the same gate.
+- **WI-5** Add the new gates to the `finish-story` skill's gate list and to the
+  CI `inspections` job (or a parallel job). The pre-commit hook is not touched.
+  Any change to the "work is not done until" line in `AGENTS.md` is proposed to
+  the owner first.
 
 ## Acceptance criteria
-- `dotnet build` fails when a non-test method breaks any configured cap.
-- `build/check-metrics.sh` (name to be settled in WI-3) exits non-zero when a
-  file's worst-method complexity or size is above its baseline, and zero on the
-  committed tree.
-- The duplicate-code run exits non-zero when a file gains duplicated blocks
-  beyond its baseline.
+- `dotnet build` fails when non-test code breaks any configured cap.
+- The metrics script (name settled in WI-3) exits non-zero when a file's
+  worst-method cognitive complexity or lines of code is above its baseline, and
+  zero on the committed tree.
+- The PMD CPD run exits non-zero when a file gains duplicated blocks beyond its
+  baseline.
+- CI fails a PR that breaks the metrics or duplication ratchet.
 - `dotnet format --verify-no-changes`, the tests and the existing
   `build/check-inspections.sh` still pass.
