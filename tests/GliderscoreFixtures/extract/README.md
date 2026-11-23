@@ -59,7 +59,7 @@ staging agents (2026-08-27) verified every other table parses clean:
    when it is 12, and `UseTeams` read true when it is false. The extracts committed before
    the fix carry that misread (the eight NZ master slices' `extract/Comps.json` were
    re-cut with the fix; their `competition.json` triage block still holds the old
-   `UseTeams` read — see `kanban/backlog/nz-master-slice-triage-switches-misread.md`).
+   `UseTeams` read — see `kanban/in-progress/nz-master-slice-triage-switches-misread.md`).
 2. **Silent drop of the 12 variable-length Text columns** of `Comps`
    (independent of the crash — this happens even with the bounds bug worked
    around): `CompName, CompVenue, CompSeriesNo, BadgeSpecs, MergedComps,

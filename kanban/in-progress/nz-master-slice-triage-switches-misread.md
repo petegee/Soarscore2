@@ -3,6 +3,8 @@
 **Raised:** 2026-11-20 (found while correcting the GliderScore oracles in
 `kanban/completed/gliderscore-oracle-ignores-gs-drop.md`; not fixed there, per house rule 6)
 
+**Started:** 2026-11-23
+
 ## What
 
 The eight fixtures sliced from the NZ master database (`f3b-nz-ni-series-3`,

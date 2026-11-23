@@ -23,7 +23,7 @@
   "scoringCaveats": [
     "Scoring knobs and report shape are the corrected Comps row (read with the right null bitmap): GroupScoreOption=1, GroupScoreDecimals=1, RoundOrTruncate=0, DropScoreOption=0, Drop1AtRound=12, Drop2-5AtRound=99. GliderScore's own report drops one round per pilot.",
     "Normalisation grid, pinned on all 199 rows and matching the stored knobs: NormalisedScore == round(RawScore/groupMax*1000, 1 dp) half-up, i.e. points-basis per-group scaling rounded at one decimal (option 1, Decs=1).",
-    "The triage block (UseTeams, UseTeamProtection, NbrForTeamScore) still carries the earlier misread; the corrected row has UseTeams=false (kanban/backlog/nz-master-slice-triage-switches-misread.md)."
+    "The triage block (UseTeams, UseTeamProtection, NbrForTeamScore) still carries the earlier misread; the corrected row has UseTeams=false (kanban/in-progress/nz-master-slice-triage-switches-misread.md)."
   ],
   "familyRows": {
     "F3K": {
