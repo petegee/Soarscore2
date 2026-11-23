@@ -204,19 +204,19 @@ scoring defect or model gap found in triage stops the story: the fix is a new
 
 ## Acceptance criteria
 
-- [ ] `ales-nz-nats-2020` parity replay passes with a ledger of 0: 76 raw and 76
+- [x] `ales-nz-nats-2020` parity replay passes with a ledger of 0: 76 raw and 76
   normalised cells compared (73 flown, 3 absent slots at 0), placings equal to the oracle, on sqlite and
   postgres.
-- [ ] `ales-nz-nats-2020` replays against `80-nz-m-ales200` with no draw refusal;
+- [x] `ales-nz-nats-2020` replays against `80-nz-m-ales200` with no draw refusal;
   strict ledger mode passes with every difference explained; measured counts by
   grain and cause and the final placings (including pilots 101 and 102, and pilot 86's
   total) are recorded in the completion note.
-- [ ] `ales-sample-comp` parity and parallel-run, and every other fixture's replay
+- [x] `ales-sample-comp` parity and parallel-run, and every other fixture's replay
   case, pass unchanged on both stores after WI-1.
-- [ ] `parallel-run-mapping.md` and `index.md` show the fixture (regenerated);
+- [x] `parallel-run-mapping.md` and `index.md` show the fixture (regenerated);
   `corpus.py regen --check`, `validate.py --registry ...` and the extract unit tests
   pass.
-- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `src/`, `tools/` or
+- [x] `gliderscore/NZContests.mdb` is untracked; nothing under `src/`, `tools/` or
   `docs/` changes.
 
 ## Cross-reference (house rule 2)
@@ -226,3 +226,35 @@ hold (all variance sits in the fixture's class data, the declared tape and the
 ledger); `NZ.7.4(b)(v)`/`(d)(iv)` (landing added after normalising) and `NZ.4.13`
 (landing table, next full metre) are cited as the seed's side and not edited; no new
 domain concept is introduced.
+
+## Completion note (2026-11-24)
+
+**Track:** standard. NZ master comp 46 is now the fixture `ales-nz-nats-2020` (R1-R4
+of 6 drawn rounds, 73 flown rows plus 3 absent slots); the only code edit is test
+support in `ReplayDriver.cs`; nothing under `src/`, `tools/` or `docs/` changed.
+
+- **WI-1:** the replay harness binds the seed parameter `groupSize` to the smallest
+  drawn group (Decision 6): 5 for comp 46 (R1 groups 5, 7, 7), 10 for
+  `ales-sample-comp` (unchanged). All 80 `gliderscore` replay cases pass on sqlite
+  and postgres with the strict ledger.
+- **Parity:** exact against the fixture's own class definition; ledger 0, 76 raw and
+  76 normalised cells compared, 19 pilots ranked, placings equal the oracle.
+- **Parallel run against `80-nz-m-ales200.json`:** no draw refusal; 3 ledger entries
+  covering 113 cells, all triage kind 1, strict ledger mode passes. Raw: 66 cells
+  (GS folds the scheme-11 landing points into the pre-normalisation raw, the seed adds
+  them after normalising, `NZ.7.4(b)(v)` and `(d)(iv)`; each differs by exactly its
+  landing points). Normalised: 45 cells (GS half-up whole numbers against the seed's
+  exact ratio, `NZ.7.4(d)(iii)` states no precision). Ranking: 2 lines, both for pilot
+  102 (GS ties 101 and 102 on 3577, rank =10; the seed's exact totals are 3577.3957 and
+  3577.1832, places 10 and 11). Every other placing is exact.
+- **Pilot 86:** total 4194 in GS and 4194.997 in the seed, first on both. The
+  parallel run compares placings, not totals, so it has no ledger entry.
+- **Gates:** full gate passed except `CorsPreflightSmokeTests`, the intermittent
+  failure already in `kanban/tech-debt.md` (three failures across two runs, all passing
+  alone on both stores). Code review found no score or logic problem; four data and
+  wording findings (a count of 111 for 113, citations naming the wrong rules file,
+  `minRounds` 4 against the siblings' 1, a stale class-M line) and one comment clause
+  were fixed.
+- **Follow-up:** `60-f5l.json` also takes `groupSize`; the F5L story
+  (`kanban/backlog/f5l-nz-nats-2024-parallel-run.md`) must check that binding the
+  smallest preliminary group does not also cap the fly-off group.

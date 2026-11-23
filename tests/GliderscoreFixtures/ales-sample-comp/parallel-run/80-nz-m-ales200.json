@@ -17,7 +17,7 @@
       {
         "parameter": "groupSize",
         "value": 10,
-        "derivation": "the largest ACTUAL group size in the realised draw (the fixture draws one group of ten per round, R1-R3/G1). The seed declares no default \u2014 the value must be bound before /prescribe-draw (CompetitionSetup parameters freeze once the draw is accepted)."
+        "derivation": "the smallest ACTUAL group size in the realised draw (the fixture draws one group of ten per round, R1-R3/G1). The seed declares no default \u2014 the value must be bound before /prescribe-draw (CompetitionSetup parameters freeze once the draw is accepted)."
       },
       {
         "parameter": "minRounds",

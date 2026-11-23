@@ -175,6 +175,17 @@ regen`.
   (44 rows), R5-R8 wholly-unflown placeholders (Updated='False') excluded from
   the scored window, so Drop1AtRound 5 never fires; no re-flights, no penalties,
   no teams; GroupScoreOption 1 at 1 dp half-up; proxy-gs-report oracle.
+- ales-nz-nats-2020 — active — DurALES from the NZ master (comp 46, '2020 NATS
+  ALES 200', Carterton, 2019-12-31) - the corpus's first real ALES comp: 19
+  pilots x 6 drawn rounds in three groups of 5-7 (114 rows), one task per round;
+  mid-comp snapshot - R1-R4 flown (73 flown rows plus 3 Updated='False' zero
+  slots inside the window), R5-R6 wholly-unflown placeholders excluded from the
+  scored window; ALES arithmetic min(packed-mmss, 600) minus 1 per second above
+  600, normalised per group to 1000 and rounded half-up to whole numbers
+  (GroupScoreOption 2, GroupScoreDecimals 0), then the scheme-11 'F5J Enter
+  Landing' tape reading (55-100 scoring 5-50 points) added after normalising; no
+  drops (Drop1AtRound 99), no re-flights, no penalties, no teams;
+  proxy-gs-report oracle.
 - f3b-international — active — F3B (three tasks per round: Duration + Distance +
   Speed) — exercises the corpus's FIRST multi-task fixture and the first
   Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a
@@ -290,11 +301,12 @@ no fixture's coverage changed, only where each cell is owned:
 | f3k-ni-series-1-2019 | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-one-penalty | 210 | 210 | none | 1 (round, 14/14 pilots) | pilot 80:−300 | 85e-nz-f3k-gliderscore: ledger 0 entries/0 cells |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
 | f5k-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R8, finalised-snapshot-of-scored-window | 88 | 44 | excludedRounds=[5, 6, 7, 8] (44 cells uncompared); parallel-run excluded 8 cells | 0 (round, proven empty) | 0 | 40-f5k: ledger 4 entries/48 cells, 8 excluded |
+| ales-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R6, finalised-snapshot-of-scored-window | 114 | 76 | excludedRounds=[5, 6] (38 cells uncompared); parallel-run excluded 6 cells | 0 (task, proven empty) | 0 | 80-nz-m-ales200: ledger 3 entries/113 cells, 6 excluded |
 | f3b-international | proxy-gs-report (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (task, proven empty) | pilot 37:−300, pilot 70:−300 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 16 competitions (16 active, 0 skipped); 3913 archive rows; 3550 compared cells; 363 excluded-round cells uncompared; 176 ledgered divergence entries; 12 seed-witness pairs (12 ledgers landed, 1125 structured witness cells); oracles 5 external / 11 reconstructed; team ladders 2.
+Corpus: 17 competitions (17 active, 0 skipped); 4027 archive rows; 3626 compared cells; 401 excluded-round cells uncompared; 176 ledgered divergence entries; 13 seed-witness pairs (13 ledgers landed, 1238 structured witness cells); oracles 5 external / 12 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

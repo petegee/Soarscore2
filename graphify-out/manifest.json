@@ -1506,9 +1506,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/ales-sample-comp/parallel-run/80-nz-m-ales200.json": {
-    "mtime": 1790826546.8897338,
-    "seen": 1793315267.2251978,
-    "ast_hash": "6574a00fb4968b8187fbba7bb2a6d6fb",
+    "mtime": 1795466740.9043987,
+    "seen": 1795473029.6717105,
+    "ast_hash": "7bd09b4e49dc083e92ce398be9c27337",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/ales-sample-comp/provenance.json": {
@@ -1524,9 +1524,9 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/corpus-registry.json": {
-    "mtime": 1795386402.9393363,
-    "seen": 1795396283.5333903,
-    "ast_hash": "b7a22ba6e282131f3b85699f7b512078",
+    "mtime": 1795472581.2411263,
+    "seen": 1795473029.671748,
+    "ast_hash": "928b38d4d36742a16ea982fe44bb57ae",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/corpus-registry.schema.json": {
@@ -2862,9 +2862,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/ReplayDriver.cs": {
-    "mtime": 1795387046.8242807,
-    "seen": 1795396283.5387626,
-    "ast_hash": "4682aa65333b87c6c901333c7f901bf5",
+    "mtime": 1795472581.2415533,
+    "seen": 1795473029.6774087,
+    "ast_hash": "aad9fda0b4e22fa40a8e264018b9ca12",
     "semantic_hash": ""
   },
   "tests/Soarscore.Acceptance.Tests/Support/Gliderscore/SeedDefinitionLoader.cs": {
@@ -6096,9 +6096,9 @@
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
-    "mtime": 1795403570.0201368,
-    "seen": 1795406384.6871777,
-    "ast_hash": "cd6be4a01a113a2e3dad47978f42f11c",
+    "mtime": 1795465126.4803755,
+    "seen": 1795473029.6879694,
+    "ast_hash": "3c28e8a360a8a8de5f77b34318250737",
     "semantic_hash": ""
   },
   "ndc-sheet-findings.md": {
@@ -6120,15 +6120,15 @@
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/index.md": {
-    "mtime": 1795386466.3587742,
-    "seen": 1795396283.5483384,
-    "ast_hash": "15fb11f8fa01b9bc9d6ef4bfb6dbafaf",
+    "mtime": 1795472581.3043454,
+    "seen": 1795473029.6880689,
+    "ast_hash": "ce27ac26f792a7bcee610edeb8547b42",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/parallel-run-mapping.md": {
-    "mtime": 1795386466.35886,
-    "seen": 1795396283.5483391,
-    "ast_hash": "0f5bf15d4d980547d1ceb3986a56562e",
+    "mtime": 1795472581.3044417,
+    "seen": 1795473029.6880698,
+    "ast_hash": "fa942df94e8291a8780744998437881f",
     "semantic_hash": ""
   },
   "tests/GliderscoreFixtures/webmine/README.md": {
@@ -6995,12 +6995,6 @@
     "ast_hash": "0906ee0245a97f33abd7d9717ea7adc6",
     "semantic_hash": ""
   },
-  "kanban/backlog/ales200-nz-nats-2020-parallel-run.md": {
-    "mtime": 1795405897.6256595,
-    "seen": 1795406384.6845467,
-    "ast_hash": "c38129827f53567372210f36e0fcf23a",
-    "semantic_hash": ""
-  },
   "kanban/backlog/f3b-nz-nats-2020-parallel-run.md": {
     "mtime": 1795406008.4405298,
     "seen": 1795406384.6846216,
@@ -7011,12 +7005,6 @@
     "mtime": 1795406008.6215296,
     "seen": 1795406384.684657,
     "ast_hash": "518e78fd7126c929adbc6d033086bd54",
-    "semantic_hash": ""
-  },
-  "kanban/backlog/f5k-nz-nats-2025-parallel-run.md": {
-    "mtime": 1795405891.1186671,
-    "seen": 1795406384.6847076,
-    "ast_hash": "9c12dc2997e8be838a3a283171b20cd3",
     "semantic_hash": ""
   },
   "kanban/backlog/f5l-nz-nats-2024-parallel-run.md": {
@@ -7035,6 +7023,222 @@
     "mtime": 1795400566.2001865,
     "seen": 1795406384.6862166,
     "ast_hash": "37c0301172c0c734309c56a7c26b766a",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/class-definition.json": {
+    "mtime": 1795472581.2412817,
+    "seen": 1795473029.6710205,
+    "ast_hash": "28d88a6b50549f828a853c5ff9892fe9",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/competition.json": {
+    "mtime": 1795466797.5513241,
+    "seen": 1795473029.6710224,
+    "ast_hash": "0296d745e2a452148eebd49c7d5965a0",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/entries.json": {
+    "mtime": 1795466787.046636,
+    "seen": 1795473029.6710236,
+    "ast_hash": "4e17d910898a8816081c0254aae553ed",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/expected-result.json": {
+    "mtime": 1795466797.6384835,
+    "seen": 1795473029.6710246,
+    "ast_hash": "7df08f55e11af54af37edcf833d41d40",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/expected-scores.json": {
+    "mtime": 1795466787.0487773,
+    "seen": 1795473029.6710255,
+    "ast_hash": "95e9027d10aa6c32ccb49aa48f315fd0",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/CompPilots.json": {
+    "mtime": 1795466777.004527,
+    "seen": 1795473029.6710267,
+    "ast_hash": "67aff0118816f1b92938a49888215982",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/Comps.json": {
+    "mtime": 1795466776.9995823,
+    "seen": 1795473029.6710274,
+    "ast_hash": "634521b72fecf8b09ca281cdca01e163",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/DBParams.json": {
+    "mtime": 1795466777.1007009,
+    "seen": 1795473029.6710284,
+    "ast_hash": "7349a0cc3babcf575a7b37d1e658753d",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/Dur.json": {
+    "mtime": 1795466777.1011221,
+    "seen": 1795473029.6710293,
+    "ast_hash": "aa0d4c27c6b2e8d5113b54cb07db7e72",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/LndgNames.json": {
+    "mtime": 1795466777.1011665,
+    "seen": 1795473029.67103,
+    "ast_hash": "35236d71467e10626039e829a0d4bb27",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/LndgPoints.json": {
+    "mtime": 1795466777.1020045,
+    "seen": 1795473029.6710308,
+    "ast_hash": "5bd3920d99ad0f1777f6cead93dc342f",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/Scores.json": {
+    "mtime": 1795466777.0991588,
+    "seen": 1795473029.6710315,
+    "ast_hash": "965abeb46f0c9612b3cc29876a5a9ca7",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/extract/comps-field-provenance.json": {
+    "mtime": 1795466777.1008391,
+    "seen": 1795473029.6710327,
+    "ast_hash": "639d8e8f3959be123391d695d7fc201b",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/parallel-run/80-nz-m-ales200.json": {
+    "mtime": 1795472581.2412305,
+    "seen": 1795473029.6710334,
+    "ast_hash": "4922c31a6d3a3205aa8dbcc0dfcf880c",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/provenance.json": {
+    "mtime": 1795467009.3952796,
+    "seen": 1795473029.6710343,
+    "ast_hash": "c99d5c9de1c5defaf7877e43a6ed4783",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/ales-nz-nats-2020/scores-raw.json": {
+    "mtime": 1795466787.0484154,
+    "seen": 1795473029.6710353,
+    "ast_hash": "a0986c7ae646e11551f0a1c43c94b409",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/class-definition.json": {
+    "mtime": 1795463028.0885122,
+    "seen": 1795473029.6752424,
+    "ast_hash": "a8d238adf8249b818849a82000c89180",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/competition.json": {
+    "mtime": 1795462752.7691169,
+    "seen": 1795473029.6752439,
+    "ast_hash": "3082703d481e313d65bbf952112b8b9a",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/entries.json": {
+    "mtime": 1795462740.3928075,
+    "seen": 1795473029.6752446,
+    "ast_hash": "2974dbac91785808fbeb6eb9d934fb40",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/expected-result.json": {
+    "mtime": 1795462752.8027859,
+    "seen": 1795473029.6752453,
+    "ast_hash": "2cf9d363f90f5aebf9c9f7b4f9682b3d",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/expected-scores.json": {
+    "mtime": 1795462740.3945997,
+    "seen": 1795473029.6752462,
+    "ast_hash": "e1b3eec61a0a5c830519a4235224db42",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/CompPilots.json": {
+    "mtime": 1795462717.5600612,
+    "seen": 1795473029.6752472,
+    "ast_hash": "91d081e26ab9e66dd2ad6a5d5a5c7c51",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/Comps.json": {
+    "mtime": 1795462717.5568411,
+    "seen": 1795473029.675248,
+    "ast_hash": "0901ab52e06e3dfa1485c7a0d4144761",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/DBParams.json": {
+    "mtime": 1795462717.6461923,
+    "seen": 1795473029.6752484,
+    "ast_hash": "7349a0cc3babcf575a7b37d1e658753d",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/F5K.json": {
+    "mtime": 1795462717.6460145,
+    "seen": 1795473029.675249,
+    "ast_hash": "f5136c7508988f2da122e97045b5712b",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/F5KBonusData.json": {
+    "mtime": 1795462717.6463408,
+    "seen": 1795473029.6752498,
+    "ast_hash": "f5a9b567b6612e8bfa730f79252ac93c",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/F5KTaskandRefHeightByRound.json": {
+    "mtime": 1795462717.6461427,
+    "seen": 1795473029.675251,
+    "ast_hash": "742c88b6881f50b7aaec861188119512",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/Scores.json": {
+    "mtime": 1795462717.6454337,
+    "seen": 1795473029.6752517,
+    "ast_hash": "c8e069cecb8d8ec7f5292b627b41bc9d",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/comps-field-provenance.json": {
+    "mtime": 1795462717.6462927,
+    "seen": 1795473029.6752524,
+    "ast_hash": "639d8e8f3959be123391d695d7fc201b",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/parallel-run/40-f5k.json": {
+    "mtime": 1795465090.4725823,
+    "seen": 1795473029.6752532,
+    "ast_hash": "6670d260bd10809c2bb7917af151d8db",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/provenance.json": {
+    "mtime": 1795462778.618562,
+    "seen": 1795473029.6752543,
+    "ast_hash": "57ffd61b36fdabb8b0a13fd3be428a9f",
+    "semantic_hash": ""
+  },
+  "tests/GliderscoreFixtures/f5k-nz-nats-2025/scores-raw.json": {
+    "mtime": 1795462740.3943348,
+    "seen": 1795473029.675255,
+    "ast_hash": "c899695ddc458ac38d4e127e5cd8ed4f",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/complexity-gates.md": {
+    "mtime": 1795465806.361546,
+    "seen": 1795473029.6851985,
+    "ast_hash": "41b960e031dc6a008d7eb72ca77299f8",
+    "semantic_hash": ""
+  },
+  "kanban/backlog/split-over-long-methods.md": {
+    "mtime": 1795465540.9095876,
+    "seen": 1795473029.6855521,
+    "ast_hash": "2d9a30cf55e3abe9d15bae8b777fdab9",
+    "semantic_hash": ""
+  },
+  "kanban/completed/ales200-nz-nats-2020-parallel-run.md": {
+    "mtime": 1795473010.4870448,
+    "seen": 1795473029.6857908,
+    "ast_hash": "50e9fe2b0ccd10284666bd8cbf0da8c4",
+    "semantic_hash": ""
+  },
+  "kanban/completed/f5k-nz-nats-2025-parallel-run.md": {
+    "mtime": 1795465126.4898775,
+    "seen": 1795473029.686306,
+    "ast_hash": "66dd50b5a78406d7ce799c5e19d32375",
     "semantic_hash": ""
   }
 }

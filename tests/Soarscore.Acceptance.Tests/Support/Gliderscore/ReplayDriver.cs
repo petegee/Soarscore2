@@ -323,11 +323,12 @@ public sealed class ReplayDriver(HttpClient client)
     /// </para>
     /// <para>
     /// Derivations for the ales pair (ales-sample-comp ↔ 80-nz-m-ales200):
-    ///   groupSize  = 10 — the largest ACTUAL group size in the realised draw
-    ///              (the fixture draws one group of ten per round; R1–R3/G1).
+    ///   groupSize  = the smallest ACTUAL group size in the realised draw
+    ///              (ales-sample-comp draws one group of ten per round, so 10).
     ///   minRounds  = 3  — the rounds actually flown (the fixture's three
     ///              distinct RoundNos), matching the phase validity the seed
-    ///              resolves at finalisation.
+    ///              resolves at finalisation. Each ales fixture binds its own
+    ///              flown-round count (ales-nz-nats-2020 flies four).
     ///   minNewGroup = 1 — the fixture has NO re-flights (every row carries
     ///              OriginalRoundNo == RoundNo and ReFlightNo == 0), so no
     ///              data determines the value and it is never exercised.
@@ -377,9 +378,11 @@ public sealed class ReplayDriver(HttpClient client)
         var inWindow = window is null
             ? drawnRows
             : [.. drawnRows.Where(r => r.RoundNo >= window.FirstRound && r.RoundNo <= window.LastRound)];
-        var largestActualGroup = drawnRows
+        // The smallest drawn group is the least-constraining honest groupSize:
+        // the seed refuses any group below it, and the rules state no size.
+        var smallestDrawnGroup = drawnRows
             .GroupBy(r => (r.TaskNo, r.RoundNo, r.GroupNo))
-            .Max(g => g.Count());
+            .Min(g => g.Count());
         var roundsFlown = inWindow.Select(r => r.RoundNo).Distinct().Count();
         var smallestEnteredGroup = inWindow
             .Where(r => !prescriptionOnly.Contains((r.TaskNo, r.RoundNo, r.GroupNo, r.PilotNo)))
@@ -407,7 +410,7 @@ public sealed class ReplayDriver(HttpClient client)
 
                 binds.Add((parameter.Name, parameter.Name switch
                 {
-                    "groupSize" => largestActualGroup,
+                    "groupSize" => smallestDrawnGroup,
                     "minRounds" => roundsFlown,
                     // gs_07 — minPerGroup: the smallest group that will
                     // actually fly in the scored window (f5k-ni-round-2: R6 G2
