@@ -1,5 +1,7 @@
 # Story stub - 2020 NATS ALES 200 (NZ master comp 46) parity and parallel run
 
+**Started:** 2026-11-24
+
 **Raised:** 2026-11-23 (owner: add an ALES 200 competition from the NZ master to
 the parallel-run set)
 
