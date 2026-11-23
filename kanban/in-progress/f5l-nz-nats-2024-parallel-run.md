@@ -1,5 +1,7 @@
 # Story stub - NATS NZ eRES 2024 (NZ master comp 128, F5L) parity and parallel run
 
+**Started:** 2026-11-24
+
 **Raised:** 2026-11-23 (owner: add this F5L competition from the NZ master to the
 parallel-run set)
 
