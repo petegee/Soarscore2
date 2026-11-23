@@ -186,6 +186,18 @@ regen`.
   Landing' tape reading (55-100 scoring 5-50 points) added after normalising; no
   drops (Drop1AtRound 99), no re-flights, no penalties, no teams;
   proxy-gs-report oracle.
+- f5l-nz-nats-2024 — active — F5L from the NZ master (comp 128, 'NATS NZ eRES',
+  Carterton, 2024-01-04): 15 registered pilots x 10 drawn rounds in three groups
+  of 4-6 (150 rows), one task per round; pilots 95 and 99 hold a draw slot in
+  every round and never fly, so 13 pilots fly; mid-comp snapshot - R1-R6 scored
+  (76 flown rows plus 14 Updated='False' zero slots inside the window), R7-R10
+  wholly-unflown placeholders excluded from the scored window; the club scores
+  eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus
+  1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading
+  (55-100 scoring 5-50 points) in the raw, normalised per group to 1000 and
+  rounded half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0);
+  Drop1AtRound 6 drops one round per pilot once six rounds are scored; no
+  re-flights, no penalties, no teams; proxy-gs-report oracle.
 - f3b-international — active — F3B (three tasks per round: Duration + Distance +
   Speed) — exercises the corpus's FIRST multi-task fixture and the first
   Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a
@@ -302,11 +314,12 @@ no fixture's coverage changed, only where each cell is owned:
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
 | f5k-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R8, finalised-snapshot-of-scored-window | 88 | 44 | excludedRounds=[5, 6, 7, 8] (44 cells uncompared); parallel-run excluded 8 cells | 0 (round, proven empty) | 0 | 40-f5k: ledger 4 entries/48 cells, 8 excluded |
 | ales-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R6, finalised-snapshot-of-scored-window | 114 | 76 | excludedRounds=[5, 6] (38 cells uncompared); parallel-run excluded 6 cells | 0 (task, proven empty) | 0 | 80-nz-m-ales200: ledger 3 entries/113 cells, 6 excluded |
+| f5l-nz-nats-2024 | proxy-gs-report (reconstructed) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 150 | 90 | excludedRounds=[7, 8, 9, 10] (60 cells uncompared); parallel-run excluded 12 cells | 1 (round, 15/15 pilots) | 0 | 60-f5l: ledger 3 entries/154 cells, 12 excluded |
 | f3b-international | proxy-gs-report (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (task, proven empty) | pilot 37:−300, pilot 70:−300 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 17 competitions (17 active, 0 skipped); 4027 archive rows; 3626 compared cells; 401 excluded-round cells uncompared; 176 ledgered divergence entries; 13 seed-witness pairs (13 ledgers landed, 1238 structured witness cells); oracles 5 external / 12 reconstructed; team ladders 2.
+Corpus: 18 competitions (18 active, 0 skipped); 4177 archive rows; 3716 compared cells; 461 excluded-round cells uncompared; 176 ledgered divergence entries; 14 seed-witness pairs (14 ledgers landed, 1392 structured witness cells); oracles 5 external / 13 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and
@@ -399,13 +412,16 @@ Witnessed:
 Still open:
 
 - Divergence D6 proper (factory-default drop thresholds, GS default 12 vs
-  official 6) — every crossed threshold so far is custom (8; 5/9; 6/12), and
-  the NZ master confirms this unwitnessable from that source: Drop-config
-  columns are unset on ALL 168 Comps rows of NZContests.mdb;
+  official 6) — the NZ-master fixtures cross 5 (the F5J fixtures and
+  three F3K comps), 6 (f5l-nz-nats-2024) and 12 (f3k-june-2020, where a
+  stored 12 cannot be told from an untouched default). The NZ master does not
+  settle it: Drop1AtRound is populated on all 168
+  Comps rows (5 on 58, 6 on 43, 8 on 12, 12 on 19, 99 = off on 36), so a row
+  cannot show whether a stored 12 is an untouched default or a club choice;
 - More than one Duration timekeeper — absent DB-wide on the NZ master; every
   Dur row carried by the corpus sets durNumberOfTimekeepers=1 (f3b-international's
   Speed has two timekeepers, captured as GliderScore's averaged raw);
-- F5L/F5B families — still absent entirely (the NZ growth added F5J/F3K only);
+- F5B family — still absent entirely (the F5L family is witnessed by f5l-nz-nats-2024);
 - Merged/prelim comp (fly-off selected within one comp) — PrelimCompNo=-1 and
   MergedComps empty throughout, NZ fixtures included;
 - Second Nbr=3 team-standings witness — a second ACTIVE comp meeting the

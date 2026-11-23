@@ -2,6 +2,11 @@
 
 **Started:** 2026-11-24
 
+**Correction 2026-11-24 (finish-story review, owner-approved):** WI-6's claim that comp
+128 is "the first NZ-master fixture where the drop fires" was false (six NZ-master
+fixtures already cross their thresholds with real discards); WI-6 and the template,
+registry notes and ledger prose are corrected.
+
 **Correction 2026-11-24 (plan audit, owner-approved):** Decision 3 and WI-3 pin the
 parity drop tie-break to `Latest` (pilots 95, 99 and 122 drop R6) and give the right
 reason for `minPerGroup` 4; invariant 3 names those three pilots; premise (g),
@@ -268,26 +273,27 @@ is a new **full** story or a backlog stub (house rule 6).
   F5L/F5B absence"), so only F5B stays absent. Also correct the D6 divergence line of that template
   (about :173-176), which says every drop threshold crossed so far is custom
   (8; 5/9; 6/12) and that the drop-config columns are unset on all 168 `Comps` rows of
-  the NZ master: comps 148 and 128 set `Drop1AtRound` 5 and 6, and comp 128 is the
-  first NZ-master fixture where the drop fires. `corpus.py regen`, `validate.py`, the
+  the NZ master: they are populated on every row, and the NZ-master fixtures cross 5,
+  6 (comp 128) and 12 (`f3k-june-2020`, where a default and a club choice cannot be
+  told apart). `corpus.py regen`, `validate.py`, the
   extract unit tests, then the full gate on both stores: build, tests, `dotnet format
   --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,
   `build/check-citations.sh` silent.
 
 ## Acceptance criteria
 
-- [ ] `f5l-nz-nats-2024` parity replay passes with a ledger of 0: 90 raw and 90
+- [x] `f5l-nz-nats-2024` parity replay passes with a ledger of 0: 90 raw and 90
   normalised cells compared (76 flown, 14 absent slots at 0), 15 pilots ranked,
   placings equal to the oracle, on sqlite and postgres.
-- [ ] `f5l-nz-nats-2024` replays against `60-f5l` with no draw refusal (ten rounds
+- [x] `f5l-nz-nats-2024` replays against `60-f5l` with no draw refusal (ten rounds
   prescribed, `groupSize` 4, no fly-off drawn); strict ledger mode passes with every
   difference explained; measured counts by grain and cause, the moved placings by
   pilot and the 95/99 tie outcome are recorded in the completion note.
-- [ ] Every other fixture's replay case passes unchanged on both stores.
-- [ ] `parallel-run-mapping.md` and `index.md` show the fixture and no longer list
+- [x] Every other fixture's replay case passes unchanged on both stores.
+- [x] `parallel-run-mapping.md` and `index.md` show the fixture and no longer list
   F5L as absent (regenerated); `corpus.py regen --check`, `validate.py --registry ...`
   and the extract unit tests pass.
-- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `src/`, `tools/` or
+- [x] `gliderscore/NZContests.mdb` is untracked; nothing under `src/`, `tools/` or
   `docs/` changes.
 
 ## Cross-reference (house rule 2)
@@ -301,3 +307,39 @@ the seed's side of the ledger and not edited. `kanban/deferred-decisions.md` "Fl
 draws" is respected (no second phase is drawn). No new domain concept is introduced.
 Comp 169 (F5L eRES Nats 2026: 4 groups, 17 pilots, 4 rounds, `GroupScoreOption` 0, same
 club scoring) is a possible later pair, not part of this story.
+
+## Completion note (2026-11-24)
+
+**Track:** standard. NZ master comp 128 is now the fixture `f5l-nz-nats-2024` (R1-R6 of
+10 drawn rounds; 76 flown rows plus 14 absent zero slots); no change under `src/`,
+`tools/` or `docs/`, and no harness change (the `groupSize` binding to the smallest
+drawn group already existed). `60-f5l.json` is now a witnessed seed.
+
+- **Parity:** exact against the fixture's own class definition; ledger 0, 90 raw and 90
+  normalised cells compared, 15 pilots ranked, all 15 discards lines equal (the drop's
+  tie-break is `Latest`: pilots 95, 99 and 122 drop R6); sqlite and postgres.
+- **Parallel run against `60-f5l.json`:** no draw refusal (`groupSize` 4, `flyoffSize` 1,
+  `minNewGroup` 1, `carryPenalties` unbound and disclosed); 154 cells differ in 3 ledger
+  entries, all triage kind 1, strict ledger mode passes. Raw 76 cells: the club scores
+  eRES on F5J-style points (1 point per second to a 300 s target with the overrun
+  deducted, plus the scheme-11 tape reading as 5-50 points), the seed scores 2 points per
+  second plus the 0-100 landing table (`5.5.12.11.1`, `5.5.12.11.2`), so every flown
+  cell differs by 128 to 362 points. Normalised 60 cells (40 higher, 20 lower in the
+  seed; group winners change in R1 group 2, 82 to 83, and R2 group 2, 105 to 83).
+  Ranking 18 lines for 6 pilots: 83 5th to 3rd, 80 3rd to 4th, 104 4th to 5th, 102 8th
+  to 6th, 77 6th to 7th, 86 7th to 8th; the other nine placings agree, and pilots 95 and
+  99, who never fly, share 14th on both sides with no ledger line.
+- **Drop:** fires on the same round on both sides for all 15 pilots (`5.5.12.12`), so it
+  is a ledger note, not an entry.
+- **Honest limits (Decision 6):** the pair cannot witness the rulebook's 2 points per
+  second beyond 390 s (no flight passes 304 s) or the 0-100 landing values against GS.
+- **Gates:** full gate passed except one `CorsPreflightSmokeTests` failure on sqlite, the
+  intermittent failure already in `kanban/tech-debt.md` (passes alone on both stores).
+  Code review found the data, oracle and ledger correct; four findings (a false "first
+  NZ-master fixture where the drop fires" claim in the template, registry notes and this
+  story's WI-6, a wrong round cited for pilot 102, a missing `CompPilots.json` checksum, a
+  formula nit) were fixed. Another Claude session was running tests on the same machine
+  during the gate.
+- **Index template:** the D6 line now says the NZ master populates `Drop1AtRound` on all
+  168 rows (5 on 58, 6 on 43, 8 on 12, 12 on 19, 99 on 36) and that the NZ-master fixtures
+  cross 5, 6 and 12; the F5L-absent lines are gone, so only F5B stays absent.

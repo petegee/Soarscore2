@@ -714,6 +714,54 @@
       }
     },
     {
+      "slug": "f5l-nz-nats-2024",
+      "status": "active",
+      "notes": "F5L from the NZ master (comp 128, 'NATS NZ eRES', Carterton, 2024-01-04): 15 registered pilots x 10 drawn rounds in three groups of 4-6 (150 rows), one task per round; pilots 95 and 99 hold a draw slot in every round and never fly, so 13 pilots fly; mid-comp snapshot - R1-R6 scored (76 flown rows plus 14 Updated='False' zero slots inside the window), R7-R10 wholly-unflown placeholders excluded from the scored window; the club scores eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus 1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50 points) in the raw, normalised per group to 1000 and rounded half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0); Drop1AtRound 6 drops one round per pilot once six rounds are scored; no re-flights, no penalties, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "60-f5l",
+          "ledgerSize": 3,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          }
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 128) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R6 of 10; R7-R10 excluded)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 11 'F5J Enter Landing' (readings 55-100 score 5-50 points, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, which composes with 60-f5l's landing table (5.5.12.11.2) by identity: a reading's seed award equals the reading) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "60-f5l.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over the R1-R6 snapshot, no draw refusal (groupSize binds the smallest drawn group, 4): 154 cells differ in three ledger entries - 76 raw cells (the club scores 1 point per second to a 300 s target plus scheme-11 landing points of 5-50, the seed 2 points per second to 390 s plus the 0-100 landing table, 5.5.12.11.1 and 5.5.12.11.2; four 301-304 s flights also fold back in GS only), 60 normalised cells (different group ratios plus GS's whole-number rounding; the group winner changes in R1 and R2 group 2) and the ranking split for six pilots (18 lines): 83 moves 5th to 3rd, 80 3rd to 4th, 104 4th to 5th, 102 8th to 6th, 77 6th to 7th and 86 7th to 8th. The other nine placings are exact, pilots 95 and 99 (never flown) sharing 14th on both sides with no entry. The one drop fires at six rounds on the same round per pilot on both sides (R6 for pilots 95, 99 and 122), so it is not an entry (5.5.12.12). The pair cannot witness the rulebook's 2 points per second beyond 390 s (no flight passes 304 s) or the 0-100 landing values (GS never awards them); landing readings are accepted on the declared tape, which composes with the seed's table by identity. `rule f5l.md 5.5.12.11.1` `rule f5l.md 5.5.12.11.2` `rule f5l.md 5.5.12.12` `ledger tests/GliderscoreFixtures/f5l-nz-nats-2024/parallel-run/60-f5l.json`"
+      }
+    },
+    {
       "slug": "f3b-international",
       "status": "active",
       "notes": "F3B (three tasks per round: Duration + Distance + Speed) — exercises the corpus's FIRST multi-task fixture and the first Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a Speed-only round, is not curated) × 3 tasks = 556 rows; Duration in groups of 5–6 with 30 over-target decay flights (maximum 613 s) and landing in metres (scheme 1), Distance in groups of 3–4 (integer legs), Speed one all-pilot group with two timekeepers (GS's averaged raw captured as the single course time) and 61 rows with no positive time replayed flight-less (never flown zeros, INV-6); the whole of round 2 Distance group 6 flew again (4 re-flight rows, all four pilots declared entitled — the repeat is the official score, F3B.1.5 e); two 300-point penalties (pilot 37 Duration, pilot 70 Speed); six populated teams with NbrForTeamScore 3 (expected-teams.json). GS's persisted normalised cells are NOT internally consistent: 56 cells sit in groups persisted on a 1 dp grid although the stored GroupScoreDecimals is 2, 9 Speed cells show double rounding, 4 cells equal the raw score (un-normalised) and pilot 49's round 3 raw does not follow from its stored time, so the parity ledger holds 123 numeric entries citing A1 (raw 1, normalised 70, total 20, pre-drop 20, place lines 12) and parity claims no team grain. GS's stored Drop1AtRound is 6 (the F3B.2.8 per-task drop, arithmetic story D6) and GliderScore does drop, but every dropped cell is a zero (comp 3 flew five full rounds plus Duration and Speed of round 6), so totals and places are unchanged; proxy-gs-report oracle.",
@@ -1007,12 +1055,11 @@
       "notes": "also named by refused jerilderie-2010 (G5 landing-evidence refusal): a rejection, not a witness."
     },
     {
-      "seed": "60-f5l.json",
-      "uncoveredReason": "F5L family absent corpus-wide (index.md \"Still open\": F5L/F5B families absent entirely); no F5L fixture exists to pair."
+      "seed": "60-f5l.json"
     },
     {
       "seed": "70-f3f.json",
-      "uncoveredReason": "F3F family absent corpus-wide: no indexed comp is pure slope racing (index.md \"Still open\" records the sibling F5L/F5B absence; f3b-international's Speed/Distance rows are F3B and skip-listed)."
+      "uncoveredReason": "F3F family absent corpus-wide: no indexed comp is pure slope racing (index.md \"Still open\" records the sibling F5B absence; f3b-international's Speed/Distance rows are F3B and skip-listed)."
     },
     {
       "seed": "80-nz-m-ales200.json"
