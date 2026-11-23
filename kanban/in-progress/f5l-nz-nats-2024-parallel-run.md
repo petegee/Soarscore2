@@ -2,6 +2,13 @@
 
 **Started:** 2026-11-24
 
+**Correction 2026-11-24 (plan audit, owner-approved):** Decision 3 and WI-3 pin the
+parity drop tie-break to `Latest` (pilots 95, 99 and 122 drop R6) and give the right
+reason for `minPerGroup` 4; invariant 3 names those three pilots; premise (g),
+invariant 8 and the predicted shape say the 95/99 tie is predicted as a shared 14th
+with no ledger entry; premise (d) names `overflySeconds` as the seventh guard metric;
+WI-6 also corrects the D6 line of the index template.
+
 **Raised:** 2026-11-23 (owner: add this F5L competition from the NZ master to the
 parallel-run set)
 
@@ -88,7 +95,8 @@ the club's own eRES scoring does to the order against the rulebook's (Premises (
   F5J pairs do. The landing awards therefore differ on every landed row (a ledger
   cause, not a gate failure). The seed's landing guard needs `landedInLandingArea`,
   `lostPart`, `touchedByCompetitor`, `touchedBeforeMeasuring`, `amrtPresetsCorrect`
-  and `timingDeviationInFavour`, all `whenNotRecorded`; GS records no such column
+  and `timingDeviationInFavour`, all `whenNotRecorded`, and its landing term also
+  reads `overflySeconds` (default 0, and the time term reads it too), the seventh; GS records no such column
   except `LandingOver75m` (false on all 150 rows), which corroborates the benign
   default for `landedInLandingArea`.
 - **(e) Gates G1-G6 (`parallel-run-mapping.md`).** G1 pass (one fixed task `D`, no
@@ -117,7 +125,10 @@ the club's own eRES scoring does to the order against the rulebook's (Premises (
   round, so GS ranks them tied (`=14`). The seed's tie-break is
   `undefinedRequiresRuling`, under which a Score tie pends (it never blocks closing or
   finalising, NFR-4). Whether the seed run reports the pair as a shared place or in
-  an order is measured at run time (WI-5); it is not predicted.
+  an order is measured at run time (WI-5). Predicted: the engine already gives a
+  pending tie group a shared place (`ScoringResultTypes.cs` `PendingTieBreak`), so both
+  pilots place 14th, matching GS's `=14`, and need no ledger entry; a different measured
+  result is a finding to raise, not to absorb.
 - **(h) Names and sources.** Pilot names carry as in the existing NZ fixtures; no new
   redaction rule. The only source is the NZ master; the master `.mdb` stays untracked.
 
@@ -139,8 +150,11 @@ is a new **full** story or a backlog stub (house rule 6).
    points `min(t, 300)` minus one per second above 300, plus the scheme-11 landing
    lookup keyed by tape reading, both inside `score` (option 1 normalises the raw
    including landing), normalised per group to 1000 and rounded half-up to whole
-   numbers, one `ByRound` drop at 6 completed rounds, `validity.minRounds` 1 and
-   `minPerGroup` 4 as the sibling parity definitions pin them. No launch-height or
+   numbers, one `ByRound` drop at 6 completed rounds whose tie-break is `Latest` (GS
+   drops the latest of a pilot's tied lowest rounds: pilots 95 and 99 hold six zeros
+   and drop R6, pilot 122 holds two zeros and drops R6), `validity.minRounds` 1 as the
+   sibling parity definitions pin it, and `minPerGroup` 4 (the smallest drawn group,
+   R4 group 2 and R5 group 3). No launch-height or
    penalty term (every deduction is 0).
 4. **Landing on the declared tape.** The parallel run declares `tape-nz-f3j-side` for
    `landingDistance` and submits readings verbatim; the registry entry carries
@@ -169,7 +183,8 @@ is a new **full** story or a backlog stub (house rule 6).
      rows stay intact in `scores-raw.json` and no unflown placeholder is scored.
   3. **Parity is exact.** Replayed against its own class definition every raw,
      normalised and ranking cell equals GS (ledger size 0); the one drop fires on the
-     same round per pilot as GS (all 15 `discards` lines equal).
+     same round per pilot as GS (all 15 `discards` lines equal), including pilots 95, 99
+     and 122 dropping R6 on both sides.
   4. **No draw refusal.** The seed run binds `groupSize` 4, `flyoffSize` 1,
      `minNewGroup` 1 (`carryPenalties` unbound) and prescribes all ten drawn rounds (5/5/5,
      R4 6/4/5, R5 5/6/4) with no `prescribeDraw.*` refusal; only R1-R6 are entered and
@@ -185,7 +200,8 @@ is a new **full** story or a backlog stub (house rule 6).
      states GS's effective value and the seed's rule ref; the seven seed-declared
      `whenNotRecorded` metrics are disclosed with a P1 justification.
   8. **Placings are stated.** Each moved final placing names its pilot and the cell
-     difference behind it; the 95/99 tie is recorded as measured.
+     difference behind it; the 95/99 tie is predicted as a shared 14th with no ledger
+     entry and recorded as measured.
   9. **Registry coherence.** `corpus.py regen --check` and `validate.py --registry
      tests/GliderscoreFixtures/corpus-registry.json` pass; the row is `done` with a
      `ledger` citation and its `why` counts match the landed ledger; the `60-f5l.json`
@@ -202,7 +218,8 @@ is a new **full** story or a backlog stub (house rule 6).
   order 75, 105, 83, 80, 104, 102, 77, 86, 82, 100, 88, 134, 122: pilots 83 (5th to 3rd),
   80 (3rd to 4th), 104 (4th to 5th), 102 (8th to 6th), 77 (6th to 7th) and 86 (7th to
   8th) move, the other places are predicted equal. Total values differ everywhere and
-  are not ledger entries (the run compares placings). Expected registry `expect`: raw
+  are not ledger entries (the run compares placings). Pilots 95 and 99 are predicted to
+  share 14th in the seed run as in GS, so no ranking line for them. Expected registry `expect`: raw
   split, normalised split, ranking split. If the measured placings differ from this,
   the ledger records the measured ones.
 - **Scenarios** (registry cases run by `GliderscoreReplayTests.Replay_matches_GliderScore`;
@@ -230,7 +247,7 @@ is a new **full** story or a backlog stub (house rule 6).
   fails without it). No server-only fields. Then `gs_report.py --write`; check
   invariant 1.
 - **WI-3 - class definition and provenance.** Author `class-definition.json`
-  (Decision 3) and `provenance.json` (source, extraction, derivation, window facts, the
+  (Decision 3, drop tie-break `Latest`) and `provenance.json` (source, extraction, derivation, window facts, the
   club-vs-rulebook scoring facts of Premises (a), the drop facts, oracle by
   `gs_report.py`).
 - **WI-4 - parity.** Register the fixture (`corpus-registry.json`: parity mode,
@@ -248,7 +265,11 @@ is a new **full** story or a backlog stub (house rule 6).
   `seeds`, and fix the two generated-doc lines it stales in
   `tests/GliderscoreFixtures/extract/templates/index.md` ("F5L/F5B families - still
   absent entirely") and the `70-f3f.json` `uncoveredReason` ("records the sibling
-  F5L/F5B absence"), so only F5B stays absent. `corpus.py regen`, `validate.py`, the
+  F5L/F5B absence"), so only F5B stays absent. Also correct the D6 divergence line of that template
+  (about :173-176), which says every drop threshold crossed so far is custom
+  (8; 5/9; 6/12) and that the drop-config columns are unset on all 168 `Comps` rows of
+  the NZ master: comps 148 and 128 set `Drop1AtRound` 5 and 6, and comp 128 is the
+  first NZ-master fixture where the drop fires. `corpus.py regen`, `validate.py`, the
   extract unit tests, then the full gate on both stores: build, tests, `dotnet format
   --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,
   `build/check-citations.sh` silent.
