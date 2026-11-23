@@ -1,0 +1,179 @@
+# Story stub - F5K NATs 2025 (NZ master comp 148) parity and parallel run
+
+**Raised:** 2026-11-23 (owner: add an F5K competition from the NZ master to the
+parallel-run set)
+
+**Refined:** 2026-11-23 (product-owner; premises re-verified against
+`gliderscore/NZContests.mdb` and the tree, nothing written to the repo).
+
+## What
+
+Curate NZ master comp 148, "F5K NATs" (GS class `F5K2024`, 2025-01-01), as a
+fixture, build its oracle with `gs_report.py` (skill `gs-oracle-from-report`),
+run it in parity against its own class definition, then parallel-run it against
+`tools/Soarscore.SeedData/json/40-f5k.json` and land the ledger.
+
+## Why it matters
+
+The Organiser and Pilot (`docs/users.md`) need to see that Soarscore scores an
+F5K round as GliderScore did. The only F5K fixture today, `f5k-ni-round-2`, is a
+six-round club snapshot from the GliderScore server. This is a real national
+championship from the Jet master, so it checks the same seed on a second source
+format and a second event. Example: round 2 is task B and a pilot's four flights
+score time plus launch-height bonus; if the seed rounded or capped differently
+from GliderScore, every group's 1000-point base moves.
+
+## Before starting
+
+Facts measured 2026-11-23 from `gliderscore/NZContests.mdb`; re-verify (rule 8).
+
+- Comp 148: 11 pilots, 2 groups, 8 drawn rounds, rounds 1-4 scored (44 rows),
+  rounds 5-8 wholly unflown `Updated='False'` placeholders. The oracle's scored
+  window is therefore R1-R4 with R5-R8 in `excludedRounds`.
+- Settings: `Drop1AtRound` 5 (never fires in 4 scored rounds), `GroupScoreOption`
+  1, `GroupScoreDecimals` 1, `RoundOrTruncate` 0, no teams, no series or merge
+  links.
+- Schedule A, B, C, D, A, B, C, D, each at ref height 60 m; `f5kBonusTable` 1;
+  `f5kGroupsPerRound` 2. Flights sit in `Flight1..4` as query strings, the same
+  encoding as `f5k-ni-round-2`.
+- Seed catalogue A-D matches the schedule (gate G1). The other gates, G3 in
+  particular, are not yet checked.
+- `gs_report.py --init-from-extract` copies only the `Dur` family and the F3K
+  task table; it does not copy `F5K` or `F5KTaskandRefHeightByRound`, so the F5K
+  family rows and schedule must be added by hand or the init extended. Whether the
+  proxy's generic cell path gives a correct F5K oracle is unproven.
+  **Corrected 2026-11-23:** a scratch `--init-from-extract 148` followed by
+  `gs_report.py` runs clean and prints a plausible report (Joe Wurts 3880.9,
+  Kevin Botherway 3621.4, Peter Williams 3522.0 over R1-R4; round cells such as
+  Peter Glassey R1 985.4 and R2 702.0 equal the persisted `NormalisedScore`), so
+  the generic path works for this comp; the by-hand extension of `competition.json`
+  stays (WI-2).
+- The existing F5K fixture has no `CompNo` (surrogate 0, server source); this one
+  has a real `CompNo` 148. Comps 163 and 167 are the same class and could follow.
+
+## Premises re-verified 2026-11-23 (kanban rule 8)
+
+- **MDB facts hold:** comp 148 has 11 pilots (75, 77, 79, 80, 82, 95, 96, 99,
+  102, 104, 105), 88 `Scores` rows (TaskNo 6, two groups of 5 and 6 per round, no
+  re-flight, every `Penalty` 0), rounds 1-4 `Updated='True'` (44 rows), rounds 5-8
+  `Updated='False'` placeholders. `Comps`: Drop1AtRound 5, Drop2-5 99,
+  GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate 0, DropScoreOption 0,
+  no teams, GSCompClass `F5K2024`, CompDate 2025-01-01, venue Carterton.
+  `F5K`: groups per round 2, bonus table 1, ref height 60. Schedule A, B, C, D, A,
+  B, C, D at 60 m. `F5KBonusData` ladder 1 is the same four rungs the
+  `f5k-ni-round-2` fixture carries (-1: 0.5, 0: 0, 1: 1.0, 11: 3.0).
+- **Harness is already F5K-aware:** `ReplayDriver` decodes `Flight1..4` for the
+  whole `F5K*` family (task A, B, C, D; E refuses), reads
+  `scheduleTables.F5KTaskandRefHeightByRound`, and replays a scored-window snapshot
+  of a longer drawn schedule (`f5k-ni-round-2` is R1-R6 of 10). This comp is R1-R4
+  of 8, the same path. No `src/` change is expected.
+- **Runnability gates (`parallel-run-mapping.md`):** G1 task codes A-D are all in
+  the seed catalogue; G2 one task per round; G3 the F5K capture map supplies
+  flightTime, launchAltitude, landedInPilotArea, landedOnField and
+  overflewLandingWindow on every flight; G4 no penalty rows; G5 no landing
+  evidence (F5K has none); G6 no series, merge or prelim link. Gate G3 is proven for
+  tasks A-D by `f5k-ni-round-2` and re-proven by this run.
+- **Seed group minimum:** `40-f5k.json` takes `minPerGroup` as a parameter and
+  F5K states no minimum, so the 5 and 6 pilot groups need only the parameter bound
+  to the smallest group (5), as the harness derives it.
+- **The pilot names** in the NZ master slices are carried as in the existing NZ
+  fixtures (`f3b-nz-series-2`); no new redaction rule applies.
+
+## Decisions (owner, 2026-11-23)
+
+**Track:** standard - fixture data, registry and ledger; no new scoring behaviour
+and nothing under `src/` or `tools/`. A real scoring defect or a harness gap found in
+triage stops the story: the fix is a new **full** story or a backlog stub (house
+rule 6), never a quiet change.
+
+1. **Scored window R1-R4, R5-R8 excluded.** The oracle's `scoredWindow` is rounds
+   1-4 and `excludedRounds` is `[5, 6, 7, 8]` (GliderScore's drop reads only up to the
+   last `Updated` round). All eight rounds stay in `scores-raw.json`, as
+   `f5k-ni-round-2` keeps its unflown rounds.
+2. **Source is the NZ master only.** Comps 163 and 167 (same class) are not part of
+   this story; they would be separate stories if the owner wants them.
+3. **Ledger, not seed edit.** Differences from `40-f5k.json` (GS half-point raws
+   against the seed's whole-point truncation `5.5.10.15`, GS HalfUp-1dp
+   normalisation against the seed's whole-point rounding, GS `Drop1AtRound` 5 against
+   the rulebook's drop-from-7) become named ledger cells stating GS's effective value
+   and the seed's. The seed is not changed.
+4. **Own class definition for parity.** `class-definition.json` adapts
+   `f5k-ni-round-2`'s (GS-mirrored: HalfUp 0.1 normalisation, no raw truncation, one
+   drop at 5), with the schedule and `minPerGroup` of this comp. The core is not
+   touched (NFR-1).
+
+## Test plan
+
+- **Invariants** (pinned witness cells and the strict ledger; no new generators):
+  1. **Oracle is the report.** `gs_report.py <slug> --write` reproduces
+     `expected-result.json` byte for byte, and its R1-R4 per-round cells equal the
+     persisted `Scores.NormalisedScore` for every one of the 44 scored rows.
+  2. **Window honesty.** Only R1-R4 cells are compared (44 raw, 44 normalised);
+     R5-R8 rows stay intact in `scores-raw.json` and no unflown placeholder is
+     scored as a zero.
+  3. **Parity is exact.** Replayed against its own class definition every raw,
+     normalised and ranking cell equals GS (ledger size 0); the drop never fires in
+     four rounds.
+  4. **No draw refusal.** The seed run draws all four rounds (task A, B, C, D) with
+     groups of 5 and 6 and no `prescribeDraw.*` refusal.
+  5. **Ledger is complete and minimal.** Every ledger entry names a cell that
+     really differs and every differing cell has one (strict ledger mode, no stale
+     entry); each names its effective GS setting and the seed's rule ref.
+  6. **Placings are stated.** The final-placing grain is either exact or each
+     moved pilot is named with the cell that moved him.
+  7. **Registry coherence.** `corpus.py regen --check` and `validate.py --registry
+     tests/GliderscoreFixtures/corpus-registry.json` pass; the new row is `done`
+     with a `ledger` citation; `python3 -m unittest discover
+     tests/GliderscoreFixtures/extract` passes.
+- **Scenarios** (registry cases run by `GliderscoreReplayTests.Replay_matches_GliderScore`,
+  one `parity` and one `parallel-run` mode on the new entry; no new feature files):
+  - *`f5k-nz-nats-2025 / parity`.*
+  - *`f5k-nz-nats-2025 / parallel-run / 40-f5k`.*
+  Each runs on both stores (`SOARSCORE_TEST_STORE`).
+
+## Work items
+
+- **WI-1 - slice.** Extract the NZ master to scratch and commit only comp 148's
+  rows as `tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/`, cut as the sibling
+  NZ slices were (`Comps`, `CompPilots`, `Scores`, `DBParams`, `comps-field-provenance`,
+  plus the `F5K`, `F5KTaskandRefHeightByRound` and `F5KBonusData` rows). The master
+  `.mdb` is never staged.
+- **WI-2 - oracle.** Write the oracle block (Decision 1, `discardUnit` `round`), run
+  `gs_report.py --init-from-extract 148`, hand-extend `competition.json` with the
+  `F5K` family row, `scheduleTables.F5KTaskandRefHeightByRound`,
+  `lookups.f5kBonusSchemes` and the triage block (as `f5k-ni-round-2` carries them),
+  then `gs_report.py --write`. Check invariant 1.
+- **WI-3 - class definition and provenance.** Author `class-definition.json`
+  (Decision 4) and `provenance.json` (source, extraction, derivation, the four
+  drop and window facts, oracle by `gs_report.py`).
+- **WI-4 - parity.** Register the fixture (`corpus-registry.json`: parity mode,
+  `proxy-gs-report` oracleRef, notes) and run parity; fix fixture data until it is
+  exact. A parity difference that is a model gap is a backlog stub, not a change.
+- **WI-5 - parallel run.** Add the `parallel-run` mode and `parallel-run/40-f5k.json`
+  ledger; triage every difference (Decision 3); record counts by grain and cause;
+  `seedPairing` `witness`/`done` with its `why` and `ledger` citation.
+- **WI-6 - regen and gate.** `corpus.py regen` and `validate.py`, the extract unit
+  tests, then the full gate on both stores: build, tests, `dotnet format
+  --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,
+  `build/check-citations.sh` silent.
+
+## Acceptance criteria
+
+- [ ] `f5k-nz-nats-2025` parity replay passes with a ledger of 0: 44 raw and 44
+  normalised cells compared, placings equal to the oracle, on sqlite and postgres.
+- [ ] `f5k-nz-nats-2025` replays against `40-f5k` with no draw refusal; strict
+  ledger mode passes with every difference explained; the measured counts by
+  grain and cause and the final placings are recorded in the completion note.
+- [ ] `parallel-run-mapping.md` and `index.md` show the fixture (regenerated);
+  `corpus.py regen --check`, `validate.py --registry ...` and the extract unit tests
+  pass.
+- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `src/`, `tools/` or
+  `docs/` changes.
+
+## Cross-reference (house rule 2)
+
+No conflict found. `docs/users.md` (Organiser, Pilot) is served; NFR-1 and NFR-2
+hold (all variance is in the fixture's class data and the ledger); the F5K rules
+(`5.5.10.15` whole-point truncation, `5.5.10.16` drop-from-7) are cited as the
+seed's side of the ledger and are not edited; no deferred decision covers a parallel
+run of F5K; no new domain concept is introduced.
