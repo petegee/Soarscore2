@@ -17,7 +17,7 @@ review opinion. Three parts, all deterministic static analysis:
    file length (S104), cyclomatic complexity (CA1502), maintainability index
    (CA1505), class coupling (CA1506).
 2. **A per-file metrics ratchet.** Run `Microsoft.CodeAnalysis.Metrics` over the
-   solution (excluding `tests/`), record per file the cognitive complexity of its
+   solution (excluding `tests/`), record per file the cyclomatic complexity of its
    worst method and its lines of code in a baseline JSON beside
    `build/inspection-baseline.json`, and fail when any file's numbers rise above
    its baseline. This catches slow drift that stays under the absolute caps.
@@ -75,25 +75,41 @@ make a file harder for the next agent to edit.
    (`kanban/backlog/split-over-long-methods.md`).
 3. The duplicate-code run is in this story; CodeScene is not.
 4. Plan audit 2026-11-24, owner answers: duplication runs on **PMD CPD**
-   (`dotnet jb dupfinder` does not exist); the ratchet measures **cognitive
-   complexity** of each file's worst method, plus file lines of code; if the
+   (`dotnet jb dupfinder` does not exist); if the
    `Microsoft.CodeAnalysis.Metrics` spike in WI-1 cannot give byte-identical
    output on Linux, **stop and ask the owner** before choosing a fallback.
+5. Plan re-audit 2026-11-24, owner answers: `Microsoft.CodeAnalysis.Metrics`
+   cannot report cognitive complexity, so the ratchet measures **cyclomatic
+   complexity** of each file's worst method, plus file lines of code. This
+   replaces the earlier cognitive-complexity choice. Cognitive complexity stays
+   an absolute cap through S3776 only. Cyclomatic counts paths and ignores
+   nesting, so it tracks the study's Complex Method smell less closely.
 
 ## Test plan
 - **Invariants** (for the per-file ratchet comparison; whole tree, `tests/`
   excluded):
-  - A file whose worst-method cognitive complexity or lines of code is above its
-    baseline fails the gate; equal or lower passes.
-  - A file not in the baseline is checked against the absolute caps only.
+  - A file whose worst-method cyclomatic complexity or lines of code is above
+    its baseline fails the gate; equal or lower passes.
+  - The ratchet passes a file not in the baseline (the build's caps are its only
+    check), and `--update-baseline` adds it at its current values.
   - A baseline entry with no file is ignored, and dropped on update.
-  - `--update-baseline` never raises a recorded value; `--accept-regression
-    <file>` is the only way to raise one.
-  - The same tree produces byte-identical metrics output on two runs.
+  - `--update-baseline` never raises an existing recorded value;
+    `--accept-regression <file>` is the only way to raise one.
   - Files under `tests/` are never measured.
+- **Invariants** (for the duplicate-code ratchet; same rules, per file, over
+  "duplicated-block occurrences in this file"):
+  - A file with more duplicated-block occurrences than its baseline fails; equal
+    or fewer passes.
+  - A file not in the baseline passes, and `--update-baseline` adds it.
+  - A baseline entry with no file is ignored, and dropped on update.
+  - `--update-baseline` never raises an existing value;
+    `--accept-regression <file>` is the only way to raise one.
+  - Files under `tests/` are excluded.
 - **Scenarios:** none. No user-facing behaviour, so no feature file. The
-  comparison logic is checked by a script self-test over synthetic metrics
-  files kept with the gate script.
+  comparison logic of both ratchets is checked by a script self-test over
+  synthetic result files kept with the gate scripts. Byte-identical output on
+  two runs is proved by the WI-1 spike plus one check on CI, not by the
+  self-test.
 
 ## Work items
 - **WI-1** Spike first: run `Microsoft.CodeAnalysis.Metrics` under `dotnet build`
@@ -112,19 +128,27 @@ make a file harder for the next agent to edit.
   script name, the baseline path, the `--update-baseline` and
   `--accept-regression <file>` flags, and exit codes (0 pass, non-zero fail).
 - **WI-4** PMD CPD duplicate-code run (C# language) with its own per-file
-  baseline in the same gate.
-- **WI-5** Add the new gates to the `finish-story` skill's gate list and to the
-  CI `inspections` job (or a parallel job). The pre-commit hook is not touched.
-  Any change to the "work is not done until" line in `AGENTS.md` is proposed to
-  the owner first.
+  baseline in the same gate. Pin a PMD version that the gate script downloads
+  and verifies by checksum (PMD is Java, so it cannot go in
+  `dotnet-tools.json`); settle the minimum token count; exclude `tests/`
+  (fixtures repeat by design); the per-file number is duplicated-block
+  occurrences in that file; cover the ratchet with the self-test.
+- **WI-5** Add the new gates to the `finish-story` skill's gate list (beside
+  `build/check-inspections.sh`), to the CI `inspections` job or a parallel job,
+  and to the slow-checks list at `.claude/skills/developer/SKILL.md` (so
+  developers know they are left out of the fast loop). If a separate CI job is
+  used, add it to the `deploy` job's `needs:` list, otherwise a push to `master`
+  that breaks a ratchet still deploys. The pre-commit hook is not touched. Any
+  change to the "work is not done until" line in `AGENTS.md` is proposed to the
+  owner first.
 
 ## Acceptance criteria
 - `dotnet build` fails when non-test code breaks any configured cap.
 - The metrics script (name settled in WI-3) exits non-zero when a file's
-  worst-method cognitive complexity or lines of code is above its baseline, and
+  worst-method cyclomatic complexity or lines of code is above its baseline, and
   zero on the committed tree.
-- The PMD CPD run exits non-zero when a file gains duplicated blocks beyond its
-  baseline.
+- The PMD CPD run exits non-zero when a file's duplicated-block occurrences
+  exceed its baseline, and zero on the committed tree.
 - CI fails a PR that breaks the metrics or duplication ratchet.
 - `dotnet format --verify-no-changes`, the tests and the existing
   `build/check-inspections.sh` still pass.
