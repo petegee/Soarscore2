@@ -895,7 +895,8 @@ public static class Comparator
                         taskRound.TaskCode,
                         entry.CountsForRoundOrdinal ?? taskRound.RoundOrdinal,
                         TaskOrdinal: taskRound.TaskRoundOrdinal,
-                        result.RawScore);
+                        result.RawScore,
+                        Undroppable: ScoringService.IsUndroppable(entry, classDef.Phases[outcome.PhaseOrdinal]));
 
                     AddArrangedCell(
                         cellsByCompetitor, roleByCell, collapsedCells, result.CompetitorRef, cell, entry.Role, classDef,
@@ -969,7 +970,11 @@ public static class Comparator
                 $"{collisionMessage} The class's re-flight rule refused the pair: {selected.Code} {selected.Message}");
         }
 
-        cells[index] = cells[index] with { Score = selected.Value };
+        var (originalCell, reflightCell) = existingRole == ReflightRole.Original
+            ? (cells[index], cell)
+            : (cell, cells[index]);
+        var selectedCell = reflightCell.Score == selected.Value ? reflightCell : originalCell;
+        cells[index] = cells[index] with { Score = selected.Value, Undroppable = selectedCell.Undroppable };
         collapsedCells.Add(key);
     }
 
@@ -1607,7 +1612,8 @@ public static class Comparator
                         taskRound.TaskCode,
                         entry.CountsForRoundOrdinal ?? taskRound.RoundOrdinal,
                         TaskOrdinal: taskRound.TaskRoundOrdinal,
-                        result.RawScore);
+                        result.RawScore,
+                        Undroppable: ScoringService.IsUndroppable(entry, competition.AdoptedRules.Definition.Phases[outcome.PhaseOrdinal]));
 
                     AddArrangedCell(
                         cellsByCompetitor, roleByCell, collapsedCells, result.CompetitorRef, cell, entry.Role, competition.AdoptedRules.Definition,

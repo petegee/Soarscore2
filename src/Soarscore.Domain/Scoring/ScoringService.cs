@@ -299,6 +299,7 @@ public static class ScoringService
             // PhaseDefinition.Ordinal lookup — the same convention
             // Competition.DrawPhase uses to mint Phase.Ordinal in the first place.
             var phaseDefinition = classDef.Phases[phase.Ordinal];
+            var undroppableInfractions = UndroppableInfractionsOf(phaseDefinition);
 
             var roundData = ImmutableArray.CreateBuilder<RoundData>();
             var scoresByCompetitor = new Dictionary<string, List<TaskRoundScore>>();
@@ -429,7 +430,7 @@ public static class ScoringService
                     // and comp-135's make-ups beside both, decision 3); the
                     // collapse to one score per (competitor, destination)
                     // happens after the group loop (invariant R1′).
-                    var candidatesByCompetitor = new Dictionary<string, List<(ReflightRole Role, int Destination, decimal Score, bool Disqualified)>>();
+                    var candidatesByCompetitor = new Dictionary<string, List<(ReflightRole Role, int Destination, decimal Score, bool Disqualified, bool Undroppable)>>();
 
                     foreach (var groupId in taskRound.Groups.Select(group => group.Id))
                     {
@@ -473,7 +474,8 @@ public static class ScoringService
                             }
 
                             list.Add((entry.Role, entry.CountsForRoundOrdinal ?? round.Ordinal,
-                                taskResult.RawScore, taskResult.Disqualified));
+                                taskResult.RawScore, taskResult.Disqualified,
+                                HasUndroppableInfraction(entry, undroppableInfractions)));
                         }
                     }
 
@@ -531,8 +533,17 @@ public static class ScoringService
                                 scoresByCompetitor[competitorRef] = list;
                             }
 
+                            // The marker follows the entry the collapse selected;
+                            // a re-flight that replaces the original leaves the
+                            // original's penalties behind.
+                            var selectedCandidate = destinationGroup.FirstOrDefault(
+                                    c => c.Role != ReflightRole.Original && c.Score == selected.Value);
+                            if (selectedCandidate == default)
+                                selectedCandidate = destinationGroup.First(c => c.Score == selected.Value);
+
                             list.Add(new TaskRoundScore(
-                                taskRound.TaskRef, destinationGroup.Key, taskRound.Ordinal, selected.Value));
+                                taskRound.TaskRef, destinationGroup.Key, taskRound.Ordinal, selected.Value,
+                                selectedCandidate.Undroppable));
 
                             emittedCells.Add(new EmittedCell(
                                 competitorRef,
@@ -847,6 +858,30 @@ public static class ScoringService
             .Where(p => p.Scope is PenaltyScope.Flight or PenaltyScope.Entry)
             .GroupBy(p => (Infraction: DeclaredInfraction(p), p.FlightSequence))
             .Select(g => new RecordedPenalty(g.Key.Infraction, g.Key.FlightSequence, g.Count()))];
+
+    private static HashSet<string> UndroppableInfractionsOf(PhaseDefinition phase) =>
+        phase.Drops
+            .Where(drop => drop.UndroppableInfractions is not null)
+            .SelectMany(drop => drop.UndroppableInfractions!.Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether the entry carries a flight- or entry-scope penalty that the phase's
+    /// drop policies list as undroppable.
+    /// </summary>
+    public static bool IsUndroppable(Entry entry, PhaseDefinition phase)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(phase);
+        return HasUndroppableInfraction(entry, UndroppableInfractionsOf(phase));
+    }
+
+    // Task-round and competition scope never mark: a re-flight annuls the
+    // task-round, so a marker there would outlive the attempt it came from.
+    private static bool HasUndroppableInfraction(Entry entry, HashSet<string> infractions) =>
+        infractions.Count > 0
+        && entry.Penalties.Any(p => p.Scope is PenaltyScope.Flight or PenaltyScope.Entry
+            && p.InfractionType is { } code && infractions.Contains(code));
 
     /// <summary>
     /// The per-competitor map of aggregate-scoped Zero* penalties that anchor to

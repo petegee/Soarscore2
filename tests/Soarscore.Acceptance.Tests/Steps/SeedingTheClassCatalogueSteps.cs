@@ -48,7 +48,7 @@ public sealed class SeedingTheClassCatalogueSteps
 
         var files = Directory.GetFiles(this.corpusDirectory, "*.json");
         // Twins Corpus.ExpectedCount; the seed tool pins the canonical literal.
-        files.Should().HaveCount(18, "the corpus count is pinned by the seed tool; the catalogue must carry all of it");
+        files.Should().HaveCount(19, "the corpus count is pinned by the seed tool; the catalogue must carry all of it");
 
         foreach (var file in files)
         {

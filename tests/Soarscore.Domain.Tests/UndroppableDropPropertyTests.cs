@@ -66,7 +66,7 @@ public class UndroppableDropPropertyTests
     private static (ImmutableArray<RoundData> Rounds, Dictionary<string, TaskRoundScore> Scores) Build(Cell[] cells)
     {
         var tasksPerRound = cells.Max(c => c.Task);
-        var rounds = cells.Select(c => c.Round).Distinct().OrderBy(r => r)
+        var rounds = cells.Select(c => c.Round).Distinct().Order()
             .Select(r => new RoundData(r,
                 [.. Enumerable.Range(1, tasksPerRound)
                     .Select(t => new TaskRoundData(t, Code(t), TaskRoundState.Complete))]))

@@ -193,6 +193,7 @@ public static class PhaseAggregator
         // rounds break per the policy's tie-break (literal-record-f3k-sample-comp.md WI-4b).
         var roundTotals = scores
             .GroupBy(s => s.RoundOrdinal)
+            .Where(g => !g.Any(s => s.Undroppable))
             .Select(g => (Round: g.Key, Total: g.Sum(s => s.Score)))
             .OrderBy(x => x.Total)
             .ThenBy(x => tieBreak == DropTieBreak.Latest ? -x.Round : x.Round)
@@ -238,11 +239,10 @@ public static class PhaseAggregator
             // Only drop if this task code meets the results gate.
             if (taskScores.Count >= minResults)
             {
-                var toDrop = taskScores.Take(dropCount).ToList();
+                var toDrop = taskScores.Where(s => !s.Undroppable).Take(dropCount).ToList();
                 droppedList.AddRange(toDrop);
 
-                var kept = taskScores.Skip(dropCount);
-                remaining += kept.Sum(s => s.Score);
+                remaining += taskScores.Except(toDrop).Sum(s => s.Score);
             }
             else
             {

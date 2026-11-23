@@ -772,16 +772,39 @@ public static class ClassDefinitionValidation
     /// `class-definition.check-28.undroppable-infraction-undeclared`,
     /// `class-definition.check-28.undroppable-infraction-not-zero-flight`.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1172:Unused method parameters should be removed",
-        Justification = "Contract stub: the green step uses defects.")]
     private static void CheckUndroppableInfractionsWellFormed(ClassDefinition definition, List<Defect> defects)
     {
         if (!HasUndroppableInfractions(definition))
             return;
 
-#pragma warning disable MA0025 // Contract stub, replaced by the green step.
-        throw new NotImplementedException();
-#pragma warning restore MA0025
+        for (var p = 0; p < definition.Phases.Length; p++)
+        {
+            for (var d = 0; d < definition.Phases[p].Drops.Length; d++)
+            {
+                if (definition.Phases[p].Drops[d].UndroppableInfractions is not { } listed)
+                    continue;
+
+                for (var i = 0; i < listed.Length; i++)
+                {
+                    var path = string.Create(CultureInfo.InvariantCulture,
+                        $"$.phases[{p}].drops[{d}].undroppableInfractions[{i}]");
+                    var infraction = listed[i];
+                    var penalty = definition.Penalties.FirstOrDefault(
+                        x => string.Equals(x.InfractionType, infraction, StringComparison.Ordinal));
+
+                    if (penalty is null)
+                    {
+                        defects.Add(new Defect("class-definition.check-28.undroppable-infraction-undeclared", path,
+                            $"Infraction '{infraction}' is not declared in the class's penalties."));
+                    }
+                    else if (!penalty.Effects.Any(e => e.Effect == PenaltyEffect.ZeroFlight))
+                    {
+                        defects.Add(new Defect("class-definition.check-28.undroppable-infraction-not-zero-flight", path,
+                            $"Infraction '{infraction}' has no ZeroFlight effect, so its result is not a zeroed flight."));
+                    }
+                }
+            }
+        }
     }
 
     private static bool HasUndroppableInfractions(ClassDefinition definition) =>

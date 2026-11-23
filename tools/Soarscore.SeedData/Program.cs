@@ -1,4 +1,4 @@
-// Emits the canonical JSON for the seventeen seed definitions and the tape
+// Emits the canonical JSON for the seed definitions and the tape
 // catalogue, and checks the things ADR-0002 §6 asks for before a
 // transcription can be trusted, plus the tape story's own gates
 // (tape-points-landing-seeds.md WI-2 — kanban lane moves; the filename is the

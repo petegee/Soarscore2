@@ -1,6 +1,7 @@
 # Story — Keep a motor-restart zero out of the F5J drop-worst
 
 **Started:** 2026-11-23
+**Red commit:** 73fafd6ca807048371456a403b7e6cb3bd54110d
 **Raised:** 2026-11-20 (found while correcting the GliderScore oracles in
 `kanban/completed/gliderscore-oracle-ignores-gs-drop.md`; not fixed there, per house rule 6)
 

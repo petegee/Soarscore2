@@ -66,7 +66,8 @@
 //     the old OriginalRoundNo key was harmless while every row had
 //     OriginalRoundNo == RoundNo and fatal once make-ups replay).
 //
-// Deliberately NOT widened here: /record-entry-penalty calls. The WI-3 brief
+// Deliberately NOT widened here: /record-entry-penalty calls for deductions (the
+// one exception is the F5J motor-restart infraction). The WI-3 brief
 // expected Scores.FlightScoreDeduction to replay as an entry-scoped DeductPoints
 // penalty definition, but GS subtracts FltPenalty INSIDE RawScore
 // pre-normalisation, which the raw stage now reproduces faithfully —
@@ -862,6 +863,17 @@ public sealed class ReplayDriver(HttpClient client)
                                 instrument));
                     }
                 }
+            }
+
+            // GS option 1 keeps a restart zero in the total; the row has no flight,
+            // so the infraction is recorded at entry scope, where the class declares it.
+            if (row.F5JMotorReStarted
+                && fixture.Competition.FamilyRows.Dur?.F5JMotorRestartOption == 1
+                && captureGateDefinition.Penalties.Any(p => p.InfractionType == "propellerTurningAfterRun"))
+            {
+                await PostAsync<EntryId>(
+                    "/record-entry-penalty",
+                    new RecordEntryPenalty(entryId, "propellerTurningAfterRun", PenaltyScope.Entry, null, null));
             }
         }
 

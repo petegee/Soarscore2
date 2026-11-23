@@ -470,7 +470,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [When("^every competitor flies five rounds, competitor 1's round 2 flight zeroed for (a motor restart|a landing outside 75 m)$")]
-    public async Task WhenEveryCompetitorFliesFiveRoundsCompetitor1sRound2FlightZeroedFor(string cause)
+    public async Task WhenEveryCompetitorFliesFiveRoundsCompetitor1SRound2FlightZeroedFor(string cause)
     {
         // Winner-anchor 500 in every round, so competitor 1's normalised score is 2 * flight time:
         // 600, (zeroed), 362, 580, 700. The zeroed round flies 250 first, so only the zeroing
@@ -886,7 +886,7 @@ public sealed class ScoringACompetitionSteps
     }
 
     [Then(@"^competitor 1's leaderboard score is (\d+)$")]
-    public async Task ThenCompetitor1sLeaderboardScoreIs(int expected)
+    public async Task ThenCompetitor1SLeaderboardScoreIs(int expected)
     {
         var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 

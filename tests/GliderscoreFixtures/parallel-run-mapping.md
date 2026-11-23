@@ -107,7 +107,7 @@ is not required to write a row.
 | f5j-christchurch-2019 | 30-f5j.json | witness | done | Measured split over R1–11: every placing exact (the seed's drop-from-5 and GS's Drop1AtRound=5 fall on the same rounds); raw grain exact on the declared NZ F3J-side tape (canonical landingDistance unchanged); normalised grid declared as 127 structured cells (GS HalfUp-1dp vs the seed's exact values). R5 5-group prescribes under SHOULD warning. `ledger tests/GliderscoreFixtures/f5j-christchurch-2019/parallel-run/30-f5j.json` |
 | f5j-hawkes-bay-trials | 30-f5j.json | witness | planned | Christchurch precedent (F5J family; launch height captured). Both drop from five rounds: the rulebook's drop-from-5 and GS's Drop1AtRound=5 fire at 10 scored rounds. Candidates: scheme-11 landing scale (55–100→5–50) vs the nose-to-spot table; HalfUp-1dp effective grid vs the seed's exact values. Teams: the grain's gate stays shut today (NbrForTeamScore=3 but all 18 CompPilots carry Team='0' — verified in-tree, no populated teams), so its story must author expected-teams.json (transcript-verified GS team ladder, grow-corpus-team-parity-fixtures.md WI-1C) if it ever populates teams, or the grain's guard throws. `config tests/GliderscoreFixtures/f5j-hawkes-bay-trials/competition.json configProvenance.note` `rule f5j.md 5.5.11.13` |
 | f3k-southern-fling | 85e-nz-f3k-gliderscore.json | witness | done | Measured over R1–15, no draw refusal: raw and normalised grains match GS exactly on all 218 oracle cells, including five-flight poker E (round 4) and ladder D (round 9, 12 rows reach real rung 6 and 6 of them rung 7); the seed's one drop and GS's fall on the same rounds, so no placing moves. The only differences are pilot 89's seven retired flight-less seats (rounds 9–15 group 3, seed 0 against no GS cell, raw and normalised). Groups draw 5/5/5, no warnings. `ledger tests/GliderscoreFixtures/f3k-southern-fling/parallel-run/85e-nz-f3k-gliderscore.json` |
-| f5j-nz-south-island | 30-f5j.json | witness | done | Measured split over R1–11: every placing exact (the seed's drop-from-5 and GS's Drop1AtRound=5 fall on the same rounds; pilot 131's motor-restart zero is undroppable in GS only, which moves his total but not his place); raw grain carries exactly the triaged floor cell (R3/G3 P99 clamp row: GS −2026.0 unfloored vs seed-run 0 per FAI 5.5.11.12 f); normalised grid declared as 91 structured cells (GS HalfUp-1dp vs the seed's exact values; 52 exact: 33 winners at 1000.0, 15 zeros, 4 on-grid). Landing read on the declared NZ F3J-side tape and composed with canonical landingDistance (16 distinct recorded values; 29 off-tape zeros score 0 both sides). Motor-restart row (R6/G1 P131) and two 75 m-flagged rows are zero-time no-flights — 0 both sides by flight-lessness, never a causal penalty branch. R12–R16 outside the window; all drawn groups below min-6 prescribe under SHOULD warnings; R7 vacant seat uninvented. Per-pair NZ decision: FAI seed over the loser 85c-nz-f5j-ndc.json (its 4-round NDC format has no drops, while the comp ran one from five rounds). `ledger tests/GliderscoreFixtures/f5j-nz-south-island/parallel-run/30-f5j.json` |
+| f5j-nz-south-island | 31-f5j-gliderscore.json | witness | done | Measured split over R1–11: every placing exact (the seed's drop-from-5 and GS's Drop1AtRound=5 fall on the same rounds; the variant makes pilot 131's motor-restart zero undroppable, as GS does, so parity mode agrees on his total and discard and the parallel run needs no entry for them); raw grain carries exactly the triaged floor cell (R3/G3 P99 clamp row: GS −2026.0 unfloored vs seed-run 0 per FAI 5.5.11.12 f); normalised grid declared as 91 structured cells (GS HalfUp-1dp vs the seed's exact values; 52 exact: 33 winners at 1000.0, 15 zeros, 4 on-grid). Landing read on the declared NZ F3J-side tape and composed with canonical landingDistance (16 distinct recorded values; 29 off-tape zeros score 0 both sides). Motor-restart row (R6/G1 P131) is recorded as a propellerTurningAfterRun infraction at entry scope (its flight-less zero stays undroppable in the variant); the two 75 m-flagged rows are zero-time no-flights — 0 both sides by flight-lessness. R12–R16 outside the window; all drawn groups below min-6 prescribe under SHOULD warnings; R7 vacant seat uninvented. Per-pair NZ decision: the GliderScore-parity F5J variant of the FAI class over the loser 85c-nz-f5j-ndc.json (its 4-round NDC format has no drops, while the comp ran one from five rounds). `ledger tests/GliderscoreFixtures/f5j-nz-south-island/parallel-run/31-f5j-gliderscore.json` |
 | f3k-june-2020 | 85e-nz-f3k-gliderscore.json | witness | done | Measured over R1–13, no draw refusal: 6 raw cells (3 binary64 artefacts R4 P85, R5 P77, R5 P128; 3 fractional round 7 poker cells P75, P77, P82, whole-second seed target against a fractional GS slot), 5 normalised cells (the round 7 cascade from those poker cells) and every placing exact (the seed's one drop from six rounds and GS's one drop from twelve both fire at 13 rounds flown and fall on the same rounds); no tie-break decides a place. Round 7 draws 4/3/4/4 under the seed's SHOULD minimum of 5 (4 recorded warnings); the re-draw dedup holds with 4 excluded oracle cells. `ledger tests/GliderscoreFixtures/f3k-june-2020/parallel-run/85e-nz-f3k-gliderscore.json` |
 | f3k-ni-series-1-2019 | 85e-nz-f3k-gliderscore.json | witness | done | Measured over R1–15, no draw refusal: raw and normalised grains match GS exactly on all 210 oracle cells, including ladder D (round 6, 8 rows reach real rung 6 and 4 of them rung 7), poker E (rounds 5 and 14) and the one Penalty=300 row (round 5 group 2, pilot 80), which the replay deducts once and leaves pilot 80's total and place exact (the 300 maps to safetyAreaPersonContact by its amount, inferred and not recorded by GS). No placing differs: the seed's one drop from six rounds and GS's one drop from five both fire at 15 rounds flown and fall on the same rounds; no tie-break decides a place. Every round draws 5/5/4 under the seed's SHOULD minimum of 5 (15 recorded warnings). `ledger tests/GliderscoreFixtures/f3k-ni-series-1-2019/parallel-run/85e-nz-f3k-gliderscore.json` |
 | f5k-ni-round-2 | 40-f5k.json | witness | done | Measured split over the R1–R6 snapshot: rulebook whole-point policy moves 25 cells — 7 raw truncations (GS halves to whole, 5.5.10.15) + 18 normalised whole-point roundings (GS HalfUp-1dp vs whole, incl. the r4g1p79 boundary cross on own-truncation); the rulebook drop-from-7 never fires at 6 rounds vs GS Drop1At=5, totals split but final placings identical 80/75/82/79/102. `config tests/GliderscoreFixtures/f5k-ni-round-2/competition.json scoring.Drop1At` `config tools/Soarscore.SeedData/json/40-f5k.json phases[0].drops` `rule f5k.md 5.5.10.15` `rule f5k.md 5.5.10.16` `ledger tests/GliderscoreFixtures/f5k-ni-round-2/parallel-run/40-f5k.json` |
@@ -132,7 +132,8 @@ free-form notes come from the registry `seeds` section.
 - `20-f3b.json` — f3b-international (witness, done), f3b-nz-series-2 (witness,
   done), f3b-nz-ni-series-3 (witness, done)
 - `30-f5j.json` — f5j-christchurch-2019 (witness, done), f5j-hawkes-bay-trials
-  (witness, planned), f5j-nz-south-island (witness, done)
+  (witness, planned)
+- `31-f5j-gliderscore.json` — f5j-nz-south-island (witness, done)
 - `40-f5k.json` — f5k-ni-round-2 (witness, done)
 - `50-f3j.json` — f3j-international (witness, done), f3j-international-flyoff
   (witness, planned) — also named by refused jerilderie-2010 (G5
@@ -156,17 +157,17 @@ free-form notes come from the registry `seeds` section.
   85e-nz-f3k-gliderscore, and its four-task NDC catalogue (B,D,G,H) is narrower
   than every corpus F3K schedule.
 - `85c-nz-f5j-ndc.json` — uncovered — lost the per-pair seed decision for
-  f5j-nz-south-island (the row chose 30-f5j over 85c's 4-round NDC format, which
-  has no drops while the comp ran one from five rounds); no other F5J fixture is
-  NDC-format.
+  f5j-nz-south-island (the row chose the 31-f5j-gliderscore variant of 30-f5j
+  over 85c's 4-round NDC format, which has no drops while the comp ran one from
+  five rounds); no other F5J fixture is NDC-format.
 - `85d-nz-f5k-ndc.json` — uncovered — the corpus's only F5K fixture
   (f5k-ni-round-2) pairs with 40-f5k.json (single Preliminary phase, catalogue
   A–D); no NZ F5K NDC fixture exists.
 - `85e-nz-f3k-gliderscore.json` — f3k-southern-fling (witness, done),
   f3k-june-2020 (witness, done), f3k-ni-series-1-2019 (witness, done)
-- `86-nz-x5j.json` — uncovered — NZ X5J Unlimited (maxRounds 4); all three
+- `86-nz-x5j.json` — uncovered — NZ X5J Unlimited (maxRounds 4); the three
   corpus F5J-family fixtures (christchurch, hawkes-bay, south-island) pair with
-  30-f5j.json; none is an X5J comp.
+  30-f5j.json or its 31-f5j-gliderscore variant; none is an X5J comp.
 - `87-nz-h-thermal-2m.json` — uncovered — NZ class H, Thermal 2 Metre; no
   class-H fixture in the corpus.
 - `90-aggregate.json` — uncovered — by design: NZ free-flight Aggregate (D5);
@@ -195,7 +196,7 @@ Executable modes (from the registry; ledgers measured at regen time):
 | f5j-christchurch-2019 | active | yes | 30-f5j | landed (1 entries, 127 cells) | raw, normalised, ranking |
 | f5j-hawkes-bay-trials | active | yes | — | — | raw, normalised, ranking |
 | f3k-southern-fling | active | yes | 85e-nz-f3k-gliderscore | landed (2 entries, 14 cells) | raw, normalised, ranking |
-| f5j-nz-south-island | active | yes | 30-f5j | landed (2 entries, 92 cells) | raw, normalised, ranking |
+| f5j-nz-south-island | active | yes | 31-f5j-gliderscore | landed (2 entries, 92 cells) | raw, normalised, ranking |
 | f3k-june-2020 | active | yes | 85e-nz-f3k-gliderscore | landed (3 entries, 11 cells) | raw, normalised, ranking |
 | f3k-ni-series-1-2019 | active | yes | 85e-nz-f3k-gliderscore | landed (0 entries, 0 cells) | raw, normalised, ranking |
 | f5k-ni-round-2 | active | yes | 40-f5k | landed (2 entries, 25 cells) | raw, normalised, ranking |
@@ -209,7 +210,8 @@ Seed coverage (every seed file; pairs from the registry):
 |---|---|---|---|
 | 10-f3k.json | — | 0/0 | uncovered (no registry pair) |
 | 20-f3b.json | f3b-international, f3b-nz-series-2, f3b-nz-ni-series-3 | 3/3 | witnessed (3 ledgers) |
-| 30-f5j.json | f5j-christchurch-2019, f5j-nz-south-island | 2/2 | witnessed (2 ledgers) |
+| 30-f5j.json | f5j-christchurch-2019 | 1/1 | witnessed (1 ledger) |
+| 31-f5j-gliderscore.json | f5j-nz-south-island | 1/1 | witnessed (1 ledger) |
 | 40-f5k.json | f5k-ni-round-2 | 1/1 | witnessed (1 ledger) |
 | 50-f3j.json | f3j-international | 1/1 | witnessed (1 ledger) |
 | 60-f5l.json | — | 0/0 | uncovered (no registry pair) |
@@ -226,5 +228,5 @@ Seed coverage (every seed file; pairs from the registry):
 | 87-nz-h-thermal-2m.json | — | 0/0 | uncovered (no registry pair) |
 | 90-aggregate.json | — | 0/0 | uncovered (no registry pair) |
 
-Seeds: 18 files (6 witnessed, 0 paired without a full ledger set, 12 uncovered).
+Seeds: 19 files (7 witnessed, 0 paired without a full ledger set, 12 uncovered).
 <!-- corpus-generated:end:seed-coverage -->

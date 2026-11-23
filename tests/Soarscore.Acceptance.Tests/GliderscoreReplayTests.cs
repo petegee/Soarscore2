@@ -212,7 +212,7 @@ public sealed class GliderscoreReplayTests
     [Fact]
     public async Task F5jNzSouthIsland_parallel_run_witnesses_the_rulebook_floor_row()
     {
-        var run = await GliderscoreRuns.ParallelRunAsync("f5j-nz-south-island", "30-f5j");
+        var run = await GliderscoreRuns.ParallelRunAsync("f5j-nz-south-island", "31-f5j-gliderscore");
 
         var rawDifferences = run.Report.ComputedDifferences.Where(m => m.Grain == "raw").ToList();
 

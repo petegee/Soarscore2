@@ -107,7 +107,8 @@ public sealed record DurFamilyRow(
     decimal DurPointsPerSecond,
     int DurNumberOfTimekeepers,
     int DurLndg,
-    int DurFlightPenalty)
+    int DurFlightPenalty,
+    int? F5JMotorRestartOption = null)
 {
     /// <summary>Convenience accessor — competition.json nests family rows under "familyRows". Null when absent (F3K fixtures carry no Dur row).</summary>
     public static DurFamilyRow? Of(CompetitionFile competition)
@@ -183,7 +184,8 @@ public sealed record ScoresRow(
     string? Flight2 = null,
     string? Flight3 = null,
     string? Flight4 = null,
-    string? Updated = null);
+    string? Updated = null,
+    bool F5JMotorReStarted = false);
 
 public sealed record ExpectedScoresFile(IReadOnlyDictionary<string, ExpectedCell> Scores);
 

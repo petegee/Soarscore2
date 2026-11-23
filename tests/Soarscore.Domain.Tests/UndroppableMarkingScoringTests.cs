@@ -195,7 +195,7 @@ public class UndroppableMarkingScoringTests
         from dropCount in Gen.Int[1, 3]
         from latest in Gen.Bool
         from byRound in Gen.Bool
-        from cells in Gen.Select(AnyKind, Raw).Array[rounds]
+        from cells in AnyKind.Select(Raw).Array[rounds]
         select (rounds, dropCount, latest ? DropTieBreak.Latest : DropTieBreak.Earliest,
             byRound ? DropDimension.ByRound : DropDimension.ByTask, cells);
 
@@ -210,7 +210,7 @@ public class UndroppableMarkingScoringTests
         return (total - dropped.Sum(r => r.Score), total, dropped.Length == 0 ? 0m : dropped.Max(r => r.Score));
     }
 
-    private static (FinalCompetitorScore Actual, Field Field) Fly(
+    private static FinalCompetitorScore Fly(
         (int Rounds, int DropCount, DropTieBreak TieBreak, DropDimension Dimension, (Kind Kind, decimal Raw)[] Cells) s, bool withList)
     {
         var field = NewField(MakeClass(s.Dimension, s.DropCount, s.TieBreak, withList), s.Rounds);
@@ -233,7 +233,7 @@ public class UndroppableMarkingScoringTests
             }
         }
 
-        return (Score(field, entries, [.. competitionPenalties]), field);
+        return Score(field, entries, [.. competitionPenalties]);
     }
 
     private static void Classify(UndroppableDropPropertyTests.Coverage coverage, (Kind Kind, decimal Raw)[] cells, int dropCount)
@@ -275,7 +275,7 @@ public class UndroppableMarkingScoringTests
         {
             Classify(coverage, s.Cells, s.DropCount);
 
-            var (actual, _) = Fly(s, withList: true);
+            var actual = Fly(s, withList: true);
 
             var expected = Oracle(s.Cells, s.DropCount, s.TieBreak, honourMarks: true);
             actual.Score.Should().Be(expected.Score);
@@ -297,7 +297,7 @@ public class UndroppableMarkingScoringTests
         {
             Classify(coverage, s.Cells, s.DropCount);
 
-            var (actual, _) = Fly(s, withList: false);
+            var actual = Fly(s, withList: false);
 
             var expected = Oracle(s.Cells, s.DropCount, s.TieBreak, honourMarks: false);
             actual.Score.Should().Be(expected.Score);

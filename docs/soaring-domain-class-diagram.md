@@ -512,7 +512,11 @@ classDiagram
         +int applyWhenRoundsCompletedAtLeast
         +int applyWhenResultsAtLeast
         +DropTieBreak tieBreak
+        +string[] undroppableInfractions
     }
+    %% undroppableInfractions is optional: a flight zeroed by a listed infraction
+    %% is kept in the total and is never the dropped cell, though it still counts
+    %% toward the thresholds. Absent means every cell is droppable.
     %% tieBreak decides which of the equally-bad drop candidates goes: Latest
     %% (the default) drops the LAST of the tied candidates — value ASC then
     %% round DESC, GliderScore's ordering — and Earliest the first. No

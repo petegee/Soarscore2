@@ -277,7 +277,7 @@ no fixture's coverage changed, only where each cell is owned:
 | f5j-christchurch-2019 | proxy-gs-report (reconstructed) | R1–R11 of drawn R1–R18, finalised-snapshot-of-scored-window | 324 | 198 | excludedRounds=[12, 13, 14, 15, 16, 17, 18] (126 cells uncompared) | 1 (task, 18/18 pilots) | 0 | 30-f5j: ledger 1 entries/127 cells (scored window R1–R11) |
 | f5j-hawkes-bay-trials | proxy-gs-report (reconstructed) | R1–R10 of drawn R1–R16, finalised-snapshot-of-scored-window | 288 | 180 | excludedRounds=[11, 12, 13, 14, 15, 16] (108 cells uncompared) | 1 (task, 18/18 pilots) | 0 | parity only |
 | f3k-southern-fling | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 1 (round, 15/15 pilots) | 0 | 85e-nz-f3k-gliderscore: ledger 2 entries/14 cells |
-| f5j-nz-south-island | proxy-gs-report (reconstructed) | R1–R11 of drawn R1–R16, finalised-snapshot-of-scored-window | 208 | 143 | excludedRounds=[12, 13, 14, 15, 16] (65 cells uncompared); ledger 2 (1 discard, 1 total) | 1 (task, 13/13 pilots) | 0 | 30-f5j: ledger 2 entries/92 cells (scored window R1–R11) |
+| f5j-nz-south-island | proxy-gs-report (reconstructed) | R1–R11 of drawn R1–R16, finalised-snapshot-of-scored-window | 208 | 143 | excludedRounds=[12, 13, 14, 15, 16] (65 cells uncompared) | 1 (task, 13/13 pilots) | 0 | 31-f5j-gliderscore: ledger 2 entries/92 cells (scored window R1–R11) |
 | f3k-june-2020 | gs-report-transcript (external) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw); parallel-run excluded 4 cells | 1 (round, 15/15 pilots) | 0 | 85e-nz-f3k-gliderscore: ledger 3 entries/11 cells, 4 excluded |
 | f3k-ni-series-1-2019 | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-one-penalty | 210 | 210 | none | 1 (round, 14/14 pilots) | pilot 80:−300 | 85e-nz-f3k-gliderscore: ledger 0 entries/0 cells |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
@@ -285,7 +285,7 @@ no fixture's coverage changed, only where each cell is owned:
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 15 competitions (15 active, 0 skipped); 3825 archive rows; 3506 compared cells; 319 excluded-round cells uncompared; 178 ledgered divergence entries; 11 seed-witness pairs (11 ledgers landed, 1077 structured witness cells); oracles 5 external / 10 reconstructed; team ladders 2.
+Corpus: 15 competitions (15 active, 0 skipped); 3825 archive rows; 3506 compared cells; 319 excluded-round cells uncompared; 176 ledgered divergence entries; 11 seed-witness pairs (11 ledgers landed, 1077 structured witness cells); oracles 5 external / 10 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

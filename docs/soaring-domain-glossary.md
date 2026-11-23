@@ -52,7 +52,7 @@ A task is a defined flying challenge: what the pilot must do, and what gets meas
 
 ## Round
 
-A round is one complete cycle of the competition: every competitor gets the chance to fly every task the class requires for that cycle. In single-task classes, a round is simply everyone flying the task once. In complex multi-task classes, a round is only complete when every competitor has flown the full set of tasks. Rounds are the yardstick of the competition: they determine whether a contest is valid (a minimum number must be flown), and they are usually the unit counted when the rules allow a worst score to be dropped — though some classes discard per task instead, dropping a competitor's weakest result in each task rather than their weakest round.
+A round is one complete cycle of the competition: every competitor gets the chance to fly every task the class requires for that cycle. In single-task classes, a round is simply everyone flying the task once. In complex multi-task classes, a round is only complete when every competitor has flown the full set of tasks. Rounds are the yardstick of the competition: they determine whether a contest is valid (a minimum number must be flown), and they are usually the unit counted when the rules allow a worst score to be dropped — though some classes discard per task instead, dropping a competitor's weakest result in each task rather than their weakest round. A class may also name infractions whose zeroed flights cannot be dropped; such a round still counts in the total and toward the drop thresholds, and the drop falls on the lowest other round.
 
 ## Task-Round
 

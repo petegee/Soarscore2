@@ -1,8 +1,8 @@
-// The eighteen seed definitions, in file-name order.
+// The seed definitions, in file-name order.
 //
-// Seven FAI classes, nine NZ national soaring ones, one NZ club-practice F3K
-// class (GliderScore's task table) and one MFNZ free-flight power class. The NZ
-// national classes are a different rulebook: they needed things the FAI corpus
+// Seven FAI classes, one GliderScore-parity F5J variant, nine NZ national soaring
+// ones, one NZ club-practice F3K class (GliderScore's task table) and one MFNZ
+// free-flight power class. The NZ national classes are a different rulebook: they needed things the FAI corpus
 // did not, and one of them — Class M adding its landing bonus after
 // normalisation — would otherwise have mis-scored a class that adopted and ran
 // cleanly. Aggregate is
@@ -26,13 +26,14 @@ internal static class Corpus
     /// that story). A new class bumps this literal in the same commit that adds
     /// its SeedClass — the count moves only by an explicit corpus change.
     /// </summary>
-    public const int ExpectedCount = 18;
+    public const int ExpectedCount = 19;
 
     public static ImmutableArray<SeedClass> All =>
     [
         new("10-f3k", SeedF3K.Definition),
         new("20-f3b", SeedF3B.Definition),
         new("30-f5j", SeedF5J.Definition),
+        new("31-f5j-gliderscore", SeedF5JGliderscore.Definition),
         new("40-f5k", SeedF5K.Definition),
         new("50-f3j", SeedF3J.Definition),
         new("60-f5l", SeedF5L.Definition),

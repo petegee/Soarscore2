@@ -8,7 +8,16 @@
     "othersScore": "UndefinedRequiresRuling",
     "minNewGroupSize": 2
   },
-  "penalties": [],
+  "penalties": [
+    {
+      "infractionType": "propellerTurningAfterRun",
+      "effects": [
+        {
+          "effect": "ZeroFlight"
+        }
+      ]
+    }
+  ],
   "phases": [
     {
       "ordinal": 1,
@@ -25,7 +34,10 @@
         {
           "dimension": "ByTask",
           "dropCount": 1,
-          "applyWhenRoundsCompletedAtLeast": 5
+          "applyWhenRoundsCompletedAtLeast": 5,
+          "undroppableInfractions": [
+            "propellerTurningAfterRun"
+          ]
         }
       ],
       "tasks": [

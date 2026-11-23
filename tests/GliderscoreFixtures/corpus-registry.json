@@ -413,11 +413,11 @@
       "modes": [
         {
           "mode": "parity",
-          "ledgerSize": 2
+          "ledgerSize": 0
         },
         {
           "mode": "parallel-run",
-          "seed": "30-f5j",
+          "seed": "31-f5j-gliderscore",
           "ledgerSize": 2,
           "expect": {
             "raw": "split",
@@ -453,10 +453,10 @@
         }
       },
       "seedPairing": {
-        "seed": "30-f5j.json",
+        "seed": "31-f5j-gliderscore.json",
         "character": "witness",
         "status": "done",
-        "why": "Measured split over R1–11: every placing exact (the seed's drop-from-5 and GS's Drop1AtRound=5 fall on the same rounds; pilot 131's motor-restart zero is undroppable in GS only, which moves his total but not his place); raw grain carries exactly the triaged floor cell (R3/G3 P99 clamp row: GS −2026.0 unfloored vs seed-run 0 per FAI 5.5.11.12 f); normalised grid declared as 91 structured cells (GS HalfUp-1dp vs the seed's exact values; 52 exact: 33 winners at 1000.0, 15 zeros, 4 on-grid). Landing read on the declared NZ F3J-side tape and composed with canonical landingDistance (16 distinct recorded values; 29 off-tape zeros score 0 both sides). Motor-restart row (R6/G1 P131) and two 75 m-flagged rows are zero-time no-flights — 0 both sides by flight-lessness, never a causal penalty branch. R12–R16 outside the window; all drawn groups below min-6 prescribe under SHOULD warnings; R7 vacant seat uninvented. Per-pair NZ decision: FAI seed over the loser 85c-nz-f5j-ndc.json (its 4-round NDC format has no drops, while the comp ran one from five rounds). `ledger tests/GliderscoreFixtures/f5j-nz-south-island/parallel-run/30-f5j.json`"
+        "why": "Measured split over R1–11: every placing exact (the seed's drop-from-5 and GS's Drop1AtRound=5 fall on the same rounds; the variant makes pilot 131's motor-restart zero undroppable, as GS does, so parity mode agrees on his total and discard and the parallel run needs no entry for them); raw grain carries exactly the triaged floor cell (R3/G3 P99 clamp row: GS −2026.0 unfloored vs seed-run 0 per FAI 5.5.11.12 f); normalised grid declared as 91 structured cells (GS HalfUp-1dp vs the seed's exact values; 52 exact: 33 winners at 1000.0, 15 zeros, 4 on-grid). Landing read on the declared NZ F3J-side tape and composed with canonical landingDistance (16 distinct recorded values; 29 off-tape zeros score 0 both sides). Motor-restart row (R6/G1 P131) is recorded as a propellerTurningAfterRun infraction at entry scope (its flight-less zero stays undroppable in the variant); the two 75 m-flagged rows are zero-time no-flights — 0 both sides by flight-lessness. R12–R16 outside the window; all drawn groups below min-6 prescribe under SHOULD warnings; R7 vacant seat uninvented. Per-pair NZ decision: the GliderScore-parity F5J variant of the FAI class over the loser 85c-nz-f5j-ndc.json (its 4-round NDC format has no drops, while the comp ran one from five rounds). `ledger tests/GliderscoreFixtures/f5j-nz-south-island/parallel-run/31-f5j-gliderscore.json`"
       }
     },
     {
@@ -911,6 +911,9 @@
       "seed": "30-f5j.json"
     },
     {
+      "seed": "31-f5j-gliderscore.json"
+    },
+    {
       "seed": "40-f5k.json"
     },
     {
@@ -946,7 +949,7 @@
     },
     {
       "seed": "85c-nz-f5j-ndc.json",
-      "uncoveredReason": "lost the per-pair seed decision for f5j-nz-south-island (the row chose 30-f5j over 85c's 4-round NDC format, which has no drops while the comp ran one from five rounds); no other F5J fixture is NDC-format."
+      "uncoveredReason": "lost the per-pair seed decision for f5j-nz-south-island (the row chose the 31-f5j-gliderscore variant of 30-f5j over 85c's 4-round NDC format, which has no drops while the comp ran one from five rounds); no other F5J fixture is NDC-format."
     },
     {
       "seed": "85d-nz-f5k-ndc.json",
@@ -957,7 +960,7 @@
     },
     {
       "seed": "86-nz-x5j.json",
-      "uncoveredReason": "NZ X5J Unlimited (maxRounds 4); all three corpus F5J-family fixtures (christchurch, hawkes-bay, south-island) pair with 30-f5j.json; none is an X5J comp."
+      "uncoveredReason": "NZ X5J Unlimited (maxRounds 4); the three corpus F5J-family fixtures (christchurch, hawkes-bay, south-island) pair with 30-f5j.json or its 31-f5j-gliderscore variant; none is an X5J comp."
     },
     {
       "seed": "87-nz-h-thermal-2m.json",
