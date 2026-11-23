@@ -296,6 +296,29 @@ def check_team_expectations(competition, entries, fixture_dir, errors):
         )
 
 
+def check_triage_matches_comps_row(competition, fixture_dir, errors):
+    """The triage team switches equal the master's Comps row where one is committed."""
+    path = fixture_dir / "extract" / "Comps.json"
+    if not path.is_file():
+        return
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8")).get("rows") or []
+    except (json.JSONDecodeError, UnicodeDecodeError, AttributeError) as exc:
+        fail(errors, f"triage: extract/Comps.json is not readable: {exc}")
+        return
+    if not rows:
+        fail(errors, "triage: extract/Comps.json has no rows")
+        return
+    triage = competition.get("triage") or {}
+    for field in ("UseTeams", "UseTeamProtection", "NbrForTeamScore"):
+        if triage.get(field) != rows[0].get(field):
+            fail(
+                errors,
+                f"triage: {field}={triage.get(field)!r} differs from the master Comps row "
+                f"({rows[0].get(field)!r}) in extract/Comps.json",
+            )
+
+
 def composite_key(row):
     return CANONICAL_KEY_FORMAT.format(
         TaskNo=row["TaskNo"], RoundNo=row["RoundNo"], GroupNo=row["GroupNo"],
@@ -1146,7 +1169,7 @@ def base_competition(triage):
 
 def write_fixture(root, slug, triage, justification=None, extra_score_columns=None,
                   omit_oracle=False, provenance_extra=None, pilot_teams=(),
-                  divergences=None, with_expected_teams=False):
+                  divergences=None, with_expected_teams=False, comps_rows=None):
     fixture = root / slug
     fixture.mkdir(parents=True)
     if justification is not None:
@@ -1175,6 +1198,10 @@ def write_fixture(root, slug, triage, justification=None, extra_score_columns=No
         documents["divergences.json"] = divergences
     for name, document in documents.items():
         (fixture / name).write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    if comps_rows is not None:
+        (fixture / "extract").mkdir()
+        (fixture / "extract" / "Comps.json").write_text(
+            json.dumps({"rows": comps_rows}, indent=2) + "\n", encoding="utf-8")
     return fixture
 
 
@@ -1629,6 +1656,18 @@ def self_test():
         unflagged = write_fixture(root, "unflagged", TRIAGE_OFF)
         run("unflagged fixture passes untouched", [str(unflagged)], 0, ("PASS",), ("rule 5",))
 
+        master_row = {"UseTeams": False, "UseTeamProtection": False, "NbrForTeamScore": 3}
+        triage_matching = {**TRIAGE_OFF, **master_row}
+        matching = write_fixture(root, "triage-matches-master", triage_matching, comps_rows=[master_row])
+        run("triage equal to the master Comps row passes", [str(matching)], 0, ("PASS",), ("triage:",))
+        for field, wrong in (("UseTeams", True), ("UseTeamProtection", True), ("NbrForTeamScore", 2)):
+            drifted = write_fixture(
+                root, f"triage-drift-{field}", {**triage_matching, field: wrong}, comps_rows=[master_row])
+            run(f"triage {field} differing from the master Comps row fails",
+                [str(drifted)], 1, (f"triage: {field}=", "differs from the master Comps row"))
+        no_rows = write_fixture(root, "triage-no-rows", triage_matching, comps_rows=[])
+        run("an extract/Comps.json with no rows fails", [str(no_rows)], 1, ("has no rows",))
+
         teamless_knobs = write_fixture(root, "teamless-knobs", {**TRIAGE_OFF, "UseTeams": True})
         run(
             "team knobs without populated teams need no expectation and no skip-listing",
@@ -1875,6 +1914,7 @@ def validate_fixture(fixture_dir, registry_path):
     check_rule_4(competition, entries, scores_raw, errors)
     check_rule_5(competition, slug, registry_path, warnings, errors)
     check_team_expectations(competition, entries, fixture_dir, errors)
+    check_triage_matches_comps_row(competition, fixture_dir, errors)
     check_integrity(expected_scores, scores_raw, entries, errors)
     if not any(message.startswith("integrity:") for message in errors):
         check_oracle_self_consistency(

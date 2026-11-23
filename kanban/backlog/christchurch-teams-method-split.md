@@ -15,10 +15,9 @@ that is never emulated (standing T1 decision in
 
 ## Why it matters
 
-`f5j-christchurch-2019` declares `UseTeams=true` with `NbrForTeamScore=2`
-(a stored default) but all 18 `CompPilots` carry `Team='0'` — the gate stays
-shut on two arms at once (unpopulated AND non-3 method), and the pair's
-ledger note discloses exactly that. A future pair with POPULATED teams under
+`f5j-christchurch-2019` declares `UseTeams=false` with an inert
+`NbrForTeamScore=2`, and all 18 `CompPilots` carry `Team='0'` — the gate stays
+shut because the comp uses no teams. A future pair with POPULATED teams under
 a non-3 count would need a decided comparison shape before any run: the
 method split is its own witnessed difference class (GS's N-member sum vs the
 MVP's fixed three), not an emulation target.

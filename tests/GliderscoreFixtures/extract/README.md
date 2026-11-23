@@ -58,8 +58,8 @@ staging agents (2026-08-27) verified every other table parses clean:
    nulls where a value exists and flipped Booleans: June 2020's `Drop1AtRound` read null
    when it is 12, and `UseTeams` read true when it is false. The extracts committed before
    the fix carry that misread (the eight NZ master slices' `extract/Comps.json` were
-   re-cut with the fix; their `competition.json` triage block still holds the old
-   `UseTeams` read — see `kanban/in-progress/nz-master-slice-triage-switches-misread.md`).
+   re-cut with the fix, and their `competition.json` triage blocks match the corrected
+   row).
 2. **Silent drop of the 12 variable-length Text columns** of `Comps`
    (independent of the crash — this happens even with the bounds bug worked
    around): `CompName, CompVenue, CompSeriesNo, BadgeSpecs, MergedComps,

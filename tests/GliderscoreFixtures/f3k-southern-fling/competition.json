@@ -137,8 +137,8 @@
     "f5kBonusSchemes": []
   },
   "triage": {
-    "UseTeams": true,
-    "UseTeamProtection": true,
+    "UseTeams": false,
+    "UseTeamProtection": false,
     "NbrForTeamScore": 2,
     "UseClasses": false,
     "CompSeriesNo": "0",
@@ -151,7 +151,7 @@
         "evidence": "Recovered Comps.CompSeriesNo='0' (trailer-crack text, varTextTrusted=true) references no row of the CompSeries table, whose SeriesNos are {1,2,3}; the single series link is dead, so no series data can alter any individual score."
       },
       "teams": {
-        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. UseTeams=true sits app-default on every row of this 168-comp master; all 15 CompPilots.Team cells hold the single unassigned value 0 (Team='0' x15), so no team assignments reach any persisted score."
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 15 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=2 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
       }
     }
   },

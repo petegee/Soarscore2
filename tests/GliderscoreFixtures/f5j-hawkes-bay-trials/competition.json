@@ -144,15 +144,15 @@
     "f5kBonusSchemes": []
   },
   "triage": {
-    "UseTeams": true,
-    "UseTeamProtection": true,
+    "UseTeams": false,
+    "UseTeamProtection": false,
     "NbrForTeamScore": 3,
     "CompSeriesNo": "0",
     "PrelimCompNo": null,
     "MergedComps": "",
     "triageJustification": {
       "teams": {
-        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The team fields are app defaults left untouched: UseTeams=true with UseTeamProtection=true and NbrForTeamScore=3, yet every one of the 18 CompPilots rows holds Team='0' (18x) and no team assignment exists anywhere in this comp's data. Despite the event name, 'Team Trials' is NAME-ONLY and no team mechanism reached any persisted score."
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 18 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=3 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
       }
     }
   },

@@ -224,15 +224,15 @@
     "f5kBonusSchemes": []
   },
   "triage": {
-    "UseTeams": true,
-    "UseTeamProtection": true,
+    "UseTeams": false,
+    "UseTeamProtection": false,
     "NbrForTeamScore": 3,
     "CompSeriesNo": "0",
     "PrelimCompNo": -1,
     "MergedComps": "",
     "triageJustification": {
       "teams": {
-        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. UseTeams=true with UseTeamProtection=true is an app-level default on every Comps row of this master, not a real assignment: all 10 CompPilots carry Team=0 (zero populated teams), NbrForTeamScore=3 is a stored default, and no team grain runs for this fixture."
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 10 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=3 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
       }
     }
   },

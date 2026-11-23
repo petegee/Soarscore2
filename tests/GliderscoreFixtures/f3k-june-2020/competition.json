@@ -23,7 +23,7 @@
   "scoringCaveats": [
     "Scoring knobs and report shape are the corrected Comps row (read with the right null bitmap): GroupScoreOption=1, GroupScoreDecimals=1, RoundOrTruncate=0, DropScoreOption=0, Drop1AtRound=12, Drop2-5AtRound=99. GliderScore's own report drops one round per pilot.",
     "Normalisation grid, pinned on all 199 rows and matching the stored knobs: NormalisedScore == round(RawScore/groupMax*1000, 1 dp) half-up, i.e. points-basis per-group scaling rounded at one decimal (option 1, Decs=1).",
-    "The triage block (UseTeams, UseTeamProtection, NbrForTeamScore) still carries the earlier misread; the corrected row has UseTeams=false (kanban/in-progress/nz-master-slice-triage-switches-misread.md)."
+    "The triage block (UseTeams, UseTeamProtection, NbrForTeamScore) matches the corrected Comps row: UseTeams=false, UseTeamProtection=false, NbrForTeamScore=3."
   ],
   "familyRows": {
     "F3K": {
@@ -117,8 +117,8 @@
     "f5kBonusSchemes": []
   },
   "triage": {
-    "UseTeams": true,
-    "UseTeamProtection": true,
+    "UseTeams": false,
+    "UseTeamProtection": false,
     "NbrForTeamScore": 3,
     "CompSeriesNo": "0",
     "PrelimCompNo": null,
@@ -129,7 +129,7 @@
         "evidence": "CompSeriesNo='0' - this comp references no series entry at all (GliderScore's own default meaning 'no series'), so nothing can pull series data into any individual score."
       },
       "teams": {
-        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The team knobs are app defaults only: UseTeams=true/UseTeamProtection=true/NbrForTeamScore=3 are stored, but CompPilots.Team='0' on all 15 pilots - zero real team assignments exist in the data."
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 15 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=3 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
       }
     }
   },

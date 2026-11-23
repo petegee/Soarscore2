@@ -94,3 +94,12 @@ is a new full story (house rule 6).
 - Build, tests, `dotnet format --verify-no-changes`, `build/check-inspections.sh` and
   `build/check-citations.sh` are clean; acceptance passes on both stores with no result or
   ledger change.
+
+## Result (2026-11-23)
+
+WI-1 to WI-5 delivered. The eight `triage` blocks carry the master's switches (`UseTeams` and
+`UseTeamProtection` false; `NbrForTeamScore` 3 or 2 as stored). `validate.py` has
+`check_triage_matches_comps_row`; flipping Christchurch's `UseTeams` makes it fail. All 15
+fixtures validate and the registry check passes. The acceptance project passes on PostgreSQL
+(413/413) and on SQLite apart from one CORS preflight smoke test that also flakes on a clean
+tree; no replay result or ledger moved.
