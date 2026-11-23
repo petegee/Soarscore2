@@ -93,8 +93,11 @@ make a file harder for the next agent to edit.
   - The ratchet passes a file not in the baseline (the build's caps are its only
     check), and `--update-baseline` adds it at its current values.
   - A baseline entry with no file is ignored, and dropped on update.
-  - `--update-baseline` never raises an existing recorded value;
-    `--accept-regression <file>` is the only way to raise one.
+  - `--update-baseline` sets each recorded value to the lower of its baseline and
+    its current value, so it never raises one; a value still above its baseline
+    keeps failing the gate.
+  - `--accept-regression <file>` is the only way to raise a value: it sets that
+    file's values to their current measurements.
   - Files under `tests/` are never measured.
 - **Invariants** (for the duplicate-code ratchet; same rules, per file, over
   "duplicated-block occurrences in this file"):
@@ -102,8 +105,9 @@ make a file harder for the next agent to edit.
     or fewer passes.
   - A file not in the baseline passes, and `--update-baseline` adds it.
   - A baseline entry with no file is ignored, and dropped on update.
-  - `--update-baseline` never raises an existing value;
-    `--accept-regression <file>` is the only way to raise one.
+  - `--update-baseline` sets each recorded value to the lower of its baseline and
+    its current value; `--accept-regression <file>` is the only way to raise one,
+    setting that file's value to its current count.
   - Files under `tests/` are excluded.
 - **Scenarios:** none. No user-facing behaviour, so no feature file. The
   comparison logic of both ratchets is checked by a script self-test over
@@ -126,7 +130,9 @@ make a file harder for the next agent to edit.
 - **WI-3** Per-file metrics script and baseline, with the self-test for the
   invariants above. Settle in this item, before writing the self-test: the
   script name, the baseline path, the `--update-baseline` and
-  `--accept-regression <file>` flags, and exit codes (0 pass, non-zero fail).
+  `--accept-regression <file>` flags, exit codes (0 pass, non-zero fail), which
+  line count is used, how a member is assigned to a file (by its source
+  location), and the format of the result file the comparison reads.
 - **WI-4** PMD CPD duplicate-code run (C# language) with its own per-file
   baseline in the same gate. Pin a PMD version that the gate script downloads
   and verifies by checksum (PMD is Java, so it cannot go in
