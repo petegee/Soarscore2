@@ -2,6 +2,12 @@
 
 **Started:** 2026-11-23
 
+**Correction 2026-11-24 (plan audit, owner-approved):** WI-1/WI-2 now supply the
+pilots' `Pilots.json` rows for the init; Decision 3 no longer ledgers the drop (it
+never fires in four rounds); WI-2 lists what the sibling `competition.json` really
+carries (no `F5K` family row) and two stale "Before starting" bullets are struck;
+invariant 4 and WI-5 describe the eight-round prescription and `excludedOracleCells`.
+
 **Raised:** 2026-11-23 (owner: add an F5K competition from the NZ master to the
 parallel-run set)
 
@@ -38,18 +44,15 @@ Facts measured 2026-11-23 from `gliderscore/NZContests.mdb`; re-verify (rule 8).
 - Schedule A, B, C, D, A, B, C, D, each at ref height 60 m; `f5kBonusTable` 1;
   `f5kGroupsPerRound` 2. Flights sit in `Flight1..4` as query strings, the same
   encoding as `f5k-ni-round-2`.
-- Seed catalogue A-D matches the schedule (gate G1). The other gates, G3 in
-  particular, are not yet checked.
+- Seed catalogue A-D matches the schedule (gate G1); the other gates are
+  re-verified below.
 - `gs_report.py --init-from-extract` copies only the `Dur` family and the F3K
-  task table; it does not copy `F5K` or `F5KTaskandRefHeightByRound`, so the F5K
-  family rows and schedule must be added by hand or the init extended. Whether the
-  proxy's generic cell path gives a correct F5K oracle is unproven.
-  **Corrected 2026-11-23:** a scratch `--init-from-extract 148` followed by
-  `gs_report.py` runs clean and prints a plausible report (Joe Wurts 3880.9,
-  Kevin Botherway 3621.4, Peter Williams 3522.0 over R1-R4; round cells such as
-  Peter Glassey R1 985.4 and R2 702.0 equal the persisted `NormalisedScore`), so
-  the generic path works for this comp; the by-hand extension of `competition.json`
-  stays (WI-2).
+  task table, so the F5K schedule and bonus lookup are added to `competition.json`
+  by hand (WI-2). A scratch `--init-from-extract 148` followed by `gs_report.py`
+  runs clean and prints a plausible report (Joe Wurts 3880.9, Kevin Botherway
+  3621.4, Peter Williams 3522.0 over R1-R4; round cells such as Peter Glassey R1
+  985.4 and R2 702.0 equal the persisted `NormalisedScore`), so the proxy's generic
+  cell path works for this comp.
 - The existing F5K fixture has no `CompNo` (surrogate 0, server source); this one
   has a real `CompNo` 148. Comps 163 and 167 are the same class and could follow.
 
@@ -94,11 +97,14 @@ rule 6), never a quiet change.
    `f5k-ni-round-2` keeps its unflown rounds.
 2. **Source is the NZ master only.** Comps 163 and 167 (same class) are not part of
    this story; they would be separate stories if the owner wants them.
-3. **Ledger, not seed edit.** Differences from `40-f5k.json` (GS half-point raws
-   against the seed's whole-point truncation `5.5.10.15`, GS HalfUp-1dp
-   normalisation against the seed's whole-point rounding, GS `Drop1AtRound` 5 against
-   the rulebook's drop-from-7) become named ledger cells stating GS's effective value
-   and the seed's. The seed is not changed.
+3. **Ledger, not seed edit.** Differences from `40-f5k.json` that move a cell (GS
+   half-point raws against the seed's whole-point truncation `5.5.10.15`, GS
+   HalfUp-1dp normalisation against the seed's whole-point rounding) become named
+   ledger cells stating GS's effective value and the seed's. GS's `Drop1AtRound` 5
+   against the rulebook's drop-from-7 (`5.5.10.16`) moves no cell in four scored
+   rounds, so it is not a ledger entry (the strict ledger rejects a stale entry);
+   it is recorded as "never fires in four rounds" in the pairing `why` and the
+   ledger provenance. The seed is not changed.
 4. **Own class definition for parity.** `class-definition.json` adapts
    `f5k-ni-round-2`'s (GS-mirrored: HalfUp 0.1 normalisation, no raw truncation, one
    drop at 5), with the schedule and `minPerGroup` of this comp. The core is not
@@ -116,8 +122,9 @@ rule 6), never a quiet change.
   3. **Parity is exact.** Replayed against its own class definition every raw,
      normalised and ranking cell equals GS (ledger size 0); the drop never fires in
      four rounds.
-  4. **No draw refusal.** The seed run draws all four rounds (task A, B, C, D) with
-     groups of 5 and 6 and no `prescribeDraw.*` refusal.
+  4. **No draw refusal.** The seed run prescribes all eight drawn rounds (tasks A-D
+     twice, groups of 5 and 6) with no `prescribeDraw.*` refusal; only R1-R4 are
+     entered and completed.
   5. **Ledger is complete and minimal.** Every ledger entry names a cell that
      really differs and every differing cell has one (strict ledger mode, no stale
      entry); each names its effective GS setting and the seed's rule ref.
@@ -140,11 +147,15 @@ rule 6), never a quiet change.
   NZ slices were (`Comps`, `CompPilots`, `Scores`, `DBParams`, `comps-field-provenance`,
   plus the `F5K`, `F5KTaskandRefHeightByRound` and `F5KBonusData` rows). The master
   `.mdb` is never staged.
-- **WI-2 - oracle.** Write the oracle block (Decision 1, `discardUnit` `round`), run
-  `gs_report.py --init-from-extract 148`, hand-extend `competition.json` with the
-  `F5K` family row, `scheduleTables.F5KTaskandRefHeightByRound`,
-  `lookups.f5kBonusSchemes` and the triage block (as `f5k-ni-round-2` carries them),
-  then `gs_report.py --write`. Check invariant 1.
+- **WI-2 - oracle.** Write the oracle block (Decision 1, `discardUnit` `round`). Run
+  `gs_report.py --init-from-extract 148` with the 11 pilots' `Pilots.json` rows
+  present in the fixture's `extract/` (copied from the scratch extract and removed
+  before staging, as the sibling slices did), so `entries.json` carries all 11 pilot
+  rows with names. Hand-extend `competition.json` with
+  `scheduleTables.F5KTaskandRefHeightByRound`, `scheduleTables.F5KDataByRound`,
+  `lookups.f5kBonusSchemes` and the triage block, as `f5k-ni-round-2` carries them
+  (its `familyRows` is empty, so no `F5K` family row is added). Then
+  `gs_report.py --write`. Check invariant 1.
 - **WI-3 - class definition and provenance.** Author `class-definition.json`
   (Decision 4) and `provenance.json` (source, extraction, derivation, the four
   drop and window facts, oracle by `gs_report.py`).
@@ -152,7 +163,8 @@ rule 6), never a quiet change.
   `proxy-gs-report` oracleRef, notes) and run parity; fix fixture data until it is
   exact. A parity difference that is a model gap is a backlog stub, not a change.
 - **WI-5 - parallel run.** Add the `parallel-run` mode and `parallel-run/40-f5k.json`
-  ledger; triage every difference (Decision 3); record counts by grain and cause;
+  ledger, declaring R5-R8 in its `excludedOracleCells` as the sibling's does; triage
+  every difference (Decision 3); record counts by grain and cause;
   `seedPairing` `witness`/`done` with its `why` and `ledger` citation.
 - **WI-6 - regen and gate.** `corpus.py regen` and `validate.py`, the extract unit
   tests, then the full gate on both stores: build, tests, `dotnet format
