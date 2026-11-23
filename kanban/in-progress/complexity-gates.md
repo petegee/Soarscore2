@@ -1,5 +1,7 @@
 # Story — Gate code complexity deterministically
 
+**Started:** 2026-11-24
+
 **Raised:** 2026-11-24 (CodeScene study on code quality and agent token cost; "what more can we run?")
 
 ## What
