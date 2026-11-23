@@ -16,8 +16,10 @@ review opinion. Three parts, all deterministic static analysis:
    expression complexity (S1067), nesting depth (S134), parameter count (S107),
    file length (S104), cyclomatic complexity (CA1502), maintainability index
    (CA1505), class coupling (CA1506).
-2. **A per-file metrics ratchet.** Run `Microsoft.CodeAnalysis.Metrics` over the
-   solution (excluding `tests/`), record per file the cyclomatic complexity of its
+2. **A per-file metrics ratchet.** Run a small in-repo Roslyn tool (syntax only;
+   `Microsoft.CodeAnalysis.Metrics` ships only a Windows .NET Framework
+   `Metrics.exe`) over the solution (excluding `tests/`), record per file the
+   cyclomatic complexity of its
    worst method and its lines of code in a baseline JSON beside
    `build/inspection-baseline.json`, and fail when any file's numbers rise above
    its baseline. This catches slow drift that stays under the absolute caps.
@@ -50,7 +52,7 @@ make a file harder for the next agent to edit.
 - **Corrections from the 2026-11-24 plan audit:** the tool manifest is
   `dotnet-tools.json` at the repo root (not `.config/`); CI runs on `master`;
   `global.json` pins no SDK (CI uses `10.0.x`), so the determinism check runs
-  locally and on CI. A metrics package must be build-only (`PrivateAssets=all`)
+  locally and on CI. Any new package must be build-only (`PrivateAssets=all`)
   with a version in `Directory.Packages.props`.
 - **Day-one tension (resolved 2026-11-24: owner confirmed the proposed resolution).** The owner chose absolute caps, and
   chose to split the method-splitting into its own story. If a cap is set at the
@@ -84,6 +86,14 @@ make a file harder for the next agent to edit.
    replaces the earlier cognitive-complexity choice. Cognitive complexity stays
    an absolute cap through S3776 only. Cyclomatic counts paths and ignores
    nesting, so it tracks the study's Complex Method smell less closely.
+6. WI-1 spike result, owner answer 2026-11-24: `Microsoft.CodeAnalysis.Metrics`
+   5.6.0 restores but cannot run on Linux (`Metrics.exe` is a Windows .NET
+   Framework 4.7.2 executable; no Mono). The ratchet is computed by a **small
+   in-repo net10.0 Roslyn tool** that parses syntax only and counts cyclomatic
+   complexity per method and lines per file. This replaces
+   `Microsoft.CodeAnalysis.Metrics` in WI-1 and WI-3. The tool's counting rule
+   is settled in WI-3, and the repository-map line it needs in `AGENTS.md` is
+   proposed to the owner first (house rule 7).
 
 ## Test plan
 - **Invariants** (for the per-file ratchet comparison; whole tree, `tests/`
@@ -116,9 +126,9 @@ make a file harder for the next agent to edit.
   self-test.
 
 ## Work items
-- **WI-1** Spike first: run `Microsoft.CodeAnalysis.Metrics` under `dotnet build`
-  on Linux and show two runs give byte-identical output; if not, stop and ask the
-  owner. Then measure: build with each rule enabled at its default and at
+- **WI-1** Spike done (decision 6): `Microsoft.CodeAnalysis.Metrics` cannot run
+  on Linux. Replace it with the in-repo Roslyn tool and show two runs of it give
+  byte-identical output. Then measure: build with each rule enabled at its default and at
   candidate caps; record the counts. Choose each cap per the resolution above.
 - **WI-2** Set severities in `.editorconfig`, Sonar thresholds in
   `SonarLint.xml` and CA thresholds in `CodeMetricsConfig.txt`, registering both
@@ -132,7 +142,10 @@ make a file harder for the next agent to edit.
   script name, the baseline path, the `--update-baseline` and
   `--accept-regression <file>` flags, exit codes (0 pass, non-zero fail), which
   line count is used, how a member is assigned to a file (by its source
-  location), and the format of the result file the comparison reads.
+  location), the cyclomatic counting rule (decision points the tool counts),
+  and the format of the result file the comparison reads. The tool is a project
+  of its own (place and name settled here, outside `src/`); it must not leak
+  into the layer rules in `Soarscore.Architecture.Tests`.
 - **WI-4** PMD CPD duplicate-code run (C# language) with its own per-file
   baseline in the same gate. Pin a PMD version that the gate script downloads
   and verifies by checksum (PMD is Java, so it cannot go in
