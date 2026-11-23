@@ -1,0 +1,152 @@
+{
+  "identity": {
+    "CompNo": 148,
+    "CompName": "F5K NATs",
+    "GSCompClass": "F5K2024",
+    "CompDate": "2025-01-01 00:00:00",
+    "CompVenue": "Carterton New Zealand"
+  },
+  "scoring": {
+    "GSCompClass": "F5K2024",
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 1,
+    "RoundOrTruncate": 0,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 5,
+    "Drop2AtRound": 99,
+    "Drop3AtRound": 99,
+    "Drop4AtRound": 99,
+    "Drop5AtRound": 99,
+    "F3QDrop6to10": "99,99,99,99,99"
+  },
+  "familyRows": {},
+  "scheduleTables": {
+    "F5KTaskandRefHeightByRound": {
+      "schema": {
+        "CompNo": "Long",
+        "RoundNo": "Long",
+        "Task": "Text",
+        "RefHeight": "Long"
+      },
+      "rows": [
+        {
+          "CompNo": 148,
+          "RoundNo": 1,
+          "Task": "A",
+          "RefHeight": 60
+        },
+        {
+          "CompNo": 148,
+          "RoundNo": 2,
+          "Task": "B",
+          "RefHeight": 60
+        },
+        {
+          "CompNo": 148,
+          "RoundNo": 3,
+          "Task": "C",
+          "RefHeight": 60
+        },
+        {
+          "CompNo": 148,
+          "RoundNo": 4,
+          "Task": "D",
+          "RefHeight": 60
+        },
+        {
+          "CompNo": 148,
+          "RoundNo": 5,
+          "Task": "A",
+          "RefHeight": 60
+        },
+        {
+          "CompNo": 148,
+          "RoundNo": 6,
+          "Task": "B",
+          "RefHeight": 60
+        },
+        {
+          "CompNo": 148,
+          "RoundNo": 7,
+          "Task": "C",
+          "RefHeight": 60
+        },
+        {
+          "CompNo": 148,
+          "RoundNo": 8,
+          "Task": "D",
+          "RefHeight": 60
+        }
+      ]
+    }
+  },
+  "lookups": {
+    "landingSchemes": [],
+    "f5kBonusSchemes": [
+      {
+        "CompNo": 148,
+        "Name": "Master F5KBonusData launch-bonus ladder 1 (Metres over-NLH band key -> BonusPointsPerMetre rate)",
+        "rows": [
+          {
+            "Metres": -1,
+            "BonusPointsPerMetre": 0.5
+          },
+          {
+            "Metres": 0,
+            "BonusPointsPerMetre": 0.0
+          },
+          {
+            "Metres": 1,
+            "BonusPointsPerMetre": 1.0
+          },
+          {
+            "Metres": 11,
+            "BonusPointsPerMetre": 3.0
+          }
+        ]
+      }
+    ]
+  },
+  "triage": {
+    "UseTeams": false,
+    "UseTeamProtection": false,
+    "NbrForTeamScore": 3,
+    "CompSeriesNo": "0",
+    "PrelimCompNo": -1,
+    "MergedComps": "",
+    "triageJustification": {
+      "series": {
+        "deadLinkCount": 0,
+        "evidence": "Recovered Comps.CompSeriesNo='0' references no series of the master; no series data can alter any individual score. PrelimCompNo=-1 (off) and MergedComps is empty, so no preliminary or merged competition feeds this comp."
+      },
+      "teams": {
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 11 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=3 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
+      }
+    }
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-snapshot-of-scored-window",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 4
+    },
+    "excludedRounds": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "discardUnit": "round",
+    "notes": [
+      "Mid-comp snapshot: eight rounds were drawn (tasks A, B, C, D, A, B, C, D at a 60 m reference height, two groups of 5 and 6) but only rounds 1-4 were flown; rounds 5-8 are wholly-unflown placeholder rows (Updated='False'). GS's drop reads only up to the last Updated round, so the scored window ends at round 4 and Drop1AtRound 5 never fires.",
+      "Single task per round, no re-flights, every Penalty 0, no teams, no series or merge links."
+    ]
+  }
+}

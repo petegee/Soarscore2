@@ -252,3 +252,12 @@ the discharging story and git history are the record.
 - [ ] A re-flight is matched to its selected entry by score value. `ScoringService` picks the entry behind a collapsed re-flight cell by finding the candidate whose score equals `ReflightSelector.Select`'s value, preferring the non-Original, so an Original and a re-flight that tie on score can hand the undroppable marker to the wrong entry. Rare (a motor-restart zero only reaches a re-flight when the whole group is re-flown). Fix: have `Select` return which entry it chose.
 - [ ] No test guards every seed class's content hash. `ClassCorpusSeederTests` compares each file's hash only with one recomputed from the same file, so an accidental change to a seed's content passes. Pin a hash per seed, or a hash-per-seed fixture.
 - [ ] A listed undroppable infraction on one flight of a multi-flight task makes the whole cell undroppable even when the cell is not zero. Check 28 does not limit the list to single-flight tasks. Only the F5J variant uses the list today, and F5J has one flight per task.
+- [ ] Five draw scenarios failed once in a full `dotnet test --solution` run with a
+  Marten `NullReferenceException` in `ValueTypeMemberSource.TryResolve`
+  (`StoreOptions.MemberFactory.cs`): "A rejected draw is redrawn after a latecomer
+  registers, then accepted", "A CD sets the groups explicitly and accepts the prescribed
+  draw", "Withdrawing a competitor after acceptance leaves the draw intact", "A CD reviews
+  the drawn groups and accepts the draw" and "A rejected prescription is replaced by a
+  corrected one, then accepted". Each passes alone on both stores and a second full run
+  passed 2632 of 2632, so it looks like a startup race under parallel load. Find the
+  shared static state and serialise it, or pin the Marten version that fixes it.

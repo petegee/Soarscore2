@@ -107,6 +107,12 @@ rule 6), never a quiet change.
    rounds, so it is not a ledger entry (the strict ledger rejects a stale entry);
    it is recorded as "never fires in four rounds" in the pairing `why` and the
    ledger provenance. The seed is not changed.
+   **Added 2026-11-24 (owner):** a fourth ledger entry for the launch-bonus guard
+   is kept. GS stores `f5kMinTimeForHeightBonus` 0 for this comp, so it pays the
+   below-NLH bonus on pilot 102's zero-second flight (R1 G2, 39 m launch: raw 246.5);
+   the seed follows `5.5.10.4` (no bonus for a flight under 30 s: raw 236). The class
+   definition mirrors GS with a `launchAltitude >= 1` guard, and the entry cites
+   `5.5.10.4`.
 4. **Own class definition for parity.** `class-definition.json` adapts
    `f5k-ni-round-2`'s (GS-mirrored: HalfUp 0.1 normalisation, no raw truncation, one
    drop at 5), with the schedule and `minPerGroup` of this comp. The core is not
@@ -180,15 +186,15 @@ rule 6), never a quiet change.
 
 ## Acceptance criteria
 
-- [ ] `f5k-nz-nats-2025` parity replay passes with a ledger of 0: 44 raw and 44
+- [x] `f5k-nz-nats-2025` parity replay passes with a ledger of 0: 44 raw and 44
   normalised cells compared, placings equal to the oracle, on sqlite and postgres.
-- [ ] `f5k-nz-nats-2025` replays against `40-f5k` with no draw refusal; strict
+- [x] `f5k-nz-nats-2025` replays against `40-f5k` with no draw refusal; strict
   ledger mode passes with every difference explained; the measured counts by
   grain and cause and the final placings are recorded in the completion note.
-- [ ] `parallel-run-mapping.md` and `index.md` show the fixture (regenerated);
+- [x] `parallel-run-mapping.md` and `index.md` show the fixture (regenerated);
   `corpus.py regen --check`, `validate.py --registry ...` and the extract unit tests
   pass.
-- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `src/`, `tools/` or
+- [x] `gliderscore/NZContests.mdb` is untracked; nothing under `src/`, `tools/` or
   `docs/` changes.
 
 ## Cross-reference (house rule 2)
@@ -198,3 +204,26 @@ hold (all variance is in the fixture's class data and the ledger); the F5K rules
 (`5.5.10.15` whole-point truncation, `5.5.10.16` drop-from-7) are cited as the
 seed's side of the ledger and are not edited; no deferred decision covers a parallel
 run of F5K; no new domain concept is introduced.
+
+## Completion note (2026-11-24)
+
+**Track:** standard. Comp 148 is now the fixture `f5k-nz-nats-2025` (R1-R4 of 8
+drawn rounds, 44 scored rows); no change under `src/`, `tools/` or `docs/`.
+
+- **Parity:** exact against the fixture's own class definition; ledger 0, 44 raw and
+  44 normalised cells compared, placings equal the oracle; sqlite and postgres.
+- **Parallel run against `40-f5k.json`:** no draw refusal (eight rounds prescribed,
+  `minPerGroup` 5); 48 cells differ in 4 ledger entries, all triage kind 1, strict
+  ledger mode passes. Raw: 15 cells where GS keeps half-points and the seed truncates
+  (`5.5.10.15`, delta -0.5) and 1 cell (R1 G2 pilot 102: GS 246.5, seed 236) from the
+  launch-bonus guard (`5.5.10.4`, GS stores a minimum time of 0). Normalised: 31 cells
+  from GS's half-up 1 dp against whole-point rounding, and pilot 102's cell downstream
+  (455.6 against 436). Final placings: 11 of 11 exact. The drop at round 5 never fires
+  in four rounds and is not a ledger entry.
+- **Owner decisions:** the fourth ledger entry (launch-bonus guard, class definition
+  guard `launchAltitude >= 1`) kept, citing `5.5.10.4`.
+- **Gates:** full gate passed; code review clean apart from two ledger-text counts,
+  fixed. One full-suite run showed six unrelated failures that passed on re-run
+  (2632 of 2632); the Marten one is recorded in `kanban/tech-debt.md`, the CORS one
+  was already there.
+- **Not witnessed:** a long flight with a recorded launch height of 0.

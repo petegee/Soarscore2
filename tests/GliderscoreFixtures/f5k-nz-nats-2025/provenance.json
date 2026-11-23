@@ -1,0 +1,56 @@
+{
+  "slug": "f5k-nz-nats-2025",
+  "sourceKind": "master-db-slice",
+  "source": {
+    "originalFilename": "NZContests.mdb",
+    "path": "gliderscore/NZContests.mdb (working copy only - gitignored, never committed)",
+    "sha256": "e62cbce8e11784e59938d5a39ef99d2f7052e52d7ef6f9a9af79fdc4fd1048e7",
+    "slice": "CompNo=148 cut from the all-168-comp master at curation"
+  },
+  "recoveryEvidence": {
+    "file": "tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json",
+    "sha256": "d2a9c74e207acb99ae9e3ba55c9ed857c814d547ef5488af2f7bb65543912d64",
+    "role": "custom Jet4 trailer crack recovering Comps' variable-length Text columns that access_parser drops; comp 148 is not on the crack anomaly list (only comps 2 and 4 are contaminated)"
+  },
+  "producer": {
+    "product": "GliderScore",
+    "dbVersion": "6.78",
+    "source": "DBParams table of the master"
+  },
+  "extraction": {
+    "tool": "tests/GliderscoreFixtures/extract/extract.py",
+    "command": "python3 tests/GliderscoreFixtures/extract/extract.py gliderscore/NZContests.mdb --recovered-texts tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json --out <scratch>",
+    "note": "Whole master extracted to scratch; comp 148's rows (and ladder 1 of F5KBonusData, the whole table) committed as extract/. The 11 pilots' Pilots rows were present during gs_report.py --init-from-extract and are not committed.",
+    "python": "3.10.12",
+    "extracted": "2026-11-24",
+    "extractionOfRecord": "tests/GliderscoreFixtures/f5k-nz-nats-2025/extract/"
+  },
+  "derivation": {
+    "entries": "gs_report.py --init-from-extract 148 from extract/ (CompPilots rows verbatim, names from the master Pilots rows of the 11 pilots).",
+    "scoresRaw": "One row per Scores row of comp 148 (88: eight drawn rounds x 11 pilots), verbatim including Flight1..4 strings and the rounds 5-8 placeholders.",
+    "competition": "competition.json is the init output hand-extended with scheduleTables.F5KTaskandRefHeightByRound (rounds 1-8: A, B, C, D, A, B, C, D at 60 m), lookups.f5kBonusSchemes (master F5KBonusData ladder 1) and the NZ-master triage block (CompSeriesNo, PrelimCompNo, MergedComps). No F5K family row and no F5KDataByRound table: the master has no F5KData table."
+  },
+  "windowAndDropFacts": [
+    "Eight rounds drawn, rounds 1-4 flown (44 rows, Updated='True'), rounds 5-8 wholly-unflown placeholders (Updated='False'); the oracle's scored window is R1-R4 with R5-R8 excluded.",
+    "Drop1AtRound is 5 and DropScoreOption 0; GS's drop reads only up to the last Updated round (4), so the drop never fires.",
+    "Two groups per round (5 and 6 pilots), one task per round, no re-flights, every Penalty 0.",
+    "GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate 0: normalisation is points basis, rounded half-up to 1 dp."
+  ],
+  "oracle": {
+    "file": "expected-result.json",
+    "source": "proxy-gs-report",
+    "note": "Built by tests/GliderscoreFixtures/extract/gs_report.py over the persisted cells and the corrected Comps settings; no real GliderScore report is held for this comp."
+  },
+  "curationDate": "2026-11-24",
+  "who": "soarscore agent pass 2026-11-24",
+  "perFileSha256": {
+    "extract/CompPilots.json": "ca746a59e6f79e8f7228a833ad3b57c35c8b7853069f18531fe1029673c9745c",
+    "extract/Comps.json": "6ddbff30b3dc56961d762bb8318cc972a1037bd191ad222b3532a21f461bf392",
+    "extract/DBParams.json": "6954d89c95f46ca3b4b518f2d533ffbbc967cc8d787bd9c357f51f73630be938",
+    "extract/F5K.json": "7f176f84f7542624ef658d7c1dc39d47563ec8cdc455e280cbb8dfbbc68d4a74",
+    "extract/F5KBonusData.json": "a6fa80e3c5528a1f2bb282b02687a4042c4b1a652e73f259e6ce2cd14a2ae745",
+    "extract/F5KTaskandRefHeightByRound.json": "ce648ed90282d01793077c060f5ef0ae5b8430e2b248b8ad517476120a96af5f",
+    "extract/Scores.json": "2d36857e95e1661c2091121e640b5628af6581b359bf2e3e6f925bb56478f55b",
+    "extract/comps-field-provenance.json": "5dd4fc841daa3d23bb9ad2468d996794f70657e8558dcba3e6717f0a93cb0061"
+  }
+}

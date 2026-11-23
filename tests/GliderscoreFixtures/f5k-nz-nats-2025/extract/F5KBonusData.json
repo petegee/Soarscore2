@@ -1,0 +1,29 @@
+{
+  "schema": {
+    "BonusNo": "Long",
+    "Metres": "Long",
+    "BonusPointsPerMetre": "Double"
+  },
+  "rows": [
+    {
+      "BonusNo": 1,
+      "Metres": 11,
+      "BonusPointsPerMetre": 3.0
+    },
+    {
+      "BonusNo": 1,
+      "Metres": 1,
+      "BonusPointsPerMetre": 1.0
+    },
+    {
+      "BonusNo": 1,
+      "Metres": 0,
+      "BonusPointsPerMetre": 0.0
+    },
+    {
+      "BonusNo": 1,
+      "Metres": -1,
+      "BonusPointsPerMetre": 0.5
+    }
+  ]
+}

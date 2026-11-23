@@ -167,6 +167,14 @@ regen`.
   pilot 88 zero-only unranked (registered, never flew), excludes R7-R10 from
   comparison (35 cells compared of 55 intact), and the ranking grain enforces
   bidirectional population equality.
+- f5k-nz-nats-2025 — active — F5K2024 from the NZ master (comp 148, 'F5K NATs',
+  Carterton, 2025-01-01) - the corpus's second F5K witness and its first F5K cut
+  from the Jet master rather than the server: 11 pilots x 8 drawn rounds x 2
+  groups of 5 and 6 (88 rows); schedule A, B, C, D, A, B, C, D at a 60 m
+  reference height with launch-bonus ladder 1; mid-comp snapshot - R1-R4 flown
+  (44 rows), R5-R8 wholly-unflown placeholders (Updated='False') excluded from
+  the scored window, so Drop1AtRound 5 never fires; no re-flights, no penalties,
+  no teams; GroupScoreOption 1 at 1 dp half-up; proxy-gs-report oracle.
 - f3b-international — active — F3B (three tasks per round: Duration + Distance +
   Speed) — exercises the corpus's FIRST multi-task fixture and the first
   Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a
@@ -281,11 +289,12 @@ no fixture's coverage changed, only where each cell is owned:
 | f3k-june-2020 | gs-report-transcript (external) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw); parallel-run excluded 4 cells | 1 (round, 15/15 pilots) | 0 | 85e-nz-f3k-gliderscore: ledger 3 entries/11 cells, 4 excluded |
 | f3k-ni-series-1-2019 | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-one-penalty | 210 | 210 | none | 1 (round, 14/14 pilots) | pilot 80:−300 | 85e-nz-f3k-gliderscore: ledger 0 entries/0 cells |
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
+| f5k-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R8, finalised-snapshot-of-scored-window | 88 | 44 | excludedRounds=[5, 6, 7, 8] (44 cells uncompared); parallel-run excluded 8 cells | 0 (round, proven empty) | 0 | 40-f5k: ledger 4 entries/48 cells, 8 excluded |
 | f3b-international | proxy-gs-report (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (task, proven empty) | pilot 37:−300, pilot 70:−300 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 15 competitions (15 active, 0 skipped); 3825 archive rows; 3506 compared cells; 319 excluded-round cells uncompared; 176 ledgered divergence entries; 11 seed-witness pairs (11 ledgers landed, 1077 structured witness cells); oracles 5 external / 10 reconstructed; team ladders 2.
+Corpus: 16 competitions (16 active, 0 skipped); 3913 archive rows; 3550 compared cells; 363 excluded-round cells uncompared; 176 ledgered divergence entries; 12 seed-witness pairs (12 ledgers landed, 1125 structured witness cells); oracles 5 external / 11 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

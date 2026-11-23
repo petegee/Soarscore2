@@ -1,0 +1,58 @@
+{
+  "schema": {
+    "CompNo": "Long",
+    "RoundNo": "Long",
+    "RefHeight": "Long",
+    "Task": "Text"
+  },
+  "rows": [
+    {
+      "CompNo": 148,
+      "RoundNo": 1,
+      "RefHeight": 60,
+      "Task": "A"
+    },
+    {
+      "CompNo": 148,
+      "RoundNo": 2,
+      "RefHeight": 60,
+      "Task": "B"
+    },
+    {
+      "CompNo": 148,
+      "RoundNo": 3,
+      "RefHeight": 60,
+      "Task": "C"
+    },
+    {
+      "CompNo": 148,
+      "RoundNo": 4,
+      "RefHeight": 60,
+      "Task": "D"
+    },
+    {
+      "CompNo": 148,
+      "RoundNo": 5,
+      "RefHeight": 60,
+      "Task": "A"
+    },
+    {
+      "CompNo": 148,
+      "RoundNo": 6,
+      "RefHeight": 60,
+      "Task": "B"
+    },
+    {
+      "CompNo": 148,
+      "RoundNo": 7,
+      "RefHeight": 60,
+      "Task": "C"
+    },
+    {
+      "CompNo": 148,
+      "RoundNo": 8,
+      "RefHeight": 60,
+      "Task": "D"
+    }
+  ]
+}

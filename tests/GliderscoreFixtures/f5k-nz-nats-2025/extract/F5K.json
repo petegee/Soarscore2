@@ -1,0 +1,32 @@
+{
+  "schema": {
+    "CompNo": "Long",
+    "f5kGroupsPerRound": "Long",
+    "f5kPilotsMax": "Long",
+    "f5kDrawLocked": "Boolean",
+    "f5kAllowBackToBack": "Long",
+    "f5kDecimalsForTiming": "Long",
+    "f5kBonusTable": "Long",
+    "f5kRefHeight": "Long",
+    "f5kLaneOption": "Long",
+    "f5kNbrOfLanes": "Long",
+    "f5kMinTimeForHeightBonus": "Long",
+    "f5kPilotsMin": "Text"
+  },
+  "rows": [
+    {
+      "CompNo": 148,
+      "f5kGroupsPerRound": 2,
+      "f5kPilotsMax": 6,
+      "f5kDrawLocked": false,
+      "f5kAllowBackToBack": 0,
+      "f5kDecimalsForTiming": 0,
+      "f5kBonusTable": 1,
+      "f5kRefHeight": 60,
+      "f5kLaneOption": 1,
+      "f5kNbrOfLanes": 6,
+      "f5kMinTimeForHeightBonus": 0,
+      "f5kPilotsMin": ""
+    }
+  ]
+}
