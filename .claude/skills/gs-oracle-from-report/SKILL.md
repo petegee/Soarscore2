@@ -16,8 +16,8 @@ Three facts shape every step:
 - **Settings come from a correct read of the `Comps` row.** Plain `access_parser` takes the
   null bitmap from the live column count, so on a table that has had columns deleted (the NZ
   master's `Comps`) nulls and Booleans are read from the wrong bit. A comp that "had no
-  drops" (null `Drop1AtRound`) really dropped. Always extract with `--tolerant`, which sizes
-  the bitmap from each record's own field count. The proxy refuses a null threshold.
+  drops" (null `Drop1AtRound`) really dropped. `extract.py` sizes the bitmap from each
+  record's own field count by default; never extract with `--plain`. The proxy refuses a null threshold.
 - **A real report beats the proxy.** Four comps hold a real report as
   `overall-results-transcript.csv`; the proxy reproduces each byte for byte
   (`f3j-international`, `f3j-international-flyoff`, `f3k-sample-comp`, `f3k-june-2020`).
@@ -37,7 +37,7 @@ the files it writes; steps for different comps touch disjoint files until step 7
 
 | # | Command | Writes |
 |---|---|---|
-| 1 | `python3 tests/GliderscoreFixtures/extract/extract.py <mdb> --tolerant --out tests/GliderscoreFixtures --slug <slug>` (master: add `--recovered-texts tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json`, and extract to a scratch `--out`) | `<slug>/extract/*.json` |
+| 1 | `python3 tests/GliderscoreFixtures/extract/extract.py <mdb> --out tests/GliderscoreFixtures --slug <slug>` (master: add `--recovered-texts tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json`, and extract to a scratch `--out`) | `<slug>/extract/*.json` |
 | 2 | Write the oracle block (below) to a scratch file `<spec>.json` | none in the repo |
 | 3 | `python3 tests/GliderscoreFixtures/extract/gs_report.py tests/GliderscoreFixtures/<slug> --init-from-extract <n> <spec>.json` | `<slug>/competition.json`, `entries.json`, `scores-raw.json`, `expected-scores.json` |
 | 4 | `python3 tests/GliderscoreFixtures/extract/gs_report.py <slug>` (CSV to stdout) | none |
@@ -84,7 +84,7 @@ both run `corpus.py regen`.
 - **Proxy CSV differs from a real report:** a transpilation error. Find the VB function it
   mirrors (`gliderscore/GliderScore_Master/`), fix `gs_report.py`, add a table case to
   `test_gs_report.py`, and re-run all four held reports. Do not edit the report or the oracle.
-- **`... is unset` from the proxy:** the `Comps` row was read without `--tolerant`, or the
+- **`... is unset` from the proxy:** the `Comps` row was read with `--plain`, or the
   comp really lacks the setting. Re-extract; never fill in a default.
 - **`a multi-task comp drops a non-zero cell`:** the oracle cannot name which task a dropped
   cell belongs to. Stop and report it (`kanban/backlog/gliderscore-multi-task-discard-identity.md`).

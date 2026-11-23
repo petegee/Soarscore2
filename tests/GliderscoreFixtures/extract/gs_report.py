@@ -726,7 +726,7 @@ def sync_settings(fixture_dir, comps_json):
     """Copy the scoring knobs, report shape and CompDate of the comp's Comps row into competition.json.
 
     The row must come from an extraction that read the null bitmap correctly
-    (extract.py --tolerant); a null knob is refused rather than carried over."""
+    (extract.py without --plain); a null knob is refused rather than carried over."""
     fixture_dir = Path(fixture_dir)
     path = fixture_dir / "competition.json"
     competition = _load_json(path)
@@ -737,7 +737,7 @@ def sync_settings(fixture_dir, comps_json):
     row = rows[0]
     missing = [k for k in SCORING_KNOBS + REPORT_SHAPE_KNOBS if row.get(k) is None]
     if missing:
-        raise ProxyError(f"Comps row for CompNo {comp_no} has null {', '.join(missing)}; re-extract with --tolerant")
+        raise ProxyError(f"Comps row for CompNo {comp_no} has null {', '.join(missing)}; re-extract without --plain")
     for knob in SCORING_KNOBS:
         competition["scoring"][knob] = row[knob]
     competition["gsReport"] = {k: row[k] for k in REPORT_SHAPE_KNOBS}

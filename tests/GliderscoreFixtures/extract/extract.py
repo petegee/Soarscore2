@@ -2,17 +2,14 @@
 """Extract every table of a GliderScore Jet export into deterministic JSON fixtures.
 
 Usage:
-    python3 extract.py <export-file> [--out DIR] [--slug NAME]
+    python3 extract.py <export-file> [--recovered-texts PATH] [--out DIR] [--slug NAME]
 
-Tolerant mode for exports the pinned access_parser 0.0.6 misreads (tables that
-had columns deleted get a short null bitmap, the NZContests.mdb master case;
-opt-in, default behaviour unchanged):
-
-    python3 extract.py <export-file> --tolerant \
-        [--recovered-texts PATH] [--out DIR] [--slug NAME]
+Each record's own field count sizes its null bitmap, so exports whose tables had
+columns deleted (the NZContests.mdb master) keep their nulls and Booleans. --plain
+uses the pinned access_parser 0.0.6 reader instead.
 
 See README.md (same directory) for the full contract, including the NZ-master
-caveat that motivates the two opt-in flags.
+caveat.
 """
 
 import argparse
@@ -29,8 +26,7 @@ from access_parser import AccessParser
 from access_parser import utils as apu
 
 # ---------------------------------------------------------------------------
-# Opt-in tolerant parsing (default OFF: without --tolerant nothing below runs
-# and behaviour is byte-identical to the plain pinned-library extraction).
+# Tolerant parsing (default ON; --plain restores the pinned library's reader).
 #
 # Each record's own field count sizes its null bitmap (access_parser 0.0.6 uses
 # the live column count, one byte short on tables with deleted columns). The
@@ -395,10 +391,15 @@ def main(argv=None):
     parser.add_argument(
         "--tolerant",
         action="store_true",
+        help="accepted for existing commands; tolerant parsing is already the default",
+    )
+    parser.add_argument(
+        "--plain",
+        action="store_true",
         help=(
-            "opt-in: size each record's null bitmap from the record's own field "
-            "count (access_parser 0.0.6 uses the live column count, which misreads "
-            "nulls and Booleans on tables with deleted columns); default OFF"
+            "use access_parser 0.0.6's own reader, which sizes each null bitmap "
+            "from the live column count and so misreads nulls and Booleans on "
+            "tables with deleted columns"
         ),
     )
     parser.add_argument(
@@ -406,15 +407,17 @@ def main(argv=None):
         default=None,
         metavar="PATH",
         help=(
-            "with --tolerant: ingest the byte-validated recovered "
+            "ingest the byte-validated recovered "
             "variable-length Text columns from a comps-var-columns.json-style "
             "file into the Comps table and emit comps-field-provenance.json"
         ),
     )
     args = parser.parse_args(argv)
 
-    if args.recovered_texts is not None and not args.tolerant:
-        raise SystemExit("extract.py: --recovered-texts requires --tolerant")
+    if args.plain and args.tolerant:
+        raise SystemExit("extract.py: --plain and --tolerant are mutually exclusive")
+    if args.recovered_texts is not None and args.plain:
+        raise SystemExit("extract.py: --recovered-texts cannot be combined with --plain")
 
     source = Path(args.export_file)
     if not source.is_file():
@@ -423,7 +426,7 @@ def main(argv=None):
     out_dir = Path(args.out) / slug / "extract"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if args.tolerant:
+    if not args.plain:
         _install_tolerant_parser_patch()
     recovery = load_recovered_texts(args.recovered_texts) if args.recovered_texts else None
 

@@ -18,19 +18,20 @@ conversion steps consume; they are inputs of record, not build products.
 Extraction is run once per fixture, **by hand, offline**:
 
 ```sh
-python3 extract.py <export-file> [--out DIR] [--slug NAME]
-python3 extract.py <export-file> --tolerant [--recovered-texts PATH] \
-    [--out DIR] [--slug NAME]
+python3 extract.py <export-file> [--recovered-texts PATH] [--out DIR] [--slug NAME]
+python3 extract.py <export-file> --plain [--out DIR] [--slug NAME]
 ```
 
 - `<export-file>` — the GliderScore export (a Jet database, whatever its file
   extension).
 - `--out` — output root directory, default: current directory.
 - `--slug` — fixture slug, default: input filename stem.
-- `--tolerant` — opt-in correction of the access_parser 0.0.6 null-bitmap size (see
-  *NZ master caveat* below); without it the tool's behaviour is unchanged from the plain
-  pinned-library run, byte for byte. Use it for every comp whose settings matter.
-- `--recovered-texts PATH` — requires `--tolerant`; ingests a
+- `--plain` — use access_parser 0.0.6's own reader, which misreads nulls and Booleans on
+  a table with deleted columns (see *NZ master caveat* below). By default the null bitmap
+  is sized from each record's own field count; on a clean export (such as
+  `sources/ales-sample-comp.mdb`) the two readers give identical output. `--tolerant` is
+  still accepted and does nothing.
+- `--recovered-texts PATH` — cannot be combined with `--plain`; ingests a
   `comps-var-columns.json`-style recovery evidence file into the `Comps`
   table and emits `comps-field-provenance.json` beside it (see below).
 
@@ -41,7 +42,7 @@ needed). Since 2026-08-26 this is plain system Python 3.10 with the pinned
 `/var/data/python/lib/python3.13/site-packages` on Python 3.13; that path no
 longer exists.)
 
-## NZ master caveat and opt-in tolerant mode
+## NZ master caveat and tolerant mode
 
 The corpus grows from a five-fixture batch sliced out of the competition
 manager's full NZ master DB (`gliderscore/NZContests.mdb`, 168 competitions;
@@ -67,7 +68,7 @@ staging agents (2026-08-27) verified every other table parses clean:
    WasLastUploadPublic, F3QDrop6to10`. They are not restorable from within
    access_parser.
 
-`--tolerant` addresses only defect 1, surgically: it replaces `AccessTable._parse_row`
+The default reader addresses only defect 1, surgically: it replaces `AccessTable._parse_row`
 with a copy that sizes the bitmap from the record's own field count. Variable-length
 column handling keeps the library's own bitmap length, so which columns the library
 returns does not change. Where the field count equals the live column count (a clean
@@ -105,10 +106,10 @@ run from this directory):
 
 ```sh
 PYTHONPATH=/tmp/opencode/nz-extract/lib python3 extract.py \
-    ../../../gliderscore/NZContests.mdb --tolerant \
+    ../../../gliderscore/NZContests.mdb \
     --recovered-texts nz-master/comps-var-columns.json --out <dir>
 python3 extract.py /home/pete/Source/SoarScore2/gliderscore/NZContests.mdb \
-    --tolerant --recovered-texts nz-master/comps-var-columns.json --out <dir>
+    --recovered-texts nz-master/comps-var-columns.json --out <dir>
 ```
 
 (The relative path runs from this `extract/` directory — three levels up to
@@ -117,7 +118,7 @@ validated; with the user-site pinned install the `PYTHONPATH=...` prefix is
 unnecessary.)
 
 Differential gate, 2026-08-27: extraction of `NZContests.mdb` under
-`--tolerant --recovered-texts` was compared against all five PRE-staged
+`--recovered-texts` was compared against all five PRE-staged
 per-comp slices (`/tmp/opencode/nz-pre/<slug>/tables/*.json`) table-by-table,
 cell-by-cell — CompPilots, Scores, Dur, F3K, F3KTaskByRound, LndgNames,
 LndgPoints, DBParams matched exactly everywhere (zero mismatches); Comps
