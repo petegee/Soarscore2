@@ -1,0 +1,59 @@
+{
+  "slug": "ales-radian-nz-nats-2022",
+  "sourceKind": "master-db-slice",
+  "source": {
+    "originalFilename": "NZContests.mdb",
+    "path": "gliderscore/NZContests.mdb (working copy only - gitignored, never committed)",
+    "sha256": "e62cbce8e11784e59938d5a39ef99d2f7052e52d7ef6f9a9af79fdc4fd1048e7",
+    "slice": "CompNo=89 cut from the all-168-comp master at curation"
+  },
+  "recoveryEvidence": {
+    "file": "tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json",
+    "sha256": "d2a9c74e207acb99ae9e3ba55c9ed857c814d547ef5488af2f7bb65543912d64",
+    "role": "custom Jet4 trailer crack recovering Comps' variable-length Text columns that access_parser drops; comp 89 is not on the crack anomaly list (only comps 2 and 4 are contaminated)"
+  },
+  "producer": {
+    "product": "GliderScore",
+    "dbVersion": "6.78",
+    "source": "DBParams table of the master"
+  },
+  "extraction": {
+    "tool": "tests/GliderscoreFixtures/extract/extract.py",
+    "command": "python3 tests/GliderscoreFixtures/extract/extract.py gliderscore/NZContests.mdb --recovered-texts tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json --out <scratch>",
+    "note": "Whole master extracted to scratch; comp 89's rows (and scheme 10 of LndgNames and LndgPoints) committed as extract/. The 25 pilots' Pilots rows were present during gs_report.py --init-from-extract and are not committed.",
+    "python": "3.10.12",
+    "extracted": "2026-11-24",
+    "extractionOfRecord": "tests/GliderscoreFixtures/ales-radian-nz-nats-2022/extract/"
+  },
+  "derivation": {
+    "entries": "gs_report.py --init-from-extract 89 from extract/ (CompPilots rows verbatim, names from the master Pilots rows of the 25 pilots).",
+    "scoresRaw": "One row per Scores row of comp 89 (75: three rounds x 25 pilots), verbatim.",
+    "competition": "competition.json is the init output hand-extended with lookups.landingSchemes (master scheme 10 'ALES Radian Landing', 23 LndgPoints rows) and the NZ-master triage block (CompSeriesNo, PrelimCompNo, MergedComps). No DurTargetTimeByRound table: the master holds no rows for comp 89.",
+    "classDefinition": "class-definition.json mirrors GS option 0: ALES time piecewise (1 point per second to 420 s, minus 1 per second above) plus the scheme-10 landing lookup keyed by tape reading, summed raw with no group scoring and no normalise step, no drops. It declares the competitionPenalty infraction (DeductPoints 50, PerOccurrence) the replay records Scores.Penalty rows under, and UntilAllFlightsComplete round timing. It floors each cell and the total at 0 and gives equal places, as GS option 0 and its report do (the five never-flown pilots share =21)."
+  },
+  "windowAndDropFacts": [
+    "Three rounds drawn and flown (R1-R3 scored, no excluded rounds): 75 rows, 56 Updated='True' (20, 18, 18) and 19 Updated='False' zero slots; pilots 85, 134, 147, 149 and 150 never fly, and pilots 96 and 145 are also absent in rounds 2 and 3. Pilot 110's round 3 row is Updated='True' with 0 s.",
+    "Drop1AtRound is 99 and DropScoreOption 0, so no drop fires.",
+    "One group of 25 per round, one task per round, no re-flights, LandingOver75m false throughout.",
+    "GroupScoreOption 0 (no group scoring), GroupScoreDecimals 0: every NormalisedScore equals its RawScore on all 56 flown rows, and a pilot's total is the sum of the raw points.",
+    "Dur: target 420 s, durLndg 10 (scheme 10 'ALES Radian Landing', tape readings 30-70 scoring 25 and 75-100 scoring 50; the data uses 17 distinct readings over 35 landed rows and 0 on 21 flown rows), durFlightPenalty 0 so the height-penalty settings are inert.",
+    "Penalty: one Scores.Penalty row (pilot 108, round 2, 50 points). GS applies it to the pilot's total, not to the cell (the stored R2 raw is 357): 865 becomes 815 and he places 15th. On the seed side the replay records it as the model's discretionary DeductPoints 50, whose authority `rule 00-general-rules.md C.19.1` the NZ rulebook does not inherit."
+  ],
+  "oracle": {
+    "file": "expected-result.json",
+    "source": "proxy-gs-report",
+    "note": "Built by tests/GliderscoreFixtures/extract/gs_report.py over the persisted cells and the corrected Comps settings; no real GliderScore report is held for this comp."
+  },
+  "curationDate": "2026-11-24",
+  "who": "soarscore agent pass 2026-11-24",
+  "perFileSha256": {
+    "extract/CompPilots.json": "112d3ddbf1e571a8b7e8fcdfe285ebcd950340c8e23a6acde224d650e7321960",
+    "extract/Comps.json": "7766cd7cef51da2fe2ea97e57e5bde79c9bf3e353ace8ae72aa8f10abc688ccd",
+    "extract/DBParams.json": "6954d89c95f46ca3b4b518f2d533ffbbc967cc8d787bd9c357f51f73630be938",
+    "extract/Dur.json": "6e8ee94919ed0694d9fd0a9d4f84bc0a7731c27248065cfa10be37cad58f36f5",
+    "extract/LndgNames.json": "c01b3cd4576ed111463c6000808970473a792c34a38410d3fc197d85d39341e0",
+    "extract/LndgPoints.json": "af0543d52575adbf5d14aa2352db7cadaf4b059add1f82193bc4826b56009158",
+    "extract/Scores.json": "43051869640335938215cd9e98896e97d53b5e919ee55975560cc7e2b30ae7aa",
+    "extract/comps-field-provenance.json": "5dd4fc841daa3d23bb9ad2468d996794f70657e8558dcba3e6717f0a93cb0061"
+  }
+}

@@ -186,6 +186,19 @@ regen`.
   Landing' tape reading (55-100 scoring 5-50 points) added after normalising; no
   drops (Drop1AtRound 99), no re-flights, no penalties, no teams;
   proxy-gs-report oracle.
+- ales-radian-nz-nats-2022 — active — DurALES from the NZ master (comp 89, '2022
+  Nats ALES Radian GL06', Carterton, 2022-01-05): 25 registered pilots x 3
+  rounds in one group of 25 per round (75 rows), one task per round; 20 pilots
+  fly (56 flown rows, 20/18/18) and pilots 85, 134, 147, 149 and 150 hold a slot
+  in every round and never fly, with pilots 96 and 145 also absent in rounds 2
+  and 3, so 19 slots are Updated='False' zero rows; the club scores Radian by
+  plain raw points with no group scoring (GroupScoreOption 0: every
+  NormalisedScore equals its RawScore) - min(flight seconds, 420) minus 1 per
+  second above 420 plus the scheme-10 'ALES Radian Landing' tape reading (30-70
+  scoring 25, 75-100 scoring 50) in the raw; no drops (Drop1AtRound 99), no
+  re-flights, no teams; one 50-point Scores.Penalty row (pilot 108, R2) that GS
+  subtracts from the total, so pilot 108 totals 815 and places 15th;
+  proxy-gs-report oracle.
 - f5l-nz-nats-2024 — active — F5L from the NZ master (comp 128, 'NATS NZ eRES',
   Carterton, 2024-01-04): 15 registered pilots x 10 drawn rounds in three groups
   of 4-6 (150 rows), one task per round; pilots 95 and 99 hold a draw slot in
@@ -314,12 +327,13 @@ no fixture's coverage changed, only where each cell is owned:
 | f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
 | f5k-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R8, finalised-snapshot-of-scored-window | 88 | 44 | excludedRounds=[5, 6, 7, 8] (44 cells uncompared); parallel-run excluded 8 cells | 0 (round, proven empty) | 0 | 40-f5k: ledger 4 entries/48 cells, 8 excluded |
 | ales-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R6, finalised-snapshot-of-scored-window | 114 | 76 | excludedRounds=[5, 6] (38 cells uncompared); parallel-run excluded 6 cells | 0 (task, proven empty) | 0 | 80-nz-m-ales200: ledger 3 entries/113 cells, 6 excluded |
+| ales-radian-nz-nats-2022 | proxy-gs-report (reconstructed) | R1–R3, finalised-full | 75 | 75 | none | 0 (task, proven empty) | pilot 108:−50 | 85-nz-p-radian: ledger 2 entries/2 cells |
 | f5l-nz-nats-2024 | proxy-gs-report (reconstructed) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 150 | 90 | excludedRounds=[7, 8, 9, 10] (60 cells uncompared); parallel-run excluded 12 cells | 1 (round, 15/15 pilots) | 0 | 60-f5l: ledger 3 entries/154 cells, 12 excluded |
 | f3b-international | proxy-gs-report (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (task, proven empty) | pilot 37:−300, pilot 70:−300 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 
-Corpus: 18 competitions (18 active, 0 skipped); 4177 archive rows; 3716 compared cells; 461 excluded-round cells uncompared; 176 ledgered divergence entries; 14 seed-witness pairs (14 ledgers landed, 1392 structured witness cells); oracles 5 external / 13 reconstructed; team ladders 2.
+Corpus: 19 competitions (19 active, 0 skipped); 4252 archive rows; 3791 compared cells; 461 excluded-round cells uncompared; 176 ledgered divergence entries; 15 seed-witness pairs (15 ledgers landed, 1394 structured witness cells); oracles 5 external / 14 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

@@ -714,6 +714,54 @@
       }
     },
     {
+      "slug": "ales-radian-nz-nats-2022",
+      "status": "active",
+      "notes": "DurALES from the NZ master (comp 89, '2022 Nats ALES Radian GL06', Carterton, 2022-01-05): 25 registered pilots x 3 rounds in one group of 25 per round (75 rows), one task per round; 20 pilots fly (56 flown rows, 20/18/18) and pilots 85, 134, 147, 149 and 150 hold a slot in every round and never fly, with pilots 96 and 145 also absent in rounds 2 and 3, so 19 slots are Updated='False' zero rows; the club scores Radian by plain raw points with no group scoring (GroupScoreOption 0: every NormalisedScore equals its RawScore) - min(flight seconds, 420) minus 1 per second above 420 plus the scheme-10 'ALES Radian Landing' tape reading (30-70 scoring 25, 75-100 scoring 50) in the raw; no drops (Drop1AtRound 99), no re-flights, no teams; one 50-point Scores.Penalty row (pilot 108, R2) that GS subtracts from the total, so pilot 108 totals 815 and places 15th; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "85-nz-p-radian",
+          "ledgerSize": 2,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "exact"
+          }
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 89) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R3 full)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 10 'ALES Radian Landing' (readings 30-70 score 25, 75-100 score 50, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, whose boundaries {7, 15} refine 85-nz-p-radian's landing table) composed with the metre table; declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "85-nz-p-radian.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R3, no draw or binding refusal (roundDuration binds to 3600 s, a test-support choice): 2 cells differ in two ledger entries - 1 raw cell and 1 normalised cell, the same slot (R1 pilot 95, tape mark 70: GS scheme 10 awards 25 and starts its 50 at mark 75, the seed awards 50 inside 7 m 50, so 235 in GS against 260 in the seed; the class does not normalise, so the cell is the same value at both grains). Every placing is exact: pilot 108 totals 815 and places 15th behind pilots 79 (844), 111 (842) and 94 (832) on both sides, and the five never-flown pilots share the last place; pilot 95's total is 921 in GS and 946 in the seed and he places 9th on both. The seed declares no penalty infraction, so pilot 108's one 50-point row replays through the model's general discretionary penalty (a competition-scoped deduction of 50); its authority is the FAI general conduct rule, which the NZ rulebook does not inherit (`rule 00-general-rules.md C.19.1`), and the NZ rules let the Contest Director zero a round or disqualify (NZ.4.17(c), (f), (g)) but state no points deduction. Landing readings reproduce GS's points on the declared tape except mark 70. No drop applies. `rule NZ.7.7(e)(v)` `rule NZ.7.7(e)(ix)` `ledger tests/GliderscoreFixtures/ales-radian-nz-nats-2022/parallel-run/85-nz-p-radian.json`"
+      }
+    },
+    {
       "slug": "f5l-nz-nats-2024",
       "status": "active",
       "notes": "F5L from the NZ master (comp 128, 'NATS NZ eRES', Carterton, 2024-01-04): 15 registered pilots x 10 drawn rounds in three groups of 4-6 (150 rows), one task per round; pilots 95 and 99 hold a draw slot in every round and never fly, so 13 pilots fly; mid-comp snapshot - R1-R6 scored (76 flown rows plus 14 Updated='False' zero slots inside the window), R7-R10 wholly-unflown placeholders excluded from the scored window; the club scores eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus 1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50 points) in the raw, normalised per group to 1000 and rounded half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0); Drop1AtRound 6 drops one round per pilot once six rounds are scored; no re-flights, no penalties, no teams; proxy-gs-report oracle.",
@@ -1073,8 +1121,7 @@
       "uncoveredReason": "NZ class N (ALES 123, maxRounds 3); no class-N fixture in the corpus (the NZ-master growth brought F5J/F3K fixtures only)."
     },
     {
-      "seed": "85-nz-p-radian.json",
-      "uncoveredReason": "NZ class P (ALES Radian, maxRounds 3); no Radian/class-P fixture in the corpus."
+      "seed": "85-nz-p-radian.json"
     },
     {
       "seed": "85b-nz-f3k-ndc.json",

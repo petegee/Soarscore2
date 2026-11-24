@@ -1,0 +1,91 @@
+{
+  "pair": {
+    "fixture": "ales-radian-nz-nats-2022",
+    "seed": "85-nz-p-radian"
+  },
+  "seedClass": {
+    "name": "ALES Radian (2 m all-foam electric glider)",
+    "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "roundDuration",
+        "value": 3600,
+        "derivation": "a test-support choice, not data: NZ.7.7(e)(xi) leaves the round's working time to the Contest Director (\"for example, each round could be 1 hour\") and comp 89's Dur row holds none. It governs contest flow only and is never scored; any value above the longest flight (422 s) is harmless. Bound before /prescribe-draw (CompetitionSetup parameters freeze once the draw is accepted)."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "motorRestarted",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): NZ.7.7(e)(vii) stops the watch and loses the landing points when the motor is restarted, an exception a timer or helper records. No GS column records it on this fixture (the Dur row's F5JMotorRestartOption is unset), so the benign value (no restart; the landing award stands) is the negative recording. The seed gates its landing lookup on the flag."
+      },
+      {
+        "metric": "airborneAtRoundEnd",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: NZ.7.5(k), the class N clause the seed follows for the defective NZ.7.7(e)(x), stops the flight time and withholds the landing points for a model still airborne at the end of the round, an exception a timer records. No GS column records it, so the benign value (landed before the round ended) is the negative recording. The seed gates its landing lookup on the flag."
+      }
+    ],
+    "notes": [
+      "Measured over R1-R3 (75 raw and 75 normalised cells compared; 56 flown rows and 19 absent slots at 0): 1 raw and 1 normalised cell differ (R1 pilot 95, tape reading 70), and every placing agrees; no draw refusal (the seed's only parameter, roundDuration, is bound to 3600 s, and the whole-field group of 25 draws with no group-size binding). The run compares placings, not totals: pilot 95's total is 946 in the seed against 921 in GS and he places 9th on both sides.",
+      "Landing is tape readings on GliderScore scheme 10 'ALES Radian Landing' submitted verbatim on the declared NZ F3J-side tape, so the seed's metre table stands unchanged: 34 of the 35 landed readings award the same under the seed as under GS (30-65 award 25, 75-100 award 50; the 21 zero rows award 0 on both sides). Mark 70 is the tape band (6, 7] m, which the seed awards 50 (inside 7 m) while GS scheme 10 awards 25 and starts its 50 at mark 75.",
+      "No normalisation: GS option 0 sets every NormalisedScore equal to its RawScore (56 of 56 flown rows) and the seed carries no normalise step, so each cell is the same value at both grains and the one difference is entered once per grain (NZ.7.7(e)(ix)).",
+      "Penalty route, a disclosure and not an entry: pilot 108's one Scores.Penalty row (R2, 50 points) takes the seed's discretionary route because 85-nz-p-radian declares no infraction. The replay records it through the model's general discretionary penalty (a competition-scoped DeductPoints of 50, reason 'recorded in GliderScore; reason not stored', by the Contest Director), which the model takes off the final total as GS does, so pilot 108 totals 815 and places 15th on both sides and no cell changes. The authority for a discretionary penalty is the FAI general conduct rule `rule 00-general-rules.md C.19.1`, which the NZ rulebook does not inherit; the NZ rules let the Contest Director zero a round (NZ.4.17(c) and (f)) or disqualify (NZ.4.17(g)) and state no points deduction. It reproduces what the club did and is not an NZ rule.",
+      "Never-flown pilots: pilots 85, 134, 147, 149 and 150 hold a drawn slot in all three rounds and never fly, so each scores 0 and they share the last place on both sides (the seed's EqualPlaces, GS's =21); no entry. Pilots 96 and 145 are also absent in rounds 2 and 3, and pilot 110's R3 row is a flown zero-time slot.",
+      "Overtime: pilot 148 R3 flew 422 s, 418 flight points plus 25 landing; the seed's -1 per second over 420 agrees with GS. No drop applies (no drop in the seed, Drop1AtRound 99 in GS)."
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ]
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": 1,
+      "group": 1,
+      "pilotNo": 95,
+      "difference": "Landing award at tape mark 70: pilot 95 flew 210 s in R1 and read mark 70 on the tape. GS scheme 10 awards 25 (its 50 starts at mark 75, (5, 6] m), so GS stores 235 (210 + 25); the seed's lookup awards 50 for anything inside 7 m 50 and the declared tape reads mark 70 as the band (6, 7] m, so the seed run scores 260 (210 + 50). It is the only reading of the 35 landed rows that differs. Example: raw cell 1/1/1/0/95 is 235 in GS's oracle and 260 in the seed run.",
+      "citation": "Rulebook: NZ.7.7(e)(v) - the landing bonus is 50 points inside 7 m 50, 25 inside 15 m and 0 outside, and NZ.7.7(e)(ix) - the score is the raw points summed, no normalisation. Local practice: the club's GS scheme 10 'ALES Radian Landing' puts the 50-point step at tape mark 75, not at 7 m 50. Triage kind 1 - local variation: the club ran a variant of the rulebook; correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 235.0,
+          "seed": 260,
+          "task": 1
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": 1,
+      "group": 1,
+      "pilotNo": 95,
+      "difference": "Normalised cell of the same slot: the class does not normalise (GS GroupScoreOption 0 sets NormalisedScore equal to RawScore), so pilot 95's R1 cell carries the raw landing difference unchanged, 235 in GS and 260 in the seed run, and the cells agree everywhere else. Pilot 95's total is 921 in GS and 946 in the seed run; he places 9th on both sides.",
+      "citation": "Rulebook: NZ.7.7(e)(v) - the landing bonus is 50 points inside 7 m 50, 25 inside 15 m and 0 outside, and NZ.7.7(e)(ix) - the score is the raw points summed, no normalisation. Local practice: the club's GS scheme 10 'ALES Radian Landing' puts the 50-point step at tape mark 75, not at 7 m 50. Triage kind 1 - local variation: the club ran a variant of the rulebook; correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 235.0,
+          "seed": 260,
+          "task": 1
+        }
+      ]
+    }
+  ]
+}

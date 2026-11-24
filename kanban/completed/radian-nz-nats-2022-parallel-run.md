@@ -348,3 +348,37 @@ declarations and the ledger); `NZ.7.7(e)(iii)`, `(e)(v)`, `(e)(ix)` and `(e)(xi)
 cited as the seed's side and not edited; `NZ.7.7(e)(x)`'s defect (airborne at round end)
 is not exercised (no `airborneAtRoundEnd` in the data). Class P and N do not normalise
 (`NZ.7.5(j)`, `NZ.7.7(e)(ix)`). The seed-side penalty uses the model's existing discretionary penalty (`C.19.1`, not inherited by the NZ rulebook, which states no points deduction), recorded as such. No new domain concept is introduced.
+
+## Completion note (2026-11-24)
+
+- **Track:** standard. **Gate:** build, format and inspections clean; solution tests 2639
+  passed; BDD 424 of 424 on postgres and 423 of 424 on sqlite, the one miss being the
+  intermittent `CorsPreflightSmokeTests` failure already in `kanban/tech-debt.md` (passes
+  alone). **Code review:** `ACCEPT: YES`; the data, oracle, ledger and replay change were
+  found correct, and three low wording findings were fixed (parity class-definition
+  settings explained in the provenance, the seed-side discretionary route and the
+  `C.19.1` caveat added to the fixture provenance, the landed-reading count wording).
+- **Parity (`ales-radian-nz-nats-2022`):** ledger 0; 75 raw and 75 normalised cells
+  compared (56 flown, 19 absent slots at 0); 25 pilots ranked; pilot 75 first with 1378,
+  pilot 108 15th with 815 after the 50-point penalty; the five never-flown pilots (85,
+  134, 147, 149, 150) share 21st with 0.
+- **Parallel run against `85-nz-p-radian.json`:** no draw or binding refusal
+  (`roundDuration` bound to 3600 s, disclosed); 2 ledger entries covering 2 cells, both
+  triage kind 1, strict ledger mode passes. Raw 1 cell and normalised 1 cell: R1 pilot 95,
+  tape mark 70 is the band (6, 7] m, which the seed awards 50 and GS scheme 10 awards 25
+  (seed 260, GS 235). Ranking exact: pilot 95 totals 946 in the seed against 921 in GS and
+  places 9th on both sides; pilots 108 (815, 15th), 79 (844), 111 (842) and 94 (832)
+  agree. The other 34 landed readings award the same on both sides.
+- **Penalty:** the seed declares no infraction, so the replay records pilot 108's row as
+  the model's discretionary `DeductPoints` 50 (competition-scoped); `C.19.1` is not an NZ
+  rule and the NZ rulebook states no points deduction. The fallback is implicit for every
+  pair that declares no matching infraction (owner decision); no registered pair relied on
+  the old throw. `kanban/blocked/gs_13_jerilderie-2010-tape-witness.md` carries a note that
+  its 100-point row would now replay this way.
+- **Residual risk (not recorded as debt, owner's call):** a typo in a pair's
+  `penaltyInfractions` map now becomes a discretionary deduction instead of a loud
+  failure; totals still match, so the typo would not show. `ReplayVerdictTests` pins it.
+- **Index/mapping docs:** G4 line amended in `extract/templates/parallel-run-mapping.md`;
+  the registry's `uncoveredReason` for `85-nz-p-radian.json` removed (9 seeds witnessed);
+  generated docs regenerated.
+

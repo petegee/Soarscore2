@@ -71,8 +71,9 @@ Checked in order; first failure ⇒ character `not-expressible`, status
   by the fixture's capture map or `whenNotRecorded`-declared by the seed
   (`metric-absence-semantics`); otherwise the engine throws
   (`PredicateEvaluator.cs:38`, `FlightInterpreter.cs:217`).
-- **G4 penalty infractions** — every fixture penalty row's infraction type is
-  declared by the seed.
+- **G4 penalty infractions** — a fixture penalty row's infraction type is
+  declared by the seed, or the row replays as a competition-scoped
+  discretionary points deduction of the row's points (no infraction needed).
 - **G5 landing evidence** — the fixture's recorded landing evidence is
   capturable against the seed's landing metric under the declared-instrument
   model: a distance names no instrument (the existing path, unchanged); a tape
