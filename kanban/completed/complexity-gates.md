@@ -74,7 +74,7 @@ make a file harder for the next agent to edit.
 
 1. Absolute caps on day one for the Roslyn rules (see tension above).
 2. Method-splitting and the `MA0051` promotion are a separate story
-   (`kanban/backlog/split-over-long-methods.md`).
+   (`kanban/in-progress/split-over-long-methods.md`).
 3. The duplicate-code run is in this story; CodeScene is not.
 4. Plan audit 2026-11-24, owner answers: duplication runs on **PMD CPD**
    (`dotnet jb dupfinder` does not exist); if the
