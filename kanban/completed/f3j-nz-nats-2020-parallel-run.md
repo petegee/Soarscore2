@@ -1,5 +1,13 @@
 # Story stub - 2020 NZ NATS F3J (NZ master comp 48) parity and parallel run
 
+**Started:** 2026-11-24
+
+**Correction 2026-11-24 (plan audit, owner-approved):** adding the tape is a small `src/`
+edit (the tape count), so the acceptance criterion and WI-1 now list the places; the
+predicted ledger is 0 cells (Decision 4 makes any band/award difference a stop); invariant 8
+cites FAI rules as `rule f3j.md F3J.10.5`; WI-1 builds the tape from the existing tape's
+cut-offs.
+
 **Raised:** 2026-11-23 (owner: add this F3J competition from the NZ master to the
 parallel-run set)
 
@@ -87,7 +95,7 @@ declared tape. Serves the Organiser and Pilot (`docs/users.md`).
 ## Decisions
 
 **Track:** standard - fixture data, registry, ledger and (Decision 4) one SeedData tape;
-no change to `src/` behaviour. A real scoring defect or model gap found in triage stops
+no change to `src/` behaviour (the only `src/` edits are the tape count and one stale comment, WI-1). A real scoring defect or model gap found in triage stops
 the story: the fix is a new **full** story or a backlog stub (house rule 6).
 
 1. **Scored window is R1-R8.** `excludedRounds` = [9, 10]; the drop must fall on a real
@@ -141,7 +149,7 @@ the story: the fix is a new **full** story or a backlog stub (house rule 6).
   8. **Ledger is complete and minimal** (strict mode, no stale entry): every entry names a
      cell that really differs; the parallel run compares placings, not totals; each states
      GS's effective value and the seed's rule ref in the closed citation form
-     (`rule NZ.4.12`, `rule F3J.10.5`); `ledgerSize` counts entries and each is single-grain.
+     (`rule NZ.4.12`, `rule f3j.md F3J.10.5`); `ledgerSize` counts entries and each is single-grain.
   9. **Tape unit tests.** The new tape's marks are ascending by distance, every metre mark
      composes with `50-f3j`'s landing boundaries, and the catalogue test counts include it.
   10. **Registry coherence.** `corpus.py regen --check`, `validate.py --registry
@@ -150,18 +158,29 @@ the story: the fix is a new **full** story or a backlog stub (house rule 6).
      `why` counts equal the ledger and generated tables exactly, and no unchecked "first
      fixture" claim is made.
 - **Predicted ledger shape (PREDICTION, to be measured at run time).** Raw and normalised:
-  none or a few cells where the tape band and scheme 4 differ; ranking: none expected. Zero
-  difference is acceptable, since the pair is a near-twin; a witness it is not.
+  0 cells expected (every landing award and flight time agrees row for row, both sides
+  truncate to 0.1; a metre reading whose scheme-4 award differs from its rulebook band is a
+  stop, Decision 4); ranking: only tie-handling differences, if any. Zero difference is
+  acceptable, since the pair is a near-twin; a witness it is not.
 - **Scenarios** (registry cases run by `GliderscoreReplayTests.Replay_matches_GliderScore`;
   no new feature files), each on both stores: parity, and parallel-run against `50-f3j`.
   Unchanged: every other fixture's replay case.
 
 ## Work items
 
-- **WI-1 - tape.** Add the hybrid tape definition and catalogue entry in
+- **WI-1 - tape.** Build the new tape from `SeedTapeNzF3JSide`'s distance cut-offs and change
+  only the reading labels (one scale, one transcription; do not retype the 23 cut-offs). Add the hybrid tape definition and catalogue entry in
   `tools/Soarscore.SeedData` (new file beside `SeedTapeNzF3JSide.cs`, comments self-contained
-  and citing `NZ.4.12`), with a header comment listing the seeds it composes with, and extend
-  the tape catalogue tests. Show the mark table to the owner before building on it. If the
+  and citing `NZ.4.12`), with a header comment listing the seeds it composes with, and update every
+  place that counts the tapes: `src/Soarscore.Application/Tapes/TapeView.cs`
+  (`ExpectedTapeCount` 4 to 5), the "all four files" comment in `TapeIntegrity.cs`,
+  `TapeCorpus.cs` (count and header list), `tests/Soarscore.Domain.Tests/TapeLandingScaleProofTests.cs`,
+  `tests/Soarscore.Application.Tests/Tapes/TapeCatalogueTests.cs`,
+  `tests/Soarscore.Acceptance.Tests/Tapes/TapeCatalogueHostTests.cs`, the scenario "A fresh
+  deployment lists the four pinned tapes" in `ServingTheTapeCatalogue.feature` and its step text
+  in `ServingTheTapeCatalogueSteps.cs`, the "four landing tapes" comment in `Dockerfile`, and the
+  emitted tape JSON under `tools/Soarscore.SeedData/json/tapes/` (committed, CI's drift check).
+  The tape ships in the served catalogue (`GET /tapes`), so Organisers can declare it. Show the mark table to the owner before building on it. If the
   tape builder cannot express non-monotone readings or the metre marks, stop and report; do not
   reshape the harness.
 - **WI-2 - slice.** Extract the NZ master to scratch and commit only comp 48's rows as
@@ -199,7 +218,7 @@ the story: the fix is a new **full** story or a backlog stub (house rule 6).
 - [ ] Every `Category=gliderscore` test passes unchanged on both stores.
 - [ ] `parallel-run-mapping.md` and `index.md` show the fixture (regenerated); `corpus.py regen
   --check`, `validate.py --registry ...` and the extract unit tests pass.
-- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `src/` or `docs/` changes.
+- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `docs/` changes and `src/` changes only the tape count (`TapeView.cs` `ExpectedTapeCount` 4 to 5) and its stale comment.
 
 ## Cross-reference (house rule 2)
 
@@ -210,3 +229,38 @@ declarations and ledger, and extension is additive). NZ refs follow the closed f
 discretionary-penalty fallback is not exercised and `C.19.1` is not cited. Comp 164 is
 recorded as the alternate pair. No new domain concept is introduced (a tape is an existing
 concept).
+
+## Completion note (2026-11-24)
+
+- **Track:** standard. **Gate:** build, format, inspections and duplication clean; complexity
+  passes with one recorded rise (`TapeCorpus.cs`, 3 lines for the fifth tape; baselines
+  updated); solution tests 2643 passed; BDD 425 of 426 on sqlite and on postgres, the one
+  miss each time being `CorsPreflightSmokeTests` (intermittent, already in
+  `kanban/tech-debt.md`; 4 of 4 pass alone on both stores). **Code review:** data, oracle,
+  tape and ledger found correct; four hygiene findings fixed (a stale step-method name, a
+  comment grammar slip, a header that wrongly said the tape composes with `50-f3j` "by
+  identity", and the 3 m and 4 m readings emitting as `3.0` and `4.0`).
+- **New tape `tape-nz-f3j-hybrid`:** the club's "points within 2 m, whole metres beyond"
+  entry, built from `tape-nz-f3j-side`'s 23 cut-offs with only the readings relabelled:
+  readings 100 to 91 for bands up to 2.0 m, readings 3 to 15 for the bands (2, 3] m to
+  (14, 15] m (awards 90, 85 down to 30), off-tape 0. Every scheme-4 row equals the
+  `rule NZ.4.12` / `rule f3j.md F3J.10.5` band award, so Decision 4's stop did not fire. The
+  catalogue now serves five tapes (`ExpectedTapeCount` 5, the only `src/` edits besides one
+  comment).
+- **Parity (`f3j-nz-nats-2020`):** ledger 0; flight time truncated to 0.1 s because GS stores
+  half-second times; 94 flown rows and the unflown slots of R1-R8 compared, 13 pilots
+  ranked; pilot 77 first on 6999.8, pilot 86 second on 6993.4, pilot 78 last on 0 (drawn
+  every round, never flown). Undropped, pilot 86 would lead on 7982.7: the drop fires at the
+  8th scored round.
+- **Parallel run against `50-f3j.json`:** no draw, binding or capture refusal; ledger 0 cells
+  (raw, normalised and ranking exact; 104 cells compared; near-twin, both sides truncate to
+  0.1); 30 warnings from the seed's SHOULD group minimum of 6 across three groups for ten
+  rounds; strict ledger mode passes. The ledger needed `excludedOracleCells` for R9-R10 and a
+  `declaredInstruments` entry for the new tape.
+- **Residual:** the parity class definition's lookup has no rows for readings 16 to 90 and
+  would score readings 1-2 as 90; no real reading falls there, and it is fixture-only, not a
+  model to copy. The oracle is `gs_report.py` over GliderScore's stored cells, not a real
+  GliderScore report.
+- **Recorded follow-ups:** `kanban/backlog/hidden-classes-and-tapes.md` (hide selected classes
+  and tapes such as this one from the API); comp 164 remains the alternate F3J pair.
+

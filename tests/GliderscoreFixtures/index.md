@@ -259,6 +259,19 @@ regen`.
   readings (50–100 incl. 91–98); 3 over-target decay flights; pilot 136's round
   1–2 Duration and Speed rows are placeholders; no re-flight, penalty, drop or
   team; proxy-gs-report oracle.
+- f3j-nz-nats-2020 — active — F3J from the NZ master (comp 48, '2020 NZ NATS
+  F3J', Carterton, 2020-01-01): 13 registered pilots x 10 drawn rounds in groups
+  of 5/4/4 (130 rows), one task per round; pilot 78 holds a slot in every round
+  and never flies, so 12 pilots fly; R1-R8 scored (94 flown rows plus unflown
+  zero slots inside the window), R9-R10 wholly-unflown placeholders excluded
+  from the scored window; time to a 600 s target plus the scheme-4 'F3J Enter
+  Pts to 2m' landing entry (readings 91-100 within 2 m, whole metres 3-15
+  beyond, 0 off the tape; 72 landed readings, 57 points and 15 metres) in the
+  raw, normalised per group to 1000 and truncated to 0.1 (GroupScoreOption 1,
+  GroupScoreDecimals 1, RoundOrTruncate 1); Drop1AtRound 8 fires at the eighth
+  scored round (pilot 77 leads on 6999.8, pilot 86 second on 6993.4; undropped,
+  86 would lead on 7982.7); late-landing setting live but no row carries a
+  deduction; no re-flights, no penalties, no teams; proxy-gs-report oracle.
 <!-- corpus-generated:end:competitions -->
 
 ## Complete-result oracle coverage (GS 02, 2026-10-01)
@@ -332,8 +345,9 @@ no fixture's coverage changed, only where each cell is owned:
 | f3b-international | proxy-gs-report (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (task, proven empty) | pilot 37:−300, pilot 70:−300 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
+| f3j-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R8 of drawn R1–R10, finalised-snapshot-of-scored-window | 130 | 104 | excludedRounds=[9, 10] (26 cells uncompared); parallel-run excluded 6 cells | 1 (task, 13/13 pilots) | 0 | 50-f3j: ledger 0 entries/0 cells, 6 excluded |
 
-Corpus: 19 competitions (19 active, 0 skipped); 4252 archive rows; 3791 compared cells; 461 excluded-round cells uncompared; 176 ledgered divergence entries; 15 seed-witness pairs (15 ledgers landed, 1394 structured witness cells); oracles 5 external / 14 reconstructed; team ladders 2.
+Corpus: 20 competitions (20 active, 0 skipped); 4382 archive rows; 3895 compared cells; 487 excluded-round cells uncompared; 176 ledgered divergence entries; 16 seed-witness pairs (16 ledgers landed, 1394 structured witness cells); oracles 5 external / 15 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

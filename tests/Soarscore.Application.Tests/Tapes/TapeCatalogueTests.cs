@@ -1,5 +1,5 @@
 // ss_tape-catalogue-on-the-wire.md WI-5. The catalogue's own tests: it loads
-// the four shipped tapes, fails fast naming defective files, refuses null
+// the shipped tapes, fails fast naming defective files, refuses null
 // UpTo, answers unknown keys with not-found (no guess, no fallback), and
 // transcribes every tape field-for-field against the shipped JSON — including
 // the ALES M null off-scale reading and the dropped display name.
@@ -22,6 +22,7 @@ public sealed class TapeCatalogueTests
     private static readonly string[] PinnedStems =
     [
         "tape-nz-f3j-side",
+        "tape-nz-f3j-hybrid",
         "tape-nz-f3b-side",
         "tape-nz-ales-m-10m",
         "tape-measure",
@@ -30,7 +31,7 @@ public sealed class TapeCatalogueTests
     // ------------------------------------------------------------ the corpus
 
     [Fact]
-    public async Task Loads_the_four_shipped_tapes_keyed_by_file_stem()
+    public async Task Loads_the_five_shipped_tapes_keyed_by_file_stem()
     {
         var tapes = await TapeCatalogueLoader.LoadAsync(
             FindTapesDirectory(), TestContext.Current.CancellationToken);
@@ -56,7 +57,7 @@ public sealed class TapeCatalogueTests
     [Fact]
     public void Served_count_matches_the_ported_pin_and_the_class_corpus_shows_no_delta()
     {
-        TapeView.ExpectedTapeCount.Should().Be(4,
+        TapeView.ExpectedTapeCount.Should().Be(5,
             "the pin moves only by an explicit catalogue change in the same commit");
 
         var classFiles = Directory.GetFiles(FindSeedJsonDirectory(), "*.json");
@@ -176,6 +177,7 @@ public sealed class TapeCatalogueTests
 
     [Theory]
     [InlineData("tape-nz-f3j-side")]
+    [InlineData("tape-nz-f3j-hybrid")]
     [InlineData("tape-nz-f3b-side")]
     [InlineData("tape-nz-ales-m-10m")]
     [InlineData("tape-measure")]

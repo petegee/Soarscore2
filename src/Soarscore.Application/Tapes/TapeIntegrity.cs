@@ -4,7 +4,7 @@
 // TapeDefinition.cs:126-155): the adoption-gate half for the read-only path.
 // Every defect names the file; a null UpTo is refused (ScaleMark.UpTo is
 // non-nullable decimal — a null mark bound cannot transcribe, so it fails fast
-// here rather than guessing). No shipped tape trips this — all four files carry
+// here rather than guessing). No shipped tape trips this — every shipped file carries
 // every mark bounded.
 
 using System.Globalization;

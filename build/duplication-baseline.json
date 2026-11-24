@@ -732,6 +732,9 @@
     "tools/Soarscore.SeedData/SeedTapeNzF3BSide.cs": {
       "duplicates": 0
     },
+    "tools/Soarscore.SeedData/SeedTapeNzF3JHybrid.cs": {
+      "duplicates": 0
+    },
     "tools/Soarscore.SeedData/SeedTapeNzF3JSide.cs": {
       "duplicates": 2
     },

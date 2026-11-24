@@ -22,7 +22,7 @@ WORKDIR /app
 COPY --from=build /app .
 
 # The frozen seed corpus — the seventeen FAI and NZ class definitions the seed
-# tool emits and byte-verifies, plus the four landing tapes beside them.
+# tool emits and byte-verifies, plus the five landing tapes beside them.
 # ClassCorpusSeederHost publishes the classes through the ordinary
 # PublishClassDefinition command at startup (idempotent by content hash, so
 # every boot is safe); TapeCatalogueHost loads the tapes once into its

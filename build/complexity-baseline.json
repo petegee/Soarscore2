@@ -976,6 +976,10 @@
       "cyclomatic": 1,
       "lines": 75
     },
+    "tools/Soarscore.SeedData/SeedTapeNzF3JHybrid.cs": {
+      "cyclomatic": 2,
+      "lines": 31
+    },
     "tools/Soarscore.SeedData/SeedTapeNzF3JSide.cs": {
       "cyclomatic": 1,
       "lines": 77
@@ -986,7 +990,7 @@
     },
     "tools/Soarscore.SeedData/TapeCorpus.cs": {
       "cyclomatic": 1,
-      "lines": 40
+      "lines": 43
     },
     "tools/Soarscore.SeedData/TapeDefinition.cs": {
       "cyclomatic": 13,
