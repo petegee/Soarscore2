@@ -1,5 +1,7 @@
 # Story stub - 2022 Nats ALES Radian GL06 (NZ master comp 89) parity and parallel run
 
+**Started:** 2026-11-24
+
 **Raised:** 2026-11-23 (owner: add this ALES Radian competition from the NZ master
 to the parallel-run set)
 
