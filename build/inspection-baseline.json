@@ -1,19 +1,4 @@
 {
   "MA0041|tests/Soarscore.Application.Tests/Common/People/TestDoubles.cs": 1,
-  "MA0051|src/Soarscore.Api/Commands/Commands.cs": 1,
-  "MA0051|src/Soarscore.Api/Composition.cs": 1,
-  "MA0051|src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.cs": 1,
-  "MA0051|src/Soarscore.Application/Commands/Entries/OpenEntry.cs": 1,
-  "MA0051|src/Soarscore.Application/Queries/Competitions/GetDrawMatrix.cs": 1,
-  "MA0051|src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": 1,
-  "MA0051|src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.cs": 1,
-  "MA0051|src/Soarscore.Domain/Competitions/Competition.cs": 5,
-  "MA0051|src/Soarscore.Domain/Entries/Entry.cs": 1,
-  "MA0051|src/Soarscore.Domain/Scoring/NormalisationEngine.cs": 1,
-  "MA0051|src/Soarscore.Domain/Scoring/RankingEngine.cs": 1,
-  "MA0051|src/Soarscore.Domain/Scoring/ScoringService.cs": 2,
-  "MA0051|src/Soarscore.Domain/Scoring/TeamClassification.cs": 1,
-  "MA0051|src/Soarscore.Infrastructure/FisherConfig.cs": 1,
-  "MA0051|src/Soarscore.Infrastructure/MartenConfig.cs": 1,
   "MA0154|tests/Soarscore.Domain.Tests/IdRoundTripPropertyTests.cs": 1
 }

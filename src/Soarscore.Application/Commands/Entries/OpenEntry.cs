@@ -46,10 +46,8 @@
 // addressed task-round's TaskRef is read from the Competition aggregate this
 // handler already had to load.
 
-using System.Globalization;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
-using Soarscore.Application.Common.Entries;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -72,7 +70,7 @@ public sealed record OpenEntry(
     ReflightRole Role = ReflightRole.Original,
     int? CountsForRoundOrdinal = null, string? Reason = null) : ICommand<EntryId>, ICompetitionScopedCommand;
 
-public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
+public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<OpenEntry, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(OpenEntry command, CancellationToken cancellationToken)
@@ -94,109 +92,20 @@ public sealed class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQu
             groupRef: null,
             command.CompetitorRef, cancellationToken: cancellationToken);
 
-        // The reflight-aware guard (kanban/completed/reflight-groups.md
-        // WI-5), made destination-aware by reflight-aggregate-destination.md
-        // WI-2. Load the stream for every entry the index returns for this
-        // competitor+task-round (not just Original-role ones — the index
-        // carries Role but live/annulled and counts-for need a stream load,
-        // the existing stance; EntrySummary stays coordinate-only, trap 9).
-        // Then:
-        //   Original open: any live entry of ANY role blocks (alreadyOpen) —
-        //     VERBATIM (trap 2's law: a make-up must never be openable before
-        //     the competitor's Original in the same task-round).
-        //   Entitled/Filler open: a live reflight-role entry blocks only for
-        //   the SAME destination (reflightAlreadyOpen — a competitor not
-        //   allocated the new attempt is not entitled to another working
-        //   time, F3K.9.6 / 5.5.11.6 iv), each side resolved to the entry's
-        //   own round when its counts-for is null; a different-destination
-        //   second reflight-role open is the comp-135 shape and is allowed;
-        //   a live Original does NOT block — that is the reflight shape.
-        // Annulled entries of any role never block (unchanged).
-        foreach (var existingEntry in existing)
+        var existingCheck = await CheckExistingEntriesAsync(command, existing, cancellationToken);
+        if (existingCheck.IsFailure)
         {
-            var loadedEntry = await EntryLoader.LoadAsync(eventStore, existingEntry.Id, cancellationToken);
-            if (loadedEntry.IsFailure)
-            {
-                return Result<EntryId>.Failure(loadedEntry.Code!, loadedEntry.Message!, loadedEntry.Defects);
-            }
-
-            if (loadedEntry.Value.Entry.Annulment is not null)
-            {
-                continue;
-            }
-
-            if (command.Role == ReflightRole.Original)
-            {
-                return Result<EntryId>.Failure(
-                    "openEntry.alreadyOpen",
-                    "An entry is already open for this competitor in this task-round.");
-            }
-
-            if (existingEntry.Role is ReflightRole.Entitled or ReflightRole.Filler)
-            {
-                var existingDestination = loadedEntry.Value.Entry.CountsForRoundOrdinal ?? command.RoundOrdinal;
-                var requestedDestination = command.CountsForRoundOrdinal ?? command.RoundOrdinal;
-                if (existingDestination == requestedDestination)
-                {
-                    return Result<EntryId>.Failure(
-                        "openEntry.reflightAlreadyOpen",
-                        string.Create(CultureInfo.InvariantCulture, $"This competitor already has a live reflight-role entry counting for round {existingDestination} in this task-round; ")
-                        + "a competitor who was not allocated the new attempt is not entitled to another working time.");
-                }
-            }
+            return Result<EntryId>.Failure(existingCheck.Code!, existingCheck.Message!, existingCheck.Defects);
         }
 
-        // The D8 destination-conflict check: when the command carries a
-        // counts-for round, one extra index query for the competitor in that
-        // round; a LIVE entry of theirs in the destination round's matching
-        // task-round refuses the open — a make-up for a round the pilot also
-        // flew is exactly the unwitnessed shape D3 refuses. Streams are
-        // loaded for liveness, so annulled entries never block (standing
-        // annulment stance). EntrySummary carries no task, so the matching
-        // task-round is resolved through the Competition aggregate this
-        // handler already loaded: the destination round's task-round with the
-        // same TaskRef as the addressed one (TaskRound.TaskRef is the task's
-        // Code — "the only stable handle"). If the destination round does not
-        // exist, or has no task-round for this task, the check is skipped —
-        // the decide's destinationNotFound/destinationNotEarlier and the
-        // scoring side's D7 validations are the braces for those shapes.
+        // The D8 destination-conflict check, only when the command carries a
+        // counts-for round.
         if (command.CountsForRoundOrdinal is { } destinationRound)
         {
-            var phase = competition.Phases.FirstOrDefault(p => p.Ordinal == command.PhaseOrdinal);
-            var addressedTaskRound = phase?.Rounds
-                .FirstOrDefault(r => r.Ordinal == command.RoundOrdinal)?.TaskRounds
-                .FirstOrDefault(tr => tr.Ordinal == command.TaskRoundOrdinal);
-            var destinationTaskRound = phase?.Rounds
-                .FirstOrDefault(r => r.Ordinal == destinationRound)?.TaskRounds
-                .FirstOrDefault(tr => tr.TaskRef == addressedTaskRound?.TaskRef);
-
-            if (destinationTaskRound is not null)
+            var destinationCheck = await CheckDestinationConflictAsync(command, competition, destinationRound, cancellationToken);
+            if (destinationCheck.IsFailure)
             {
-                var destinationEntries = await entryQuery.FindAsync(
-                    command.CompetitionRef,
-                    command.PhaseOrdinal,
-                    destinationRound,
-                    destinationTaskRound.Ordinal,
-                    groupRef: null,
-                    command.CompetitorRef, cancellationToken: cancellationToken);
-
-                foreach (var destinationEntry in destinationEntries)
-                {
-                    var loadedDestinationEntry = await EntryLoader.LoadAsync(eventStore, destinationEntry.Id, cancellationToken);
-                    if (loadedDestinationEntry.IsFailure)
-                    {
-                        return Result<EntryId>.Failure(
-                            loadedDestinationEntry.Code!, loadedDestinationEntry.Message!, loadedDestinationEntry.Defects);
-                    }
-
-                    if (loadedDestinationEntry.Value.Entry.Annulment is null)
-                    {
-                        return Result<EntryId>.Failure(
-                            "openEntry.reflightDestinationTaken",
-                            string.Create(CultureInfo.InvariantCulture, $"This competitor already has a live entry in round {destinationRound}'s task-round for this task — ")
-                            + "a make-up cannot count for a round the competitor also flew.");
-                    }
-                }
+                return Result<EntryId>.Failure(destinationCheck.Code!, destinationCheck.Message!, destinationCheck.Defects);
             }
         }
 

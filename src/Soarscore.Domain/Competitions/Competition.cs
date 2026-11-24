@@ -505,7 +505,7 @@ public sealed record PrescribedRound(string? TaskRef, IReadOnlyList<PrescribedGr
 /// pattern ClassDefinition's diagram uses elsewhere — Person's diagram shows
 /// `+id id` explicitly, confirming every aggregate root carries one.
 /// </summary>
-public sealed record Competition
+public sealed partial record Competition
 {
     public required CompetitionId Id { get; init; }
 
@@ -1560,55 +1560,16 @@ public sealed record Competition
 
         var (phaseDefinition, tasksPerRound, resolvedTaskRefs, field, minPerGroupByTaskRound, enforcementByTaskRound, hasGroupByTaskRound, scheduleWarnings) = resolved.Value;
 
-        // The groups of each task-round, flattened in the same order as
-        // resolvedTaskRefs (round-major, definition-order minor). A single-task
-        // round is its own one task-round; a multi-task round supplies one
-        // per task-round through the TaskRounds arm, never Groups.
-        var groupsByTaskRound = new List<IReadOnlyList<PrescribedGroup>>(resolvedTaskRefs.Length);
-
-        for (var roundIndex = 0; roundIndex < rounds.Count; roundIndex++)
+        var flattened = FlattenPrescribedGroups(rounds, resolvedTaskRefs, tasksPerRound);
+        if (flattened.IsFailure)
         {
-            var round = rounds[roundIndex];
-
-            if (tasksPerRound == 1)
-            {
-                if (round.TaskRounds is not null)
-                {
-                    return Result<PhaseDrawn>.Failure(
-                        "prescribeDraw.taskRoundsNotPermitted",
-                        string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: TaskRounds is accepted only for a phase that flies more than one task per round; supply Groups."));
-                }
-
-                groupsByTaskRound.Add(round.Groups);
-                continue;
-            }
-
-            if (round.TaskRounds is null)
-            {
-                return Result<PhaseDrawn>.Failure(
-                    "prescribeDraw.taskRoundsRequired",
-                    string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: this phase flies {tasksPerRound} tasks per round; supply TaskRounds, one per task-round, instead of Groups."));
-            }
-
-            if (round.Groups.Count > 0)
-            {
-                return Result<PhaseDrawn>.Failure(
-                    "prescribeDraw.taskRoundsNotPermitted",
-                    string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: supply either Groups or TaskRounds, not both."));
-            }
-
-            if (round.TaskRounds.Count != tasksPerRound)
-            {
-                return Result<PhaseDrawn>.Failure(
-                    "prescribeDraw.taskRoundCountMismatch",
-                    string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}: this phase flies {tasksPerRound} tasks per round; {round.TaskRounds.Count} task-round(s) were supplied."));
-            }
-
-            groupsByTaskRound.AddRange(round.TaskRounds.Select(taskRound => taskRound.Groups));
+            return Result<PhaseDrawn>.Failure(flattened.Code!, flattened.Message!);
         }
 
-        // One warning entry per breached SHOULD gate (WI-2): G4 entries
-        // resolved warn-through above ride along, G6 entries collect below.
+        var groupsByTaskRound = flattened.Value;
+
+        // One warning entry per breached SHOULD gate: G4 entries resolved
+        // warn-through above ride along, G6 entries collect below.
         var warnings = scheduleWarnings.ToBuilder();
 
         for (var taskRoundIndex = 0; taskRoundIndex < groupsByTaskRound.Count; taskRoundIndex++)
@@ -1633,29 +1594,7 @@ public sealed record Competition
             }
         }
 
-        var rows = Enumerable.Range(0, rounds.Count)
-            .Select(roundIndex => new Round
-            {
-                Ordinal = roundIndex + 1,
-                TaskRounds = [.. Enumerable.Range(0, tasksPerRound).Select(taskIndex =>
-                {
-                    var taskRoundIndex = roundIndex * tasksPerRound + taskIndex;
-                    return new TaskRound
-                    {
-                        Ordinal = taskIndex + 1,
-                        State = TaskRoundState.Drawn,
-                        TaskRef = resolvedTaskRefs[taskRoundIndex],
-                        Groups = [.. groupsByTaskRound[taskRoundIndex]
-                            .Select((group, groupIndex) => new Group
-                            {
-                                Id = GroupId.New(),
-                                Ordinal = groupIndex + 1,
-                                CompetitorRefs = [.. group.Competitors],
-                            })],
-                    };
-                })],
-            })
-            .ToImmutableArray();
+        var rows = BuildDrawnRounds(rounds.Count, tasksPerRound, resolvedTaskRefs, groupsByTaskRound);
 
         var @event = new PhaseDrawn(
             PhaseOrdinal: Phases.Length,
@@ -1791,10 +1730,8 @@ public sealed record Competition
     // round-major; a null entry falls back to that task-round's class minimum.
     internal Result<ResolvedSchedule> ResolveSchedule(int rounds, ImmutableArray<string> taskRefs, string codePrefix, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null)
     {
-        // Per-task-round sizes (per-task-group-sizes WI-1): the scalar and
-        // the array are alternative arms — supplying both refuses the whole
-        // draw atomically. PrescribeDraw never passes the array, so it
-        // cannot trip this.
+        // The scalar and the array are alternative arms — supplying both refuses
+        // the whole draw atomically. PrescribeDraw never passes the array.
         if (targetGroupSize is not null && targetGroupSizes is not null)
         {
             return Result<ResolvedSchedule>.Failure(
@@ -1803,18 +1740,16 @@ public sealed record Competition
         }
 
         // The guard is "no live phase", not "never drawn": rejecting a draw
-        // removes its phase (D2), so a redraw or re-prescription after a
-        // rejection is legal and Phases.Length is again the preliminary's
-        // ordinal. Flyoff-phase draws stay deferred (deferred-decisions.md).
+        // removes its phase, so a redraw or re-prescription after a rejection is
+        // legal and Phases.Length is again the preliminary's ordinal.
         if (!Phases.IsEmpty)
         {
             return Result<ResolvedSchedule>.Failure(
                 $"{codePrefix}.alreadyDrawn", "A phase has already been drawn for this competition.");
         }
 
-        // Positional index into the class's ordered phase list — NOT a
-        // lookup by PhaseDefinition.Ordinal, which is the rulebook's own
-        // (often 1-based) numbering and a different scheme entirely.
+        // Positional index into the class's ordered phase list — not a lookup by
+        // PhaseDefinition.Ordinal, which is the rulebook's own numbering.
         var phaseDefinition = AdoptedRules.Definition.Phases[Phases.Length];
 
         if (rounds < 1)
@@ -1839,70 +1774,17 @@ public sealed record Competition
                 "This phase chooses more than one task per round from a catalogue, which the draw has no rule for choosing.");
         }
 
-        ImmutableArray<string> resolvedTaskRefs;
-
-        if (phaseDefinition.Rounds.Kind == CompositionKind.FixedSequence)
+        var taskSelection = ResolveTaskSelection(phaseDefinition, rounds, tasksPerRound, taskRefs, codePrefix);
+        if (taskSelection.IsFailure)
         {
-            if (!taskRefs.IsEmpty)
-            {
-                return Result<ResolvedSchedule>.Failure(
-                    $"{codePrefix}.taskSelectionNotPermitted",
-                    "This phase's rounds follow a fixed sequence; the class leaves no task choice to make.");
-            }
-
-            // A FixedSequence phase whose declared tasks do not match its
-            // tasksPerRound has no rule for which tasks fly in a round — no
-            // corpus class is in this state today.
-            if (phaseDefinition.Tasks.Length != tasksPerRound)
-            {
-                return Result<ResolvedSchedule>.Failure(
-                    $"{codePrefix}.unsupportedRoundComposition",
-                    tasksPerRound == 1
-                        ? "This phase declares more than one task for a fixed sequence; the draw has no rule for choosing within it."
-                        : string.Create(CultureInfo.InvariantCulture, $"This phase flies {tasksPerRound} task(s) per round but declares {phaseDefinition.Tasks.Length}; the draw has no rule for choosing within it."));
-            }
-
-            // Definition order, once per round (round-major, task-minor).
-            resolvedTaskRefs = [.. Enumerable.Range(0, rounds).SelectMany(_ => phaseDefinition.Tasks.Select(t => t.Code))];
+            return Result<ResolvedSchedule>.Failure(taskSelection.Code!, taskSelection.Message!);
         }
-        else
-        {
-            if (taskRefs.IsEmpty)
-            {
-                return Result<ResolvedSchedule>.Failure(
-                    $"{codePrefix}.taskSelectionRequired",
-                    "This phase's rounds are chosen from a catalogue; a task must be named for every round.");
-            }
 
-            if (taskRefs.Length != rounds)
-            {
-                return Result<ResolvedSchedule>.Failure(
-                    $"{codePrefix}.taskSelectionCountMismatch",
-                    string.Create(CultureInfo.InvariantCulture, $"{rounds} round(s) were requested but {taskRefs.Length} task(s) were named."));
-            }
-
-            var catalogueCodes = phaseDefinition.Tasks.Select(t => t.Code).ToImmutableArray();
-            var unknownCode = taskRefs.FirstOrDefault(code => !catalogueCodes.Contains(code));
-            if (unknownCode is not null)
-            {
-                return Result<ResolvedSchedule>.Failure(
-                    $"{codePrefix}.taskNotInCatalogue",
-                    $"'{unknownCode}' is not one of this phase's catalogue task codes ({string.Join(", ", catalogueCodes)}).");
-            }
-
-            if (phaseDefinition.Rounds.RequireDistinctTaskPerRound && taskRefs.Distinct().Count() != taskRefs.Length)
-            {
-                return Result<ResolvedSchedule>.Failure(
-                    $"{codePrefix}.taskSelectionNotDistinct",
-                    $"This phase requires a different task every round; the catalogue offers {catalogueCodes.Length} distinct task(s).");
-            }
-
-            resolvedTaskRefs = taskRefs;
-        }
+        var resolvedTaskRefs = taskSelection.Value;
 
         // The supplied per-task-round array names one entry per resolved
-        // task-round (rounds x tasksPerRound); anything else refuses the
-        // whole draw atomically. An empty supplied list is a supplied list.
+        // task-round; anything else refuses the whole draw atomically. An empty
+        // supplied list is a supplied list.
         if (targetGroupSizes is { } suppliedSizes && suppliedSizes.Length != resolvedTaskRefs.Length)
         {
             return Result<ResolvedSchedule>.Failure(
@@ -1920,176 +1802,15 @@ public sealed record Competition
             return Result<ResolvedSchedule>.Failure($"{codePrefix}.fieldEmpty", "No eligible competitors to draw.");
         }
 
-        // No round context: a round-scoped binding can only name a round that
-        // already exists (ValidateRoundScope), and the rounds this draw is
-        // about to create do not exist yet — only unscoped bindings can apply.
-        var bindings = ScoringService.FlattenParameterBindings(ParameterBindings);
-
-        // Resolved for every round before the builder runs, not lazily
-        // inside it: the draw is atomic, so an unbound parameter on round 5
-        // must fail the whole draw rather than emit a partial schedule.
-        var minPerGroupByTaskRound = ImmutableArray.CreateBuilder<int>(resolvedTaskRefs.Length);
-        var enforcementByTaskRound = ImmutableArray.CreateBuilder<MinEnforcement>(resolvedTaskRefs.Length);
-        var hasGroupByTaskRound = ImmutableArray.CreateBuilder<bool>(resolvedTaskRefs.Length);
-        var scheduleWarnings = ImmutableArray.CreateBuilder<Advisory>();
-
-        for (var k = 0; k < resolvedTaskRefs.Length; k++)
+        var result = ResolveTaskRoundMinimums(
+            tasksPerRound, phaseDefinition, resolvedTaskRefs, field,
+            targetGroupSize, targetGroupSizes, codePrefix);
+        if (result.IsFailure)
         {
-            var roundIndex = k / tasksPerRound;
-            var taskCode = resolvedTaskRefs[k];
-            var task = phaseDefinition.Tasks.First(t => t.Code == taskCode);
-            var label = tasksPerRound == 1
-                ? string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1} ('{task.Code}')")
-                : string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}, task-round {k % tasksPerRound + 1} ('{task.Code}')");
-            var hasGroup = task.Group is not null;
-
-            // Per-task-round entry (per-task-group-sizes WI-1): a non-null
-            // entry below 2 refuses naming this task-round; a null entry
-            // falls back to the class minimum below (never to the scalar —
-            // both arms supplied is refused at the head).
-            if (targetGroupSizes?[k] is < 2)
-            {
-                return Result<ResolvedSchedule>.Failure(
-                    $"{codePrefix}.targetGroupSizesEntryInvalid",
-                    string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({targetGroupSizes.Value[k]}) must be at least 2."));
-            }
-
-            // Effective shaping size for this task-round: the array entry
-            // when the array is supplied (null = class minimum), else the
-            // scalar apply-to-all shorthand.
-            var wantedForTaskRound = targetGroupSizes is { } sizes ? sizes[k] : targetGroupSize;
-
-            // Absent GroupConstraint means the class does not group-score at
-            // all (NZ N/P) — one whole-field group, every round; minPerGroup
-            // == field.Length makes PhaseDraw.BuildGroups's groupCount
-            // formula produce exactly one group without a special case. No
-            // minimum, so nothing to warn on; Shall is the inert default.
-            // An organiser targetGroupSize overrides that single-group shape
-            // with operational flight groups (individually scored — the split
-            // changes logistics, not scores), recorded as an informational
-            // warning so the choice is visible in the event log.
-            if (!hasGroup && wantedForTaskRound is { } wantedOperational)
-            {
-                hasGroupByTaskRound.Add(false);
-                enforcementByTaskRound.Add(MinEnforcement.Shall);
-
-                if (wantedOperational > field.Length)
-                {
-                    minPerGroupByTaskRound.Add(field.Length);
-                    scheduleWarnings.Add(new Advisory(
-                        $"{codePrefix}.targetGroupSizeTooLarge",
-                        string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({wantedOperational}) exceeds the eligible field ({field.Length}); drawn as a single group.")));
-                }
-                else
-                {
-                    minPerGroupByTaskRound.Add(wantedOperational);
-                    scheduleWarnings.Add(new Advisory(
-                        $"{codePrefix}.operationalGroups",
-                        string.Create(CultureInfo.InvariantCulture, $"{label}: drawn in groups of {wantedOperational} at the organiser's request; this class scores individually, so the groups manage flying order only.")));
-                }
-
-                continue;
-            }
-
-            var minPerGroup = field.Length;
-            var enforcement = MinEnforcement.Shall;
-
-            if (task.Group is not null)
-            {
-                ResolvedGroupConstraint resolvedGroup;
-                try
-                {
-                    resolvedGroup = ParameterResolver.ResolveGroup(task.Group, bindings, AdoptedRules.Definition.Parameters);
-                }
-                catch (UnresolvedParameterException ex)
-                {
-                    return Result<ResolvedSchedule>.Failure(
-                        $"{codePrefix}.parameterUnbound", $"{label}: {ex.Message}");
-                }
-
-                minPerGroup = (int)resolvedGroup.MinPerGroup;
-                enforcement = resolvedGroup.MinEnforcement;
-
-                if (wantedForTaskRound is { } wanted)
-                {
-                    // Organiser-requested shaping size: it may raise the bar
-                    // freely (fewer, fuller groups — the F3K.9.1 / 5.5.11.8
-                    // direction), but lowering it below the class minimum
-                    // follows the minimum's own hardness — SHALL refuses,
-                    // SHOULD draws with a recorded warning.
-                    if (wanted < minPerGroup)
-                    {
-                        if (enforcement == MinEnforcement.Should)
-                        {
-                            scheduleWarnings.Add(new Advisory(
-                                $"{codePrefix}.groupBelowClassMinimum",
-                                string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({wanted}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); drawn with a recorded warning.")));
-                            minPerGroup = wanted;
-                        }
-                        else
-                        {
-                            return Result<ResolvedSchedule>.Failure(
-                                $"{codePrefix}.groupBelowClassMinimum",
-                                string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({wanted}) is smaller than the class's minimum group size ({minPerGroup})."));
-                        }
-                    }
-                    else if (wanted > field.Length)
-                    {
-                        if (enforcement == MinEnforcement.Should)
-                        {
-                            scheduleWarnings.Add(new Advisory(
-                                $"{codePrefix}.fieldTooSmall",
-                                string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the requested group size ({wanted}); scheduled with a recorded warning.")));
-                        }
-                        else
-                        {
-                            return Result<ResolvedSchedule>.Failure(
-                                $"{codePrefix}.fieldTooSmall",
-                                string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the requested group size ({wanted})."));
-                        }
-                    }
-                    else
-                    {
-                        minPerGroup = wanted;
-                    }
-                }
-                else if (minPerGroup > field.Length)
-                {
-                    // WI-2 (kanban/completed/should-level-minima-warn-dont-refuse.md
-                    // G4): a SHOULD-level round minimum warns through — the
-                    // draw proceeds (DrawPhase's generator already emits the
-                    // single-group shape; a prescription's groups are checked
-                    // against G5/G6 below) — while a shall minimum refuses
-                    // byte-identically to before.
-                    if (enforcement == MinEnforcement.Should)
-                    {
-                        scheduleWarnings.Add(new Advisory(
-                            $"{codePrefix}.fieldTooSmall",
-                            string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the class's SHOULD-level minimum group size ({minPerGroup}); scheduled with a recorded warning.")));
-                    }
-                    else
-                    {
-                        return Result<ResolvedSchedule>.Failure(
-                            $"{codePrefix}.fieldTooSmall",
-                            string.Create(CultureInfo.InvariantCulture, $"{label}: the eligible field ({field.Length}) is smaller than the class's minimum group size ({minPerGroup})."));
-                    }
-                }
-            }
-
-            minPerGroupByTaskRound.Add(minPerGroup);
-            enforcementByTaskRound.Add(enforcement);
-            hasGroupByTaskRound.Add(hasGroup);
+            return Result<ResolvedSchedule>.Failure(result.Code!, result.Message!);
         }
 
-        return Result<ResolvedSchedule>.Success(new ResolvedSchedule(
-            phaseDefinition,
-            tasksPerRound,
-            resolvedTaskRefs,
-            field,
-            minPerGroupByTaskRound.MoveToImmutable(),
-            enforcementByTaskRound.MoveToImmutable(),
-            hasGroupByTaskRound.MoveToImmutable(),
-            scheduleWarnings.ToImmutable()));
+        return result;
     }
 
     // Instance decide function — WI-2 (kanban/completed/capture-a-score-steel-thread-plan.md).
@@ -2145,11 +1866,9 @@ public sealed record Competition
                 "openEntry.phaseNotDrawn", "No phase has been drawn with this ordinal.");
         }
 
-        // D4 (kanban/completed/draw-acceptance-redraw.md): the competition
-        // begins at acceptance, not at the draw — glossary "once accepted, the
-        // competition can begin". Gating on the REFERENCED phase's status (not
-        // "any accepted draw exists") is equivalent under P1 and truthful per
-        // entry; ordering above is preserved, so an undrawn competition still
+        // The competition begins at acceptance, not at the draw — gating on the
+        // REFERENCED phase's status (not "any accepted draw exists") is truthful
+        // per entry, and the ordering above means an undrawn competition still
         // answers openEntry.phaseNotDrawn first.
         if (phase.Draw.Status != "accepted")
         {
@@ -2185,19 +1904,18 @@ public sealed record Competition
                 "openEntry.taskRoundClosed", "This task-round is complete or annulled.");
         }
 
-        // D5 (reflight-aggregate-destination.md): enforced for Original-role
-        // opens only. A reflight-role entry may be opened into any group of
-        // the addressed task-round — the CD's allocation is the act, and
-        // Group.CompetitorRefs remains "the drawn allocation, not who flew".
+        // The drawn-check is enforced for Original-role opens only: a reflight-
+        // role entry may be opened into any group of the addressed task-round,
+        // the CD's allocation being the act.
         if (role == ReflightRole.Original && !group.CompetitorRefs.Contains(competitorRef))
         {
             return Result<EntryOpened>.Failure(
                 "openEntry.competitorNotDrawn", "This competitor was not drawn into this group.");
         }
 
-        // Registration is now checked explicitly, for every role: the
-        // relaxation above removed the drawn-check that implicitly guaranteed
-        // it for reflight-role opens.
+        // Registration is checked explicitly, for every role: the relaxation
+        // above removed the drawn-check that implicitly guaranteed it for
+        // reflight-role opens.
         var competitor = Competitors.FirstOrDefault(c => c.Id == competitorRef);
         if (competitor is null)
         {
@@ -2211,77 +1929,16 @@ public sealed record Competition
                 "openEntry.competitorWithdrawn", "This competitor has withdrawn.");
         }
 
-        // TaskRound.TaskRef is the task's Code, "the only stable handle" to
-        // reference it (Competition.cs, TaskRound's doc comment) — so the
-        // task is found by scanning every phase's declared tasks, not by
-        // indexing into AdoptedRules.Definition.Phases with this runtime
-        // phaseOrdinal: the two numbering schemes are unrelated (see
-        // DrawPhase's own note on PhaseDefinition.Ordinal above).
-        var task = AdoptedRules.Definition.Phases
-            .SelectMany(p => p.Tasks)
-            .First(t => t.Code == taskRound.TaskRef);
-
-        if (task.Timing.Kind == WorkingTimeKind.Fixed)
+        var workingTime = ValidateWorkingTime(phaseOrdinal, roundOrdinal, taskRound);
+        if (workingTime.IsFailure)
         {
-            if (task.Timing.WorkingTime is not { } declaredWorkingTime)
-            {
-                return Result<EntryOpened>.Failure(
-                    "openEntry.workingTimeUndeclared",
-                    "This task's timing is Fixed but declares no WorkingTime — a definition defect.");
-            }
-
-            // Round-scoped binding for THIS round wins over an unscoped one,
-            // per kanban/completed/per-round-parameter-bindings-plan.md.
-            var bindings = ScoringService.FlattenParameterBindings(ParameterBindings, phaseOrdinal, roundOrdinal);
-
-            try
-            {
-                // Validation only, deliberately: the resolved seconds are discarded. The
-                // call exists for its two failure modes — openEntry.workingTimeUndeclared
-                // above, and openEntry.parameterUnbound here, which is what forces a
-                // CD-parameter working time (F5K) to be bound before entries can open.
-                // No window is stored: remove-stored-working-time.md.
-                _ = ParameterResolver.Resolve(
-                    declaredWorkingTime, bindings, AdoptedRules.Definition.Parameters);
-            }
-            catch (UnresolvedParameterException ex)
-            {
-                return Result<EntryOpened>.Failure("openEntry.parameterUnbound", ex.Message);
-            }
+            return Result<EntryOpened>.Failure(workingTime.Code!, workingTime.Message!);
         }
 
-        // The make-up validations (reflight-aggregate-destination.md WI-2,
-        // D6/D4), in the story's order, only when a counts-for round is
-        // supplied — null means the entry's own round and none of this fires.
-        if (countsForRoundOrdinal is { } countsFor)
+        var makeUp = ValidateMakeUpDestination(phase.Rounds, roundOrdinal, role, countsForRoundOrdinal, reason);
+        if (makeUp.IsFailure)
         {
-            if (role == ReflightRole.Original)
-            {
-                return Result<EntryOpened>.Failure(
-                    "openEntry.destinationOnOriginalRole",
-                    "An Original entry always counts for its own round; a counts-for round belongs to a reflight-role entry.");
-            }
-
-            if (!phase.Rounds.Any(r => r.Ordinal == countsFor))
-            {
-                return Result<EntryOpened>.Failure(
-                    "openEntry.destinationNotFound",
-                    string.Create(CultureInfo.InvariantCulture, $"No round with ordinal {countsFor} exists in this phase — the counts-for round must be a drawn round of the same phase."));
-            }
-
-            if (countsFor < 1 || countsFor >= roundOrdinal)
-            {
-                return Result<EntryOpened>.Failure(
-                    "openEntry.destinationNotEarlier",
-                    string.Create(CultureInfo.InvariantCulture, $"The counts-for round ({countsFor}) must be an earlier round than this entry's own ({roundOrdinal}) — a make-up counts for a round the competitor missed."));
-            }
-
-            if (string.IsNullOrWhiteSpace(reason))
-            {
-                return Result<EntryOpened>.Failure(
-                    "openEntry.reasonRequired",
-                    "A reason is required — it is the recorded entitlement ruling, not an audit breadcrumb.");
-            }
+            return Result<EntryOpened>.Failure(makeUp.Code!, makeUp.Message!);
         }
 
         return Result<EntryOpened>.Success(new EntryOpened(
@@ -2419,7 +2076,7 @@ public sealed record Competition
 
         // Annulled refuses; Complete/Drawn/InProgress all allow — the
         // protest-driven reflight after a round is read out is the ordinary
-        // late case (planner's call, reflight-groups.md).
+        // late case.
         if (taskRound.State is TaskRoundState.Annulled)
         {
             return Result<ReflightGroupAppended>.Failure(
@@ -2434,76 +2091,16 @@ public sealed record Competition
                 "A reason is required — it is the recorded entitlement ruling, not an audit breadcrumb.");
         }
 
-        // TaskRound.TaskRef is the task's Code — the one stable handle (see
-        // OpenEntry's own note). The class-level default, overridden per-task
-        // where the task declares one.
-        var rule = ResolveReflightRule(taskRound.TaskRef);
-
-        if (rule.MinNewGroupSize is null)
+        var minNewGroupSize = ResolveReflightMinGroupSize(taskRound.TaskRef, phaseOrdinal, roundOrdinal);
+        if (minNewGroupSize.IsFailure)
         {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.newGroupNeverFormed",
-                "This class never forms new reflight groups; the re-flyer rejoins the running order (F26).");
+            return Result<ReflightGroupAppended>.Failure(minNewGroupSize.Code!, minNewGroupSize.Message!);
         }
 
-        // Belt and braces: a hypothetical class declaring both a non-null min
-        // and a NotPermitted selection. The seed corpus's null-min classes
-        // (F3F.1.5, NZ N/P) ordinarily refuse above already.
-        if (rule.EntitledScores is ReflightSelection.NotPermitted
-            || rule.OthersScore is ReflightSelection.NotPermitted)
+        var membersValid = ValidateReflightMembers(members, minNewGroupSize.Value);
+        if (membersValid.IsFailure)
         {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.notPermitted",
-                "This class permits no re-flight at all.");
-        }
-
-        var bindings = ScoringService.FlattenParameterBindings(ParameterBindings, phaseOrdinal, roundOrdinal);
-
-        decimal resolvedMin;
-        try
-        {
-            resolvedMin = ParameterResolver.Resolve(rule.MinNewGroupSize, bindings, AdoptedRules.Definition.Parameters);
-        }
-        catch (UnresolvedParameterException ex)
-        {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.parameterUnbound", ex.Message);
-        }
-
-        if (members.IsEmpty)
-        {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.membersEmpty",
-                "A reflight group must name at least one member.");
-        }
-
-        if (members.Any(m => !Competitors.Any(c => c.Id == m)))
-        {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.memberNotRegistered",
-                "A reflight group member is not a registered competitor in this competition.");
-        }
-
-        if (members.Any(m => Competitors.First(c => c.Id == m).WithdrawnAt is not null))
-        {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.memberWithdrawn",
-                "A reflight group member has withdrawn.");
-        }
-
-        if (members.Distinct().Count() != members.Length)
-        {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.memberDuplicated",
-                "A reflight group names the same competitor more than once.");
-        }
-
-        var minNewGroupSize = (int)resolvedMin;
-        if (members.Length < minNewGroupSize)
-        {
-            return Result<ReflightGroupAppended>.Failure(
-                "appendReflightGroup.groupTooSmall",
-                string.Create(CultureInfo.InvariantCulture, $"A reflight group needs at least {minNewGroupSize} members; got {members.Length}."));
+            return Result<ReflightGroupAppended>.Failure(membersValid.Code!, membersValid.Message!);
         }
 
         var group = new Group
@@ -2746,7 +2343,7 @@ public sealed record Competition
                 .Where(f => f.Scope == FinalisationScope.Competition)
                 .MaxBy(f => f.At);
 
-            // Allow re-finalisation only if there are new tie-break outcomes
+            // Re-finalisation is allowed only when new tie-break outcomes were
             // recorded after the last finalisation.
             var hasNewTieBreakOutcomes = lastFinalisation is not null && TieBreakOutcomes.Any(tbo => tbo.At > lastFinalisation.At);
 
@@ -2757,70 +2354,19 @@ public sealed record Competition
             }
         }
 
-        // No round context: MinRounds is a phase-level datum, exactly as
-        // DrawPhase resolves MinPerGroup with no round context.
-        var bindings = ScoringService.FlattenParameterBindings(ParameterBindings);
-
-        // The plan (WI-3) predicted this needed no Phases.IsEmpty check —
-        // "an undrawn competition has zero complete rounds and fails
-        // notEnoughRounds". That reasoning was wrong and the tests caught it:
-        // the gate below is a loop over Phases, so with no phases the body
-        // never runs and the class's MinRounds is never consulted. Same defect
-        // code, because it is the same fact about the same competition: it has
-        // flown nothing.
+        // An undrawn competition has flown nothing: the validity loop below never
+        // runs with no phases, so MinRounds would go unconsulted. Same defect
+        // code as the loop's, because it is the same fact — it has flown nothing.
         if (Phases.IsEmpty)
         {
             return Result<Finalised>.Failure(
                 "finalise.notEnoughRounds", "No phase has been drawn, so no round has been flown to a result.");
         }
 
-        foreach (var phase in Phases)
+        var valid = ValidatePhaseValidity();
+        if (valid.IsFailure)
         {
-            // Positional index, matching ScoringService — Phase.Ordinal is the
-            // 0-based position PhaseDrawn assigned it, NOT a lookup by
-            // PhaseDefinition.Ordinal, which is the rulebook's own (often
-            // 1-based) numbering and an unrelated scheme. See DrawPhase's
-            // fuller note on the same distinction.
-            var validity = AdoptedRules.Definition.Phases[phase.Ordinal].Validity;
-
-            decimal minRounds;
-            try
-            {
-                minRounds = ParameterResolver.Resolve(validity.MinRounds, bindings, AdoptedRules.Definition.Parameters);
-            }
-            catch (UnresolvedParameterException ex)
-            {
-                return Result<Finalised>.Failure("finalise.parameterUnbound", string.Create(CultureInfo.InvariantCulture, $"Phase {phase.Ordinal}: {ex.Message}"));
-            }
-
-            // IsFullyFlown, not IsCompleteOrAnnulled: an annulled round
-            // resolved the competition's progress but produced no result, so
-            // it cannot make a contest valid. WI-0 gave the two questions two
-            // names so this gate cannot pick up the wrong one.
-            var flownRounds = phase.Rounds.Where(r => r.IsFullyFlown).ToImmutableArray();
-
-            if (flownRounds.Length < minRounds)
-            {
-                return Result<Finalised>.Failure(
-                    "finalise.notEnoughRounds",
-                    string.Create(CultureInfo.InvariantCulture, $"Phase {phase.Ordinal}: {flownRounds.Length} round(s) flown to a result, but the class requires {minRounds}."));
-            }
-
-            if (validity.MinTasks is { } minTasks)
-            {
-                var distinctTasks = flownRounds
-                    .SelectMany(r => r.TaskRounds)
-                    .Select(tr => tr.TaskRef)
-                    .Distinct()
-                    .Count();
-
-                if (distinctTasks < minTasks)
-                {
-                    return Result<Finalised>.Failure(
-                        "finalise.notEnoughTasks",
-                        string.Create(CultureInfo.InvariantCulture, $"Phase {phase.Ordinal}: {distinctTasks} distinct task(s) flown to a result, but the class requires {minTasks}."));
-                }
-            }
+            return Result<Finalised>.Failure(valid.Code!, valid.Message!);
         }
 
         var finalisation = new Finalisation
