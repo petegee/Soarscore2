@@ -1,5 +1,7 @@
 # Story — A dummy flight completes a regular group
 
+**Started:** 2026-11-25
+
 **Raised:** 2026-11-24 (owner: pilots routinely fly as "dummies" so a lone pilot has
 someone to normalise against, especially in NZ, and the system has to deal with it;
 found while reviewing NZ master comp 118, `kanban/blocked/f3b-ni-round-2-2023-parallel-run.md`)
