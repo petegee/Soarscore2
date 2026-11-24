@@ -182,7 +182,7 @@ public enum ReflightRole { Original, Entitled, Filler }
 /// (same precedent as <see cref="GroupRef"/>) because Entry only ever holds the
 /// id; any mutation of a Competitor still goes through the Competition root.
 /// </summary>
-public sealed record Entry
+public sealed partial record Entry
 {
     public required EntryId Id { get; init; }
 
@@ -578,57 +578,18 @@ public sealed record Entry
                 "amendMeasurement.byRequired", "By is required — a self-declared corrector's name, not an authorisation claim.");
         }
 
-        // instrument is the measurement's instrument AFTER this amendment —
-        // the handler restates the current one when the command does not name
-        // a change, so retaining, switching and clearing to none are distinct
-        // facts here, never a default. A reading follows capture's rule:
-        // exact membership in the named scale, no precision inherited.
+        // instrument is the measurement's instrument AFTER this amendment — the
+        // handler restates the current one when the command does not name a
+        // change, so retaining, switching and clearing to none are distinct
+        // facts here, never a default.
         if (instrument is not null)
         {
-            if (ResolveInstrument(instrument, metric, declaredInstruments, "amendMeasurement") is { } defect)
-            {
-                return Result<MeasurementAmended>.Failure(defect.Code, defect.Message);
-            }
-
-            var scale = declaredInstruments.First(d => d.Instrument == instrument).Scale;
-            if (newValue.Number is not { } reading || !scale.ContainsReading(reading))
-            {
-                return Result<MeasurementAmended>.Failure(
-                    "amendMeasurement.readingNotOnScale",
-                    $"'{newValue.Number?.ToString(CultureInfo.InvariantCulture) ?? "no reading"}' is not a mark on instrument '{instrument}' — " +
-                    "a reading is an exact member of the named tape's reading set.");
-            }
-
-            var readAmendment = new Amendment
-            {
-                NewValue = newValue,
-                Instrument = instrument,
-                Reason = reason,
-                By = by,
-                At = at,
-            };
-
-            return Result<MeasurementAmended>.Success(new MeasurementAmended(flightSequence, metric, readAmendment));
+            return AmendWithInstrument(
+                flightSequence, metric, newValue, reason, by, at, instrument, declaredInstruments);
         }
 
-        // Round the corrected value per the metric's declared precision,
-        // identical to CaptureMeasurement's stored-value rule (finding 5): the
-        // stored value IS the raw observation, so a correction carries no
-        // precision a capture cannot.
-        var correctedValue = metricDefinition.Precision is { } precision && newValue.Number is { } number
-            ? newValue with { Number = RoundingSupport.ApplyRounding(number, precision) }
-            : newValue;
-
-        var amendment = new Amendment
-        {
-            NewValue = correctedValue,
-            Instrument = null,
-            Reason = reason,
-            By = by,
-            At = at,
-        };
-
-        return Result<MeasurementAmended>.Success(new MeasurementAmended(flightSequence, metric, amendment));
+        return AmendWithoutInstrument(
+            flightSequence, metric, newValue, reason, by, at, metricDefinition);
     }
 
     /// <summary>

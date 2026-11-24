@@ -24,6 +24,9 @@
     "src/Soarscore.Api/Auth/RequestCaller.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Api/Commands/Commands.Routes.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Api/Commands/Commands.cs": {
       "duplicates": 0
     },
@@ -70,6 +73,9 @@
       "duplicates": 0
     },
     "src/Soarscore.Application/Auth/Policies/AuthenticatedPolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.Auth.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.cs": {
@@ -191,6 +197,9 @@
     },
     "src/Soarscore.Application/Commands/Entries/CaptureMeasurement.cs": {
       "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Entries/OpenEntry.Guard.cs": {
+      "duplicates": 0
     },
     "src/Soarscore.Application/Commands/Entries/OpenEntry.cs": {
       "duplicates": 0
@@ -321,6 +330,9 @@
     "src/Soarscore.Application/Queries/Competitions/GetCompetitionRoster.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Application/Queries/Competitions/GetDrawMatrix.Matrix.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Application/Queries/Competitions/GetDrawMatrix.cs": {
       "duplicates": 0
     },
@@ -399,10 +411,16 @@
     "src/Soarscore.Application/Queries/Scoring/ScoreCompetition.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.Groups.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreTeamStandings.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.Loader.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.cs": {
@@ -432,6 +450,15 @@
     "src/Soarscore.Domain/Competitions/CapturePolicy.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Competitions/Competition.Draw.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/Competition.Entries.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/Competition.Lifecycle.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
       "duplicates": 0
     },
@@ -442,6 +469,9 @@
       "duplicates": 0
     },
     "src/Soarscore.Domain/Competitions/Teams.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Entries/Entry.Amend.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/Entries/Entry.cs": {
@@ -504,6 +534,9 @@
     "src/Soarscore.Domain/Scoring/MeasurementDigest.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Scoring/NormalisationEngine.Steps.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Scoring/NormalisationEngine.cs": {
       "duplicates": 0
     },
@@ -517,6 +550,9 @@
       "duplicates": 0
     },
     "src/Soarscore.Domain/Scoring/PredicateEvaluator.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/RankingEngine.Placings.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/Scoring/RankingEngine.cs": {
@@ -534,7 +570,13 @@
     "src/Soarscore.Domain/Scoring/ScoringResultTypes.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Scoring/ScoringService.Walk.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Scoring/ScoringService.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/TeamClassification.Helpers.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/Scoring/TeamClassification.cs": {
