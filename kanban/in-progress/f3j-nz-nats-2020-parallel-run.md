@@ -1,5 +1,13 @@
 # Story stub - 2020 NZ NATS F3J (NZ master comp 48) parity and parallel run
 
+**Started:** 2026-11-24
+
+**Correction 2026-11-24 (plan audit, owner-approved):** adding the tape is a small `src/`
+edit (the tape count), so the acceptance criterion and WI-1 now list the places; the
+predicted ledger is 0 cells (Decision 4 makes any band/award difference a stop); invariant 8
+cites FAI rules as `rule f3j.md F3J.10.5`; WI-1 builds the tape from the existing tape's
+cut-offs.
+
 **Raised:** 2026-11-23 (owner: add this F3J competition from the NZ master to the
 parallel-run set)
 
@@ -87,7 +95,7 @@ declared tape. Serves the Organiser and Pilot (`docs/users.md`).
 ## Decisions
 
 **Track:** standard - fixture data, registry, ledger and (Decision 4) one SeedData tape;
-no change to `src/` behaviour. A real scoring defect or model gap found in triage stops
+no change to `src/` behaviour (the only `src/` edits are the tape count and one stale comment, WI-1). A real scoring defect or model gap found in triage stops
 the story: the fix is a new **full** story or a backlog stub (house rule 6).
 
 1. **Scored window is R1-R8.** `excludedRounds` = [9, 10]; the drop must fall on a real
@@ -141,7 +149,7 @@ the story: the fix is a new **full** story or a backlog stub (house rule 6).
   8. **Ledger is complete and minimal** (strict mode, no stale entry): every entry names a
      cell that really differs; the parallel run compares placings, not totals; each states
      GS's effective value and the seed's rule ref in the closed citation form
-     (`rule NZ.4.12`, `rule F3J.10.5`); `ledgerSize` counts entries and each is single-grain.
+     (`rule NZ.4.12`, `rule f3j.md F3J.10.5`); `ledgerSize` counts entries and each is single-grain.
   9. **Tape unit tests.** The new tape's marks are ascending by distance, every metre mark
      composes with `50-f3j`'s landing boundaries, and the catalogue test counts include it.
   10. **Registry coherence.** `corpus.py regen --check`, `validate.py --registry
@@ -150,18 +158,29 @@ the story: the fix is a new **full** story or a backlog stub (house rule 6).
      `why` counts equal the ledger and generated tables exactly, and no unchecked "first
      fixture" claim is made.
 - **Predicted ledger shape (PREDICTION, to be measured at run time).** Raw and normalised:
-  none or a few cells where the tape band and scheme 4 differ; ranking: none expected. Zero
-  difference is acceptable, since the pair is a near-twin; a witness it is not.
+  0 cells expected (every landing award and flight time agrees row for row, both sides
+  truncate to 0.1; a metre reading whose scheme-4 award differs from its rulebook band is a
+  stop, Decision 4); ranking: only tie-handling differences, if any. Zero difference is
+  acceptable, since the pair is a near-twin; a witness it is not.
 - **Scenarios** (registry cases run by `GliderscoreReplayTests.Replay_matches_GliderScore`;
   no new feature files), each on both stores: parity, and parallel-run against `50-f3j`.
   Unchanged: every other fixture's replay case.
 
 ## Work items
 
-- **WI-1 - tape.** Add the hybrid tape definition and catalogue entry in
+- **WI-1 - tape.** Build the new tape from `SeedTapeNzF3JSide`'s distance cut-offs and change
+  only the reading labels (one scale, one transcription; do not retype the 23 cut-offs). Add the hybrid tape definition and catalogue entry in
   `tools/Soarscore.SeedData` (new file beside `SeedTapeNzF3JSide.cs`, comments self-contained
-  and citing `NZ.4.12`), with a header comment listing the seeds it composes with, and extend
-  the tape catalogue tests. Show the mark table to the owner before building on it. If the
+  and citing `NZ.4.12`), with a header comment listing the seeds it composes with, and update every
+  place that counts the tapes: `src/Soarscore.Application/Tapes/TapeView.cs`
+  (`ExpectedTapeCount` 4 to 5), the "all four files" comment in `TapeIntegrity.cs`,
+  `TapeCorpus.cs` (count and header list), `tests/Soarscore.Domain.Tests/TapeLandingScaleProofTests.cs`,
+  `tests/Soarscore.Application.Tests/Tapes/TapeCatalogueTests.cs`,
+  `tests/Soarscore.Acceptance.Tests/Tapes/TapeCatalogueHostTests.cs`, the scenario "A fresh
+  deployment lists the four pinned tapes" in `ServingTheTapeCatalogue.feature` and its step text
+  in `ServingTheTapeCatalogueSteps.cs`, the "four landing tapes" comment in `Dockerfile`, and the
+  emitted tape JSON under `tools/Soarscore.SeedData/json/tapes/` (committed, CI's drift check).
+  The tape ships in the served catalogue (`GET /tapes`), so Organisers can declare it. Show the mark table to the owner before building on it. If the
   tape builder cannot express non-monotone readings or the metre marks, stop and report; do not
   reshape the harness.
 - **WI-2 - slice.** Extract the NZ master to scratch and commit only comp 48's rows as
@@ -199,7 +218,7 @@ the story: the fix is a new **full** story or a backlog stub (house rule 6).
 - [ ] Every `Category=gliderscore` test passes unchanged on both stores.
 - [ ] `parallel-run-mapping.md` and `index.md` show the fixture (regenerated); `corpus.py regen
   --check`, `validate.py --registry ...` and the extract unit tests pass.
-- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `src/` or `docs/` changes.
+- [ ] `gliderscore/NZContests.mdb` is untracked; nothing under `docs/` changes and `src/` changes only the tape count (`TapeView.cs` `ExpectedTapeCount` 4 to 5) and its stale comment.
 
 ## Cross-reference (house rule 2)
 
