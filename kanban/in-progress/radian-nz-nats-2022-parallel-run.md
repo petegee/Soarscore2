@@ -22,6 +22,20 @@ zero-time slot). The stub also did not say that the seed 85-nz-p-radian declares
 infraction for the penalty row (Premises (c)) or that the replay has no binding for
 the seed's `roundDuration` (Premises (h)); Decisions 5 and 6 resolve both.
 
+**Correction 2026-11-24 (plan audit, owner-approved):** (1) the replay's fallback to a
+discretionary penalty is **implicit** (owner chose it over an opt-in registry key); it
+replaces the loud undeclared-infraction throw for every seed, so
+`ReplayVerdictTests.cs` (the test pinning that throw) is updated and
+`kanban/blocked/gs_13_jerilderie-2010-tape-witness.md` carries a note that its 100-point
+row would now replay as a discretionary deduction; (2) the predicted ledger is two
+entries covering two cells (raw and normalised, pilot 95 R1), `ledgerSize` 2 on the
+parallel run and 0 on parity; (3) the registry's `uncoveredReason` for
+`85-nz-p-radian.json` goes and the G4 line of `extract/templates/parallel-run-mapping.md`
+is amended; (4) NZ citation: the CD may zero the round (`NZ.4.17(c)`, `(f)`) or
+disqualify (`NZ.4.17(g)`), NZ states no points deduction; (5) counts: 17 distinct landed
+readings, 18 class definitions, 32 replay cases, a "5-m step" is 5 tape marks; (6)
+Decision 3 declares the parity penalty and timing.
+
 ## What
 
 Curate NZ master comp 89, "2022 Nats ALES Radian GL06" (GS class `DurALES`,
@@ -64,12 +78,12 @@ he would be 12th. Serves the Organiser and Pilot (`docs/users.md`).
   club-versus-rulebook difference at the landing grain, plus the penalty), not a
   near-twin. Class N seed `83-nz-n-ales123.json` has the same shape; it is unwitnessed too and is not touched here.
 - **(b) Landing scheme 10 "ALES Radian Landing"** (`LndgNames`/`LndgPoints`, 23
-  rows): readings 30-70 award 25, readings 75-100 award 50 (a 5-m step grid for
+  rows): readings 30-70 award 25, readings 75-100 award 50 (a step of 5 tape marks for
   30-90, then 91-100 by 1). The seed's lookup is `rule NZ.7.7(e)(v)`: inside 7 m 50,
   inside 15 m 25, outside 0, keyed on metres. `tape-nz-f3j-side` composes with
   `85-nz-p-radian` (its boundaries {7, 15} refine the seed's; the header of
   `SeedTapeNzF3JSide.cs` lists it), so G5 passes by tape declaration, as for
-  `ales-nz-nats-2020`. Readings in the data: 35 landed rows over 18 distinct
+  `ales-nz-nats-2020`. Readings in the data: 35 landed rows over 17 distinct
   readings (30, 35, 40, 45, 50, 55, 60, 70, 75, 80, 85, 90, 93, 95, 97, 98, 99; 0
   on 21 flown rows, including pilot 110's zero-time R3 row). **One reading
   differs:** mark 70 is the tape band (6, 7] m, which the seed awards 50 (inside
@@ -87,9 +101,9 @@ he would be 12th. Serves the Organiser and Pilot (`docs/users.md`).
   class N and the general ALES rules state none either), so `ReplayDriver.cs`
   (~:1011) throws `NotSupportedException` before any seed run: **G4 would fail**.
   The NZ rules give the Contest Director discretion to zero a round or disqualify
-  (`NZ.4.17(c)` and `(f)`, unsportsmanlike conduct; `docs/rules/nz/00-nz-general-rules.md`)
+  (`NZ.4.17(c)` and `(f)` zero the round, `NZ.4.17(g)` disqualifies for unsportsmanlike conduct; `docs/rules/nz/00-nz-general-rules.md`)
   but state no points deduction; the model's general discretionary penalty
-  (`Competition.RecordDiscretionaryPenalty`, authority FAI `C.19.1`, which the NZ
+  (`Competition.RecordDiscretionaryPenalty`, authority FAI `C.19.1`, cited only as `rule 00-general-rules.md C.19.1`, which the NZ
   rulebook does not inherit) does not need a declared infraction. Verified in the tree:
   the command takes a competitor, an optional task-round, an effect
   (`PenaltyEffectSpec(DeductPoints, 50)`), a reason and `by`; with no task-round the
@@ -136,7 +150,7 @@ he would be 12th. Serves the Organiser and Pilot (`docs/users.md`).
   parameter 'roundDuration' ... a mapping gap"). The data holds no round duration (`Dur` has none),
   so the value is a choice. `ScoringCorpusPropertyTests.cs` already uses 420 for
   this seed in a domain test, where the working time does not matter.
-- **(i) Untried paths.** No fixture's `class-definition.json` omits `normalise` (all 19
+- **(i) Untried paths.** No fixture's `class-definition.json` omits `normalise` (all 18
   carry it) and no seed run so far used a class without a `group`/`normalise`
   (80-nz-m-ales200, 60-f5l and the rest all normalise). The comparator's normalised grain
   is expected to read the cell as raw when the class does not normalise
@@ -161,7 +175,9 @@ found in triage stops the story: the fix is a new **full** story or a backlog st
    mirrors GS option 0: one task `D`, no `group`, no `normalise`, flight time
    piecewise (+1/s to 420 s, then -1/s), the landing lookup keyed by tape reading
    (scheme 10) inside `score`, `validity.minRounds` 1 like the siblings, no drops,
-   and the harness's `competitionPenalty` penalty declared. Parity drop tie-breaks
+   and the harness's `competitionPenalty` penalty declared (`DeductPoints` 50, `PerOccurrence`). Parity's
+   round timing is `UntilAllFlightsComplete`, not the seed's `workingTime: {param:
+   roundDuration}`. Parity drop tie-breaks
    do not arise (no drop). Pilot 108's total 815 and place 15 must reproduce.
 4. **Landing on the declared tape.** The parallel run declares `tape-nz-f3j-side`
    for `landingDistance`, readings verbatim: `replay.parallelRun.landingInstrument`
@@ -172,17 +188,19 @@ found in triage stops the story: the fix is a new **full** story or a backlog st
    row (R2, 50) through the existing `RecordDiscretionaryPenalty` command: effect
    `DeductPoints` 50, competition-scoped (no task-round), reason "recorded in
    GliderScore; reason not stored", instead of throwing when the seed declares no
-   matching infraction. The model deducts it from the final total after the drop, so
+   matching infraction (owner chose the implicit fallback over a per-pair opt-in: any seed
+   that declares no matching infraction takes this route). The model deducts it from the final total after the drop, so
    the seed run gives pilot 108 815 and 15th, behind 79 (844), 111 (842) and 94 (832),
    as GS does. The existing infraction-map path stays for classes that declare the
    infraction (`f3b-international`, `f3k-sample-comp`, the F3K and F5J pairs). **Parity
    keeps its own declared `competitionPenalty` infraction** (the sibling mechanism,
    already exact against GS's total-level deduction, no new concept); the discretionary
-   route is used only under a seed class that declares no matching infraction.
+   route is taken whenever a seed class declares no matching infraction. This changes the
+   harness's loud refusal for every pair, so the jerilderie-2010 story carries a note.
    **Caveat to carry into provenance, the ledger and the pairing text:** the authority
    for a discretionary penalty is the FAI general conduct rule `C.19.1`, which the NZ
    rulebook does not inherit; the NZ rules let the CD zero a round or disqualify
-   (`NZ.4.17(c)`, `(f)`) but state **no** points deduction. The seed side therefore
+   (`NZ.4.17(c)`, `(f)`, `(g)`) but state **no** points deduction. The seed side therefore
    applies the model's general discretionary-penalty mechanism to reproduce what the
    club did; it is not an NZ rule and is never cited as one.
 6. **Owner decision 2026-11-24: bind `roundDuration` to 3600 s.** The seed's no-default
@@ -209,10 +227,10 @@ found in triage stops the story: the fix is a new **full** story or a backlog st
      15th (behind 79, 111, 94; unpenalised 12th). In parity (declared
      `competitionPenalty`) and in the seed run (discretionary `DeductPoints` 50, no
      task-round) pilot 108's total is 815 and no cell changes.
-  3b. **The discretionary route is only for an undeclared infraction.** Under a seed
+  3b. **The discretionary route replaces the throw for an undeclared infraction.** Under a seed
      that declares the mapped infraction (`f3b-international`, `f3k-sample-comp` and
      the other penalty pairs) the replay records it through the infraction path
-     unchanged; only a seed with no matching infraction takes the discretionary one.
+     unchanged; a seed with no matching infraction takes the discretionary one, and the test that pinned the old throw (`ReplayVerdictTests.cs`) now pins the fallback.
   4. **Parity is exact.** Replayed against its own class definition every raw,
      normalised and ranking cell equals GS (ledger size 0); no drop fires; the five
      never-flown pilots (85, 134, 147, 149, 150) share the last place with total 0.
@@ -239,8 +257,10 @@ found in triage stops the story: the fix is a new **full** story or a backlog st
   time).** Raw: 1 cell (R1 pilot 95: seed 260 vs GS 235, tape mark 70). Normalised:
   1 cell (the same value, no normalisation). Ranking: none; pilot 108's 815 and 15th
   match GS, pilot 95's total (946 against 921) stays 9th. No drop entry (none fires).
-  The five never-flown pilots share last place on both sides (no entry). So one entry
-  covering 2 cells. If the discretionary route does not reproduce 815 and 15th, that is
+  The five never-flown pilots share last place on both sides (no entry). So **two entries
+  covering 2 cells** (one raw, one normalised; a ledger entry is single-grain and
+  `ledgerSize` counts entries): parallel-run `ledgerSize: 2`, `expect: {raw: split,
+  normalised: split, ranking: exact}`; parity `ledgerSize: 0`. If the discretionary route does not reproduce 815 and 15th, that is
   a finding, not a ledger entry.
 - **Scenarios** (registry cases run by `GliderscoreReplayTests.Replay_matches_GliderScore`;
   no new feature files), each on both stores (`SOARSCORE_TEST_STORE`):
@@ -261,9 +281,9 @@ found in triage stops the story: the fix is a new **full** story or a backlog st
   throwing at the undeclared-infraction check (~:1011); keep the existing
   infraction-map path whenever the seed declares the mapped infraction. Update the
   nearby doc comments so they match. Nothing under `src/` or `tools/`. Done when
-  **every** `gliderscore` replay case (80 today, plus the two new ones) passes unchanged
-  on sqlite and postgres with the strict ledger, `f3b-international` and
-  `f3k-sample-comp` in particular.
+  **every** `Category=gliderscore` test (the 32 `Replay_matches_GliderScore` cases today, plus the two new
+  ones) passes on sqlite and postgres with the strict ledger, `f3b-international` and
+  `f3k-sample-comp` in particular; `ReplayVerdictTests` is updated for the removed throw.
 - **WI-2 - slice.** Extract the NZ master to scratch and commit only comp 89's rows
   as `tests/GliderscoreFixtures/ales-radian-nz-nats-2022/extract/`, cut as the sibling NZ
   slices were (`Comps`, `CompPilots`, `Scores`, `DBParams`, `comps-field-provenance`,
@@ -291,7 +311,10 @@ found in triage stops the story: the fix is a new **full** story or a backlog st
   `parallel-run/85-nz-p-radian.json` with the `roundDuration` binding disclosed and the
   discretionary-penalty route and its `C.19.1` caveat stated in the provenance and the
   ledger wording; triage every difference (Decision 7); record counts by grain and
-  cause; `seedPairing` `witness`/`done` with its `why` and `ledger` citation.
+  cause; `seedPairing` `witness`/`done` with its `why` and `ledger` citation; delete the
+  `uncoveredReason` for `85-nz-p-radian.json` in the registry's seeds; amend the G4 line
+  of `extract/templates/parallel-run-mapping.md` (a penalty row whose infraction the seed
+  does not declare replays as a discretionary penalty) before regenerating.
 - **WI-7 - regen and gate.** `corpus.py regen`, `validate.py`, the extract unit
   tests, then the full gate on both stores: build, tests, `dotnet format
   --verify-no-changes`, `build/check-inspections.sh`, strict ledger mode,

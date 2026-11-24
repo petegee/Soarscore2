@@ -180,3 +180,15 @@ since the seed's infraction catalogue has no generic entry); or
 (c) permanently leave the pair unrunnable and close this stub as
 will-not-replay? Matching the amount (100) to `towlineNotClearedWithin30s`
 is not evidence and is explicitly declined.
+
+**Note 2026-11-24 (from `radian-nz-nats-2022-parallel-run`):** the harness no
+longer refuses a penalty row whose infraction the seed does not declare. It now
+records the row as a discretionary `DeductPoints` penalty (competition-scoped, the
+row's points, reason "recorded in GliderScore; reason not stored"). So the 100-point
+row would now replay without a named offence, under the model's existing
+discretionary-penalty command, with no new concept; this is option (b) above, and
+it happens by default, not by the owner's choice. Two things follow: the "do not
+weaken the harness refusal" line above no longer holds as written, and the
+disposition is still the owner's: if (a) or (c) is wanted, the harness must be made
+to refuse again for this pair before any replay. Decide (a), (b) or (c) before the
+pair's parallel run is enabled.
