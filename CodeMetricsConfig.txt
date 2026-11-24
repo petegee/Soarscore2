@@ -1,0 +1,7 @@
+# Caps for the CA complexity rules. They sit above the analyser defaults where existing
+# code needs it; lower each toward its default as its offenders are fixed. CA1505 is a
+# floor: a maintainability index below it fires.
+CA1502: 49
+CA1505: 17
+CA1506(Type): 149
+CA1506(Method): 91

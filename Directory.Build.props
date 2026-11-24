@@ -13,6 +13,13 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
   
+  <!-- Thresholds for the complexity rules: Sonar reads SonarLint.xml, the CA15xx
+       rules read CodeMetricsConfig.txt; neither takes a number from .editorconfig. -->
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
+  </ItemGroup>
+
   <PropertyGroup>
     <SoarscoreTargetFramework>net10.0</SoarscoreTargetFramework>
   </PropertyGroup>

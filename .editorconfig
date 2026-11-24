@@ -379,9 +379,9 @@ dotnet_diagnostic.MA0023.severity = none
 # ===========================================================================
 [*.cs]
 
-# MA0051  Method too long (src/ only; limit configured above). 19 methods are over
-#   100 lines. Tracked in kanban/tech-debt.md; each split is a refactor, so the rule
-#   stays `suggestion` (build not blocked) until the last is done, then `warning`.
+# MA0051  Method too long (src/ only; limit configured above). Each split is a
+#   refactor, so the rule stays `suggestion` (build not blocked) until the last
+#   over-limit method is split, then `warning`.
 dotnet_diagnostic.MA0051.severity = suggestion
 
 # Tests: MA0051 is declined (decided 2026-10-21). Last section so it wins over
@@ -436,3 +436,29 @@ dotnet_diagnostic.MA0076.severity = warning
 # (Decided 2026-10-22.)
 [tests/Soarscore.Acceptance.Tests/Support/Gliderscore/CorpusReplayRegistry.cs]
 resharper_member_hides_static_from_outer_class_highlighting = none
+
+# Complexity caps (decided 2026-11-24). The numbers live in SonarLint.xml (S3776
+# cognitive complexity, S1067 expression complexity, S134 nesting, S107
+# parameters, S104 file length) and CodeMetricsConfig.txt (CA1502 cyclomatic
+# complexity, CA1505 maintainability index floor, CA1506 class coupling). Caps sit
+# above the analyser defaults where existing code needs it; lower each toward its
+# default as its offenders are fixed. Tests are exempt.
+[*.cs]
+dotnet_diagnostic.S3776.severity = warning
+dotnet_diagnostic.S1067.severity = warning
+dotnet_diagnostic.S134.severity = warning
+dotnet_diagnostic.S107.severity = warning
+dotnet_diagnostic.S104.severity = warning
+dotnet_diagnostic.CA1502.severity = warning
+dotnet_diagnostic.CA1505.severity = warning
+dotnet_diagnostic.CA1506.severity = warning
+
+[tests/**.cs]
+dotnet_diagnostic.S3776.severity = none
+dotnet_diagnostic.S1067.severity = none
+dotnet_diagnostic.S134.severity = none
+dotnet_diagnostic.S107.severity = none
+dotnet_diagnostic.S104.severity = none
+dotnet_diagnostic.CA1502.severity = none
+dotnet_diagnostic.CA1505.severity = none
+dotnet_diagnostic.CA1506.severity = none

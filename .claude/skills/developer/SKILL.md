@@ -69,7 +69,8 @@ the code.
 ## Before you say "done" — the fast loop
 
 You run the fast loop; the slow checks (PostgreSQL storage tests, BDD on
-PostgreSQL, `build/check-inspections.sh`) run **once**, in `/finish-story`'s full
+PostgreSQL, `build/check-inspections.sh`, `build/check-complexity.sh`,
+`build/check-duplication.sh`) run **once**, in `/finish-story`'s full
 gate, so do not run them here unless the brief asks.
 
 1. `dotnet build Soarscore.sln` — warnings are errors in practice.

@@ -1,0 +1,709 @@
+{
+  "files": {
+    "build/AssemblyAttributes.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Auth/AuthSettings.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Auth/BearerSecurityScheme.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Auth/HttpCurrentUser.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Auth/MockAuthOptions.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Auth/MockPersonaSeederHost.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Auth/MockTokens.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Auth/RequestCaller.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Commands/Commands.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Composition.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Api/Program.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Queries/Queries.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Routing/EndpointRouteBuilderExtensions.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Seeding/ClassCorpusSeederHost.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Api/Seeding/TapeCatalogueHost.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/Actor.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/ActorJson.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/AuthBootstrap.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/AuthorizationPipeline.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/CallerAccessToken.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/CommandPolicyTable.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Auth/CommandScopes.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/CurrentUser.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/Policies/AuthenticatedPolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/Policies/ContactDetailsPolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/Policies/OrganiserPolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/Policies/SelfOrOrganiserPolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Auth/UserInfo.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionHashing.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionIngestion.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/CompetitionClasses/PublishClassDefinition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/Competitions/AcceptDraw.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Competitions/AddProtectionGroupMember.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/AssignGroupSpots.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/Competitions/AssignScoringTeamMembership.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Competitions/BindParameter.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Competitions/ClearScoringTeamMembership.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Competitions/ConfigureBackToBackPolicy.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/ConfigureCapturePolicy.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Competitions/ConfigureTeamClassification.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Competitions/CorrectInstrumentDeclaration.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/CreateCompetition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/Competitions/DeclareInstruments.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/DefineProtectionGroup.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/Competitions/DefineScoringTeam.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/Competitions/DrawPhase.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Competitions/FinaliseCompetition.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/PrescribeDraw.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Competitions/ProtectScoringTeam.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/Competitions/RecordCompetitionPenalty.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Competitions/RecordDiscretionaryPenalty.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Competitions/RecordTieBreakOutcome.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/ReflightGroups.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/Competitions/ReflightRulings.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/RegisterCompetitor.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/Competitions/RejectDraw.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Competitions/RemoveProtectionGroupMember.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Competitions/TaskRoundLifecycle.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/Competitions/WithdrawCompetitor.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/Entries/AmendMeasurement.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/Entries/AnnulEntry.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Entries/CaptureMeasurement.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Entries/OpenEntry.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/Entries/OpenFlight.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/Entries/RecordEntryPenalty.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/Entries/TaskResolver.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/People/BindIdentity.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/People/ChangePersonClubAffiliation.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/People/ChangePersonContactDetails.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/People/GrantRole.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/People/LinkSignIn.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/People/RegisterPerson.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/People/RenamePerson.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Commands/People/RevokeRole.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/PilotGroups/AddPilotGroupMember.cs": {
+      "duplicates": 3
+    },
+    "src/Soarscore.Application/Commands/PilotGroups/CreatePilotGroup.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Commands/PilotGroups/DeletePilotGroup.cs": {
+      "duplicates": 2
+    },
+    "src/Soarscore.Application/Commands/PilotGroups/RemovePilotGroupMember.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Commands/PilotGroups/RenamePilotGroup.cs": {
+      "duplicates": 4
+    },
+    "src/Soarscore.Application/Common/CompetitionClasses/ClassDefinitionStreamId.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Common/Competitions/CompetitionLoader.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Common/Entries/EntryLoader.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Common/People/PersonLoader.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Common/PilotGroups/PilotGroupLoader.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Dispatcher.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/EventJson.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/IClock.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/IEventStore.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/CompetitionClasses/ClassDefinitionLoader.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/CompetitionClasses/ClassDefinitionProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/CompetitionClasses/FindClassDefinitions.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/CompetitionClasses/GetClassDefinition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/CompetitionClasses/GetClassDefinitionEventLog.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/CompetitionClasses/IClassLibraryQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/CompetitionCompetitorProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/CompetitionCompetitorRow.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/CompetitionProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/CompetitionSummary.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/CompetitorLookup.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/EventLogSummariser.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/FindCompetitions.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/GetCompetition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/GetCompetitionEventLog.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/GetCompetitionPenalties.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/GetCompetitionRoster.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/GetDrawMatrix.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/GetDrawProtectionDiagnostics.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/GetTeamRosters.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/ICompetitionsQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Competitions/PairwiseCoOccurrence.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/EntryCollector.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/EntryProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/EntrySummary.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/EntryViewBuilder.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/FindEntries.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/GetEntry.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/GetTaskRoundEntries.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Entries/IEntryQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/People/FindPeople.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/People/GetPerson.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/People/GetPersonEventLog.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/People/IPeopleQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/People/PeopleProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/People/PersonIdentityProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/People/WhoAmI.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/PilotGroups/FindMyPilotGroups.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/PilotGroups/GetPilotGroup.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/PilotGroups/PilotGroupProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Scoring/GetCompetitionProgress.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Scoring/GetPendingTieBreaks.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Scoring/ScoreCompetition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Scoring/ScoreTeamStandings.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Tapes/FindTapes.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Queries/Tapes/GetTape.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Seeding/ClassCorpusSeeder.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Tapes/ITapeCatalogue.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Tapes/TapeIngestion.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Application/Tapes/TapeIntegrity.cs": {
+      "duplicates": 1
+    },
+    "src/Soarscore.Application/Tapes/TapeView.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/CapturePolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/Competition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/Teams.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Entries/Entry.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Entries/EntryEvents.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/People/Person.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/People/PersonEvents.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PilotGroups/PilotGroup.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PilotGroups/PilotGroupEvents.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinitionEvents.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/Enumerations.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/ParameterReference.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/ParameterReferenceConverters.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/PublishedClassDefinition.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/ReadingScale.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/ScoringVocabulary.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/TieBreakPolicy.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Result.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/FlightInterpreter.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/FlightMetricResolution.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/FlightSelector.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/MeasurementDigest.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/NormalisationEngine.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/ParameterResolver.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/PenaltyEngine.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/PhaseAggregator.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/PredicateEvaluator.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/RankingEngine.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/ReflightSelector.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/RoundingSupport.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/ScoreTermRefs.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/ScoringResultTypes.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/ScoringService.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/TeamClassification.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/WindowPlausibility.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Shared.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/Auth/OidcUserInfoProvider.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/CompetitionClasses/ClassDefinitionSummaryProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/CompetitionClasses/DocumentClassLibraryQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/Competitions/CompetitionCompetitorRowProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/Competitions/CompetitionSummaryProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/Competitions/DocumentCompetitionsQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/Entries/DocumentEntryQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/Entries/EntryIndexProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/FisherConfig.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/FisherEventStore.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/JasperFxEventStore.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/MartenConfig.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/MartenEventStore.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/People/DocumentPeopleQuery.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/People/PersonIdentityProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/People/PersonSummaryProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/People/PilotGroupSummaryProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/ServiceCollectionExtensions.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/SoarscoreEventTypes.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/SystemClock.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.CodeMetrics/FileMetrics.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.CodeMetrics/Program.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.CodeMetrics/SourceFiles.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/Authoring.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/Corpus.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/Json.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/Program.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedAggregate.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedF3B.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedF3F.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedF3J.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedF3K.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedF5J.cs": {
+      "duplicates": 3
+    },
+    "tools/Soarscore.SeedData/SeedF5JGliderscore.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedF5K.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedF5L.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedF5jNdc.cs": {
+      "duplicates": 3
+    },
+    "tools/Soarscore.SeedData/SeedF5kNdc.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs": {
+      "duplicates": 1
+    },
+    "tools/Soarscore.SeedData/SeedNzF3kNdc.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedNzHThermal2m.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedNzMAles200.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedNzMNdc.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedNzNAles123.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedNzPRadian.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedTapeMeasure.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedTapeNzAlesM10m.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedTapeNzF3BSide.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedTapeNzF3JSide.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedX5j.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/TapeCorpus.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/TapeDefinition.cs": {
+      "duplicates": 1
+    },
+    "tools/Soarscore.SeedData/TapeMapping.cs": {
+      "duplicates": 0
+    }
+  }
+}

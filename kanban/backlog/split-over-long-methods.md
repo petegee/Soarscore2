@@ -1,6 +1,6 @@
 # Story — Split the over-long methods and enforce MA0051
 
-**Raised:** 2026-11-24 (carved out of `kanban/in-progress/complexity-gates.md` by the owner)
+**Raised:** 2026-11-24 (carved out of `kanban/completed/complexity-gates.md` by the owner)
 
 ## What
 Split the `src/` methods over the 100-line `MA0051` limit with behaviour-preserving

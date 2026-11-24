@@ -24,7 +24,13 @@ Run, and keep the output:
    `dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
 4. `dotnet format Soarscore.sln --verify-no-changes`
 5. `build/check-inspections.sh`
-6. Full track: `build/test-lock.sh check`
+6. `build/check-complexity.sh` and `build/check-duplication.sh` — the per-file
+   ratchets; a file that got worse fails, and a deliberate rise is recorded with
+   `--accept-regression <file>`, never by editing the baseline by hand. Once both
+   pass, run `build/check-complexity.sh --update-baseline` and
+   `build/check-duplication.sh --update-baseline` and commit the lowered
+   baselines, so gains lock in
+7. Full track: `build/test-lock.sh check`
 
 Anything failing → fix it (or send it to **developer**) before the gates. Note
 the commit the gate passed on; it is not re-run later unless the code changes,

@@ -164,7 +164,7 @@ the discharging story and git history are the record.
   generated from the OpenAPI document, so it drifts silently. Either regenerate
   it from `/openapi/v1.json` or delete the endpoint list and point at the
   served document — the point is that it must stop being a hand-kept copy.
-- [ ] 19 methods in `src/` exceed the 100-line `MA0051` limit. The analyser limit was
+- [ ] 20 methods in `src/` exceed the 100-line `MA0051` limit. The analyser limit was
   raised from 60 to 100 (`.editorconfig`, decided 2026-10-21) and the rule is declined
   for `tests/`; these remain, held at `suggestion` so they do not block the build, until
   each is split. Promote `dotnet_diagnostic.MA0051.severity` to `warning` when the last
@@ -175,7 +175,7 @@ the discharging story and git history are the record.
   `RankingEngine` at 72 (≈226); `CapturePolicyPolicy` at 43 (≈163); `GetDrawMatrix` at
   82 (≈161); `NormalisationEngine` at 40 (≈160); `TeamClassification` at 150 (≈154);
   `OpenEntry` at 77 (≈145); `MartenConfig` at 16 (≈139); `ScoreTaskRound` at 119 (≈131);
-  `FisherConfig` at 26 (≈126); `Entry` at 519 (≈103); `TaskRoundRecording` at 141 (≈101).
+  `FisherConfig` at 26 (≈126); `Entry` at 519 (≈103); `TaskRoundRecording` at 141 (≈101); one in `src/Soarscore.Api/Commands/Commands.cs`.
   Line numbers drift: re-list with the command in the `.editorconfig` header after
   flipping `MA0051` to `warning` locally. Each split is a refactor with no behaviour
   change — the existing test suites are the safety net.
@@ -261,3 +261,27 @@ the discharging story and git history are the record.
   corrected one, then accepted". Each passes alone on both stores and a second full run
   passed 2632 of 2632, so it looks like a startup race under parallel load. Find the
   shared static state and serialise it, or pin the Marten version that fixes it.
+- [ ] Complexity caps sit above the analyser defaults. `.editorconfig` runs S3776,
+  S1067, S134, S107, S104, CA1502, CA1505 and CA1506 at `warning` with day-one caps
+  (`SonarLint.xml`, `CodeMetricsConfig.txt`), each the tightest value today's code
+  passes. Lower a cap to its default once its offenders are fixed. Offenders over the
+  default, with caps now: S3776 (default 15, cap 108) 31 methods in 24 files, worst
+  `ScoringService.ScoreCompetition` 108, `RankingEngine.Rank` 85,
+  `Competition.ResolveSchedule` 75, `TeamClassification` 42, `CapturePolicyPolicy` 34,
+  plus the `tools/Soarscore.SeedData/Program.cs` top-level code at 17; S1067 (default 3,
+  cap 5) 7 expressions, in `ScoringService.cs`, `Result.cs`, `TaskRoundRecording.cs`,
+  `ReadingScale.cs`, `Person.cs`, `ScoreTaskRound.cs`, `PersonIdentityProjection.cs`;
+  S134 (default 3, cap 7) 21 sites, deepest nesting 7 in
+  `src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs`;
+  S107 (default 7, cap 10) `Competition.cs` 2129 (10), `Entry.cs` 519 (9),
+  `Competition.cs` 1014 (9), `TaskRoundRecording.cs` 265 (9), `ScoringService.cs` 115
+  (8), `PhaseDraw.cs` 213 (8), `IEntryQuery.cs` 31 (8); S104 (default 1000, cap 2262)
+  `Competition.cs` alone; CA1502 (default 25, cap 49) `ScoreCompetition` 49,
+  `Competition.ResolveSchedule` 37, `RankingEngine.Rank` 34, SeedData `Program` 29;
+  CA1506 type (default 95, cap 149) `Competition` 149, SeedData `ClassDefinitionContext`
+  107, `ScoringService` 106, `Composition` 97; CA1506 method (default 40, cap 91) nine
+  methods led by `Composition.Build` 91, `EventLogSummariser.Summarise` 83,
+  `ScoreCompetition` 82. CA1505 (floor 17) has no offenders against its default of 10.
+  `tools/Soarscore.SeedData` is capped by the same numbers, not exempt: its worst values
+  all sit within the `src/` caps, except its maintainability index of 17, which sets
+  the CA1505 floor.

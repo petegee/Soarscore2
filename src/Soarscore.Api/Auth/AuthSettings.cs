@@ -68,8 +68,9 @@ internal sealed record AuthSettings
         };
         if (isProduction && mode != AuthMode.Oidc)
         {
+            var shownMode = rawMode is null or "" ? "not set" : $"'{rawMode}'";
             throw new InvalidOperationException(
-                $"Soarscore:Auth:Mode is {(rawMode is null or "" ? "not set" : $"'{rawMode}'")} — "
+                $"Soarscore:Auth:Mode is {shownMode} — "
                 + "Production refuses every mode but \"oidc\" (authentication-and-authorisation.md D8): "
                 + "a release deployment that wanted to dodge auth gets this loud crash, not a silently open or mock-keyed API.");
         }

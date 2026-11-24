@@ -74,6 +74,44 @@ jobs:
       - name: Inspection gate
         run: build/check-inspections.sh
 
+  # Per-file ratchets over source only (no build needed): worst-member cyclomatic
+  # complexity and lines, and PMD CPD duplicated blocks, against their baselines.
+  complexity:
+    name: Complexity and duplication ratchets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ratchet self-tests
+        run: |
+          build/check-complexity.sh --self-test
+          build/check-duplication.sh --self-test
+
+      - name: Complexity ratchet
+        run: build/check-complexity.sh
+
+      - name: Metrics output is deterministic
+        run: |
+          dotnet run --project tools/Soarscore.CodeMetrics --configuration Release -- . > "$RUNNER_TEMP/one.json"
+          dotnet run --project tools/Soarscore.CodeMetrics --configuration Release -- . > "$RUNNER_TEMP/two.json"
+          cmp "$RUNNER_TEMP/one.json" "$RUNNER_TEMP/two.json"
+
+      - name: Duplication ratchet
+        run: build/check-duplication.sh
+
   # Domain, Application and Architecture tests need no store and are the
   # quick feedback loop.
   unit-tests:
@@ -274,7 +312,7 @@ jobs:
 
   deploy:
     name: Deploy app
-    needs: [static-checks, inspections, unit-tests, integration-tests, gs-sqlite, gs-postgres]
+    needs: [static-checks, inspections, complexity, unit-tests, integration-tests, gs-sqlite, gs-postgres]
     if: github.event_name == 'push'    # never deploy from pull_request runs
     runs-on: ubuntu-latest
     concurrency: deploy-group    # optional: ensure only one action runs at a time

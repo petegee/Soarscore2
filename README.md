@@ -179,7 +179,9 @@ invariants become the property tests, so review them carefully.
 ### 4. Sign off — `/finish-story <story>`
 
 Runs the **full gate once** — every test including PostgreSQL, BDD on both
-stores, format and `build/check-inspections.sh` — then the track's gates in
+stores, format, `build/check-inspections.sh` and the complexity and duplication
+ratchets (`build/check-complexity.sh`, `build/check-duplication.sh`) — then the
+track's gates in
 parallel: the **code reviewer** (which also checks acceptance) and/or **QA**
 verify, plus the **Architect** if the story added an aggregate, event, port or
 project reference. You decide each finding: fix now, or record it as a backlog

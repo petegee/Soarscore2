@@ -63,7 +63,9 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
   GliderScore replay corpus).
 - `tools/Soarscore.SeedData/` — the FAI and NZ seed classes in C#, emitted as
   JSON into `json/`. They are the model's test: anything they cannot express is a
-  gap in the model.
+  gap in the model. `tools/Soarscore.CodeMetrics/` — syntax-only Roslyn tool that
+  measures each non-test file's worst-member cyclomatic complexity and non-blank
+  lines for `build/check-complexity.sh`; no product project references it.
 - `docs/` — glossary, class diagram, `aggregate-roots.md`,
   `high-level-architecture.md`, `non-functional-requirements.md` (NFR-1 … NFR-4), `users.md`; `docs/ladr/`
   (LADR-0001 event store, -0002 class-definition representation, -0003 library
@@ -71,13 +73,14 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
   (NZMAA — a separate rulebook, refs written `NZ.7.4(d)(iii)`; the FAI
   cross-class invariants do not hold for it — `fai-rules` lists how).
 - `kanban/` — the work board (see below). `build/` — shared assembly
-  attributes, the inspection gate, the board and test-lock scripts, git hooks.
+  attributes, the inspection, complexity and duplication gates, the board and
+  test-lock scripts, git hooks.
 
 ## Key constraints
 
 - **Static analysis is a gate, not advice.** C# work is not done until build,
-  tests, `dotnet format --verify-no-changes` and `build/check-inspections.sh`
-  pass. `.editorconfig` records every settled rule; never suppress without a
+  tests, `dotnet format --verify-no-changes`, `build/check-inspections.sh`,
+  `build/check-complexity.sh` and `build/check-duplication.sh` pass. `.editorconfig` records every settled rule; never suppress without a
   justification.
 - **Trust model:** club-level tool for a small, trusted NZ group. Auth is
   required (social login via an external OIDC provider). Organisers can do

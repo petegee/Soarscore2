@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(SoarscoreTargetFramework)</TargetFramework>
+    <RootNamespace>Soarscore.CodeMetrics</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- CA2007 (ConfigureAwait) and CA1303 (localized literals): standalone CLI
+         gate tool, not a library and not shown to end users. -->
+    <NoWarn>$(NoWarn);CA2007;CA1303</NoWarn>
+  </PropertyGroup>
+
+  <!-- Syntax-only: it parses source text and never loads a project or compiles,
+       so it runs the same on every OS. No product project references it. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
