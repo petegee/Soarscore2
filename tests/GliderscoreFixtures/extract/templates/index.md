@@ -171,13 +171,16 @@ Witnessed:
 Still open:
 
 - Divergence D6 proper (factory-default drop thresholds, GS default 12 vs
-  official 6) — every crossed threshold so far is custom (8; 5/9; 6/12), and
-  the NZ master confirms this unwitnessable from that source: Drop-config
-  columns are unset on ALL 168 Comps rows of NZContests.mdb;
+  official 6) — the NZ-master fixtures cross 5 (the F5J fixtures and
+  three F3K comps), 6 (f5l-nz-nats-2024) and 12 (f3k-june-2020, where a
+  stored 12 cannot be told from an untouched default). The NZ master does not
+  settle it: Drop1AtRound is populated on all 168
+  Comps rows (5 on 58, 6 on 43, 8 on 12, 12 on 19, 99 = off on 36), so a row
+  cannot show whether a stored 12 is an untouched default or a club choice;
 - More than one Duration timekeeper — absent DB-wide on the NZ master; every
   Dur row carried by the corpus sets durNumberOfTimekeepers=1 (f3b-international's
   Speed has two timekeepers, captured as GliderScore's averaged raw);
-- F5L/F5B families — still absent entirely (the NZ growth added F5J/F3K only);
+- F5B family — still absent entirely (the F5L family is witnessed by f5l-nz-nats-2024);
 - Merged/prelim comp (fly-off selected within one comp) — PrelimCompNo=-1 and
   MergedComps empty throughout, NZ fixtures included;
 - Second Nbr=3 team-standings witness — a second ACTIVE comp meeting the

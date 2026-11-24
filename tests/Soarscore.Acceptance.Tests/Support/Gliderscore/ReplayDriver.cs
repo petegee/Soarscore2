@@ -44,7 +44,9 @@
 //   - Scores.Penalty rows replay as competition-scoped penalties via
 //     /record-competition-penalty — post-sum per-pilot deductions (provenance),
 //     which our pipeline applies after aggregation before ranking
-//     (ScoringService.GetAggregatePenalties), the same placement as GS.
+//     (ScoringService.GetAggregatePenalties), the same placement as GS. A seed
+//     class that does not declare the infraction takes each row through
+//     /record-discretionary-penalty as a competition-scoped DeductPoints.
 //
 // reflight-aggregate-destination.md WI-4 widens three more places, cited
 // where they happen below:
@@ -323,11 +325,12 @@ public sealed class ReplayDriver(HttpClient client)
     /// </para>
     /// <para>
     /// Derivations for the ales pair (ales-sample-comp ↔ 80-nz-m-ales200):
-    ///   groupSize  = 10 — the largest ACTUAL group size in the realised draw
-    ///              (the fixture draws one group of ten per round; R1–R3/G1).
+    ///   groupSize  = the smallest ACTUAL group size in the realised draw
+    ///              (ales-sample-comp draws one group of ten per round, so 10).
     ///   minRounds  = 3  — the rounds actually flown (the fixture's three
     ///              distinct RoundNos), matching the phase validity the seed
-    ///              resolves at finalisation.
+    ///              resolves at finalisation. Each ales fixture binds its own
+    ///              flown-round count (ales-nz-nats-2020 flies four).
     ///   minNewGroup = 1 — the fixture has NO re-flights (every row carries
     ///              OriginalRoundNo == RoundNo and ReFlightNo == 0), so no
     ///              data determines the value and it is never exercised.
@@ -339,6 +342,13 @@ public sealed class ReplayDriver(HttpClient client)
     ///              assertion about this club's practice.
     ///   targetTime = 600 — the comp's actual durTargetTime (the announced
     ///              10-minute target the fixture ran under).
+    /// </para>
+    /// <para>
+    /// Derivation for the class P pair (ales-radian-nz-nats-2022 ↔
+    /// 85-nz-p-radian.json):
+    ///   roundDuration = 3600 s — the CD's choice (NZ.7.7(e)(xi)), the data
+    ///              holds none; any value above the longest flight (422 s)
+    ///              is harmless because it is never scored.
     /// </para>
     /// <para>
     /// Derivations for the f5k pair (f5k-ni-round-2 ↔ 40-f5k.json, gs_07):
@@ -377,9 +387,11 @@ public sealed class ReplayDriver(HttpClient client)
         var inWindow = window is null
             ? drawnRows
             : [.. drawnRows.Where(r => r.RoundNo >= window.FirstRound && r.RoundNo <= window.LastRound)];
-        var largestActualGroup = drawnRows
+        // The smallest drawn group is the least-constraining honest groupSize:
+        // the seed refuses any group below it, and the rules state no size.
+        var smallestDrawnGroup = drawnRows
             .GroupBy(r => (r.TaskNo, r.RoundNo, r.GroupNo))
-            .Max(g => g.Count());
+            .Min(g => g.Count());
         var roundsFlown = inWindow.Select(r => r.RoundNo).Distinct().Count();
         var smallestEnteredGroup = inWindow
             .Where(r => !prescriptionOnly.Contains((r.TaskNo, r.RoundNo, r.GroupNo, r.PilotNo)))
@@ -407,7 +419,7 @@ public sealed class ReplayDriver(HttpClient client)
 
                 binds.Add((parameter.Name, parameter.Name switch
                 {
-                    "groupSize" => largestActualGroup,
+                    "groupSize" => smallestDrawnGroup,
                     "minRounds" => roundsFlown,
                     // gs_07 — minPerGroup: the smallest group that will
                     // actually fly in the scored window (f5k-ni-round-2: R6 G2
@@ -433,6 +445,10 @@ public sealed class ReplayDriver(HttpClient client)
                     // minNewGroup=1 precedent); never exercised — the fly-off
                     // phase never draws.
                     "flyoffMinRounds" => 1m,
+                    // roundDuration = 3600 — NZ.7.7(e)(xi) leaves the working
+                    // time to the CD ("for example, 1 hour"); the data holds
+                    // none, and it only governs contest flow, never a score.
+                    "roundDuration" => 3600m,
                     _ => throw new NotSupportedException(
                         $"Seed class '{seed.Name}' declares no-default parameter '{parameter.Name}', which this "
                         + "harness's per-pair parameter mapping does not derive — a mapping gap "
@@ -989,42 +1005,38 @@ public sealed class ReplayDriver(HttpClient client)
         // afterwards. One POST per occurrence row, because PerOccurrence
         // accrual multiplies the points per row. Recorded before finalise.
         //
-        // Under a seed class the infraction comes from the pair's registry map
+        // The infraction comes from the pair's registry map
         // (replay.parallelRun.penaltyInfractions, by GliderScore task number),
-        // else the GS-mirrored 'competitionPenalty'. An infraction the seed does
-        // not declare fails the run as a mapping gap, one step before the
-        // engine would refuse it.
+        // else the GS-mirrored 'competitionPenalty'. A seed class that does not
+        // declare that infraction takes the row as a competition-scoped
+        // discretionary points deduction of the row's points instead.
         var penaltyMap = parallelRun is null
             ? new Dictionary<int, string>()
             : CorpusReplayRegistry.PenaltyInfractions().GetValueOrDefault(fixture.Slug)
                 ?? new Dictionary<int, string>();
-        var penaltyRows = fixture.ScoresRaw.Rows.Where(r => r.Penalty > 0).ToList();
+        var declaredInfractions = parallelRun?.SeedDefinition.Penalties
+            .Select(p => p.InfractionType)
+            .ToHashSet(StringComparer.Ordinal);
 
-        if (parallelRun is not null)
+        foreach (var row in fixture.ScoresRaw.Rows.Where(r => r.Penalty > 0))
         {
-            var declaredInfractions = parallelRun.SeedDefinition.Penalties
-                .Select(p => p.InfractionType)
-                .ToHashSet(StringComparer.Ordinal);
-            var undeclared = UndeclaredPenaltyInfractions(penaltyRows, penaltyMap, declaredInfractions);
-
-            if (undeclared.Count > 0)
+            if (declaredInfractions is null || IsDeclaredPenalty(row, penaltyMap, declaredInfractions))
             {
-                throw new NotSupportedException(
-                    $"Fixture '{fixture.Slug}' under seed class '{parallelRun.SeedDefinition.Name}': Scores.Penalty rows exist "
-                    + $"but the infraction(s) {string.Join(", ", undeclared)} (the registry's replay.parallelRun.penaltyInfractions "
-                    + $"map by task, else '{CompetitionPenaltyInfractionType}') are not declared by the seed "
-                    + "class — a per-pair mapping gap. Author the mapping; "
-                    + $"declared infractions: {(declaredInfractions.Count == 0 ? "<none>" : string.Join(", ", declaredInfractions))}.");
+                await PostAsync<CompetitionId>(
+                    "/record-competition-penalty",
+                    new RecordCompetitionPenalty(
+                        competitionId, PenaltyInfractionFor(penaltyMap, row.TaskNo), PenaltyScope.Competition,
+                        competitorByPilotNo[row.PilotNo], TaskRound: null, By: CdName));
             }
-        }
-
-        foreach (var row in penaltyRows)
-        {
-            await PostAsync<CompetitionId>(
-                "/record-competition-penalty",
-                new RecordCompetitionPenalty(
-                    competitionId, PenaltyInfractionFor(penaltyMap, row.TaskNo), PenaltyScope.Competition,
-                    competitorByPilotNo[row.PilotNo], TaskRound: null, By: CdName));
+            else
+            {
+                await PostAsync<CompetitionId>(
+                    "/record-discretionary-penalty",
+                    new RecordDiscretionaryPenalty(
+                        competitionId, competitorByPilotNo[row.PilotNo], TaskRound: null,
+                        new PenaltyEffectSpec(PenaltyEffect.DeductPoints, row.Penalty),
+                        DiscretionaryPenaltyReason, By: CdName));
+            }
         }
 
         await PostAsync<CompetitionId>("/finalise-competition", new FinaliseCompetition(competitionId, CdName));
@@ -1420,16 +1432,14 @@ public sealed class ReplayDriver(HttpClient client)
     internal static string PenaltyInfractionFor(IReadOnlyDictionary<int, string> mapByTask, int taskNo) =>
         mapByTask.TryGetValue(taskNo, out var infraction) ? infraction : CompetitionPenaltyInfractionType;
 
-    /// <summary>The distinct infractions the penalty rows would record that the seed class does not declare.</summary>
-    internal static IReadOnlyList<string> UndeclaredPenaltyInfractions(
-        IEnumerable<ScoresRow> penaltyRows,
+    internal const string DiscretionaryPenaltyReason = "recorded in GliderScore; reason not stored";
+
+    /// <summary>Whether the seed class declares the infraction a penalty row on its task would record.</summary>
+    internal static bool IsDeclaredPenalty(
+        ScoresRow penaltyRow,
         IReadOnlyDictionary<int, string> mapByTask,
         IReadOnlySet<string> declaredInfractions) =>
-        [.. penaltyRows
-            .Select(r => PenaltyInfractionFor(mapByTask, r.TaskNo))
-            .Where(i => !declaredInfractions.Contains(i))
-            .Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal)];
+        declaredInfractions.Contains(PenaltyInfractionFor(mapByTask, penaltyRow.TaskNo));
 
     /// <summary>
     /// One decoded slot value: the metric it is captured under, its value in

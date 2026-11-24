@@ -77,14 +77,24 @@ public sealed class ReplayVerdictTests
     }
 
     [Fact]
-    public void A_mapped_infraction_the_seed_does_not_declare_is_reported_by_name()
+    public void A_penalty_row_whose_mapped_infraction_the_seed_declares_takes_the_infraction_route()
     {
-        var map = new Dictionary<int, string> { [1] = "safetyAreaObjectContact", [3] = "ghostInfraction" };
+        var map = new Dictionary<int, string> { [1] = "safetyAreaObjectContact" };
+        var declared = new HashSet<string>(["safetyAreaObjectContact", "competitionPenalty"], StringComparer.Ordinal);
+
+        ReplayDriver.IsDeclaredPenalty(PenaltyRow(1), map, declared).Should().BeTrue();
+        ReplayDriver.IsDeclaredPenalty(PenaltyRow(2), map, declared).Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_penalty_row_whose_infraction_the_seed_does_not_declare_takes_the_discretionary_route()
+    {
+        var map = new Dictionary<int, string> { [3] = "ghostInfraction" };
         var declared = new HashSet<string>(["safetyAreaObjectContact"], StringComparer.Ordinal);
 
-        ReplayDriver.UndeclaredPenaltyInfractions([PenaltyRow(1), PenaltyRow(3), PenaltyRow(2)], map, declared)
-            .Should().Equal("competitionPenalty", "ghostInfraction");
-        ReplayDriver.UndeclaredPenaltyInfractions([PenaltyRow(1)], map, declared).Should().BeEmpty();
+        ReplayDriver.IsDeclaredPenalty(PenaltyRow(3), map, declared).Should().BeFalse();
+        ReplayDriver.IsDeclaredPenalty(PenaltyRow(2), map, declared).Should().BeFalse();
+        ReplayDriver.IsDeclaredPenalty(PenaltyRow(2), map, new HashSet<string>(StringComparer.Ordinal)).Should().BeFalse();
     }
 
     [Fact]
