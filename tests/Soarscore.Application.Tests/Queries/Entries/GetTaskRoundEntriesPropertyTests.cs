@@ -193,6 +193,13 @@ public class GetTaskRoundEntriesPropertyTests
             [.. numberKeys],
             [.. entries]);
 
+    // A fixed seed so the sampled shapes — and the hard cases the Coverage
+    // guards below require — are the same every run, not a fresh random draw.
+    private const string SampleSeed = "GetTaskRound-01";
+
+    private static void SampleShapes(Action<Shape> assert) =>
+        Check.Sample(Shapes, assert, seed: SampleSeed);
+
     // ------------------------------------------------------------ invariants
 
     [Fact]
@@ -200,7 +207,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var coverage = new Coverage();
 
-        Shapes.Sample(shape =>
+        SampleShapes(shape =>
         {
             var world = Build(shape);
             coverage.Observe(world);
@@ -228,7 +235,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var coverage = new Coverage();
 
-        Shapes.Sample(shape =>
+        SampleShapes(shape =>
         {
             var world = Build(shape);
             coverage.Observe(world);
@@ -260,7 +267,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var coverage = new Coverage();
 
-        Shapes.Sample(shape =>
+        SampleShapes(shape =>
         {
             var world = Build(shape);
             coverage.Observe(world);
@@ -290,7 +297,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var coverage = new Coverage();
 
-        Shapes.Sample(shape =>
+        SampleShapes(shape =>
         {
             var world = Build(shape);
             coverage.Observe(world);
@@ -313,7 +320,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var coverage = new Coverage();
 
-        Shapes.Sample(shape =>
+        SampleShapes(shape =>
         {
             var world = Build(shape);
             coverage.Observe(world);
@@ -354,7 +361,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var coverage = new Coverage();
 
-        Shapes.Sample(shape =>
+        SampleShapes(shape =>
         {
             var world = Build(shape);
             coverage.Observe(world);
@@ -376,7 +383,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var coverage = new Coverage();
 
-        Shapes.Sample(shape =>
+        SampleShapes(shape =>
         {
             var world = Build(shape);
             coverage.Observe(world);
