@@ -6,10 +6,10 @@ Feature: Serving the tape catalogue
   at the repo's canonical corpus before it started — the same wiring the
   Docker image gets with /app/seed, tapes included.
 
-  Scenario: A fresh deployment lists the four pinned tapes
+  Scenario: A fresh deployment lists the five pinned tapes
     Given the tape catalogue the application ships
     When the tape catalogue is queried
-    Then the four pinned tape stems are listed
+    Then the five pinned tape stems are listed
     And the openapi document describes the tape routes
 
   Scenario: A tape transcribes to its reading scale

@@ -1,7 +1,7 @@
 # Seed classes — the authoring source
 
 The nineteen Competition Class definitions, authored as C# records per ADR-0002 §2,
-plus the four-tape catalogue. The C# is the sole source of truth; the canonical
+plus the five-tape catalogue. The C# is the sole source of truth; the canonical
 JSON under `json/` is checked in, byte-exact, and CI-enforced — the seed-corpus
 drift guard fails the build when regenerating differs from what is committed.
 

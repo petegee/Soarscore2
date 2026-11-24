@@ -256,10 +256,10 @@ public class TapeLandingScaleProofTests
     [Fact]
     public void Tape_catalogue_is_counted_separately_with_no_class_count_delta()
     {
-        TapeCorpus.ExpectedCount.Should().Be(4);
+        TapeCorpus.ExpectedCount.Should().Be(5);
         TapeCorpus.All.Should().HaveCount(TapeCorpus.ExpectedCount);
         TapeCorpus.All.Select(t => t.FileName)
-            .Should().BeEquivalentTo("tape-nz-f3j-side", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
+            .Should().BeEquivalentTo("tape-nz-f3j-side", "tape-nz-f3j-hybrid", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
         foreach (var tape in TapeCorpus.All)
             TapeIntegrity.Check(tape.FileName, tape.Tape).Should().BeEmpty($"{tape.FileName} must emit clean");
 
@@ -354,6 +354,26 @@ public class TapeLandingScaleProofTests
              var reading = ReadingOf(scale, t.d);
              composed.Value.Resolve(reading).Value.Should().Be(DirectAward(rows, t.d));
          });
+    }
+
+    [Fact]
+    public void Hybrid_entry_composes_with_F3J_awarding_points_within_2m_and_the_band_award_beyond()
+    {
+        var tape = TapeCorpus.All.First(t => t.FileName == "tape-nz-f3j-hybrid").Tape;
+        var scale = new ReadingScale
+        {
+            Unit = tape.Unit,
+            Marks = [.. tape.Marks.Select(m => new ScaleMark(m.UpTo!.Value, m.Reading))],
+            OffScaleReading = tape.OffTapeReading,
+        };
+        var f3J = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
+        var composed = TapeComposition.Compose(scale, "m", f3J);
+        composed.IsSuccess.Should().BeTrue();
+        foreach (var reading in Enumerable.Range(91, 10))
+            composed.Value.Resolve(reading).Value.Should().Be(reading, "points within 2 m are the F3J award");
+        foreach (var metres in Enumerable.Range(3, 13))
+            composed.Value.Resolve(metres).Value.Should().Be(90m - (5m * (metres - 3)), "reading n is the band (n-1, n] m");
+        composed.Value.Resolve(0m).Value.Should().Be(0m);
     }
 
     [Fact]

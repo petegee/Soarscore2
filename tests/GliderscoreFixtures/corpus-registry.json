@@ -1079,6 +1079,55 @@
         "status": "done",
         "why": "Measured over four rounds: raw is exact on every real cell and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (82 cells, F3B.2.6 states no precision); the 12 retired-pilot slots are our-only cells in both grains (flight-less, no oracle cell); make-up pilot 90 counts for round 1 under the seed as under GS; no drop fires (four rounds); 30 PhaseDrawn warnings witness F3B.1.8 b under Decision 1. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-series-3/parallel-run/20-f3b.json`"
       }
+    },
+    {
+      "slug": "f3j-nz-nats-2020",
+      "status": "active",
+      "notes": "F3J from the NZ master (comp 48, '2020 NZ NATS F3J', Carterton, 2020-01-01): 13 registered pilots x 10 drawn rounds in groups of 5/4/4 (130 rows), one task per round; pilot 78 holds a slot in every round and never flies, so 12 pilots fly; R1-R8 scored (94 flown rows plus unflown zero slots inside the window), R9-R10 wholly-unflown placeholders excluded from the scored window; time to a 600 s target plus the scheme-4 'F3J Enter Pts to 2m' landing entry (readings 91-100 within 2 m, whole metres 3-15 beyond, 0 off the tape; 72 landed readings, 57 points and 15 metres) in the raw, normalised per group to 1000 and truncated to 0.1 (GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate 1); Drop1AtRound 8 fires at the eighth scored round (pilot 77 leads on 6999.8, pilot 86 second on 6993.4; undropped, 86 would lead on 7982.7); late-landing setting live but no row carries a deduction; no re-flights, no penalties, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "50-f3j",
+          "ledgerSize": 0,
+          "expect": {
+            "raw": "exact",
+            "normalised": "exact",
+            "ranking": "exact"
+          },
+          "warningCount": 30
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 48) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R8 of 10; R9-R10 excluded)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-hybrid",
+            "tapeFile": "tape-nz-f3j-hybrid",
+            "basisRef": "Landing in this comp is the club's hybrid entry on GliderScore scheme 4 'F3J Enter Pts to 2m' (readings 91-100 within 2 m, whole-metre readings 3-15 beyond, 0 off the tape), the hybrid tape (SeedTapeNzF3JHybrid.cs, NZ.4.12 cut-offs with the club's reading labels, composing with 50-f3j's landing table by refinement) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "50-f3j.json",
+        "character": "near-twin",
+        "status": "done",
+        "why": "Measured over R1-R8: raw and normalised match GS exactly on all 104 oracle cells in the window (94 flown rows and the unflown slots at 0) and every placing agrees, so the ledger is empty and no draw refusal occurs. The groups of 5/4/4 draw under the seed's SHOULD minimum of 6 with 30 recorded warnings (three per round over ten rounds). Both sides truncate the group normalisation to 0.1 (`rule f3j.md F3J.10.11`), so the pair is a near-twin and does not witness the rounding difference seen on f3j-international. The club's hybrid landing entry (scheme 4: readings 91-100 within 2 m, whole metres 3-15 beyond, 0 off the tape) replays verbatim on the declared tape-nz-f3j-hybrid, all 72 landed readings accepted; each of the 15 metre readings awards the same under the tape and the seed as under scheme 4 (`rule NZ.4.12`, `rule f3j.md F3J.10.5`). The drop fires at the eighth scored round on both sides (`rule f3j.md F3J.3.1`), so pilot 77 leads on 6999.8, pilot 86 is second on 6993.4 and never-flown pilot 78 is last; undropped, 86 would lead on 7982.7. The pair cannot show that the drop does not fire at seven rounds. `ledger tests/GliderscoreFixtures/f3j-nz-nats-2020/parallel-run/50-f3j.json`"
+      }
     }
   ],
   "seeds": [

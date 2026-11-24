@@ -8,6 +8,8 @@
 //
 // Seeded (WI-2 done-when: the tool is green, the tapes emit canonically):
 //   - tape-nz-f3j-side — the F3J-graduated side, NZ.4.12.
+//   - tape-nz-f3j-hybrid — the club's points-to-2-m, whole-metres-beyond entry
+//     on the F3J side (NZ.4.12 cut-offs, relabelled readings).
 //   - tape-nz-f3b-side — the F3B-graduated side, F3B.2.3 d read backwards.
 //     Evidence: owner assertion 2026-09-09 that the physical side is printed
 //     in points, corroborated by gliderscore/f3b-enter-points.png (identity
@@ -33,11 +35,12 @@ internal static class TapeCorpus
     /// same commit that adds its SeedTape — the count moves only by an explicit
     /// catalogue change, never silently.
     /// </summary>
-    public const int ExpectedCount = 4;
+    public const int ExpectedCount = 5;
 
     public static ImmutableArray<SeedTape> All =>
     [
         new("tape-nz-f3j-side", SeedTapeNzF3JSide.Definition),
+        new("tape-nz-f3j-hybrid", SeedTapeNzF3JHybrid.Definition),
         new("tape-nz-f3b-side", SeedTapeNzF3BSide.Definition),
         new("tape-nz-ales-m-10m", SeedTapeNzAlesM10M.Definition),
         new("tape-measure", SeedTapeMeasure.Definition),

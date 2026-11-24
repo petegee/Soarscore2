@@ -83,7 +83,7 @@ public sealed class TapeCatalogueHostTests
     }
 
     [Fact]
-    public async Task Startup_loads_the_four_shipped_tapes_and_reboot_reloads_without_append()
+    public async Task Startup_loads_the_five_shipped_tapes_and_reboot_reloads_without_append()
     {
         var (host, catalogue) = BuildHost(new Dictionary<string, string?>
         {
@@ -96,7 +96,7 @@ public sealed class TapeCatalogueHostTests
 
         await host.StartAsync(TestContext.Current.CancellationToken);
         catalogue.All.Select(t => t.Key).Should().BeEquivalentTo(
-            "tape-nz-f3j-side", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
+            "tape-nz-f3j-side", "tape-nz-f3j-hybrid", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
         catalogue.All.Should().HaveCount(TapeView.ExpectedTapeCount,
             "re-boot is wholesale replacement from disk — there is no store to append to");
     }

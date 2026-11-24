@@ -2,7 +2,7 @@
 // loading. The host under test is the run's one WebApplicationFactory, which
 // AcceptanceFixture pointed at the repo's frozen corpus before it built (the
 // same thing the Docker image does with /app/seed, tapes included); by the
-// time any scenario runs, TapeCatalogueHost has already loaded the four tapes.
+// time any scenario runs, TapeCatalogueHost has already loaded the five tapes.
 // So the Given re-states the startup wiring, the Whens read the catalogue
 // over real HTTP, and the Thens check transcription the only honest way:
 // field-for-field against the shipped JSON, plus the OpenAPI proof that no
@@ -44,14 +44,14 @@ public sealed class ServingTheTapeCatalogueSteps
             AcceptanceFixture.Client, new Uri("/tapes", UriKind.RelativeOrAbsolute));
     }
 
-    [Then("^the four pinned tape stems are listed$")]
-    public void ThenTheFourPinnedTapeStemsAreListed()
+    [Then("^the five pinned tape stems are listed$")]
+    public void ThenTheFivePinnedTapeStemsAreListed()
     {
         this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
         this.catalogue.Should().HaveCount(TapeView.ExpectedTapeCount,
             "the served count is pinned by the ported ExpectedTapeCount");
         this.catalogue!.Select(t => t.Key).Should().BeEquivalentTo(
-            "tape-nz-f3j-side", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
+            "tape-nz-f3j-side", "tape-nz-f3j-hybrid", "tape-nz-f3b-side", "tape-nz-ales-m-10m", "tape-measure");
     }
 
     [Then("^the openapi document describes the tape routes$")]

@@ -34,7 +34,7 @@ public sealed record TapeView(
     /// catalogue change, never silently. Ported from the seed tool's
     /// TapeCorpus.ExpectedCount; tests pin against this, never the tools literal.
     /// </summary>
-    public const int ExpectedTapeCount = 4;
+    public const int ExpectedTapeCount = 5;
 
     /// <summary>
     /// The WI-2 transcription to <see cref="ReadingScale"/>, closing
