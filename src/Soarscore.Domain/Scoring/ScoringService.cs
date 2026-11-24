@@ -12,7 +12,6 @@
 // in this namespace.
 
 using System.Collections.Immutable;
-using System.Globalization;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -24,7 +23,7 @@ namespace Soarscore.Domain.Scoring;
 /// parameters and amendments, routes penalties, and orchestrates the
 /// competition-wide walk.
 /// </summary>
-public static class ScoringService
+public static partial class ScoringService
 {
     // ---------------------------------------------------- granular methods
 
@@ -134,104 +133,28 @@ public static class ScoringService
 
         foreach (var (competitorRef, entry) in entries)
         {
-            // 2a. Resolve amendments for each flight → ResolvedMeasurements
-            //     (issue #4: amendment resolution lives in the orchestrator).
-            var interpretedFlights = InterpretAllFlights(entry, resolvedTask, declaredInstruments);
-
-            // 2b. Select flights and assemble raw score. Annulment is checked
-            //     inside FlightSelector.SelectAndScore.
-            var taskResult = FlightSelector.SelectAndScore(
-                entry, resolvedTask, interpretedFlights, declaredInstruments);
-
-            // 2c. Apply raw penalties scoped to this Entry (Flight/Entry scope),
-            //     plus any aggregate-scoped Zero* records routed to this
-            //     task-round (WI-1/D-A1 — see the taskRoundPenalties doc). The
-            //     Zero* dominance early-out in ApplyRawPenalties returns before
-            //     its deduction loop, so a mixed-effect definition's
-            //     DeductPoints half is never applied at this stage — the
-            //     deduction still acts at the aggregate stage via
-            //     GetAggregatePenalties/ApplyAggregatePenalties, which are
-            //     unchanged: each half of the record acts once, in its own
-            //     stage (D-A4, no double-count by construction).
-            //
-            //     The returned Disqualified flag (D-B1) rides on the TaskResult
-            //     itself (D-B2) — flag-only, no score change — and Normalise's
-            //     with-rebuilds preserve it, so the caller sees it in
-            //     groupResult.Results and threads it to final assembly
-            //     (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-2).
-            var entryPenalties = GetEntryPenalties(entry);
-
-            // Subject-keyed merge: the map is per competitor, the entries dict
-            // may be keyed by entry under reflights (see the param doc).
+            // The aggregate-scoped Zero* records routed to this task-round are
+            // keyed by competitor; the entries dictionary may be keyed by entry
+            // under reflights, so the lookup uses the entry's subject.
             var routed = taskRoundPenalties is not null
                 && taskRoundPenalties.TryGetValue(entry.CompetitorRef.ToString(), out var zeros)
                     ? zeros
                     : [];
 
-            var applied = PenaltyEngine.ApplyRawPenalties(
-                taskResult, entryPenalties.AddRange(routed), classDef.Penalties);
-
-            // D-B1's unpack must carry BOTH halves of the return: the result
-            // AND the flag. `applied.Disqualified` is the raw stage's actioned
-            // Disqualify (D-B1) — dropping it here would strand an entry-scoped
-            // Disqualify record as a no-op again, the exact bug this story
-            // closes. Stored on the TaskResult so normalisation's
-            // `with`-rebuilds carry it out of ScoreGroup for the walk to
-            // OR-accumulate into FinalCompetitorScore (D-B2).
-            taskResult = applied.Result with { Disqualified = applied.Disqualified };
-
-            // A discretionary zero acts as a declared Zero* does: at this stage, before normalisation.
-            if (discretionaryZeros is not null && discretionaryZeros.Contains(entry.CompetitorRef.ToString()))
-            {
-                taskResult = PenaltyEngine.ZeroTaskRound(taskResult);
-            }
-
-            // 2d. Floor the task-round score where the definition states it
-            //     (kanban/completed/minimum-score-floor.md WI-2) — e.g.
-            //     F5J 5.5.11.12 f "where the score is negative (below zero), a
-            //     zero score will be recorded". AFTER the raw penalties above,
-            //     so the rulebook's "any penalty points applied in the round
-            //     will remain effective" holds: a penalty that pushed the
-            //     score to the floor is embodied in the recorded 0, not
-            //     cancelled. Gated on the task's FloorAtZero datum — a task
-            //     without it keeps the identity pass-through of
-            //     deferred-decisions D4 (its negative raws pass untouched;
-            //     comp 121's −2026 oracle), and NormalisationEngine's
-            //     normalised-grain clamp is untouched. `<= 0m` with a literal
-            //     0m, per the clamp's -0.0 lesson
-            //     (kanban/completed/normalisation-lower-clamp.md D3).
-            if (resolvedTask.FloorAtZero == true
-                && taskResult.State == TaskResultState.Valid
-                && taskResult.RawScore <= 0m)
-            {
-                taskResult = taskResult with { RawScore = 0m };
-            }
-
-            taskResults[competitorRef] = taskResult;
+            taskResults[competitorRef] = ScoreEntry(
+                entry, resolvedTask, classDef, routed, declaredInstruments, discretionaryZeros);
         }
 
-        // 2e. Warn-through plausibility flags (kanban/backlog/
-        //     turn-around-window-score-validation.md WI-1): per
-        //     (competitorRef, taskResult), at most one ScoreWarning from the
-        //     pure WindowPlausibility.Check — clean rows carry an empty array.
-        //     No score field is touched here (or anywhere below): the diff on
-        //     RawScore/PreNormalisationScores for any input is empty by
-        //     construction. Computed from the pre-normalisation task results;
-        //     Normalise's with-rebuilds preserve Selection, so the values are
-        //     identical either side of step 3.
-        var warningsBuilder = ImmutableDictionary.CreateBuilder<string, ImmutableArray<ScoreWarning>>();
-        foreach (var (competitorRef, taskResult) in taskResults)
-        {
-            warningsBuilder[competitorRef] = WindowPlausibility.Check(
-                resolvedTask, taskResult, competitorRef, groupRef, task.Code) is { } w
-                ? [w]
-                : [];
-        }
-        var warnings = warningsBuilder.ToImmutable();
+        var results = taskResults.ToImmutable();
+
+        // 2e. Warn-through plausibility flags from the pre-normalisation task
+        //     results; no score field is touched, and Normalise's with-rebuilds
+        //     preserve Selection so the values are identical either side.
+        var warnings = ComputeWarnings(resolvedTask, task.Code, results, groupRef);
 
         // 3. Normalise the group.
         var groupResult = NormalisationEngine.Normalise(
-            groupRef, taskResults.ToImmutable(), resolvedTask, declaredInstruments);
+            groupRef, results, resolvedTask, declaredInstruments);
 
         return groupResult with { Warnings = warnings };
     }
@@ -258,515 +181,64 @@ public static class ScoringService
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(entries);
 
+        var running = new RunningTotals();
         var classDef = competition.AdoptedRules.Definition;
-
-        // competitorRef (string) → running total across every phase they score in.
-        // Only phase 0 is ever drawn today (Competition.cs's DrawPhase), so this
-        // sum is exactly that phase's aggregate — see the plan's Out of scope
-        // note on LastPhaseReplaces/SplitByPromotion.
-        var totalsByCompetitor = new Dictionary<string, decimal>();
-        var preDropTotals = new Dictionary<string, decimal>();
-
-        // The BestDroppedScore comparator's per-competitor figure
-        // (tie-break-policy-in-class-definition.md D4): mirror-accumulated in
-        // the phase loop beside the other two totals, as the MAX dropped cell
-        // across phases. Multi-phase combination semantics are unreachable
-        // today (only phase 0 is drawn) — same stance as the ranking story's
-        // mirror-accumulate: do not invent special handling. No penalty
-        // adjustment at final assembly: the dropped cell is a round-level
-        // figure and aggregate penalties deduct once from the final score.
-        var bestDroppedScores = new Dictionary<string, decimal>();
-
-        // Per-competitor cumulative totals through each drawn round, built as
-        // the walk visits phases in order: a round's figure is every earlier
-        // phase's full aggregate plus this phase's aggregate over the rounds up
-        // to that round, with the drop policy applied to that prefix.
-        var roundTotalsByCompetitor = new Dictionary<string, List<RoundTotal>>();
-
-        // Entry-scoped Disqualify flags (WI-2, D-B2): competitorRef → set when
-        // any of their TaskResults anywhere in the walk came back flagged from
-        // the raw-stage engine. OR-accumulated across the whole walk, all
-        // phases, all reflight destinations, and ORed into
-        // FinalCompetitorScore.Disqualified at final assembly alongside the
-        // aggregate-stage flag. Flag-only (D-B2): no score change —
-        // aggregate-stage Disqualify does not zero, so entry-scoped does not
-        // either; RankingEngine excludes flagged competitors from placings.
-        var rawDisqualified = new HashSet<string>();
 
         foreach (var phase in competition.Phases)
         {
-            // Positional index into the class's ordered phase list, not a
-            // PhaseDefinition.Ordinal lookup — the same convention
-            // Competition.DrawPhase uses to mint Phase.Ordinal in the first place.
-            var phaseDefinition = classDef.Phases[phase.Ordinal];
-            var undroppableInfractions = UndroppableInfractionsOf(phaseDefinition);
-
-            var roundData = ImmutableArray.CreateBuilder<RoundData>();
-            var scoresByCompetitor = new Dictionary<string, List<TaskRoundScore>>();
-
-            // D7 bookkeeping for this phase (reflight-aggregate-destination.md
-            // WI-1): the walk's slot universe — every task-round the finding-5
-            // filter let through, keyed (round, task ordinal, task code), which
-            // is exactly the keying PhaseAggregator matches cells by — and
-            // every emitted cell with the task-round that hosted it, so the
-            // destination checks below can refuse loudly rather than let an
-            // unmatched cell vanish inside PhaseAggregator's Aggregate.
-            var walkedSlots = new HashSet<(int RoundOrdinal, int TaskOrdinal, string TaskCode)>();
-            var emittedCells = new List<EmittedCell>();
-
-            foreach (var round in phase.Rounds)
+            var scored = ScorePhase(competition, classDef, phase, entries, declaredInstruments, running);
+            if (scored.IsFailure)
             {
-                // Round-scoped, not task-round-scoped: ParameterBinding.RoundOrdinal
-                // names Round.Ordinal (kanban/completed/per-round-parameter-bindings-plan.md).
-                var bindings = FlattenParameterBindings(competition.ParameterBindings, phase.Ordinal, round.Ordinal);
-
-                var taskRoundData = ImmutableArray.CreateBuilder<TaskRoundData>();
-
-                foreach (var taskRound in round.TaskRounds)
-                {
-                    var taskRoundEntries = entries.Values
-                        .Where(e => e.PhaseOrdinal == phase.Ordinal
-                                 && e.RoundOrdinal == round.Ordinal
-                                 && e.TaskRoundOrdinal == taskRound.Ordinal)
-                        .ToList();
-
-                    // Finding 5: no Entry anywhere in this task-round → it has
-                    // not been flown yet. Omit it entirely rather than lying
-                    // that it is Complete (which would hand a drop-worst policy
-                    // a zero to spend on a round nobody has flown).
-                    if (taskRoundEntries.Count == 0)
-                        continue;
-
-                    // The reflight shape guard (reflight-groups.md WI-6b, replacing the old
-                    // score.reflightNotSupported refusal; destination-aware per
-                    // reflight-aggregate-destination.md WI-1): each competitor's
-                    // LIVE entries must satisfy the destination-aware law — per
-                    // (competitor, task-round, destination), one entry of any
-                    // role, or exactly one Original plus exactly one
-                    // reflight-role entry, with every explicit counts-for naming
-                    // an earlier round of the phase. ReflightSelector owns the
-                    // shape law; this walks the guard per competitor.
-                    foreach (var competitorGroup in taskRoundEntries.GroupBy(e => e.CompetitorRef))
-                    {
-                        var live = competitorGroup
-                            .Where(e => e.Annulment is null)
-                            .Select(e => (e.Role, e.CountsForRoundOrdinal))
-                            .ToList();
-
-                        if (!ReflightSelector.ShapePermits(round.Ordinal, live))
-                        {
-                            return Result<CompetitionResult>.Failure(
-                                "score.reflightShapeUnsupported",
-                                $"Competitor {competitorGroup.Key} holds {live.Count} live entries for "
-                                + string.Create(CultureInfo.InvariantCulture, $"phase {phase.Ordinal}/round {round.Ordinal}/task-round {taskRound.Ordinal} ")
-                                + $"(roles: {string.Join(", ", live.Select(e => e.Role))}; "
-                                + "destinations: "
-                                + $"{string.Join(", ", live.Select(e => e.CountsForRoundOrdinal ?? round.Ordinal))}). "
-                                + "Expected, per destination: one entry of any role, or an Original "
-                                + "paired with one reflight-role entry, with any explicit counts-for "
-                                + "naming an earlier round of the phase.");
-                        }
-                    }
-
-                    var taskDefinition = classDef.Phases
-                        .SelectMany(p => p.Tasks)
-                        .FirstOrDefault(t => t.Code == taskRound.TaskRef);
-
-                    if (taskDefinition is null)
-                    {
-                        return Result<CompetitionResult>.Failure(
-                            "score.taskNotDeclared",
-                            $"Task-round references task '{taskRound.TaskRef}', which is not declared "
-                            + "by the adopted class definition.");
-                    }
-
-                    walkedSlots.Add((round.Ordinal, taskRound.Ordinal, taskRound.TaskRef));
-
-                    // Route this task-round's share of aggregate-scoped Zero*
-                    // penalties into the raw stage (WI-1, D-A1/D-A2). Only
-                    // task-rounds the walk actually reaches anchor zeros —
-                    // skipped (entries-absent) task-rounds never get here.
-                    var coordinate = new TaskRoundCoordinate(phase.Ordinal, round.Ordinal, taskRound.Ordinal);
-
-                    var taskRoundZeroPenalties = GetTaskRoundZeroPenalties(competition.Penalties, classDef, coordinate);
-                    var discretionaryZeros = GetDiscretionaryTaskRoundZeros(competition.Penalties, coordinate);
-                    if (taskRoundZeroPenalties.IsFailure)
-                    {
-                        return Result<CompetitionResult>.Failure(
-                            taskRoundZeroPenalties.Code!, taskRoundZeroPenalties.Message!, taskRoundZeroPenalties.Defects);
-                    }
-
-                    var reflightRule = taskDefinition.Reflight ?? classDef.Reflight;
-
-                    // The CD rulings for this task-round, keyed by competitor
-                    // (reflight-scoring-rulings.md WI-3b). GroupBy preserves
-                    // within-group order and g.Last() is therefore the most
-                    // recently LOGGED ruling — RR3 (last ruling wins) made
-                    // code: Rulings folds in log order via ImmutableArray.Add.
-                    // A competitor with no ruling is simply absent from the
-                    // dictionary, so the collapse below passes a null ruled
-                    // selection — byte-identical to the pre-ruling behaviour
-                    // (RR1's regression guard).
-                    var rulingByCompetitor = competition.Rulings
-                        .Where(r => r.TaskRound.PhaseOrdinal == phase.Ordinal
-                                 && r.TaskRound.RoundOrdinal == round.Ordinal
-                                 && r.TaskRound.TaskRoundOrdinal == taskRound.Ordinal)
-                        .GroupBy(r => r.CompetitorRef.ToString())
-                        .ToDictionary(g => g.Key, g => g.Last());
-
-                    // Candidates per competitor across every group of this
-                    // task-round: one (role, destination, normalised score,
-                    // raw-stage Disqualify flag) tuple per LIVE entry
-                    // (reflight-aggregate-destination.md WI-1; the bool per
-                    // WI-2, D-B2). The destination is the entry's counts-for
-                    // round, resolved to the hosting round when null. The flag
-                    // travels OUTSIDE ReflightSelector.Select — the collapse
-                    // ORs it across a competitor's candidates per destination
-                    // and the walk accumulates it per competitor, so a flag
-                    // can never be lost by which candidate a rule selects.
-                    // Candidate collection is per-entry (a competitor may hold
-                    // several live entries in one group — the Original
-                    // competing for the 1000 basis beside its reflight role,
-                    // and comp-135's make-ups beside both, decision 3); the
-                    // collapse to one score per (competitor, destination)
-                    // happens after the group loop (invariant R1′).
-                    var candidatesByCompetitor = new Dictionary<string, List<(ReflightRole Role, int Destination, decimal Score, bool Disqualified, bool Undroppable)>>();
-
-                    foreach (var groupId in taskRound.Groups.Select(group => group.Id))
-                    {
-                        // Annulled entries are excluded from group scoring: they
-                        // produce NoResult (FlightSelector step 0) and, more
-                        // importantly, an annulled attempt alongside its live
-                        // replacement is the F3F.1.5 shape — the replacement is
-                        // the one that scores.
-                        //
-                        // Keyed BY ENTRY (finding 7): the old competitor-string
-                        // key collides when a competitor holds two live entries
-                        // in one group, which is the legal reflight shape.
-                        var groupEntries = taskRoundEntries
-                            .Where(e => e.GroupRef == groupId && e.Annulment is null)
-                            .ToImmutableDictionary(e => ReflightSelector.EntryKey(e), e => e);
-
-                        // A competitor drawn into a group with no Entry
-                        // contributes no candidate — absent, not zero.
-                        if (groupEntries.IsEmpty)
-                            continue;
-
-                        var groupResult = ScoreGroup(
-                            groupId.ToString(), taskDefinition, classDef, groupEntries, bindings,
-                            taskRoundZeroPenalties.Value, declaredInstruments, discretionaryZeros);
-
-                        foreach (var (entryKey, taskResult) in groupResult.Results)
-                        {
-                            var entry = groupEntries[entryKey];
-                            var competitorRef = entry.CompetitorRef.ToString();
-
-                            // Flag-only Disqualify from the raw stage
-                            // (D-B2) — TaskResult.Disqualified survives
-                            // Normalise's with-rebuilds (WI-2 verification).
-                            if (taskResult.Disqualified)
-                                rawDisqualified.Add(competitorRef);
-
-                            if (!candidatesByCompetitor.TryGetValue(competitorRef, out var list))
-                            {
-                                list = [];
-                                candidatesByCompetitor[competitorRef] = list;
-                            }
-
-                            list.Add((entry.Role, entry.CountsForRoundOrdinal ?? round.Ordinal,
-                                taskResult.RawScore, taskResult.Disqualified,
-                                HasUndroppableInfraction(entry, undroppableInfractions)));
-                        }
-                    }
-
-                    // Collapse to ONE TaskRoundScore per competitor per
-                    // destination (invariant R1′ — reflight-aggregate-destination.md
-                    // WI-1), so the aggregate's keying at the phase close cannot
-                    // see a duplicate. Candidates group by destination; each
-                    // destination's candidates collapse per the class's
-                    // ReflightRule exactly as the two-role law always did — a
-                    // single-candidate destination passes Select unchanged (the
-                    // lone-make-up shape). The CD ruling (below) is passed to
-                    // every destination but can only ever land on the one
-                    // two-candidate destination: the shape law implies at most
-                    // one Original per (competitor, task-round), and only an
-                    // Original+reflight pair makes two candidates, so the
-                    // ruling's destination is never ambiguous.
-                    //
-                    // TaskCode/TaskOrdinal stay the HOSTING task-round's — the
-                    // flight is scored in the group that hosted it — while
-                    // RoundOrdinal is the destination, which is what keys the
-                    // cell into the destination round's ladder slot
-                    // (PhaseAggregator matches by (RoundOrdinal, TaskOrdinal,
-                    // TaskCode) and is deliberately unchanged, D8).
-                    foreach (var (competitorRef, candidates) in candidatesByCompetitor)
-                    {
-                        // Absent → null → the selector behaves exactly as with
-                        // no ruling at all (GetValueOrDefault on the ruling
-                        // itself, not on a Selection enum — ReflightSelection's
-                        // default member is Replacement, which would silently
-                        // rule for everyone).
-                        var ruled = rulingByCompetitor.GetValueOrDefault(competitorRef)?.Selection;
-
-                        foreach (var destinationGroup in candidates.GroupBy(c => c.Destination))
-                        {
-                            var selected = ReflightSelector.Select(
-                                [.. destinationGroup.Select(c => (c.Role, c.Score))], reflightRule, ruled);
-                            if (selected.IsFailure)
-                            {
-                                return Result<CompetitionResult>.Failure(
-                                    selected.Code!, selected.Message!, selected.Defects);
-                            }
-
-                            // The flag ORs across ALL this destination's
-                            // candidates (WI-2, D-B2) — ReflightSelector.Select
-                            // is untouched, so the collapse itself carries the
-                            // flag outside the selection rule.
-                            var destinationDisqualified =
-                                destinationGroup.Any(c => c.Disqualified);
-                            if (destinationDisqualified)
-                                rawDisqualified.Add(competitorRef);
-
-                            if (!scoresByCompetitor.TryGetValue(competitorRef, out var list))
-                            {
-                                list = [];
-                                scoresByCompetitor[competitorRef] = list;
-                            }
-
-                            // The marker follows the entry the collapse selected;
-                            // a re-flight that replaces the original leaves the
-                            // original's penalties behind.
-                            var selectedCandidate = destinationGroup.FirstOrDefault(
-                                    c => c.Role != ReflightRole.Original && c.Score == selected.Value);
-                            if (selectedCandidate == default)
-                                selectedCandidate = destinationGroup.First(c => c.Score == selected.Value);
-
-                            list.Add(new TaskRoundScore(
-                                taskRound.TaskRef, destinationGroup.Key, taskRound.Ordinal, selected.Value,
-                                selectedCandidate.Undroppable));
-
-                            emittedCells.Add(new EmittedCell(
-                                competitorRef,
-                                destinationGroup.Key,
-                                taskRound.TaskRef,
-                                round.Ordinal,
-                                taskRound.Ordinal));
-                        }
-                    }
-
-                    // Total over the write-side states, with no `else`: the
-                    // old one existed only because nothing could emit
-                    // TaskRoundCompleted, so every state that was not
-                    // Annulled collapsed to Complete by default
-                    // (kanban/completed/task-round-lifecycle.md WI-4).
-                    //
-                    // Drawn/InProgress still score as Complete, but now as a
-                    // deliberate choice rather than an artefact: this is the
-                    // provisional leaderboard, and a task-round with entries
-                    // present is scored on what has been captured so far.
-                    // Entries-absent task-rounds never reach here at all —
-                    // the finding-5 filter above skipped them.
-                    var state = taskRound.State switch
-                    {
-                        Competitions.TaskRoundState.Annulled => TaskRoundState.Annulled,
-                        Competitions.TaskRoundState.Complete => TaskRoundState.Complete,
-                        Competitions.TaskRoundState.Drawn or Competitions.TaskRoundState.InProgress => TaskRoundState.Complete,
-                        _ => throw new ArgumentOutOfRangeException(
-                            nameof(competition), taskRound.State, "Unknown TaskRoundState."),
-                    };
-
-                    taskRoundData.Add(new TaskRoundData(taskRound.Ordinal, taskRound.TaskRef, state));
-                }
-
-                if (taskRoundData.Count > 0)
-                    roundData.Add(new RoundData(round.Ordinal, taskRoundData.ToImmutable()));
-            }
-
-            var rounds = roundData.ToImmutable();
-
-            // D7 (reflight-aggregate-destination.md): score-time validation,
-            // after the walk and before aggregation — a make-up's destination
-            // must resolve to a walked slot or scoring refuses, never silently
-            // drops the cell (an unmatched allScores entry vanishes inside
-            // PhaseAggregator's Aggregate today, which is exactly the silence
-            // these three checks exist to make unrepresentable).
-            var walkedRounds = walkedSlots.Select(s => s.RoundOrdinal).ToHashSet();
-
-            foreach (var cell in emittedCells.Where(c => c.RoundOrdinal != c.HostingRoundOrdinal))
-            {
-                if (!phase.Rounds.Any(r => r.Ordinal == cell.RoundOrdinal))
-                {
-                    return Result<CompetitionResult>.Failure(
-                        "score.reflightDestinationUnresolved",
-                        string.Create(CultureInfo.InvariantCulture, $"Competitor {cell.CompetitorRef} has a score counting for round {cell.RoundOrdinal}, ")
-                        + string.Create(CultureInfo.InvariantCulture, $"which does not exist in phase {phase.Ordinal} ")
-                        + string.Create(CultureInfo.InvariantCulture, $"(flown in round {cell.HostingRoundOrdinal}/task-round {cell.HostingTaskRoundOrdinal})."));
-                }
-
-                if (!walkedRounds.Contains(cell.RoundOrdinal))
-                {
-                    return Result<CompetitionResult>.Failure(
-                        "score.reflightDestinationUnresolved",
-                        string.Create(CultureInfo.InvariantCulture, $"Competitor {cell.CompetitorRef} has a score counting for round {cell.RoundOrdinal}, ")
-                        + "which was not walked — no entries anywhere in it, so the finding-5 filter dropped "
-                        + string.Create(CultureInfo.InvariantCulture, $"it from the walk (flown in round {cell.HostingRoundOrdinal}/task-round ")
-                        + string.Create(CultureInfo.InvariantCulture, $"{cell.HostingTaskRoundOrdinal})."));
-                }
-
-                if (!walkedSlots.Contains((cell.RoundOrdinal, cell.HostingTaskRoundOrdinal, cell.TaskCode)))
-                {
-                    return Result<CompetitionResult>.Failure(
-                        "score.reflightDestinationTaskMismatch",
-                        string.Create(CultureInfo.InvariantCulture, $"Competitor {cell.CompetitorRef}'s make-up flown in round {cell.HostingRoundOrdinal}")
-                        + string.Create(CultureInfo.InvariantCulture, $"/task-round {cell.HostingTaskRoundOrdinal} counts for round {cell.RoundOrdinal}, ")
-                        + string.Create(CultureInfo.InvariantCulture, $"whose task-round at (ordinal {cell.HostingTaskRoundOrdinal}, '{cell.TaskCode}') does ")
-                        + "not match the hosting task-round — single-task rounds always match; a multi-task "
-                        + "mismatch is unwitnessed and refused (D3).");
-                }
-            }
-
-            var firstConflict = emittedCells
-                .GroupBy(c => (c.CompetitorRef, c.RoundOrdinal, c.TaskCode))
-                .FirstOrDefault(g => g.Count() > 1);
-            if (firstConflict is { } conflict)
-            {
-                return Result<CompetitionResult>.Failure(
-                    "score.reflightDestinationConflict",
-                    $"Competitor {conflict.Key.CompetitorRef} holds {conflict.Count()} scores for one "
-                    + string.Create(CultureInfo.InvariantCulture, $"destination slot (round {conflict.Key.RoundOrdinal}, task '{conflict.Key.TaskCode}') — ")
-                    + "contributed by "
-                    + string.Create(CultureInfo.InvariantCulture, $"{string.Join(", ", conflict.Select(c => string.Create(CultureInfo.InvariantCulture, $"round {c.HostingRoundOrdinal}/task-round {c.HostingTaskRoundOrdinal}")))}. ")
-                    + "Merging scores for one destination across task-rounds is unwitnessed and refused (D3).");
-            }
-
-            foreach (var (competitorRef, scores) in scoresByCompetitor)
-            {
-                var allScores = scores
-                    .Select((score, index) => (score, index))
-                    .ToDictionary(x => string.Create(CultureInfo.InvariantCulture, $"{x.score.RoundOrdinal}|{x.score.TaskOrdinal}|{x.index}"), x => x.score);
-
-                var phaseScores = Aggregate(competitorRef, phaseDefinition, rounds, allScores);
-
-                // Every phase walked before this one, so a round's running
-                // total carries them in full while this phase's own rounds are
-                // counted only up to that round.
-                var priorPhases = totalsByCompetitor.GetValueOrDefault(competitorRef);
-
-                if (!roundTotalsByCompetitor.TryGetValue(competitorRef, out var roundTotals))
-                {
-                    roundTotals = [];
-                    roundTotalsByCompetitor[competitorRef] = roundTotals;
-                }
-
-                foreach (var roundOrdinal in phase.Rounds.Select(r => r.Ordinal).Distinct().Order())
-                {
-                    var prefix = rounds.Where(r => r.RoundOrdinal <= roundOrdinal).ToImmutableArray();
-                    roundTotals.Add(new RoundTotal(
-                        phase.Ordinal,
-                        roundOrdinal,
-                        priorPhases + Aggregate(competitorRef, phaseDefinition, prefix, allScores).Aggregate));
-                }
-
-                totalsByCompetitor[competitorRef] =
-                    priorPhases + phaseScores.Aggregate;
-                preDropTotals[competitorRef] =
-                    preDropTotals.GetValueOrDefault(competitorRef) + phaseScores.PreDropAggregate;
-                bestDroppedScores[competitorRef] =
-                    Math.Max(bestDroppedScores.GetValueOrDefault(competitorRef), phaseScores.BestDroppedAggregate);
+                return Result<CompetitionResult>.Failure(scored.Code!, scored.Message!, scored.Defects);
             }
         }
 
-        var finalScores = ImmutableArray.CreateBuilder<FinalCompetitorScore>(totalsByCompetitor.Count);
-        var roundTotalsBuilder = ImmutableDictionary.CreateBuilder<string, ImmutableArray<RoundTotal>>();
+        return BuildResult(competition, classDef, running);
+    }
 
-        foreach (var (competitorRef, totalScore) in totalsByCompetitor)
-        {
-            // Subject-filtered: a Competition/TaskRound-scoped penalty names the
-            // competitor it is against (Penalty.CompetitorRef), so each
-            // competitor is deducted only their own penalties — never the whole
-            // field's. See kanban/completed/annul-and-penalise-the-second-entry-thread.md
-            // finding 2: before the subject field existed, every aggregate
-            // penalty hit every competitor.
-            var aggregatePenalties = GetAggregatePenalties(competition.Penalties, competitorRef);
-            var penaltyResult = PenaltyEngine.ApplyAggregatePenalties(totalScore, aggregatePenalties, classDef.Penalties);
-            var discretionary = GetDiscretionaryAggregate(competition.Penalties, competitorRef);
-            var deduction = penaltyResult.Deduction + discretionary.Deduction;
+    /// <summary>
+    /// The running totals a competition walk accumulates across phases: per-
+    /// competitor totals, pre-drop totals, best dropped cell, per-round running
+    /// totals, and the raw-stage Disqualify flags.
+    /// </summary>
+    private sealed class RunningTotals
+    {
+        public Dictionary<string, decimal> TotalsByCompetitor { get; } = [];
 
-            // Competition-grain floor (competition-total-floor-and-fai-floor-audit.md;
-            // owner decision 2026-09-30: class-level datum, applies corpus-wide
-            // including the fly-off — fly-off totals floor uniformly with
-            // everything else). FAI F5J 5.5.11.12 n: "In case the total score
-            // after deduction of the penalties is negative, a zero (0) score
-            // will be recorded". Score and PreDropScore floor TOGETHER, both
-            // being the same "total after deduction" at different drop stages
-            // (a floored Score beside a negative PreDropScore would corrupt the
-            // display-ladder rung 2 countback; GS floors the final score,
-            // Rpt_Results_Overall_MOD.vb:2690-2712). Unfloored classes keep
-            // today's subtract-once behaviour. `<= 0m` with a literal 0m, per
-            // the clamp's −0.0 lesson
-            // (kanban/completed/normalisation-lower-clamp.md D3).
-            var net = totalScore - deduction;
-            var floorAtZero = classDef.FloorTotalAtZero == true;
-            var finalScore = floorAtZero && net <= 0m ? 0m : net;
-            var preNet = preDropTotals.GetValueOrDefault(competitorRef) - deduction;
-            var finalPreDropScore = floorAtZero && preNet <= 0m ? 0m : preNet;
+        public Dictionary<string, decimal> PreDropTotals { get; } = [];
 
-            // Each round's running total carries the same aggregate deduction
-            // as the final score, floored alike, so the last drawn round equals
-            // the final score exactly.
-            roundTotalsBuilder[competitorRef] =
-                [.. roundTotalsByCompetitor.GetValueOrDefault(competitorRef, []).Select(total =>
-                {
-                    var netAtRound = total.Score - deduction;
-                    return total with { Score = floorAtZero && netAtRound <= 0m ? 0m : netAtRound };
-                })];
+        public Dictionary<string, decimal> BestDroppedScores { get; } = [];
 
-            finalScores.Add(new FinalCompetitorScore(
-                CompetitorRef: competitorRef,
-                Score: finalScore,
-                PreDropScore: finalPreDropScore,
-                // D4: no penalty adjustment — the max dropped cell is a
-                // round-level figure; the prior art subtracts from
-                // total-scale keys only.
-                BestDroppedScore: bestDroppedScores.GetValueOrDefault(competitorRef),
-                // Aggregate-stage Disqualify (above) ORed with the raw-stage
-                // entry-scoped flag threaded through the walk (WI-2, D-B2).
-                Disqualified: penaltyResult.Disqualified || discretionary.Disqualified || rawDisqualified.Contains(competitorRef)));
-        }
+        public Dictionary<string, List<RoundTotal>> RoundTotalsByCompetitor { get; } = [];
 
-        // PromotionRule "appears only on a phase after the first"
-        // (PhaseDefinition's doc comment) — the same phases[1] read
-        // ScoreCompetition always used, kept for when a second phase exists.
-        var promotion = classDef.Phases.Length > 1 ? classDef.Phases[1].Promotion : null;
+        public HashSet<string> RawDisqualified { get; } = [];
+    }
 
-        // The tie-break policy of the ranking phase — Phases[0]'s, the only
-        // reachable ranking today (D9): an empty qualifying-positions map,
-        // since no second phase can be drawn to supply prior placings. The
-        // per-phase orchestration a multi-phase ranking would need belongs to
-        // future multi-phase contest flow.
-        //
-        // The recorded outcomes for the ranking phase
-        // (operational-tie-break-resolution story D4/D9: positional index 0
-        // today, the D9 single-phase stance), CompetitorId → its string form
-        // (the finding-3 idiom's inverse). No ScoreCompetition signature
-        // change — the outcomes are folded state on the competition, like
-        // Penalties.
-        var resolvedOutcomes = competition.TieBreakOutcomes
-            .Where(o => o.PhaseOrdinal == 0)
-            .Select(o => new ResolvedTieBreakOutcome(
-                o.Directive,
-                o.Placings.ToImmutableDictionary(
-                    p => p.CompetitorRef.ToString(),
-                    p => p.PlaceInGroup)))
-            .ToImmutableArray();
-        var ranked = Rank(finalScores.ToImmutable(), classDef.FinalRanking, promotion,
-            new TieBreakContext(
-                classDef.Phases[0].TieBreaks,
-                [],
-                resolvedOutcomes));
+    /// <summary>
+    /// The per-phase scoring context: what the walk reads (the competition, class
+    /// definition, phase, entries, declared instruments) and what it builds for
+    /// one phase (the per-competitor scores, the walked slot universe, every
+    /// emitted cell, and the phase's undroppable infractions).
+    /// </summary>
+    private sealed class PhaseWalk
+    {
+        public required Competition Competition { get; init; }
 
-        return Result<CompetitionResult>.Success(
-            ranked with { RoundTotals = roundTotalsBuilder.ToImmutable() });
+        public required ClassDefinition ClassDef { get; init; }
+
+        public required Phase Phase { get; init; }
+
+        public required IReadOnlyDictionary<EntryId, Entry> Entries { get; init; }
+
+        public required ImmutableArray<DeclaredInstrument> DeclaredInstruments { get; init; }
+
+        public required HashSet<string> UndroppableInfractions { get; init; }
+
+        public Dictionary<string, List<TaskRoundScore>> ScoresByCompetitor { get; } = [];
+
+        public HashSet<(int RoundOrdinal, int TaskOrdinal, string TaskCode)> WalkedSlots { get; } = [];
+
+        public List<EmittedCell> EmittedCells { get; } = [];
     }
 
     // ---------------------------------------------------- D7 bookkeeping

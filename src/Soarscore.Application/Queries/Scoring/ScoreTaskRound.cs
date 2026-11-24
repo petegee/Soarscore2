@@ -127,7 +127,7 @@ public readonly record struct ScoreTaskRound(
     int TaskRoundOrdinal,
     GroupId? GroupRef) : IQuery<IReadOnlyList<GroupScoreView>>;
 
-public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery entryQuery)
+public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery entryQuery)
     : IQueryHandler<ScoreTaskRound, IReadOnlyList<GroupScoreView>>
 {
     public async Task<Result<IReadOnlyList<GroupScoreView>>> HandleAsync(
@@ -192,80 +192,74 @@ public sealed class ScoreTaskRoundHandler(IEventStore eventStore, IEntryQuery en
                 entriesLoaded.Code!, entriesLoaded.Message!, entriesLoaded.Defects);
         }
 
-        var entries = entriesLoaded.Value;
         var classDef = competition.AdoptedRules.Definition;
         var bindings = ScoringService.FlattenParameterBindings(competition.ParameterBindings, query.PhaseOrdinal, query.RoundOrdinal);
 
-        // Aggregate-scoped Zero* penalties routed to this task-round (WI-1,
-        // D-A2 of the story it cites): the per-competitor map is shared by every
-        // group here, exactly as ScoreCompetition shares it across its walk, so
-        // the provisional leaderboard shows the zeroing too.
         var coordinate = new TaskRoundCoordinate(query.PhaseOrdinal, query.RoundOrdinal, query.TaskRoundOrdinal);
-        var taskRoundZeroPenalties = ScoringService.GetTaskRoundZeroPenalties(competition.Penalties, classDef, coordinate);
-        var discretionaryZeros = ScoringService.GetDiscretionaryTaskRoundZeros(competition.Penalties, coordinate);
-
-        if (taskRoundZeroPenalties.IsFailure)
+        var zeroPenalties = ResolveZeroPenalties(competition, classDef, coordinate);
+        if (zeroPenalties.IsFailure)
         {
             return Result<IReadOnlyList<GroupScoreView>>.Failure(
-                taskRoundZeroPenalties.Code!, taskRoundZeroPenalties.Message!, taskRoundZeroPenalties.Defects);
+                zeroPenalties.Code!, zeroPenalties.Message!, zeroPenalties.Defects);
         }
 
-        var views = new List<GroupScoreView>();
-
-        // Resolve the task once per task-round — the group loop shares it — so
-        // MapGroupResult can project each row's Selection through both resolved
-        // term lists. ScoreGroup resolves internally too; this re-resolution is
-        // pure and cheap. Unreachable in normal operation (bindings were
-        // validated at declaration/adoption); TaskResolver's
-        // entry.parameterUnbound precedent applies.
-        ImmutableArray<ScoreTerm> scoreTerms;
-        ImmutableArray<ScoreTerm> normalisedTerms;
-        try
-        {
-            var resolvedTask = ParameterResolver.ResolveTask(taskDefinition, bindings, classDef.Parameters);
-            scoreTerms = resolvedTask.Score;
-            normalisedTerms = resolvedTask.ScoreNormalised;
-        }
-        catch (UnresolvedParameterException ex)
+        var terms = ResolveScoringTerms(classDef, taskDefinition, bindings);
+        if (terms.IsFailure)
         {
             return Result<IReadOnlyList<GroupScoreView>>.Failure(
-                "scoreTaskRound.parameterUnbound", ex.Message);
+                terms.Code!, terms.Message!, terms.Defects);
         }
 
-        foreach (var groupId in groups.Select(group => group.Id))
+        var context = new TaskRoundScoringContext
         {
-            // Keyed BY ENTRY (reflight-groups.md WI-7, finding 7): a competitor
-            // may hold two live entries in one group (the reflight shape), so
-            // the old competitor-string key would collide — and would also
-            // silently drop one of the two rows the per-group view must report
-            // honestly (planner's call). The side map decodes the results'
-            // entry keys back to the Entry for the view rows.
-            var groupEntries = entries.Values
-                .Where(e => e.PhaseOrdinal == query.PhaseOrdinal
-                         && e.RoundOrdinal == query.RoundOrdinal
-                         && e.TaskRoundOrdinal == query.TaskRoundOrdinal
-                         && e.GroupRef == groupId
-                         && e.Annulment is null)
-                .ToImmutableDictionary(e => ReflightSelector.EntryKey(e), e => e);
+            Query = query,
+            Groups = groups,
+            Entries = entriesLoaded.Value,
+            ClassDef = classDef,
+            TaskDefinition = taskDefinition,
+            Bindings = bindings,
+            ZeroPenalties = zeroPenalties.Value.Penalties,
+            DiscretionaryZeros = zeroPenalties.Value.DiscretionaryZeros,
+            DeclaredInstruments = competition.DeclaredInstruments?.Instruments ?? [],
+            ScoreTerms = terms.Value.Score,
+            NormalisedTerms = terms.Value.Normalised,
+        };
 
-            // A group nobody has flown yet contributes no view — mirrors
-            // ScoreCompetition's "absent, not zero" rule (finding 5).
-            if (groupEntries.IsEmpty)
-                continue;
+        return Result<IReadOnlyList<GroupScoreView>>.Success(ScoreGroups(context));
+    }
 
-            var groupResult = ScoringService.ScoreGroup(
-                groupId.ToString(), taskDefinition, classDef, groupEntries, bindings,
-                taskRoundZeroPenalties.Value,
-                // WI-4 (tape-points-landing-seeds.md): readings compose with the
-                // class table at resolution; distances naming none take the
-                // existing path. No declaration here means distances only.
-                competition.DeclaredInstruments?.Instruments ?? [],
-                discretionaryZeros);
+    private readonly record struct ZeroPenaltyRouting(
+        ImmutableDictionary<string, ImmutableArray<RecordedPenalty>> Penalties,
+        ImmutableHashSet<string> DiscretionaryZeros);
 
-            views.Add(MapGroupResult(groupId, groupResult, groupEntries, scoreTerms, normalisedTerms));
-        }
+    private readonly record struct ResolvedTermLists(
+        ImmutableArray<ScoreTerm> Score,
+        ImmutableArray<ScoreTerm> Normalised);
 
-        return Result<IReadOnlyList<GroupScoreView>>.Success(views);
+    /// <summary>What the group-scoring loop reads and writes for one task-round.</summary>
+    private sealed class TaskRoundScoringContext
+    {
+        public required ScoreTaskRound Query { get; init; }
+
+        public required ImmutableArray<Group> Groups { get; init; }
+
+        public required IReadOnlyDictionary<EntryId, Entry> Entries { get; init; }
+
+        public required ClassDefinition ClassDef { get; init; }
+
+        public required TaskDefinition TaskDefinition { get; init; }
+
+        public required IReadOnlyDictionary<string, MeasuredValue> Bindings { get; init; }
+
+        public required ImmutableDictionary<string, ImmutableArray<RecordedPenalty>> ZeroPenalties { get; init; }
+
+        public required ImmutableHashSet<string> DiscretionaryZeros { get; init; }
+
+        public required ImmutableArray<DeclaredInstrument> DeclaredInstruments { get; init; }
+
+        public required ImmutableArray<ScoreTerm> ScoreTerms { get; init; }
+
+        public required ImmutableArray<ScoreTerm> NormalisedTerms { get; init; }
     }
 
     private static GroupScoreView MapGroupResult(

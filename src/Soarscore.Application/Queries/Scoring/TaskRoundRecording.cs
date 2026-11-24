@@ -42,7 +42,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using Soarscore.Application.Common.Competitions;
-using Soarscore.Application.Common.Entries;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
@@ -135,7 +134,7 @@ public readonly record struct GetTaskRoundRecording(
     int TaskRoundOrdinal,
     GroupId? GroupRef) : IQuery<TaskRoundRecordingView>;
 
-public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQuery entryQuery)
+public sealed partial class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQuery entryQuery)
     : IQueryHandler<GetTaskRoundRecording, TaskRoundRecordingView>
 {
     public async Task<Result<TaskRoundRecordingView>> HandleAsync(
@@ -206,18 +205,14 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
             groupRef: query.GroupRef,
             competitorRef: null, cancellationToken: cancellationToken);
 
-        var entries = new Dictionary<EntryId, Entry>(summaries.Count);
-        foreach (var summaryId in summaries.Select(summary => summary.Id))
+        var loadedEntries = await LoadEntriesAsync(summaries, cancellationToken);
+        if (loadedEntries.IsFailure)
         {
-            var loadedEntry = await EntryLoader.LoadAsync(eventStore, summaryId, cancellationToken);
-            if (loadedEntry.IsFailure)
-            {
-                return Result<TaskRoundRecordingView>.Failure(
-                    loadedEntry.Code!, loadedEntry.Message!, loadedEntry.Defects);
-            }
-
-            entries[summaryId] = loadedEntry.Value.Entry;
+            return Result<TaskRoundRecordingView>.Failure(
+                loadedEntries.Code!, loadedEntries.Message!, loadedEntries.Defects);
         }
+
+        var entries = loadedEntries.Value;
 
         // The referenced set is the Domain's structural walk
         // (FlightMetricResolution — kanban/completed/metric-absence-semantics.md
@@ -242,6 +237,7 @@ public sealed class GetTaskRoundRecordingHandler(IEventStore eventStore, IEntryQ
             [.. taskDefinition.Metrics.Select(m => new DeclaredMetricView(m.Name, m.WhenNotRecorded))],
             groupViews));
     }
+
 }
 
 /// <summary>

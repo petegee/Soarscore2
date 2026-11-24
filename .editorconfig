@@ -329,9 +329,11 @@ dotnet_diagnostic.S2326.severity = none
 # WebApplicationFactory needs, and xunit hooks. (Decided 2026-10-21.)
 dotnet_diagnostic.S1118.severity = none
 
-# MA0051 Method length: limit 100 (decided 2026-10-21); exempt in tests, where
-# BDD scenarios and fixtures are naturally long. src/ stays in the backlog.
+# MA0051 Method length: 100 lines (decided 2026-10-21), and the analyser's own
+# statement cap. Enforced — any longer method fails the build. Exempt in tests,
+# where BDD scenarios and fixtures are naturally long.
 MA0051.maximum_lines_per_method = 100
+dotnet_diagnostic.MA0051.severity = warning
 
 # MA0009 / MA0023 Regex timeout / ExplicitCapture: acceptance tests run only on
 # our own corpus (decided 2026-10-21; scoped to tests below).
@@ -372,21 +374,6 @@ dotnet_diagnostic.S2234.severity = warning
 dotnet_diagnostic.S2699.severity = none
 dotnet_diagnostic.MA0009.severity = none
 dotnet_diagnostic.MA0023.severity = none
-
-# ===========================================================================
-# STYLE BACKLOG: unresolved. Every rule below is at `suggestion` so the build
-# is green, NOT because the rule is accepted. Each needs a decision.
-# ===========================================================================
-[*.cs]
-
-# MA0051  Method too long (src/ only; limit configured above). Each split is a
-#   refactor, so the rule stays `suggestion` (build not blocked) until the last
-#   over-limit method is split, then `warning`.
-dotnet_diagnostic.MA0051.severity = suggestion
-
-# Tests: MA0051 is declined (decided 2026-10-21). Last section so it wins over
-# the `[*.cs]` backlog entry above.
-[tests/**.cs]
 dotnet_diagnostic.MA0051.severity = none
 
 # Locals and parameters may share a name with a field: with no `_` prefix and

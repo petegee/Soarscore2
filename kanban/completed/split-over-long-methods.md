@@ -1,5 +1,7 @@
 # Story — Split the over-long methods and enforce MA0051
 
+**Started:** 2026-11-24
+
 **Raised:** 2026-11-24 (carved out of `kanban/completed/complexity-gates.md` by the owner)
 
 ## What
@@ -15,6 +17,10 @@ only, so the count can grow unnoticed. Flipping the rule to `warning` makes the
 build the enforcer so the count cannot grow again.
 
 ## Before starting
+- **Plan audit (2026-11-24):** WI-1 and WI-5 were corrected against
+  `.editorconfig`'s own rules — the header command lists only warning/error
+  diagnostics, not `suggestion` sites, and a backlog entry resolves by moving it up
+  out of the STYLE BACKLOG, not by flipping severity in place.
 - **Re-verify (rule 8):** `kanban/tech-debt.md` and `build/inspection-baseline.json`
   both say **20** MA0051 methods across 15 `src/` files. (2026-11-24: the raised
   stub said "19" in one line and "20" in another; re-counted against the baseline
@@ -59,10 +65,11 @@ going on.
   - `dotnet test` is green on both stores, unchanged test sources.
 
 ## Work items
-- **WI-1 — Re-baseline.** Re-run the inspection with `MA0051` flipped to `warning`
-  locally (or the command in the `.editorconfig` header) to get the current
-  `file:line` list; confirm it is 20 methods across the 15 files above. Correct
-  this story's premises if the count moved (dated note).
+- **WI-1 — Re-baseline.** Flip `MA0051` to `warning` locally (suggestion-level
+  diagnostics don't appear in console output, so the `.editorconfig` header command
+  won't list them) to get the current `file:line` list; confirm it is 20 methods
+  across the 15 files above. Correct this story's premises if the count moved
+  (dated note).
 - **WI-2 — Split the scoring engine and aggregates first** (while their property
   and outcome tests are freshest in mind): `ScoringService.cs` (2), `Competition.cs`
   (5), `NormalisationEngine.cs`, `RankingEngine.cs`, `TeamClassification.cs`,
@@ -76,8 +83,15 @@ going on.
   several `Add*`/`Map*` extension methods over one long `Build`. This is the one
   place a split is most likely to be a restructure; keep it behaviour-preserving
   (same registrations, same order where order matters).
-- **WI-5 — Flip the gate.** Change `dotnet_diagnostic.MA0051.severity` from
-  `suggestion` to `warning` in `.editorconfig`. Confirm `dotnet build` is clean.
+- **WI-5 — Flip the gate.** Promote `MA0051` out of the `STYLE BACKLOG` block in
+  `.editorconfig`: change `dotnet_diagnostic.MA0051.severity` from `suggestion` to
+  `warning` and move the line up into the settled-`warning` area (per the file
+  header, resolving a backlog entry means fixing the code and moving it up out of
+  the backlog). Rewrite its comment forward-facing — the 100-line limit and that it
+  is enforced, no history; update the `MA0051.maximum_lines_per_method`
+  comment above (drop its "src/ stays in the backlog" line); and fix the tests-section
+  comment so it no longer points at the `[*.cs]` backlog entry above. Confirm
+  `dotnet build` is clean.
 - **WI-6 — Clear the baseline and reconcile the board.** Remove the `MA0051`
   `src/` entries from `build/inspection-baseline.json` (leave the test-file entries:
   `MA0041` and `MA0154` are out of scope). Delete the matching `kanban/tech-debt.md`

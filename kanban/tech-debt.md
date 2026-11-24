@@ -164,21 +164,6 @@ the discharging story and git history are the record.
   generated from the OpenAPI document, so it drifts silently. Either regenerate
   it from `/openapi/v1.json` or delete the endpoint list and point at the
   served document — the point is that it must stop being a hand-kept copy.
-- [ ] 20 methods in `src/` exceed the 100-line `MA0051` limit. The analyser limit was
-  raised from 60 to 100 (`.editorconfig`, decided 2026-10-21) and the rule is declined
-  for `tests/`; these remain, held at `suggestion` so they do not block the build, until
-  each is split. Promote `dotnet_diagnostic.MA0051.severity` to `warning` when the last
-  one is done. Largest first: `ScoringService` method at line 236 (≈460 lines) and
-  another at 105 (≈107); `Composition.Build` (≈398, the composition root — may be
-  better as several `Add*`/`Map*` extension methods); `Competition.cs` methods at
-  1783 (≈299), 2119 (≈159), 1538 (≈122), 2697 (≈116) and 2394 (≈107);
-  `RankingEngine` at 72 (≈226); `CapturePolicyPolicy` at 43 (≈163); `GetDrawMatrix` at
-  82 (≈161); `NormalisationEngine` at 40 (≈160); `TeamClassification` at 150 (≈154);
-  `OpenEntry` at 77 (≈145); `MartenConfig` at 16 (≈139); `ScoreTaskRound` at 119 (≈131);
-  `FisherConfig` at 26 (≈126); `Entry` at 519 (≈103); `TaskRoundRecording` at 141 (≈101); one in `src/Soarscore.Api/Commands/Commands.cs`.
-  Line numbers drift: re-list with the command in the `.editorconfig` header after
-  flipping `MA0051` to `warning` locally. Each split is a refactor with no behaviour
-  change — the existing test suites are the safety net.
 - [ ] Analyser rule `ArrangeTrailingCommaInMultilineLists` unsettled. Rider's
   trailing-comma inspection fires on the multi-line `[.. xs.Select(..)]` spread in
   `tests/Soarscore.Acceptance.Tests/Steps/PenaltiesPerAttemptSteps.cs:114`

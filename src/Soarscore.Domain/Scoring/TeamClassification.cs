@@ -122,7 +122,7 @@ public sealed record TeamClassificationResult
 /// <summary>
 /// Classifies scoring teams from an already-ranked individual result.
 /// </summary>
-public static class TeamClassificationEngine
+public static partial class TeamClassificationEngine
 {
     /// <summary>The one MVP member of the closed method vocabulary (owner decision 7).</summary>
     public const string MethodBestThreeScoreSum = "bestThreeScoreSum";
@@ -157,8 +157,7 @@ public static class TeamClassificationEngine
 
         // Disabled or never configured: empty standings are a state, not an
         // error — and the unknown-method guard belongs to the running
-        // classification, so it is not raised here (WI-6's standings query
-        // surfaces this state as derived = null, never as a failure).
+        // classification, so it is not raised here.
         if (config is null || !config.Enabled)
         {
             return Result<TeamClassificationResult>.Success(new TeamClassificationResult
@@ -179,136 +178,28 @@ public static class TeamClassificationEngine
                 + $"the only supported method is '{MethodBestThreeScoreSum}'.");
         }
 
-        // Eligibility: Contributes is the defending-champion switch. The decide
-        // functions and fold guarantee at most one membership per competitor,
-        // so duplicates cannot arrive from the aggregate; grouping is purely
-        // defensive, with OR so no input order can leak into the outcome.
-        var membersByTeam = memberships
-            .GroupBy(m => m.TeamRef)
-            .ToDictionary(
-                g => g.Key,
-                g => g
-                    .GroupBy(m => m.CompetitorRef)
-                    .Select(c => new Member(c.Key, Eligible: c.Any(m => m.Contributes)))
-                    .ToList());
+        var membersByTeam = GroupMembersByTeam(memberships);
 
         var standings = new List<TeamStanding>(teams.Length);
-
         foreach (var team in teams)
         {
             var members = membersByTeam.TryGetValue(team.Id, out var found)
                 ? found
                 : [];
 
-            // Contributors: the three highest aggregate scores among eligible
-            // members holding a competition placing. Equal scores are refined
-            // by the better competition placing (the individual ranking's own
-            // ladder already separated what it could), then competitor id as
-            // the deterministic last resort — so no input order can decide.
-            var candidates = new List<Candidate>();
-            foreach (var member in members)
-            {
-                var refString = member.Ref.ToString();
-                if (!individual.Scores.TryGetValue(refString, out var final))
-                    continue;
-                if (final.Disqualified)
-                    continue;
-                if (!member.Eligible)
-                    continue;
-                if (!individual.Placings.TryGetValue(refString, out var placing))
-                    continue;
-                candidates.Add(new Candidate(member.Ref, final.Score, placing));
-            }
-
-            candidates.Sort((a, b) =>
-            {
-                var c = b.Score.CompareTo(a.Score);
-                if (c != 0)
-                    return c;
-                c = a.Placing.CompareTo(b.Placing);
-                if (c != 0)
-                    return c;
-                return a.Ref.Value.CompareTo(b.Ref.Value);
-            });
-
-            var chosen = candidates.Take(ContributorCount).ToList();
-
-            var contributorStates = chosen
-                .Select(c => new TeamContributor
-                {
-                    CompetitorRef = c.Ref,
-                    Score = c.Score,
-                    Placing = c.Placing,
-                })
-                .ToImmutableArray();
-
-            var chosenRefs = chosen.Select(c => c.Ref).ToHashSet();
-
-            var memberStates = members
-                .OrderBy(m => m.Ref.Value)
-                .Select(m => new TeamMemberContribution
-                {
-                    CompetitorRef = m.Ref,
-                    State = StateOf(individual, m, chosenRefs),
-                })
-                .ToImmutableArray();
-
-            standings.Add(new TeamStanding
-            {
-                TeamRef = team.Id,
-                Name = team.Name,
-                Total = chosen.Sum(c => c.Score),
-                Placing = 0, // assigned below, shared-place convention
-                PlacingSum = chosen.Sum(c => c.Placing),
-                BestIndividualPlacing = chosen.Count == 0 ? null : chosen.Min(c => c.Placing),
-                Contributors = contributorStates,
-                Members = memberStates,
-            });
+            standings.Add(BuildTeamStanding(individual, team, members));
         }
 
         // Team order: Total DESC → PlacingSum ASC → BestIndividualPlacing ASC
-        // (nulls last) → team Name ASC as the deterministic display order for
-        // shared places. The name is not a rung: teams equal on the three
-        // rungs share a place, name-ordered within it — mirroring
-        // RankingEngine's skip-ahead numbering. The trailing team id keeps the
-        // sort total (the aggregate guarantees unique names; the engine does
-        // not assume them).
-        standings.Sort((a, b) =>
-        {
-            var c = b.Total.CompareTo(a.Total);
-            if (c != 0)
-                return c;
-            c = a.PlacingSum.CompareTo(b.PlacingSum);
-            if (c != 0)
-                return c;
-            c = CompareBestPlacing(a.BestIndividualPlacing, b.BestIndividualPlacing);
-            if (c != 0)
-                return c;
-            c = string.CompareOrdinal(a.Name, b.Name);
-            if (c != 0)
-                return c;
-            return a.TeamRef.Value.CompareTo(b.TeamRef.Value);
-        });
-
-        var placed = ImmutableArray.CreateBuilder<TeamStanding>(standings.Count);
-        var place = 1;
-        var i = 0;
-        while (i < standings.Count)
-        {
-            var j = i + 1;
-            while (j < standings.Count && SameRungs(standings[i], standings[j]))
-                j++;
-
-            for (var k = i; k < j; k++)
-                placed.Add(standings[k] with { Placing = place });
-
-            place += j - i;
-            i = j;
-        }
+        // (nulls last) → Name ASC, with the trailing team id keeping the sort
+        // total. The name is not a rung — teams equal on the rungs share a
+        // place, name-ordered within it.
+        standings.Sort(CompareStandings);
+        var placed = AssignTeamPlaces(standings);
 
         return Result<TeamClassificationResult>.Success(new TeamClassificationResult
         {
-            Standings = placed.MoveToImmutable(),
+            Standings = placed,
             Method = config.Method,
             SourceClassification = SourceCompetitionFinalAggregate,
         });
