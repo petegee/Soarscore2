@@ -77,7 +77,7 @@ public readonly record struct GetDrawMatrix(
     int? ToRound = null)
     : IQuery<DrawMatrixView>;
 
-public sealed class GetDrawMatrixHandler(IEventStore eventStore)
+public sealed partial class GetDrawMatrixHandler(IEventStore eventStore)
     : IQueryHandler<GetDrawMatrix, DrawMatrixView>
 {
     public async Task<Result<DrawMatrixView>> HandleAsync(
@@ -99,23 +99,13 @@ public sealed class GetDrawMatrixHandler(IEventStore eventStore)
 
         var competition = loaded.Value.Competition;
 
-        ImmutableArray<Phase> scopedPhases;
-        if (query.PhaseOrdinal.HasValue)
+        var scoped = ScopePhases(competition, query.PhaseOrdinal);
+        if (scoped.IsFailure)
         {
-            var phase = competition.Phases.FirstOrDefault(p => p.Ordinal == query.PhaseOrdinal.Value);
-            if (phase is null)
-            {
-                return Result<DrawMatrixView>.Failure(
-                    "drawMatrix.phaseNotFound",
-                    string.Create(CultureInfo.InvariantCulture, $"No phase with ordinal {query.PhaseOrdinal.Value} in competition {query.CompetitionRef}."));
-            }
+            return Result<DrawMatrixView>.Failure(scoped.Code!, scoped.Message!, scoped.Defects);
+        }
 
-            scopedPhases = [phase];
-        }
-        else
-        {
-            scopedPhases = competition.Phases;
-        }
+        var scopedPhases = scoped.Value;
 
         // Round window applies to Round.Ordinal WITHIN each in-scope phase —
         // rounds are per-phase numbered; no global round axis exists.
@@ -135,25 +125,7 @@ public sealed class GetDrawMatrixHandler(IEventStore eventStore)
             .Select(c => new DrawMatrixPilotView(c.Id, c.CompetitorNumber, c.WithdrawnAt is not null))
             .ToImmutableArray();
 
-        var groups = scopedPhases
-            .OrderBy(p => p.Ordinal)
-            .SelectMany(phase => phase.Rounds
-                .Where(round =>
-                    (!query.FromRound.HasValue || round.Ordinal >= query.FromRound.Value)
-                    && (!query.ToRound.HasValue || round.Ordinal <= query.ToRound.Value))
-                .OrderBy(r => r.Ordinal)
-                .SelectMany(round => round.TaskRounds
-                    .OrderBy(tr => tr.Ordinal)
-                    .SelectMany(taskRound => taskRound.Groups
-                        .OrderBy(g => g.Ordinal)
-                        .Select(group => new DrawMatrixGroupView(
-                            phase.Ordinal,
-                            round.Ordinal,
-                            taskRound.Ordinal,
-                            group.Ordinal,
-                            group.Id,
-                            group.CompetitorRefs)))))
-            .ToImmutableArray();
+        var groups = BuildGroupViews(scopedPhases, query.FromRound, query.ToRound);
 
         var n = competition.Competitors.Length;
         if (n < 2)
@@ -174,61 +146,7 @@ public sealed class GetDrawMatrixHandler(IEventStore eventStore)
         }
 
         var counts = PairwiseCoOccurrence.Compute(scopedRounds);
-        var totalPairs = n * (n - 1) / 2;
-
-        // Canonical smaller-CompetitorNumber first — deviation from
-        // ComputeEntries' Guid ordering is intentional: Guid order is
-        // meaningless to the organiser; number order matches the Pilots axis
-        // and GliderScore `#` refs.
-        var entries = counts
-            .Select(kvp =>
-            {
-                var numberA = competitorsById[kvp.Key.Item1].CompetitorNumber;
-                var numberB = competitorsById[kvp.Key.Item2].CompetitorNumber;
-                return numberA <= numberB
-                    ? new DrawMatrixEntryView(kvp.Key.Item1, kvp.Key.Item2, kvp.Value)
-                    : new DrawMatrixEntryView(kvp.Key.Item2, kvp.Key.Item1, kvp.Value);
-            })
-            .OrderBy(e => competitorsById[e.CompetitorA].CompetitorNumber)
-            .ThenBy(e => competitorsById[e.CompetitorB].CompetitorNumber)
-            .ToImmutableArray();
-
-        var metPairs = counts.Count;
-        var zeroPairs = totalPairs - metPairs;
-        var max = counts.Values.DefaultIfEmpty(0).Max();
-        var min = zeroPairs > 0 ? 0 : counts.Values.Min();
-
-        // Gap-filled 0..Max histogram over the undirected pair universe
-        // (GliderScore PictureBox1_Paint precedent), zeros included.
-        var buckets = new int[max + 1];
-        buckets[0] = zeroPairs;
-        foreach (var count in counts.Values)
-        {
-            buckets[count]++;
-        }
-
-        var distribution = Enumerable.Range(0, max + 1)
-            .Select(meetings => new DrawMatrixDistributionEntry(meetings, buckets[meetings]))
-            .ToImmutableArray();
-
-        // GliderScore CalcMeanAbsoluteDeviation port over the undirected pair
-        // universe: Avg = Σ(meetings×count)/pairs,
-        // MAD = Σ(|avg−meetings|×count)/pairs over the gap-filled distribution.
-        var sum = 0L;
-        foreach (var count in counts.Values)
-        {
-            sum += count;
-        }
-
-        var mean = (double)sum / totalPairs;
-
-        var deviation = 0.0;
-        for (var meetings = 0; meetings <= max; meetings++)
-        {
-            deviation += Math.Abs(mean - meetings) * buckets[meetings];
-        }
-
-        var mad = deviation / totalPairs;
+        var stats = ComputeMatrix(counts, competitorsById, n);
 
         return Result<DrawMatrixView>.Success(new DrawMatrixView(
             query.CompetitionRef,
@@ -237,11 +155,19 @@ public sealed class GetDrawMatrixHandler(IEventStore eventStore)
             query.ToRound,
             pilots,
             groups,
-            entries,
-            distribution,
-            min,
-            max,
-            mean,
-            mad));
+            stats.Entries,
+            stats.Distribution,
+            stats.MinMeetings,
+            stats.MaxMeetings,
+            stats.Mean,
+            stats.MeanAbsoluteDeviation));
     }
+
+    private readonly record struct DrawMatrixStats(
+        ImmutableArray<DrawMatrixEntryView> Entries,
+        ImmutableArray<DrawMatrixDistributionEntry> Distribution,
+        int MinMeetings,
+        int MaxMeetings,
+        double Mean,
+        double MeanAbsoluteDeviation);
 }

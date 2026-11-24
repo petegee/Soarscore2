@@ -51,7 +51,7 @@ public sealed record TieBreakContext(
 /// <summary>
 /// Ranks competitors by final scores.
 /// </summary>
-public static class RankingEngine
+public static partial class RankingEngine
 {
     /// <summary>
     /// Rank competitors by final scores.
@@ -90,74 +90,82 @@ public static class RankingEngine
             );
         }
 
-        // 2. The ladder. Rung 1 is always Score DESC — that is what "rank"
-        // means, and it is core-owned rather than class data. A phase stating
-        // NO tie-breaks (TieBreaks empty, the default) keeps the display rung
-        // 2, the PreDropScore countback. A phase stating a list SUPERSEDES
-        // rung 2: comparator rungs narrow tie groups in order, and the FIRST
-        // non-comparator rung (operational, EqualPlaces or
-        // UndefinedRequiresRuling) halts evaluation — rungs after it stay
-        // dormant (F3F.1.13's bestDroppedScore fallback is stated for exactly
-        // that future), so only the comparators before the halt are sort keys
-        // (story D3). The engine evaluates rungs generically; it never
-        // branches on which class is being run.
-        var directives = tieBreaks.Directives;
-        var halt = directives.FirstOrDefault(
-            d => d is not BestDroppedScore and not QualifyingPosition);
-        var keyRungs = directives
-            .TakeWhile(d => d is BestDroppedScore or QualifyingPosition)
-            .ToArray();
+        // 2. The ladder, and the ordering it implies.
+        var ladder = RankLadder.Create(tieBreaks);
+        var ranked = active
+            .Order(Comparer<FinalCompetitorScore>.Create(ladder.Compare))
+            .ToList();
 
-        // The dormant comparator rungs (D2): the BestDroppedScore /
-        // QualifyingPosition directives stated AFTER the halt. Never
-        // evaluated without a recorded outcome (trap 5); with one, they
-        // separate only members sharing a recorded place, with the same
-        // comparison logic as the pre-halt rungs.
-        var haltIndex = halt is null ? -1 : directives.IndexOf(halt);
-        var dormantRungs = haltIndex < 0
-            ? Array.Empty<TieBreakDirective>()
-            : [.. directives.Skip(haltIndex + 1).Where(d => d is BestDroppedScore or QualifyingPosition)];
+        // 3. Assign placings with ties, surfacing any halted group as pending.
+        var (placings, pending) = AssignPlacings(ranked, ladder);
 
-        int CompareDormant(FinalCompetitorScore a, FinalCompetitorScore b)
+        // Disqualified competitors get no placing (excluded from dictionary).
+        return new CompetitionResult(
+            Scores: scores.ToImmutableDictionary(s => s.CompetitorRef),
+            Placings: placings.ToImmutableDictionary()
+        )
         {
-            foreach (var rung in dormantRungs)
-            {
-                switch (rung)
-                {
-                    case BestDroppedScore:
-                        // Higher is better ("the best dropped score defines
-                        // the ranking") — same logic as the pre-halt rung.
-                        var c = b.BestDroppedScore.CompareTo(a.BestDroppedScore);
-                        if (c != 0)
-                            return c;
-                        break;
-                    case QualifyingPosition:
-                        // A better prior placing is the LOWER number —
-                        // ascending; absent entries stay tied — same logic
-                        // as the pre-halt rung.
-                        var hasA = tieBreaks.QualifyingPositions.TryGetValue(a.CompetitorRef, out var posA);
-                        var hasB = tieBreaks.QualifyingPositions.TryGetValue(b.CompetitorRef, out var posB);
-                        if (hasA && hasB)
-                        {
-                            c = posA.CompareTo(posB);
-                            if (c != 0)
-                                return c;
-                        }
-                        break;
-                }
-            }
+            PendingTieBreaks = pending,
+        };
+    }
 
-            return 0;
+    /// <summary>
+    /// The ranking ladder for one phase: the comparator rungs before the halt,
+    /// the halt itself, and the dormant comparator rungs after it. Owns the
+    /// comparison logic, so the engine evaluates rungs generically and never
+    /// branches on which class is being run.
+    /// </summary>
+    private sealed class RankLadder
+    {
+        public required TieBreakContext TieBreaks { get; init; }
+
+        public required ImmutableArray<TieBreakDirective> Directives { get; init; }
+
+        public required TieBreakDirective[] KeyRungs { get; init; }
+
+        public required TieBreakDirective? Halt { get; init; }
+
+        public required TieBreakDirective[] DormantRungs { get; init; }
+
+        public static RankLadder Create(TieBreakContext tieBreaks)
+        {
+            // Rung 1 is always Score DESC — that is what "rank" means, and it is
+            // core-owned rather than class data. A phase stating NO tie-breaks
+            // keeps the display rung 2 (the PreDropScore countback); a phase
+            // stating a list SUPERSEDES rung 2, and the FIRST non-comparator
+            // rung halts evaluation — rungs after it stay dormant.
+            var directives = tieBreaks.Directives;
+            var halt = directives.FirstOrDefault(
+                d => d is not BestDroppedScore and not QualifyingPosition);
+            var keyRungs = directives
+                .TakeWhile(d => d is BestDroppedScore or QualifyingPosition)
+                .ToArray();
+
+            var haltIndex = halt is null ? -1 : directives.IndexOf(halt);
+            var dormantRungs = haltIndex < 0
+                ? Array.Empty<TieBreakDirective>()
+                : [.. directives.Skip(haltIndex + 1).Where(d => d is BestDroppedScore or QualifyingPosition)];
+
+            return new RankLadder
+            {
+                TieBreaks = tieBreaks,
+                Directives = directives,
+                KeyRungs = keyRungs,
+                Halt = halt,
+                DormantRungs = dormantRungs,
+            };
         }
 
-        int Compare(FinalCompetitorScore a, FinalCompetitorScore b)
+        public int Compare(FinalCompetitorScore a, FinalCompetitorScore b)
         {
             // Rung 1, higher is better.
             var c = b.Score.CompareTo(a.Score);
             if (c != 0)
+            {
                 return c;
+            }
 
-            foreach (var rung in keyRungs)
+            foreach (var rung in KeyRungs)
             {
                 switch (rung)
                 {
@@ -166,7 +174,9 @@ public static class RankingEngine
                         // the ranking").
                         c = b.BestDroppedScore.CompareTo(a.BestDroppedScore);
                         if (c != 0)
+                        {
                             return c;
+                        }
                         break;
                     case QualifyingPosition:
                         // A better prior placing is the LOWER number —
@@ -174,140 +184,70 @@ public static class RankingEngine
                         // qualifying rounds"). A competitor with no figure
                         // cannot be separated on this rung: the pair stays
                         // tied (unreachable in the single-phase world — D9).
-                        var hasA = tieBreaks.QualifyingPositions.TryGetValue(a.CompetitorRef, out var posA);
-                        var hasB = tieBreaks.QualifyingPositions.TryGetValue(b.CompetitorRef, out var posB);
+                        var hasA = TieBreaks.QualifyingPositions.TryGetValue(a.CompetitorRef, out var posA);
+                        var hasB = TieBreaks.QualifyingPositions.TryGetValue(b.CompetitorRef, out var posB);
                         if (hasA && hasB)
                         {
                             c = posA.CompareTo(posB);
                             if (c != 0)
+                            {
                                 return c;
+                            }
                         }
                         break;
                 }
             }
 
             // The display ladder's rung 2 — the PreDropScore countback —
-            // belongs to the ABSENT policy only: a stated list supersedes it
-            // (D3), so an empty policy is exactly the pre-policy two-rung
-            // ladder (Invariant T, clause 2) and any stated list ends here —
-            // including one whose first rung is operational, where countback
-            // is precisely what the class refuses (F3B.2.8's answer to a tie
-            // is fly, not count back).
-            if (directives.IsEmpty)
+            // belongs to the ABSENT policy only: a stated list supersedes it, so
+            // an empty policy is exactly the pre-policy two-rung ladder and any
+            // stated list ends here.
+            if (Directives.IsEmpty)
             {
                 c = b.PreDropScore.CompareTo(a.PreDropScore);
                 if (c != 0)
+                {
                     return c;
+                }
             }
 
             return 0;
         }
 
-        var ranked = active
-            .Order(Comparer<FinalCompetitorScore>.Create(Compare))
-            .ToList();
-
-        // 3. Assign placings with ties — the same skip-ahead loop as always.
-        var placings = new Dictionary<string, int>();
-        var pending = ImmutableArray.CreateBuilder<PendingTieBreak>();
-        var currentPlace = 1;
-        var i = 0;
-
-        while (i < ranked.Count)
+        public int CompareDormant(FinalCompetitorScore a, FinalCompetitorScore b)
         {
-            // Find the end of the tie group: equal on every evaluated rung.
-            var j = i + 1;
-            while (j < ranked.Count && Compare(ranked[i], ranked[j]) == 0)
-                j++;
-
-            // All competitors from i to j-1 share place `currentPlace`.
-            for (var k = i; k < j; k++)
+            foreach (var rung in DormantRungs)
             {
-                placings[ranked[k].CompetitorRef] = currentPlace;
-            }
-
-            // Halt (story D5): a group the comparators could not separate
-            // whose next unevaluated rung is operational or
-            // UndefinedRequiresRuling keeps its shared places exactly as
-            // assigned above and surfaces the requirement as data — a
-            // read-side annotation, never a write gate (NFR-4). An EMPTY
-            // policy never halts (its display ladder is the established
-            // practice; PendingTieBreaks stays empty — Invariant T, clause 2).
-            // An exhausted comparator ladder lands here with `halt` null:
-            // shared places, settled, NO pending entry (F3J's fly-off: equal
-            // aggregate and equal qualifying place share the final place — the
-            // rulebook states nothing further). An EqualPlaces halt is ALSO
-            // settled — the stated settlement (Pete's 2026-09-04 NZ ruling)
-            // IS the shared place above, so nothing is pending; rungs after
-            // it stay dormant.
-            if (j - i > 1 && halt is not null and not EqualPlaces)
-            {
-                // Resolution (operational-tie-break-resolution story D4):
-                // the LAST outcome whose directive kind matches the halt
-                // (runtime-type equality, the decide's directiveNotStated
-                // matcher) and whose key set equals the group's ref set
-                // (order-independent, exact) resolves the group. A
-                // non-matching outcome is inert — today's behaviour verbatim.
-                var match = FindMatchingOutcome(tieBreaks.Outcomes, halt, ranked, i, j);
-
-                if (match is null)
+                switch (rung)
                 {
-                    pending.Add(new PendingTieBreak(
-                        [.. ranked.Skip(i).Take(j - i).Select(s => s.CompetitorRef)],
-                        halt));
-                }
-                else
-                {
-                    // Order the slice by recorded place ASC, residual
-                    // recorded ties by each dormant comparator rung; assign
-                    // places within the slice with the usual skip-ahead from
-                    // the group's place. NO PendingTieBreak entry. The
-                    // group's place span, the skip-ahead arithmetic, and
-                    // every competitor outside the group are untouched.
-                    var slice = ranked.GetRange(i, j - i);
-                    slice.Sort((a, b) =>
-                    {
-                        var c = match.PlacesByCompetitor[a.CompetitorRef]
-                            .CompareTo(match.PlacesByCompetitor[b.CompetitorRef]);
-                        return c != 0 ? c : CompareDormant(a, b);
-                    });
-
-                    var place = currentPlace;
-                    var m = 0;
-                    while (m < slice.Count)
-                    {
-                        var n = m + 1;
-                        while (n < slice.Count
-                            && match.PlacesByCompetitor[slice[m].CompetitorRef]
-                                == match.PlacesByCompetitor[slice[n].CompetitorRef]
-                            && CompareDormant(slice[m], slice[n]) == 0)
+                    case BestDroppedScore:
+                        // Higher is better — same logic as the pre-halt rung.
+                        var c = b.BestDroppedScore.CompareTo(a.BestDroppedScore);
+                        if (c != 0)
                         {
-                            n++;
+                            return c;
                         }
-
-                        for (var k = m; k < n; k++)
-                            placings[slice[k].CompetitorRef] = place;
-
-                        place += n - m;
-                        m = n;
-                    }
+                        break;
+                    case QualifyingPosition:
+                        // A better prior placing is the LOWER number —
+                        // ascending; absent entries stay tied — same logic as
+                        // the pre-halt rung.
+                        var hasA = TieBreaks.QualifyingPositions.TryGetValue(a.CompetitorRef, out var posA);
+                        var hasB = TieBreaks.QualifyingPositions.TryGetValue(b.CompetitorRef, out var posB);
+                        if (hasA && hasB)
+                        {
+                            c = posA.CompareTo(posB);
+                            if (c != 0)
+                            {
+                                return c;
+                            }
+                        }
+                        break;
                 }
             }
 
-            // Next place skips the tie group size.
-            currentPlace += j - i;
-            i = j;
+            return 0;
         }
-
-        // Disqualified competitors get no placing (excluded from dictionary).
-
-        return new CompetitionResult(
-            Scores: scores.ToImmutableDictionary(s => s.CompetitorRef),
-            Placings: placings.ToImmutableDictionary()
-        )
-        {
-            PendingTieBreaks = pending.ToImmutable(),
-        };
     }
 
     /// <summary>
