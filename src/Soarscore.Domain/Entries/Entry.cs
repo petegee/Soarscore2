@@ -222,6 +222,9 @@ public sealed partial record Entry
     /// </summary>
     public string? Reason { get; init; }
 
+    /// <summary>Set when this entry is a group's dummy flight: the dummy's label, with <see cref="CompetitorRef"/> the pilot who flew it.</summary>
+    public string? DummyLabel { get; init; }
+
     /// <summary>
     /// A ruling that this Entry does not count. An Entry annulled by ruling has
     /// no result (high-level-architecture.md, "Core-owned invariants").
@@ -250,6 +253,7 @@ public sealed partial record Entry
             Role = @event.Role,
             CountsForRoundOrdinal = @event.CountsForRoundOrdinal,
             Reason = @event.Reason,
+            DummyLabel = @event.DummyLabel,
             Annulment = null,
             Flights = [],
             Penalties = [],

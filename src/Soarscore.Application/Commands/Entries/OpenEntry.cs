@@ -68,7 +68,7 @@ public sealed record OpenEntry(
     CompetitionId CompetitionRef, int PhaseOrdinal, int RoundOrdinal,
     int TaskRoundOrdinal, GroupId GroupRef, CompetitorId CompetitorRef,
     ReflightRole Role = ReflightRole.Original,
-    int? CountsForRoundOrdinal = null, string? Reason = null) : ICommand<EntryId>, ICompetitionScopedCommand;
+    int? CountsForRoundOrdinal = null, string? Reason = null, string? DummyLabel = null) : ICommand<EntryId>, ICompetitionScopedCommand;
 
 public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
     : ICommandHandler<OpenEntry, EntryId>
@@ -120,7 +120,8 @@ public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery
             command.Role,
             clock.UtcNow,
             command.CountsForRoundOrdinal,
-            command.Reason);
+            command.Reason,
+            command.DummyLabel);
         if (decision.IsFailure)
         {
             return Result<EntryId>.Failure(decision.Code!, decision.Message!, decision.Defects);

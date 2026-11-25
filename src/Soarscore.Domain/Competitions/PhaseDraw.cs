@@ -149,6 +149,22 @@ public static class PhaseDraw
     }
 
     /// <summary>
+    /// The protected-pair overload plus <paramref name="dummies"/>: full groups, then one short
+    /// group made up with dummy slots up to the requested size. Groups carry fresh ids and ordinals.
+    /// </summary>
+    public static ImmutableArray<ImmutableArray<Group>> BuildGroups(
+        ImmutableArray<CompetitorId> field,
+        ImmutableArray<int> minPerGroupByRound,
+        ImmutableArray<ProtectedPair> protectedPairs,
+        DummyDraw? dummies,
+        bool allowBackToBack = true) => dummies is null or { Setting: DummySetting.Off }
+            ? [.. BuildGroups(field, minPerGroupByRound, protectedPairs, allowBackToBack)
+                .Select(taskRound => taskRound
+                .Select((members, index) => new Group { Id = GroupId.New(), Ordinal = index + 1, CompetitorRefs = members })
+                .ToImmutableArray())]
+            : throw new NotSupportedException("Drawing dummies is not built yet.");
+
+    /// <summary>
     /// <paramref name="groupCount"/> sizes summing to <paramref name="fieldSize"/>:
     /// <c>fieldSize / groupCount</c>, remainder spread one-per-group across the
     /// first groups. No rule states groups must be exactly equal, only that the

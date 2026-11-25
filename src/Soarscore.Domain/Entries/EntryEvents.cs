@@ -63,7 +63,8 @@ public sealed record EntryOpened(
     ReflightRole Role,
     DateTimeOffset At,
     int? CountsForRoundOrdinal = null,
-    string? Reason = null) : EntryEvent;
+    string? Reason = null,
+    string? DummyLabel = null) : EntryEvent;
 
 /// <summary>Appends a new, initially empty Flight at the given sequence.</summary>
 public sealed record FlightOpened(

@@ -382,6 +382,10 @@ public sealed record Group
     /// </summary>
     // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global
     public ImmutableArray<GroupSpot> Spots { get; init; } = [];
+
+    /// <summary>Placeholder slots that complete a short group; never competitors, so absent from <see cref="CompetitorRefs"/>.</summary>
+    // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global
+    public ImmutableArray<DummySlot> Dummies { get; init; } = [];
 }
 
 /// <summary>
@@ -479,7 +483,17 @@ public sealed record Phase
 /// listed in flying order (SeqNo for an imported realised draw) and stored
 /// exactly as given.
 /// </summary>
-public sealed record PrescribedGroup(IReadOnlyList<CompetitorId> Competitors);
+public sealed record PrescribedGroup(IReadOnlyList<CompetitorId> Competitors, IReadOnlyList<DummySlot>? Dummies = null)
+{
+    internal static ImmutableArray<Group> ToGroups(IReadOnlyList<PrescribedGroup> groups) =>
+        [.. groups.Select((group, index) => new Group
+        {
+            Id = GroupId.New(),
+            Ordinal = index + 1,
+            CompetitorRefs = [.. group.Competitors],
+            Dummies = [.. group.Dummies ?? []],
+        })];
+}
 
 /// <summary>
 /// Input to <see cref="Competition.PrescribeDraw"/> for one task-round of a
@@ -1392,7 +1406,7 @@ public sealed partial record Competition
     // resolved MinPerGroup) computed by earlier ones, and the happy path
     // needs them again to build the event, so this reads top-to-bottom with
     // early returns instead.
-    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null)
+    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null, DummyDraw? dummies = null)
     {
         if (targetGroupSize is < 2)
         {
@@ -1412,31 +1426,9 @@ public sealed partial record Competition
         // The organiser's back-to-back policy rides along: false (the default)
         // keeps pilots out of the last group of one task-round and the first
         // of the next; true keeps the historical unconstrained behaviour.
-        var groupedTaskRounds = PhaseDraw.BuildGroups(field, minPerGroupByTaskRound, DeriveProtectedPairs(field), allowBackToBack: AllowBackToBacks);
-
-        var rows = Enumerable.Range(0, groupedTaskRounds.Length / tasksPerRound)
-            .Select(roundIndex => new Round
-            {
-                Ordinal = roundIndex + 1,
-                TaskRounds = [.. Enumerable.Range(0, tasksPerRound).Select(taskIndex =>
-                {
-                    var taskRoundIndex = roundIndex * tasksPerRound + taskIndex;
-                    return new TaskRound
-                    {
-                        Ordinal = taskIndex + 1,
-                        State = TaskRoundState.Drawn,
-                        TaskRef = resolvedTaskRefs[taskRoundIndex],
-                        Groups = [.. groupedTaskRounds[taskRoundIndex]
-                            .Select((members, groupIndex) => new Group
-                            {
-                                Id = GroupId.New(),
-                                Ordinal = groupIndex + 1,
-                                CompetitorRefs = members,
-                            })],
-                    };
-                })],
-            })
-            .ToImmutableArray();
+        var drawnTaskRounds = PhaseDraw.BuildGroups(
+            field, minPerGroupByTaskRound, DeriveProtectedPairs(field), dummies, AllowBackToBacks);
+        var rows = BuildDrawnRounds(drawnTaskRounds.Length / tasksPerRound, tasksPerRound, resolvedTaskRefs, drawnTaskRounds);
 
         // One warning entry per breached SHOULD gate (above) plus, when the
         // organiser's policy says prevent, one per round boundary where
@@ -1448,10 +1440,10 @@ public sealed partial record Competition
         var warnings = scheduleWarnings.ToBuilder();
         if (!AllowBackToBacks)
         {
-            for (var k = 0; k + 1 < groupedTaskRounds.Length; k++)
+            for (var k = 0; k + 1 < drawnTaskRounds.Length; k++)
             {
-                var previousLast = groupedTaskRounds[k][^1].ToImmutableHashSet();
-                var overlap = groupedTaskRounds[k + 1][0].Count(previousLast.Contains);
+                var previousLast = drawnTaskRounds[k][^1].CompetitorRefs.ToImmutableHashSet();
+                var overlap = drawnTaskRounds[k + 1][0].CompetitorRefs.Count(previousLast.Contains);
                 if (overlap > 0)
                 {
                     warnings.Add(new Advisory(
@@ -1847,6 +1839,7 @@ public sealed partial record Competition
     // who flew" (reflight-groups finding 4). The event carries the datum
     // verbatim; the scoring side's destination-aware law
     // (ScoringService/ReflightSelector) is the belt.
+#pragma warning disable S107 // The optional dummy label is appended so every existing positional caller still compiles.
     public Result<EntryOpened> OpenEntry(
         EntryId id,
         int phaseOrdinal,
@@ -1857,7 +1850,8 @@ public sealed partial record Competition
         ReflightRole role,
         DateTimeOffset at,
         int? countsForRoundOrdinal = null,
-        string? reason = null)
+        string? reason = null,
+        string? dummyLabel = null)
     {
         var phase = Phases.FirstOrDefault(p => p.Ordinal == phaseOrdinal);
         if (phase is null)
@@ -1952,7 +1946,9 @@ public sealed partial record Competition
             role,
             at,
             countsForRoundOrdinal,
-            reason));
+            reason,
+            dummyLabel));
+#pragma warning restore S107
     }
 
     // Task-round lifecycle decide functions — WI-1/WI-2/WI-2b

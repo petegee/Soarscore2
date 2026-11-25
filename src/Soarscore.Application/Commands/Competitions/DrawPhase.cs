@@ -38,7 +38,7 @@ namespace Soarscore.Application.Commands.Competitions;
 /// boundary. Supplying both this and <see cref="TargetGroupSize"/> refuses
 /// the whole draw (<c>drawPhase.targetGroupSizesAndSizeBothSupplied</c>).
 /// </summary>
-public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null, int? TargetGroupSize = null, IReadOnlyList<int?>? TargetGroupSizes = null) : ICommand<CompetitionId>;
+public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null, int? TargetGroupSize = null, IReadOnlyList<int?>? TargetGroupSizes = null, DummySetting Dummies = DummySetting.Off) : ICommand<CompetitionId>;
 
 public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<DrawPhase, CompetitionId>
 {
@@ -54,7 +54,7 @@ public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock, ICurr
         var (competition, version) = loaded.Value;
         var taskRefs = command.TaskRefs?.ToImmutableArray() ?? [];
         var targetGroupSizes = command.TargetGroupSizes?.ToImmutableArray();
-        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize, targetGroupSizes);
+        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize, targetGroupSizes, new DummyDraw(command.Dummies, new Dictionary<CompetitorId, int>()));
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

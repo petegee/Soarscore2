@@ -69,6 +69,17 @@ public sealed partial record Competition
         int tasksPerRound,
         ImmutableArray<string> resolvedTaskRefs,
         List<IReadOnlyList<PrescribedGroup>> groupsByTaskRound) =>
+        BuildDrawnRounds(
+            roundCount,
+            tasksPerRound,
+            resolvedTaskRefs,
+            [.. groupsByTaskRound.Select(PrescribedGroup.ToGroups)]);
+
+    private static ImmutableArray<Round> BuildDrawnRounds(
+        int roundCount,
+        int tasksPerRound,
+        ImmutableArray<string> resolvedTaskRefs,
+        ImmutableArray<ImmutableArray<Group>> groupsByTaskRound) =>
         [.. Enumerable.Range(0, roundCount)
             .Select(roundIndex => new Round
             {
@@ -81,13 +92,7 @@ public sealed partial record Competition
                         Ordinal = taskIndex + 1,
                         State = TaskRoundState.Drawn,
                         TaskRef = resolvedTaskRefs[taskRoundIndex],
-                        Groups = [.. groupsByTaskRound[taskRoundIndex]
-                            .Select((group, groupIndex) => new Group
-                            {
-                                Id = GroupId.New(),
-                                Ordinal = groupIndex + 1,
-                                CompetitorRefs = [.. group.Competitors],
-                            })],
+                        Groups = groupsByTaskRound[taskRoundIndex],
                     };
                 })],
             })];

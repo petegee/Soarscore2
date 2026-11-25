@@ -53,7 +53,9 @@ public sealed record CompetitorTaskResultView(
     // per-entry warnings (kanban/completed/turn-around-window-score-validation.md#WI-2).
     // Empty (never null) for clean rows; NoResult rows carry empty. Scores are
     // never altered by warnings — warn-through only.
-    ImmutableArray<ScoreWarningView> Warnings);
+    ImmutableArray<ScoreWarningView> Warnings,
+    string? Label = null,
+    bool ReferenceOnly = false);
 
 /// <summary>One score term's awarded contribution on one flight, projected
 /// verbatim from the engine's own <see cref="TermContribution"/>. Serves
@@ -118,7 +120,8 @@ public sealed record GroupScoreView(
     ImmutableArray<CompetitorTaskResultView> Results,
     CompetitorId? WinnerRef,
     int ValidCount,
-    bool IsAnnulled);
+    bool IsAnnulled,
+    bool AwaitingDummy = false);
 
 public readonly record struct ScoreTaskRound(
     CompetitionId CompetitionRef,
