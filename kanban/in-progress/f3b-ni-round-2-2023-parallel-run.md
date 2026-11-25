@@ -50,7 +50,7 @@ measured 2026-11-24, premises about replay re-read 2026-11-26):
 - Comp 118: 11 pilots, 130 `Scores` rows, 3 tasks (Duration, Distance, Speed), 4
   drawn rounds; pilot 77 retired; no penalties; no `OriginalRoundNo` 0.
   `Drop1AtRound` 6 never fires (four rounds). `Dur`: target 600 s, `durLndg` 12.
-- Parity replays today (`GliderscoreReplayTests.cs` ~:304) with `syntheticSlots`
+- Parity replays today (registry-driven `Replay_matches_GliderScore`, `GliderscoreReplayTests.cs` ~:31) with `syntheticSlots`
   `prescriptionOnly` (pilot 152, round 1 group 2, Duration) and three `flightLess`
   entries for pilot 77; pilot 102's group 6 row replays as a dummy.
 - Registry entry has only the parity mode (`ledgerSize` 6) and `seedPairing`
@@ -59,11 +59,19 @@ measured 2026-11-24, premises about replay re-read 2026-11-26):
 - Open check: Distance and Speed round 4 are all placeholders, so they replay as
   flight-less zero cells; whether `20-f3b.json` treats those the way comp 134's
   fixture did is to be read from the first run, not assumed.
-- Open check: the Duration flights that run past 630 s (five at 1001-1004, none
-  over 630 s of flight time): confirm the seed's overflight arm gives GliderScore's
-  cell, or ledger it with its rule.
+- Open check: five Duration flights are 1-4 s over the 600 s target (GliderScore
+  stores minutes and seconds run together, so `1001`-`1004` is 10:01-10:04; pilots
+  75 and 94 round 1, 95 round 2, 90 round 3, 75 round 4). None passes 630 s, so all
+  keep their landing points: confirm the seed's minus 1 point per second past 600 s
+  gives GliderScore's cell, or ledger it with its rule.
 
-## Decisions (owner, pending)
+**Correction 2026-11-26 (plan audit, owner-approved):** Duration times 1001-1004 are
+10:01-10:04 (1-4 s over target), not past 630 s; pilot 152's make-up is 292 s (raw
+387), not 452 s; INV-3 restated (pilot 102's round 3 score is his own group 1 flight,
+not a copy of round 2); the parallel-run test comes from the registry, and WI-1 gains
+the test-only dummy-counting change to the undersized-groups test.
+
+## Decisions (owner, 2026-11-26)
 
 **Track:** standard. No `src/` change is expected: the work is registry, ledger,
 docs and harness data, as for the comp 134 pair. If the run exposes an engine or
@@ -78,29 +86,35 @@ model gap it stops, and the fix becomes its own **full** story (house rule 6).
   - **INV-2 Real cells.** Every raw cell that has a GliderScore oracle cell either
     matches or is a ledger entry citing its rule; the ledger holds no entry for a
     cell the run does not differ on.
-  - **INV-3 Dummy never scores for its flyer.** Pilot 102's round 3 Distance total
-    equals his round 2 flight's (850) under the seed; the dummy's normalised value
-    is reference-only.
+  - **INV-3 Dummy never scores for its flyer.** Under the seed, pilot 102's
+    round 3 Distance score is his own group 1 flight (850) and his round 2 Distance
+    score is 850; the Dummy A flight he flew in group 6 (7 legs, 437.5) adds to
+    neither, appears in no total, and its normalised value is reference-only.
   - **INV-4 Undersized group warns, never refuses.** Round 3 Distance group 6 (77 and
     a dummy, below the seed minimum of 3) is drawn with a warning in the event log;
     the run's pinned `warningCount` equals the measured count, synthetic slots
-    included.
-  - **INV-5 Make-up counts for its origin.** Pilot 152's flight (452 s, 554.44)
+    included. Checked by the undersized-groups theory
+    (`F3b_undersized_groups_are_drawn_with_one_warning_each_and_never_refused`).
+  - **INV-5 Make-up counts for its origin.** Pilot 152's flight (4:52 = 292 s, raw 387, normalised 554.44)
     counts for Duration round 1 and his regular round 2 flight stays a separate cell.
   - **INV-6 Absent-not-zero (NFR-4).** Unflown placeholders (round 2 Duration slot,
     two round 3 Speed slots, round 4 Distance and Speed) add no cell to the ranking
     beyond what GliderScore's report shows.
   - **INV-7 Final ranking.** Final placings match the transcript or the ledger
     explains each swap.
-- **Scenarios:** none new; the replay is `GliderscoreReplayTests`
-  (`Category=gliderscore`) with its `[InlineData]` row for the parallel-run mode.
+- **Scenarios:** none new; the registry's parallel-run mode becomes a
+  `Replay_matches_GliderScore` case with no `InlineData` row (`Category=gliderscore`);
+  INV-4 is the undersized-groups theory, which gains comp 118.
 
 ## Work items
 
 - **WI-1 Parallel-run mode.** Register `parallel-run` for `f3b-nz-ni-round-2`
   (`seed` `20-f3b`, `expect` per grain, `ledgerSize`, `warningCount`) and
   `replay.parallelRun.landingInstrument` (`nz-f3j-side`, `tape-nz-f3j-side`, as
-  comps 173 and 134). Run it and measure; nothing is pre-written.
+  comps 173 and 134). Run it and measure; nothing is pre-written. Test-only change: add
+  `f3b-nz-ni-round-2` to the undersized-groups `[InlineData]` list
+  (`GliderscoreReplayTests.cs` ~:256) and make that test count a dummy row as a
+  group member (as `ReplayDriver.cs` ~:1288 does), so group 6 reads 77 plus Dummy A.
 - **WI-2 Triage and ledger.** For every difference decide importer bug, engine
   defect or intentional divergence; fix or file the first two (backlog stub or
   tech-debt); write `parallel-run/20-f3b.json` with each entry citing its rule in
