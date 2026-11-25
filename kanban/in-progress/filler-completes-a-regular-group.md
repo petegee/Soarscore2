@@ -31,7 +31,7 @@ group size 2. With dummies Drawn, the draw makes five full pairs and then a shor
 is "Dummy A" in round 3 group 6. Joe, with 16 legs against Steve's 7, is the highest in the
 group and normalises to 1000. Steve is recorded as having flown it (7 legs), and it scores
 him nothing: his round 2 and round 3 Distance stay 850 each. Had the Organiser asked for
-groups of 3, Joe would get two dummies. GliderScore has no dummy concept, so it stored
+groups of 3 with ten pilots, the odd pilot would get two dummies. GliderScore has no dummy concept, so it stored
 Steve's flight as a row against Steve (7 legs, 437.5) as if it counted; the owner says that
 was a mistake.
 
@@ -53,8 +53,8 @@ owner replaced that: dummies are known at draw time. Corrected again after the p
   names every dummy's pilot. Open: every dummy waits for the Contest Director to fill it on the
   day. Mixing drawn and open dummies in one draw is out of scope (new backlog stub if wanted).
 - **Drawn dummy pilots are picked by a fixed rule** so the draw stays repeatable: the pilot
-  with the fewest dummies in earlier rounds of this competition (drawn and Contest-Director-
-  filled both count, whether or not the flight is entered yet), not in that group, ties broken by field order; the dummies in one group
+  with the fewest dummies in earlier task-rounds of the same draw (owner, 2026-11-25: every
+  earlier task-round counts, including earlier tasks of the same round), not in that group, ties broken by field order; the dummies in one group
   have distinct flyers; the pick is recorded in the draw event.
 - **Dummies count toward the group's size and its valid-result count**, so `F3B.1.8 c`'s
   annulment (a group where only one competitor has a valid result re-flies) does not apply
@@ -65,8 +65,9 @@ owner replaced that: dummies are known at draw time. Corrected again after the p
 - **Dummies are visible, for reference only:** every read of a group, round or results shows
   each dummy as "Dummy X", "Dummy Y" with its raw and normalised score and a reference-only
   flag; no place, rank, standing or total.
-- **Who is shown as the flyer:** the draw sheet and the entry reads show "Dummy A, flown by
-  Steve (102)"; score, round and standings reads show only "Dummy A".
+- **Who is shown as the flyer:** the draw sheet (`GetCompetition`) and the event log show "Dummy A, flown by
+  Steve (102)"; entry, score, round and standings reads show only "Dummy A" or nothing
+  about it (owner, 2026-11-25: entry reads are not widened).
 - **Before the dummy's flight exists** the group shows the real pilots normalised against
   themselves and stays flagged as awaiting the dummy's flight; the flag clears when the dummy
   is scored. The annulled flag follows the valid-result count as it does today, so it also
@@ -82,12 +83,10 @@ owner replaced that: dummies are known at draw time. Corrected again after the p
   `PilotGroup`, which no draw or score reads); `Group.CompetitorRefs` stays real competitors
   only. The Contest Director's assignment of an open dummy is opening the dummy's entry with a
   dummy label and the flyer as competitor. Scoring keys results by entry, so no change to the
-  normalisation engine is expected. The draw is pure. Drawn dummies are counted inside the
-  draw from the Competition's own earlier groups plus the rounds already drawn earlier in the
-  same call (a drawn dummy has no entry until its flight is entered, and NFR-4 means the draw
-  must not wait for that). Only dummies the Contest Director filled are read from the entries,
-  and the handler passes that count in, as it already passes `phaseHasEntries` to
-  `RejectDraw`.
+  normalisation engine is expected. The draw is pure and counts dummies inside the draw, from the
+  task-rounds already drawn earlier in the same call. A competition is drawn once, before any
+  entry exists, so no filled-dummy count can reach a draw (owner, 2026-11-25: dropped; a
+  re-draw story can add it).
 - **Scope (audit):** WI-5 adds the comp 118 fixture as this story's acceptance check; the
   blocked story gets its own product-owner review afterwards, not completion here.
 
@@ -153,13 +152,13 @@ Re-verify (rule 8). Line numbers re-checked 2026-11-25 by the plan audit.
     reference-only wherever it is shown.
   - Every score, round and standings read that holds a dummy shows it as "Dummy <letter>" with
     its raw and normalised score and the reference-only flag, and never names a competitor
-    for it; the draw sheet and entry reads show "Dummy <letter>, flown by <pilot>".
+    for it; the draw sheet (`GetCompetition`) and the event log show "Dummy <letter>, flown by <pilot>".
   - Ranks and places among real rows are consecutive, as if dummy rows were absent, and no
     real row's fields depend on whether dummy rows are listed.
   - The draw adds dummies only when the setting is Drawn or Open, only to the one short group,
     and only up to the requested group size (the class minimum if none was given).
-  - The same field, settings and earlier dummy counts always give the same drawn dummy pilots; the pick is the pilot
-    with the fewest dummies in earlier rounds of this competition (drawn and filled), not in
+  - The same field and settings always give the same drawn dummy pilots; the pick is the pilot
+    with the fewest dummies in earlier task-rounds of the same draw, not in
     the group, ties by field order; the dummies in one group have distinct flyers.
   - A competitor is drawn into at most one group per round, however many dummies the round
     has; a drawn dummy's pilot is never already in that group.
@@ -195,16 +194,15 @@ Re-verify (rule 8). Line numbers re-checked 2026-11-25 by the plan audit.
 - **WI-1** Using the owner-approved "dummy" wording, reconcile the glossary, class diagram,
   `aggregate-roots.md` (including the group-size rule) and AGENTS.md map.
 - **WI-2** Domain: `Group` gains dummy slots (a label and an optional drawn flyer); the draw
-  setting (Off, Drawn, Open) makes full groups then one short group made up with dummies by the fixed pick (drawn dummies counted inside the draw; the handler
-  supplies each pilot's count of Contest-Director-filled dummies, read from the entries), recorded
+  setting (Off, Drawn, Open) makes full groups then one short group made up with dummies by the fixed pick, recorded
   in the draw event; `PrescribeDraw` accepts prescribed dummies; dummies are exempt from
   competitor-once-per-round and the reflight guards listed above.
 - **WI-3** Scoring: dummy entries normalise within the group but add no candidate for their
   flyer, rankings or totals; the group is flagged awaiting the dummy until its flight is scored; opening a
   dummy's entry names the flyer in the event log.
 - **WI-3b** Reads: score, round and results queries expose dummies as labelled, reference-only
-  rows with raw and normalised scores, GET only, excluded from rankings; the draw sheet and
-  entry reads show the flyer; the draw matrix ignores dummy flyers.
+  rows with raw and normalised scores, GET only, excluded from rankings; the draw sheet
+  shows the flyer; the draw matrix ignores dummy flyers.
 - **WI-4** Replay driver: a GliderScore row meeting the dummy test replays as the group's
   dummy with its raw flight kept, never scored for the pilot; any other make-up stays an
   entitled re-flight.
@@ -217,10 +215,10 @@ Re-verify (rule 8). Line numbers re-checked 2026-11-25 by the plan audit.
 - Replaying comp 118 produces GliderScore's Overall Results for all 11 pilots (Wurts 1000 for
   round 3 Distance; Warner 850 and 850; Warner total 5410.86) with no row dropped.
 - Through the API, drawing eleven pilots at group size 2 with dummies Drawn or Open gives five pairs and
-  one group of the odd pilot plus one dummy; at group size 3 the odd group has two dummies.
+  one group of the odd pilot plus one dummy; with ten pilots at group size 3 the odd pilot has two dummies.
 - In the comp 118 replay, a GET of group 6 shows "Dummy A" with 7 legs raw and its normalised
   score, flagged reference-only; it appears in no standing or total, and Steve's totals are
-  unchanged. `GetCompetition` and the entry queries show "Dummy A, flown by Steve (102)";
+  unchanged. `GetCompetition` and the event log show "Dummy A, flown by Steve (102)";
   `ScoreTaskRound` and `ScoreCompetition` show "Dummy A" only; `GetDrawMatrix` counts no
   Steve-Joe pairing for round 3.
 - Build, tests on both stores, format, inspections, complexity and duplication gates pass.
