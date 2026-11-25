@@ -89,13 +89,23 @@ public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery
             command.PhaseOrdinal,
             command.RoundOrdinal,
             command.TaskRoundOrdinal,
-            groupRef: null,
+            // A dummy flight sits beside the flyer's own entry in another group.
+            groupRef: command.DummyLabel is null ? null : command.GroupRef,
             command.CompetitorRef, cancellationToken: cancellationToken);
 
         var existingCheck = await CheckExistingEntriesAsync(command, existing, cancellationToken);
         if (existingCheck.IsFailure)
         {
             return Result<EntryId>.Failure(existingCheck.Code!, existingCheck.Message!, existingCheck.Defects);
+        }
+
+        if (command.DummyLabel is not null)
+        {
+            var flownOnce = await CheckDummyFlownOnceAsync(command, cancellationToken);
+            if (flownOnce.IsFailure)
+            {
+                return Result<EntryId>.Failure(flownOnce.Code!, flownOnce.Message!, flownOnce.Defects);
+            }
         }
 
         // The D8 destination-conflict check, only when the command carries a

@@ -35,6 +35,12 @@ public sealed partial class OpenEntryHandler
                 continue;
             }
 
+            // A pilot's dummy flight never blocks their own entry.
+            if (command.DummyLabel is null && loadedEntry.Value.Entry.DummyLabel is not null)
+            {
+                continue;
+            }
+
             if (command.Role == ReflightRole.Original)
             {
                 return Result<bool>.Failure(
@@ -53,6 +59,35 @@ public sealed partial class OpenEntryHandler
                         string.Create(CultureInfo.InvariantCulture, $"This competitor already has a live reflight-role entry counting for round {existingDestination} in this task-round; ")
                         + "a competitor who was not allocated the new attempt is not entitled to another working time.");
                 }
+            }
+        }
+
+        return Result<bool>.Success(true);
+    }
+
+    // One dummy slot is flown once: a live entry in the group with the same
+    // label refuses a second. Annulled entries never block.
+    private async Task<Result<bool>> CheckDummyFlownOnceAsync(OpenEntry command, CancellationToken cancellationToken)
+    {
+        var inGroup = await entryQuery.FindAsync(
+            command.CompetitionRef,
+            command.PhaseOrdinal,
+            command.RoundOrdinal,
+            command.TaskRoundOrdinal,
+            command.GroupRef,
+            competitorRef: null, cancellationToken: cancellationToken);
+
+        foreach (var summary in inGroup)
+        {
+            var loaded = await EntryLoader.LoadAsync(eventStore, summary.Id, cancellationToken);
+            if (loaded.IsFailure)
+            {
+                return Result<bool>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
+            }
+
+            if (loaded.Value.Entry is { Annulment: null } entry && entry.DummyLabel == command.DummyLabel)
+            {
+                return Result<bool>.Failure("openEntry.dummyAlreadyFlown", "This dummy slot has already been flown.");
             }
         }
 
@@ -100,7 +135,7 @@ public sealed partial class OpenEntryHandler
                     loadedDestinationEntry.Code!, loadedDestinationEntry.Message!, loadedDestinationEntry.Defects);
             }
 
-            if (loadedDestinationEntry.Value.Entry.Annulment is null)
+            if (loadedDestinationEntry.Value.Entry is { Annulment: null, DummyLabel: null })
             {
                 return Result<bool>.Failure(
                     "openEntry.reflightDestinationTaken",

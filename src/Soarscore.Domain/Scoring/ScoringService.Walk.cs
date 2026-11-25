@@ -43,7 +43,7 @@ public static partial class ScoringService
 
         // A discretionary zero acts as a declared Zero* does: at this stage,
         // before normalisation.
-        if (discretionaryZeros is not null && discretionaryZeros.Contains(entry.CompetitorRef.ToString()))
+        if (discretionaryZeros is not null && entry.DummyLabel is null && discretionaryZeros.Contains(entry.CompetitorRef.ToString()))
         {
             taskResult = PenaltyEngine.ZeroTaskRound(taskResult);
         }
@@ -297,6 +297,13 @@ public static partial class ScoringService
             foreach (var (entryKey, taskResult) in groupResult.Results)
             {
                 var entry = groupEntries[entryKey];
+
+                // A dummy flight normalises with its group but scores nothing for its flyer.
+                if (entry.DummyLabel is not null)
+                {
+                    continue;
+                }
+
                 var competitorRef = entry.CompetitorRef.ToString();
 
                 // The raw-stage Disqualify flag rides on the TaskResult and is
@@ -407,7 +414,7 @@ public static partial class ScoringService
     private static Result<bool> ValidateReflightShape(
         PhaseWalk walk, Round round, TaskRound taskRound, List<Entry> taskRoundEntries)
     {
-        foreach (var competitorGroup in taskRoundEntries.GroupBy(e => e.CompetitorRef))
+        foreach (var competitorGroup in taskRoundEntries.Where(e => e.DummyLabel is null).GroupBy(e => e.CompetitorRef))
         {
             var live = competitorGroup
                 .Where(e => e.Annulment is null)

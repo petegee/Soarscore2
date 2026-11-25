@@ -97,7 +97,7 @@ public sealed class DrawingADummySteps
         var group = await ShortGroupAsync();
         var flyer = group.Dummies.Single(d => d.Label == label).Flyer;
         flyer.Should().NotBeNull();
-        group.CompetitorRefs.Should().NotContain(flyer!.Value);
+        group.CompetitorRefs.Should().NotContain(flyer.Value);
     }
 
     [Then("^the two dummies are flown by two different pilots, neither in that group$")]

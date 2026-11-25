@@ -1,0 +1,22 @@
+{
+  "schema": {
+    "CompNo": "Integer",
+    "spdDecimalsForTiming": "Byte",
+    "spdNumberOfTimekeepers": "Byte",
+    "spdGroupsPerRound": "Byte",
+    "spdPilotsMax": "Byte",
+    "spdDrawLocked": "Boolean",
+    "spdPilotsMin": "Text"
+  },
+  "rows": [
+    {
+      "CompNo": 118,
+      "spdDecimalsForTiming": 2,
+      "spdNumberOfTimekeepers": 1,
+      "spdGroupsPerRound": 1,
+      "spdPilotsMax": 10,
+      "spdDrawLocked": false,
+      "spdPilotsMin": ""
+    }
+  ]
+}

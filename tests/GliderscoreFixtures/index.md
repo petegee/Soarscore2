@@ -272,6 +272,18 @@ regen`.
   scored round (pilot 77 leads on 6999.8, pilot 86 second on 6993.4; undropped,
   86 would lead on 7982.7); late-landing setting live but no row carries a
   deduction; no re-flights, no penalties, no teams; proxy-gs-report oracle.
+- f3b-nz-ni-round-2 — active — F3B (NZ club event, GliderScore class F3B) —
+  exercises the corpus's first dummy-flight witness: 11 pilots × 4 rounds × 3
+  tasks, 130 rows; in round 3 Distance group 6 pilot 77 flies alone and pilot
+  102's row there (OriginalRoundNo 2, 7 legs, 437.5) is a dummy flight he flew
+  so pilot 77 had someone to normalise against — GliderScore stored it as a
+  second row against pilot 102, but his Overall Results shows 850 for round 2
+  and for round 3 Distance, so it never counted; it replays as the group's
+  dummy; pilot 152's round 1 Duration flight was flown in round 2 group 3 (a
+  make-up counting for round 1); pilot 77 is Retired after the rounds he flew;
+  round 4 Distance and Speed are unflown placeholders; Duration groups of 3–4,
+  Distance pairs, Speed one group; GroupScoreOption 1, GroupScoreDecimals 2
+  (Drop1AtRound 6 does not fire in four rounds); gs-report-transcript oracle.
 <!-- corpus-generated:end:competitions -->
 
 ## Complete-result oracle coverage (GS 02, 2026-10-01)
@@ -346,8 +358,9 @@ no fixture's coverage changed, only where each cell is owned:
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 | f3j-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R8 of drawn R1–R10, finalised-snapshot-of-scored-window | 130 | 104 | excludedRounds=[9, 10] (26 cells uncompared); parallel-run excluded 6 cells | 1 (task, 13/13 pilots) | 0 | 50-f3j: ledger 0 entries/0 cells, 6 excluded |
+| f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | parity only |
 
-Corpus: 20 competitions (20 active, 0 skipped); 4382 archive rows; 3895 compared cells; 487 excluded-round cells uncompared; 176 ledgered divergence entries; 16 seed-witness pairs (16 ledgers landed, 1394 structured witness cells); oracles 5 external / 15 reconstructed; team ladders 2.
+Corpus: 21 competitions (21 active, 0 skipped); 4512 archive rows; 4025 compared cells; 487 excluded-round cells uncompared; 182 ledgered divergence entries; 16 seed-witness pairs (16 ledgers landed, 1394 structured witness cells); oracles 6 external / 15 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

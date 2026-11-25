@@ -1128,6 +1128,73 @@
         "status": "done",
         "why": "Measured over R1-R8: raw and normalised match GS exactly on all 104 oracle cells in the window (94 flown rows and the unflown slots at 0) and every placing agrees, so the ledger is empty and no draw refusal occurs. The groups of 5/4/4 draw under the seed's SHOULD minimum of 6 with 30 recorded warnings (three per round over ten rounds). Both sides truncate the group normalisation to 0.1 (`rule f3j.md F3J.10.11`), so the pair is a near-twin and does not witness the rounding difference seen on f3j-international. The club's hybrid landing entry (scheme 4: readings 91-100 within 2 m, whole metres 3-15 beyond, 0 off the tape) replays verbatim on the declared tape-nz-f3j-hybrid, all 72 landed readings accepted; each of the 15 metre readings awards the same under the tape and the seed as under scheme 4 (`rule NZ.4.12`, `rule f3j.md F3J.10.5`). The drop fires at the eighth scored round on both sides (`rule f3j.md F3J.3.1`), so pilot 77 leads on 6999.8, pilot 86 is second on 6993.4 and never-flown pilot 78 is last; undropped, 86 would lead on 7982.7. The pair cannot show that the drop does not fire at seven rounds. `ledger tests/GliderscoreFixtures/f3j-nz-nats-2020/parallel-run/50-f3j.json`"
       }
+    },
+    {
+      "slug": "f3b-nz-ni-round-2",
+      "status": "active",
+      "notes": "F3B (NZ club event, GliderScore class F3B) — exercises the corpus's first dummy-flight witness: 11 pilots × 4 rounds × 3 tasks, 130 rows; in round 3 Distance group 6 pilot 77 flies alone and pilot 102's row there (OriginalRoundNo 2, 7 legs, 437.5) is a dummy flight he flew so pilot 77 had someone to normalise against — GliderScore stored it as a second row against pilot 102, but his Overall Results shows 850 for round 2 and for round 3 Distance, so it never counted; it replays as the group's dummy; pilot 152's round 1 Duration flight was flown in round 2 group 3 (a make-up counting for round 1); pilot 77 is Retired after the rounds he flew; round 4 Distance and Speed are unflown placeholders; Duration groups of 3–4, Distance pairs, Speed one group; GroupScoreOption 1, GroupScoreDecimals 2 (Drop1AtRound 6 does not fire in four rounds); gs-report-transcript oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 6
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, CompNo 118) + extract/ staged tables",
+      "oracleRef": "gs-report-transcript: overall-results-transcript.csv + expected-result.json (R1-R4)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "overall-results-transcript.csv",
+        "gs_report.py",
+        "kanban/completed/filler-completes-a-regular-group.md"
+      ],
+      "replay": {
+        "syntheticSlots": {
+          "prescriptionOnly": [
+            {
+              "roundNo": 1,
+              "groupNo": 2,
+              "pilotNo": 152,
+              "taskNo": 1,
+              "basisRef": "Pilot 152's round 1 Duration flight was flown in round 2 group 3 (OriginalRoundNo 1, RoundNo 2, ReFlightNo 0), so he is absent from round 1 Duration; the draw still needs him in round 1 (prescribeDraw.competitorMissing) and no entry is opened, the make-up destination cell fills the slot. Round 1 Duration groups are 4/3/3, so group 2 (the first smallest) takes him."
+            }
+          ],
+          "flightLess": [
+            {
+              "roundNo": 3,
+              "groupNo": 2,
+              "pilotNo": 77,
+              "taskNo": 1,
+              "basisRef": "Pilot 77 is Retired and absent from Duration rounds 3 and 4 (no row exists); the draw needs every registered pilot, so he gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 2 is the first smallest-group placement for task 1 round 3."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 2,
+              "pilotNo": 77,
+              "taskNo": 1,
+              "basisRef": "Pilot 77 is Retired and absent from Duration rounds 3 and 4 (no row exists); the draw needs every registered pilot, so he gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 2 is the first smallest-group placement for task 1 round 4."
+            },
+            {
+              "roundNo": 4,
+              "groupNo": 1,
+              "pilotNo": 77,
+              "taskNo": 2,
+              "basisRef": "Pilot 77 is Retired and absent from Distance round 4 (no row exists); the draw needs every registered pilot, so he gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 1 is the first smallest-group placement for task 2 round 4."
+            }
+          ]
+        }
+      },
+      "seedPairing": {
+        "seed": "20-f3b.json",
+        "character": "witness",
+        "status": "planned",
+        "why": "A dummy flight in a lone-pilot group: GS normalised pilot 77 against pilot 102's 7 legs and his own 16 legs scored 1000; the seed's group minimum (F3B.1.8, Distance minimum 3) is a SHOULD that only warns. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[1].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-round-2/parallel-run/20-f3b.json`"
+      }
     }
   ],
   "seeds": [

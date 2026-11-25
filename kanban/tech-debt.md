@@ -270,3 +270,7 @@ the discharging story and git history are the record.
   `tools/Soarscore.SeedData` is capped by the same numbers, not exempt: its worst values
   all sit within the `src/` caps, except its maintainability index of 17, which sets
   the CA1505 floor.
+- [ ] Draw generator is slow for large fields in groups of 4 or more. `PhaseDraw` enumerates every k-subset of the unplaced pilots for each group, so 65 pilots in groups of 5 over one task-round take about 26 s, groups of 4 about 12 s, groups of 3 over four task-rounds about 5 s (measured with the dummy setting Off and Drawn alike). Groups of 2 stay under a second.
+- [ ] Group-size S107 pragma on `Competition.OpenEntry`. The method has 11 parameters and a one-line `#pragma warning disable S107` because 74 tests call it positionally. Group the optional tail (`countsForRoundOrdinal`, `reason`, `dummyLabel`) into a small record and drop the pragma.
+- [ ] `DummyDraw` is a one-field record. `DummyDraw(DummySetting Setting)` wraps the setting alone; pass `DummySetting` to `PhaseDraw.BuildGroups` and `Competition.DrawPhase` directly and update the dummy tests that construct it.
+- [ ] Dummy draw and scoring are tested on a synthetic class and F5J only. Add one scoring-property run (or BDD row) on an NZ seed class to evidence that no code branches on the class when a group holds a dummy.

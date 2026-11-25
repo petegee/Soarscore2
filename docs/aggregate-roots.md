@@ -296,6 +296,12 @@ classDiagram
     }
     class Group {
         +int ordinal
+        +DummySlot[] dummies
+    }
+    class DummySlot {
+        <<value object>>
+        +string label
+        +CompetitorId? flyer
     }
     class Penalty {
         +string? infractionType
@@ -329,7 +335,8 @@ classDiagram
     TaskRound "1" *-- "1..*" Group
     Competition "1" *-- "0..*" Penalty : task-round / competition scope
 
-    Draw "1" --> "2..*" Competitor : allocates
+    Draw "1" --> "1..*" Competitor : allocates (a group has at least 2 flights counting dummies, at least 1 real competitor)
+    Group "1" *-- "0..*" DummySlot : dummies
     Competitor ..> Person : registration of
     DeclaredResult ..> Competitor : for
     TaskRound ..> AdoptedRules : task by id

@@ -137,6 +137,7 @@ public static partial class ScoringService
             // keyed by competitor; the entries dictionary may be keyed by entry
             // under reflights, so the lookup uses the entry's subject.
             var routed = taskRoundPenalties is not null
+                && entry.DummyLabel is null
                 && taskRoundPenalties.TryGetValue(entry.CompetitorRef.ToString(), out var zeros)
                     ? zeros
                     : [];

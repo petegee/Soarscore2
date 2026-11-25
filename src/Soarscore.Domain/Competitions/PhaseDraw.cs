@@ -100,7 +100,55 @@ public static class PhaseDraw
         ImmutableArray<CompetitorId> field,
         ImmutableArray<int> minPerGroupByRound,
         ImmutableArray<ProtectedPair> protectedPairs,
+        bool allowBackToBack = true) =>
+        BuildPartitions(
+            field, minPerGroupByRound, protectedPairs, allowBackToBack,
+            minPerGroup => GroupSizes(field.Length, Math.Max(1, field.Length / minPerGroup)));
+
+    /// <summary>
+    /// The protected-pair overload plus <paramref name="dummies"/>: full groups of the requested
+    /// size, then one short group made up with dummy slots up to that size. A drawn dummy's pilot
+    /// is the one with the fewest dummies in earlier task-rounds, not in the group, ties by field
+    /// order. Groups carry fresh ids and ordinals.
+    /// </summary>
+    public static ImmutableArray<ImmutableArray<Group>> BuildGroups(
+        ImmutableArray<CompetitorId> field,
+        ImmutableArray<int> minPerGroupByRound,
+        ImmutableArray<ProtectedPair> protectedPairs,
+        DummyDraw? dummies,
         bool allowBackToBack = true)
+    {
+        var setting = dummies?.Setting ?? DummySetting.Off;
+        var partitions = setting == DummySetting.Off
+            ? BuildGroups(field, minPerGroupByRound, protectedPairs, allowBackToBack)
+            : BuildPartitions(field, minPerGroupByRound, protectedPairs, allowBackToBack, size => FullGroupsThenShort(field.Length, size));
+
+        var dummyCounts = field.ToDictionary(pilot => pilot, _ => 0);
+        return [.. partitions.Select((taskRound, index) => taskRound
+            .Select((members, groupIndex) => new Group
+            {
+                Id = GroupId.New(),
+                Ordinal = groupIndex + 1,
+                CompetitorRefs = members,
+                Dummies = setting != DummySetting.Off && groupIndex == taskRound.Length - 1
+                    ? DummiesFor(members, minPerGroupByRound[index], setting, field, dummyCounts)
+                    : [],
+            })
+            .ToImmutableArray())];
+    }
+
+    /// <summary>Per task-round, the dummy slots that found no flyer; zero for any setting but Drawn.</summary>
+    public static ImmutableArray<int> OpenDrawnSlots(DummyDraw? dummies, ImmutableArray<ImmutableArray<Group>> taskRounds) =>
+        [.. taskRounds.Select(taskRound => dummies?.Setting == DummySetting.Drawn
+            ? taskRound.Sum(g => g.Dummies.Count(d => d.Flyer is null))
+            : 0)];
+
+    private static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> BuildPartitions(
+        ImmutableArray<CompetitorId> field,
+        ImmutableArray<int> minPerGroupByRound,
+        ImmutableArray<ProtectedPair> protectedPairs,
+        bool allowBackToBack,
+        Func<int, ImmutableArray<int>> sizesFor)
     {
         var protectedSet = protectedPairs
             .Select(pair => PairKey(pair.A, pair.B))
@@ -116,8 +164,7 @@ public static class PhaseDraw
 
             foreach (var minPerGroup in minPerGroupByRound)
             {
-                var groupCount = Math.Max(1, field.Length / minPerGroup);
-                var sizes = GroupSizes(field.Length, groupCount);
+                var sizes = sizesFor(minPerGroup);
 
                 ImmutableArray<ImmutableArray<CompetitorId>>? groups = null;
                 if (!allowBackToBack && previousLastGroup is { Length: > 0 })
@@ -148,21 +195,33 @@ public static class PhaseDraw
         }
     }
 
-    /// <summary>
-    /// The protected-pair overload plus <paramref name="dummies"/>: full groups, then one short
-    /// group made up with dummy slots up to the requested size. Groups carry fresh ids and ordinals.
-    /// </summary>
-    public static ImmutableArray<ImmutableArray<Group>> BuildGroups(
+    private static ImmutableArray<int> FullGroupsThenShort(int fieldSize, int size) =>
+        [.. Enumerable.Repeat(size, fieldSize / size), .. fieldSize % size == 0 ? [] : new[] { fieldSize % size }];
+
+    private static ImmutableArray<DummySlot> DummiesFor(
+        ImmutableArray<CompetitorId> members,
+        int size,
+        DummySetting setting,
         ImmutableArray<CompetitorId> field,
-        ImmutableArray<int> minPerGroupByRound,
-        ImmutableArray<ProtectedPair> protectedPairs,
-        DummyDraw? dummies,
-        bool allowBackToBack = true) => dummies is null or { Setting: DummySetting.Off }
-            ? [.. BuildGroups(field, minPerGroupByRound, protectedPairs, allowBackToBack)
-                .Select(taskRound => taskRound
-                .Select((members, index) => new Group { Id = GroupId.New(), Ordinal = index + 1, CompetitorRefs = members })
-                .ToImmutableArray())]
-            : throw new NotSupportedException("Drawing dummies is not built yet.");
+        Dictionary<CompetitorId, int> dummyCounts)
+    {
+        var slots = ImmutableArray.CreateBuilder<DummySlot>();
+        var flyers = setting == DummySetting.Drawn
+            ? field.Where(pilot => !members.Contains(pilot)).OrderBy(pilot => dummyCounts[pilot]).ToList()
+            : [];
+        for (var i = 0; i < size - members.Length; i++)
+        {
+            CompetitorId? flyer = i < flyers.Count ? flyers[i] : null;
+            if (flyer is { } picked)
+            {
+                dummyCounts[picked]++;
+            }
+
+            slots.Add(new DummySlot($"Dummy {(char)('A' + i)}", flyer));
+        }
+
+        return slots.ToImmutable();
+    }
 
     /// <summary>
     /// <paramref name="groupCount"/> sizes summing to <paramref name="fieldSize"/>:

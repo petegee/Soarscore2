@@ -70,6 +70,10 @@ The draw is the allocation of competitors into groups for the whole competition.
 
 A group is the subset of competitors who fly a task at the same moment. Groups exist for two reasons. First, fairness: everyone in a group flies in the same air at the same time, so their results can be honestly compared and normalised against each other. Second, practicality: keeping the group smaller than the full field leaves enough competitors free to act as officials. Some tasks are the exception — a speed task is typically flown as one group of the entire field, each pilot flying individually against the clock.
 
+## Dummy
+
+A dummy is a placeholder the draw adds to the one short group, up to the requested group size, so the group can fly. It is not a competitor and has no place or standing; its score is shown for reference only. It is flown by a pilot the draw picks or one the Contest Director names on the day; who flew it is recorded, and the flight never scores for them.
+
 ## Entry
 
 An entry is one competitor's turn within a group: a single working-time window in which to fly the task. Normally a competitor has one entry per task-round. If a pilot suffers interference beyond their control — a mid-air collision, a launch problem — they may be granted a reflight, which is a second entry, flown either with a later group or in a dedicated reflight group. Which of a competitor's entries counts toward their score is decided by the class rules or, where the class rules are silent, by the Contest Director's recorded ruling. A re-flight flown with a later round's group may count for the competitor's missed round rather than the round it was flown in: the entry records that counts-for round, its score aggregates into the missed round's ladder slot, and it still normalises within the group that hosted it.

@@ -487,7 +487,7 @@ public static class ParallelRunComparator
                 var group = groupByGroupId[view.GroupRef];
                 var (taskNo, roundOfView, groupNo, reFlightNo) = (group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo);
 
-                foreach (var result in view.Results)
+                foreach (var result in view.Results.Where(r => !r.ReferenceOnly))
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
                     Comparator.RecordCell("raw", pilotNo, roundOfView, groupNo, taskNo, reFlightNo, compared, mismatches);

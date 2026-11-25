@@ -50,8 +50,9 @@ public sealed partial class ScoreTaskRoundHandler
     private static List<GroupScoreView> ScoreGroups(TaskRoundScoringContext context)
     {
         var views = new List<GroupScoreView>();
-        foreach (var groupId in context.Groups.Select(group => group.Id))
+        foreach (var group in context.Groups)
         {
+            var groupId = group.Id;
             // Keyed BY ENTRY: a competitor may hold two live entries in one group
             // (the reflight shape), so the competitor-string key would collide
             // and drop a row. The side map decodes the results' entry keys back
@@ -81,7 +82,7 @@ public sealed partial class ScoreTaskRoundHandler
                 context.DiscretionaryZeros);
 
             views.Add(MapGroupResult(
-                groupId, groupResult, groupEntries, context.ScoreTerms, context.NormalisedTerms));
+                group, groupResult, groupEntries, context.ScoreTerms, context.NormalisedTerms));
         }
 
         return views;

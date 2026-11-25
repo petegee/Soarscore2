@@ -266,7 +266,7 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
     }
 
     private static GroupScoreView MapGroupResult(
-        GroupId groupRef,
+        Group group,
         GroupResult result,
         ImmutableDictionary<string, Entry> entriesByKey,
         ImmutableArray<ScoreTerm> scoreTerms,
@@ -284,7 +284,8 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
 
         var results = result.Results
             .Select(kv => new CompetitorTaskResultView(
-                entriesByKey[kv.Key].CompetitorRef,
+                // A dummy row names no pilot: the flyer is on the draw sheet and in the event log only.
+                entriesByKey[kv.Key].DummyLabel is null ? entriesByKey[kv.Key].CompetitorRef : default,
                 entriesByKey[kv.Key].Role,
                 kv.Value.State,
                 kv.Value.RawScore,
@@ -293,18 +294,29 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
                 ProjectFlights(
                     kv.Value.Selection, scoreTerms, normalisedTerms,
                     result.NormalisedTermScores[kv.Key]),
-                ProjectWarnings(result.Warnings, kv.Key)))
+                ProjectWarnings(result.Warnings, kv.Key),
+                entriesByKey[kv.Key].DummyLabel,
+                entriesByKey[kv.Key].DummyLabel is not null))
             .ToImmutableArray();
 
+        var dummiesScored = result.Results
+            .Where(kv => kv.Value.State == TaskResultState.Valid)
+            .Select(kv => entriesByKey[kv.Key].DummyLabel)
+            .Where(label => label is not null)
+            .Distinct()
+            .Count();
+
         return new GroupScoreView(
-            GroupRef: groupRef,
+            GroupRef: group.Id,
             Results: results,
             WinnerRef: result.WinnerRef is { } winner
                 && entriesByKey.TryGetValue(winner, out var winnerEntry)
+                && winnerEntry.DummyLabel is null
                     ? winnerEntry.CompetitorRef
                     : null,
             ValidCount: result.ValidCount,
-            IsAnnulled: result.IsAnnulled);
+            IsAnnulled: result.IsAnnulled,
+            AwaitingDummy: dummiesScored < group.Dummies.Length);
     }
 
     /// <summary>

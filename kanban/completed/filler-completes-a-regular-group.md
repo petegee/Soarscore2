@@ -221,6 +221,6 @@ Re-verify (rule 8). Line numbers re-checked 2026-11-25 by the plan audit.
 - In the comp 118 replay, a GET of group 6 shows "Dummy A" with 7 legs raw and its normalised
   score, flagged reference-only; it appears in no standing or total, and Steve's totals are
   unchanged. `GetCompetition` and the event log show "Dummy A, flown by Steve (102)";
-  `ScoreTaskRound` and `ScoreCompetition` show "Dummy A" only; `GetDrawMatrix` counts no
-  Steve-Joe pairing for round 3.
+  `ScoreTaskRound` and `ScoreCompetition` show "Dummy A" only; `GetDrawMatrix` counts the dummy as
+  no pairing: Steve and Joe meet once in round 3 (the Speed group), not twice.
 - Build, tests on both stores, format, inspections, complexity and duplication gates pass.

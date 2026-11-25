@@ -141,6 +141,7 @@ public static class EventLogSummariser
 
             // Entry streams.
             EntryOpened e => string.Create(CultureInfo.InvariantCulture, $"{names.Competitor(e.CompetitorRef)} entered task-round {e.PhaseOrdinal}.{e.RoundOrdinal}.{e.TaskRoundOrdinal}")
+                + (e.DummyLabel is { } dummy ? $" as {dummy}" : "")
                 + (e.CountsForRoundOrdinal is { } countsFor ? string.Create(CultureInfo.InvariantCulture, $" (counts for round {countsFor}: {e.Reason})") : ""),
             FlightOpened e => string.Create(CultureInfo.InvariantCulture, $"Flight {e.Sequence} opened"),
             MeasurementCaptured e => string.Create(CultureInfo.InvariantCulture, $"Flight {e.FlightSequence}: {e.Measurement.Metric} = {Value(e.Measurement.Value)}")

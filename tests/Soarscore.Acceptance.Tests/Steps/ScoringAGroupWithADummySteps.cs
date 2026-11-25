@@ -7,7 +7,6 @@ using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Scoring;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -22,12 +21,12 @@ public sealed class ScoringAGroupWithADummySteps
     private static HttpClient Client => AcceptanceFixture.Client;
 
     private CompetitionId competitionId;
-    private Group pair = default!;
-    private Group shortGroup = default!;
+    private Group pair = null!;
+    private Group shortGroup = null!;
     private CompetitorId lonePilot;
     private CompetitorId dummyFlyer;
     private CompetitorId otherPairPilot;
-    private string dummyLabel = default!;
+    private string dummyLabel = null!;
 
     [Given(@"^a scored competition of (\d+) pilots drawn in groups of (\d+) with a dummy picked from the field$")]
     public async Task GivenAScoredCompetitionDrawnWithADummyPickedFromTheField(int count, int size)
@@ -153,7 +152,7 @@ public sealed class ScoringAGroupWithADummySteps
         var entry = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", new OpenEntry(competition, 0, 1, 1, group, pilot, DummyLabel: dummyLabel));
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entry));
-        await CaptureAsync(entry, "flightTime", MeasuredValue.Of((decimal)seconds));
+        await CaptureAsync(entry, "flightTime", MeasuredValue.Of(seconds));
         await CaptureAsync(entry, "startHeight", MeasuredValue.Of(0m));
         await CaptureAsync(entry, "overflySeconds", MeasuredValue.Of(0m));
         await CaptureAsync(entry, "touchedByCompetitor", MeasuredValue.Of(false));

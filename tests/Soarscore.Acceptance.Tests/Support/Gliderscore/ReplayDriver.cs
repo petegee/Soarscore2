@@ -598,7 +598,7 @@ public sealed class ReplayDriver(HttpClient client)
                 + $"({taskNosAscending.Count} task(s)) but the published class definition flies {tasksPerRound} task(s) per round.");
         }
 
-        var (keptRows, makeUpRows, reflightRows) = DeriveDrawRows(fixture);
+        var (keptRows, makeUpRows, reflightRows, dummyRows) = DeriveDrawRows(fixture);
 
         // f5j-christchurch-parallel-run-witness.md WI-2 item 1 — the scored
         // window, parallel-run mode only (the ales pair's shape is untouched).
@@ -699,7 +699,12 @@ public sealed class ReplayDriver(HttpClient client)
                 .GroupBy(r => r.GroupNo)
                 .OrderBy(g => g.Key)
                 .Select(g => new PrescribedGroup(
-                    [.. g.OrderBy(r => r.SeqNo).Select(r => competitorByPilotNo[r.PilotNo])]))];
+                    [.. g.OrderBy(r => r.SeqNo).Select(r => competitorByPilotNo[r.PilotNo])],
+                    [.. DummyRowsOf(taskNo, roundNo, g.Key).Select(r => new DummySlot(DummyLabelOf(r, dummyRows), competitorByPilotNo[r.PilotNo]))]))];
+
+        IEnumerable<ScoresRow> DummyRowsOf(int taskNo, int roundNo, int groupNo) =>
+            dummyRows.Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo && r.GroupNo == groupNo)
+                .OrderBy(r => r.SeqNo).ThenBy(r => r.PilotNo);
 
         // A multi-task phase prescribes one task-round per task in definition
         // order and no task choice; a single-task phase prescribes the round's
@@ -995,6 +1000,21 @@ public sealed class ReplayDriver(HttpClient client)
                 await FlyAndCaptureAsync(entryId, row);
             }
 
+            // Pass 4 — the task-round's dummy rows: each is flown by its pilot as the
+            // group's dummy, beside the pilot's own entry, and never scored for them.
+            foreach (var row in dummyRows.Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo).OrderBy(r => r.SeqNo))
+            {
+                var entryId = await PostAsync<EntryId>(
+                    "/open-entry",
+                    new OpenEntry(
+                        competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal,
+                        groupIdByGroup[new ReplayGroupKey(taskNo, roundNo, row.GroupNo, 0)], competitorByPilotNo[row.PilotNo],
+                        DummyLabel: DummyLabelOf(row, dummyRows)));
+
+                entryIdBySlot[SlotOf(row)] = entryId;
+                await FlyAndCaptureAsync(entryId, row);
+            }
+
             await PostAsync<CompetitionId>(
                 "/complete-task-round",
                 new CompleteTaskRound(competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal));
@@ -1225,10 +1245,11 @@ public sealed class ReplayDriver(HttpClient client)
     /// appended group per original group. Any other re-flight shape fails
     /// loudly: it is never defaulted.
     /// </summary>
-    private static (List<ScoresRow> Kept, List<ScoresRow> MakeUpRows, List<ScoresRow> SameRoundReflightRows)
+    private static (List<ScoresRow> Kept, List<ScoresRow> MakeUpRows, List<ScoresRow> SameRoundReflightRows, List<ScoresRow> DummyRows)
         DeriveDrawRows(GliderscoreFixture fixture)
     {
         var makeUpRows = new List<ScoresRow>();
+        var dummyRows = new List<ScoresRow>();
         var sameRoundRows = new List<ScoresRow>();
         var rows = new List<ScoresRow>();
 
@@ -1263,6 +1284,13 @@ public sealed class ReplayDriver(HttpClient client)
             }
         }
 
+        // A make-up whose pilot also has a regular row for that original round and
+        // task is a dummy flight: GliderScore has no dummy concept and stored the
+        // flyer's flight as a second row against the flyer.
+        dummyRows.AddRange(makeUpRows.Where(makeUp => rows.Exists(r =>
+            r.PilotNo == makeUp.PilotNo && r.TaskNo == makeUp.TaskNo && r.RoundNo == makeUp.OriginalRoundNo)));
+        makeUpRows.RemoveAll(dummyRows.Contains);
+
         // Step 2 — phantom repeats (GS phantom groups, f3j-international R1/G5):
         // a pilot twice in one task-round keeps the row whose oracle
         // NormalisedScore is highest for that (pilot, original round) — GS's
@@ -1290,12 +1318,18 @@ public sealed class ReplayDriver(HttpClient client)
                 + $"{duplicated.Count()} times in task {duplicated.Key.TaskNo} round {duplicated.Key.RoundNo} after deduplication.");
         }
 
-        return (kept, makeUpRows, sameRoundRows);
+        return (kept, makeUpRows, sameRoundRows, dummyRows);
     }
 
     /// <summary>One whole-group re-flight in the same task-round: its members in SeqNo order and the pilots the registry declares entitled.</summary>
     private sealed record SameRoundReflightGroup(
         int TaskNo, int RoundNo, int GroupNo, IReadOnlyList<ScoresRow> Rows, IReadOnlySet<long> EntitledPilotNos);
+
+    /// <summary>"Dummy A", "Dummy B"... in the group's dummy rows' SeqNo order.</summary>
+    private static string DummyLabelOf(ScoresRow row, List<ScoresRow> dummyRows) =>
+        $"Dummy {(char)('A' + dummyRows
+            .Where(r => r.TaskNo == row.TaskNo && r.RoundNo == row.RoundNo && r.GroupNo == row.GroupNo)
+            .OrderBy(r => r.SeqNo).ThenBy(r => r.PilotNo).ToList().IndexOf(row))}";
 
     private static ReplaySlotKey SlotOf(ScoresRow row) =>
         new(row.TaskNo, row.RoundNo, row.GroupNo, row.ReFlightNo, row.PilotNo);

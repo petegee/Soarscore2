@@ -127,7 +127,7 @@ public class DummyDrawPropertyTests
         Inputs.Sample(input =>
         {
             var (field, dummies) = Prepare(input);
-            var counts = field.ToDictionary(p => p, p => 0);
+            var counts = field.ToDictionary(p => p, _ => 0);
 
             foreach (var groups in Draw(field, input, dummies))
             {
@@ -175,8 +175,8 @@ public class DummyDrawPropertyTests
 
         static IEnumerable<string> Shape(ImmutableArray<ImmutableArray<Group>> taskRounds) =>
             taskRounds.SelectMany(groups => groups.Select(g =>
-                string.Join(",", g.CompetitorRefs.Select(c => c.Value)) + "|"
-                + string.Join(",", g.Dummies.Select(d => $"{d.Label}:{d.Flyer?.Value}"))));
+                string.Join(',', g.CompetitorRefs.Select(c => c.Value)) + '|'
+                + string.Join(',', g.Dummies.Select(d => $"{d.Label}:{d.Flyer?.Value}"))));
     }
 
     [Fact]

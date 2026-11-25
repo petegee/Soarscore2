@@ -198,7 +198,7 @@ public class GetTaskRoundEntriesPropertyTests
     private const string SampleSeed = "GetTaskRound-01";
 
     private static void SampleShapes(Action<Shape> assert) =>
-        Check.Sample(Shapes, assert, seed: SampleSeed);
+        Shapes.Sample(assert, seed: SampleSeed);
 
     // ------------------------------------------------------------ invariants
 

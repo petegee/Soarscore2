@@ -1,0 +1,68 @@
+[
+  {
+    "grain": "raw",
+    "round": 3,
+    "group": 2,
+    "pilotNo": 77,
+    "reason": "D5: pilot 77 (CompPilots.Retired=true) has no Duration row in round 3 (no placeholder stub in scores-raw); prescribeDraw.competitorMissing demands every registered competitor appear in every round, so the driver prescribes him into task 1 round 3 group 2 as a deliberate flight-less synthetic slot (the group is the task-round's first smallest). NoResult means cell 0 and no oracle cell exists at 1/3/2/0/77: this manufactured slot is ours alone.",
+    "disposition": "permanent",
+    "kind": "syntheticSlot",
+    "evidence": "ReplayDriver.SyntheticFlightLessSlots; registry replay.syntheticSlots.flightLess; no oracle key for the slot",
+    "task": 1
+  },
+  {
+    "grain": "normalised",
+    "round": 3,
+    "group": 2,
+    "pilotNo": 77,
+    "reason": "D5: same manufactured flight-less slot as the raw-grain entry (task 1 round 3 group 2) — no oracle cell exists at 1/3/2/0/77.",
+    "disposition": "permanent",
+    "kind": "syntheticSlot",
+    "evidence": "ReplayDriver.SyntheticFlightLessSlots; registry replay.syntheticSlots.flightLess; no oracle key for the slot",
+    "task": 1
+  },
+  {
+    "grain": "raw",
+    "round": 4,
+    "group": 2,
+    "pilotNo": 77,
+    "reason": "D5: pilot 77 (CompPilots.Retired=true) has no Duration row in round 4 (no placeholder stub in scores-raw); prescribeDraw.competitorMissing demands every registered competitor appear in every round, so the driver prescribes him into task 1 round 4 group 2 as a deliberate flight-less synthetic slot (the group is the task-round's first smallest). NoResult means cell 0 and no oracle cell exists at 1/4/2/0/77: this manufactured slot is ours alone.",
+    "disposition": "permanent",
+    "kind": "syntheticSlot",
+    "evidence": "ReplayDriver.SyntheticFlightLessSlots; registry replay.syntheticSlots.flightLess; no oracle key for the slot",
+    "task": 1
+  },
+  {
+    "grain": "normalised",
+    "round": 4,
+    "group": 2,
+    "pilotNo": 77,
+    "reason": "D5: same manufactured flight-less slot as the raw-grain entry (task 1 round 4 group 2) — no oracle cell exists at 1/4/2/0/77.",
+    "disposition": "permanent",
+    "kind": "syntheticSlot",
+    "evidence": "ReplayDriver.SyntheticFlightLessSlots; registry replay.syntheticSlots.flightLess; no oracle key for the slot",
+    "task": 1
+  },
+  {
+    "grain": "raw",
+    "round": 4,
+    "group": 1,
+    "pilotNo": 77,
+    "reason": "D5: pilot 77 (CompPilots.Retired=true) has no Distance row in round 4 (no placeholder stub in scores-raw); prescribeDraw.competitorMissing demands every registered competitor appear in every round, so the driver prescribes him into task 2 round 4 group 1 as a deliberate flight-less synthetic slot (the group is the task-round's first smallest). NoResult means cell 0 and no oracle cell exists at 2/4/1/0/77: this manufactured slot is ours alone.",
+    "disposition": "permanent",
+    "kind": "syntheticSlot",
+    "evidence": "ReplayDriver.SyntheticFlightLessSlots; registry replay.syntheticSlots.flightLess; no oracle key for the slot",
+    "task": 2
+  },
+  {
+    "grain": "normalised",
+    "round": 4,
+    "group": 1,
+    "pilotNo": 77,
+    "reason": "D5: same manufactured flight-less slot as the raw-grain entry (task 2 round 4 group 1) — no oracle cell exists at 2/4/1/0/77.",
+    "disposition": "permanent",
+    "kind": "syntheticSlot",
+    "evidence": "ReplayDriver.SyntheticFlightLessSlots; registry replay.syntheticSlots.flightLess; no oracle key for the slot",
+    "task": 2
+  }
+]

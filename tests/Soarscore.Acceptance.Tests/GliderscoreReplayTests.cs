@@ -1,5 +1,9 @@
 using AwesomeAssertions;
+using Soarscore.Acceptance.Tests.Support;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
+using Soarscore.Application.Queries.Competitions;
+using Soarscore.Application.Queries.Scoring;
+using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
 
@@ -287,6 +291,54 @@ public sealed class GliderscoreReplayTests
         run.PhaseDrawnWarnings.Should().Be(
             undersized, "each group below its task's seed minimum is scheduled with one recorded warning");
         drawn.Values.Should().OnlyContain(g => g.Count >= 2, "no fixture group is below the two-pilot floor");
+    }
+
+    private static Uri Rel(string url) => new(url, UriKind.Relative);
+
+    // Comp 118 round 3 Distance group 6: pilot 77 (Joe) flies beside a dummy that pilot 102
+    // (Steve) flew. The task-round views report RawScore as the normalised score and
+    // PreNormalisationScore as the raw one.
+    [Fact]
+    public async Task F3bNzNiRound2_shows_Steves_flight_as_a_reference_only_Dummy_A_beside_Joe_and_never_for_Steve()
+    {
+        var (outcome, _) = await GliderscoreRuns.ReplayAndCompareAsync(FixtureLoader.Load("f3b-nz-ni-round-2"));
+        var steve = outcome.CompetitorByPilotNo[102];
+        var joe = outcome.CompetitorByPilotNo[77];
+        var distance = outcome.TaskRounds.Single(t => t is { RoundNo: 3, TaskNo: 2 });
+        var group = outcome.GroupIdByGroup.Single(kv => kv.Key is { TaskNo: 2, RoundNo: 3, GroupNo: 6, ReFlightNo: 0 }).Value;
+        var competition = outcome.CompetitionId.Value;
+
+        var views = await ApiClient.GetAsync<IReadOnlyList<GroupScoreView>>(
+            AcceptanceFixture.Client,
+            Rel($"/task-round-result?competitionRef={competition}&phaseOrdinal={outcome.PhaseOrdinal}"
+            + $"&roundOrdinal={distance.RoundOrdinal}&taskRoundOrdinal={distance.TaskRoundOrdinal}"));
+        var view = views.Single(v => v.GroupRef == group);
+        var dummy = view.Results.Should().ContainSingle(r => r.ReferenceOnly).Subject;
+        var real = view.Results.Single(r => !r.ReferenceOnly);
+        dummy.Label.Should().Be("Dummy A");
+        dummy.CompetitorRef.Should().NotBe(steve).And.NotBe(joe);
+        dummy.RawScore.Should().Be(437.5m, "7 legs against Joe's 16");
+        (dummy.PreNormalisationScore * 16m).Should().Be(real.PreNormalisationScore * 7m, "the dummy kept its 7 legs raw");
+        real.CompetitorRef.Should().Be(joe);
+        real.RawScore.Should().Be(1000m);
+
+        var scores = await ApiClient.GetAsync<CompetitionScoreView>(
+            AcceptanceFixture.Client, Rel($"/competition-result?competitionRef={competition}"));
+        scores.Scores.Select(x => x.CompetitorRef).Should().BeEquivalentTo(outcome.CompetitorByPilotNo.Values, "the dummy is in no standing");
+
+        var sheet = await ApiClient.GetAsync<CompetitionView>(AcceptanceFixture.Client, Rel($"/competition?id={competition}"));
+        var drawnGroup = sheet.Competition.Phases.SelectMany(p => p.Rounds).SelectMany(r => r.TaskRounds)
+            .SelectMany(tr => tr.Groups).Single(g => g.Id == group);
+        drawnGroup.Dummies.Should().ContainSingle().Which.Should().Be(new DummySlot("Dummy A", steve));
+        drawnGroup.CompetitorRefs.Should().Equal(joe);
+
+        var matrix = await ApiClient.GetAsync<DrawMatrixView>(
+            AcceptanceFixture.Client,
+            Rel($"/draw-matrix?competitionRef={competition}&fromRound={distance.RoundOrdinal}&toRound={distance.RoundOrdinal}"));
+        matrix.Groups.Single(g => g.GroupRef == group).CompetitorRefs.Should().Equal(joe);
+        // Steve and Joe both fly round 3's Speed group, so the one meeting is that group's.
+        matrix.Entries.Single(e => (e.CompetitorA == steve && e.CompetitorB == joe) || (e.CompetitorA == joe && e.CompetitorB == steve))
+            .Count.Should().Be(1, "the dummy flight adds no Steve-Joe meeting");
     }
 
     [Fact]

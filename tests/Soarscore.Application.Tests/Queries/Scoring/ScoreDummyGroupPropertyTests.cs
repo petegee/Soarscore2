@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Application.Queries.Entries;
@@ -94,9 +93,8 @@ public class ScoreDummyGroupPropertyTests
         var scoredExtras = Enumerable.Range(0, spec.DummyCount).Where(i => spec.DummyScored[i]).Select(i => ids.Extras[i]).ToArray();
         var registered = ids.Real.Concat(ids.Flyers).Append(ids.Other)
             .Concat(mode == Mode.AsCompetitors ? scoredExtras : []).ToArray();
-        List<IDomainEvent> events = [created];
-        events.AddRange(registered.Select((id, i) => new CompetitorRegistered(
-            new Competitor { Id = id, PersonRef = PersonId.New(), CompetitorNumber = i + 1, RegisteredAt = Now }, Now)));
+        List<IDomainEvent> events = [created, .. registered.Select((id, i) => new CompetitorRegistered(
+            new Competitor { Id = id, PersonRef = PersonId.New(), CompetitorNumber = i + 1, RegisteredAt = Now }, Now))];
 
         var own = new Group { Id = ids.Own, Ordinal = 1, CompetitorRefs = [.. ids.Flyers, ids.Other] };
         var shortGroup = new Group
@@ -308,6 +306,31 @@ public class ScoreDummyGroupPropertyTests
 
             scores.Select(s => s.CompetitorRef).Should().BeEquivalentTo(ids.Real.Concat(ids.Flyers).Append(ids.Other));
             scores.Should().OnlyContain(s => s.Placing != null && s.Placing >= 1 && s.Placing <= scores.Length);
+        });
+    }
+
+    [Fact]
+    public void The_group_stays_awaiting_while_a_slot_is_unflown_even_if_another_slot_has_two_live_entries()
+    {
+        var spec = new Spec([300], [200, 0], [true, false], [400, 450], 500);
+        var ids = Ids.For(spec);
+        var world = Build(spec, ids, Mode.AsDummies);
+        Fly(world.Store, world.Entries, world.Id, ids.Short, ids.Other, 250, "Dummy A");
+
+        ShortGroup(TaskRound(world), ids).AwaitingDummy.Should().BeTrue("two entries for Dummy A are still one scored slot of two");
+    }
+
+    [Fact]
+    public void Placings_rank_only_the_competitors_by_score_as_if_no_dummy_row_existed()
+    {
+        Specs(0).Sample(spec =>
+        {
+            var ids = Ids.For(spec);
+            var all = spec with { DummyScored = [.. spec.DummyScored.Select(_ => true)] };
+
+            var scores = Competition(Build(all, ids, Mode.AsDummies)).Scores;
+
+            scores.Should().OnlyContain(s => s.Placing == 1 + scores.Count(o => o.Score > s.Score));
         });
     }
 }

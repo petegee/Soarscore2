@@ -1,0 +1,253 @@
+{
+  "identity": {
+    "CompNo": 118,
+    "CompName": "F3B NI Round2",
+    "GSCompClass": "F3B",
+    "CompDate": "2023-05-06 00:00:00",
+    "CompVenue": "Haumoana New Zealand"
+  },
+  "scoring": {
+    "GSCompClass": "F3B",
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 2,
+    "RoundOrTruncate": 0,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 6,
+    "Drop2AtRound": 99,
+    "Drop3AtRound": 99,
+    "Drop4AtRound": 99,
+    "Drop5AtRound": 99,
+    "F3QDrop6to10": "99,99,99,99,99"
+  },
+  "configProvenance": {
+    "note": "Stored-vs-effective record for the scoring knobs: every knob is stored in the corrected Comps row (extract/Comps.json) and is the effective value.",
+    "knobs": {
+      "GroupScoreOption": {
+        "stored": 1,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "GroupScoreDecimals": {
+        "stored": 2,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "RoundOrTruncate": {
+        "stored": 0,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "DropScoreOption": {
+        "stored": 0,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "Drop1AtRound": {
+        "stored": 6,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "Drop2AtRound": {
+        "stored": 99,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "Drop3AtRound": {
+        "stored": 99,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "Drop4AtRound": {
+        "stored": 99,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "Drop5AtRound": {
+        "stored": 99,
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      },
+      "F3QDrop6to10": {
+        "stored": "99,99,99,99,99",
+        "basis": "stored value; the proxy report built from it equals the held GliderScore transcript"
+      }
+    },
+    "effective-drop-conclusion": "Four rounds are flown, below the first threshold (Drop1AtRound=6), so no drop fires."
+  },
+  "familyRows": {
+    "Dur": {
+      "CompNo": 118,
+      "durTargetTime": 600,
+      "DurPointsPerSecond": 1.0,
+      "durNumberOfTimekeepers": 1,
+      "durLndg": 12,
+      "durRefHeight": 200.0,
+      "durPenaltyUpToRefHeight": 0.5,
+      "durPenaltyOverRefHeight": 3.0,
+      "durFlightPenalty": 0
+    },
+    "Spd": {
+      "CompNo": 118,
+      "spdNumberOfTimekeepers": 1,
+      "spdDecimalsForTiming": 2
+    }
+  },
+  "scheduleTables": {
+    "DurTargetTimeByRound": {
+      "schema": {
+        "CompNo": "Long",
+        "RoundNo": "Long",
+        "TargetTime": "Long"
+      },
+      "rows": []
+    }
+  },
+  "lookups": {
+    "landingSchemes": [
+      {
+        "LndgNo": 12,
+        "Name": "F3B Enter Points",
+        "points": [
+          {
+            "LndgNo": 12,
+            "Distance": 100.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 99.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 98.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 97.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 96.0,
+            "Points": 100
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 95.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 94.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 93.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 92.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 91.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 90.0,
+            "Points": 90
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 85.0,
+            "Points": 85
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 80.0,
+            "Points": 80
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 75.0,
+            "Points": 75
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 70.0,
+            "Points": 70
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 65.0,
+            "Points": 65
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 60.0,
+            "Points": 60
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 55.0,
+            "Points": 55
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 50.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 45.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 40.0,
+            "Points": 40
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 35.0,
+            "Points": 35
+          },
+          {
+            "LndgNo": 12,
+            "Distance": 30.0,
+            "Points": 30
+          }
+        ]
+      }
+    ],
+    "f5kBonusSchemes": []
+  },
+  "triage": {
+    "UseTeams": false,
+    "UseTeamProtection": false,
+    "NbrForTeamScore": 3,
+    "CompSeriesNo": "0",
+    "PrelimCompNo": -1,
+    "MergedComps": "",
+    "triageJustification": {
+      "teams": {
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 11 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=3 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
+      }
+    }
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  },
+  "oracle": {
+    "lifecycle": "finalised-full-including-unflown-placeholders",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 4
+    },
+    "excludedRounds": [],
+    "notes": [
+      "Pilot 152's round 1 Duration flight was flown in round 2 group 3 and counts for round 1 (OriginalRoundNo 1); pilot 102's round 3 group 6 Distance row (OriginalRoundNo 2) is a dummy flight and GliderScore's best-per-original-round aggregation keeps his round 2 score; pilot 77 is retired after the rounds he flew."
+    ]
+  }
+}

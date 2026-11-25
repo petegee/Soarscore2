@@ -465,6 +465,9 @@
     "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Competitions/Dummies.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
       "duplicates": 0
     },

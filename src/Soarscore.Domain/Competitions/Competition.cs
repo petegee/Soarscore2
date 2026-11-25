@@ -386,6 +386,8 @@ public sealed record Group
     /// <summary>Placeholder slots that complete a short group; never competitors, so absent from <see cref="CompetitorRefs"/>.</summary>
     // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global
     public ImmutableArray<DummySlot> Dummies { get; init; } = [];
+
+    public bool HasDummy(string label) => Dummies.Any(d => d.Label == label);
 }
 
 /// <summary>
@@ -485,6 +487,45 @@ public sealed record Phase
 /// </summary>
 public sealed record PrescribedGroup(IReadOnlyList<CompetitorId> Competitors, IReadOnlyList<DummySlot>? Dummies = null)
 {
+    /// <summary>Real competitors plus dummies: the number of flights in the group.</summary>
+    internal int Size => Competitors.Count + DummyCount;
+
+    internal int DummyCount => Dummies?.Count ?? 0;
+
+    // A dummy label is unique in its group, and its flyer, when named, is an
+    // eligible pilot who is not a real member of the group.
+    internal (string Code, string Message)? CheckDummies(string label, ImmutableArray<CompetitorId> field)
+    {
+        var labels = new HashSet<string>();
+        foreach (var dummy in Dummies ?? [])
+        {
+            if (!labels.Add(dummy.Label))
+            {
+                return ("prescribeDraw.dummyLabelRepeated",
+                    $"{label}: a dummy label appears more than once in a group.");
+            }
+
+            if (dummy.Flyer is not { } flyer)
+            {
+                continue;
+            }
+
+            if (Competitors.Contains(flyer))
+            {
+                return ("prescribeDraw.dummyFlyerInGroup",
+                    $"{label}: a dummy's flyer is a member of the same group.");
+            }
+
+            if (!field.Contains(flyer))
+            {
+                return ("prescribeDraw.dummyFlyerNotRegistered",
+                    $"{label}: a dummy's flyer is not an eligible competitor in this competition.");
+            }
+        }
+
+        return null;
+    }
+
     internal static ImmutableArray<Group> ToGroups(IReadOnlyList<PrescribedGroup> groups) =>
         [.. groups.Select((group, index) => new Group
         {
@@ -1453,6 +1494,18 @@ public sealed partial record Competition
             }
         }
 
+        var openSlots = PhaseDraw.OpenDrawnSlots(dummies, drawnTaskRounds);
+        for (var k = 0; k < openSlots.Length; k++)
+        {
+            var open = openSlots[k];
+            if (open > 0)
+            {
+                warnings.Add(new Advisory(
+                    "drawPhase.dummyFlyerUnavailable",
+                    string.Create(CultureInfo.InvariantCulture, $"{DrawBoundaryLabel(k, k, tasksPerRound, resolvedTaskRefs)}: {open} dummy slot(s) have no drawn flyer because too few pilots are outside the short group; the slot(s) stay open.")));
+            }
+        }
+
         var @event = new PhaseDrawn(
             PhaseOrdinal: Phases.Length,
             Type: phaseDefinition.Type,
@@ -1620,6 +1673,12 @@ public sealed partial record Competition
 
         foreach (var group in groups)
         {
+            var dummyFailure = group.CheckDummies(label, field);
+            if (dummyFailure is not null)
+            {
+                return dummyFailure;
+            }
+
             foreach (var member in group.Competitors)
             {
                 var competitor = Competitors.FirstOrDefault(c => c.Id == member);
@@ -1648,12 +1707,12 @@ public sealed partial record Competition
 
         for (var groupIndex = 0; groupIndex < groups.Count; groupIndex++)
         {
-            var size = groups[groupIndex].Competitors.Count;
+            var size = groups[groupIndex].Size;
 
-            if (size < 2)
+            if (size < 2 || groups[groupIndex].Competitors.Count == 0)
             {
                 return ("prescribeDraw.groupTooSmall",
-                    string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: a group needs at least 2 members; got {size}."));
+                    string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: a group needs at least 2 members and at least 1 real competitor; got {groups[groupIndex].Competitors.Count} real competitor(s) and {groups[groupIndex].DummyCount} dummy(ies)."));
             }
 
             // No GroupConstraint (NZ N/P) means the class does not
@@ -1898,13 +1957,9 @@ public sealed partial record Competition
                 "openEntry.taskRoundClosed", "This task-round is complete or annulled.");
         }
 
-        // The drawn-check is enforced for Original-role opens only: a reflight-
-        // role entry may be opened into any group of the addressed task-round,
-        // the CD's allocation being the act.
-        if (role == ReflightRole.Original && !group.CompetitorRefs.Contains(competitorRef))
+        if (ValidateGroupMembership(group, competitorRef, role, dummyLabel) is { } membership)
         {
-            return Result<EntryOpened>.Failure(
-                "openEntry.competitorNotDrawn", "This competitor was not drawn into this group.");
+            return Result<EntryOpened>.Failure(membership.Code, membership.Message);
         }
 
         // Registration is checked explicitly, for every role: the relaxation
@@ -1949,6 +2004,33 @@ public sealed partial record Competition
             reason,
             dummyLabel));
 #pragma warning restore S107
+    }
+
+    // The drawn-check is enforced for Original-role opens only: a reflight-role
+    // entry may be opened into any group of the addressed task-round, the CD's
+    // allocation being the act. A dummy flight names one of the group's dummy
+    // slots, is flown by a pilot outside the group, and is never a re-flight.
+    private static (string Code, string Message)? ValidateGroupMembership(
+        Group group, CompetitorId competitor, ReflightRole role, string? dummyLabel)
+    {
+        if (dummyLabel is null)
+        {
+            return role == ReflightRole.Original && !group.CompetitorRefs.Contains(competitor)
+                ? ("openEntry.competitorNotDrawn", "This competitor was not drawn into this group.")
+                : null;
+        }
+
+        if (!group.HasDummy(dummyLabel))
+        {
+            return ("openEntry.dummyNotInGroup", "This group has no dummy with this label.");
+        }
+
+        if (group.CompetitorRefs.Contains(competitor))
+        {
+            return ("openEntry.dummyFlownByGroupMember", "A pilot in the group cannot fly its dummy.");
+        }
+
+        return role == ReflightRole.Original ? null : ("openEntry.dummyNotAReflight", "A dummy flight is not a re-flight.");
     }
 
     // Task-round lifecycle decide functions — WI-1/WI-2/WI-2b

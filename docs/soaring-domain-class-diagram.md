@@ -159,7 +159,14 @@ classDiagram
     class Group {
         +int ordinal
         +competitorId[] competitorRefs
+        +DummySlot[] dummies
         +GroupKind kind
+    }
+
+    class DummySlot {
+        <<value object>>
+        +string label
+        +CompetitorId? flyer
     }
 
     class GroupKind {
@@ -307,6 +314,9 @@ classDiagram
         Entitled
         Filler
     }
+    %% A Filler is a competitor flying a re-flight, whose flight counts for them. A
+    %% Dummy is a placeholder slot in a group, never a competitor: its flight is
+    %% shown for reference only and never scores for the pilot who flew it.
 
     class FinalisationScope {
         <<enumeration>>
@@ -368,7 +378,8 @@ classDiagram
     ScoringTeamMembership "*" --> "1" ScoringTeam : of
     ProtectionGroupMembership "*" --> "1" ProtectionGroup : of
     Phase "1" *-- "1" Draw : organised by
-    Draw "1" --> "2..*" Competitor : allocates
+    Draw "1" --> "1..*" Competitor : allocates (a group has at least 2 flights counting dummies, at least 1 real competitor)
+    Group "1" *-- "0..*" DummySlot : dummies
     Draw ..> Group : produces initial (drawn allocation, not "who flew")
     Entry "*" --> "1" Group : flown in
     Entry "*" --> "1" Competitor : flown by

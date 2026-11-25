@@ -43,7 +43,7 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
 
 - `src/Soarscore.Domain` — the five aggregates (`Person`, `Competition`,
   `Entry`, `PublishedClassDefinition`, `PilotGroup`) as immutable state + `Apply`
-  folds, decide functions returning `Result<T>`, and the scoring engine. BCL
+  folds (a Competition `Group` also carries dummy slots, placeholders that complete the short group), decide functions returning `Result<T>`, and the scoring engine. BCL
   only — enforced by `Soarscore.Architecture.Tests`.
 - `src/Soarscore.Application` — dispatcher, `ICommand`/`IQuery` handlers, the
   `IEventStore` / `I*Query` / `IClock` ports, projection functions. Depends on

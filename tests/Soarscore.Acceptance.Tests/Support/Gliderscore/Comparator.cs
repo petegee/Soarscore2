@@ -681,7 +681,9 @@ public static class Comparator
                 var group = groupByGroupId[view.GroupRef];
                 var (taskNo, roundOfView, groupNo, reFlightNo) = (group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo);
 
-                foreach (var result in view.Results)
+                CompareDummyRows("raw", fixture, outcome, entries, view, (taskNo, roundOfView, groupNo, reFlightNo), compared, mismatches);
+
+                foreach (var result in view.Results.Where(r => !r.ReferenceOnly))
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
                     RecordCell("raw", pilotNo, roundOfView, groupNo, taskNo, reFlightNo, compared, mismatches);
@@ -864,7 +866,9 @@ public static class Comparator
                 // cell sits at its HOSTING (round, group) (keyFormat is
                 // RoundNo-keyed), where GS scored it, even though its score
                 // aggregates into the counts-for round's slot.
-                foreach (var result in view.Results)
+                CompareDummyRows("normalised", fixture, outcome, entries, view, (taskNo, roundOfView, groupNo, reFlightNo), compared, mismatches);
+
+                foreach (var result in view.Results.Where(r => !r.ReferenceOnly))
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
                     RecordCell("normalised", pilotNo, roundOfView, groupNo, taskNo, reFlightNo, compared, mismatches);
@@ -1602,7 +1606,7 @@ public static class Comparator
             {
                 var group = groupByGroupId[view.GroupRef];
 
-                foreach (var result in view.Results)
+                foreach (var result in view.Results.Where(r => !r.ReferenceOnly))
                 {
                     var pilotNo = pilotByCompetitor[result.CompetitorRef];
                     var entry = entries[outcome.EntryIdBySlot[new ReplaySlotKey(
@@ -2290,6 +2294,35 @@ public static class Comparator
     // (seed-definition-parallel-run.md WI-2) shares the cell bookkeeping, the
     // oracle lookup, the coverage discipline and the aggregate loaders — one
     // comparison vocabulary across both harness modes.
+
+    /// <summary>
+    /// A group's dummy rows against the oracle cell GliderScore stored for the pilot who flew
+    /// the dummy (GliderScore has no dummy concept, so it holds that flight as a row against
+    /// the flyer). The dummy joins no pilot's cells or totals.
+    /// </summary>
+    private static void CompareDummyRows(
+        string grain,
+        GliderscoreFixture fixture,
+        ReplayOutcome outcome,
+        IReadOnlyDictionary<EntryId, Entry> entries,
+        GroupScoreView view,
+        (int TaskNo, int RoundNo, int GroupNo, int ReFlightNo) slot,
+        HashSet<string> compared,
+        List<GrainMismatch> mismatches)
+    {
+        foreach (var dummy in view.Results.Where(r => r.ReferenceOnly))
+        {
+            var flyer = entries.Values.Single(e => e.GroupRef == view.GroupRef && e.DummyLabel == dummy.Label && e.Annulment is null).CompetitorRef;
+            var pilotNo = outcome.CompetitorByPilotNo.Single(kv => kv.Value == flyer).Key;
+            RecordCell(grain, pilotNo, slot.RoundNo, slot.GroupNo, slot.TaskNo, slot.ReFlightNo, compared, mismatches);
+            var oracle = OracleCell(fixture, slot.TaskNo, slot.RoundNo, slot.GroupNo, slot.ReFlightNo, pilotNo);
+            AddIfDifferent(
+                mismatches, grain, pilotNo, slot.RoundNo, slot.GroupNo,
+                grain == "raw" ? dummy.PreNormalisationScore : dummy.RawScore,
+                grain == "raw" ? oracle?.RawScore : oracle?.NormalisedScore,
+                slot.TaskNo, slot.ReFlightNo);
+        }
+    }
 
     internal static void RecordCell(
         string grain, long pilotNo, int roundNo, int groupNo, int taskNo, int reFlightNo,
