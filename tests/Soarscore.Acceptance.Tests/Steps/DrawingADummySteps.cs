@@ -134,7 +134,7 @@ public sealed class DrawingADummySteps
 
     private static bool IsDummyEntry(JsonElement payload, string label, CompetitorId flyer) =>
         payload.TryGetProperty("dummyLabel", out var dummyLabel) && dummyLabel.GetString() == label
-        && payload.GetProperty("competitorRef").GetString() == flyer.Value.ToString();
+        && payload.GetProperty("competitorRef").GetProperty("value").GetGuid() == flyer.Value;
 
     private async Task DrawAsync(int size, DummySetting setting) =>
         await ApiClient.PostCommandAsync<CompetitionId>(

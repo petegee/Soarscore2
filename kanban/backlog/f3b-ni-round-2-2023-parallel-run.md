@@ -2,6 +2,8 @@
 
 **Real oracle held (2026-11-24):** `gliderscore/oracle-reports/F3B NI Round2 - Overall Results R1-R4.csv` is GliderScore's own report for this comp; it matches the persisted best-per-cell scores for all 11 pilots and shows pilot 102's round 3 group 6 flight not counting. It is gitignored: copy it into the fixture as `overall-results-transcript.csv` when this story is built (skill `gs-oracle-from-report` step 5), which makes the oracle `gs-report-transcript`, not `proxy-gs-report`.
 
+**Unblocked 2026-11-25:** the dummy story landed the fixture `tests/GliderscoreFixtures/f3b-nz-ni-round-2/` (extract slice, transcript, `gs-report-transcript` oracle, parity replay green with pilot 102's group 6 row replayed as a dummy). What is left is the parallel run against `20-f3b.json` and its ledger, and a product-owner review of this story. The `Fixture` and `oracle` steps below are done.
+
 **Parked 2026-11-24 (owner):** blocked on `kanban/in-progress/filler-completes-a-regular-group.md`. Pilot 102's round 3 group 6 flight is a dummy flown so lone pilot 77 has someone to normalise against; the replay cannot express a filler completing a regular group, so the draw refuses the group and the engine refuses the second round 2 Distance flight. Unblock: that story lands, then re-run the product-owner review of this one (its second make-up, pilot 152's Duration flight, is the comp 134 shape and runnable).
 
 **Raised:** 2026-11-24 (owner: add an F3B competition with re-flight-like make-up

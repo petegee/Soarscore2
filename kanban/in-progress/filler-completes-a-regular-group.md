@@ -2,9 +2,11 @@
 
 **Started:** 2026-11-25
 
+**Red commit:** 229377f987d31f7e63ed880385d9a4a615a6e430
+
 **Raised:** 2026-11-24 (owner: pilots routinely fly as "dummies" so a lone pilot has
 someone to normalise against, especially in NZ, and the system has to deal with it;
-found while reviewing NZ master comp 118, `kanban/blocked/f3b-ni-round-2-2023-parallel-run.md`)
+found while reviewing NZ master comp 118, `kanban/backlog/f3b-ni-round-2-2023-parallel-run.md`)
 
 ## What
 
@@ -141,7 +143,7 @@ Re-verify (rule 8). Line numbers re-checked 2026-11-25 by the plan audit.
   a make-up.
 - **Not yet checked:** that `GetCompetitionProgress` running totals and
   `ScoreTaskRound.AwaitingCapture` ignore a dummy entry; the comp 118 data itself.
-- **Unblocks** `kanban/blocked/f3b-ni-round-2-2023-parallel-run.md` (comp 118). May help NZ master comp
+- **Unblocks** `kanban/backlog/f3b-ni-round-2-2023-parallel-run.md` (comp 118). May help NZ master comp
   49's round 1 Distance group 6 (pilot 95 beside pilot 82); confirm its shape before
   claiming it, and treat it as a new backlog stub if it differs (rule 6).
 
