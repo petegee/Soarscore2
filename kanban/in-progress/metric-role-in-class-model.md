@@ -159,19 +159,20 @@ the engine warns; test-first so the named invariants are red before the change.
 ## Test plan
 
 - **Invariants:**
-  - A class that marks metric M `duration` gets the same window and turn-around
-    warnings as an otherwise identical class that names M `flightTime`; the
-    warning depends on the flag, never on the name.
+  - A class gives the same window and turn-around warnings whatever its
+    `duration` metric is called; a metric called `flightTime` without the flag
+    never warns.
   - Renaming every `duration` metric in a class changes no warning, score or
     ranking.
   - A task with no `duration` metric never produces a window or turn-around
     warning.
   - Every seed, with every `duration` flag cleared, produces its recorded HEAD
     content hash (the 19 hashes at f68e2543 are recorded for the test).
-  - Marking metrics `duration` changes no score and no warning: on every seed
-    and every GliderScore replay fixture, the window and turn-around warnings
-    and the results with the flags declared equal those the `flightTime` name
-    test gave at HEAD.
+  - On every seed and every GliderScore replay fixture, the window and
+    turn-around warnings and the results with the flags as declared equal those
+    with only the metrics named `flightTime` flagged (both runs on the new
+    engine), so marking `glideTime` and `courseTime` adds no warning and no score
+    change.
   - The engine treats `duration: false` exactly as an absent flag; it is an
     authoring convention, not an adoption check, that seeds write `true` or
     nothing (an explicit `false` would hash differently from absent).
@@ -220,6 +221,6 @@ the engine warns; test-first so the named invariants are red before the change.
 - Both GET endpoints show `duration: true` exactly on flagged metrics (null or
   absent elsewhere), and the `MetricDefinition` schema in `/openapi/v1.json` has
   a nullable boolean `duration`.
-- Every seed and GliderScore replay gives the same results and warnings with the
-  flags as the name test gave at HEAD.
+- Every seed and GliderScore replay gives the same results and warnings with all
+  flags as with only the `flightTime` metrics flagged.
 - Build, tests, format and the three static-analysis gates pass.
