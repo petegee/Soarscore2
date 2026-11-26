@@ -66,6 +66,12 @@ public sealed record MetricDefinition
     /// uses (a plain record — nothing polymorphic, no $kind of its own).
     /// </summary>
     public MeasuredValue? WhenNotRecorded { get; init; }
+
+    /// <summary>
+    /// Marks the one seconds-valued Number metric that is the flight's duration.
+    /// Additive (NFR-2); omitted by the canonical JSON when absent.
+    /// </summary>
+    public bool? Duration { get; init; }
 }
 
 // ------------------------------------------------------------ flight selection

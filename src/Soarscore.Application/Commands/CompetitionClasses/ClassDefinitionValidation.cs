@@ -74,6 +74,8 @@ public static class ClassDefinitionValidation
         CheckSingleFlightCoherence(definition, defects);
         CheckLadderFlightsWellFormed(definition, defects);
         CheckUndroppableInfractionsWellFormed(definition, defects);
+        CheckDurationMetricUniquePerTask(definition, defects);
+        CheckDurationMetricIsSecondsNumber(definition, defects);
 
         return defects;
     }
@@ -806,6 +808,31 @@ public static class ClassDefinitionValidation
             }
         }
     }
+
+    /// <summary>
+    /// Check 29 — a task marks at most one metric as its duration. Code:
+    /// `class-definition.check-29.duration-not-unique`.
+    /// </summary>
+    private static void CheckDurationMetricUniquePerTask(ClassDefinition definition, List<Defect> defects)
+    {
+        ArgumentNullException.ThrowIfNull(defects);
+        if (HasDurationMetric(definition))
+            throw new NotSupportedException("Check 29 is not implemented yet.");
+    }
+
+    /// <summary>
+    /// Check 30 — a duration metric is a Number metric in seconds. Code:
+    /// `class-definition.check-30.duration-not-seconds-number`.
+    /// </summary>
+    private static void CheckDurationMetricIsSecondsNumber(ClassDefinition definition, List<Defect> defects)
+    {
+        ArgumentNullException.ThrowIfNull(defects);
+        if (HasDurationMetric(definition))
+            throw new NotSupportedException("Check 30 is not implemented yet.");
+    }
+
+    private static bool HasDurationMetric(ClassDefinition definition) =>
+        AllTasks(definition).Any(t => t.Item3.Metrics.Any(m => m.Duration == true));
 
     private static bool HasUndroppableInfractions(ClassDefinition definition) =>
         definition.Phases.Any(phase => phase.Drops.Any(drop => drop.UndroppableInfractions is not null));

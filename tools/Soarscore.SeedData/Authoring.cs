@@ -107,7 +107,7 @@ internal static class Metric
 {
     public static MetricDefinition Number(
         string name, string unit, RoundingMode mode, decimal precision, bool declaredBeforeLaunch = false,
-        decimal? whenNotRecorded = null) => new()
+        decimal? whenNotRecorded = null, bool duration = false) => new()
         {
             Name = name,
             Kind = MeasuredKind.Number,
@@ -115,6 +115,7 @@ internal static class Metric
             Precision = new Rounding(mode, precision),
             DeclaredBeforeLaunch = declaredBeforeLaunch,
             WhenNotRecorded = whenNotRecorded is null ? null : MeasuredValue.Of(whenNotRecorded.Value),
+            Duration = duration ? true : null,
         };
 
     public static MetricDefinition Flag(string name, bool? whenNotRecorded = null) => new()
