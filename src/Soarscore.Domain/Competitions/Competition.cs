@@ -1356,7 +1356,7 @@ public sealed partial record Competition
         var warnings = scheduleWarnings.ToBuilder();
         if (!AllowBackToBacks)
         {
-            for (var k = 0; k + 1 < drawnTaskRounds.Length; k++)
+            foreach (var k in Enumerable.Range(0, Math.Max(0, drawnTaskRounds.Length - 1)))
             {
                 var previousLast = drawnTaskRounds[k][^1].CompetitorRefs.ToImmutableHashSet();
                 var overlap = drawnTaskRounds[k + 1][0].CompetitorRefs.Count(previousLast.Contains);
@@ -1370,9 +1370,8 @@ public sealed partial record Competition
         }
 
         var openSlots = PhaseDraw.OpenDrawnSlots(dummySetting, drawnTaskRounds);
-        for (var k = 0; k < openSlots.Length; k++)
+        foreach (var (k, open) in openSlots.Index())
         {
-            var open = openSlots[k];
             if (open > 0)
             {
                 warnings.Add(new Advisory(
@@ -1430,22 +1429,14 @@ public sealed partial record Competition
     private ImmutableArray<ProtectedPair> DeriveProtectedPairs(ImmutableArray<CompetitorId> field)
     {
         var eligible = new HashSet<CompetitorId>(field);
-        var pairs = new HashSet<ProtectedPair>();
-
-        foreach (var members in ProtectionGroupMemberships
-            .GroupBy(m => m.GroupRef)
-            .Select(g => g.Select(m => m.CompetitorRef).Where(eligible.Contains).ToArray()))
-        {
-            for (var i = 0; i < members.Length; i++)
-            {
-                for (var j = i + 1; j < members.Length; j++)
-                {
-                    pairs.Add(new ProtectedPair(members[i], members[j]));
-                }
-            }
-        }
-
-        return [.. pairs];
+        return
+        [
+            .. ProtectionGroupMemberships
+                .GroupBy(m => m.GroupRef)
+                .SelectMany(g => g.Select(m => m.CompetitorRef).Where(eligible.Contains).ToArray().PairsOf())
+                .Select(pair => new ProtectedPair(pair.First, pair.Second))
+                .Distinct(),
+        ];
     }
 
     /// <summary>
@@ -1492,7 +1483,7 @@ public sealed partial record Competition
         // warn-through above ride along, G6 entries collect below.
         var warnings = scheduleWarnings.ToBuilder();
 
-        for (var taskRoundIndex = 0; taskRoundIndex < groupsByTaskRound.Count; taskRoundIndex++)
+        foreach (var (taskRoundIndex, taskRoundGroups) in groupsByTaskRound.Index())
         {
             var roundIndex = taskRoundIndex / tasksPerRound;
             var label = tasksPerRound == 1
@@ -1500,7 +1491,7 @@ public sealed partial record Competition
                 : string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1}, task-round {taskRoundIndex % tasksPerRound + 1} ('{resolvedTaskRefs[taskRoundIndex]}')");
 
             var failure = CheckPrescribedGroups(
-                groupsByTaskRound[taskRoundIndex],
+                taskRoundGroups,
                 label,
                 field,
                 minPerGroupByTaskRound[taskRoundIndex],
@@ -1580,14 +1571,14 @@ public sealed partial record Competition
             }
         }
 
-        for (var groupIndex = 0; groupIndex < groups.Count; groupIndex++)
+        foreach (var (groupIndex, group) in groups.Index())
         {
-            var size = groups[groupIndex].Size;
+            var size = group.Size;
 
-            if (size < 2 || groups[groupIndex].Competitors.Count == 0)
+            if (size < 2 || group.Competitors.Count == 0)
             {
                 return ("prescribeDraw.groupTooSmall",
-                    string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: a group needs at least 2 members and at least 1 real competitor; got {groups[groupIndex].Competitors.Count} real competitor(s) and {groups[groupIndex].DummyCount} dummy(ies)."));
+                    string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: a group needs at least 2 members and at least 1 real competitor; got {group.Competitors.Count} real competitor(s) and {group.DummyCount} dummy(ies)."));
             }
 
             // No GroupConstraint (NZ N/P) means the class does not

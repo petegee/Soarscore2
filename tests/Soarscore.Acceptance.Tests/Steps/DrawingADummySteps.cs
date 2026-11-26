@@ -33,7 +33,7 @@ public sealed class DrawingADummySteps
         this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/create-competition",
             new CreateCompetition($"Dummy Draw {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person",

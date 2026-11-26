@@ -79,7 +79,7 @@ public class PhaseAggregatorPropertyTests
                 .ToImmutableArray();
 
             var allScores = new Dictionary<string, TaskRoundScore>();
-            for (var r = 1; r <= t.roundsPerTask; r++)
+            foreach (var r in Enumerable.Range(1, t.roundsPerTask - 1 + 1))
             {
                 allScores[$"A{r}"] = new TaskRoundScore("A", r, 1, t.scoresA[r - 1]);
                 allScores[$"B{r}"] = new TaskRoundScore("B", r, 2, t.scoresB[r - 1]);
@@ -182,7 +182,7 @@ public class PhaseAggregatorPropertyTests
                 .ToImmutableArray();
 
             var allScores = new Dictionary<string, TaskRoundScore>();
-            for (var r = 1; r <= t.roundsPerTask; r++)
+            foreach (var r in Enumerable.Range(1, t.roundsPerTask - 1 + 1))
             {
                 allScores[$"A{r}"] = new TaskRoundScore("A", r, 1, t.scoresA[r - 1]);
                 allScores[$"B{r}"] = new TaskRoundScore("B", r, 2, t.scoresB[r - 1]);
@@ -278,7 +278,7 @@ public class PhaseAggregatorPropertyTests
             var allScores = new Dictionary<string, TaskRoundScore>();
             foreach (var (code, taskIndex) in taskCodes.Select((code, i) => (code, i)))
             {
-                for (var r = 1; r <= t.roundsPerTask; r++)
+                foreach (var r in Enumerable.Range(1, t.roundsPerTask - 1 + 1))
                 {
                     allScores[$"{code}{r}"] = new TaskRoundScore(
                         code, r, taskIndex + 1,

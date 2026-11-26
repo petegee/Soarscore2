@@ -78,7 +78,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             new CreateCompetition($"Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
         var competitors = new List<CompetitorId>();
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             // ss_capture-policy-modes.md WI-4: competitor 1 is Tama — the
             // persona whose token these features capture with — so the

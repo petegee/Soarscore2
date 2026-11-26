@@ -55,7 +55,7 @@ public class DurationMetricPropertyTests
     private static decimal[] Split(decimal sum, int n)
     {
         var parts = new decimal[n];
-        for (var i = 0; i < n; i++)
+        foreach (var i in Enumerable.Range(0, n))
             parts[i] = Math.Floor(sum / n);
         var remainder = sum - parts.Sum();
         parts[0] += remainder;
@@ -123,7 +123,7 @@ public class DurationMetricPropertyTests
     {
         var entry = Entry.Create(new EntryOpened(
             EntryId.New(), CompetitionId.New(), 0, 1, 1, group, competitor, ReflightRole.Original, Now));
-        for (var i = 0; i < times.Length; i++)
+        foreach (var i in Enumerable.Range(0, times.Length))
         {
             entry = entry.Apply(new FlightOpened(i + 1, Now));
             var captured = entry.CaptureMeasurement(i + 1, timeName, MeasuredValue.Of(times[i]), Now, task.Metrics);

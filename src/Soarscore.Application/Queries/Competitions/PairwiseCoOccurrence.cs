@@ -8,6 +8,7 @@
 // already-folded state, not a decide function.
 
 using System.Collections.Immutable;
+using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 
 namespace Soarscore.Application.Queries.Competitions;
@@ -31,16 +32,10 @@ public static class PairwiseCoOccurrence
         {
             foreach (var taskRound in round.TaskRounds)
             {
-                foreach (var members in taskRound.Groups.Select(group => group.CompetitorRefs))
+                foreach (var (first, second) in taskRound.Groups.SelectMany(group => group.CompetitorRefs.PairsOf()))
                 {
-                    for (var i = 0; i < members.Length; i++)
-                    {
-                        for (var j = i + 1; j < members.Length; j++)
-                        {
-                            var key = PairKey(members[i], members[j]);
-                            builder[key] = builder.TryGetValue(key, out var count) ? count + 1 : 1;
-                        }
-                    }
+                    var key = PairKey(first, second);
+                    builder[key] = builder.TryGetValue(key, out var count) ? count + 1 : 1;
                 }
             }
         }

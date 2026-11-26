@@ -160,7 +160,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
         var competitionId = await CreateCompetitionAsync(fixture, NzMAles200Definition, "NZ M Payoff");
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 12; i++)
+        foreach (var i in Enumerable.Range(0, 12))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-nzm-{i}@example.com"));
         }
@@ -209,7 +209,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
     {
         var competitionId = await CreateCompetitionAsync(fixture, F3KDefinition, "Round Scope Round Trip");
 
-        for (var i = 0; i < 10; i++)
+        foreach (var i in Enumerable.Range(0, 10))
         {
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-round-scope-{i}@example.com");
         }
@@ -240,7 +240,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
     {
         var competitionId = await CreateCompetitionAsync(fixture, NzMAles200Definition, "Replay With Binding");
 
-        for (var i = 0; i < 10; i++)
+        foreach (var i in Enumerable.Range(0, 10))
         {
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-bind-{i}@example.com");
         }

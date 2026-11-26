@@ -51,7 +51,7 @@ public abstract class InstrumentDeclarationEventStoreTests<TFixture>(TFixture fi
     private static async Task<EntryId> SeedEntryWithTwoFlightsAsync(
         IStoreFixture fixture, CompetitionId competitionId, string tag)
     {
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             var person = await new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(
                 new RegisterPerson("Test Pilot", new ContactDetails { Email = $"pilot-tape-{tag}-{i}@example.com" }, Club: null),

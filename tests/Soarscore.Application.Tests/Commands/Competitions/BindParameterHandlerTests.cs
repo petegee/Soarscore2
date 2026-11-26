@@ -185,7 +185,7 @@ public class BindParameterHandlerTests
         await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
 
         var version = 1L;
-        for (var i = 0; i < 12; i++)
+        foreach (var i in Enumerable.Range(0, 12))
         {
             var competitor = new Competitor
             {
@@ -360,7 +360,7 @@ public class BindParameterHandlerTests
         await store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken);
 
         var version = 1L;
-        for (var i = 0; i < 10; i++)
+        foreach (var i in Enumerable.Range(0, 10))
         {
             var competitor = new Competitor
             {

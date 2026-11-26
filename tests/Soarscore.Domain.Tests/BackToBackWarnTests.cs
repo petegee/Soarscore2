@@ -76,7 +76,7 @@ public class BackToBackWarnTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);

@@ -125,8 +125,8 @@ public static partial class TeamClassificationEngine
             while (j < standings.Count && SameRungs(standings[i], standings[j]))
                 j++;
 
-            for (var k = i; k < j; k++)
-                placed.Add(standings[k] with { Placing = place });
+            foreach (var standing in standings.GetRange(i, j - i))
+                placed.Add(standing with { Placing = place });
 
             place += j - i;
             i = j;

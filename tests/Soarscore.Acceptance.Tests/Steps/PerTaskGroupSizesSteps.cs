@@ -41,7 +41,7 @@ public sealed class PerTaskGroupSizesSteps
             "/create-competition",
             new CreateCompetition($"Per-task Draw {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var email = $"pilot-pertask-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -126,7 +126,7 @@ public sealed class PerTaskGroupSizesSteps
             .Where(w => w.Code == "drawPhase.groupBelowClassMinimum").Select(w => w.Message).ToList();
 
         belowMinimum.Should().HaveCount(rounds);
-        for (var round = 1; round <= rounds; round++)
+        foreach (var round in Enumerable.Range(1, rounds - 1 + 1))
         {
             var expectedPrefix = $"Round {round}, task-round 1 ('A'):";
             belowMinimum.Should().ContainSingle(m => m.StartsWith(expectedPrefix, StringComparison.Ordinal));

@@ -48,7 +48,7 @@ public class GetPendingTieBreaksHandlerTests
         // Register 5 competitors using Competition aggregate
         var competition = Competition.Create(created);
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 5; i++)
+        foreach (var _ in Enumerable.Range(0, 5))
         {
             var personId = PersonId.New();
             var regResult = competition.RegisterCompetitor(CompetitorId.New(), personId, Now);
@@ -88,7 +88,7 @@ public class GetPendingTieBreaksHandlerTests
         // Capture scores: competitor 0 ahead (310), competitors 1&2 tied (300), 3&4 below
         var entryQuery = new Common.Entries.FakeEntryQuery();
 
-        for (var i = 0; i < 5; i++)
+        foreach (var i in Enumerable.Range(0, 5))
         {
             var entryId = EntryId.New();
             var openEntry = new EntryOpened(

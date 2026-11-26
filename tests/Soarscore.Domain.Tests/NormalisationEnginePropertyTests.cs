@@ -587,7 +587,7 @@ public class NormalisationEnginePropertyTests
                 if (carrier.Length != selection.Flights.Length)
                     return false;
 
-                for (var flightIndex = 0; flightIndex < carrier.Length; flightIndex++)
+                foreach (var flightIndex in Enumerable.Range(0, carrier.Length))
                 {
                     var flight = selection.Flights[flightIndex];
 
@@ -596,7 +596,7 @@ public class NormalisationEnginePropertyTests
                     if (carrier[flightIndex].Length != task.ScoreNormalised.Length)
                         return false;
 
-                    for (var termIndex = 0; termIndex < carrier[flightIndex].Length; termIndex++)
+                    foreach (var termIndex in Enumerable.Range(0, carrier[flightIndex].Length))
                     {
                         var expected = FlightInterpreter.EvaluateTerm(
                             task.ScoreNormalised[termIndex],

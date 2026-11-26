@@ -117,7 +117,7 @@ public class PenaltyPerAttemptPropertyTests
 
             // Build penalties: one per flight sequence + optionally one entry-scoped
             var penalties = new List<RecordedPenalty>();
-            for (var i = 0; i < sequences.Length; i++)
+            foreach (var i in Enumerable.Range(0, sequences.Length))
             {
                 penalties.Add(new RecordedPenalty(type, sequences[i], counts[i]));
             }
@@ -333,7 +333,7 @@ public class PenaltyPerAttemptPropertyTests
         {
             var penalties = new List<RecordedPenalty>();
             // Add flight-scoped penalties (different type, different group)
-            for (var i = 1; i <= t.flightCount; i++)
+            foreach (var i in Enumerable.Range(1, t.flightCount - 1 + 1))
             {
                 penalties.Add(new RecordedPenalty("obj", i, 1)); // safety group
             }

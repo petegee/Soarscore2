@@ -46,7 +46,7 @@ public class GetCompetitionProgressHandlerTests
 
         var competition = Competition.Create(created);
         var competitors = new List<CompetitorId>();
-        for (var i = 0; i < 3; i++)
+        foreach (var _ in Enumerable.Range(0, 3))
         {
             var regResult = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             regResult.IsSuccess.Should().BeTrue();
@@ -59,7 +59,7 @@ public class GetCompetitionProgressHandlerTests
         // constraint), built by hand as the tie-break handler test does.
         var taskCode = classDefinition.Phases[0].Tasks[0].Code;
         var rounds = new List<Round>();
-        for (var ordinal = 1; ordinal <= 3; ordinal++)
+        foreach (var ordinal in Enumerable.Range(1, 3))
         {
             rounds.Add(new Round
             {
@@ -88,7 +88,7 @@ public class GetCompetitionProgressHandlerTests
         foreach (var round in rounds)
         {
             var groupId = round.TaskRounds[0].Groups[0].Id;
-            for (var i = 0; i < competitors.Count; i++)
+            foreach (var i in Enumerable.Range(0, competitors.Count))
             {
                 var entryId = EntryId.New();
                 await store.AppendAsync(
@@ -111,7 +111,7 @@ public class GetCompetitionProgressHandlerTests
         result.IsSuccess.Should().BeTrue($"{result.Code}: {result.Message}");
         result.Value.Competitors.Should().HaveCount(3);
 
-        for (var i = 0; i < competitors.Count; i++)
+        foreach (var i in Enumerable.Range(0, competitors.Count))
         {
             var competitor = competitors[i];
             var progress = result.Value.Competitors.Single(c => c.CompetitorRef == competitor);
@@ -119,7 +119,7 @@ public class GetCompetitionProgressHandlerTests
             totals.Should().HaveCount(3);
 
             var running = 0m;
-            for (var round = 1; round <= 3; round++)
+            foreach (var round in Enumerable.Range(1, 3))
             {
                 running += FlightTime(i, round);
                 totals[round - 1].RoundOrdinal.Should().Be(round);

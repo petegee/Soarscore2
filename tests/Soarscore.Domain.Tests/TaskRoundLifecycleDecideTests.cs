@@ -38,7 +38,7 @@ public class TaskRoundLifecycleDecideTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < 12; i++)
+        foreach (var _ in Enumerable.Range(0, 12))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);
             competition = competition.Apply(registered.Value);

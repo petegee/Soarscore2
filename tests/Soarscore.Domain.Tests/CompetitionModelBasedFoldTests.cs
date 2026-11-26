@@ -180,7 +180,7 @@ public class CompetitionModelBasedFoldTests
             return false;
         }
 
-        for (var i = 0; i < competitors.Length; i++)
+        foreach (var i in Enumerable.Range(0, competitors.Length))
         {
             var competitor = competitors[i];
             var competitorModel = model.Competitors[i];

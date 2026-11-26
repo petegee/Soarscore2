@@ -208,7 +208,7 @@ public static class PhaseDraw
         var flyers = setting == DummySetting.Drawn
             ? field.Where(pilot => !members.Contains(pilot)).OrderBy(pilot => dummyCounts[pilot]).ToList()
             : [];
-        for (var i = 0; i < size - members.Length; i++)
+        foreach (var i in Enumerable.Range(0, Math.Max(0, size - members.Length)))
         {
             CompetitorId? flyer = i < flyers.Count ? flyers[i] : null;
             if (flyer is { } picked)
@@ -233,13 +233,7 @@ public static class PhaseDraw
         var baseSize = fieldSize / groupCount;
         var remainder = fieldSize % groupCount;
 
-        var builder = ImmutableArray.CreateBuilder<int>(groupCount);
-        for (var g = 0; g < groupCount; g++)
-        {
-            builder.Add(g < remainder ? baseSize + 1 : baseSize);
-        }
-
-        return builder.MoveToImmutable();
+        return [.. Enumerable.Range(0, groupCount).Select(g => g < remainder ? baseSize + 1 : baseSize)];
     }
 
     /// <summary>
@@ -272,16 +266,11 @@ public static class PhaseDraw
     {
         var currentMax = pairCount.Count == 0 ? 0 : pairCount.Values.Max();
 
-        for (var ceiling = Math.Max(1, currentMax); ceiling <= currentMax + 1; ceiling++)
-        {
-            var attempt = TryBuildRound(sizes, 0, field, pairCount, ceiling, protectedPairs, violationBudget, avoidInFirstGroup);
-            if (attempt is not null)
-            {
-                return attempt;
-            }
-        }
+        var lowestCeiling = Math.Max(1, currentMax);
 
-        return null;
+        return Enumerable.Range(lowestCeiling, currentMax + 2 - lowestCeiling)
+            .Select(ceiling => TryBuildRound(sizes, 0, field, pairCount, ceiling, protectedPairs, violationBudget, avoidInFirstGroup))
+            .FirstOrDefault(attempt => attempt is not null);
     }
 
     private static ImmutableArray<ImmutableArray<CompetitorId>>? TryBuildRound(
@@ -349,41 +338,25 @@ public static class PhaseDraw
                 continue;
             }
 
-            var worst = 0;
-            var sum = 0;
-            var violations = 0;
-            var admissible = true;
+            var resultants = combo.PairsOf()
+                .Select(pair => PairKey(pair.First, pair.Second))
+                .Select(key => (Key: key, Resultant: pairCount.GetValueOrDefault(key) + 1))
+                .ToList();
 
-            for (var i = 0; i < combo.Length && admissible; i++)
+            if (resultants.Exists(pair => pair.Resultant > ceiling))
             {
-                for (var j = i + 1; j < combo.Length; j++)
-                {
-                    var key = PairKey(combo[i], combo[j]);
-                    var resultant = pairCount.GetValueOrDefault(key) + 1;
-                    if (resultant > ceiling)
-                    {
-                        admissible = false;
-                        break;
-                    }
-
-                    sum += resultant;
-                    if (resultant > worst)
-                    {
-                        worst = resultant;
-                    }
-
-                    if (protectedPairs.Contains(key) && ++violations > remainingBudget)
-                    {
-                        admissible = false;
-                        break;
-                    }
-                }
+                continue;
             }
 
-            if (admissible)
+            var violations = resultants.Count(pair => protectedPairs.Contains(pair.Key));
+            if (violations > remainingBudget)
             {
-                candidates.Add((combo, worst, sum, violations));
+                continue;
             }
+
+            var worst = resultants.Select(pair => pair.Resultant).DefaultIfEmpty(0).Max();
+            var sum = resultants.Sum(pair => pair.Resultant);
+            candidates.Add((combo, worst, sum, violations));
         }
 
         // Stable sort: List.Sort is not, and Combinations already enumerates
@@ -430,16 +403,9 @@ public static class PhaseDraw
         ImmutableArray<ImmutableArray<CompetitorId>> groups,
         Dictionary<(CompetitorId, CompetitorId), int> pairCount)
     {
-        foreach (var group in groups)
+        foreach (var key in groups.SelectMany(group => group.PairsOf()).Select(pair => PairKey(pair.First, pair.Second)))
         {
-            for (var i = 0; i < group.Length; i++)
-            {
-                for (var j = i + 1; j < group.Length; j++)
-                {
-                    var key = PairKey(group[i], group[j]);
-                    pairCount[key] = pairCount.GetValueOrDefault(key) + 1;
-                }
-            }
+            pairCount[key] = pairCount.GetValueOrDefault(key) + 1;
         }
     }
 

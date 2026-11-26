@@ -402,9 +402,9 @@ public static class PenaltyEngine
         ImmutableArray<PenaltyDefinition> definitions)
     {
         var order = new Dictionary<PenaltyDefinition, int>();
-        for (var i = 0; i < definitions.Length; i++)
+        foreach (var (i, definition) in definitions.Index())
         {
-            order[definitions[i]] = i;
+            order[definition] = i;
         }
         return order;
     }

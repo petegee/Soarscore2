@@ -63,12 +63,11 @@ public static class WindowPlausibility
 
         // Term indices whose (conditionally unwrapped) metric ref is flightTime.
         // None → skip (Poker-shaped tasks score nominated targetTime, not flown time).
-        var flightTimeIndices = new List<int>();
-        for (var i = 0; i < resolvedTask.Score.Length; i++)
-        {
-            if (ScoreTermRefs.GetTermMetricRef(resolvedTask.Score[i]) == "flightTime")
-                flightTimeIndices.Add(i);
-        }
+        var flightTimeIndices = resolvedTask.Score
+            .Index()
+            .Where(term => ScoreTermRefs.GetTermMetricRef(term.Item) == "flightTime")
+            .Select(term => term.Index)
+            .ToList();
         if (flightTimeIndices.Count == 0)
             return null;
 

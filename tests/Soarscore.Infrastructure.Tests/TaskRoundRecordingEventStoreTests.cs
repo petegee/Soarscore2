@@ -63,7 +63,7 @@ public abstract class TaskRoundRecordingEventStoreTests<TFixture>(TFixture fixtu
         created.IsSuccess.Should().BeTrue();
 
         var list = new List<CompetitorId>();
-        for (var i = 0; i < competitors; i++)
+        foreach (var i in Enumerable.Range(0, competitors))
         {
             var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
             var person = await registerPersonHandler.HandleAsync(

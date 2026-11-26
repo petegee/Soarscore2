@@ -376,7 +376,7 @@ public class IsRecordedPredicatePropertyTests
     {
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: plans.Count);
 
-        for (var index = 0; index < plans.Count; index++)
+        foreach (var index in Enumerable.Range(0, plans.Count))
         {
             var sequence = index + 1;
             var slot = plans[index];

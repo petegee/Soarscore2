@@ -94,7 +94,7 @@ public abstract class TaskRoundEntriesEventStoreTests<TFixture>(TFixture fixture
     {
         var slug = Guid.NewGuid().ToString("N");
         var competitionId = await CreateCompetitionAsync(slug);
-        for (var i = 0; i < 12; i++)
+        foreach (var i in Enumerable.Range(0, 12))
         {
             await RegisterCompetitorAsync(competitionId, $"pilot-tre-{slug}-{i}@example.com");
         }

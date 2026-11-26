@@ -149,15 +149,8 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
         const int sqliteConstraintUnique = 2067;
         const int sqliteConstraintPrimaryKey = 1555;
 
-        for (var current = ex; current is not null; current = current.InnerException)
-        {
-            if (current is SqliteException sqlite
-                && sqlite.SqliteExtendedErrorCode is sqliteConstraintUnique or sqliteConstraintPrimaryKey)
-            {
-                return sqlite;
-            }
-        }
-
-        return null;
+        return ex.SelfAndInner()
+            .OfType<SqliteException>()
+            .FirstOrDefault(sqlite => sqlite.SqliteExtendedErrorCode is sqliteConstraintUnique or sqliteConstraintPrimaryKey);
     }
 }

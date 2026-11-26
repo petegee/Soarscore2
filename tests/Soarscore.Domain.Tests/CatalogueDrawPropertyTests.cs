@@ -38,7 +38,7 @@ public class CatalogueDrawPropertyTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -181,7 +181,7 @@ public class CatalogueDrawPropertyTests
 
             rounds.Length.Should().Be(t.MinPerGroupByRound.Length);
 
-            for (var i = 0; i < rounds.Length; i++)
+            foreach (var i in Enumerable.Range(0, rounds.Length))
             {
                 var minPerGroup = t.MinPerGroupByRound[i];
                 var expectedGroupCount = Math.Max(1, t.Field / minPerGroup);
@@ -272,7 +272,7 @@ public class CatalogueDrawPropertyTests
             first.Value.Rounds.Select(r => r.TaskRounds[0].TaskRef)
                 .Should().Equal(second.Value.Rounds.Select(r => r.TaskRounds[0].TaskRef));
 
-            for (var i = 0; i < first.Value.Rounds.Length; i++)
+            foreach (var i in Enumerable.Range(0, first.Value.Rounds.Length))
             {
                 var a = first.Value.Rounds[i].TaskRounds[0].Groups.Select(g => g.CompetitorRefs);
                 var b = second.Value.Rounds[i].TaskRounds[0].Groups.Select(g => g.CompetitorRefs);
@@ -354,7 +354,7 @@ public class CatalogueDrawPropertyTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -393,17 +393,14 @@ public class CatalogueDrawPropertyTests
         {
             foreach (var group in groups)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var count = pairCount.GetValueOrDefault(key) + 1;
+                    pairCount[key] = count;
+                    if (count > max)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var count = pairCount.GetValueOrDefault(key) + 1;
-                        pairCount[key] = count;
-                        if (count > max)
-                        {
-                            max = count;
-                        }
+                        max = count;
                     }
                 }
             }
@@ -459,18 +456,15 @@ public class CatalogueDrawPropertyTests
 
             foreach (var group in partition)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var oldValue = pairCount.GetValueOrDefault(key);
+                    deltas.Add((key, oldValue));
+                    pairCount[key] = oldValue + 1;
+                    if (oldValue + 1 > roundMax)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var oldValue = pairCount.GetValueOrDefault(key);
-                        deltas.Add((key, oldValue));
-                        pairCount[key] = oldValue + 1;
-                        if (oldValue + 1 > roundMax)
-                        {
-                            roundMax = oldValue + 1;
-                        }
+                        roundMax = oldValue + 1;
                     }
                 }
             }
@@ -506,7 +500,7 @@ public class CatalogueDrawPropertyTests
         var remainder = fieldSize % groupCount;
 
         var builder = ImmutableArray.CreateBuilder<int>(groupCount);
-        for (var g = 0; g < groupCount; g++)
+        foreach (var g in Enumerable.Range(0, groupCount))
         {
             builder.Add(g < remainder ? baseSize + 1 : baseSize);
         }

@@ -169,7 +169,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
         var clean = await FlyReadingAsync(competitionId, group, 1, 98m, touched: false);
         var filler = new[] { 91m, 100m, 0m, 60m };
 
-        for (var i = 0; i < filler.Length; i++)
+        foreach (var i in Enumerable.Range(0, filler.Length))
         {
             await FlyReadingAsync(competitionId, group, i + 2, filler[i], touched: false);
         }
@@ -255,7 +255,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
 
         var flown = new List<FlownReading>();
 
-        for (var i = 0; i < readings.Length; i++)
+        foreach (var i in Enumerable.Range(0, readings.Length))
         {
             var flownReading = await FlyReadingAsync(competitionId, group, i, readings[i], touched: false);
             flown.Add(new FlownReading(readings[i], flownReading.Entry, flownReading.Competitor));
@@ -302,7 +302,7 @@ public sealed class F5JChristchurchTapeReadingExamplesTests
         var slug = Guid.NewGuid().ToString("N");
         var competitors = new List<CompetitorId>();
 
-        for (var i = 0; i < pilots; i++)
+        foreach (var i in Enumerable.Range(0, pilots))
         {
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person",

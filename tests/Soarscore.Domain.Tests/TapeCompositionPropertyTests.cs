@@ -83,7 +83,7 @@ public class TapeCompositionPropertyTests
 
              // Fidelity: every in-band distance agrees with the direct award.
              var last = tape.Marks[^1].UpTo;
-             for (var d = 0m; d <= last + 2m; d += 0.5m)
+             foreach (var d in Enumerable.Range(0, (int)Math.Floor((last + 2m) / 0.5m) + 1).Select(step => step * 0.5m))
              {
                  var distance = d;
                  var reading = tape.Marks.FirstOrDefault(m => distance <= m.UpTo)?.Reading ?? 0m;

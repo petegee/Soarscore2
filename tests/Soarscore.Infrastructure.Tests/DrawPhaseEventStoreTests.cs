@@ -81,7 +81,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         var competitionId = await CreateCompetitionAsync(fixture, F3JDefinition, "Draw Of Twelve");
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 12; i++)
+        foreach (var i in Enumerable.Range(0, 12))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-draw-{i}@example.com"));
         }
@@ -116,7 +116,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
     {
         var competitionId = await CreateCompetitionAsync(fixture, F5JDefinition, "Redraw Rejected");
 
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-redraw-{i}@example.com");
         }
@@ -140,7 +140,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         var competitionId = await CreateCompetitionAsync(fixture, F3JDefinition, "Field Freeze");
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-freeze-{i}@example.com"));
         }
@@ -184,7 +184,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
     {
         var competitionId = await CreateCompetitionAsync(fixture, F3FDefinition, "Replay With Phase Drawn");
 
-        for (var i = 0; i < 10; i++)
+        foreach (var i in Enumerable.Range(0, 10))
         {
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-drawn-{i}@example.com");
         }

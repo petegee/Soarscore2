@@ -67,7 +67,7 @@ public class PilotGroupPropertyTests
         var store = new FakeEventStore();
         var people = new FakePeopleQuery();
         pool = new PersonId[poolSize];
-        for (var i = 0; i < poolSize; i++)
+        foreach (var i in Enumerable.Range(0, poolSize))
         {
             var id = PersonId.New();
             pool[i] = id;

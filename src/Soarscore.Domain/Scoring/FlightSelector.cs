@@ -264,25 +264,18 @@ public static class FlightSelector
             if (targetMetric is null)
                 return selected;  // no metric to target
 
-            var result = ImmutableArray.CreateBuilder<InterpretedFlight>(selected.Length);
-
-            for (var i = 0; i < selected.Length && i < bn.TargetValues.Length; i++)
-            {
-                decimal target;
-                if (bn.Targets == TargetAssignment.AnyOrder)
+            return
+            [
+                .. selected.Take(bn.TargetValues.Length).Select((flight, i) =>
                 {
-                    // Best flight (i=0) → largest target (Issue #3).
-                    target = bn.TargetValues[bn.TargetValues.Length - 1 - i];
-                }
-                else // InOrder
-                {
-                    target = bn.TargetValues[i];
-                }
+                    // AnyOrder: best flight (i=0) → largest target (Issue #3).
+                    var target = bn.Targets == TargetAssignment.AnyOrder
+                        ? bn.TargetValues[bn.TargetValues.Length - 1 - i]
+                        : bn.TargetValues[i];
 
-                result.Add(ClampAndRecompute(selected[i], targetMetric, target, scoreTerms, flightValidWhen, declaredInstruments, metricUnits));
-            }
-
-            return result.ToImmutable();
+                    return ClampAndRecompute(flight, targetMetric, target, scoreTerms, flightValidWhen, declaredInstruments, metricUnits);
+                }),
+            ];
         }
 
         if (selection is ExactlyNInOrder en && en.TargetValues.Length > 0)
@@ -291,15 +284,11 @@ public static class FlightSelector
             if (targetMetric is null)
                 return selected;
 
-            var result = ImmutableArray.CreateBuilder<InterpretedFlight>(selected.Length);
-
-            for (var i = 0; i < selected.Length && i < en.TargetValues.Length; i++)
-            {
-                var target = en.TargetValues[i];
-                result.Add(ClampAndRecompute(selected[i], targetMetric, target, scoreTerms, flightValidWhen, declaredInstruments, metricUnits));
-            }
-
-            return result.ToImmutable();
+            return
+            [
+                .. selected.Take(en.TargetValues.Length).Select((flight, i) =>
+                    ClampAndRecompute(flight, targetMetric, en.TargetValues[i], scoreTerms, flightValidWhen, declaredInstruments, metricUnits)),
+            ];
         }
 
         if (selection is LadderFlights lf)
@@ -308,14 +297,11 @@ public static class FlightSelector
             if (targetMetric is null)
                 return selected;
 
-            var result = ImmutableArray.CreateBuilder<InterpretedFlight>(selected.Length);
-            for (var i = 0; i < selected.Length; i++)
-            {
-                var target = lf.StartTarget + (i * lf.Step);
-                result.Add(ClampAndRecompute(selected[i], targetMetric, target, scoreTerms, flightValidWhen, declaredInstruments, metricUnits));
-            }
-
-            return result.ToImmutable();
+            return
+            [
+                .. selected.Select((flight, i) =>
+                    ClampAndRecompute(flight, targetMetric, lf.StartTarget + (i * lf.Step), scoreTerms, flightValidWhen, declaredInstruments, metricUnits)),
+            ];
         }
 
         return selected;
@@ -407,17 +393,12 @@ public static class FlightSelector
         // Re-score all terms — through the same composed evaluation the
         // interpretation used: the clamp replaces one metric's number, never
         // its instrument, so a reading on any other metric still composes.
-        var contributions = new Dictionary<int, TermContribution>();
-        var newScore = 0m;
-
-        for (var i = 0; i < scoreTerms.Length; i++)
-        {
-            var contrib = FlightInterpreter.EvaluateTerm(
-                scoreTerms[i], clampedMetrics,
-                flight.Result.Measurements.Instruments, declaredInstruments, metricUnits);
-            contributions[i] = contrib;
-            newScore += contrib.Points;
-        }
+        var contributions = scoreTerms.Index().ToDictionary(
+            term => term.Index,
+            term => FlightInterpreter.EvaluateTerm(
+                term.Item, clampedMetrics,
+                flight.Result.Measurements.Instruments, declaredInstruments, metricUnits));
+        var newScore = contributions.Values.Sum(contribution => contribution.Points);
 
         return flight with
         {
@@ -433,13 +414,7 @@ public static class FlightSelector
         ImmutableArray<InterpretedFlight> selected,
         ImmutableArray<ScoreTerm> scoreTerms)
     {
-        var reduction = 0m;
-
-        for (var termIndex = 0; termIndex < scoreTerms.Length; termIndex++)
-        {
-            var term = scoreTerms[termIndex];
-            reduction += ComputePerTaskReduction(termIndex, term, selected);
-        }
+        var reduction = scoreTerms.Index().Sum(term => ComputePerTaskReduction(term.Index, term.Item, selected));
 
         return rawScore - reduction;
     }

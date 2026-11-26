@@ -114,18 +114,18 @@ public class ScoreDummyGroupPropertyTests
         store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, events, TestContext.Current.CancellationToken)
             .GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
 
-        for (var i = 0; i < spec.DummyCount; i++)
+        foreach (var i in Enumerable.Range(0, spec.DummyCount))
         {
             Fly(store, entries, competitionId, own.Id, ids.Flyers[i], spec.FlyerTimes[i], null);
         }
 
         Fly(store, entries, competitionId, own.Id, ids.Other, spec.OtherTime, null);
-        for (var i = 0; i < ids.Real.Length; i++)
+        foreach (var i in Enumerable.Range(0, ids.Real.Length))
         {
             Fly(store, entries, competitionId, shortGroup.Id, ids.Real[i], spec.RealTimes[i], null);
         }
 
-        for (var i = 0; i < spec.DummyCount; i++)
+        foreach (var i in Enumerable.Range(0, spec.DummyCount))
         {
             if (!spec.DummyScored[i])
             {

@@ -143,9 +143,8 @@ internal static class TapeIntegrity
             defects.Add($"{fileName}: tape has no unit.");
         if (tape.Marks.IsEmpty)
             defects.Add($"{fileName}: tape has no marks.");
-        for (var i = 0; i < tape.Marks.Length; i++)
+        foreach (var (i, mark) in tape.Marks.Index())
         {
-            var mark = tape.Marks[i];
             if (mark.UpTo is null)
                 defects.Add(string.Create(CultureInfo.InvariantCulture, $"{fileName}: mark {i} is unbounded — the terminal band belongs to offTapeReading."));
             else if (mark.UpTo <= 0)

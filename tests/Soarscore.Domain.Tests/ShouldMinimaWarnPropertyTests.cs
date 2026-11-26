@@ -107,7 +107,7 @@ public class ShouldMinimaWarnPropertyTests
         var sizes = new List<int>(groupCount);
         var baseSize = field.Length / groupCount;
         var remainder = field.Length % groupCount;
-        for (var g = 0; g < groupCount; g++)
+        foreach (var g in Enumerable.Range(0, groupCount))
         {
             sizes.Add(g < remainder ? baseSize + 1 : baseSize);
         }
@@ -161,7 +161,7 @@ public class ShouldMinimaWarnPropertyTests
                     // overflow moves to another group, keeping the partition
                     // exact — so exactly one group breaches.
                     var donorIndex = 0;
-                    for (var candidate = 1; candidate < groups.Count; candidate++)
+                    foreach (var candidate in Enumerable.Range(1, groups.Count - 1))
                     {
                         if (groups[candidate].Count < groups[donorIndex].Count)
                         {

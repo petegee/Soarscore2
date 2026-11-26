@@ -105,7 +105,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
     private static async Task<IReadOnlyList<CompetitorId>> RegisterFieldAsync(IDispatcher dispatcher, CompetitionId competitionId, string emailPrefix)
     {
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             competitorIds.Add(await RegisterCompetitorAsync(dispatcher, competitionId, $"{emailPrefix}-{i}@example.com"));
         }

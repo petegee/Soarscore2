@@ -258,7 +258,7 @@ public sealed class ScoringACompetitionSteps
             "/create-competition",
             new CreateCompetition($"Scoring Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var email = $"pilot-scoring-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -317,7 +317,7 @@ public sealed class ScoringACompetitionSteps
         var times = new[] { 600m, 300m, 340m, 380m, 420m, 500m };
 
         EntryId competitor1EntryId = default;
-        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             var entryId = await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
             if (i == 0)
@@ -380,7 +380,7 @@ public sealed class ScoringACompetitionSteps
         // mechanics, and a 600 reading is a flyaway under the capped 599
         // prelim (landing-zero-and-flyaway-encoding) — the horn band is
         // pinned by the domain tests, not here.
-        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             var flightTime = 300m + i * 50m; // 300, 350, 400, 450, 500, 550
             this.scenario1FlightTimes[group.CompetitorRefs[i]] = flightTime;
@@ -417,7 +417,7 @@ public sealed class ScoringACompetitionSteps
             var times = timesByGroupOrdinal[group.Ordinal];
             var byCompetitor = new Dictionary<CompetitorId, decimal>();
 
-            for (var i = 0; i < group.CompetitorRefs.Length; i++)
+            foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
             {
                 byCompetitor[group.CompetitorRefs[i]] = times[i];
                 await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
@@ -446,7 +446,7 @@ public sealed class ScoringACompetitionSteps
         this.competitor1 = group.CompetitorRefs[0];
         const decimal shortFlightTime = 100m;
 
-        for (var roundOrdinal = 1; roundOrdinal <= 5; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, 5))
         {
             var roundGroup = roundOrdinal == 1 ? group : await ResolveGroupAsync(roundOrdinal);
 
@@ -480,7 +480,7 @@ public sealed class ScoringACompetitionSteps
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         this.competitor1 = group.CompetitorRefs[0];
 
-        for (var roundOrdinal = 1; roundOrdinal <= 5; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, 5))
         {
             var roundGroup = roundOrdinal == 1 ? group : await ResolveGroupAsync(roundOrdinal);
             foreach (var competitorRef in roundGroup.CompetitorRefs)
@@ -576,7 +576,7 @@ public sealed class ScoringACompetitionSteps
         // The other five fly shorter, distinct times.
         var others = group.CompetitorRefs.Where(c => c != competitor).ToArray();
         var times = new[] { 100m, 150m, 200m, 250m, 300m };
-        for (var i = 0; i < others.Length; i++)
+        foreach (var i in Enumerable.Range(0, others.Length))
         {
             await CaptureFlightAsync(1, group.Id, others[i], times[i]);
         }
@@ -595,7 +595,7 @@ public sealed class ScoringACompetitionSteps
         // 320..400, so zeroing the penalised attempt does not move the winner.
         var times = new[] { 300m, 320m, 340m, 360m, 380m, 400m };
         EntryId penalisedEntryId = default;
-        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             var entryId = await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
             if (i == 0)
@@ -662,7 +662,7 @@ public sealed class ScoringACompetitionSteps
         const int committedOccurrences = 2;
 
         EntryId penalisedEntryId = default;
-        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             var entryId = await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
             if (i == 0)
@@ -717,7 +717,7 @@ public sealed class ScoringACompetitionSteps
         // Raw == flightTime exactly (zero-contribution metrics per file header).
         var times = new[] { 300m, 320m, 340m, 360m, 380m, 500m };
         EntryId penalisedEntryId = default;
-        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             var entryId = await CaptureFlightAsync(1, group.Id, group.CompetitorRefs[i], times[i]);
             if (i == 0)

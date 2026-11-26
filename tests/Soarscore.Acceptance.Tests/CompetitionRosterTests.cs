@@ -42,7 +42,7 @@ public sealed class CompetitionRosterTests
             new CreateCompetition($"Roster {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
         var names = new[] { $"Roster Pilot A {slug}", $"Roster Pilot B {slug}", $"Roster Pilot C {slug}" };
-        for (var i = 0; i < names.Length; i++)
+        foreach (var i in Enumerable.Range(0, names.Length))
         {
             var email = $"roster-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await AuthApi.PostCommandAsync<PersonId>(

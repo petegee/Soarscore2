@@ -34,7 +34,7 @@ public class PhaseDrawnDecideTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), at);
             competition = competition.Apply(registered.Value);

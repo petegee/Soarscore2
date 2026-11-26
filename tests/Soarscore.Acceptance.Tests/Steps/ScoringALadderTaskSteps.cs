@@ -112,7 +112,7 @@ public sealed partial class ScoringALadderTaskSteps
             Client, "/create-competition",
             new CreateCompetition($"Ladder Acceptance {slug}", "Taupo", new DateOnly(2026, 11, 18), new DateOnly(2026, 11, 19), this.classContentHash!));
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client, "/register-person",

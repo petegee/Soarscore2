@@ -67,7 +67,7 @@ public sealed class PilotGroupsSteps
         this.slug = Guid.NewGuid().ToString("N");
         this.pilots.Clear();
 
-        for (var i = 0; i < 3; i++)
+        foreach (var i in Enumerable.Range(0, 3))
         {
             var email = $"pilot-groups-{this.slug}-{i}@example.com".ToLowerInvariant();
             var personId = await AuthApi.PostCommandAsync<PersonId>(

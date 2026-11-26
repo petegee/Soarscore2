@@ -281,7 +281,7 @@ public class GetCompetitionEventLogHandlerTests
                 return false;
             }
 
-            for (var i = 0; i < generated.competitionStream.Length; i++)
+            foreach (var i in Enumerable.Range(0, generated.competitionStream.Length))
             {
                 var actual = view.Streams[0].Events[i];
                 if (actual.Name != EventName.Of(generated.competitionStream[i]) || actual.Version != i + 1)
@@ -299,7 +299,7 @@ public class GetCompetitionEventLogHandlerTests
                 .ThenBy(e => e.Summary.TaskRoundOrdinal)
                 .ThenBy(e => e.Summary.Id.Value)
                 .ToList();
-            for (var s = 0; s < ordered.Count; s++)
+            foreach (var s in Enumerable.Range(0, ordered.Count))
             {
                 var (summary, events) = ordered[s];
                 var stream = view.Streams[s + 1];
@@ -308,7 +308,7 @@ public class GetCompetitionEventLogHandlerTests
                     return false;
                 }
 
-                for (var i = 0; i < events.Length; i++)
+                foreach (var i in Enumerable.Range(0, events.Length))
                 {
                     if (stream.Events[i].Name != EventName.Of(events[i]) || stream.Events[i].Version != i + 1)
                     {

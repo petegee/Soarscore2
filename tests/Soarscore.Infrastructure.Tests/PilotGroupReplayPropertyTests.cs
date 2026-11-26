@@ -90,7 +90,7 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
         // The member pool: registered once, shared by every history — people
         // are never deleted, so the containment reads stay sound throughout.
         var pool = new List<PersonId>();
-        for (var i = 0; i < 2; i++)
+        foreach (var i in Enumerable.Range(0, 2))
         {
             pool.Add(await RegisterPersonAsync($"pilot-group-replay-{i}@example.com"));
         }
@@ -103,7 +103,7 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
         {
             var pcg = new PCG(seed);
             var size = new Size(50ul);
-            for (var h = 0; h < HistoryCount; h++)
+            foreach (var _ in Enumerable.Range(0, HistoryCount))
             {
                 shapes.Add(HistoryShapeGen.Generate(pcg, size, out size));
             }
@@ -131,7 +131,7 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
             var id = created.Value;
             var finalId = id;
 
-            for (var r = 0; r < renames; r++)
+            foreach (var r in Enumerable.Range(0, renames))
             {
                 name = $"{name}.r{r}";
                 var renamed = await new RenamePilotGroupHandler(fixture.EventStore, user, clock)
@@ -139,7 +139,7 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
                 renamed.IsSuccess.Should().BeTrue();
             }
 
-            for (var m = 0; m < memberOps; m++)
+            foreach (var m in Enumerable.Range(0, memberOps))
             {
                 if (m % 2 == 0)
                 {

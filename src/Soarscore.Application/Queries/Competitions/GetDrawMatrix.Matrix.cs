@@ -91,19 +91,11 @@ public sealed partial class GetDrawMatrixHandler
             .Select(meetings => new DrawMatrixDistributionEntry(meetings, buckets[meetings]))
             .ToImmutableArray();
 
-        var sum = 0L;
-        foreach (var count in counts.Values)
-        {
-            sum += count;
-        }
+        var sum = counts.Values.Sum(count => (long)count);
 
         var mean = (double)sum / totalPairs;
 
-        var deviation = 0.0;
-        for (var meetings = 0; meetings <= max; meetings++)
-        {
-            deviation += Math.Abs(mean - meetings) * buckets[meetings];
-        }
+        var deviation = buckets.Index().Sum(bucket => Math.Abs(mean - bucket.Index) * bucket.Item);
 
         var mad = deviation / totalPairs;
 

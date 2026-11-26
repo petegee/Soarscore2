@@ -95,7 +95,7 @@ public class LandingZeroAndFlyawayTests
 
     private static int LandingTermIndex(ResolvedTask task)
     {
-        for (var i = 0; i < task.Score.Length; i++)
+        foreach (var i in Enumerable.Range(0, task.Score.Length))
         {
             if (task.Score[i] is LookupTerm { MetricRef: "landingDistance" }
                 or ConditionalTerm { Then: LookupTerm { MetricRef: "landingDistance" } })
@@ -108,7 +108,7 @@ public class LandingZeroAndFlyawayTests
 
     private static int FlightTermIndex(ResolvedTask task)
     {
-        for (var i = 0; i < task.Score.Length; i++)
+        foreach (var i in Enumerable.Range(0, task.Score.Length))
         {
             var term = task.Score[i] is ConditionalTerm conditional ? conditional.Then : task.Score[i];
             if (term is RateTerm { MetricRef: "flightTime" } or PiecewiseTerm { MetricRef: "flightTime" })

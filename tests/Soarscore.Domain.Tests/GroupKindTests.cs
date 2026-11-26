@@ -43,7 +43,7 @@ public class GroupKindTests
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
         var competition = Competition.Create(Created);
 
-        for (var i = 0; i < 8; i++)
+        foreach (var _ in Enumerable.Range(0, 8))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At).Value;
             events.Add(registered);

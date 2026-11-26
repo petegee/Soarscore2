@@ -137,14 +137,8 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
     /// </summary>
     private static PostgresException? FindUniqueViolation(Exception ex)
     {
-        for (var current = ex; current is not null; current = current.InnerException)
-        {
-            if (current is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
-            {
-                return pg;
-            }
-        }
-
-        return null;
+        return ex.SelfAndInner()
+            .OfType<PostgresException>()
+            .FirstOrDefault(pg => pg.SqlState == PostgresErrorCodes.UniqueViolation);
     }
 }

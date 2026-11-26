@@ -99,7 +99,7 @@ public class EntryCapturePropertyTests
 
                     flightAfter.Measurements.Length.Should().BeGreaterThanOrEqualTo(flightBefore.Measurements.Length);
 
-                    for (var m = 0; m < flightBefore.Measurements.Length; m++)
+                    foreach (var m in Enumerable.Range(0, flightBefore.Measurements.Length))
                     {
                         flightAfter.Measurements[m].Should().Be(flightBefore.Measurements[m]);
                     }
@@ -250,7 +250,7 @@ public class EntryCapturePropertyTests
         var entry = OpenSampleEntry();
         var acceptCount = maxLaunches ?? UnboundedProbeCount;
 
-        for (var sequence = 1; sequence <= acceptCount; sequence++)
+        foreach (var sequence in Enumerable.Range(1, acceptCount - 1 + 1))
         {
             var result = entry.OpenFlight(sequence, maxLaunches, at: DateTimeOffset.UtcNow);
             result.IsSuccess.Should().BeTrue();
@@ -265,7 +265,7 @@ public class EntryCapturePropertyTests
             // overflows at exactly the same count (out-of-order-flight-entry.md
             // WI-4): all max opens succeed, the next fails.
             var scrambled = OpenSampleEntry();
-            for (var sequence = max; sequence >= 1; sequence--)
+            foreach (var sequence in Enumerable.Range(1, max).Reverse())
             {
                 var descending = scrambled.OpenFlight(sequence, maxLaunches, at: DateTimeOffset.UtcNow);
                 descending.IsSuccess.Should().BeTrue();
@@ -488,7 +488,7 @@ public class EntryCapturePropertyTests
             return false;
         }
 
-        for (var i = 0; i < flights.Length; i++)
+        foreach (var i in Enumerable.Range(0, flights.Length))
         {
             var flight = flights[i];
             var flightModel = model.Flights[i];
@@ -497,7 +497,7 @@ public class EntryCapturePropertyTests
                 return false;
             }
 
-            for (var j = 0; j < flight.Measurements.Length; j++)
+            foreach (var j in Enumerable.Range(0, flight.Measurements.Length))
             {
                 if (flight.Measurements[j].Metric != flightModel.Measurements[j])
                 {
@@ -536,10 +536,10 @@ public class EntryCapturePropertyTests
         .Sample(t =>
         {
             var plans = new List<FlightPlan>();
-            for (var i = 0; i < t.count; i++)
+            foreach (var i in Enumerable.Range(0, t.count))
             {
                 var captures = new List<PlannedCapture>();
-                for (var m = 0; m < SampleMetricNames.Length; m++)
+                foreach (var m in Enumerable.Range(0, SampleMetricNames.Length))
                 {
                     var slot = i * SampleMetricNames.Length + m;
                     if (t.includes[slot])
@@ -582,13 +582,13 @@ public class EntryCapturePropertyTests
     {
         actual.Flights.Select(f => f.Sequence).Should().Equal(expected.Flights.Select(f => f.Sequence));
 
-        for (var i = 0; i < expected.Flights.Length; i++)
+        foreach (var i in Enumerable.Range(0, expected.Flights.Length))
         {
             var expectedFlight = expected.Flights[i];
             var actualFlight = actual.Flights[i];
 
             actualFlight.Measurements.Length.Should().Be(expectedFlight.Measurements.Length);
-            for (var m = 0; m < expectedFlight.Measurements.Length; m++)
+            foreach (var m in Enumerable.Range(0, expectedFlight.Measurements.Length))
             {
                 actualFlight.Measurements[m].Metric.Should().Be(expectedFlight.Measurements[m].Metric);
                 actualFlight.Measurements[m].Value.Should().Be(expectedFlight.Measurements[m].Value);

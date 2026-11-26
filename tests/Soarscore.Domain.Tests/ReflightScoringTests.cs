@@ -77,7 +77,7 @@ public class ReflightScoringTests
             new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15), "1.0.0", adoptedRules, Now));
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 3; i++)
+        foreach (var _ in Enumerable.Range(0, 3))
         {
             var id = CompetitorId.New();
             competition = competition.Apply(competition.RegisterCompetitor(id, PersonId.New(), Now).Value);

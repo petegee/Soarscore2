@@ -92,7 +92,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         Dispatcher dispatcher, CompetitionId competitionId, int count, string emailStem)
     {
         var list = new List<CompetitorId>();
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var person = await dispatcher.SendAsync(
                 new RegisterPerson(

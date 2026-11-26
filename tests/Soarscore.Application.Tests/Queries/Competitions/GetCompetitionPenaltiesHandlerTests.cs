@@ -258,7 +258,7 @@ public class GetCompetitionPenaltiesHandlerTests
         IReadOnlyDictionary<CompetitorId, string> labels,
         CompetitorId? entryCompetitor)
     {
-        for (var i = 0; i < penalties.Length; i++)
+        foreach (var i in Enumerable.Range(0, penalties.Length))
         {
             var penalty = penalties[i];
             var index = openingEvents + i;
@@ -301,7 +301,7 @@ public class GetCompetitionPenaltiesHandlerTests
         var labels = new Dictionary<CompetitorId, string>();
 
         var opening = new List<CompetitionEvent> { Created(id) };
-        for (var i = 0; i < CompetitorIds.Length; i++)
+        foreach (var i in Enumerable.Range(0, CompetitorIds.Length))
         {
             var personRef = PersonId.New();
             opening.Add(new CompetitorRegistered(

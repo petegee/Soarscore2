@@ -147,7 +147,7 @@ public class PilotGroupConcurrencyPropertyTests
         var sent = recording.SentVersions;
         sent.Count.Should().Be(5, "create + rename + add + remove + delete");
         sent[0].IsNoStream.Should().BeTrue("create mints the stream: NoStream is legal exactly there");
-        for (var i = 1; i < sent.Count; i++)
+        foreach (var i in Enumerable.Range(1, sent.Count - 1))
         {
             sent[i].IsAny.Should().BeFalse("ExpectedVersion.Any is the defect the invariant pins");
             sent[i].IsExact.Should().BeTrue("every mutation handler sends Exact(folded.Version)");

@@ -551,7 +551,7 @@ internal static class MetricAbsenceFixtures
             EntryId.New(), CompetitionId.New(), 0, 1, 1,
             GroupId.New(), CompetitorId.New(), ReflightRole.Original, Now));
 
-        for (var sequence = 1; sequence <= flightCount; sequence++)
+        foreach (var sequence in Enumerable.Range(1, flightCount - 1 + 1))
         {
             var opened = entry.OpenFlight(sequence, maxLaunches: null, at: Now);
             opened.IsSuccess.Should().BeTrue();
@@ -604,7 +604,7 @@ internal static class MetricAbsenceFixtures
     public static GroupResult Score(TaskDefinition task, ClassDefinition classDef, params Entry[] entries)
     {
         var map = ImmutableDictionary.CreateBuilder<string, Entry>();
-        for (var i = 0; i < entries.Length; i++)
+        foreach (var i in Enumerable.Range(0, entries.Length))
             map[RowKey(i)] = entries[i];
 
         return ScoringService.ScoreGroup(GroupId.New().ToString(), task, classDef, map.ToImmutable(), NoBindings);

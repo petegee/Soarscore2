@@ -140,7 +140,7 @@ public class CompetitionReplaceTaskRoundPropertyTests
 
         var competition = Competition.Create(created);
 
-        for (var phaseOrdinal = 1; phaseOrdinal <= phaseCount; phaseOrdinal++)
+        foreach (var phaseOrdinal in Enumerable.Range(1, phaseCount - 1 + 1))
         {
             var phase = phaseOrdinal;
             var rounds = Enumerable.Range(1, roundsPerPhase)

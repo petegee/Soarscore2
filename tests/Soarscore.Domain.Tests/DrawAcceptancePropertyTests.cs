@@ -268,7 +268,7 @@ public class DrawAcceptancePropertyTests
             }
 
             competition.Competitors.Length.Should().Be(model.Persons.Count);
-            for (var i = 0; i < model.Persons.Count; i++)
+            foreach (var i in Enumerable.Range(0, model.Persons.Count))
             {
                 competition.Competitors[i].PersonRef.Should().Be(model.Persons[i]);
                 (competition.Competitors[i].WithdrawnAt is not null).Should().Be(model.Withdrawn[i]);

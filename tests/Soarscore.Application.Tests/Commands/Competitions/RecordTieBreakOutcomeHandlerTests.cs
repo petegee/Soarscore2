@@ -50,7 +50,7 @@ public class RecordTieBreakOutcomeHandlerTests
         // Register 4 competitors using Competition aggregate
         var competition = Competition.Create(created);
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 4; i++)
+        foreach (var _ in Enumerable.Range(0, 4))
         {
             var personId = PersonId.New();
             var regResult = competition.RegisterCompetitor(CompetitorId.New(), personId, Now);
@@ -145,7 +145,7 @@ public class RecordTieBreakOutcomeHandlerTests
         // Register 4 competitors
         var competition = Competition.Create(created);
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 4; i++)
+        foreach (var _ in Enumerable.Range(0, 4))
         {
             var personId = PersonId.New();
             var regResult = competition.RegisterCompetitor(CompetitorId.New(), personId, Now);
@@ -185,7 +185,7 @@ public class RecordTieBreakOutcomeHandlerTests
         // Capture scores: first two tied at top
         var entryQuery = new Common.Entries.FakeEntryQuery();
 
-        for (var i = 0; i < 4; i++)
+        foreach (var i in Enumerable.Range(0, 4))
         {
             var entryId = EntryId.New();
             var openEntry = new EntryOpened(

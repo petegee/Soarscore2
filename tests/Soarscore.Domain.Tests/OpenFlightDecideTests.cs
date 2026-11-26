@@ -120,7 +120,7 @@ public class OpenFlightDecideTests
     {
         var entry = OpenEntry();
 
-        for (var sequence = 1; sequence <= 6; sequence++)
+        foreach (var sequence in Enumerable.Range(1, 6))
         {
             var result = entry.OpenFlight(sequence, maxLaunches: null, at: DateTimeOffset.UtcNow);
             result.IsSuccess.Should().BeTrue();

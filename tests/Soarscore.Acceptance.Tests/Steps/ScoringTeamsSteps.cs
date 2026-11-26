@@ -139,7 +139,7 @@ public sealed class ScoringTeamsSteps
             "/create-competition",
             new CreateCompetition($"Teams Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var email = $"pilot-teams-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -243,7 +243,7 @@ public sealed class ScoringTeamsSteps
         // F5J's validity gate counts rounds "flown to a result" — a round is
         // one only when its task-round is complete, so the CD closes each
         // before finalising (the ClosingACompetitionSteps precedent).
-        for (var roundOrdinal = 1; roundOrdinal <= this.rounds; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, this.rounds - 1 + 1))
         {
             await ApiClient.PostCommandAsync<CompetitionId>(
                 Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, roundOrdinal, 1));
@@ -407,7 +407,7 @@ public sealed class ScoringTeamsSteps
 
         declared.Should().HaveCount(derived.Length);
 
-        for (var i = 0; i < declared.Length; i++)
+        foreach (var i in Enumerable.Range(0, declared.Length))
         {
             var d = declared[i];
             var s = derived[i];
@@ -420,7 +420,7 @@ public sealed class ScoringTeamsSteps
             d.BestIndividualPlacing.Should().Be(s.BestIndividualPlacing);
 
             d.Contributors.Should().HaveCount(s.Contributors.Length);
-            for (var j = 0; j < d.Contributors.Length; j++)
+            foreach (var j in Enumerable.Range(0, d.Contributors.Length))
             {
                 d.Contributors[j].CompetitorRef.Should().Be(s.Contributors[j].CompetitorRef);
                 d.Contributors[j].Score.Should().Be(s.Contributors[j].Score);
@@ -649,7 +649,7 @@ public sealed class ScoringTeamsSteps
                 j++;
             }
 
-            for (var k = i; k < j; k++)
+            foreach (var k in Enumerable.Range(i, j - i))
             {
                 placedStandings.Add(standings[k] with { Placing = place });
             }

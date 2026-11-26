@@ -103,7 +103,7 @@ public class ReflightSelectionPropertyTests
             new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15), "1.0.0", adoptedRules, Now));
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var id = CompetitorId.New();
             competition = competition.Apply(competition.RegisterCompetitor(id, PersonId.New(), Now).Value);
@@ -348,7 +348,7 @@ public class ReflightSelectionPropertyTests
             var competition = BuildRuledCompetition();
             var competitors = RegisteredCompetitors(competition);
 
-            for (var i = 0; i < t.keys.Length; i++)
+            foreach (var i in Enumerable.Range(0, t.keys.Length))
             {
                 var recorded = competition.RecordReflightRuling(new ReflightRuling
                 {
@@ -390,7 +390,7 @@ public class ReflightSelectionPropertyTests
             CompetitionId.New(), "Ruling Property Comp", "Nowhere",
             new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15), "1.0.0", adoptedRules, Now));
 
-        for (var i = 0; i < 3; i++)
+        foreach (var _ in Enumerable.Range(0, 3))
         {
             competition = competition.Apply(
                 competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);

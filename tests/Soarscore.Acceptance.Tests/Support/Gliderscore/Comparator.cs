@@ -1978,7 +1978,7 @@ public static class Comparator
         // Declared order: Total DESC → placing sum ASC → best individual
         // placing ASC (nulls last) → team name, and places follow the
         // shared-place convention over teams equal on the three rungs.
-        for (var i = 1; i < derived.Standings.Length; i++)
+        foreach (var i in Enumerable.Range(1, derived.Standings.Length - 1))
         {
             if (CompareRungs(derived.Standings[i - 1], derived.Standings[i]) > 0)
             {
@@ -1999,7 +1999,7 @@ public static class Comparator
                 end++;
             }
 
-            for (var k = index; k < end; k++)
+            foreach (var k in Enumerable.Range(index, end - index))
             {
                 if (derived.Standings[k].Placing != place)
                 {

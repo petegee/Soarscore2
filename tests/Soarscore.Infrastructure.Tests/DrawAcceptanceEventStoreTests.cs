@@ -133,7 +133,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         var competitionId = await CreateCompetitionAsync(dispatcher, "Accept Then Enter");
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             competitorIds.Add(await RegisterCompetitorAsync(dispatcher, competitionId, $"pilot-accept-{i}@example.com"));
         }
@@ -162,7 +162,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         var dispatcher = CreateDispatcher(fixture);
         var competitionId = await CreateCompetitionAsync(dispatcher, "Reject Redraw Accept");
 
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             await RegisterCompetitorAsync(dispatcher, competitionId, $"pilot-cycle-{i}@example.com");
         }
@@ -222,7 +222,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         var dispatcher = CreateDispatcher(fixture);
         var competitionId = await CreateCompetitionAsync(dispatcher, "Reject Refused With Entries");
 
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             await RegisterCompetitorAsync(dispatcher, competitionId, $"pilot-refuse-{i}@example.com");
         }
@@ -266,7 +266,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
         var competitionId = await CreateCompetitionAsync(dispatcher, "Freeze On Accept");
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             competitorIds.Add(await RegisterCompetitorAsync(dispatcher, competitionId, $"pilot-freeze-{i}@example.com"));
         }

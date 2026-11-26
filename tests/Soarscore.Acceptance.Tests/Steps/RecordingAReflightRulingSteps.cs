@@ -75,7 +75,7 @@ public sealed class RecordingAReflightRulingSteps
             "/create-competition",
             new CreateCompetition($"Reflight Ruling {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var i in Enumerable.Range(0, competitorCount))
         {
             var email = $"pilot-ruling-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -109,7 +109,7 @@ public sealed class RecordingAReflightRulingSteps
         var times = new[] { 300m, 270m, 240m, 210m };
 
         var originalGroup = await ResolveOriginalGroupAsync();
-        for (var i = 0; i < originalGroup.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, originalGroup.CompetitorRefs.Length))
         {
             await CaptureFlightAsync(originalGroup.Id, this.competitors[i], times[i], ReflightRole.Original);
         }

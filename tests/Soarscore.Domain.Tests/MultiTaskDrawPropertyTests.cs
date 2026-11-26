@@ -134,7 +134,7 @@ public class MultiTaskDrawPropertyTests
 
                 foreach (var round in drawn.Value.Rounds)
                 {
-                    for (var taskIndex = 0; taskIndex < tasks.Length; taskIndex++)
+                    foreach (var taskIndex in Enumerable.Range(0, tasks.Length))
                     {
                         var taskRound = round.TaskRounds[taskIndex];
                         var minPerGroup = MinPerGroupOf(tasks[taskIndex], t.Field);
@@ -259,17 +259,14 @@ public class MultiTaskDrawPropertyTests
         {
             foreach (var group in groups)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var count = pairCount.GetValueOrDefault(key) + 1;
+                    pairCount[key] = count;
+                    if (count > max)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var count = pairCount.GetValueOrDefault(key) + 1;
-                        pairCount[key] = count;
-                        if (count > max)
-                        {
-                            max = count;
-                        }
+                        max = count;
                     }
                 }
             }
@@ -324,18 +321,15 @@ public class MultiTaskDrawPropertyTests
 
             foreach (var group in partition)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var oldValue = pairCount.GetValueOrDefault(key);
+                    deltas.Add((key, oldValue));
+                    pairCount[key] = oldValue + 1;
+                    if (oldValue + 1 > entryMax)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var oldValue = pairCount.GetValueOrDefault(key);
-                        deltas.Add((key, oldValue));
-                        pairCount[key] = oldValue + 1;
-                        if (oldValue + 1 > entryMax)
-                        {
-                            entryMax = oldValue + 1;
-                        }
+                        entryMax = oldValue + 1;
                     }
                 }
             }
@@ -370,7 +364,7 @@ public class MultiTaskDrawPropertyTests
         var remainder = fieldSize % groupCount;
 
         var builder = ImmutableArray.CreateBuilder<int>(groupCount);
-        for (var g = 0; g < groupCount; g++)
+        foreach (var g in Enumerable.Range(0, groupCount))
         {
             builder.Add(g < remainder ? baseSize + 1 : baseSize);
         }

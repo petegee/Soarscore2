@@ -49,15 +49,9 @@ public static class MeasurementDigest
         if (measurement.Amendments.IsDefaultOrEmpty)
             return measurement.Value;
 
-        var latest = measurement.Amendments[0];
-
-        for (var i = 1; i < measurement.Amendments.Length; i++)
-        {
-            var candidate = measurement.Amendments[i];
-            if (candidate.At >= latest.At)
-                latest = candidate;
-        }
-
-        return latest.NewValue;
+        return measurement.Amendments
+            .Skip(1)
+            .Aggregate(measurement.Amendments[0], (latest, candidate) => candidate.At >= latest.At ? candidate : latest)
+            .NewValue;
     }
 }

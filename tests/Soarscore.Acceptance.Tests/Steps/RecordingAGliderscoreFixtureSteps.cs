@@ -419,7 +419,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             var captures = new List<decimal>();
             var unflown = false;
 
-            for (var i = 0; i < 7; i++)
+            foreach (var i in Enumerable.Range(0, 7))
             {
                 var header = $"Slot {i + 1}";
                 var cell = SlotCell(row, i);
@@ -485,7 +485,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                         this.competitorByPilotNo[pilotNo], TaskRound: null, By: CdName));
             }
 
-            for (var i = 0; i < captures.Count; i++)
+            foreach (var i in Enumerable.Range(0, captures.Count))
             {
                 await PostAsync<EntryId>("/open-flight", new OpenFlight(entryId));
                 await PostAsync<EntryId>(
@@ -714,7 +714,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                         $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: Slot {marker.index + 1} marker '{marker.cell}' on a flown row — markers record unflown rows only");
                 }
 
-                for (var i = 0; i < 7; i++)
+                foreach (var i in Enumerable.Range(0, 7))
                 {
                     var cell = entered.SlotCells[i];
 
@@ -793,7 +793,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
                 // Unflown rows record no flights: every slot cell beyond the
                 // marker must be '—' (markerless unflown rows included).
-                for (var i = 0; i < 7; i++)
+                foreach (var i in Enumerable.Range(0, 7))
                 {
                     if (i == marker.index)
                     {
@@ -1079,7 +1079,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         var triage = this.fixture.Competition.Triage;
         var violations = new List<string>();
 
-        for (var i = 0; i < committed.Count; i++)
+        foreach (var i in Enumerable.Range(0, committed.Count))
         {
             var entry = committed[i];
             // A ledger entry that omits "reason" deserialises null into the

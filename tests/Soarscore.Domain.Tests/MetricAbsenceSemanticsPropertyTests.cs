@@ -277,11 +277,11 @@ public class MetricAbsenceSemanticsPropertyTests
     {
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: plans.Length);
 
-        for (var flightIndex = 0; flightIndex < plans.Length; flightIndex++)
+        foreach (var flightIndex in Enumerable.Range(0, plans.Length))
         {
             var sequence = flightIndex + 1;
 
-            for (var metricIndex = 0; metricIndex < task.Metrics.Length; metricIndex++)
+            foreach (var metricIndex in Enumerable.Range(0, task.Metrics.Length))
             {
                 var metric = task.Metrics[metricIndex];
                 var captured = plans[flightIndex][metricIndex]
@@ -308,7 +308,7 @@ public class MetricAbsenceSemanticsPropertyTests
     {
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: 0);
 
-        for (var flightIndex = 0; flightIndex < completePlans.Length; flightIndex++)
+        foreach (var flightIndex in Enumerable.Range(0, completePlans.Length))
         {
             var inSubset = completeMask[flightIndex];
             if (!inSubset && !pendingFlightsOutsideSubset)
@@ -317,7 +317,7 @@ public class MetricAbsenceSemanticsPropertyTests
             var sequence = flightIndex + 1;
             entry = entry.Apply(new FlightOpened(sequence, MetricAbsenceFixtures.Now));
 
-            for (var metricIndex = 0; metricIndex < MetricAbsenceFixtures.SyntheticTask.Metrics.Length; metricIndex++)
+            foreach (var metricIndex in Enumerable.Range(0, MetricAbsenceFixtures.SyntheticTask.Metrics.Length))
             {
                 var metric = MetricAbsenceFixtures.SyntheticTask.Metrics[metricIndex];
                 if (!inSubset && metric.Name == PendingMetric)
@@ -376,7 +376,7 @@ public class MetricAbsenceSemanticsPropertyTests
 
     private static int IndexOfMetric(TaskDefinition task, string metricName)
     {
-        for (var i = 0; i < task.Metrics.Length; i++)
+        foreach (var i in Enumerable.Range(0, task.Metrics.Length))
         {
             if (task.Metrics[i].Name == metricName)
                 return i;

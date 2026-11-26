@@ -169,7 +169,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         var competitionId = await CreateCompetitionAsync(fixture, name);
 
         var competitors = new List<CompetitorId>();
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var i in Enumerable.Range(0, fieldSize))
         {
             competitors.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-{emailSlug}-{i}@example.com"));
         }
@@ -205,7 +205,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
             var group = round.TaskRounds.Single().Groups.Single();
             group.CompetitorRefs.Should().HaveCount(6);
 
-            for (var i = 0; i < group.CompetitorRefs.Length; i++)
+            foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
             {
                 await OpenAndCaptureFlightAsync(
                     fixture, competitionId, round.Ordinal, group.Id, group.CompetitorRefs[i], 350m + i * 50m);
@@ -293,7 +293,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         // Five of six fly; the sixth is the late score the plan's governing
         // principle says must never be permanently locked out.
         var latecomer = group.CompetitorRefs[5];
-        for (var i = 0; i < 5; i++)
+        foreach (var i in Enumerable.Range(0, 5))
         {
             await OpenAndCaptureFlightAsync(fixture, competitionId, 1, group.Id, group.CompetitorRefs[i], 350m + i * 50m);
         }
@@ -335,7 +335,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         foreach (var round in competition.Phases.Single().Rounds)
         {
             var group = round.TaskRounds.Single().Groups.Single();
-            for (var i = 0; i < group.CompetitorRefs.Length; i++)
+            foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
             {
                 await OpenAndCaptureFlightAsync(
                     fixture, competitionId, round.Ordinal, group.Id, group.CompetitorRefs[i], 350m + i * 50m);
@@ -389,7 +389,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         foreach (var round in rounds)
         {
             var group = round.TaskRounds.Single().Groups.Single();
-            for (var i = 0; i < group.CompetitorRefs.Length; i++)
+            foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
             {
                 await OpenAndCaptureFlightAsync(
                     fixture, competitionId, round.Ordinal, group.Id, group.CompetitorRefs[i], 350m + i * 50m);

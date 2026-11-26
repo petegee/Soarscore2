@@ -143,9 +143,9 @@ public static class TapeComposition
                 "A reading scale carries at least one mark.");
         }
 
-        for (var i = 0; i < tape.Marks.Length; i++)
+        foreach (var (i, scaleMark) in tape.Marks.Index())
         {
-            var bound = tape.Marks[i].UpTo;
+            var bound = scaleMark.UpTo;
             var previous = i == 0 ? 0m : tape.Marks[i - 1].UpTo;
             if (bound <= 0m || bound <= previous)
             {
@@ -184,9 +184,8 @@ public static class TapeComposition
         }
 
         var awards = ImmutableArray.CreateBuilder<ReadingAward>();
-        for (var i = 0; i < tape.Marks.Length; i++)
+        foreach (var (i, mark) in tape.Marks.Index())
         {
-            var mark = tape.Marks[i];
             var lower = i == 0 ? 0m : tape.Marks[i - 1].UpTo;
             var composed = ComposeBand(mark.Reading, lower, mark.UpTo, awardRows);
             if (composed.IsFailure)
@@ -282,15 +281,7 @@ public static class TapeComposition
         if (hit is not { } boundaryHit)
             return null;
 
-        var owner = -1;
-        for (var j = 0; j < awardRows.Length; j++)
-        {
-            if (awardRows[j].UpTo is null || boundaryHit <= awardRows[j].UpTo!.Value)
-            {
-                owner = j;
-                break;
-            }
-        }
+        var owner = OwningRow(awardRows, boundaryHit);
 
         var below = owner >= 0 ? awardRows[owner].Points : awardRows[^1].Points;
         var above = owner >= 0 && owner + 1 < awardRows.Length
@@ -301,6 +292,13 @@ public static class TapeComposition
             string.Create(CultureInfo.InvariantCulture, $"No mark on this scale covers ({lastUpTo}, inf), which straddles ") +
             string.Create(CultureInfo.InvariantCulture, $"the award boundary at {boundaryHit} ({below} vs {above})."));
     }
+
+    // The first award row whose upper bound reaches the boundary, or -1 when none does.
+    private static int OwningRow(ImmutableArray<LookupRow> awardRows, decimal boundary) =>
+        awardRows.Index()
+            .Where(row => row.Item.UpTo is not { } upTo || boundary <= upTo)
+            .Select(row => row.Index)
+            .FirstOrDefault(-1);
 
     /// <summary>
     /// Compose one band: refuse when a bounded award boundary falls strictly
@@ -330,15 +328,7 @@ public static class TapeComposition
         {
             // The awards either side of the straddled boundary: the row owning
             // the boundary itself, then the row above it.
-            var owner = -1;
-            for (var j = 0; j < awardRows.Length; j++)
-            {
-                if (awardRows[j].UpTo is null || hit <= awardRows[j].UpTo!.Value)
-                {
-                    owner = j;
-                    break;
-                }
-            }
+            var owner = OwningRow(awardRows, hit);
 
             var below = owner >= 0 ? awardRows[owner].Points : awardRows[^1].Points;
             var above = owner >= 0 && owner + 1 < awardRows.Length

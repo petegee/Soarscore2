@@ -95,7 +95,7 @@ public sealed class ServingTheTapeCatalogueSteps
 
         var marks = root.GetProperty("marks").EnumerateArray().ToArray();
         scale.Marks.Should().HaveCount(marks.Length);
-        for (var i = 0; i < marks.Length; i++)
+        foreach (var i in Enumerable.Range(0, marks.Length))
         {
             scale.Marks[i].UpTo.Should().Be(marks[i].GetProperty("upTo").GetDecimal());
             scale.Marks[i].Reading.Should().Be(marks[i].GetProperty("reading").GetDecimal());

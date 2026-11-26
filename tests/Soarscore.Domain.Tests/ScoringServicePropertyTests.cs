@@ -172,7 +172,7 @@ public class ScoringServicePropertyTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -264,7 +264,7 @@ public class ScoringServicePropertyTests
         var competition = Competition.Create(created);
         var competitorIds = new List<CompetitorId>();
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             var id = CompetitorId.New();
             var registered = competition.RegisterCompetitor(id, PersonId.New(), Now);
@@ -488,7 +488,7 @@ public class ScoringServicePropertyTests
             // Route B: the identical infraction, occurrence for occurrence,
             // recorded entry-scoped on the subject's Entry.
             var penalisedSubject = CapturedEntryFor(subject, t.subjectMultiplier);
-            for (var i = 0; i < t.occurrences; i++)
+            foreach (var _ in Enumerable.Range(0, t.occurrences))
             {
                 var decided = penalisedSubject.RecordPenalty(
                     new Penalty { InfractionType = "motorRestart", Scope = PenaltyScope.Entry },

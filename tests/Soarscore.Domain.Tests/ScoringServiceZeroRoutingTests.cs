@@ -178,7 +178,7 @@ public class ScoringServiceZeroRoutingTests
         var competition = Competition.Create(created);
         var competitorIds = new List<CompetitorId>();
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             var id = CompetitorId.New();
             competition = competition.Apply(competition.RegisterCompetitor(id, PersonId.New(), Now).Value);

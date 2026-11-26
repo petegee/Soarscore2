@@ -156,7 +156,7 @@ public class TaskRoundClosurePropertyTests
             new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15),
             "1.0.0", adoptedRules, Now));
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             competition = competition.Apply(competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);
         }

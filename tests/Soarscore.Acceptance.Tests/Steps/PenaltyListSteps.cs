@@ -54,7 +54,7 @@ public sealed partial class PenaltyListSteps
             "/create-competition",
             new CreateCompetition($"Penalty List {slug}", "Taupo", new DateOnly(2026, 11, 7), new DateOnly(2026, 11, 8), contentHash));
 
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             var personId = await AuthApi.PostCommandAsync<PersonId>(
                 Pete, "/register-person",

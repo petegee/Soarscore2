@@ -304,7 +304,7 @@ public class DrawProtectionPropertyTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);
             competition = competition.Apply(registered.Value);
@@ -372,12 +372,9 @@ public class DrawProtectionPropertyTests
 
         foreach (var group in groups)
         {
-            for (var i = 0; i < group.Length; i++)
+            foreach (var (first, second) in group.PairsOf())
             {
-                for (var j = i + 1; j < group.Length; j++)
-                {
-                    pairs.Add(new ProtectedPair(field[group[i]], field[group[j]]));
-                }
+                pairs.Add(new ProtectedPair(field[first], field[second]));
             }
         }
 
@@ -396,14 +393,11 @@ public class DrawProtectionPropertyTests
 
         foreach (var group in groups)
         {
-            for (var i = 0; i < group.Length; i++)
+            foreach (var (first, second) in group.PairsOf())
             {
-                for (var j = i + 1; j < group.Length; j++)
+                if (protectedPairs.Contains(PairKey(first, second)))
                 {
-                    if (protectedPairs.Contains(PairKey(group[i], group[j])))
-                    {
-                        violations++;
-                    }
+                    violations++;
                 }
             }
         }
@@ -426,22 +420,19 @@ public class DrawProtectionPropertyTests
 
             foreach (var group in groups)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var count = pairCount.GetValueOrDefault(key) + 1;
+                    pairCount[key] = count;
+                    if (count > maxPairwise)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var count = pairCount.GetValueOrDefault(key) + 1;
-                        pairCount[key] = count;
-                        if (count > maxPairwise)
-                        {
-                            maxPairwise = count;
-                        }
+                        maxPairwise = count;
+                    }
 
-                        if (protectedPairs.Contains(key))
-                        {
-                            roundViolations++;
-                        }
+                    if (protectedPairs.Contains(key))
+                    {
+                        roundViolations++;
                     }
                 }
             }
@@ -464,14 +455,14 @@ public class DrawProtectionPropertyTests
             return false;
         }
 
-        for (var r = 0; r < left.Length; r++)
+        foreach (var r in Enumerable.Range(0, left.Length))
         {
             if (left[r].Length != right[r].Length)
             {
                 return false;
             }
 
-            for (var g = 0; g < left[r].Length; g++)
+            foreach (var g in Enumerable.Range(0, left[r].Length))
             {
                 if (!left[r][g].SequenceEqual(right[r][g]))
                 {
@@ -537,23 +528,20 @@ public class DrawProtectionPropertyTests
 
             foreach (var group in partition)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var oldValue = pairCount.GetValueOrDefault(key);
+                    deltas.Add((key, oldValue));
+                    pairCount[key] = oldValue + 1;
+                    if (oldValue + 1 > roundMax)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var oldValue = pairCount.GetValueOrDefault(key);
-                        deltas.Add((key, oldValue));
-                        pairCount[key] = oldValue + 1;
-                        if (oldValue + 1 > roundMax)
-                        {
-                            roundMax = oldValue + 1;
-                        }
+                        roundMax = oldValue + 1;
+                    }
 
-                        if (protectedPairs.Contains(key))
-                        {
-                            roundViolations++;
-                        }
+                    if (protectedPairs.Contains(key))
+                    {
+                        roundViolations++;
                     }
                 }
             }
@@ -596,7 +584,7 @@ public class DrawProtectionPropertyTests
         var remainder = fieldSize % groupCount;
 
         var builder = ImmutableArray.CreateBuilder<int>(groupCount);
-        for (var g = 0; g < groupCount; g++)
+        foreach (var g in Enumerable.Range(0, groupCount))
         {
             builder.Add(g < remainder ? baseSize + 1 : baseSize);
         }

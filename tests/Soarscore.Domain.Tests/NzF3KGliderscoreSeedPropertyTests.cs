@@ -210,7 +210,7 @@ public class NzF3KGliderscoreSeedPropertyTests
         while (shaved.Sum() > Limit(c, shaved))
         {
             var excess = shaved.Sum() - Limit(c, shaved);
-            for (var i = shaved.Length - 1; i >= 0 && excess > 0; i--)
+            foreach (var i in Enumerable.Range(0, shaved.Length).Reverse().TakeWhile(_ => excess > 0))
             {
                 var take = Math.Min(shaved[i], excess);
                 shaved[i] -= take;
@@ -231,7 +231,7 @@ public class NzF3KGliderscoreSeedPropertyTests
     {
         var target = 30m;
         var values = new decimal[plan.Length];
-        for (var i = 0; i < plan.Length; i++)
+        foreach (var i in Enumerable.Range(0, plan.Length))
         {
             var d = plan[i].Tenths / 10m;
             switch (plan[i].Kind)
@@ -349,7 +349,7 @@ public class NzF3KGliderscoreSeedPropertyTests
                     var sorted = s.Take(4).Order().ToArray();
                     var target = 240m;
                     var points = 0m;
-                    for (var x = 3; x >= 0; x--)
+                    foreach (var x in Enumerable.Range(0, 4).Reverse())
                     {
                         points += Math.Min(sorted[x], target);
                         target -= 60;
@@ -614,7 +614,7 @@ public class NzF3KGliderscoreSeedPropertyTests
                 AdoptedAt = Now,
             },
             Now));
-        for (var i = 0; i < competitors; i++)
+        foreach (var _ in Enumerable.Range(0, competitors))
             competition = competition.Apply(competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);
         return competition;
     }
