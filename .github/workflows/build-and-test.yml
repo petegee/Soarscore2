@@ -250,7 +250,7 @@ jobs:
 
       - name: Point the run summary at the parallel-run report
         if: always()
-        run: echo "GS vs SS parallel-run report (sqlite) - download the gs-results-sqlite artifact and open gs-parallel-run.html" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "GS vs SS parallel-run report (sqlite) - download the gs-results-sqlite artifact and open gs-index.html (links every comparison page and gs-parallel-run.html)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload per-backend results and divergence report
         if: always()
@@ -263,6 +263,7 @@ jobs:
             TestResults/gs-divergences.md
             TestResults/gs-parallel-run.html
             TestResults/*-gs-vs-ss.html
+            TestResults/gs-index.html
 
   gs-postgres:
     name: GliderScore strict (postgres)
@@ -296,7 +297,7 @@ jobs:
 
       - name: Point the run summary at the parallel-run report
         if: always()
-        run: echo "GS vs SS parallel-run report (postgres) - download the gs-results-postgres artifact and open gs-parallel-run.html" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "GS vs SS parallel-run report (postgres) - download the gs-results-postgres artifact and open gs-index.html (links every comparison page and gs-parallel-run.html)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload per-backend results and divergence report
         if: always()
@@ -309,6 +310,7 @@ jobs:
             TestResults/gs-divergences.md
             TestResults/gs-parallel-run.html
             TestResults/*-gs-vs-ss.html
+            TestResults/gs-index.html
 
   deploy:
     name: Deploy app

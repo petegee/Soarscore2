@@ -20,3 +20,6 @@ done
 # The F3K and F3B scripts discover their pairs from the ledgers too; so does this one
 # for every other (single-task) pair: one page per family.
 python3 "$scripts/compare_single_task.py" "$out"
+
+# One landing page linking every comparison page (and the test-run report, if present).
+python3 "$scripts/make_index.py" "$out"

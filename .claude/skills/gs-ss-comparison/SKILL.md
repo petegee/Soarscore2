@@ -39,6 +39,9 @@ no script edit. For F3K and F3B the tab title comes from `competition.json` unle
 names it, and a fixture without a hand-written entry in `NOTES`/`notes` shows a generic note:
 add one when the pair has something to explain.
 
+`build/gs-ss-comparison.sh` also writes `gs-index.html` (`make_index.py`), one page linking
+every comparison page and the test-run report; open that first.
+
 ## Run it
 
 ```bash
