@@ -64,64 +64,47 @@ public static class ClassDefinitionIngestion
     public static IReadOnlyList<Defect> CheckLimits(ClassDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        var defects = new List<Defect>();
 
-        CheckCount(definition.Parameters.Length, MaxParametersPerDefinition, "$.parameters", "parameters", defects);
-
-        for (var p = 0; p < definition.Phases.Length; p++)
-        {
-            var phase = definition.Phases[p];
-            var phasePath = string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}]");
-            CheckCount(phase.Tasks.Length, MaxTasksPerPhase, $"{phasePath}.tasks", "tasks", defects);
-
-            for (var t = 0; t < phase.Tasks.Length; t++)
-            {
-                var task = phase.Tasks[t];
-                var taskPath = string.Create(CultureInfo.InvariantCulture, $"{phasePath}.tasks[{t}]");
-                CheckCount(task.Score.Length + task.ScoreNormalised.Length, MaxScoreTermsPerTask, $"{taskPath}.score", "score terms", defects);
-
-                foreach (var term in task.Score.Concat(task.ScoreNormalised))
-                {
-                    CheckTermLimits(term, taskPath, defects);
-                }
-            }
-        }
-
-        return defects;
+        return CheckCount(definition.Parameters.Length, MaxParametersPerDefinition, "$.parameters", "parameters")
+            .Concat(definition.Phases.SelectMany(CheckPhaseLimits))
+            .ToList();
     }
 
-    private static void CheckTermLimits(ScoreTerm term, string path, List<Defect> defects)
+    private static IEnumerable<Defect> CheckPhaseLimits(PhaseDefinition phase, int phaseIndex)
     {
-        switch (term)
-        {
-            case PiecewiseTerm piecewise:
-                CheckCount(piecewise.Bands.Length, MaxBandsPerTerm, $"{path}.bands", "bands", defects);
-                break;
+        var phasePath = string.Create(CultureInfo.InvariantCulture, $"$.phases[{phaseIndex}]");
 
-            case LookupTerm lookup:
-                CheckCount(lookup.Rows.Length, MaxRowsPerTerm, $"{path}.rows", "rows", defects);
-                break;
-
-            case ConditionalTerm conditional:
-                CheckTermLimits(conditional.Then, $"{path}.then", defects);
-                if (conditional.Else is not null)
-                {
-                    CheckTermLimits(conditional.Else, $"{path}.else", defects);
-                }
-
-                break;
-        }
+        return CheckCount(phase.Tasks.Length, MaxTasksPerPhase, $"{phasePath}.tasks", "tasks")
+            .Concat(phase.Tasks.SelectMany((task, t) =>
+                CheckTaskLimits(task, string.Create(CultureInfo.InvariantCulture, $"{phasePath}.tasks[{t}]"))));
     }
 
-    private static void CheckCount(int actual, int max, string path, string what, List<Defect> defects)
+    private static IEnumerable<Defect> CheckTaskLimits(TaskDefinition task, string taskPath) =>
+        CheckCount(task.Score.Length + task.ScoreNormalised.Length, MaxScoreTermsPerTask, $"{taskPath}.score", "score terms")
+            .Concat(task.Score.Concat(task.ScoreNormalised).SelectMany(term => CheckTermLimits(term, taskPath)));
+
+    private static IEnumerable<Defect> CheckTermLimits(ScoreTerm term, string path) => term switch
     {
-        if (actual > max)
+        PiecewiseTerm piecewise => CheckCount(piecewise.Bands.Length, MaxBandsPerTerm, $"{path}.bands", "bands"),
+        LookupTerm lookup => CheckCount(lookup.Rows.Length, MaxRowsPerTerm, $"{path}.rows", "rows"),
+        ConditionalTerm conditional => CheckTermLimits(conditional.Then, $"{path}.then")
+            .Concat(conditional.Else is null
+                ? Enumerable.Empty<Defect>()
+                : CheckTermLimits(conditional.Else, $"{path}.else")),
+        _ => Enumerable.Empty<Defect>(),
+    };
+
+    private static IEnumerable<Defect> CheckCount(int actual, int max, string path, string what)
+    {
+        if (actual <= max)
         {
-            defects.Add(new Defect(
-                $"class-definition.ingestion.too-many-{what.Replace(' ', '-')}",
-                path,
-                string.Create(CultureInfo.InvariantCulture, $"Too many {what}: {actual} exceeds the ingestion limit of {max}.")));
+            yield break;
         }
+
+        yield return new Defect(
+            $"class-definition.ingestion.too-many-{what.Replace(' ', '-')}",
+            path,
+            string.Create(CultureInfo.InvariantCulture, $"Too many {what}: {actual} exceeds the ingestion limit of {max}."));
     }
 
     private static JsonSerializerOptions Build()
