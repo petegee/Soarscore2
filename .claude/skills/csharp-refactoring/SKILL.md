@@ -145,6 +145,14 @@ Keep the handoff concise and evidence-based:
 - **Deferred:** for a mixed request, name the behavior/contract change intentionally left undone and its
   correct next workflow. Omit this line when nothing was deferred.
 
+## Soarscore: loops
+
+`for (var i = …)` is banned by `ForLoopTests`; convert with LINQ first, then
+`foreach` (see the `developer` skill's Loops table). A loop-to-LINQ change is a
+refactor only if it preserves behaviour, so check three things: no side effects
+moved into `Select`; no `ToDictionary`, `Distinct` or `Except` over data that
+can repeat; no `Enumerable.Range` with a count that can be negative.
+
 ## Cross-boundary hazards (only when it touches a boundary)
 
 If — and only if — the change touches a **public** symbol, a **multi-targeted** project, or

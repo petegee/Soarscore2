@@ -82,6 +82,10 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
   tests, `dotnet format --verify-no-changes`, `build/check-inspections.sh`,
   `build/check-complexity.sh` and `build/check-duplication.sh` pass. `.editorconfig` records every settled rule; never suppress without a
   justification.
+- **No `for (var i = …)` loops.** `ForLoopTests` fails the build on any in
+  `src/`, `tools/` or `tests/`. Use LINQ first (`Select`, `Where`, `Sum`,
+  `Aggregate`, `Zip`, `Chunk`, `.Index()`, `PairsOf()`), then `foreach`. The
+  allowlist is for genuinely index-driven code and needs a stated reason.
 - **Trust model:** club-level tool for a small, trusted NZ group. Auth is
   required (social login via an external OIDC provider). Organisers can do
   everything; a competitor's powers come from **per-competition capture

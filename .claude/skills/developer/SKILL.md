@@ -82,6 +82,32 @@ gate, so do not run them here unless the brief asks.
 
 Report each command and its result, so nobody re-runs it to find out.
 
+## Loops: LINQ first, then `foreach`, never `for (var i = …)`
+
+`ForLoopTests` fails the build on any `for` statement in `src/`, `tools/` or
+`tests/`; `tests/Soarscore.Architecture.Tests/for-loop-allowlist.txt` (one
+`path::member` line per loop, empty today) is the only escape and needs a
+stated reason. Convert like this:
+
+| You would write | Write instead |
+|---|---|
+| index loop reading `xs[i]` | `foreach (var (i, x) in xs.Index())` |
+| count-only loop | `foreach (var _ in Enumerable.Range(0, n))` |
+| building a list or array in a loop | `[.. xs.Select(...)]` |
+| running total, min or max | `Sum`, `Max`, `Aggregate` |
+| `i`/`j` pair loop | `items.PairsOf()` |
+| walking `InnerException` or a base-type chain | a recursive helper such as `SelfAndInner()` |
+| two arrays walked in step | `a.Zip(b)` |
+| fixed-size groups | `xs.Chunk(n)` |
+| countdown | `Enumerable.Range(...).Reverse()` |
+| early exit that depends on state | `TakeWhile`, or `foreach` with `break` |
+
+Pitfalls: keep side effects (counters, builders) out of `Select` — a mutating
+loop stays a `foreach`. `ToDictionary` throws on a duplicate key where indexed
+assignment overwrites, and `Distinct`/`Except` collapse repeats, so check that
+duplicates cannot occur. `Enumerable.Range` throws on a negative count where a
+`for` loop simply does not run.
+
 ## Analyser and suppression discipline
 
 `.editorconfig` is the record of every settled rule. Before declining or
