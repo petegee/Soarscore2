@@ -8,7 +8,7 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Property tests for the draw's dummies: <see cref="PhaseDraw.BuildGroups(ImmutableArray{CompetitorId}, ImmutableArray{int}, ImmutableArray{ProtectedPair}, DummyDraw?, bool)"/>
+/// Property tests for the draw's dummies: <see cref="PhaseDraw.BuildGroups(ImmutableArray{CompetitorId}, ImmutableArray{int}, ImmutableArray{ProtectedPair}, DummySetting, bool)"/>
 /// with the setting Off, Drawn or Open. Task-rounds are the draw's sequence; the
 /// requested group size is each task-round's entry in <c>minPerGroupByRound</c>.
 /// </summary>
@@ -48,13 +48,13 @@ public class DummyDrawPropertyTests
         from setting in Gen.Enum<DummySetting>()
         select new Input(shape.FieldSize, shape.Sizes, setting);
 
-    private static (ImmutableArray<CompetitorId> Field, DummyDraw Dummies) Prepare(Input input)
+    private static (ImmutableArray<CompetitorId> Field, DummySetting Dummies) Prepare(Input input)
     {
         ImmutableArray<CompetitorId> field = [.. Enumerable.Range(0, input.FieldSize).Select(_ => CompetitorId.New())];
-        return (field, new DummyDraw(input.Setting));
+        return (field, input.Setting);
     }
 
-    private static ImmutableArray<ImmutableArray<Group>> Draw(ImmutableArray<CompetitorId> field, Input input, DummyDraw dummies) =>
+    private static ImmutableArray<ImmutableArray<Group>> Draw(ImmutableArray<CompetitorId> field, Input input, DummySetting dummies) =>
         PhaseDraw.BuildGroups(field, input.Sizes, ImmutableArray<ProtectedPair>.Empty, dummies);
 
     [Fact]
@@ -187,7 +187,7 @@ public class DummyDrawPropertyTests
         foreach (var setting in new[] { DummySetting.Drawn, DummySetting.Open })
         {
             var groups = PhaseDraw.BuildGroups(
-                field, [2], ImmutableArray<ProtectedPair>.Empty, new DummyDraw(setting))[0];
+                field, [2], ImmutableArray<ProtectedPair>.Empty, setting)[0];
 
             groups.Select(g => g.CompetitorRefs.Length).Order().Should().Equal(1, 2, 2, 2, 2, 2);
             groups.Single(g => g.CompetitorRefs.Length == 1).Dummies.Should().ContainSingle();

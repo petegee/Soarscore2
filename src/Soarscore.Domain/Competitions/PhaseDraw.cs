@@ -106,7 +106,7 @@ public static class PhaseDraw
             minPerGroup => GroupSizes(field.Length, Math.Max(1, field.Length / minPerGroup)));
 
     /// <summary>
-    /// The protected-pair overload plus <paramref name="dummies"/>: full groups of the requested
+    /// The protected-pair overload plus <paramref name="setting"/>: full groups of the requested
     /// size, then one short group made up with dummy slots up to that size. A drawn dummy's pilot
     /// is the one with the fewest dummies in earlier task-rounds, not in the group, ties by field
     /// order. Groups carry fresh ids and ordinals.
@@ -115,10 +115,9 @@ public static class PhaseDraw
         ImmutableArray<CompetitorId> field,
         ImmutableArray<int> minPerGroupByRound,
         ImmutableArray<ProtectedPair> protectedPairs,
-        DummyDraw? dummies,
+        DummySetting setting,
         bool allowBackToBack = true)
     {
-        var setting = dummies?.Setting ?? DummySetting.Off;
         var partitions = setting == DummySetting.Off
             ? BuildGroups(field, minPerGroupByRound, protectedPairs, allowBackToBack)
             : BuildPartitions(field, minPerGroupByRound, protectedPairs, allowBackToBack, size => FullGroupsThenShort(field.Length, size));
@@ -138,8 +137,8 @@ public static class PhaseDraw
     }
 
     /// <summary>Per task-round, the dummy slots that found no flyer; zero for any setting but Drawn.</summary>
-    public static ImmutableArray<int> OpenDrawnSlots(DummyDraw? dummies, ImmutableArray<ImmutableArray<Group>> taskRounds) =>
-        [.. taskRounds.Select(taskRound => dummies?.Setting == DummySetting.Drawn
+    public static ImmutableArray<int> OpenDrawnSlots(DummySetting setting, ImmutableArray<ImmutableArray<Group>> taskRounds) =>
+        [.. taskRounds.Select(taskRound => setting == DummySetting.Drawn
             ? taskRound.Sum(g => g.Dummies.Count(d => d.Flyer is null))
             : 0)];
 

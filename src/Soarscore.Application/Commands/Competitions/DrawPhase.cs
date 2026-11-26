@@ -54,7 +54,7 @@ public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock, ICurr
         var (competition, version) = loaded.Value;
         var taskRefs = command.TaskRefs?.ToImmutableArray() ?? [];
         var targetGroupSizes = command.TargetGroupSizes?.ToImmutableArray();
-        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize, targetGroupSizes, new DummyDraw(command.Dummies));
+        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize, targetGroupSizes, command.Dummies);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

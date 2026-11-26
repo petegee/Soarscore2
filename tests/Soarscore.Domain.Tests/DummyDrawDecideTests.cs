@@ -37,7 +37,7 @@ public class DummyDrawDecideTests
     {
         var (competition, pilots) = FivePilotCompetition();
 
-        var drawn = competition.DrawPhase(1, [], Now, 2, null, new DummyDraw(setting));
+        var drawn = competition.DrawPhase(1, [], Now, 2, null, setting);
 
         drawn.IsSuccess.Should().BeTrue(drawn.Message);
         var groups = drawn.Value.Rounds.Single().TaskRounds.Single().Groups;
@@ -68,7 +68,7 @@ public class DummyDrawDecideTests
             competition = competition.Apply(competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);
         }
 
-        var drawn = competition.DrawPhase(1, [], Now, 3, null, new DummyDraw(DummySetting.Drawn));
+        var drawn = competition.DrawPhase(1, [], Now, 3, null, DummySetting.Drawn);
 
         drawn.IsSuccess.Should().BeTrue(drawn.Message);
         var group = drawn.Value.Rounds.Single().TaskRounds.Single().Groups.Should().ContainSingle().Subject;

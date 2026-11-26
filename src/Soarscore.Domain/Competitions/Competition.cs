@@ -1322,7 +1322,7 @@ public sealed partial record Competition
     // resolved MinPerGroup) computed by earlier ones, and the happy path
     // needs them again to build the event, so this reads top-to-bottom with
     // early returns instead.
-    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null, DummyDraw? dummies = null)
+    public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null, DummySetting dummySetting = DummySetting.Off)
     {
         if (targetGroupSize is < 2)
         {
@@ -1343,7 +1343,7 @@ public sealed partial record Competition
         // keeps pilots out of the last group of one task-round and the first
         // of the next; true keeps the historical unconstrained behaviour.
         var drawnTaskRounds = PhaseDraw.BuildGroups(
-            field, minPerGroupByTaskRound, DeriveProtectedPairs(field), dummies, AllowBackToBacks);
+            field, minPerGroupByTaskRound, DeriveProtectedPairs(field), dummySetting, AllowBackToBacks);
         var rows = BuildDrawnRounds(drawnTaskRounds.Length / tasksPerRound, tasksPerRound, resolvedTaskRefs, drawnTaskRounds);
 
         // One warning entry per breached SHOULD gate (above) plus, when the
@@ -1369,7 +1369,7 @@ public sealed partial record Competition
             }
         }
 
-        var openSlots = PhaseDraw.OpenDrawnSlots(dummies, drawnTaskRounds);
+        var openSlots = PhaseDraw.OpenDrawnSlots(dummySetting, drawnTaskRounds);
         for (var k = 0; k < openSlots.Length; k++)
         {
             var open = openSlots[k];
