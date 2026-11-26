@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-off: GS vs SS (F3B seed) comparison tables for the three F3B fixtures.
+"""One-off: GS vs SS (F3B seed) comparison tables for the F3B fixtures.
 
 GS = the fixture oracle (persisted GliderScore cells; totals and places from
 expected-result.json, which gs_report.py builds with GliderScore's own drop).
@@ -17,7 +17,8 @@ OUT = Path(sys.argv[1])  # usage: compare_f3b.py <output.html>
 TASKS = {1: "Duration", 2: "Distance", 3: "Speed"}
 FX = [("f3b-international", "F3B International (comp 3)"),
       ("f3b-nz-series-2", "F3B Series 2 (comp 173)"),
-      ("f3b-nz-ni-series-3", "NI Series 3 (comp 134)")]
+      ("f3b-nz-ni-series-3", "NI Series 3 (comp 134)"),
+      ("f3b-nz-ni-round-2", "NI Round 2 (comp 118)")]
 
 
 def q2(x):
@@ -243,6 +244,7 @@ def main():
     notes = {
         "f3b-international": "23 pilots, 5 full rounds plus Duration and Speed of round 6 (Distance 6 and rounds 7-8 were never flown, shown as 0). The four place swaps (68/72 and 42/70) come from GS's stale cells: pilot 70 round 5 Duration 608 and Distance 18.0 (should be 877.34 and 818.18), pilot 72 round 5 Duration 694 (should be 992.85). Pilot 49's round 3 Duration raw 228 does not follow from its stored time (240 s). Speed raws differ by 0.005-0.01 because the seed truncates course time to 1/100 s. Pilot 37 (Duration) and pilot 70 (Speed) carry the -300 penalties. Round 2 Distance group 6 flew again; the best re-flight row is shown.",
         "f3b-nz-series-2": "10 pilots, 4 rounds. Only difference: the normalised rounding grid (GS rounds to 2 dp, the seed keeps the exact ratio). Places and totals match.",
+        "f3b-nz-ni-round-2": "11 pilots, 4 rounds. Pilot 77 retired part-way (Duration and Speed rounds 1-2, Distance rounds 1-3) and pilot 152 flew round 1 Duration in round 2. Pilot 102's second round 3 Distance flight is a dummy that lone pilot 77 normalised against: it counts for nobody and both sides agree on every cell. GS holds no cell for 77's missing slots (shown –), the seed holds 0. Places match; the only other difference is the rounding grid.",
         "f3b-nz-ni-series-3": "12 pilots, 4 rounds. Pilots 100 and 136 retired after round 2 and pilot 90 flew round 1 Duration in round 2. GS holds no cell for a retired pilot's missing slots (shown –), the seed holds 0. Places match; the only other difference is the rounding grid.",
     }
     for i, d in enumerate(data):
