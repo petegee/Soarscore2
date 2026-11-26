@@ -1,5 +1,6 @@
-# Story — Declare a metric's role in the class model, retiring the engine's `flightTime` name test
+# Story — Declare a metric's duration in the class model, retiring the `flightTime` name tests
 
+**Started:** 2026-11-26
 **Raised:** 2026-10-28 (architect review of the core architectural law after the
 `AGENTS.md` / skills / agents rationalisation)
 
@@ -107,3 +108,101 @@ the owner before any code. The question as it should be asked:
   review — the two-phase ranking hard-wiring at `ScoringService.cs:678` and
   `:703`, recorded as deferred at `kanban/deferred-decisions.md:634` — is **not**
   this story.
+
+## Premise re-check (2026-11-26)
+
+- The two name tests are at `WindowPlausibility.cs:69` and **`:164`** (not
+  `:160`); both read `GetTermMetricRef(...) == "flightTime"`. Still true.
+- The check's real gate is `taskResult.Selection.Flights.Length <= 1` → skip
+  (`WindowPlausibility.cs:52`), i.e. the number of flights *selected*, not
+  `SingleFlight`. `courseTime` (F3B tasks, `LastFlight` selects one flight) and
+  `glideTime`/`motorRestartRunTime` (`SingleFlight`) are all exempt through it, so
+  "latent, not live" still holds. Corpus: `courseTime` is declared by F3B (one
+  task) and F3F; `flightTime` is declared across the other seeds.
+- `MetricDefinition` (`ScoringVocabulary.cs:39`) already carries `Unit`,
+  `DeclaredBeforeLaunch`, `Precision`, `WhenNotRecorded`; the JSON writer omits
+  nulls (`EventJson.cs:55`), so an optional role is additive and existing content
+  hashes are untouched — to be proved by a test, not assumed.
+- Option C considered and rejected: infer "elapsed time" from `Unit == "s"`. A
+  Poker `targetTime` is also seconds, and the check must ignore it.
+
+## Decisions (owner, 2026-11-26)
+
+- **One `duration` flag, not an open role list, no `flightTime` name rule.** At
+  most one metric per task carries it: the task's flown time. The engine's window
+  and turn-around checks read it, and the UI reads it to show and enter that
+  metric as minutes and seconds (`7:05`). This story absorbs the former
+  `metric-duration-hint` story (raised 2026-11-03 from SoarscoreUI), which asked
+  for the display half of the same declaration.
+- **Part of the published, hashed definition.** A flag change is a new class
+  version; the UI never sees a flag that disagrees with the published version.
+  Seeds that gain the flag get new hashes; seeds without it are unchanged.
+- **Metrics only.** Time *parameters* (`contestTime`) and the other time metrics
+  — Poker `targetTime` (shares a task with `flightTime`) and X5j
+  `motorRestartRunTime` (shares a task with `glideTime`) — stay plain seconds,
+  because one flag per task cannot cover them. Follow-up stub:
+  `kanban/backlog/duration-display-other-times.md`.
+- **No format field.** The UI picks `M:SS` or `M:SS.s` from the metric's
+  `precision`, as it does today.
+- **Seeds marked:** `flightTime` (every class that has it), `glideTime`
+  (X5j) and `courseTime` (F3B, F3F — single-flight, so the engine check still
+  skips them).
+- Requires `Number` kind with unit `s`; adoption refuses the flag elsewhere.
+
+**Track:** full — a new model field, a new adoption check and a change to when
+the engine warns; test-first so the named invariants are red before the change.
+(The API and display half is standard-shaped work riding in the same story.)
+
+## Test plan
+
+- **Invariants:**
+  - A class that marks metric M `duration` gets the same window and turn-around
+    warnings as an otherwise identical class that names M `flightTime`; the
+    warning depends on the flag, never on the name.
+  - Renaming every `duration` metric in a class changes no warning, score or
+    ranking.
+  - A task with no `duration` metric never produces a window or turn-around
+    warning.
+  - A definition with no `duration` flag serialises byte-for-byte as before
+    (so unmarked seeds keep their content hash).
+  - Marking a metric `duration` changes no score: every corpus replay produces
+    the same results with the flags declared.
+  - Adoption rejects a task with more than one `duration` metric, and a
+    `duration` metric that is not a `Number` in seconds; one or none is accepted.
+  - `GET /class-definition` and `GET /competition` carry the flag exactly on the
+    metrics that declare it.
+- **Scenarios** (window-plausibility feature, class-adoption feature,
+  `SeedingTheClassCatalogue.feature`):
+  - "A club class whose time metric is called `time` warns when three flights exceed the window"
+  - "A task with no duration metric raises no window warning"
+  - "A task declaring two duration metrics is rejected at adoption"
+  - "A duration flag on a flag-kind or non-seconds metric is rejected at adoption"
+  - "A class names its duration metric anything and still gets the flag in the catalogue"
+  - "A metric without the flag reads as a plain number"
+  - "The corpus scores identically with the flag declared"
+
+## Work items
+
+- **WI-1** Add the optional `duration` flag to `MetricDefinition`, omitted when
+  absent (Users: Organiser).
+- **WI-2** Adoption checks: at most one `duration` metric per task; only on a
+  `Number` metric in seconds.
+- **WI-3** `WindowPlausibility` finds flown time by the flag at both sites;
+  `IsPerLaunchWindow` and the ceiling logic unchanged.
+- **WI-4** Mark the seeds (`flightTime`, `glideTime`, `courseTime`); regenerate
+  `json/`.
+- **WI-5** Return the flag on `GET /class-definition` and `GET /competition`, and
+  describe it in the OpenAPI document so the UI's `npm run api:generate` picks it
+  up (Users: Scorer).
+- **WI-6** Reconcile glossary (Measurement) and class diagram (and `AGENTS.md`
+  if its map is touched) for the flag; wording shown to the owner before it lands.
+
+## Acceptance criteria
+
+- The `time`-named club class above warns at capture through the API.
+- No `"flightTime"` literal remains under `src/`.
+- Every seed publishes; marked seeds declare exactly one duration per task, and
+  unmarked seeds keep their hashes.
+- The flag is visible on both GET endpoints and in OpenAPI.
+- A corpus replay gives the same results with and without the flag.
+- Build, tests, format and the three static-analysis gates pass.
