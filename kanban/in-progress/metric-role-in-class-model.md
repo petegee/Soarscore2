@@ -8,15 +8,15 @@
 
 The window-plausibility check is the one place the engine reads class data by a
 hard-coded name: `src/Soarscore.Domain/Scoring/WindowPlausibility.cs:69` and
-`:160` compare a score term's metric ref to the literal `"flightTime"` to decide
+`:164` compare a score term's metric ref to the literal `"flightTime"` to decide
 which measurements add up to flown time. A class that names its duration metric
 anything else is silently exempt from the check.
 
 Declare the role of a metric in the class definition instead — a `Duration`
 metric is the one the window and turn-around checks reason about, whatever the
 class calls it — and have the engine read the role. The corpus does not spell
-elapsed time one way: `flightTime` appears fifteen times, but `glideTime`
-(`SeedX5j.cs:30`), `courseTime` (`SeedF3B.cs:121`, `SeedF3F.cs:31`) and
+elapsed time one way: `flightTime` appears in sixteen seed files, but `glideTime`
+(`SeedX5j.cs:30`), `courseTime` (`SeedF3B.cs:126`, `SeedF3F.cs:30`) and
 `motorRestartRunTime` (`SeedX5j.cs:33`) also exist.
 
 ## Why it matters
@@ -51,11 +51,11 @@ defect.
 
 **Premises to re-verify (kanban rule 8).** Both sites were confirmed on
 2026-10-28: `WindowPlausibility.cs:69` (which term indices carry flown time) and
-`:160` (the per-launch-window ceiling). `ScoreTermRefs.GetTermMetricRef`
+`:164` (the per-launch-window ceiling). `ScoreTermRefs.GetTermMetricRef`
 (`src/Soarscore.Domain/Scoring/ScoreTermRefs.cs`) already answers "which metric
 does this term consume" generically; what it cannot answer is "is that metric
 elapsed time". Check the corpus counts before relying on them: duration-ish
-metric names are `flightTime` ×15, `courseTime` ×2, `glideTime`,
+metric names are `flightTime` in sixteen seed files, `courseTime` ×2, `glideTime`,
 `motorRestartRunTime` — and re-check the claim that no *multi-flight* task uses a
 non-`flightTime` name (true on 2026-10-28; it is the reason this is latent).
 
@@ -91,7 +91,7 @@ the owner before any code. The question as it should be asked:
   accident.
 - Adoption check needed once the role exists: at most one `Duration` metric per
   task (two would make the sum ambiguous). Mirror the style of
-  `ClassDefinitionValidation` checks 1–25.
+  `ClassDefinitionValidation` checks 1–28.
 - Serialisation: additive, omitted when absent — same shape as
   `TaskDefinition.FloorAtZero` and `MetricDefinition.WhenNotRecorded`, so
   existing published definitions and their content hashes are untouched
@@ -122,7 +122,10 @@ the owner before any code. The question as it should be asked:
 - `MetricDefinition` (`ScoringVocabulary.cs:39`) already carries `Unit`,
   `DeclaredBeforeLaunch`, `Precision`, `WhenNotRecorded`; the JSON writer omits
   nulls (`EventJson.cs:55`), so an optional role is additive and existing content
-  hashes are untouched — to be proved by a test, not assumed.
+  hashes are untouched when the flag is absent — to be proved by a test, not
+  assumed. The field is `bool?`, written `true` or omitted, never `false`: a
+  plain `bool` would write `"duration": false` on every metric and change every
+  hash.
 - Option C considered and rejected: infer "elapsed time" from `Unit == "s"`. A
   Poker `targetTime` is also seconds, and the check must ignore it.
 
@@ -163,46 +166,60 @@ the engine warns; test-first so the named invariants are red before the change.
     ranking.
   - A task with no `duration` metric never produces a window or turn-around
     warning.
-  - A definition with no `duration` flag serialises byte-for-byte as before
-    (so unmarked seeds keep their content hash).
-  - Marking a metric `duration` changes no score: every corpus replay produces
-    the same results with the flags declared.
-  - Adoption rejects a task with more than one `duration` metric, and a
-    `duration` metric that is not a `Number` in seconds; one or none is accepted.
-  - `GET /class-definition` and `GET /competition` carry the flag exactly on the
-    metrics that declare it.
-- **Scenarios** (window-plausibility feature, class-adoption feature,
-  `SeedingTheClassCatalogue.feature`):
+  - Every seed, with every `duration` flag cleared, produces its recorded HEAD
+    content hash (the 19 hashes at f68e2543 are recorded for the test).
+  - Marking metrics `duration` changes no score and no warning: on every seed
+    and every GliderScore replay fixture, the window and turn-around warnings
+    and the results with the flags declared equal those the `flightTime` name
+    test gave at HEAD.
+  - The engine treats `duration: false` exactly as an absent flag; it is an
+    authoring convention, not an adoption check, that seeds write `true` or
+    nothing (an explicit `false` would hash differently from absent).
+- **Scenarios** (`TurnaroundWindowWarnings.feature`,
+  `SeedingTheClassCatalogue.feature`; the publish rejections are Application
+  tests in `ClassDefinitionValidationTests.cs`, defect codes
+  `class-definition.check-29.duration-not-unique` at `…tasks[i]` and
+  `class-definition.check-30.duration-not-seconds-number` at
+  `…metrics[m].duration`):
   - "A club class whose time metric is called `time` warns when three flights exceed the window"
   - "A task with no duration metric raises no window warning"
-  - "A task declaring two duration metrics is rejected at adoption"
-  - "A duration flag on a flag-kind or non-seconds metric is rejected at adoption"
   - "A class names its duration metric anything and still gets the flag in the catalogue"
   - "A metric without the flag reads as a plain number"
-  - "The corpus scores identically with the flag declared"
+  - "The corpus scores and warns identically with the flag declared"
 
 ## Work items
 
 - **WI-1** Add the optional `duration` flag to `MetricDefinition`, omitted when
   absent (Users: Organiser).
-- **WI-2** Adoption checks: at most one `duration` metric per task; only on a
-  `Number` metric in seconds.
+- **WI-2** Adoption checks 29 (at most one `duration` metric per task) and 30
+  (only on a `Number` metric in seconds), with the codes above. The flag is
+  `bool?` on `MetricDefinition` (WI-1) and the seed helper
+  `Metric.Number(..., bool duration = false)` writes `true` or null, never
+  `false`.
 - **WI-3** `WindowPlausibility` finds flown time by the flag at both sites;
   `IsPerLaunchWindow` and the ceiling logic unchanged.
-- **WI-4** Mark the seeds (`flightTime`, `glideTime`, `courseTime`); regenerate
-  `json/`.
-- **WI-5** Return the flag on `GET /class-definition` and `GET /competition`, and
-  describe it in the OpenAPI document so the UI's `npm run api:generate` picks it
-  up (Users: Scorer).
-- **WI-6** Reconcile glossary (Measurement) and class diagram (and `AGENTS.md`
-  if its map is touched) for the flag; wording shown to the owner before it lands.
+- **WI-4** Mark the 19 class seeds (`flightTime`, `glideTime`, `courseTime`) and
+  regenerate `json/`; mark the 21 hand-written
+  `tests/GliderscoreFixtures/*/class-definition.json` definitions; add the flag
+  to the hand-built fixtures in `WindowPlausibilityTests.cs` and other tests that
+  rely on the window check. The 5 tape seeds have no metrics.
+- **WI-5** The flag rides on `GET /class-definition` and `GET /competition` (no
+  new route) and is described as a nullable boolean on the `MetricDefinition`
+  schema in `/openapi/v1.json` (Users: Scorer). The UI's `npm run api:generate`
+  lives in another repo.
+- **WI-6** Reconcile glossary (Measurement), `docs/aggregate-roots.md`
+  (`MetricDefinition` fields) and the class diagram (§3 `MetricDefinition` and
+  the Modelling notes) (and `AGENTS.md` if its map is touched) for the flag; wording shown to the owner before it lands.
 
 ## Acceptance criteria
 
 - The `time`-named club class above warns at capture through the API.
 - No `"flightTime"` literal remains under `src/`.
-- Every seed publishes; marked seeds declare exactly one duration per task, and
-  unmarked seeds keep their hashes.
-- The flag is visible on both GET endpoints and in OpenAPI.
-- A corpus replay gives the same results with and without the flag.
+- Every seed publishes and declares at most one duration per task; every seed
+  with its flags cleared keeps its HEAD hash.
+- Both GET endpoints show `duration: true` exactly on flagged metrics (null or
+  absent elsewhere), and the `MetricDefinition` schema in `/openapi/v1.json` has
+  a nullable boolean `duration`.
+- Every seed and GliderScore replay gives the same results and warnings with the
+  flags as the name test gave at HEAD.
 - Build, tests, format and the three static-analysis gates pass.

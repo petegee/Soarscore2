@@ -6,7 +6,7 @@
 
 The merged `duration` flag marks one metric per task, the flown time. Other
 time values still read as plain seconds: Poker `targetTime` (shares a task with
-`flightTime`), X5j `motorRestartRunTime` (shares a task with `glideTime`), and
+`flightTime`), X5j `motorRestartRunTime` (shares a task with `glideTime`), `overflySeconds` (F5J, F3J, F5L), and
 time parameters such as `contestTime`. Give the class a way to say these display
 as minutes and seconds too.
 
