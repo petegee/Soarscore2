@@ -15,13 +15,7 @@ public sealed partial record Competition
     // time is bound before entries can open. Non-fixed timing needs no check.
     private Result<bool> ValidateWorkingTime(int phaseOrdinal, int roundOrdinal, TaskRound taskRound)
     {
-        // TaskRound.TaskRef is the task's Code, the only stable handle to
-        // reference it — so the task is found by scanning every phase's declared
-        // tasks, not by indexing into AdoptedRules.Definition.Phases with this
-        // runtime phaseOrdinal: the two numbering schemes are unrelated.
-        var task = AdoptedRules.Definition.Phases
-            .SelectMany(p => p.Tasks)
-            .First(t => t.Code == taskRound.TaskRef);
+        var task = AdoptedRules.Definition.GetTask(taskRound.TaskRef);
 
         if (task.Timing.Kind != WorkingTimeKind.Fixed)
         {

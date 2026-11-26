@@ -209,9 +209,7 @@ public static partial class ScoringService
             return Result<TaskRoundData?>.Failure(shapeFailure.Code!, shapeFailure.Message!, shapeFailure.Defects);
         }
 
-        var taskDefinition = walk.ClassDef.Phases
-            .SelectMany(p => p.Tasks)
-            .FirstOrDefault(t => t.Code == taskRound.TaskRef);
+        var taskDefinition = walk.ClassDef.FindTask(taskRound.TaskRef);
 
         if (taskDefinition is null)
         {

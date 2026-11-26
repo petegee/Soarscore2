@@ -2213,9 +2213,7 @@ public sealed partial record Competition
     // RecordReflightRuling (reflight-scoring-rulings.md WI-2): the class-level
     // ReflightRule, overridden per-task where the task declares one.
     private ReflightRule ResolveReflightRule(string taskCode) =>
-        AdoptedRules.Definition.Phases
-            .SelectMany(p => p.Tasks)
-            .First(t => t.Code == taskCode)
+        AdoptedRules.Definition.GetTask(taskCode)
             .Reflight ?? AdoptedRules.Definition.Reflight;
 
     // One code per command rather than one shared code, so a caller can tell
@@ -2839,7 +2837,7 @@ public sealed partial record Competition
         // design — a future per-task PerRound parameter stays usable without a
         // change here (kanban/completed/ss_multi-task-round-draws.md WI-2).
         var tasks = round.TaskRounds
-            .Select(tr => AdoptedRules.Definition.Phases.SelectMany(p => p.Tasks).First(t => t.Code == tr.TaskRef))
+            .Select(tr => AdoptedRules.Definition.GetTask(tr.TaskRef))
             .ToList();
 
         if (!tasks.Exists(t => ParameterResolver.TaskReferencesParameter(t, parameterName)))

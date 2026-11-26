@@ -1,14 +1,6 @@
-// Shared by OpenFlightHandler and CaptureMeasurementHandler — the phase ->
-// round -> task-round -> task walk both need to reach the resolved
-// MaxLaunches / Metrics for the task-round an Entry was opened against.
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-8: "there is no third
-// copy of a phase->round->task-round->task traversal worth writing".
-//
-// Competition.OpenEntry (WI-2, already landed) walks this same path inline
-// to derive the working time; it is not repointed at this helper here — that
-// refactor is out of this work item's scope and is recorded in kanban/tech-debt.md
-// instead, so as not to touch Competition.cs while other work may be
-// in-flight against it.
+// Shared by the Entry command handlers — the phase -> round -> task-round ->
+// task walk they need to reach the resolved MaxLaunches / Metrics for the
+// task-round an Entry was opened against.
 //
 // Every failure here is, by construction, unreachable in normal operation:
 // the Entry's coordinate was validated once by Competition.OpenEntry, and
@@ -50,9 +42,7 @@ internal static class TaskResolver
                 "entry.taskRoundNotFound", string.Create(CultureInfo.InvariantCulture, $"No task-round with ordinal {taskRoundOrdinal} in round {roundOrdinal}."));
         }
 
-        var task = competition.AdoptedRules.Definition.Phases
-            .SelectMany(p => p.Tasks)
-            .FirstOrDefault(t => t.Code == taskRound.TaskRef);
+        var task = competition.AdoptedRules.Definition.FindTask(taskRound.TaskRef);
         if (task is null)
         {
             return Result<ResolvedTask>.Failure(

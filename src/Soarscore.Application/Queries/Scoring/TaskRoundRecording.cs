@@ -183,9 +183,7 @@ public sealed partial class GetTaskRoundRecordingHandler(IEventStore eventStore,
             }
         }
 
-        var taskDefinition = competition.AdoptedRules.Definition.Phases
-            .SelectMany(p => p.Tasks)
-            .FirstOrDefault(t => t.Code == taskRound.TaskRef);
+        var taskDefinition = competition.AdoptedRules.Definition.FindTask(taskRound.TaskRef);
 
         if (taskDefinition is null)
         {

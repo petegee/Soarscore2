@@ -344,7 +344,7 @@ public sealed record PhaseDefinition
 /// only thing that matters, and `version` is a free-text human label that
 /// nothing resolves.
 /// </summary>
-public sealed record ClassDefinition
+public sealed partial record ClassDefinition
 {
     public required string Name { get; init; }
 

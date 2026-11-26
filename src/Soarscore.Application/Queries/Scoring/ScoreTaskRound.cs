@@ -177,9 +177,7 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
             }
         }
 
-        var taskDefinition = competition.AdoptedRules.Definition.Phases
-            .SelectMany(p => p.Tasks)
-            .FirstOrDefault(t => t.Code == taskRound.TaskRef);
+        var taskDefinition = competition.AdoptedRules.Definition.FindTask(taskRound.TaskRef);
 
         if (taskDefinition is null)
         {
