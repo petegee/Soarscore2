@@ -22,10 +22,12 @@ using System.Net;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Soarscore.Acceptance.Tests.Support;
 using Xunit;
 
 namespace Soarscore.Acceptance.Tests;
 
+[Collection(ProcessEnvironmentGroup.Name)]
 public sealed class CorsPreflightSmokeTests
 {
     private const string SpaOrigin = "http://localhost:5173";
@@ -33,7 +35,7 @@ public sealed class CorsPreflightSmokeTests
     [Fact]
     public async Task Preflight_from_a_configured_origin_is_allowed_and_echoes_the_origin()
     {
-        var (factory, dbPath) = Factory(("Soarscore:Cors:Origins:0", SpaOrigin));
+        var (factory, dbPath) = await FactoryAsync(("Soarscore:Cors:Origins:0", SpaOrigin));
         try
         {
             var client = factory.CreateClient();
@@ -55,7 +57,7 @@ public sealed class CorsPreflightSmokeTests
     [Fact]
     public async Task A_simple_get_from_a_configured_origin_carries_the_allow_origin_header()
     {
-        var (factory, dbPath) = Factory(("Soarscore:Cors:Origins:0", SpaOrigin));
+        var (factory, dbPath) = await FactoryAsync(("Soarscore:Cors:Origins:0", SpaOrigin));
         try
         {
             var client = factory.CreateClient();
@@ -82,7 +84,7 @@ public sealed class CorsPreflightSmokeTests
         // against an ambient SOARSCORE_CORS_ORIGINS on the running machine,
         // the same leak the Testing environment below pins shut for the
         // gitignored appsettings.Development.json.
-        var (factory, dbPath) = Factory(("SOARSCORE_CORS_ORIGINS", ""));
+        var (factory, dbPath) = await FactoryAsync(("SOARSCORE_CORS_ORIGINS", ""));
         try
         {
             var client = factory.CreateClient();
@@ -105,7 +107,7 @@ public sealed class CorsPreflightSmokeTests
     public async Task The_SOARSCORE_CORS_ORIGINS_alias_is_honoured_comma_separated()
     {
         const string otherOrigin = "https://ndcscore.example";
-        var (factory, dbPath) = Factory(("SOARSCORE_CORS_ORIGINS", $"{SpaOrigin},{otherOrigin}"));
+        var (factory, dbPath) = await FactoryAsync(("SOARSCORE_CORS_ORIGINS", $"{SpaOrigin},{otherOrigin}"));
         try
         {
             var client = factory.CreateClient();
@@ -149,9 +151,16 @@ public sealed class CorsPreflightSmokeTests
     /// unstated is empty (appsettings.json ships Origins: []). Your local
     /// Development file stays exactly as it is.</para>
     /// </summary>
-    private static (WebApplicationFactory<ApiAsm::Program> Factory, string DbPath) Factory(
+    private static async Task<(WebApplicationFactory<ApiAsm::Program> Factory, string DbPath)> FactoryAsync(
         params (string Key, string Value)[] settings)
     {
+        // The shared fixtures set process-wide Soarscore__Auth__* variables
+        // while they initialise lazily; building a host in that window boots it
+        // with auth active (401) or half-configured. Once initialised they
+        // never touch the environment again.
+        await AcceptanceFixture.EnsureInitializedAsync();
+        await AuthAcceptanceFixture.EnsureInitializedAsync();
+
         var dbPath = Path.Combine(
             Path.GetTempPath(), $"soarscore-cors-{Guid.NewGuid():N}.db");
 

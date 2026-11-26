@@ -36,6 +36,7 @@ using HttpStatusCode = System.Net.HttpStatusCode;
 
 namespace Soarscore.Acceptance.Tests;
 
+[Collection(ProcessEnvironmentGroup.Name)]
 public sealed class OidcPinnedUserInfoTests : IAsyncLifetime
 {
     private const string Domain = "oidc-pinned-test.example.com";
