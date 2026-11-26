@@ -41,14 +41,21 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
             "$kind": "exactlyN",
             "count": 5,
             "targets": "InOrder",
-            "targetValues": [60, 90, 120, 150, 180]
+            "targetValues": [
+              60,
+              90,
+              120,
+              150,
+              180
+            ]
           },
           "timing": {
             "kind": "UntilAllFlightsComplete",
@@ -85,7 +92,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -126,7 +134,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -168,7 +177,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -209,14 +219,20 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
             "$kind": "exactlyN",
             "count": 4,
             "targets": "InOrder",
-            "targetValues": [240, 180, 120, 60]
+            "targetValues": [
+              240,
+              180,
+              120,
+              60
+            ]
           },
           "timing": {
             "kind": "UntilAllFlightsComplete",
@@ -253,7 +269,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -295,7 +312,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -336,7 +354,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -378,14 +397,23 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
             "$kind": "exactlyN",
             "count": 7,
             "targets": "InOrder",
-            "targetValues": [30, 45, 60, 75, 90, 105, 120]
+            "targetValues": [
+              30,
+              45,
+              60,
+              75,
+              90,
+              105,
+              120
+            ]
           },
           "timing": {
             "kind": "UntilAllFlightsComplete",
@@ -422,7 +450,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -464,7 +493,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {
@@ -505,7 +535,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             }
           ],
           "flights": {

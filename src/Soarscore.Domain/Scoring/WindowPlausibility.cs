@@ -61,12 +61,12 @@ public static class WindowPlausibility
             return null;
         var w = resolvedTask.Timing.WorkingTime.Value;
 
-        // Term indices whose (conditionally unwrapped) metric ref is flightTime.
+        // Term indices whose (conditionally unwrapped) metric ref is the duration metric.
         // None → skip (Poker-shaped tasks score nominated targetTime, not flown time).
         var flightTimeIndices = new List<int>();
         for (var i = 0; i < resolvedTask.Score.Length; i++)
         {
-            if (ScoreTermRefs.GetTermMetricRef(resolvedTask.Score[i]) == "flightTime")
+            if (IsDuration(resolvedTask, resolvedTask.Score[i]))
                 flightTimeIndices.Add(i);
         }
         if (flightTimeIndices.Count == 0)
@@ -161,7 +161,7 @@ public static class WindowPlausibility
         var anyFlightTimeTerm = false;
         foreach (var term in resolvedTask.Score)
         {
-            if (ScoreTermRefs.GetTermMetricRef(term) != "flightTime")
+            if (!IsDuration(resolvedTask, term))
                 continue;
             anyFlightTimeTerm = true;
             var cap = TryGetPerFlightCap(term);
@@ -174,6 +174,10 @@ public static class WindowPlausibility
             return null;
         return perFlight * nMax;
     }
+
+    private static bool IsDuration(ResolvedTask resolvedTask, ScoreTerm term) =>
+        ScoreTermRefs.GetTermMetricRef(term) is { } name
+        && resolvedTask.Metrics.Any(m => m.Duration == true && string.Equals(m.Name, name, StringComparison.Ordinal));
 
     private static decimal SumOf(System.Collections.Immutable.ImmutableArray<decimal> values)
     {

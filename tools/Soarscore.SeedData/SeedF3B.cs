@@ -24,7 +24,7 @@ internal static class SeedF3B
         // flightTime and landingDistance are the demanded observations (F3B.2.3
         // b/d) — no assumption. The three flags are the rulebook's recorded
         // EXCEPTIONS, so absence resolves to compliance.
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // F3B.2.3 b "each full second"
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),             // F3B.2.3 b "each full second"
         Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // F3B.2.3 d "rounded to the nearest higher metre"
         Metric.Flag("landedInDefinedArea", whenNotRecorded: true),              // F3B.2.3 b — "does not land on the defined landing area ⇒ the whole
                                                                             //   flight is zero" is what is recorded; absence ⇒ on the area
@@ -123,7 +123,7 @@ internal static class SeedF3B
         Name = "Speed",                                                        // F3B.2.5
         Metrics =
         [
-            Metric.Number("courseTime", "s", RoundingMode.Truncate, 0.01m),         // F3B.2.5 c "recorded to at least 1/100 sec"
+            Metric.Number("courseTime", "s", RoundingMode.Truncate, 0.01m, duration: true),         // F3B.2.5 c "recorded to at least 1/100 sec"
             Metric.Flag("courseCompleted", whenNotRecorded: true),                  // F3B.2.5 g — resting before completing the task ⇒ zero is what
                                                                                 //   is recorded; absence ⇒ completed
             Metric.Flag("landedInDefinedArea", whenNotRecorded: true),              // F3B.2.5 f — landing off the defined area ⇒ zero is what is

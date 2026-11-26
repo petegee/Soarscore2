@@ -22,7 +22,7 @@ public sealed class MetricDurationFlagReadTests
         var hash = await ApiClient.PostCommandAsync<string>(
             client, "/publish-class-definition",
             new PublishClassDefinition(ClubClass.Build("time", declaresDuration: true)));
-        var competitionId = await ApiClient.PostCommandAsync<Soarscore.Domain.Competitions.CompetitionId>(
+        var competitionId = await ApiClient.PostCommandAsync<Domain.Competitions.CompetitionId>(
             client, "/create-competition",
             new CreateCompetition($"Duration read {Guid.NewGuid():N}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), hash));
 

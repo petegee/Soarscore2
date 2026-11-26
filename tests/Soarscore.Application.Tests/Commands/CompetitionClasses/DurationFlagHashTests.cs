@@ -6,7 +6,6 @@
 using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
-using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
 

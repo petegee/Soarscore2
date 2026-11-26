@@ -35,7 +35,7 @@ internal static class SeedF5J
         // (kanban/completed/add-recorded-predicate.md). overflySeconds
         // and touchedByCompetitor are the rulebook's recorded EXCEPTIONS, so their
         // absence is informative and resolves to compliance.
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),                 // 5.5.11.12 b truncated to the nearest second
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),                 // 5.5.11.12 b truncated to the nearest second
         Metric.Number("startHeight", "m", RoundingMode.Truncate, 1),                // 5.5.11.12 d truncated to the nearest metre
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.11.12 h — the rules state no capture precision, and a
                                                                                 //   MetricDefinition precision is not coverable by a Parameter

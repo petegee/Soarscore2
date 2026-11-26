@@ -14,8 +14,8 @@ internal static class ClubClass
 
     public static ClassDefinition Build(string timeMetricName, bool declaresDuration)
     {
-        var f3k = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
-        var phase = f3k.Phases[0];
+        var f3K = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
+        var phase = f3K.Phases[0];
         var task = phase.Tasks[0] with
         {
             Code = TaskCode,
@@ -37,7 +37,7 @@ internal static class ClubClass
             Score = [new RateTerm { MetricRef = timeMetricName, Rate = 1 }],
         };
 
-        return f3k with
+        return f3K with
         {
             Name = $"Ten-minute club class ({timeMetricName}, {(declaresDuration ? "duration" : "no duration")})",
             Phases = [phase with { Tasks = [task] }],

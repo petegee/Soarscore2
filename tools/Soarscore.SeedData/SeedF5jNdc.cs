@@ -43,7 +43,7 @@ internal static class SeedF5JNdc
 
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),                 // 5.5.11.12 b truncated to the nearest second
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),                 // 5.5.11.12 b truncated to the nearest second
         Metric.Number("startHeight", "m", RoundingMode.Truncate, 1),                // 5.5.11.12 d truncated to the nearest metre
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.11.12 i — the rules state no capture precision, and a
                                                                                 //   MetricDefinition precision is not coverable by a Parameter

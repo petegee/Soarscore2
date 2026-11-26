@@ -59,7 +59,7 @@ internal static class SeedNzHThermal2M
         Name = string.Create(CultureInfo.InvariantCulture, $"{minutes}-minute flight"),
         Metrics =
         [
-            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.5.5(e)(i)-(ii) — points are per second; no capture precision
+            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),             // NZ.5.5(e)(i)-(ii) — points are per second; no capture precision
                                                                                     //   stated (chosen, not cited): Truncate/1 s is CHOSEN here, not cited
             Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // NZ.5.5(f)(i) — measured to the nose; no capture precision stated
                                                                                     //   (chosen, not cited): Ceiling/1 m is CHOSEN (the NZ.4.13

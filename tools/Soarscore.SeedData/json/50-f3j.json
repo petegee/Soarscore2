@@ -147,7 +147,8 @@
               "precision": {
                 "mode": "HalfUp",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",
@@ -446,7 +447,8 @@
               "precision": {
                 "mode": "HalfUp",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",

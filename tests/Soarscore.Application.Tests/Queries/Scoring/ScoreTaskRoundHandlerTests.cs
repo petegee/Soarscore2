@@ -738,7 +738,7 @@ public class ScoreTaskRoundHandlerTests
         {
             Code = "D",
             Name = "Task D",
-            Metrics = [new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s" }],
+            Metrics = [new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s", Duration = true }],
             Flights = new BestNFlights { Count = 2, RankByMetric = "flightTime" },
             Timing = new TaskTiming { Kind = WorkingTimeKind.Fixed, WorkingTime = 600 },
             Score = [new RateTerm { MetricRef = "flightTime", Rate = 1 }],

@@ -36,7 +36,7 @@ internal static class SeedNzMNdc
         Name = "Thermal Duration (NDC)",
         Metrics =
         [
-            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.7.4(d)(i)
+            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),             // NZ.7.4(d)(i)
             Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // NZ.4.13
             // The two flags are the NZMAA observation protocol's recorded
             // EXCEPTIONS (NZ.7.4(c)(iv)/(v) — see the parent class for the

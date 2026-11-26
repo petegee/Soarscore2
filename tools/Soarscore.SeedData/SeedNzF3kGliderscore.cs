@@ -20,7 +20,7 @@ internal static class SeedNzF3KGliderscore
 {
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m),  // F3K.7 flight time is recorded to 0.1 s, truncated
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m, duration: true),  // F3K.7 flight time is recorded to 0.1 s, truncated
         Metric.Flag("landedWithinWindow", whenNotRecorded: true),  // F3K.9.3 a model landing after the 30 s landing window scores zero
         Metric.Flag("launchedInWorkingTime", whenNotRecorded: true),  // F3K.7 a launch before the working time scores zero
     ];

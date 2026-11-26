@@ -877,7 +877,10 @@ classDiagram
         +string unit
         +bool declaredBeforeLaunch
         +MeasuredValue? whenNotRecorded
+        +bool? duration
     }
+    %% duration marks the task's flown-time metric: at most one true per task,
+    %% Number kind, unit s. The engine reads it instead of a metric's name.
     %% Capture precision is 0..1, not 1: a Flag metric has nothing to round, so
     %% no Flag in tools/Soarscore.SeedData/ writes one. Where a Number metric's rules state no
     %% capture precision the definition still chooses one and says so — that is

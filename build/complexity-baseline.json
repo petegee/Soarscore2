@@ -134,7 +134,7 @@
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs": {
       "cyclomatic": 12,
-      "lines": 862
+      "lines": 901
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/PublishClassDefinition.cs": {
       "cyclomatic": 5,
@@ -690,7 +690,7 @@
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ScoringVocabulary.cs": {
       "cyclomatic": 1,
-      "lines": 284
+      "lines": 290
     },
     "src/Soarscore.Domain/PublishedClassDefinition/TieBreakPolicy.cs": {
       "cyclomatic": 1,
@@ -782,7 +782,7 @@
     },
     "src/Soarscore.Domain/Scoring/WindowPlausibility.cs": {
       "cyclomatic": 17,
-      "lines": 177
+      "lines": 180
     },
     "src/Soarscore.Domain/Shared.cs": {
       "cyclomatic": 1,
@@ -882,7 +882,7 @@
     },
     "tools/Soarscore.SeedData/Authoring.cs": {
       "cyclomatic": 3,
-      "lines": 207
+      "lines": 208
     },
     "tools/Soarscore.SeedData/Corpus.cs": {
       "cyclomatic": 1,

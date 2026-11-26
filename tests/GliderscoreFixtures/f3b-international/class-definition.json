@@ -47,7 +47,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",
@@ -220,7 +221,8 @@
               "name": "courseTime",
               "kind": "Number",
               "unit": "s",
-              "declaredBeforeLaunch": false
+              "declaredBeforeLaunch": false,
+              "duration": true
             }
           ],
           "flights": {

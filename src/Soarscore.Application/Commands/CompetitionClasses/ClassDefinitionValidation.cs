@@ -815,9 +815,15 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckDurationMetricUniquePerTask(ClassDefinition definition, List<Defect> defects)
     {
-        ArgumentNullException.ThrowIfNull(defects);
-        if (HasDurationMetric(definition))
-            throw new NotSupportedException("Check 29 is not implemented yet.");
+        foreach (var (taskPath, _, task) in AllTasks(definition))
+        {
+            var marked = task.Metrics.Count(m => m.Duration == true);
+            if (marked > 1)
+            {
+                defects.Add(new Defect("class-definition.check-29.duration-not-unique", taskPath,
+                    string.Create(CultureInfo.InvariantCulture, $"Task '{task.Code}' marks {marked} metrics as its duration; at most one is allowed.")));
+            }
+        }
     }
 
     /// <summary>
@@ -826,13 +832,21 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckDurationMetricIsSecondsNumber(ClassDefinition definition, List<Defect> defects)
     {
-        ArgumentNullException.ThrowIfNull(defects);
-        if (HasDurationMetric(definition))
-            throw new NotSupportedException("Check 30 is not implemented yet.");
+        foreach (var (taskPath, _, task) in AllTasks(definition))
+        {
+            for (var m = 0; m < task.Metrics.Length; m++)
+            {
+                var metric = task.Metrics[m];
+                if (metric.Duration == true
+                    && (metric.Kind != MeasuredKind.Number || !string.Equals(metric.Unit, "s", StringComparison.Ordinal)))
+                {
+                    defects.Add(new Defect("class-definition.check-30.duration-not-seconds-number",
+                        string.Create(CultureInfo.InvariantCulture, $"{taskPath}.metrics[{m}].duration"),
+                        $"Metric '{metric.Name}' on task '{task.Code}' is marked as the duration but is not a Number metric in seconds."));
+                }
+            }
+        }
     }
-
-    private static bool HasDurationMetric(ClassDefinition definition) =>
-        AllTasks(definition).Any(t => t.Item3.Metrics.Any(m => m.Duration == true));
 
     private static bool HasUndroppableInfractions(ClassDefinition definition) =>
         definition.Phases.Any(phase => phase.Drops.Any(drop => drop.UndroppableInfractions is not null));

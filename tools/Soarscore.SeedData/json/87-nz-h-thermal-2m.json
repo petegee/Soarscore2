@@ -73,7 +73,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",
@@ -149,7 +150,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",
@@ -225,7 +227,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",
@@ -301,7 +304,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",
@@ -377,7 +381,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landingDistance",

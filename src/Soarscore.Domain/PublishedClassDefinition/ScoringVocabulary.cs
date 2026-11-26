@@ -69,8 +69,9 @@ public sealed record MetricDefinition
 
     /// <summary>
     /// Marks the one seconds-valued Number metric that is the flight's duration.
-    /// Additive (NFR-2); omitted by the canonical JSON when absent.
+    /// Optional and additive; omitted from the canonical JSON when absent, so existing hashes are unchanged.
     /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Duration { get; init; }
 }
 

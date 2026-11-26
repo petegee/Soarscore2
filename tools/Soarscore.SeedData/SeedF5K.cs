@@ -24,7 +24,7 @@ internal static class SeedF5K
     // resolves to compliance.
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),                 // 5.5.10.6 f whole seconds, tenths not rounded
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),                 // 5.5.10.6 f whole seconds, tenths not rounded
         Metric.Number("launchAltitude", "m", RoundingMode.Truncate, 1),             // 5.5.10.4 "the highest altitude reached from launch until 10 seconds
                                                                                 //   after the motor is stopped" (also 5.5.10.5 b)
         Metric.Flag("landedInPilotArea", whenNotRecorded: true),                    // 5.5.10.6 h — the outside-the-Pilot-Area −10 is what is recorded;

@@ -22,7 +22,7 @@ internal static class SeedF3J
         // F3J.10.6) — no assumption; a flight without them is a genuine await.
         // The other three are the rulebook's recorded EXCEPTIONS, so absence is
         // informative and resolves to compliance.
-        Metric.Number("flightTime", "s", RoundingMode.HalfUp, 0.1m),                // F3J.10.2 "recorded to one decimal place" — the MODE is not
+        Metric.Number("flightTime", "s", RoundingMode.HalfUp, 0.1m, duration: true),                // F3J.10.2 "recorded to one decimal place" — the MODE is not
                                                                                 //   stated. F3K states truncation explicitly, which suggests
                                                                                 //   F3J is not truncated. Chosen, not cited.
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // F3J.10.6 — no capture precision stated (chosen, not cited)

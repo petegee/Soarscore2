@@ -22,7 +22,7 @@ internal static class SeedF5L
         // 5.5.12.11.2) — no assumption. Every flag here is a recorded EXCEPTION of
         // 5.5.12.11.2 ("zero points ... will be recorded for the competitor, if")
         // or 5.5.12.4 d / 5.5.12.7, so absence resolves to compliance.
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),                 // 5.5.12.11.1 recorded in full seconds
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),                 // 5.5.12.11.1 recorded in full seconds
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.12.11.2 — no capture precision stated (chosen, not cited)
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1,
             whenNotRecorded: 0),                                               // 5.5.12.11.2 b — overfly is the recorded exception; a flight

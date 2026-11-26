@@ -1,6 +1,6 @@
 # Story — Show the other time metrics and time parameters as minutes and seconds
 
-**Raised:** 2026-11-26 (left over when `metric-duration-hint` merged into `kanban/in-progress/metric-role-in-class-model.md`)
+**Raised:** 2026-11-26 (left over when `metric-duration-hint` merged into `kanban/completed/metric-role-in-class-model.md`)
 
 ## What
 

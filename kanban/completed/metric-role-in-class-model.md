@@ -1,6 +1,7 @@
 # Story — Declare a metric's duration in the class model, retiring the `flightTime` name tests
 
 **Started:** 2026-11-26
+**Red commit:** 2fc05f71a3480cb5ada69c36a9016d80f03f4ca4
 **Raised:** 2026-10-28 (architect review of the core architectural law after the
 `AGENTS.md` / skills / agents rationalisation)
 

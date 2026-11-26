@@ -27,7 +27,7 @@ internal static class SeedF3F
         // flag below is one limb of F3F.1.6's "A flight is official but gets a zero
         // score if" schedule — the recorded EXCEPTIONS — so absence of each flag
         // resolves to the compliant limb value and the flight scores its time.
-        Metric.Number("courseTime", "s", RoundingMode.Truncate, 0.01m),         // F3F.1.12 "the time in seconds and hundredths of seconds"
+        Metric.Number("courseTime", "s", RoundingMode.Truncate, 0.01m, duration: true),         // F3F.1.12 "the time in seconds and hundredths of seconds"
         Metric.Flag("courseCompleted", whenNotRecorded: true),                  // F3F.1.6 e "the flight is not carried through" is recorded; absence ⇒ carried through
         Metric.Flag("landedInDefinedArea", whenNotRecorded: true),              // F3F.1.6 f — landing outside the assigned area is recorded; absence ⇒ inside
         Metric.Flag("launchedWithin30s", whenNotRecorded: true),                // F3F.1.6 g — the late launch is recorded; absence ⇒ within 30 s

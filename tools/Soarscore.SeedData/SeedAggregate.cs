@@ -32,7 +32,7 @@ internal static class SeedAggregate
         Name = "Aggregate",
         Metrics =
         [
-            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),  // NZFF.1.7 "recorded to the nearest whole second below";
+            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),  // NZFF.1.7 "recorded to the nearest whole second below";
                                                                     //   the precision is the granularity step, so 1 = whole seconds
         ],
         Flights = new AllFlights(),  // NZFF.4.3 f — every flight in the window accrues toward the total (4.3 j)

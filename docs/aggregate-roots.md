@@ -108,7 +108,11 @@ classDiagram
         +string name
         +MeasuredKind kind
         +bool declaredBeforeLaunch
+        +bool? duration
     }
+    %% duration is optional and additive: omitted from the canonical JSON when
+    %% absent, so a class with no flag keeps its content hash. At most one true
+    %% per task, on a Number metric in seconds (validation checks 29 and 30).
     class FlightSelection {
         <<abstract>>
     }

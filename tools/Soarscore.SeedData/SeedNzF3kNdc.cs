@@ -33,7 +33,7 @@ internal static class SeedNzF3KNdc
 
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m),  // F3K.7; NZ.2.3(a) recorded to 0.1 s, truncated
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m, duration: true),  // F3K.7; NZ.2.3(a) recorded to 0.1 s, truncated
         Metric.Flag("landedWithinWindow", whenNotRecorded: true),       // F3K.9.3 (carried by NZ.2.2) — "lands later ⇒ that flight will
                                                                     //   score zero" is what is recorded; absence ⇒ within the window
         Metric.Flag("launchedInWorkingTime", whenNotRecorded: true),    // F3K.7 (carried by NZ.2.2) — the early-launch zero is what is

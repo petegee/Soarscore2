@@ -27,7 +27,7 @@ internal static class SeedX5J
             // content exists ONLY when the NZ.7.6(c)(vii) restart exception occurred
             // (no restart ⇒ no run times to record), so its absence resolves to 0;
             // the other flags are that clause's and NZ.4.13(c)'s recorded EXCEPTIONS.
-            Metric.Number("glideTime", "s", RoundingMode.Truncate, 1),              // NZ.7.6(c)(iii)/(iv) — glide only, motor run excluded;
+            Metric.Number("glideTime", "s", RoundingMode.Truncate, 1, duration: true),              // NZ.7.6(c)(iii)/(iv) — glide only, motor run excluded;
                                                                                 //   no precision stated (chosen, not cited): Truncate/1 s
                                                                                 //   is CHOSEN here, not cited
             Metric.Number("motorRestartRunTime", "s", RoundingMode.Truncate, 1,

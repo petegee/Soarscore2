@@ -4,7 +4,6 @@
 // metrics named flightTime are flagged. glideTime and courseTime sit in
 // single-flight selections, so flagging them must add nothing.
 
-using System.Collections.Immutable;
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;

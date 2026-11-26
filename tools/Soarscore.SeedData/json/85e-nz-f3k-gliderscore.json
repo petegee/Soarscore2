@@ -135,7 +135,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -221,7 +222,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -307,7 +309,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -394,7 +397,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -481,7 +485,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -586,7 +591,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -691,7 +697,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -796,7 +803,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -884,7 +892,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -971,7 +980,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1078,7 +1088,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1185,7 +1196,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1292,7 +1304,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1382,7 +1395,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1471,7 +1485,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1565,7 +1580,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1654,7 +1670,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1741,7 +1758,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1836,7 +1854,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -1923,7 +1942,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -2010,7 +2030,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",
@@ -2103,7 +2124,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "landedWithinWindow",

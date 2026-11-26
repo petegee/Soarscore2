@@ -52,7 +52,7 @@ internal static class SeedF5KNdc
         // The ROUNDING MODE is unstated (chosen, not cited); Truncate follows the
         // FAI 5.5.10.6 f culture and the SeedNzF3kNdc precedent ("59.99 seconds
         // is recorded at 59.9 seconds").
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m),              // NZ.7.8(mm)(iv)
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m, duration: true),              // NZ.7.8(mm)(iv)
         Metric.Number("launchAltitude", "m", RoundingMode.Truncate, 1),             // NZ.7.8(hh)(iii): recorded in the AMRT, measured during the
                                                                                 //   10 s after motor stop; whole metres (the worked table)
         Metric.Flag("landedInLandingArea", whenNotRecorded: true),                  // NZ.7.8(l)(iii)/(iv)/(v) — landing outside the Launch and Landing

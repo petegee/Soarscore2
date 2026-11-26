@@ -31,7 +31,7 @@ internal static class SeedNzNAles123
         Name = "Duration",
         Metrics =
         [
-            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.7.5(g); no precision stated (chosen, not cited)
+            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),             // NZ.7.5(g); no precision stated (chosen, not cited)
             Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),     // NZ.7.5(f); no capture precision stated
             // The two flags are the NZMAA observation protocol's recorded
             // EXCEPTIONS; absence resolves to compliance.

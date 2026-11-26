@@ -151,7 +151,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "launchAltitude",
@@ -322,7 +323,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "launchAltitude",
@@ -501,7 +503,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "launchAltitude",
@@ -663,7 +666,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.1
-              }
+              },
+              "duration": true
             },
             {
               "name": "launchAltitude",

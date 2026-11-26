@@ -117,7 +117,8 @@
               "precision": {
                 "mode": "Truncate",
                 "precision": 0.01
-              }
+              },
+              "duration": true
             },
             {
               "name": "courseCompleted",

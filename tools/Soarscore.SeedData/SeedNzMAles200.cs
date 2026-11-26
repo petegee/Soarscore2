@@ -25,7 +25,7 @@ internal static class SeedNzMAles200
         Name = "Thermal Duration",
         Metrics =
         [
-            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1),             // NZ.7.4(d)(i) "truncated for scoring purposes"
+            Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),             // NZ.7.4(d)(i) "truncated for scoring purposes"
             Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // NZ.4.13 "rounded to the next full metre"
             // The metric name carries the WHOLE of NZ.7.4(c)(iv), which is
             // conjunctive: "No landing points will be given if the plane sustains

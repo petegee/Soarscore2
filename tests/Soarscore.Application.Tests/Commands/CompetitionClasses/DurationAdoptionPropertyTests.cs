@@ -16,17 +16,17 @@ namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 public class DurationAdoptionPropertyTests
 {
     // Reaches: no flag, one valid flag, two or more flags (check 29), flags on
-    // Flag metrics and on non-seconds or unit-less numbers (check 30), and an
-    // explicit false beside valid flags.
+    // Flag metrics (with or without a seconds unit) and on non-seconds or
+    // unit-less numbers (check 30), and an explicit false beside valid flags.
     private static readonly Gen<MetricDefinition> Metric =
         from kind in Gen.OneOfConst(MeasuredKind.Number, MeasuredKind.Number, MeasuredKind.Flag)
-        from unit in Gen.OneOfConst<string?>("s", "s", "m", null)
+        from unit in Gen.OneOfConst("s", "s", "m", null)
         from flag in Gen.OneOfConst<bool?>(null, true, true, false)
         select new MetricDefinition
         {
             Name = "m",
             Kind = kind,
-            Unit = kind == MeasuredKind.Flag ? null : unit,
+            Unit = unit,
             Duration = flag,
         };
 
