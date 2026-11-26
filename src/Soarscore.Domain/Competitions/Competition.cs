@@ -1759,9 +1759,9 @@ public sealed partial record Competition
     // (kanban/completed/reflight-groups.md WI-3) — Competition cannot
     // adjudicate it, any more than it can hold Entry data.
     //
-    // countsForRoundOrdinal/reason (reflight-aggregate-destination.md WI-2)
-    // carry the make-up datum — the round whose ladder slot the score
-    // aggregates into, and its required entitlement basis. Their write-side
+    // options.CountsForRoundOrdinal/Reason carry the make-up datum — the round
+    // whose ladder slot the score aggregates into, and its required
+    // entitlement basis. Their write-side
     // rules live here, in the story's order: destinationOnOriginalRole (D6
     // bullet 1 — an Original counts for its own round, always),
     // destinationNotFound, destinationNotEarlier (an earlier round of the
@@ -1773,7 +1773,6 @@ public sealed partial record Competition
     // who flew" (reflight-groups finding 4). The event carries the datum
     // verbatim; the scoring side's destination-aware law
     // (ScoringService/ReflightSelector) is the belt.
-#pragma warning disable S107 // The optional dummy label is appended so every existing positional caller still compiles.
     public Result<EntryOpened> OpenEntry(
         EntryId id,
         int phaseOrdinal,
@@ -1783,10 +1782,9 @@ public sealed partial record Competition
         CompetitorId competitorRef,
         ReflightRole role,
         DateTimeOffset at,
-        int? countsForRoundOrdinal = null,
-        string? reason = null,
-        string? dummyLabel = null)
+        OpenEntryOptions? options = null)
     {
+        var (countsForRoundOrdinal, reason, dummyLabel) = options ?? new OpenEntryOptions();
         var phase = Phases.FirstOrDefault(p => p.Ordinal == phaseOrdinal);
         if (phase is null)
         {
@@ -1878,7 +1876,6 @@ public sealed partial record Competition
             countsForRoundOrdinal,
             reason,
             dummyLabel));
-#pragma warning restore S107
     }
 
     // The drawn-check is enforced for Original-role opens only: a reflight-role

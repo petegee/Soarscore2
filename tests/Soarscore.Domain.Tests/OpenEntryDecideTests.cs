@@ -334,7 +334,7 @@ public class OpenEntryDecideTests
         var (competition, competitors, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 
         var result = competition.OpenEntry(
-            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Original, at, countsForRoundOrdinal: 1);
+            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Original, at, new OpenEntryOptions(CountsForRoundOrdinal: 1));
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("openEntry.destinationOnOriginalRole");
@@ -347,7 +347,7 @@ public class OpenEntryDecideTests
         var (competition, competitors, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 
         var result = competition.OpenEntry(
-            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled, at, countsForRoundOrdinal: 9);
+            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled, at, new OpenEntryOptions(CountsForRoundOrdinal: 9));
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("openEntry.destinationNotFound");
@@ -362,7 +362,7 @@ public class OpenEntryDecideTests
         var (competition, competitors, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 
         var result = competition.OpenEntry(
-            EntryId.New(), 0, 1, 1, roundGroups[0], competitors[0], ReflightRole.Entitled, at, countsForRoundOrdinal: countsFor);
+            EntryId.New(), 0, 1, 1, roundGroups[0], competitors[0], ReflightRole.Entitled, at, new OpenEntryOptions(CountsForRoundOrdinal: countsFor));
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("openEntry.destinationNotEarlier");
@@ -379,7 +379,7 @@ public class OpenEntryDecideTests
         var (competition, competitors, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 
         var result = competition.OpenEntry(
-            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled, at, 1, reason);
+            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[0], ReflightRole.Entitled, at, new OpenEntryOptions(1, reason));
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("openEntry.reasonRequired");
@@ -412,7 +412,7 @@ public class OpenEntryDecideTests
         var (competition, competitors, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 
         var result = competition.OpenEntry(
-            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[1], ReflightRole.Entitled, at, 1, "Missed round 1 — car trouble");
+            EntryId.New(), 0, 2, 1, roundGroups[1], competitors[1], ReflightRole.Entitled, at, new OpenEntryOptions(1, "Missed round 1 — car trouble"));
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Role.Should().Be(ReflightRole.Entitled);

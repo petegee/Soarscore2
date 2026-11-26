@@ -130,8 +130,9 @@ public class ReflightDestinationPropertyTests
     {
         var opened = competition.OpenEntry(
             EntryId.New(), 0, roundOrdinal, 1, group, competitor, role, Now,
-            countsForRoundOrdinal,
-            countsForRoundOrdinal is null ? null : "make-up for a missed round").Value;
+            new OpenEntryOptions(
+                countsForRoundOrdinal,
+                countsForRoundOrdinal is null ? null : "make-up for a missed round")).Value;
         var entry = Entry.Create(opened).Apply(new FlightOpened(1, Now));
         var captured = entry.CaptureMeasurement(1, "raw", MeasuredValue.Of(raw), Now, MetricDefs);
         captured.IsSuccess.Should().BeTrue();

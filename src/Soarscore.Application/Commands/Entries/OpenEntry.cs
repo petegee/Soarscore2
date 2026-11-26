@@ -129,9 +129,7 @@ public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery
             command.CompetitorRef,
             command.Role,
             clock.UtcNow,
-            command.CountsForRoundOrdinal,
-            command.Reason,
-            command.DummyLabel);
+            new OpenEntryOptions(command.CountsForRoundOrdinal, command.Reason, command.DummyLabel));
         if (decision.IsFailure)
         {
             return Result<EntryId>.Failure(decision.Code!, decision.Message!, decision.Defects);
