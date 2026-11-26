@@ -11,6 +11,7 @@ using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Application.Seeding;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
+using Soarscore.SeedData;
 using Xunit;
 
 namespace Soarscore.Application.Tests.Seeding;
@@ -23,7 +24,7 @@ public class ClassCorpusSeederTests
     public async Task Publishes_every_corpus_file_through_the_dispatcher()
     {
         var (dispatcher, eventStore) = BuildDispatcher();
-        var corpus = FindSeedJsonDirectory();
+        var corpus = SeedCorpusLocation.FindJsonDirectory();
 
         var report = await ClassCorpusSeeder.SeedAsync(dispatcher, corpus, TestContext.Current.CancellationToken);
 
@@ -44,7 +45,7 @@ public class ClassCorpusSeederTests
     public async Task Reports_the_content_hash_of_each_published_definition()
     {
         var (dispatcher, _) = BuildDispatcher();
-        var corpus = FindSeedJsonDirectory();
+        var corpus = SeedCorpusLocation.FindJsonDirectory();
 
         var report = await ClassCorpusSeeder.SeedAsync(dispatcher, corpus, TestContext.Current.CancellationToken);
 
@@ -64,7 +65,7 @@ public class ClassCorpusSeederTests
     public async Task Re_seeding_an_already_seeded_store_is_a_safe_no_op()
     {
         var (dispatcher, eventStore) = BuildDispatcher();
-        var corpus = FindSeedJsonDirectory();
+        var corpus = SeedCorpusLocation.FindJsonDirectory();
 
         var first = await ClassCorpusSeeder.SeedAsync(dispatcher, corpus, TestContext.Current.CancellationToken);
         var streamsAfterFirst = eventStore.Streams.Count;
@@ -162,7 +163,7 @@ public class ClassCorpusSeederTests
     /// <summary>One named corpus file's content, by class file name stem (e.g. "f3b").</summary>
     private static string CorpusFile(string stem)
     {
-        var path = Path.Combine(FindSeedJsonDirectory(), stem + ".json");
+        var path = Path.Combine(SeedCorpusLocation.FindJsonDirectory(), stem + ".json");
         return File.Exists(path) ? File.ReadAllText(path) : throw new InvalidOperationException($"No corpus file '{stem}.json'.");
     }
 
@@ -176,20 +177,5 @@ public class ClassCorpusSeederTests
         }
 
         return directory;
-    }
-
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        // .git is a *file* (gitdir pointer) in a linked worktree — accept either
-        // shape or every worktree-hosted test run fails to find the seed corpus.
-        while (directory is not null && !(Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git"))))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory is null
-            ? throw new InvalidOperationException("Could not find the repository root from the test's base directory.")
-            : Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
     }
 }

@@ -13,6 +13,7 @@ using AwesomeAssertions;
 using Soarscore.Application.Queries.Tapes;
 using Soarscore.Application.Tapes;
 using Soarscore.Domain.PublishedClassDefinition;
+using Soarscore.SeedData;
 using Xunit;
 
 namespace Soarscore.Application.Tests.Tapes;
@@ -60,7 +61,7 @@ public sealed class TapeCatalogueTests
         TapeView.ExpectedTapeCount.Should().Be(5,
             "the pin moves only by an explicit catalogue change in the same commit");
 
-        var classFiles = Directory.GetFiles(FindSeedJsonDirectory(), "*.json");
+        var classFiles = Directory.GetFiles(SeedCorpusLocation.FindJsonDirectory(), "*.json");
         classFiles.Should().HaveCount(19,
             "the tapes ship beside the classes, counted separately — the class corpus shows no delta from this story");
     }
@@ -257,20 +258,5 @@ public sealed class TapeCatalogueTests
     }
 
     private static string FindTapesDirectory() =>
-        Path.Combine(FindSeedJsonDirectory(), "tapes");
-
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        // .git is a *file* (gitdir pointer) in a linked worktree — accept either
-        // shape or every worktree-hosted test run fails to find the seed corpus.
-        while (directory is not null && !(Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git"))))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory is null
-            ? throw new InvalidOperationException("Could not find the repository root from the test's base directory.")
-            : Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
-    }
+        Path.Combine(SeedCorpusLocation.FindJsonDirectory(), "tapes");
 }

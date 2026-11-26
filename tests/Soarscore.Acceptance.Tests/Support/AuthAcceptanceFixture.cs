@@ -36,6 +36,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Reqnroll;
 using Soarscore.Application;
 using Soarscore.Infrastructure;
+using Soarscore.SeedData;
 using Testcontainers.PostgreSql;
 
 namespace Soarscore.Acceptance.Tests.Support;
@@ -141,7 +142,7 @@ public static class AuthAcceptanceFixture
         {
             Environment.SetEnvironmentVariable("ConnectionStrings__Soarscore", connectionString);
             Environment.SetEnvironmentVariable("Soarscore__Store", storeName);
-            Environment.SetEnvironmentVariable("Soarscore__SeedCorpusDirectory", FindSeedJsonDirectory());
+            Environment.SetEnvironmentVariable("Soarscore__SeedCorpusDirectory", SeedCorpusLocation.FindJsonDirectory());
 
             // D11's config shape, exercised for real: mode mock, a local
             // audience, the static signing key, and the persona set. Pete is
@@ -266,22 +267,6 @@ public static class AuthAcceptanceFixture
     }
 
     /// <summary>The repo's frozen canonical corpus — AcceptanceFixture's copy, same mechanism.</summary>
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !IsRepositoryRoot(directory.FullName))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory is null
-            ? throw new InvalidOperationException("Could not find the repository root from the test's base directory.")
-            : Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
-    }
-
-    private static bool IsRepositoryRoot(string path) =>
-        Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"));
-
     /// <summary>
     /// The auth-mode factory, configured through ConfigureWebHost — the same
     /// configuration point WithWebHostBuilder's UseEnvironment lambda lands on

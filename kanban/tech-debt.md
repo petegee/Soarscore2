@@ -4,14 +4,6 @@ Residual technical debt identified or intentionally deferred while implementing 
 (AGENTS.md house-keeping rule 5). Open items only: delete an item when it is discharged —
 the discharging story and git history are the record.
 
-- [ ] `FindSeedJsonDirectory` is copy-pasted across five test/tool sites.
-  Fixed for worktrees simultaneously by
-  `kanban/completed/cors-for-ndcscore-spa.md` WI-4, but as five separate
-  edits to byte-identical helpers (`AcceptanceFixture.cs`,
-  `SeedingTheClassCatalogueSteps.cs`, `CatalogueDrawPropertyTests.cs`,
-  `SeedCorpusIngestionTests.cs`, `ClassCorpusSeederTests.cs`). Consolidate
-  into one shared helper (e.g. in a common test-support package or the
-  SeedData tool) the next time any of them needs changing.
 - [ ] `Competition.OpenEntry`'s inline task walk vs. `TaskResolver`. WI-8
   (kanban/completed/capture-a-score-steel-thread-plan.md) extracted the
   phase→round→task-round→task traversal into

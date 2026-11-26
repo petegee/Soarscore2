@@ -54,6 +54,7 @@ using Reqnroll;
 using Soarscore.Application;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Infrastructure;
+using Soarscore.SeedData;
 using Testcontainers.PostgreSql;
 
 namespace Soarscore.Acceptance.Tests.Support;
@@ -171,7 +172,7 @@ public static class AcceptanceFixture
         // landed. Same mechanism as the two variables above: read by
         // WebApplicationBuilder's default configuration before the factory
         // builds the host.
-        Environment.SetEnvironmentVariable("Soarscore__SeedCorpusDirectory", FindSeedJsonDirectory());
+        Environment.SetEnvironmentVariable("Soarscore__SeedCorpusDirectory", SeedCorpusLocation.FindJsonDirectory());
 
         // Hermeticity against process-wide environment pollution from
         // AuthAcceptanceFixture: it pins Soarscore__Auth__Mode=mock whenever
@@ -268,25 +269,6 @@ public static class AcceptanceFixture
 
     /// <summary>The repo's frozen canonical corpus — what the seeder publishes at
     /// startup here, and what the Docker image copies to /app/seed.</summary>
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        // .git is a *file* (gitdir pointer) in a linked worktree — this repo
-        // works in them (e.g. SoarScore2-f3k-literal) — so accept either shape
-        // or every worktree-hosted test run fails to find the seed corpus.
-        while (directory is not null && !IsRepositoryRoot(directory.FullName))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory is null
-            ? throw new InvalidOperationException("Could not find the repository root from the test's base directory.")
-            : Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
-    }
-
-    private static bool IsRepositoryRoot(string path) =>
-        Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"));
-
     /// <summary>
     /// The run-wide factory, configured through ConfigureWebHost — the same
     /// configuration point WithWebHostBuilder's UseEnvironment lambda lands on

@@ -29,7 +29,7 @@ public sealed class SeedingTheClassCatalogueSteps
     [Given("^the class corpus the application ships$")]
     public void GivenTheClassCorpusTheApplicationShips()
     {
-        this.corpusDirectory = FindSeedJsonDirectory();
+        this.corpusDirectory = SeedCorpusLocation.FindJsonDirectory();
         Directory.Exists(this.corpusDirectory).Should().BeTrue(
             $"{this.corpusDirectory} is what AcceptanceFixture pointed the seeder at; without it the host started with an empty catalogue and this scenario is measuring nothing");
     }
@@ -71,20 +71,5 @@ public sealed class SeedingTheClassCatalogueSteps
 
         this.catalogue.Should().ContainSingle(summary => summary.ContentHash == hash)
             .Which.Name.Should().Be(definition.Name);
-    }
-
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        // .git is a *file* (gitdir pointer) in a linked worktree — accept either
-        // shape or every worktree-hosted test run fails to find the seed corpus.
-        while (directory is not null && !(Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git"))))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory is null
-            ? throw new InvalidOperationException("Could not find the repository root from the test's base directory.")
-            : Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
     }
 }

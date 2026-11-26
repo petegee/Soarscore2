@@ -17,6 +17,7 @@ using AwesomeAssertions;
 using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
 using Soarscore.Application.Tapes;
+using Soarscore.SeedData;
 using Xunit;
 
 namespace Soarscore.Acceptance.Tests.Steps;
@@ -32,7 +33,7 @@ public sealed class ServingTheTapeCatalogueSteps
     public async Task GivenTheTapeCatalogueTheApplicationShips()
     {
         await AcceptanceFixture.EnsureInitializedAsync();
-        this.tapesDirectory = Path.Combine(FindSeedJsonDirectory(), "tapes");
+        this.tapesDirectory = Path.Combine(SeedCorpusLocation.FindJsonDirectory(), "tapes");
         Directory.Exists(this.tapesDirectory).Should().BeTrue(
             $"{this.tapesDirectory} is what the host loads at startup; without it this scenario is measuring nothing");
     }
@@ -104,20 +105,5 @@ public sealed class ServingTheTapeCatalogueSteps
             "spot check: the first F3J-side mark reads 100 at 0.2 m");
         scale.Marks[^1].Should().Be(new Domain.PublishedClassDefinition.ScaleMark(15m, 30m),
             "spot check: the last F3J-side mark reads 30 at 15 m");
-    }
-
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        // .git is a *file* (gitdir pointer) in a linked worktree — accept either
-        // shape or every worktree-hosted test run fails to find the seed corpus.
-        while (directory is not null && !(Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git"))))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory is null
-            ? throw new InvalidOperationException("Could not find the repository root from the test's base directory.")
-            : Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
     }
 }

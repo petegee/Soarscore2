@@ -10,6 +10,7 @@ using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Tests.Common.CompetitionClasses;
 using Soarscore.Domain.PublishedClassDefinition;
+using Soarscore.SeedData;
 using Xunit;
 
 namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
@@ -19,7 +20,7 @@ public class SeedCorpusIngestionTests
     [Fact]
     public async Task Every_seed_json_file_publishes_clean_through_the_real_ingestion_path()
     {
-        var jsonDirectory = FindSeedJsonDirectory();
+        var jsonDirectory = SeedCorpusLocation.FindJsonDirectory();
         var files = Directory.GetFiles(jsonDirectory, "*.json");
         files.Should().NotBeEmpty("the seed corpus JSON must have already been emitted by the seed tool");
 
@@ -37,23 +38,5 @@ public class SeedCorpusIngestionTests
             result.IsSuccess.Should().BeTrue($"{Path.GetFileName(file)} is part of the model's own test corpus and must publish clean: " +
                 string.Join("; ", result.Defects.Select(d => $"{d.Code} at {d.Path}")));
         }
-    }
-
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        // .git is a *file* (gitdir pointer) in a linked worktree — accept either
-        // shape or every worktree-hosted test run fails to find the seed corpus.
-        while (directory is not null && !(Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git"))))
-        {
-            directory = directory.Parent;
-        }
-
-        if (directory is null)
-        {
-            throw new InvalidOperationException("Could not find the repository root from the test's base directory.");
-        }
-
-        return Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
     }
 }

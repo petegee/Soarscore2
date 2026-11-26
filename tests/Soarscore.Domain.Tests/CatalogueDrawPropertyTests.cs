@@ -309,25 +309,7 @@ public class CatalogueDrawPropertyTests
 
     // ------------------------------------------- property 6: corpus-generic
 
-    private static readonly string SeedJsonDirectory = FindSeedJsonDirectory();
-
-    private static string FindSeedJsonDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        // .git is a *file* (gitdir pointer) in a linked worktree — accept either
-        // shape or every worktree-hosted test run fails to find the seed corpus.
-        while (directory is not null && !(Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git"))))
-        {
-            directory = directory.Parent;
-        }
-
-        if (directory is null)
-        {
-            throw new InvalidOperationException("Could not find the repository root from the test's base directory.");
-        }
-
-        return Path.Combine(directory.FullName, "tools", "Soarscore.SeedData", "json");
-    }
+    private static readonly string SeedJsonDirectory = SeedCorpusLocation.FindJsonDirectory();
 
     [Fact]
     public void Every_catalogue_choice_class_in_the_corpus_is_drawable_given_a_valid_selection()
