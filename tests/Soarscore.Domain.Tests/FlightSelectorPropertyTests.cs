@@ -97,7 +97,7 @@ public class FlightSelectorPropertyTests
 
             result.State.Should().Be(TaskResultState.Valid);
             var scores = result.Selection!.Flights.Select(f => f.Score).ToArray();
-            for (var i = 0; i < 3; i++)
+            foreach (var i in Enumerable.Range(0, 3))
             {
                 scores[i].Should().Be(Math.Min(t.times[i], t.targets[i]),
                     $"flight {i + 1} must score min(time {t.times[i]}, target {t.targets[i]}) — capture-order pairing");

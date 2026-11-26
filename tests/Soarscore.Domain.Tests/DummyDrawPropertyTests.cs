@@ -68,7 +68,7 @@ public class DummyDrawPropertyTests
             var taskRounds = Draw(field, input, dummies);
 
             taskRounds.Length.Should().Be(input.Sizes.Length);
-            for (var t = 0; t < taskRounds.Length; t++)
+            foreach (var t in Enumerable.Range(0, taskRounds.Length))
             {
                 var size = input.Sizes[t];
                 var groups = taskRounds[t];

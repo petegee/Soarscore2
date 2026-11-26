@@ -198,7 +198,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     {
         var competitionId = await CreateCompetitionAsync(fixture, F5JDefinition, "Entry Index Filters");
 
-        for (var i = 0; i < 12; i++)
+        foreach (var i in Enumerable.Range(0, 12))
         {
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-index-{i}@example.com");
         }
@@ -328,7 +328,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         }
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-payoff-{competitionName.Replace(' ', '-')}-{i}@example.com"));
         }
@@ -407,7 +407,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     {
         var competitionId = await CreateCompetitionAsync(fixture, F5JDefinition, "Entry Index Replay");
 
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             await RegisterCompetitorAsync(fixture, competitionId, $"pilot-replay-index-{i}@example.com");
         }

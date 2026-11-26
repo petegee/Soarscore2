@@ -105,7 +105,7 @@ public class DurationSeedCorpusTests
     private static ImmutableArray<InterpretedFlight> Interpret(ResolvedTask task, decimal[] times)
     {
         var flights = ImmutableArray.CreateBuilder<InterpretedFlight>(times.Length);
-        for (var i = 0; i < times.Length; i++)
+        foreach (var i in Enumerable.Range(0, times.Length))
         {
             var metrics = new Dictionary<string, MeasuredValue>();
             foreach (var metric in task.Metrics)

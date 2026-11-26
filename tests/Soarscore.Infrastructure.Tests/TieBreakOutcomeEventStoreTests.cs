@@ -88,7 +88,7 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
         var competitionId = await CreateCompetitionAsync(fixture, name);
 
         var competitors = new List<CompetitorId>();
-        for (var i = 0; i < 2; i++)
+        foreach (var i in Enumerable.Range(0, 2))
         {
             competitors.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-{emailSlug}-{i}@example.com"));
         }

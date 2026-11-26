@@ -49,7 +49,7 @@ public class FinaliseDecideTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);
             competition = competition.Apply(registered.Value);
@@ -66,7 +66,7 @@ public class FinaliseDecideTests
         drawn.IsSuccess.Should().BeTrue();
         competition = competition.Apply(drawn.Value);
 
-        for (var round = 1; round <= complete; round++)
+        foreach (var round in Enumerable.Range(1, complete - 1 + 1))
         {
             competition = competition.Apply(new TaskRoundCompleted(0, round, 1, At));
         }
@@ -213,7 +213,7 @@ public class FinaliseDecideTests
         var competition = Competition.Create(created);
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 2; i++)
+        foreach (var _ in Enumerable.Range(0, 2))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), At);
             competition = competition.Apply(registered.Value);

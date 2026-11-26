@@ -40,7 +40,7 @@ public class F3BSeedMinimumAndPenaltyTests
             "1.0.0", adoptedRules, Now);
 
         var competition = Competition.Create(created);
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -94,9 +94,9 @@ public class F3BSeedMinimumAndPenaltyTests
                 var competition = CompetitionAdopting(SeedF3B.Definition, field);
 
                 var expected = new List<string>();
-                for (var round = 1; round <= rounds; round++)
+                foreach (var round in Enumerable.Range(1, rounds - 1 + 1))
                 {
-                    for (var taskRound = 1; taskRound <= 3; taskRound++)
+                    foreach (var taskRound in Enumerable.Range(1, 3))
                     {
                         if (TaskMinimums[taskRound - 1] > field)
                         {

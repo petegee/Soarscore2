@@ -52,7 +52,7 @@ public sealed class DrawingACatalogueChoicePhaseSteps
             "/create-competition",
             new CreateCompetition($"Catalogue Draw {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var email = $"pilot-catalogue-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(

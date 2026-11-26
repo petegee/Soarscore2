@@ -45,20 +45,16 @@ public static class EventName
     {
         ArgumentNullException.ThrowIfNull(@event);
         return Cache.GetOrAdd(@event.GetType(), type =>
-        {
-            for (var baseType = type.BaseType; baseType is not null; baseType = baseType.BaseType)
-            {
-                var derived = baseType.GetCustomAttributes<JsonDerivedTypeAttribute>()
-                    .FirstOrDefault(a => a.DerivedType == type);
-                if (derived?.TypeDiscriminator is string alias)
-                {
-                    return alias;
-                }
-            }
-
-            throw new ArgumentException($"Event type {type.Name} carries no [JsonDerivedType] discriminator on any union base.", nameof(type));
-        });
+            BaseTypesOf(type)
+                .SelectMany(baseType => baseType.GetCustomAttributes<JsonDerivedTypeAttribute>())
+                .Where(attribute => attribute.DerivedType == type)
+                .Select(attribute => attribute.TypeDiscriminator as string)
+                .FirstOrDefault(discriminator => discriminator is not null)
+            ?? throw new ArgumentException($"Event type {type.Name} carries no [JsonDerivedType] discriminator on any union base.", nameof(type)));
     }
+
+    private static IEnumerable<Type> BaseTypesOf(Type type) =>
+        type.BaseType is { } baseType ? BaseTypesOf(baseType).Prepend(baseType) : [];
 }
 
 /// <summary>

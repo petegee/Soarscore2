@@ -260,7 +260,7 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
         stored.PlacingSum.Should().Be(expected.PlacingSum);
         stored.BestIndividualPlacing.Should().Be(expected.BestIndividualPlacing);
         stored.Contributors.Should().HaveCount(expected.Contributors.Length);
-        for (var i = 0; i < expected.Contributors.Length; i++)
+        foreach (var i in Enumerable.Range(0, expected.Contributors.Length))
         {
             stored.Contributors[i].CompetitorRef.Should().Be(expected.Contributors[i].CompetitorRef);
             stored.Contributors[i].Score.Should().Be(expected.Contributors[i].Score);

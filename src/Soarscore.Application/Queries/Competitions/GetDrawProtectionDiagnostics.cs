@@ -54,36 +54,20 @@ public sealed class GetDrawProtectionDiagnosticsHandler(IEventStore eventStore)
         var competition = loaded.Value.Competition;
         var protectedPairs = DeriveProtectedPairs(competition);
 
-        var violations = ImmutableArray.CreateBuilder<DrawProtectionViolationView>();
-
-        foreach (var phase in competition.Phases)
-        {
-            foreach (var round in phase.Rounds)
-            {
-                foreach (var taskRound in round.TaskRounds)
-                {
-                    foreach (var group in taskRound.Groups)
-                    {
-                        for (var i = 0; i < group.CompetitorRefs.Length; i++)
-                        {
-                            for (var j = i + 1; j < group.CompetitorRefs.Length; j++)
-                            {
-                                var pair = new ProtectedPair(group.CompetitorRefs[i], group.CompetitorRefs[j]);
-                                if (protectedPairs.Contains(pair))
-                                {
-                                    violations.Add(new DrawProtectionViolationView(
-                                        phase.Ordinal, round.Ordinal, taskRound.Ordinal, group.Ordinal,
-                                        pair.A, pair.B));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        var violations =
+            from phase in competition.Phases
+            from round in phase.Rounds
+            from taskRound in round.TaskRounds
+            from drawGroup in taskRound.Groups
+            from pair in drawGroup.CompetitorRefs.PairsOf()
+            let protectedPair = new ProtectedPair(pair.First, pair.Second)
+            where protectedPairs.Contains(protectedPair)
+            select new DrawProtectionViolationView(
+                phase.Ordinal, round.Ordinal, taskRound.Ordinal, drawGroup.Ordinal,
+                protectedPair.A, protectedPair.B);
 
         return Result<DrawProtectionDiagnosticsView>.Success(
-            new DrawProtectionDiagnosticsView(violations.ToImmutable()));
+            new DrawProtectionDiagnosticsView([.. violations]));
     }
 
     /// <summary>
@@ -103,20 +87,13 @@ public sealed class GetDrawProtectionDiagnosticsHandler(IEventStore eventStore)
             .Select(c => c.Id)
             .ToHashSet();
 
-        var pairs = new HashSet<ProtectedPair>();
-        foreach (var members in competition.ProtectionGroupMemberships
-            .GroupBy(m => m.GroupRef)
-            .Select(g => g.Select(m => m.CompetitorRef).Where(live.Contains).ToArray()))
-        {
-            for (var i = 0; i < members.Length; i++)
-            {
-                for (var j = i + 1; j < members.Length; j++)
-                {
-                    pairs.Add(new ProtectedPair(members[i], members[j]));
-                }
-            }
-        }
-
-        return [.. pairs];
+        return
+        [
+            .. competition.ProtectionGroupMemberships
+                .GroupBy(m => m.GroupRef)
+                .SelectMany(g => g.Select(m => m.CompetitorRef).Where(live.Contains).ToArray().PairsOf())
+                .Select(pair => new ProtectedPair(pair.First, pair.Second))
+                .Distinct(),
+        ];
     }
 }

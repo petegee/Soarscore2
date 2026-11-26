@@ -101,7 +101,7 @@ public class ScoreTeamStandingsHandlerTests
         competition = competition.Apply(defined.Value);
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>(flightTimes.Length);
-        for (var i = 0; i < flightTimes.Length; i++)
+        foreach (var i in Enumerable.Range(0, flightTimes.Length))
         {
             var competitorId = CompetitorId.New();
             var registered = competition.RegisterCompetitor(competitorId, PersonId.New(), Now);
@@ -138,7 +138,7 @@ public class ScoreTeamStandingsHandlerTests
         var group = competition.Phases[PhaseOrdinal].Rounds[0].TaskRounds[0].Groups.Single();
         var taskDefinition = competition.AdoptedRules.Definition.Phases[0].Tasks[0];
 
-        for (var i = 0; i < flightTimes.Length; i++)
+        foreach (var i in Enumerable.Range(0, flightTimes.Length))
         {
             // Indexed by the competitors array, not the drawn group order: the
             // whole-field group holds everyone, and this pairing is what fixes
@@ -293,7 +293,7 @@ public class ScoreTeamStandingsHandlerTests
             (competitors[0], 600m, 1), (competitors[1], 500m, 2), (competitors[2], 400m, 3));
 
         standing.Members.Should().HaveCount(4);
-        for (var i = 0; i < 3; i++)
+        foreach (var i in Enumerable.Range(0, 3))
         {
             var competitor = competitors[i];
             var member = standing.Members.Single(m => m.CompetitorRef == competitor);

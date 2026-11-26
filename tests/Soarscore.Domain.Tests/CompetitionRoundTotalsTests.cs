@@ -84,7 +84,7 @@ public class CompetitionRoundTotalsTests
         var competition = Competition.Create(created);
         var competitors = new List<CompetitorId>();
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             var id = CompetitorId.New();
             var registered = competition.RegisterCompetitor(id, PersonId.New(), Now);
@@ -153,7 +153,7 @@ public class CompetitionRoundTotalsTests
         var result = ScoringService.ScoreCompetition(competition, entries);
         result.IsSuccess.Should().BeTrue();
 
-        for (var index = 0; index < competitors.Count; index++)
+        foreach (var index in Enumerable.Range(0, competitors.Count))
         {
             var totals = result.Value.RoundTotals[competitors[index].ToString()]
                 .OrderBy(total => total.RoundOrdinal)
@@ -162,7 +162,7 @@ public class CompetitionRoundTotalsTests
             totals.Should().HaveCount(3);
 
             var running = 0m;
-            for (var round = 1; round <= totals.Count; round++)
+            foreach (var round in Enumerable.Range(1, totals.Count - 1 + 1))
             {
                 running += TimeValue(index, round);
                 totals[round - 1].RoundOrdinal.Should().Be(round);

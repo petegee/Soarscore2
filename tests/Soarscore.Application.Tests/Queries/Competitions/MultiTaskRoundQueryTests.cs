@@ -57,7 +57,7 @@ public class MultiTaskRoundQueryTests
         store.AppendAsync(id.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var field = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 12; i++)
+        foreach (var _ in Enumerable.Range(0, 12))
         {
             var competitorId = CompetitorId.New();
             field.Add(competitorId);

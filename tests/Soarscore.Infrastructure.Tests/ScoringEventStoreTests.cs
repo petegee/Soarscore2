@@ -156,7 +156,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         var competitionId = await CreateCompetitionAsync(fixture, "Group Score");
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-group-{i}@example.com"));
         }
@@ -226,7 +226,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         var competitionId = await CreateCompetitionAsync(fixture, "Reflight Group View");
 
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-reflight-{i}@example.com"));
         }
@@ -288,7 +288,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         // 12 competitors, MinPerGroup 6 -> 2 groups per round (PhaseDraw.BuildGroups:
         // groupCount = max(1, field.Length / minPerGroup) = 2).
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < 12; i++)
+        foreach (var i in Enumerable.Range(0, 12))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-leaderboard-{i}@example.com"));
         }
@@ -384,7 +384,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
             while (j < ranked.Count && ranked[j].Value == score)
                 j++;
 
-            for (var k = i; k < j; k++)
+            foreach (var k in Enumerable.Range(i, j - i))
                 placings[ranked[k].Key] = place;
 
             place += j - i;

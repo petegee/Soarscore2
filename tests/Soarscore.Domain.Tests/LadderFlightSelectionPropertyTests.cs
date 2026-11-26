@@ -47,7 +47,7 @@ public class LadderFlightSelectionPropertyTests
     {
         var target = start;
         var metrics = new decimal[plan.Length];
-        for (var i = 0; i < plan.Length; i++)
+        foreach (var i in Enumerable.Range(0, plan.Length))
         {
             var (choice, delta) = plan[i];
             var d = delta / 10m;
@@ -269,17 +269,17 @@ public class LadderFlightSelectionPropertyTests
         {
             var seq = Sequences(Score(c));
             var previous = 0;
-            for (var i = 0; i < seq.Count; i++)
+            foreach (var i in Enumerable.Range(0, seq.Count))
             {
                 c.Metrics[seq[i] - 1].Should().BeGreaterThanOrEqualTo(c.Rung(i), $"credited flight {seq[i]} reaches rung {i}");
-                for (var s = previous + 1; s < seq[i]; s++)
+                foreach (var s in Enumerable.Range(previous + 1, seq[i] - previous - 1))
                     c.Metrics[s - 1].Should().BeLessThan(c.Rung(i), $"flight {s} before credit {i} missed rung {i}");
                 previous = seq[i];
             }
 
             if (seq.Count < c.Count)
             {
-                for (var s = previous + 1; s <= c.Metrics.Length; s++)
+                foreach (var s in Enumerable.Range(previous + 1, c.Metrics.Length - previous))
                     c.Metrics[s - 1].Should().BeLessThan(c.Rung(seq.Count), $"trailing flight {s} missed rung {seq.Count}");
             }
         });
@@ -474,7 +474,7 @@ public class LadderFlightSelectionPropertyTests
 
             var completeRank = new Dictionary<int, int>();
             var rank = 0;
-            for (var i = 0; i < mixed.Count; i++)
+            foreach (var i in Enumerable.Range(0, mixed.Count))
             {
                 if (mixed[i] is not null)
                     completeRank[i + 1] = ++rank;
@@ -597,7 +597,7 @@ public class LadderFlightSelectionPropertyTests
             now));
 
         var competitors = new List<CompetitorId>();
-        for (var i = 0; i < 2; i++)
+        foreach (var _ in Enumerable.Range(0, 2))
         {
             var id = CompetitorId.New();
             competition = competition.Apply(competition.RegisterCompetitor(id, PersonId.New(), now).Value);
@@ -619,7 +619,7 @@ public class LadderFlightSelectionPropertyTests
                         EntryId.New(), 0, round.Ordinal, taskRound.Ordinal, group.Id, competitorRef, ReflightRole.Original, now);
                     var entry = Entry.Create(opened.Value);
                     var flights = competitorRef == competitors[0] ? zeroRoundFlights : otherFlights;
-                    for (var f = 0; f < flights.Length; f++)
+                    foreach (var f in Enumerable.Range(0, flights.Length))
                     {
                         entry = entry.Apply(new FlightOpened(f + 1, now));
                         entry = entry.Apply(entry.CaptureMeasurement(

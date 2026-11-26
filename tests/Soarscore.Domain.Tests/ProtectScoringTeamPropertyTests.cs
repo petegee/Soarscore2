@@ -163,12 +163,12 @@ public class ProtectScoringTeamPropertyTests
         var teamOf = new int[order.Length];
         Array.Fill(teamOf, -1);
 
-        for (var i = 0; i < pressedCount; i++)
+        foreach (var i in Enumerable.Range(0, pressedCount))
         {
             teamOf[order[i]] = pressed;
         }
 
-        for (var i = pressedCount; i < order.Length; i++)
+        foreach (var i in Enumerable.Range(pressedCount, order.Length - pressedCount))
         {
             teamOf[order[i]] = (i - pressedCount) % (teamCount - 1);
         }
@@ -273,14 +273,14 @@ public class ProtectScoringTeamPropertyTests
         var competitors = competitorArray.ToArray();
 
         var teamRefs = new ScoringTeamId[scenario.TeamNames.Length];
-        for (var team = 0; team < teamRefs.Length; team++)
+        foreach (var team in Enumerable.Range(0, teamRefs.Length))
         {
             teamRefs[team] = ScoringTeamId.New();
             competition = competition.Apply(
                 competition.DefineScoringTeam(teamRefs[team], scenario.TeamNames[team], At).Value);
         }
 
-        for (var i = 0; i < competitors.Length; i++)
+        foreach (var i in Enumerable.Range(0, competitors.Length))
         {
             if (scenario.TeamOf[i] < 0)
             {
@@ -569,7 +569,7 @@ public class ProtectScoringTeamPropertyTests
                 // The base was taken (case-insensitively) and every smaller
                 // numbered sibling was taken too: n is the smallest free one.
                 taken.Should().Contain(x => x.Equals(baseName, StringComparison.OrdinalIgnoreCase));
-                for (var m = 2; m < n; m++)
+                foreach (var m in Enumerable.Range(2, n - 2))
                 {
                     var sibling = $"{baseName} {m}";
                     taken.Should().Contain(x => x.Equals(sibling, StringComparison.OrdinalIgnoreCase));
@@ -737,7 +737,7 @@ public class ProtectScoringTeamPropertyTests
             }
 
             // No other team's linked group gained, lost or changed anything.
-            for (var team = 0; team < teamRefs.Length; team++)
+            foreach (var team in Enumerable.Range(0, teamRefs.Length))
             {
                 if (team == scenario.Pressed)
                 {

@@ -906,7 +906,7 @@ public class TapeLandingScaleProofTests
          {
              var metrics = BaseMetrics(t.d);
              metrics["overflySeconds"] = MeasuredValue.Of(t.overfly);
-             for (var i = 0; i < FlightFlagNames.Length; i++)
+             foreach (var i in Enumerable.Range(0, FlightFlagNames.Length))
                  metrics[FlightFlagNames[i]] = MeasuredValue.Of((t.flags & (1 << i)) != 0);
 
              foreach (var table in tables)
@@ -1023,7 +1023,7 @@ public class TapeLandingScaleProofTests
     {
         var rows = LandingTables().First(t => t.FileName == "50-f3j").Lookup.Rows;
         var bounded = rows.Where(r => r.UpTo is not null).ToArray();
-        for (var i = 0; i < bounded.Length; i++)
+        foreach (var i in Enumerable.Range(0, bounded.Length))
         {
             var b = bounded[i].UpTo!.Value;
             DirectAward(rows, b).Should().Be(bounded[i].Points, $"exact boundary {b}");

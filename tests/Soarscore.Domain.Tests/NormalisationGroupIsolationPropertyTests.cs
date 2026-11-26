@@ -152,7 +152,7 @@ public class NormalisationGroupIsolationPropertyTests
 
         var field = ImmutableArray.CreateBuilder<CompetitorId>(fieldSize);
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             var competitorRef = CompetitorId.New();
             var registered = competition.RegisterCompetitor(competitorRef, PersonId.New(), Now);

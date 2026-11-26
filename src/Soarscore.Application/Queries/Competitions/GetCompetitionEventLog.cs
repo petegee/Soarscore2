@@ -145,21 +145,15 @@ public sealed class GetCompetitionEventLogHandler(
         bool includePayload,
         EventLogNames names)
     {
-        var builder = ImmutableArray.CreateBuilder<EventLogEventView>(events.Count);
-        for (var i = 0; i < events.Count; i++)
-        {
-            var recorded = events[i];
-            var @event = recorded.Event;
-            builder.Add(new EventLogEventView(
-                i + 1,
-                EventName.Of(@event),
-                EventLogSummariser.Summarise(@event, names),
-                includePayload ? Payload(@event) : null,
-                recorded.Actor,
-                recorded.RecordedAt));
-        }
+        var views = events.Select((recorded, i) => new EventLogEventView(
+            i + 1,
+            EventName.Of(recorded.Event),
+            EventLogSummariser.Summarise(recorded.Event, names),
+            includePayload ? Payload(recorded.Event) : null,
+            recorded.Actor,
+            recorded.RecordedAt));
 
-        return new EventLogStreamView(streamId, kind, label, builder.MoveToImmutable());
+        return new EventLogStreamView(streamId, kind, label, [.. views]);
     }
 
     private static JsonElement Payload(IDomainEvent @event)

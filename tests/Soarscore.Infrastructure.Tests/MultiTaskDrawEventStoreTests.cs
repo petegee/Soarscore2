@@ -74,7 +74,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
     private static async Task<List<CompetitorId>> RegisterFieldAsync(IStoreFixture fixture, CompetitionId competitionId, string tag, int count)
     {
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-{tag}-{i}@example.com"));
         }
@@ -112,7 +112,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
             taskRounds.Select(t => t.Ordinal).Should().Equal(1, 2, 3);
             taskRounds.Select(t => t.TaskRef).Should().Equal(Tasks.Select(t => t.TaskRef));
 
-            for (var t = 0; t < Tasks.Length; t++)
+            foreach (var t in Enumerable.Range(0, Tasks.Length))
             {
                 var (taskRef, minPerGroup) = Tasks[t];
                 var expectedGroupCount = Math.Max(1, FieldSize / minPerGroup);
@@ -253,7 +253,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
             {
                 foreach (var group in taskRound.Groups)
                 {
-                    for (var i = 0; i < group.CompetitorRefs.Length; i++)
+                    foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
                     {
                         var opened = await openEntryHandler.HandleAsync(
                             new OpenEntry(competitionId, 0, round.Ordinal, taskRound.Ordinal, group.Id, group.CompetitorRefs[i]),
@@ -327,10 +327,10 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         // minimum. Rotating the field per task-round and per round keeps the
         // memberships varied, not identical across task-rounds.
         var rounds = new List<PrescribedRound>();
-        for (var r = 0; r < RoundCount; r++)
+        foreach (var r in Enumerable.Range(0, RoundCount))
         {
             var taskRounds = new List<PrescribedTaskRound>();
-            for (var t = 0; t < Tasks.Length; t++)
+            foreach (var t in Enumerable.Range(0, Tasks.Length))
             {
                 var (_, minPerGroup) = Tasks[t];
                 var groupCount = Math.Max(1, FieldSize / minPerGroup);

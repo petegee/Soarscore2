@@ -42,7 +42,7 @@ public class OpenEntryDecideTests
         var competition = Competition.Create(created);
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), at);
             competition = competition.Apply(registered.Value);
@@ -93,7 +93,7 @@ public class OpenEntryDecideTests
 
         var roundGroupRefs = ImmutableArray.CreateBuilder<GroupId>();
         var rounds = ImmutableArray.CreateBuilder<Round>();
-        for (var ordinal = 1; ordinal <= roundCount; ordinal++)
+        foreach (var ordinal in Enumerable.Range(1, roundCount - 1 + 1))
         {
             var groupRef = GroupId.New();
             var group = new Group { Id = groupRef, Ordinal = 1, CompetitorRefs = [competitors[0]] };

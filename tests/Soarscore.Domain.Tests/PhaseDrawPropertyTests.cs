@@ -105,17 +105,14 @@ public class PhaseDrawPropertyTests
         {
             foreach (var group in groups)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var count = pairCount.GetValueOrDefault(key) + 1;
+                    pairCount[key] = count;
+                    if (count > max)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var count = pairCount.GetValueOrDefault(key) + 1;
-                        pairCount[key] = count;
-                        if (count > max)
-                        {
-                            max = count;
-                        }
+                        max = count;
                     }
                 }
             }
@@ -168,18 +165,15 @@ public class PhaseDrawPropertyTests
 
             foreach (var group in partition)
             {
-                for (var i = 0; i < group.Length; i++)
+                foreach (var (first, second) in group.PairsOf())
                 {
-                    for (var j = i + 1; j < group.Length; j++)
+                    var key = PairKey(first, second);
+                    var oldValue = pairCount.GetValueOrDefault(key);
+                    deltas.Add((key, oldValue));
+                    pairCount[key] = oldValue + 1;
+                    if (oldValue + 1 > roundMax)
                     {
-                        var key = PairKey(group[i], group[j]);
-                        var oldValue = pairCount.GetValueOrDefault(key);
-                        deltas.Add((key, oldValue));
-                        pairCount[key] = oldValue + 1;
-                        if (oldValue + 1 > roundMax)
-                        {
-                            roundMax = oldValue + 1;
-                        }
+                        roundMax = oldValue + 1;
                     }
                 }
             }
@@ -215,7 +209,7 @@ public class PhaseDrawPropertyTests
         var remainder = fieldSize % groupCount;
 
         var builder = ImmutableArray.CreateBuilder<int>(groupCount);
-        for (var g = 0; g < groupCount; g++)
+        foreach (var g in Enumerable.Range(0, groupCount))
         {
             builder.Add(g < remainder ? baseSize + 1 : baseSize);
         }
@@ -313,7 +307,7 @@ public class PhaseDrawPropertyTests
             var taskRounds = PhaseDraw.BuildGroups(field, [.. t.MinPerTaskRound], []);
 
             taskRounds.Length.Should().Be(t.MinPerTaskRound.Length);
-            for (var k = 0; k < taskRounds.Length; k++)
+            foreach (var k in Enumerable.Range(0, taskRounds.Length))
             {
                 var groupCount = Math.Max(1, t.Field / t.MinPerTaskRound[k]);
                 taskRounds[k].Length.Should().Be(groupCount);

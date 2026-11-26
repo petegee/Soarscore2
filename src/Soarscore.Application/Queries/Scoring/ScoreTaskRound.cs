@@ -352,23 +352,23 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
         if (selection is null)
             return [];
 
-        var builder = ImmutableArray.CreateBuilder<FlightScoreView>(selection.Flights.Length);
-        for (var i = 0; i < selection.Flights.Length; i++)
-        {
-            var flight = selection.Flights[i];
-            // A non-empty carrier holds exactly one entry per selected flight,
-            // so index directly and fail loudly on a divergence; only the
-            // whole-array-absent case (a task with no ScoreNormalised terms) is
-            // legitimately empty while flights exist.
-            var normalised = rowNormalisedTerms.IsDefaultOrEmpty
-                ? ImmutableArray<TermContribution>.Empty
-                : rowNormalisedTerms[i];
-            builder.Add(new FlightScoreView(
-                ReadSequence(flight, i),
-                ProjectTerms(flight, scoreTerms),
-                ProjectNormalisedTerms(normalised, normalisedTerms)));
-        }
-        return builder.ToImmutable();
+        return
+        [
+            .. selection.Flights.Select((flight, i) =>
+            {
+                // A non-empty carrier holds exactly one entry per selected flight,
+                // so index directly and fail loudly on a divergence; only the
+                // whole-array-absent case (a task with no ScoreNormalised terms) is
+                // legitimately empty while flights exist.
+                var normalised = rowNormalisedTerms.IsDefaultOrEmpty
+                    ? ImmutableArray<TermContribution>.Empty
+                    : rowNormalisedTerms[i];
+                return new FlightScoreView(
+                    ReadSequence(flight, i),
+                    ProjectTerms(flight, scoreTerms),
+                    ProjectNormalisedTerms(normalised, normalisedTerms));
+            }),
+        ];
     }
 
     private static ImmutableArray<ScoreTermView> ProjectTerms(
@@ -405,17 +405,16 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
         if (contributions.IsDefaultOrEmpty)
             return [];
 
-        var builder = ImmutableArray.CreateBuilder<ScoreTermView>(contributions.Length);
-        for (var termIndex = 0; termIndex < contributions.Length; termIndex++)
-        {
-            var metricRef = termIndex < normalisedTerms.Length
-                ? ScoreTermRefs.GetTermMetricRef(normalisedTerms[termIndex])
-                : null;
-            var contribution = contributions[termIndex];
-            builder.Add(new ScoreTermView(
-                termIndex, metricRef, contribution.MetricConsumed, contribution.Points));
-        }
-        return builder.ToImmutable();
+        return
+        [
+            .. contributions.Index().Select(contribution => new ScoreTermView(
+                contribution.Index,
+                contribution.Index < normalisedTerms.Length
+                    ? ScoreTermRefs.GetTermMetricRef(normalisedTerms[contribution.Index])
+                    : null,
+                contribution.Item.MetricConsumed,
+                contribution.Item.Points)),
+        ];
     }
 
     /// <summary>

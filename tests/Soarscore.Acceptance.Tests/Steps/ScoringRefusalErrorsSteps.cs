@@ -55,7 +55,7 @@ public sealed class ScoringRefusalErrorsSteps
             "/create-competition",
             new CreateCompetition($"Refusal Acceptance {slug}", "Taupo", new DateOnly(2026, 8, 24), new DateOnly(2026, 8, 25), contentHash));
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var i in Enumerable.Range(0, competitorCount))
         {
             var email = $"pilot-refusal-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(

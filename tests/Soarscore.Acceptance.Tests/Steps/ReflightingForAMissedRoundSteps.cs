@@ -355,7 +355,7 @@ public sealed class ReflightingForAMissedRoundSteps
             "/create-competition",
             new CreateCompetition($"{label} Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var i in Enumerable.Range(0, competitorCount))
         {
             var email = $"pilot-makeup-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -390,7 +390,7 @@ public sealed class ReflightingForAMissedRoundSteps
         var groups = await ResolveGroupsAsync(1);
         foreach (var group in groups)
         {
-            for (var i = 0; i < group.CompetitorRefs.Length; i++)
+            foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
             {
                 this.flightTimeByCompetitor[group.CompetitorRefs[i]] = firstTime + step * i;
             }

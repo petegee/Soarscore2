@@ -79,7 +79,7 @@ public sealed class ClosingACompetitionSteps
             "/create-competition",
             new CreateCompetition($"Closing Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var i in Enumerable.Range(0, competitorCount))
         {
             var email = $"pilot-closing-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -99,7 +99,7 @@ public sealed class ClosingACompetitionSteps
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         group.CompetitorRefs.Should().HaveCount(competitorCount);
 
-        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             this.flightTimeByCompetitor[group.CompetitorRefs[i]] = 250m + i * 50m; // 250 .. 500, winner 500
         }
@@ -132,7 +132,7 @@ public sealed class ClosingACompetitionSteps
     [Given(@"^every competitor has flown all (\d+) rounds$")]
     public async Task GivenEveryCompetitorHasFlownAllRounds(int rounds)
     {
-        for (var roundOrdinal = 1; roundOrdinal <= rounds; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, rounds - 1 + 1))
         {
             await FlyRoundAsync(roundOrdinal);
         }
@@ -156,7 +156,7 @@ public sealed class ClosingACompetitionSteps
     [Given(@"^the contest director closes all (\d+) rounds$")]
     public async Task GivenTheContestDirectorClosesAllRounds(int rounds)
     {
-        for (var roundOrdinal = 1; roundOrdinal <= rounds; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, rounds - 1 + 1))
         {
             await CloseRound(roundOrdinal);
         }

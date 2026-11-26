@@ -128,7 +128,7 @@ public sealed class ResolvingATieBreakSteps
     [Given("^rounds 1 to 3 are flown with the first two tied on top$")]
     public async Task GivenRounds1To3AreFlownWithTheFirstTwoTiedOnTop()
     {
-        for (var roundOrdinal = 1; roundOrdinal <= 3; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, 3))
         {
             await FlyF5LRoundAsync(roundOrdinal);
         }
@@ -143,7 +143,7 @@ public sealed class ResolvingATieBreakSteps
         // flown identically: the pair ties on Score AND on the dropped cell,
         // so BestDroppedScore cannot separate them and the ladder halts on
         // the TieBreakFlyoff rung.
-        for (var roundOrdinal = 1; roundOrdinal <= F3KTieBreakTasks.Length; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, F3KTieBreakTasks.Length - 1 + 1))
         {
             await FlyF3KRoundAsync(roundOrdinal);
         }
@@ -228,7 +228,7 @@ public sealed class ResolvingATieBreakSteps
         // F5L Validity.MinRounds is 4: finalisation counts rounds flown to a
         // result, i.e. closed task-rounds (the ClosingACompetition precedent).
         // Closing gates nothing about the tie — the pending pair stays pending.
-        for (var roundOrdinal = 1; roundOrdinal <= 4; roundOrdinal++)
+        foreach (var roundOrdinal in Enumerable.Range(1, 4))
         {
             await ApiClient.PostCommandAsync<CompetitionId>(
                 Client, "/complete-task-round", new CompleteTaskRound(this.competitionId, 0, roundOrdinal, 1));
@@ -404,7 +404,7 @@ public sealed class ResolvingATieBreakSteps
             "/create-competition",
             new CreateCompetition(competitionName, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var i in Enumerable.Range(0, competitorCount))
         {
             var email = $"pilot-{emailPrefix}-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(

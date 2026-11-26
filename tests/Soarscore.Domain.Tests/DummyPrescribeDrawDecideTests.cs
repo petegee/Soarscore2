@@ -19,7 +19,7 @@ public class DummyPrescribeDrawDecideTests
             CompetitionId.New(), "Prescribe Dummy Comp", "Nowhere", new DateOnly(2026, 10, 9), new DateOnly(2026, 10, 10), "1.0.0",
             new AdoptedRules { Definition = definition, SourceClassId = "content-hash-abc123", SourceVersion = definition.Version, AdoptedAt = Now },
             Now));
-        for (var i = 0; i < 7; i++)
+        foreach (var _ in Enumerable.Range(0, 7))
         {
             competition = competition.Apply(competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);
         }

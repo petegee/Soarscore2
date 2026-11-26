@@ -267,28 +267,9 @@ public static partial class RankingEngine
         if (outcomes.IsDefaultOrEmpty)
             return null;
 
-        for (var m = outcomes.Length - 1; m >= 0; m--)
-        {
-            var candidate = outcomes[m];
-            if (candidate.Directive.GetType() != halt.GetType())
-                continue;
-            if (candidate.PlacesByCompetitor.Count != to - from)
-                continue;
-
-            var covers = true;
-            for (var k = from; k < to; k++)
-            {
-                if (!candidate.PlacesByCompetitor.ContainsKey(ranked[k].CompetitorRef))
-                {
-                    covers = false;
-                    break;
-                }
-            }
-
-            if (covers)
-                return candidate;
-        }
-
-        return null;
+        return outcomes.Reverse().FirstOrDefault(candidate =>
+            candidate.Directive.GetType() == halt.GetType()
+            && candidate.PlacesByCompetitor.Count == to - from
+            && ranked.GetRange(from, to - from).TrueForAll(r => candidate.PlacesByCompetitor.ContainsKey(r.CompetitorRef)));
     }
 }

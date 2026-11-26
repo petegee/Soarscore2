@@ -83,7 +83,7 @@ public abstract class CatalogueDrawEventStoreTests<TFixture>(TFixture fixture) :
     private static async Task<List<CompetitorId>> RegisterFieldAsync(IStoreFixture fixture, CompetitionId competitionId, string tag, int count)
     {
         var competitorIds = new List<CompetitorId>();
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-{tag}-{i}@example.com"));
         }

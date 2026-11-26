@@ -216,7 +216,7 @@ public class UndroppableMarkingScoringTests
         var field = NewField(MakeClass(s.Dimension, s.DropCount, s.TieBreak, withList), s.Rounds);
         var entries = new List<Entry>();
         var competitionPenalties = new List<Penalty>();
-        for (var round = 1; round <= s.Rounds; round++)
+        foreach (var round in Enumerable.Range(1, s.Rounds - 1 + 1))
         {
             var (kind, raw) = s.Cells[round - 1];
             entries.Add(NewEntry(field, round, field.Subject, ReflightRole.Original, raw, PenaltiesFor(kind)));
@@ -356,7 +356,7 @@ public class UndroppableMarkingScoringTests
     private static List<Entry> Rounds2To5(Field field)
     {
         var entries = new List<Entry>();
-        for (var round = 2; round <= 5; round++)
+        foreach (var round in Enumerable.Range(2, 4))
         {
             entries.Add(NewEntry(field, round, field.Subject, ReflightRole.Original, 500m));
             entries.Add(NewEntry(field, round, field.Other, ReflightRole.Original, 100m));
@@ -374,7 +374,7 @@ public class UndroppableMarkingScoringTests
         var field = NewField(
             MakeClass(DropDimension.ByRound, 1, DropTieBreak.Latest, withList, roundsGate: 5), 5);
         var entries = new List<Entry>();
-        for (var round = 1; round <= 5; round++)
+        foreach (var round in Enumerable.Range(1, 5))
         {
             var penalties = round == Scenario.RestartRound ? new[] { EntryScope(Listed) } : [];
             entries.Add(NewEntry(field, round, field.Subject, ReflightRole.Original, Scenario.Raws[round - 1], penalties));

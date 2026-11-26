@@ -44,7 +44,7 @@ public class DrawPhaseHandlerTests
     private static void SeedRegisteredCompetitors(FakeEventStore store, CompetitionId competitionId, int count, long startingVersion)
     {
         var version = startingVersion;
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var competitor = new Competitor
             {

@@ -223,7 +223,7 @@ public class EntryModelBasedFoldTests
             return false;
         }
 
-        for (var i = 0; i < flights.Length; i++)
+        foreach (var i in Enumerable.Range(0, flights.Length))
         {
             var flight = flights[i];
             var flightModel = model.Flights[i];
@@ -232,7 +232,7 @@ public class EntryModelBasedFoldTests
                 return false;
             }
 
-            for (var j = 0; j < flight.Measurements.Length; j++)
+            foreach (var j in Enumerable.Range(0, flight.Measurements.Length))
             {
                 if (flight.Measurements[j].Metric != flightModel.Measurements[j].Metric
                     || flight.Measurements[j].Amendments.Length != flightModel.Measurements[j].AmendmentCount)

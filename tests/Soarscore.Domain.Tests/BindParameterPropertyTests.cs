@@ -35,7 +35,7 @@ public class BindParameterPropertyTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -374,7 +374,7 @@ public class BindParameterPropertyTests
 
             var lastScopedIndex = -1;
             var lastUnscopedIndex = -1;
-            for (var i = 0; i < entries.Length; i++)
+            foreach (var i in Enumerable.Range(0, entries.Length))
             {
                 if (entries[i].kind == 1)
                     lastScopedIndex = i;

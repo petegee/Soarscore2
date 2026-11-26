@@ -53,7 +53,7 @@ public class FinaliseValidityPropertyTests
         {
             var competition = BuildDrawnCompetition(t.rounds, [.. t.taskRefs], t.minRounds, t.minTasks);
 
-            for (var i = 0; i < t.rounds; i++)
+            foreach (var i in Enumerable.Range(0, t.rounds))
             {
                 var roundOrdinal = i + 1;
                 competition = t.outcomes[i] switch
@@ -186,7 +186,7 @@ public class FinaliseValidityPropertyTests
 
         // Two competitors, one whole-field group per round: the task declares
         // no GroupConstraint, so DrawPhase needs no parameter binding.
-        for (var i = 0; i < 2; i++)
+        foreach (var _ in Enumerable.Range(0, 2))
         {
             competition = competition.Apply(competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);
         }

@@ -72,7 +72,7 @@ internal static class SeedTapeMeasure
         get
         {
             var scale = TapeMarks.UpTo(0.01m, 0.01m);
-            for (var cm = 2; cm <= 1500; cm++)
+            foreach (var cm in Enumerable.Range(2, 1499))
             {
                 var metres = cm / 100m;
                 scale.ThenUpTo(metres, metres);

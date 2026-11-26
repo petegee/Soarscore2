@@ -161,9 +161,8 @@ public static class ClassDefinitionValidation
 
         CheckNumberRef(definition.Reflight.MinNewGroupSize, "$.reflight.minNewGroupSize", declared, defects);
 
-        for (var p = 0; p < definition.Phases.Length; p++)
+        foreach (var (p, phase) in definition.Phases.Index())
         {
-            var phase = definition.Phases[p];
             var phasePath = string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}]");
 
             // ValidityRule.MinTasks is a plain int? — not one of the thirteen
@@ -179,9 +178,8 @@ public static class ClassDefinitionValidation
                 CheckFlagRef(promotion.CarryPenalties, $"{phasePath}.promotion.carryPenalties", declared, defects);
             }
 
-            for (var t = 0; t < phase.Tasks.Length; t++)
+            foreach (var (t, task) in phase.Tasks.Index())
             {
-                var task = phase.Tasks[t];
                 var taskPath = string.Create(CultureInfo.InvariantCulture, $"{phasePath}.tasks[{t}]");
 
                 CheckNumberRef(task.Timing.WorkingTime, $"{taskPath}.timing.workingTime", declared, defects);
@@ -210,10 +208,10 @@ public static class ClassDefinitionValidation
                             break;
                         case PiecewiseTerm piecewise:
                             CheckNumberRef(piecewise.Origin, $"{termPath}.origin", declared, defects);
-                            for (var b = 0; b < piecewise.Bands.Length; b++)
+                            foreach (var (b, band) in piecewise.Bands.Index())
                             {
-                                CheckNumberRef(piecewise.Bands[b].From, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].from"), declared, defects);
-                                CheckNumberRef(piecewise.Bands[b].To, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].to"), declared, defects);
+                                CheckNumberRef(band.From, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].from"), declared, defects);
+                                CheckNumberRef(band.To, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].to"), declared, defects);
                             }
 
                             break;
@@ -251,10 +249,10 @@ public static class ClassDefinitionValidation
 
                     case PiecewiseTerm piecewise when metricsByName.TryGetValue(piecewise.MetricRef, out var metric) && metric.Unit is not null:
                         CheckUnit(piecewise.Origin, metric.Unit, $"{termPath}.origin", declared, defects);
-                        for (var b = 0; b < piecewise.Bands.Length; b++)
+                        foreach (var (b, band) in piecewise.Bands.Index())
                         {
-                            CheckUnit(piecewise.Bands[b].From, metric.Unit, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].from"), declared, defects);
-                            CheckUnit(piecewise.Bands[b].To, metric.Unit, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].to"), declared, defects);
+                            CheckUnit(band.From, metric.Unit, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].from"), declared, defects);
+                            CheckUnit(band.To, metric.Unit, string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{b}].to"), declared, defects);
                         }
 
                         break;
@@ -281,10 +279,10 @@ public static class ClassDefinitionValidation
                 }
 
                 var bands = piecewise.Bands;
-                for (var i = 1; i < bands.Length; i++)
+                foreach (var (i, band) in bands.Index().Skip(1))
                 {
                     if (bands[i - 1].To is NumberOrParam.Ref prevTo
-                        && bands[i].From is NumberOrParam.Ref currFrom
+                        && band.From is NumberOrParam.Ref currFrom
                         && !string.Equals(prevTo.ParameterName, currFrom.ParameterName, StringComparison.Ordinal))
                     {
                         defects.Add(new Defect("class-definition.check-8.piecewise-bands-do-not-meet", string.Create(CultureInfo.InvariantCulture, $"{termPath}.bands[{i}].from"),
@@ -308,15 +306,15 @@ public static class ClassDefinitionValidation
                 }
 
                 var rows = lookup.Rows;
-                for (var i = 0; i < rows.Length; i++)
+                foreach (var (i, row) in rows.Index())
                 {
-                    if (rows[i].UpTo is null && i != rows.Length - 1)
+                    if (row.UpTo is null && i != rows.Length - 1)
                     {
                         defects.Add(new Defect("class-definition.check-9.unbounded-row-not-last", string.Create(CultureInfo.InvariantCulture, $"{termPath}.rows[{i}]"),
                             "An unbounded lookup row (upTo omitted) must be the last row."));
                     }
 
-                    if (i > 0 && rows[i - 1].UpTo is { } prevUpTo && rows[i].UpTo is { } thisUpTo && thisUpTo <= prevUpTo)
+                    if (i > 0 && rows[i - 1].UpTo is { } prevUpTo && row.UpTo is { } thisUpTo && thisUpTo <= prevUpTo)
                     {
                         defects.Add(new Defect("class-definition.check-9.rows-not-ascending", string.Create(CultureInfo.InvariantCulture, $"{termPath}.rows[{i}]"),
                             "Lookup rows must ascend strictly."));
@@ -329,13 +327,12 @@ public static class ClassDefinitionValidation
     /// <summary>Check 10 — a phase's ordered DropPolicy list has strictly descending gates (diagram §2).</summary>
     private static void CheckDropPolicyGatesDescending(ClassDefinition definition, List<Defect> defects)
     {
-        for (var p = 0; p < definition.Phases.Length; p++)
+        foreach (var (p, phase) in definition.Phases.Index())
         {
-            var drops = definition.Phases[p].Drops;
-            for (var i = 1; i < drops.Length; i++)
+            var drops = phase.Drops;
+            foreach (var (i, curr) in drops.Index().Skip(1))
             {
                 var prev = drops[i - 1];
-                var curr = drops[i];
                 var path = string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].drops[{i}]");
 
                 if (prev.ApplyWhenRoundsCompletedAtLeast is { } prevRounds
@@ -440,19 +437,18 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckExclusionGroupsAreDeductOnly(ClassDefinition definition, List<Defect> defects)
     {
-        for (var i = 0; i < definition.Penalties.Length; i++)
+        foreach (var (i, penalty) in definition.Penalties.Index())
         {
-            var penalty = definition.Penalties[i];
             if (penalty.Effects.All(e => e.Effect == PenaltyEffect.DeductPoints))
             {
                 continue;
             }
 
-            for (var g = 0; g < penalty.ExclusionGroups.Length; g++)
+            foreach (var (g, exclusionGroup) in penalty.ExclusionGroups.Index())
             {
                 defects.Add(new Defect("class-definition.check-16.exclusion-group-non-deduct-effect",
                     string.Create(CultureInfo.InvariantCulture, $"$.penalties[{i}].exclusionGroups[{g}]"),
-                    $"Exclusion group '{penalty.ExclusionGroups[g]}' includes penalty '{penalty.InfractionType}', which has a non-DeductPoints effect."));
+                    $"Exclusion group '{exclusionGroup}' includes penalty '{penalty.InfractionType}', which has a non-DeductPoints effect."));
             }
         }
     }
@@ -466,13 +462,13 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckPermittedScopesNotEmpty(ClassDefinition definition, List<Defect> defects)
     {
-        for (var i = 0; i < definition.Penalties.Length; i++)
+        foreach (var (i, penalty) in definition.Penalties.Index())
         {
-            if (definition.Penalties[i].PermittedScopes is { Length: 0 })
+            if (penalty.PermittedScopes is { Length: 0 })
             {
                 defects.Add(new Defect("class-definition.check-20.permitted-scopes-empty",
                     string.Create(CultureInfo.InvariantCulture, $"$.penalties[{i}].permittedScopes"),
-                    $"Penalty '{definition.Penalties[i].InfractionType}' permits no scope, so it could never be recorded."));
+                    $"Penalty '{penalty.InfractionType}' permits no scope, so it could never be recorded."));
             }
         }
     }
@@ -487,13 +483,13 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckMaxDeductionPositive(ClassDefinition definition, List<Defect> defects)
     {
-        for (var i = 0; i < definition.Penalties.Length; i++)
+        foreach (var (i, penalty) in definition.Penalties.Index())
         {
-            if (definition.Penalties[i].MaxDeduction is { } maxDeduction && maxDeduction <= 0)
+            if (penalty.MaxDeduction is { } maxDeduction && maxDeduction <= 0)
             {
                 defects.Add(new Defect("class-definition.check-26.max-deduction-not-positive",
                     string.Create(CultureInfo.InvariantCulture, $"$.penalties[{i}].maxDeduction"),
-                    string.Create(CultureInfo.InvariantCulture, $"Penalty '{definition.Penalties[i].InfractionType}' caps its deduction at {maxDeduction}, which is not positive — the cap would suppress every deduction of the definition.")));
+                    string.Create(CultureInfo.InvariantCulture, $"Penalty '{penalty.InfractionType}' caps its deduction at {maxDeduction}, which is not positive — the cap would suppress every deduction of the definition.")));
             }
         }
     }
@@ -512,13 +508,11 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckQualifyingPositionSourceIsEarlierPhase(ClassDefinition definition, List<Defect> defects)
     {
-        for (var p = 0; p < definition.Phases.Length; p++)
+        foreach (var (p, phase) in definition.Phases.Index())
         {
-            var phase = definition.Phases[p];
-            var tieBreaks = phase.TieBreaks;
-            for (var i = 0; i < tieBreaks.Length; i++)
+            foreach (var (i, tieBreak) in phase.TieBreaks.Index())
             {
-                if (tieBreaks[i] is QualifyingPosition { SourcePhaseOrdinal: var source }
+                if (tieBreak is QualifyingPosition { SourcePhaseOrdinal: var source }
                     && (!definition.Phases.Any(ph => ph.Ordinal == source) || source >= phase.Ordinal))
                 {
                     defects.Add(new Defect("class-definition.check-17.qualifying-position-source-not-earlier",
@@ -537,9 +531,9 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckUndefinedRequiresRulingStandsAlone(ClassDefinition definition, List<Defect> defects)
     {
-        for (var p = 0; p < definition.Phases.Length; p++)
+        foreach (var (p, phase) in definition.Phases.Index())
         {
-            var tieBreaks = definition.Phases[p].TieBreaks;
+            var tieBreaks = phase.TieBreaks;
             if (tieBreaks.Length > 1 && tieBreaks.Any(t => t is UndefinedRequiresRuling))
             {
                 defects.Add(new Defect("class-definition.check-18.undefined-requires-ruling-mixed-with-stated",
@@ -557,9 +551,9 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckEqualPlacesStandsAlone(ClassDefinition definition, List<Defect> defects)
     {
-        for (var p = 0; p < definition.Phases.Length; p++)
+        foreach (var (p, phase) in definition.Phases.Index())
         {
-            var tieBreaks = definition.Phases[p].TieBreaks;
+            var tieBreaks = phase.TieBreaks;
             if (tieBreaks.Length > 1 && tieBreaks.Any(t => t is EqualPlaces))
             {
                 defects.Add(new Defect("class-definition.check-21.equal-places-mixed-with-stated",
@@ -576,17 +570,16 @@ public static class ClassDefinitionValidation
     /// </summary>
     private static void CheckBestDroppedScoreRequiresDropPolicy(ClassDefinition definition, List<Defect> defects)
     {
-        for (var p = 0; p < definition.Phases.Length; p++)
+        foreach (var (p, phase) in definition.Phases.Index())
         {
-            var phase = definition.Phases[p];
             if (phase.Drops.Length > 0)
             {
                 continue;
             }
 
-            for (var i = 0; i < phase.TieBreaks.Length; i++)
+            foreach (var (i, tieBreak) in phase.TieBreaks.Index())
             {
-                if (phase.TieBreaks[i] is BestDroppedScore)
+                if (tieBreak is BestDroppedScore)
                 {
                     defects.Add(new Defect("class-definition.check-19.best-dropped-score-without-drop-policy",
                         string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].tieBreaks[{i}]"),
@@ -609,9 +602,8 @@ public static class ClassDefinitionValidation
     {
         foreach (var (taskPath, _, task) in AllTasks(definition))
         {
-            for (var m = 0; m < task.Metrics.Length; m++)
+            foreach (var (m, metric) in task.Metrics.Index())
             {
-                var metric = task.Metrics[m];
                 if (metric.WhenNotRecorded is { } assumed && assumed.Kind != metric.Kind)
                 {
                     defects.Add(new Defect("class-definition.check-22.when-not-recorded-kind-mismatch",
@@ -666,9 +658,8 @@ public static class ClassDefinitionValidation
         {
             var isRecordedReferenced = FlightMetricResolution.IsRecordedReferencedMetrics(task);
 
-            for (var m = 0; m < task.Metrics.Length; m++)
+            foreach (var (m, metric) in task.Metrics.Index())
             {
-                var metric = task.Metrics[m];
                 if (metric.WhenNotRecorded is not null && isRecordedReferenced.Contains(metric.Name))
                 {
                     defects.Add(new Defect("class-definition.check-24.assumption-on-is-recorded-metric",
@@ -779,18 +770,17 @@ public static class ClassDefinitionValidation
         if (!HasUndroppableInfractions(definition))
             return;
 
-        for (var p = 0; p < definition.Phases.Length; p++)
+        foreach (var (p, phase) in definition.Phases.Index())
         {
-            for (var d = 0; d < definition.Phases[p].Drops.Length; d++)
+            foreach (var (d, drop) in phase.Drops.Index())
             {
-                if (definition.Phases[p].Drops[d].UndroppableInfractions is not { } listed)
+                if (drop.UndroppableInfractions is not { } listed)
                     continue;
 
-                for (var i = 0; i < listed.Length; i++)
+                foreach (var (i, infraction) in listed.Index())
                 {
                     var path = string.Create(CultureInfo.InvariantCulture,
                         $"$.phases[{p}].drops[{d}].undroppableInfractions[{i}]");
-                    var infraction = listed[i];
                     var penalty = definition.Penalties.FirstOrDefault(
                         x => string.Equals(x.InfractionType, infraction, StringComparison.Ordinal));
 
@@ -834,9 +824,8 @@ public static class ClassDefinitionValidation
     {
         foreach (var (taskPath, _, task) in AllTasks(definition))
         {
-            for (var m = 0; m < task.Metrics.Length; m++)
+            foreach (var (m, metric) in task.Metrics.Index())
             {
-                var metric = task.Metrics[m];
                 if (metric.Duration == true
                     && (metric.Kind != MeasuredKind.Number || !string.Equals(metric.Unit, "s", StringComparison.Ordinal)))
                 {
@@ -882,14 +871,12 @@ public static class ClassDefinitionValidation
 
     private static IEnumerable<(string Path, PhaseDefinition Phase, TaskDefinition Task)> AllTasks(ClassDefinition definition)
     {
-        for (var p = 0; p < definition.Phases.Length; p++)
-        {
-            var phase = definition.Phases[p];
-            for (var t = 0; t < phase.Tasks.Length; t++)
-            {
-                yield return (string.Create(CultureInfo.InvariantCulture, $"$.phases[{p}].tasks[{t}]"), phase, phase.Tasks[t]);
-            }
-        }
+        return definition.Phases.Index().SelectMany(
+            indexedPhase => indexedPhase.Item.Tasks.Index().Select(
+                indexedTask => (
+                    string.Create(CultureInfo.InvariantCulture, $"$.phases[{indexedPhase.Index}].tasks[{indexedTask.Index}]"),
+                    indexedPhase.Item,
+                    indexedTask.Item)));
     }
 
     private static IEnumerable<(string Path, ScoreTerm Term)> AllTermsOf(string taskPath, TaskDefinition task) =>
@@ -897,13 +884,8 @@ public static class ClassDefinitionValidation
 
     private static IEnumerable<(string Path, ScoreTerm Term)> WalkTerms(string basePath, ImmutableArray<ScoreTerm> terms)
     {
-        for (var i = 0; i < terms.Length; i++)
-        {
-            foreach (var item in WalkTerm(string.Create(CultureInfo.InvariantCulture, $"{basePath}[{i}]"), terms[i]))
-            {
-                yield return item;
-            }
-        }
+        return terms.Index().SelectMany(
+            indexed => WalkTerm(string.Create(CultureInfo.InvariantCulture, $"{basePath}[{indexed.Index}]"), indexed.Item));
     }
 
     private static IEnumerable<(string Path, ScoreTerm Term)> WalkTerm(string path, ScoreTerm term)
@@ -979,9 +961,9 @@ public static class ClassDefinitionValidation
 
         if (predicate is AllOf allOf)
         {
-            for (var i = 0; i < allOf.Children.Length; i++)
+            foreach (var (i, child) in allOf.Children.Index())
             {
-                foreach (var item in WalkPredicate(string.Create(CultureInfo.InvariantCulture, $"{path}.children[{i}]"), allOf.Children[i]))
+                foreach (var item in WalkPredicate(string.Create(CultureInfo.InvariantCulture, $"{path}.children[{i}]"), child))
                 {
                     yield return item;
                 }

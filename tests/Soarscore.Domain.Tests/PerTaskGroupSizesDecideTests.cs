@@ -35,7 +35,7 @@ public class PerTaskGroupSizesDecideTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -270,7 +270,7 @@ public class PerTaskGroupSizesDecideTests
             drawn.IsSuccess.Should().BeTrue($"{drawn.Code} (sizes [{string.Join(',', sizes.Select(s => s?.ToString(CultureInfo.InvariantCulture) ?? "null"))}])");
             drawn.Value.Rounds.Length.Should().Be(t.Rounds);
 
-            for (var k = 0; k < sizes.Length; k++)
+            foreach (var k in Enumerable.Range(0, sizes.Length))
             {
                 var roundIndex = k / 3;
                 var taskIndex = k % 3;

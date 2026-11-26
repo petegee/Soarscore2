@@ -64,7 +64,7 @@ public sealed class TurnaroundWindowWarningsSteps
             "/create-competition",
             new CreateCompetition($"Turnaround Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var email = $"pilot-turnaround-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -113,7 +113,7 @@ public sealed class TurnaroundWindowWarningsSteps
 
         var sequences = new[] { 1, 2 };
         var times = new[] { firstSeconds, secondSeconds };
-        for (var i = 0; i < 2; i++)
+        foreach (var i in Enumerable.Range(0, 2))
         {
             await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId, sequences[i]));
             await ApiClient.PostCommandAsync<EntryId>(
@@ -133,7 +133,7 @@ public sealed class TurnaroundWindowWarningsSteps
         var entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupId, competitorId));
 
-        for (var i = 0; i < times.Length; i++)
+        foreach (var i in Enumerable.Range(0, times.Length))
         {
             await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId, i + 1));
             await ApiClient.PostCommandAsync<EntryId>(

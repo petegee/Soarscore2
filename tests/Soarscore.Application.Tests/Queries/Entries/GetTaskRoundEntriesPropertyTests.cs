@@ -651,7 +651,7 @@ public class GetTaskRoundEntriesPropertyTests
     {
         var ranks = new int[keys.Length];
         var order = Enumerable.Range(0, keys.Length).OrderBy(i => keys[i]).ThenBy(i => i).ToArray();
-        for (var rank = 0; rank < order.Length; rank++)
+        foreach (var rank in Enumerable.Range(0, order.Length))
         {
             ranks[order[rank]] = rank + 1;
         }

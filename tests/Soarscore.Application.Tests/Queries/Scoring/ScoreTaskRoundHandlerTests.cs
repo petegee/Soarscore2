@@ -99,7 +99,7 @@ public class ScoreTaskRoundHandlerTests
         var competitionEvents = new List<IDomainEvent> { created };
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>(competitorCount);
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var competitorId = CompetitorId.New();
             var registered = competition.RegisterCompetitor(competitorId, PersonId.New(), Now);
@@ -208,7 +208,7 @@ public class ScoreTaskRoundHandlerTests
         var (competition, competitionId, group, competitors) =
             SeedDrawnGroup(store, definition, capturesPerCompetitor.Count);
 
-        for (var i = 0; i < competitors.Length; i++)
+        foreach (var i in Enumerable.Range(0, competitors.Length))
         {
             OpenFlownEntry(store, entryQuery, definition, competition, competitionId, group, competitors[i], capturesPerCompetitor[i]);
         }
@@ -448,7 +448,7 @@ public class ScoreTaskRoundHandlerTests
         var entry = Entry.Create(opened.Value);
         var entryEvents = new List<IDomainEvent> { opened.Value };
 
-        for (var f = 0; f < capturesPerFlight.Count; f++)
+        foreach (var f in Enumerable.Range(0, capturesPerFlight.Count))
         {
             var flightOpened = entry.OpenFlight(f + 1, null, Now);
             flightOpened.IsSuccess.Should().BeTrue();

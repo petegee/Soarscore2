@@ -662,7 +662,7 @@ public class PenaltyEngineTests
             results.Add([.. items]);
             return;
         }
-        for (var i = index; i < items.Length; i++)
+        foreach (var i in Enumerable.Range(index, items.Length - index))
         {
             (items[index], items[i]) = (items[i], items[index]);
             Permute(items, index + 1, results);

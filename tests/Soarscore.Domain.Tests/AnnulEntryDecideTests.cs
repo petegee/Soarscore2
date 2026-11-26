@@ -158,7 +158,7 @@ public class AnnulEntryDecideTests
         .Sample(t =>
         {
             var entry = SampleEntry();
-            for (var i = 1; i <= t.flightCount; i++)
+            foreach (var i in Enumerable.Range(1, t.flightCount - 1 + 1))
             {
                 entry = entry.Apply(new FlightOpened(i, Base));
                 var captured = entry.CaptureMeasurement(

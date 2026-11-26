@@ -87,7 +87,7 @@ public sealed partial class DiscretionaryPenaltiesSteps
     public async Task GivenSixPilotsAreRegisteredAndDrawnIntoOneGroupForRound1()
     {
         var slug = Guid.NewGuid().ToString("N")[..8];
-        for (var i = 0; i < 6; i++)
+        foreach (var i in Enumerable.Range(0, 6))
         {
             var personId = await AuthApi.PostCommandAsync<PersonId>(
                 Pete, "/register-person",

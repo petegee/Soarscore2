@@ -67,7 +67,7 @@ public sealed class PrescribingADrawSteps
                 $"Prescribed Draw {slug}", "Taupo",
                 new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), this.classContentHash!));
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var email = $"pilot-prescribedraw-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -196,7 +196,7 @@ public sealed class PrescribingADrawSteps
 
         groups.Select(g => g.Ordinal).Should().Equal(expected.Select(g => g.Ordinal));
 
-        for (var i = 0; i < expected.Count; i++)
+        foreach (var i in Enumerable.Range(0, expected.Count))
         {
             groups[i].CompetitorRefs
                 .Select(c => this.competitors.IndexOf(c) + 1)

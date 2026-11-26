@@ -446,7 +446,7 @@ public class FlightSelectorTests
         var task = MakePerTaskCappedTask();
 
         var flights = new List<InterpretedFlight>();
-        for (var i = 1; i <= 4; i++)
+        foreach (var i in Enumerable.Range(1, 4))
         {
             flights.Add(InterpretFlightSimple(task, i, 150m));
         }

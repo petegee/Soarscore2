@@ -40,7 +40,7 @@ public class PrescribeDrawDecideTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var _ in Enumerable.Range(0, competitorCount))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -65,13 +65,7 @@ public class PrescribeDrawDecideTests
 
     private static List<IReadOnlyList<CompetitorId>> Partition(ImmutableArray<CompetitorId> field, int groupSize)
     {
-        var groups = new List<IReadOnlyList<CompetitorId>>();
-        for (var i = 0; i < field.Length; i += groupSize)
-        {
-            groups.Add([.. field.Skip(i).Take(groupSize)]);
-        }
-
-        return groups;
+        return [.. field.Chunk(groupSize)];
     }
 
     // ------------------------------------------------------------- happy path

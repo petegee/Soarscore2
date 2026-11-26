@@ -34,7 +34,7 @@ public class MultiTaskRoundDecideTests
             }, Now));
 
         var field = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 12; i++)
+        foreach (var _ in Enumerable.Range(0, 12))
         {
             var id = CompetitorId.New();
             field.Add(id);

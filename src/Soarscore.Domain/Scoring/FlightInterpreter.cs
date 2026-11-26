@@ -88,15 +88,10 @@ public static class FlightInterpreter
         }
 
         // 3. Evaluate raw score terms
-        var contributions = new Dictionary<int, TermContribution>();
-        var totalScore = 0m;
-
-        for (var i = 0; i < task.Score.Length; i++)
-        {
-            var contribution = EvaluateTerm(task.Score[i], metrics, instruments, declaredInstruments, metricUnits);
-            contributions[i] = contribution;
-            totalScore += contribution.Points;
-        }
+        var contributions = task.Score.Index().ToDictionary(
+            term => term.Index,
+            term => EvaluateTerm(term.Item, metrics, instruments, declaredInstruments, metricUnits));
+        var totalScore = contributions.Values.Sum(contribution => contribution.Points);
 
         return new InterpretedFlight(
             Result: new FlightResult(

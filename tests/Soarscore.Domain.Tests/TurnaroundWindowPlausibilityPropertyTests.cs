@@ -140,7 +140,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
     private static ImmutableArray<InterpretedFlight> InterpretCard(ResolvedTask task, decimal[] flightTimes)
     {
         var builder = ImmutableArray.CreateBuilder<InterpretedFlight>(flightTimes.Length);
-        for (var i = 0; i < flightTimes.Length; i++)
+        foreach (var i in Enumerable.Range(0, flightTimes.Length))
         {
             var metrics = new Dictionary<string, MeasuredValue>();
             foreach (var metric in task.Metrics)
@@ -172,7 +172,7 @@ public class TurnaroundWindowPlausibilityPropertyTests
         var entry = Entry.Create(new EntryOpened(
             EntryId.New(), CompetitionId.New(), 0, 1, 1,
             groupRef, competitorRef, ReflightRole.Original, Now));
-        for (var i = 0; i < flightTimes.Length; i++)
+        foreach (var i in Enumerable.Range(0, flightTimes.Length))
         {
             var seq = i + 1;
             entry = entry.Apply(new FlightOpened(seq, Now.AddSeconds(seq)));
@@ -208,12 +208,12 @@ public class TurnaroundWindowPlausibilityPropertyTests
         // put the remainder on the first flight.
         var parts = new decimal[n];
         var basePart = Math.Floor(sum / n);
-        for (var i = 0; i < n; i++)
+        foreach (var i in Enumerable.Range(0, n))
             parts[i] = basePart;
         var remainder = sum - basePart * n;
         if (remainder == Math.Truncate(remainder))
         {
-            for (var i = 0; i < remainder; i++)
+            foreach (var i in Enumerable.Range(0, (int)remainder))
                 parts[i % n] += 1m;
         }
         else

@@ -52,7 +52,7 @@ public class OpenEntryHandlerTests
 
         var competitors = ImmutableArray.CreateBuilder<CompetitorId>();
         var version = 1L;
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var i in Enumerable.Range(0, competitorCount))
         {
             var competitor = new Competitor
             {
@@ -71,7 +71,7 @@ public class OpenEntryHandlerTests
         // need (reflight-aggregate-destination.md WI-2).
         var roundGroupRefs = ImmutableArray.CreateBuilder<GroupId>();
         var rounds = ImmutableArray.CreateBuilder<Round>();
-        for (var ordinal = 1; ordinal <= roundCount; ordinal++)
+        foreach (var ordinal in Enumerable.Range(1, roundCount - 1 + 1))
         {
             var groupRef = GroupId.New();
             var group = new Group { Id = groupRef, Ordinal = 1, CompetitorRefs = [competitors[0]] };

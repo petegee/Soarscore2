@@ -231,7 +231,7 @@ public sealed partial class PenaltiesPerAttemptSteps
         this.reflightGroupId = default;
         this.reflightEntryId = null;
 
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var personId = await ApiClient.PostCommandAsync<PersonId>(
                 Client,
@@ -349,7 +349,7 @@ public sealed partial class PenaltiesPerAttemptSteps
         // same attempt — GetEntryPenalties groups them (ScoringService.cs), and
         // PerOccurrence accrual multiplies the points by their count.
         var competitorRef = this.competitors[competitorNumber - 1];
-        for (var i = 0; i < occurrences; i++)
+        foreach (var _ in Enumerable.Range(0, occurrences))
         {
             await RecordEntryPenaltyAsync(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Flight, flightSequence);
         }

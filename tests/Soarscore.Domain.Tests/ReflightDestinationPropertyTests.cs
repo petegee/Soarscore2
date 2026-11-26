@@ -81,7 +81,7 @@ public class ReflightDestinationPropertyTests
             new DateOnly(2026, 3, 14), new DateOnly(2026, 3, 15), "1.0.0", adoptedRules, Now));
 
         var competitors = new List<CompetitorId>();
-        for (var i = 0; i < 3; i++)
+        foreach (var _ in Enumerable.Range(0, 3))
         {
             var id = CompetitorId.New();
             competition = competition.Apply(competition.RegisterCompetitor(id, PersonId.New(), Now).Value);
@@ -90,7 +90,7 @@ public class ReflightDestinationPropertyTests
 
         var groupByRound = new Dictionary<int, GroupId>();
         var rounds = ImmutableArray.CreateBuilder<Round>();
-        for (var ordinal = 1; ordinal <= totalRounds; ordinal++)
+        foreach (var ordinal in Enumerable.Range(1, totalRounds - 1 + 1))
         {
             var group = new Group { Id = GroupId.New(), Ordinal = 1, CompetitorRefs = [.. competitors] };
             groupByRound[ordinal] = group.Id;
@@ -214,7 +214,7 @@ public class ReflightDestinationPropertyTests
                 entries[companionEntry.Id] = companionEntry;
             }
 
-            for (var destination = 1; destination < t.totalRounds; destination++)
+            foreach (var destination in Enumerable.Range(1, t.totalRounds - 1))
             {
                 var makeUp = CaptureEntry(
                     competition, groups[t.totalRounds], pilot, t.totalRounds, 200m + 37m * destination,
@@ -225,7 +225,7 @@ public class ReflightDestinationPropertyTests
             // The field flies every round, so every destination round is walked.
             foreach (var competitor in competitors.Skip(1))
             {
-                for (var round = 1; round <= t.totalRounds; round++)
+                foreach (var round in Enumerable.Range(1, t.totalRounds - 1 + 1))
                 {
                     var entry = CaptureEntry(competition, groups[round], competitor, round, 100m);
                     entries[entry.Id] = entry;
@@ -397,7 +397,7 @@ public class ReflightDestinationPropertyTests
             entries[makeUp.Id] = makeUp;
             foreach (var competitor in competitors.Skip(1))
             {
-                for (var round = 1; round <= 3; round++)
+                foreach (var round in Enumerable.Range(1, 3))
                 {
                     var entry = CaptureEntry(competition, groups[round], competitor, round, 100m);
                     entries[entry.Id] = entry;

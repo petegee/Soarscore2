@@ -20,7 +20,7 @@ public class DummyDrawDecideTests
             new AdoptedRules { Definition = definition, SourceClassId = "content-hash-abc123", SourceVersion = definition.Version, AdoptedAt = Now },
             Now));
         var pilots = ImmutableArray.CreateBuilder<CompetitorId>();
-        for (var i = 0; i < 5; i++)
+        foreach (var _ in Enumerable.Range(0, 5))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             competition = competition.Apply(registered.Value);
@@ -63,7 +63,7 @@ public class DummyDrawDecideTests
             CompetitionId.New(), "Dummy Draw Comp", "Nowhere", new DateOnly(2026, 10, 9), new DateOnly(2026, 10, 10), "1.0.0",
             new AdoptedRules { Definition = definition, SourceClassId = "content-hash-abc123", SourceVersion = definition.Version, AdoptedAt = Now },
             Now));
-        for (var i = 0; i < 2; i++)
+        foreach (var _ in Enumerable.Range(0, 2))
         {
             competition = competition.Apply(competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now).Value);
         }

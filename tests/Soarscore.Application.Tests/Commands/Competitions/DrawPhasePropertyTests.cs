@@ -57,7 +57,7 @@ public class DrawPhasePropertyTests
     private static ImmutableArray<CompetitorId> SeedRegisteredCompetitors(FakeEventStore store, CompetitionId competitionId, int count)
     {
         var ids = ImmutableArray.CreateBuilder<CompetitorId>(count);
-        for (var i = 0; i < count; i++)
+        foreach (var i in Enumerable.Range(0, count))
         {
             var competitor = new Competitor
             {

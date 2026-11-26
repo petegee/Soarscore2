@@ -25,9 +25,9 @@ public static partial class RankingEngine
             }
 
             // All competitors from i to j-1 share place `currentPlace`.
-            for (var k = i; k < j; k++)
+            foreach (var member in ranked.GetRange(i, j - i))
             {
-                placings[ranked[k].CompetitorRef] = currentPlace;
+                placings[member.CompetitorRef] = currentPlace;
             }
 
             // Halt: a group the comparators could not separate whose next
@@ -98,9 +98,9 @@ public static partial class RankingEngine
                 n++;
             }
 
-            for (var k = m; k < n; k++)
+            foreach (var member in slice.GetRange(m, n - m))
             {
-                placings[slice[k].CompetitorRef] = place;
+                placings[member.CompetitorRef] = place;
             }
 
             place += n - m;

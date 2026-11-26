@@ -816,7 +816,7 @@ public sealed class ReplayDriver(HttpClient client)
             var round = roundsAscending[roundOrdinalByRoundNo[roundNo] - 1];
             var engineTaskRounds = round.TaskRounds.OrderBy(t => t.Ordinal).ToList();
 
-            for (var position = 0; position < taskNosAscending.Count; position++)
+            foreach (var position in Enumerable.Range(0, taskNosAscending.Count))
             {
                 var taskNo = taskNosAscending[position];
                 var taskRound = engineTaskRounds[position];
@@ -825,7 +825,7 @@ public sealed class ReplayDriver(HttpClient client)
                     .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo)
                     .Select(r => r.GroupNo).Distinct().Order().ToList();
 
-                for (var i = 0; i < groupNosAscending.Count; i++)
+                foreach (var i in Enumerable.Range(0, groupNosAscending.Count))
                 {
                     groupIdByGroup[new ReplayGroupKey(taskNo, roundNo, groupNosAscending[i], 0)] =
                         taskRound.Groups.OrderBy(g => g.Ordinal).ElementAt(i).Id;
@@ -1982,7 +1982,7 @@ public sealed class ReplayDriver(HttpClient client)
         var seenNonZero = false;
         var gapAfterNonZero = false;
 
-        for (var i = 0; i < slots.Count; i++)
+        foreach (var i in Enumerable.Range(0, slots.Count))
         {
             var decoded = DecodePackedMinutesSeconds(ColumnValue(row, slots[i]));
 
@@ -2147,7 +2147,7 @@ public sealed class ReplayDriver(HttpClient client)
 
         var captures = new List<SlotCapture>();
 
-        for (var launch = 1; launch < launches; launch++)
+        foreach (var launch in Enumerable.Range(1, launches - 1))
         {
             captures.AddRange(F5KPlaceholderFlightCaptures(launch));
         }

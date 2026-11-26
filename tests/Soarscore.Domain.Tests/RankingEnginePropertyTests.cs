@@ -71,7 +71,7 @@ public class RankingEnginePropertyTests
     private static ImmutableArray<Entry> Build((decimal Score, decimal[] Cells, int Position, bool Disq)[] raw)
     {
         var builder = ImmutableArray.CreateBuilder<Entry>(raw.Length);
-        for (var i = 0; i < raw.Length; i++)
+        foreach (var i in Enumerable.Range(0, raw.Length))
         {
             var (score, cells, position, disq) = raw[i];
             builder.Add(new Entry(
@@ -129,7 +129,7 @@ public class RankingEnginePropertyTests
             while (j < active.Count && CompareExpected(active[i], active[j], policy) == 0)
                 j++;
 
-            for (var k = i; k < j; k++)
+            foreach (var k in Enumerable.Range(i, j - i))
                 placings[active[k].Ref] = place;
 
             place += j - i;
@@ -278,7 +278,7 @@ public class RankingEnginePropertyTests
                     j++;
                 }
 
-                for (var k = i; k < j; k++)
+                foreach (var k in Enumerable.Range(i, j - i))
                     expected[ordered[k].Ref] = place;
 
                 place += j - i;

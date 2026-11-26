@@ -85,7 +85,7 @@ public sealed class ReflightingAGroupSteps
             "/create-competition",
             new CreateCompetition($"Reflight Acceptance {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
 
-        for (var i = 0; i < competitorCount; i++)
+        foreach (var i in Enumerable.Range(0, competitorCount))
         {
             var email = $"pilot-reflight-{slug}-{i}@example.com".ToLowerInvariant();
             var personId = await ApiClient.PostCommandAsync<PersonId>(
@@ -113,7 +113,7 @@ public sealed class ReflightingAGroupSteps
         // == flightTime throughout (this file's header).
         var times = new[] { 300m, 270m, 240m, 210m, 180m, 150m };
 
-        for (var i = 0; i < group.CompetitorRefs.Length; i++)
+        foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
         {
             var flightTime = times[i];
             this.originalTimeByCompetitor[group.CompetitorRefs[i]] = flightTime;
@@ -145,7 +145,7 @@ public sealed class ReflightingAGroupSteps
         // entitled competitor's 150 s re-flight is worse than their 300 s
         // original — the governing principle is that it still counts.
         var times = new[] { 150m, 240m, 210m, 180m };
-        for (var i = 0; i < this.reflightMembers.Count; i++)
+        foreach (var i in Enumerable.Range(0, this.reflightMembers.Count))
         {
             this.reflightTimeByCompetitor[this.reflightMembers[i]] = times[i];
             var role = i == 0 ? ReflightRole.Entitled : ReflightRole.Filler;

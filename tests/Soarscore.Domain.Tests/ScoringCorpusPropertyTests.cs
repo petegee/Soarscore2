@@ -113,7 +113,7 @@ public class ScoringCorpusPropertyTests
 
         var competition = Competition.Create(created);
 
-        for (var i = 0; i < FieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, FieldSize))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             registered.IsSuccess.Should().BeTrue(seedClass.FileName);

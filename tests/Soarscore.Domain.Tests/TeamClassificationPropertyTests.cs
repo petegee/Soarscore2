@@ -91,7 +91,7 @@ public class TeamClassificationPropertyTests
         MembershipsOf(Scenario scenario)
     {
         var memberships = new List<ScoringTeamMembership>();
-        for (var j = 0; j < scenario.Field.Length; j++)
+        foreach (var j in Enumerable.Range(0, scenario.Field.Length))
         {
             if (scenario.Assignments[j] < 0)
                 continue;
@@ -188,7 +188,7 @@ public class TeamClassificationPropertyTests
             var baseline = TeamClassificationEngine.Classify(individual, teams, memberships, Config);
             baseline.IsSuccess.Should().BeTrue();
 
-            for (var permutation = 0; permutation < 3; permutation++)
+            foreach (var _ in Enumerable.Range(0, 3))
             {
                 var permutedIndividual = Rank(Shuffled(testCase.Field, rnd));
                 var permutedTeams = Shuffled(teams, rnd);

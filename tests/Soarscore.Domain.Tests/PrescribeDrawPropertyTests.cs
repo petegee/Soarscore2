@@ -156,7 +156,7 @@ public class PrescribeDrawPropertyTests
                 // moved to another group, keeping the partition exact — lands
                 // below any resolved minimum BuildGroups honours.
                 var donorIndex = 0;
-                for (var candidate = 1; candidate < round.Count; candidate++)
+                foreach (var candidate in Enumerable.Range(1, round.Count - 1))
                 {
                     if (round[candidate].Count < round[donorIndex].Count)
                     {
@@ -221,7 +221,7 @@ public class PrescribeDrawPropertyTests
             generatedPhase.Draw.CreatedAt.Should().Be(prescribedPhase.Draw.CreatedAt);
 
             generatedPhase.Rounds.Length.Should().Be(t.rounds);
-            for (var r = 0; r < t.rounds; r++)
+            foreach (var r in Enumerable.Range(0, t.rounds))
             {
                 var generatedTaskRound = generatedPhase.Rounds[r].TaskRounds[0];
                 var prescribedTaskRound = prescribedPhase.Rounds[r].TaskRounds[0];
@@ -231,7 +231,7 @@ public class PrescribeDrawPropertyTests
                 generatedTaskRound.State.Should().Be(prescribedTaskRound.State);
 
                 generatedTaskRound.Groups.Length.Should().Be(prescribedTaskRound.Groups.Length);
-                for (var g = 0; g < generatedTaskRound.Groups.Length; g++)
+                foreach (var g in Enumerable.Range(0, generatedTaskRound.Groups.Length))
                 {
                     prescribedTaskRound.Groups[g].Ordinal.Should().Be(generatedTaskRound.Groups[g].Ordinal);
                     prescribedTaskRound.Groups[g].CompetitorRefs.Should().Equal(generatedTaskRound.Groups[g].CompetitorRefs);

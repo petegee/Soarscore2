@@ -172,7 +172,7 @@ public class FinaliseCompetitionPropertyTests
         var competition = Competition.Create(created);
         var competitionEvents = new List<IDomainEvent> { created };
 
-        for (var i = 0; i < fieldSize; i++)
+        foreach (var _ in Enumerable.Range(0, fieldSize))
         {
             var registered = competition.RegisterCompetitor(CompetitorId.New(), PersonId.New(), Now);
             registered.IsSuccess.Should().BeTrue();

@@ -83,7 +83,7 @@ public class RankingEngineOutcomePropertyTests
         (decimal Score, decimal[] Cells, int Position, bool Disq, int OrderKey, bool Cut)[] raw)
     {
         var builder = ImmutableArray.CreateBuilder<Entry>(raw.Length);
-        for (var i = 0; i < raw.Length; i++)
+        foreach (var i in Enumerable.Range(0, raw.Length))
         {
             var (score, cells, position, disq, orderKey, cut) = raw[i];
             builder.Add(new Entry(
@@ -112,7 +112,7 @@ public class RankingEngineOutcomePropertyTests
     {
         var permuted = Permute(members);
         var map = ImmutableDictionary.CreateBuilder<string, int>();
-        for (var i = 0; i < permuted.Count; i++)
+        foreach (var i in Enumerable.Range(0, permuted.Count))
             map[permuted[i].Ref] = i + 1;
         return new ResolvedTieBreakOutcome(directive, map.ToImmutable());
     }
@@ -128,11 +128,11 @@ public class RankingEngineOutcomePropertyTests
         var map = ImmutableDictionary.CreateBuilder<string, int>();
         var place = 1;
         var chunkStart = 0;
-        for (var i = 0; i <= permuted.Count; i++)
+        foreach (var i in Enumerable.Range(0, permuted.Count + 1))
         {
             if (i == permuted.Count || (permuted[i].Cut && i > chunkStart))
             {
-                for (var k = chunkStart; k < i; k++)
+                foreach (var k in Enumerable.Range(chunkStart, i - chunkStart))
                     map[permuted[k].Ref] = place;
                 place += i - chunkStart;
                 chunkStart = i;
@@ -250,7 +250,7 @@ public class RankingEngineOutcomePropertyTests
                     var first = StrictOutcome(halt, members);
                     var reversed = members.AsEnumerable().Reverse().ToList();
                     var secondMap = ImmutableDictionary.CreateBuilder<string, int>();
-                    for (var i = 0; i < reversed.Count; i++)
+                    foreach (var i in Enumerable.Range(0, reversed.Count))
                         secondMap[reversed[i].Ref] = i + 1;
                     var second = new ResolvedTieBreakOutcome(halt, secondMap.ToImmutable());
                     return new[] { first, second };
@@ -323,7 +323,7 @@ public class RankingEngineOutcomePropertyTests
             {
                 var refs = g.CompetitorRefs;
                 var map = ImmutableDictionary.CreateBuilder<string, int>();
-                for (var i = 0; i < refs.Length; i++)
+                foreach (var i in Enumerable.Range(0, refs.Length))
                     map[refs[i]] = i + 1;
                 return new ResolvedTieBreakOutcome(otherKind, map.ToImmutable());
             }).ToImmutableArray();
@@ -362,7 +362,7 @@ public class RankingEngineOutcomePropertyTests
                     ? refs.Skip(1).Append(outsider).ToList() // swap one
                     : [.. refs.SkipLast(1)]; // drop one
                 var map = ImmutableDictionary.CreateBuilder<string, int>();
-                for (var i = 0; i < wrongRefs.Count; i++)
+                foreach (var i in Enumerable.Range(0, wrongRefs.Count))
                     map[wrongRefs[i]] = i + 1;
                 return new ResolvedTieBreakOutcome(halt, map.ToImmutable());
             }).ToImmutableArray();

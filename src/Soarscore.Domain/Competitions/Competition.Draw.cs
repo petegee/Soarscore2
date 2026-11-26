@@ -18,10 +18,8 @@ public sealed partial record Competition
     {
         var groupsByTaskRound = new List<IReadOnlyList<PrescribedGroup>>(resolvedTaskRefs.Length);
 
-        for (var roundIndex = 0; roundIndex < rounds.Count; roundIndex++)
+        foreach (var (roundIndex, round) in rounds.Index())
         {
-            var round = rounds[roundIndex];
-
             if (tasksPerRound == 1)
             {
                 if (round.TaskRounds is not null)
@@ -180,10 +178,9 @@ public sealed partial record Competition
         var hasGroupByTaskRound = ImmutableArray.CreateBuilder<bool>(resolvedTaskRefs.Length);
         var scheduleWarnings = ImmutableArray.CreateBuilder<Advisory>();
 
-        for (var k = 0; k < resolvedTaskRefs.Length; k++)
+        foreach (var (k, taskCode) in resolvedTaskRefs.Index())
         {
             var roundIndex = k / tasksPerRound;
-            var taskCode = resolvedTaskRefs[k];
             var task = phaseDefinition.Tasks.First(t => t.Code == taskCode);
             var label = tasksPerRound == 1
                 ? string.Create(CultureInfo.InvariantCulture, $"Round {roundIndex + 1} ('{task.Code}')")
