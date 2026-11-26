@@ -358,9 +358,9 @@ no fixture's coverage changed, only where each cell is owned:
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 | f3j-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R8 of drawn R1–R10, finalised-snapshot-of-scored-window | 130 | 104 | excludedRounds=[9, 10] (26 cells uncompared); parallel-run excluded 6 cells | 1 (task, 13/13 pilots) | 0 | 50-f3j: ledger 0 entries/0 cells, 6 excluded |
-| f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | parity only |
+| f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/72 cells |
 
-Corpus: 21 competitions (21 active, 0 skipped); 4512 archive rows; 4025 compared cells; 487 excluded-round cells uncompared; 182 ledgered divergence entries; 16 seed-witness pairs (16 ledgers landed, 1394 structured witness cells); oracles 6 external / 15 reconstructed; team ladders 2.
+Corpus: 21 competitions (21 active, 0 skipped); 4512 archive rows; 4025 compared cells; 487 excluded-round cells uncompared; 182 ledgered divergence entries; 17 seed-witness pairs (17 ledgers landed, 1466 structured witness cells); oracles 6 external / 15 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

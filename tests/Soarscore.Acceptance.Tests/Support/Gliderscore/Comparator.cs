@@ -2300,7 +2300,7 @@ public static class Comparator
     /// the dummy (GliderScore has no dummy concept, so it holds that flight as a row against
     /// the flyer). The dummy joins no pilot's cells or totals.
     /// </summary>
-    private static void CompareDummyRows(
+    internal static void CompareDummyRows(
         string grain,
         GliderscoreFixture fixture,
         ReplayOutcome outcome,

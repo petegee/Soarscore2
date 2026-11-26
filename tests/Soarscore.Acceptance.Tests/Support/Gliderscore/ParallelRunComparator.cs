@@ -96,6 +96,7 @@ using System.Globalization;
 using Soarscore.Application;
 using Soarscore.Application.Queries.Scoring;
 using Soarscore.Domain.Competitions;
+using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
 using Soarscore.SeedData;
@@ -289,7 +290,7 @@ public static class ParallelRunComparator
 
         // WI-2 — the three grains over the seed-run, NO ledger subtraction.
         await CompareRawGrainAsProducedAsync(
-            fixture, outcome, client, comparedRaw, rawMismatches);
+            fixture, outcome, client, entries, comparedRaw, rawMismatches);
 
         // The normalised walk's destination-collision guard rides the
         // collected cells (the parity conservation check re-arranges the same
@@ -459,14 +460,16 @@ public static class ParallelRunComparator
     /// PRODUCED against GS's stored RawScore, per cell — see the file header
     /// for why there is NO D1 composition here. The walk mirrors
     /// Comparator.CompareRawGrainViaHttpAsync's fetch/coordinate/compare shape
-    /// minus the term evaluation, so it needs neither the adopted definition's
-    /// resolved tasks nor the entry streams (no ScoreNormalised terms are
-    /// evaluated, hence none of that walk's D2 guards apply either).
+    /// minus the term evaluation, so it needs not the adopted definition's
+    /// resolved tasks (no ScoreNormalised terms are evaluated, hence none of
+    /// that walk's D2 guards apply either); the entries only resolve the
+    /// flyer behind each dummy.
     /// </summary>
     private static async Task CompareRawGrainAsProducedAsync(
         GliderscoreFixture fixture,
         ReplayOutcome outcome,
         HttpClient client,
+        IReadOnlyDictionary<EntryId, Entry> entries,
         HashSet<string> compared,
         List<GrainMismatch> mismatches)
     {
@@ -486,6 +489,8 @@ public static class ParallelRunComparator
             {
                 var group = groupByGroupId[view.GroupRef];
                 var (taskNo, roundOfView, groupNo, reFlightNo) = (group.TaskNo, group.RoundNo, group.GroupNo, group.ReFlightNo);
+
+                Comparator.CompareDummyRows("raw", fixture, outcome, entries, view, (taskNo, roundOfView, groupNo, reFlightNo), compared, mismatches);
 
                 foreach (var result in view.Results.Where(r => !r.ReferenceOnly))
                 {

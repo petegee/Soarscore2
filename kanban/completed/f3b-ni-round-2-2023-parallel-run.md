@@ -71,6 +71,14 @@ measured 2026-11-24, premises about replay re-read 2026-11-26):
 not a copy of round 2); the parallel-run test comes from the registry, and WI-1 gains
 the test-only dummy-counting change to the undersized-groups test.
 
+**Correction 2026-11-26 (finish-story review, owner-approved):** the parallel-run raw
+walk did not compare dummy rows, so the first measured ledger carried a false dummy
+entry (4 entries, 73 cells). The harness now compares them; the landed ledger is
+3 entries, 72 cells (66 normalised rounding, 3 raw and 3 normalised flight-less slots
+for pilot 77), and the dummy's oracle cell matches in both grains. The `F3B.1.8 b`
+wording now says the seed sets the minimum at SHOULD level. The test's dummy rule
+matches the driver's (`ReFlightNo == 0`).
+
 ## Decisions (owner, 2026-11-26)
 
 **Track:** standard. No `src/` change is expected: the work is registry, ledger,

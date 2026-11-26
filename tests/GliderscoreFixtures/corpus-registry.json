@@ -930,7 +930,7 @@
         "seed": "20-f3b.json",
         "character": "witness",
         "status": "done",
-        "why": "Measured over four rounds: raw and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (F3B.2.6 states no precision, the seed holds the exact ratio — 66 cells, each under 0.005); no drop fires (four rounds, below F3B.2.8's more-than-five); the tape readings reproduce GS's landing points (raw exact); 32 PhaseDrawn warnings witness F3B.1.8 b under Decision 1 (an undersized group warns, never refused). `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-series-2/parallel-run/20-f3b.json`"
+        "why": "Measured over four rounds: raw and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (F3B.2.6 states no precision, the seed holds the exact ratio — 66 cells, each under 0.005); no drop fires (four rounds, below F3B.2.8's more-than-five); the tape readings reproduce GS's landing points (raw exact); 32 PhaseDrawn warnings witness F3B.1.8 b (a minimum of competitors per group) under Decision 1: the seed sets that minimum at SHOULD level (20-f3b.json minEnforcement Should), so an undersized group warns and is never refused. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[0].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-series-2/parallel-run/20-f3b.json`"
       }
     },
     {
@@ -1137,6 +1137,17 @@
         {
           "mode": "parity",
           "ledgerSize": 6
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "20-f3b",
+          "ledgerSize": 3,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "exact"
+          },
+          "warningCount": 30
         }
       ],
       "sourceRef": "fixture provenance.json (NZ master slice, CompNo 118) + extract/ staged tables",
@@ -1187,13 +1198,20 @@
               "basisRef": "Pilot 77 is Retired and absent from Distance round 4 (no row exists); the draw needs every registered pilot, so he gets a flight-less entry (NoResult, cell 0, as f3k-southern-fling pilot 89). Group 1 is the first smallest-group placement for task 2 round 4."
             }
           ]
+        },
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 12 'F3B Enter Points' (readings 30-90 in steps of 5 score their own value, 91-95 score 95, 96-100 score 100), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, whose boundaries refine 20-f3b's landing table) reproduces row for row; declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
         }
       },
       "seedPairing": {
         "seed": "20-f3b.json",
         "character": "witness",
-        "status": "planned",
-        "why": "A dummy flight in a lone-pilot group: GS normalised pilot 77 against pilot 102's 7 legs and his own 16 legs scored 1000; the seed's group minimum (F3B.1.8, Distance minimum 3) is a SHOULD that only warns. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[1].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-round-2/parallel-run/20-f3b.json`"
+        "status": "done",
+        "why": "Measured over four rounds: raw is exact on every real cell and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (66 cells, each under 0.005; F3B.2.6 states no precision); pilot 77's lone-pilot Distance group beside pilot 102's dummy scores 1000 on both sides, the group is drawn with a warning and never refused (F3B.1.8 b requires at least three competitors per Distance group; the seed sets that minimum at SHOULD level, 20-f3b.json minEnforcement Should, so an undersized group warns and is never refused); pilot 152's make-up (raw 387, 554.44) and the five Duration flights 1-4 s over 600 s match GS; the 3 retired-pilot slots are our-only cells in both grains and the dummy's oracle cell (round 3 Distance group 6, pilot 102, raw 7.0, normalised 437.5) is compared on both grains and matches; no drop fires (four rounds); 30 PhaseDrawn warnings. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[1].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-round-2/parallel-run/20-f3b.json`"
       }
     }
   ],

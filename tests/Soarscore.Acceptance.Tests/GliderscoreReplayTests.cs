@@ -254,6 +254,7 @@ public sealed class GliderscoreReplayTests
     [InlineData("f3b-international")]
     [InlineData("f3b-nz-series-2")]
     [InlineData("f3b-nz-ni-series-3")]
+    [InlineData("f3b-nz-ni-round-2")]
     public async Task F3b_undersized_groups_are_drawn_with_one_warning_each_and_never_refused(string slug)
     {
         var run = await GliderscoreRuns.ParallelRunAsync(slug, "20-f3b");
@@ -270,10 +271,21 @@ public sealed class GliderscoreReplayTests
             pilots.Add(pilot);
         }
 
-        // A make-up row (flown in another round than it counts for) is not part of the draw.
-        foreach (var row in run.Fixture.ScoresRaw.Rows.Where(r => r.OriginalRoundNo == r.RoundNo || r.ReFlightNo > 0))
+        // A make-up row (flown in another round than it counts for) is not part of the draw,
+        // unless its pilot also has a regular row for that original round and task: then it is
+        // a dummy, which completes its group.
+        var rows = run.Fixture.ScoresRaw.Rows;
+        bool IsDummy(ScoresRow r) => r.OriginalRoundNo != r.RoundNo && r.ReFlightNo == 0 && rows.Any(o =>
+            o.PilotNo == r.PilotNo && o.TaskNo == r.TaskNo && o.RoundNo == r.OriginalRoundNo && o.OriginalRoundNo == o.RoundNo && o.ReFlightNo == 0);
+        var dummyCount = 0;
+        foreach (var row in rows.Where(r => r.OriginalRoundNo == r.RoundNo || r.ReFlightNo > 0))
         {
             Add(row.TaskNo, row.RoundNo, row.GroupNo, row.PilotNo);
+        }
+
+        foreach (var dummy in rows.Where(IsDummy))
+        {
+            Add(dummy.TaskNo, dummy.RoundNo, dummy.GroupNo, -(++dummyCount));
         }
 
         foreach (var slot in (CorpusReplayRegistry.PrescriptionOnlySlots().GetValueOrDefault(slug) ?? [])

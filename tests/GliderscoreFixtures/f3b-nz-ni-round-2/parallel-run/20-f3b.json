@@ -1,0 +1,677 @@
+{
+  "pair": {
+    "fixture": "f3b-nz-ni-round-2",
+    "seed": "20-f3b"
+  },
+  "seedClass": {
+    "name": "RC Multi-Task Gliders",
+    "version": "FAI F3 Soaring 2025 ed.2"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "minNewGroup",
+        "value": 1,
+        "derivation": "the seed declares no default for the re-flight group minimum (20-f3b.json parameters[1]) and the driver binds 1 before /prescribe-draw (CompetitionSetup). F3B states no minimum for a re-flight group (F3B.1.5 e: those entitled fly within an incomplete group or in newly formed groups, else their original group flies again), so 1, the least-constraining rulebook-consistent value, is the parameter. This comp flew no re-flight, so it is never exercised. minRounds keeps its seed default (1, F3B.2.1 b)."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "landedInDefinedArea",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine (FlightMetricResolution tier 1) \u2014 the harness emits no assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): F3B.2.3 b / F3B.2.4 f / F3B.2.5 f: a flight that does not land on the defined area is cancelled and scored zero; the flag is what a judge records for the exception. No GS column records it on this fixture, so the benign value is the negative recording."
+      },
+      {
+        "metric": "atRestBy12Min",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine (FlightMetricResolution tier 1) \u2014 the harness emits no assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): F3B.2.3 e: no landing bonus if the model is not at rest by 12 minutes; an exception a judge records. No GS column records it on this fixture, so the benign value is the negative recording."
+      },
+      {
+        "metric": "touchedByCompetitor",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1) \u2014 the harness emits no assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): F3B.1.7 d: no landing bonus if the model touches the competitor or his helper during the landing manoeuvre; an exception a helper records. No GS column records it on this fixture, so the benign value is the negative recording."
+      },
+      {
+        "metric": "courseCompleted",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine (FlightMetricResolution tier 1) \u2014 the harness emits no assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): F3B.2.5 g: a Speed model that does not complete the course scores zero; the flag is the exception a timekeeper records. No GS column records it on this fixture, so the benign value is the negative recording."
+      }
+    ],
+    "notes": [
+      "Pair: f3b-nz-ni-round-2 (NZ F3B NI Round2, CompNo 118) under 20-f3b.json. The seed publishes F3B's three tasks with group minimums 5 / 3 / 8 at SHOULD level, so every undersized group is drawn with a recorded PhaseDrawn warning and none is refused (the floor of two pilots per group stays); the run's warning count (30) is pinned in the registry (modes[].warningCount) and measured as the number of groups below their task's minimum, the dummy and the synthetic slots counted as members.",
+      "Dummy flight: pilot 102's second round 3 Distance row (group 6, OriginalRoundNo 2, 7 legs) replays as the group's reference-only Dummy A beside lone pilot 77, who scores 1000 on both sides (his 16 legs against the dummy's 7); the dummy is in no standing and pilot 102's round 3 score is his own group 1 flight. Its oracle cell (task 2 round 3 group 6 pilot 102, raw 7.0, normalised 437.5) is compared on both grains and matches.",
+      "Make-up: pilot 152's round 1 Duration flight (flown in round 2, 292 s, raw 387, normalised 554.44) counts for round 1 under the seed as under GS.",
+      "Landing is tape readings, not metres: the comp's Duration Landing is GliderScore scheme 12 'F3B Enter Points', which the NZ F3J-side tape (tape-nz-f3j-side, whose boundaries refine 20-f3b's landing table) reproduces row for row; the readings are submitted verbatim naming that tape (replay.parallelRun.landingInstrument). The raw grain is exact on every real cell, including the five Duration flights 1-4 s over the 600 s target.",
+      "No drop fires under the seed or GS: four rounds are flown and F3B.2.8 omits the lowest partial of each task only when more than five rounds are flown; the ranking grain matches the oracle exactly.",
+      "No team grain: every pilot is on team 0 (UseTeams is an application default), so there is no expected-teams.json.",
+      "Speed has one timekeeper (spdNumberOfTimekeepers 1): the raw time is captured as the single course time, so the Speed raw grain is exact.",
+      "Unflown placeholders (round 4 Distance and Speed, and the others GS holds as zero cells) replay as unflown slots, never flown zeros (NFR-4); the group minimum warnings count the groups as drawn."
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ]
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Normalised-cell rounding grid: GS rounds every normalised score half-up to 2 dp (stored GroupScoreDecimals 2) while the seed states no precision, so the seed run holds the exact ratio. 66 cells differ by less than 0.005 (Duration 29, Distance 9, Speed 28); the winner of each group is exactly 1000 on both sides and the raw grain is exact. That includes pilot 77's round 3 Distance score beside the dummy (GS 1000, the seed 1000) and pilot 152's make-up (raw 387, GS 554.44, seed 554.44126074498567335243553009). Example: task 1 round 1 group 1 pilot 75, seed 969.7406340057636887608069164 vs GS 969.74. Every seed value equals 1000 x own / winner (Speed 1000 x winner time / own time) computed exactly from GS's raws; no other cause hides in these cells.",
+      "citation": "Rulebook: F3B.2.6 \u2014 the winner of each group in each task receives 1000 and the others are scaled (Partial A = 1000 x P1/PW, Partial B = 1000 x D1/DW, Partial C = 1000 x TW/T1); the rule states no rounding precision, and the seed states none (20-f3b.json normalise carries winnerScore 1000 and no round), so the seed run holds the exact ratio. Local practice: GS rounds each normalised score half-up to its group-score decimals (competition.json scoring.GroupScoreDecimals and configProvenance).",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 969.74,
+          "seed": 969.7406340057636887608069164,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 100,
+          "gs": 974.06,
+          "seed": 974.0634005763688760806916427,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 791.07,
+          "seed": 791.06628242074927953890489914,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 102,
+          "gs": 574.56,
+          "seed": 574.56140350877192982456140351,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 90,
+          "gs": 814.33,
+          "seed": 814.3274853801169590643274854,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 88,
+          "gs": 973.95,
+          "seed": 973.9507959479015918958031838,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 80,
+          "gs": 979.74,
+          "seed": 979.7395079594790159189580318,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 979.94,
+          "seed": 979.9426934097421203438395415,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 932.66,
+          "seed": 932.6647564469914040114613181,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 77,
+          "gs": 998.57,
+          "seed": 998.5673352435530085959885387,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 88,
+          "gs": 874.57,
+          "seed": 874.5704467353951890034364261,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 989.69,
+          "seed": 989.6907216494845360824742268,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 94,
+          "gs": 1.43,
+          "seed": 1.4326647564469914040114613181,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 90,
+          "gs": 861.03,
+          "seed": 861.0315186246418338108882521,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 152,
+          "gs": 554.44,
+          "seed": 554.44126074498567335243553009,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 152,
+          "gs": 85.76,
+          "seed": 85.75581395348837209302325581,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 992.73,
+          "seed": 992.7325581395348837209302326,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 100,
+          "gs": 747.09,
+          "seed": 747.09302325581395348837209302,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 88,
+          "gs": 728.57,
+          "seed": 728.57142857142857142857142857,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 95,
+          "gs": 961.43,
+          "seed": 961.4285714285714285714285714,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 94,
+          "gs": 841.11,
+          "seed": 841.1078717201166180758017493,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 102,
+          "gs": 543.73,
+          "seed": 543.73177842565597667638483965,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 100,
+          "gs": 842.18,
+          "seed": 842.1807747489239598278335725,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 847.92,
+          "seed": 847.9196556671449067431850789,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 850.79,
+          "seed": 850.7890961262553802008608321,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 94,
+          "gs": 950.87,
+          "seed": 950.8670520231213872832369942,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 152,
+          "gs": 829.48,
+          "seed": 829.4797687861271676300578035,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 102,
+          "gs": 313.3,
+          "seed": 313.30472103004291845493562232,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 80,
+          "gs": 729.61,
+          "seed": 729.61373390557939914163090129,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 818.18,
+          "seed": 818.1818181818181818181818182,
+          "task": 2
+        },
+        {
+          "round": 1,
+          "group": 4,
+          "pilotNo": 152,
+          "gs": 928.57,
+          "seed": 928.5714285714285714285714286,
+          "task": 2
+        },
+        {
+          "round": 1,
+          "group": 4,
+          "pilotNo": 102,
+          "gs": 571.43,
+          "seed": 571.42857142857142857142857143,
+          "task": 2
+        },
+        {
+          "round": 1,
+          "group": 6,
+          "pilotNo": 95,
+          "gs": 944.44,
+          "seed": 944.4444444444444444444444444,
+          "task": 2
+        },
+        {
+          "round": 1,
+          "group": 7,
+          "pilotNo": 100,
+          "gs": 857.14,
+          "seed": 857.1428571428571428571428571,
+          "task": 2
+        },
+        {
+          "round": 2,
+          "group": 6,
+          "pilotNo": 95,
+          "gs": 857.14,
+          "seed": 857.1428571428571428571428571,
+          "task": 2
+        },
+        {
+          "round": 2,
+          "group": 7,
+          "pilotNo": 88,
+          "gs": 857.14,
+          "seed": 857.1428571428571428571428571,
+          "task": 2
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 100,
+          "gs": 842.11,
+          "seed": 842.1052631578947368421052632,
+          "task": 2
+        },
+        {
+          "round": 3,
+          "group": 5,
+          "pilotNo": 152,
+          "gs": 571.43,
+          "seed": 571.42857142857142857142857143,
+          "task": 2
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 843.19,
+          "seed": 843.1904503526858383071079761,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 94,
+          "gs": 890.03,
+          "seed": 890.0343642611683848797250859,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 558.99,
+          "seed": 558.99280575539568345323741007,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 959.85,
+          "seed": 959.8517603458925262507720815,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 857.62,
+          "seed": 857.6158940397350993377483444,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 785.64,
+          "seed": 785.64206268958543983822042467,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 100,
+          "gs": 550.87,
+          "seed": 550.86848635235732009925558313,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 102,
+          "gs": 481.26,
+          "seed": 481.26354908640445958501083927,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 152,
+          "gs": 632.22,
+          "seed": 632.22131814483319772172497966,
+          "task": 3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 868.16,
+          "seed": 868.1564245810055865921787709,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 932.71,
+          "seed": 932.7102803738317757009345794,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 100,
+          "gs": 578.66,
+          "seed": 578.66254348666408967916505605,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 556.71,
+          "seed": 556.71253253997768687244328747,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 102,
+          "gs": 536.75,
+          "seed": 536.75152384367156686984582288,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 955.94,
+          "seed": 955.9386973180076628352490421,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 725.64,
+          "seed": 725.64226854095976732913233156,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 94,
+          "gs": 792.9,
+          "seed": 792.9025423728813559322033898,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 842.91,
+          "seed": 842.9054054054054054054054054,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 152,
+          "gs": 572.03,
+          "seed": 572.02904088651127244936950707,
+          "task": 3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 800.96,
+          "seed": 800.9630818619582664526484751,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 102,
+          "gs": 689.83,
+          "seed": 689.82536066818526955201214882,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 942.92,
+          "seed": 942.9164504411001556824078879,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 808.27,
+          "seed": 808.2740213523131672597864769,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 152,
+          "gs": 640.47,
+          "seed": 640.46528022559041240747268241,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 94,
+          "gs": 895.52,
+          "seed": 895.5150320354854608181370133,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 645.01,
+          "seed": 645.01242456514022009229676961,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 100,
+          "gs": 608.91,
+          "seed": 608.91420911528150134048257373,
+          "task": 3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 929.89,
+          "seed": 929.8874104401228249744114637,
+          "task": 3
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Retired-pilot flight-less slots: pilot 77 is Retired and has no rows in Duration rounds 3 and 4 or Distance round 4, so no oracle cell exists for the 3 slots the replay prescribes to keep every registered pilot in the draw; each is a flight-less entry scoring no result (cell 0). The seed run therefore holds a 0 where GS holds no cell. Both sides agree every real cell exactly, including the five Duration flights 1-4 s over the 600 s target (minus 1 point per second) and the round 4 Distance and Speed unflown placeholders.",
+      "citation": "Rulebook: F3B.1.8 \u2014 the draw assigns every competitor of the round to a group; a retired pilot is simply absent from later rounds and the engine's draw still lists every registered pilot (prescribeDraw.competitorMissing). Local practice: GS leaves no rows for a retired pilot. Triage kind 1 \u2014 the harness's own drawn-but-never-flown slot, disclosed in the registry (replay.syntheticSlots.flightLess), never reconciled.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 0,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 0,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 0,
+          "task": 2
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Retired-pilot flight-less slots, normalised grain: the same 3 slots as the raw entry hold a 0 normalised cell in the seed run where GS holds none.",
+      "citation": "Rulebook: F3B.1.8 (see the raw entry). Triage kind 1 \u2014 the harness's drawn-but-never-flown slot.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 0,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 0,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 0,
+          "task": 2
+        }
+      ]
+    }
+  ]
+}
