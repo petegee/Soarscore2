@@ -65,9 +65,11 @@ public static class ClassDefinitionIngestion
     {
         ArgumentNullException.ThrowIfNull(definition);
 
-        return CheckCount(definition.Parameters.Length, MaxParametersPerDefinition, "$.parameters", "parameters")
-            .Concat(definition.Phases.SelectMany(CheckPhaseLimits))
-            .ToList();
+        return
+        [
+            .. CheckCount(definition.Parameters.Length, MaxParametersPerDefinition, "$.parameters", "parameters"),
+            .. definition.Phases.SelectMany(CheckPhaseLimits),
+        ];
     }
 
     private static IEnumerable<Defect> CheckPhaseLimits(PhaseDefinition phase, int phaseIndex)
@@ -88,11 +90,12 @@ public static class ClassDefinitionIngestion
         PiecewiseTerm piecewise => CheckCount(piecewise.Bands.Length, MaxBandsPerTerm, $"{path}.bands", "bands"),
         LookupTerm lookup => CheckCount(lookup.Rows.Length, MaxRowsPerTerm, $"{path}.rows", "rows"),
         ConditionalTerm conditional => CheckTermLimits(conditional.Then, $"{path}.then")
-            .Concat(conditional.Else is null
-                ? Enumerable.Empty<Defect>()
-                : CheckTermLimits(conditional.Else, $"{path}.else")),
-        _ => Enumerable.Empty<Defect>(),
+            .Concat(CheckOptionalTermLimits(conditional.Else, $"{path}.else")),
+        _ => [],
     };
+
+    private static IEnumerable<Defect> CheckOptionalTermLimits(ScoreTerm? term, string path) =>
+        term is null ? [] : CheckTermLimits(term, path);
 
     private static IEnumerable<Defect> CheckCount(int actual, int max, string path, string what)
     {
