@@ -25,6 +25,8 @@ public sealed class SeedingTheClassCatalogueSteps
 {
     private string corpusDirectory = null!;
     private IReadOnlyList<ClassDefinitionSummary>? catalogue;
+    private ClassDefinition? clubClass;
+    private string? clubClassJson;
 
     [Given("^the class corpus the application ships$")]
     public void GivenTheClassCorpusTheApplicationShips()
@@ -34,12 +36,79 @@ public sealed class SeedingTheClassCatalogueSteps
             $"{this.corpusDirectory} is what AcceptanceFixture pointed the seeder at; without it the host started with an empty catalogue and this scenario is measuring nothing");
     }
 
+    [Given("^a club class whose time metric is called \"(\\w+)\" and declares a duration$")]
+    public void GivenAClubClassWhoseTimeMetricIsCalled(string metricName)
+    {
+        this.clubClass = ClubClass.Build(metricName, declaresDuration: true);
+    }
+
+    [When("^the club class is published and read back by its content hash$")]
+    public async Task WhenTheClubClassIsPublishedAndReadBack()
+    {
+        var hash = await ApiClient.PostCommandAsync<string>(
+            AcceptanceFixture.Client, "/publish-class-definition", new PublishClassDefinition(this.clubClass!));
+        var uri = new Uri($"/class-definition?contentHash={hash}", UriKind.RelativeOrAbsolute);
+        this.clubClassJson = await AcceptanceFixture.Client.GetStringAsync(uri, TestContext.Current.CancellationToken);
+    }
+
+    [Then("^the metric \"(\\w+)\" is declared as the duration$")]
+    public void ThenTheMetricIsDeclaredAsTheDuration(string metricName)
+    {
+        DurationOf(metricName).Should().BeTrue($"{metricName} is the class's declared duration");
+    }
+
+    [Then("^the metric \"(\\w+)\" is not declared as the duration$")]
+    public void ThenTheMetricIsNotDeclaredAsTheDuration(string metricName)
+    {
+        DurationOf(metricName).Should().NotBe(true);
+    }
+
+    [Then("^the metric \"(\\w+)\" carries no duration on the wire$")]
+    public void ThenTheMetricCarriesNoDurationOnTheWire(string metricName)
+    {
+        using var document = JsonDocument.Parse(this.clubClassJson!);
+        var metric = document.RootElement.GetProperty("phases")[0].GetProperty("tasks")[0]
+            .GetProperty("metrics").EnumerateArray()
+            .Single(m => m.GetProperty("name").GetString() == metricName);
+
+        metric.TryGetProperty("duration", out var duration).Should().BeFalse(
+            $"a metric that declares no duration is read without the field, not with {duration}");
+    }
+
+    [Then("^every corpus metric called flightTime, glideTime or courseTime is declared as its task's duration and no other corpus metric is$")]
+    public async Task ThenEveryElapsedTimeMetricIsDeclaredAsTheDuration()
+    {
+        this.catalogue.Should().NotBeNull("the When step must have queried the catalogue first");
+        string[] elapsedTimeNames = ["flightTime", "glideTime", "courseTime"];
+
+        foreach (var file in Directory.GetFiles(this.corpusDirectory, "*.json"))
+        {
+            var json = await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken);
+            var hash = ClassDefinitionHashing.ComputeContentHash(
+                JsonSerializer.Deserialize<ClassDefinition>(json, ApiClient.Options)!);
+            var served = await ApiClient.GetAsync<ClassDefinition>(
+                AcceptanceFixture.Client, new Uri($"/class-definition?contentHash={hash}", UriKind.RelativeOrAbsolute));
+
+            foreach (var metric in served.Phases.SelectMany(p => p.Tasks).SelectMany(t => t.Metrics))
+            {
+                (metric.Duration == true).Should().Be(
+                    elapsedTimeNames.Contains(metric.Name, StringComparer.Ordinal),
+                    $"{Path.GetFileName(file)} metric {metric.Name}");
+            }
+        }
+    }
+
     [When("^the class catalogue is queried$")]
     public async Task WhenTheClassCatalogueIsQueried()
     {
         this.catalogue = await ApiClient.GetAsync<IReadOnlyList<ClassDefinitionSummary>>(
             AcceptanceFixture.Client, new Uri("/class-definitions", UriKind.RelativeOrAbsolute));
     }
+
+    private bool? DurationOf(string metricName) =>
+        JsonSerializer.Deserialize<ClassDefinition>(this.clubClassJson!, ApiClient.Options)!
+            .Phases.SelectMany(p => p.Tasks).SelectMany(t => t.Metrics)
+            .Single(m => m.Name == metricName).Duration;
 
     [Then("^every seed class is listed under its content hash$")]
     public async Task ThenEverySeedClassIsListedUnderItsContentHash()

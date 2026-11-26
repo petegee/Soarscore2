@@ -40,6 +40,7 @@ public sealed class TurnaroundWindowWarningsSteps
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
     private string? classContentHash;
+    private string timeMetric = "flightTime";
     private CompetitionId competitionId;
     private readonly List<CompetitorId> competitors = [];
     private readonly Dictionary<(int Round, int Group), GroupId> groupIds = [];
@@ -54,7 +55,7 @@ public sealed class TurnaroundWindowWarningsSteps
             Client, "/publish-class-definition", new PublishClassDefinition(F3KDefinition));
     }
 
-    [Given(@"^a competition adopting the F3K class is created with (\d+) registered competitors$")]
+    [Given(@"^a competition adopting the (?:F3K|club) class is created with (\d+) registered competitors$")]
     public async Task GivenACompetitionAdoptingTheF3KClassIsCreated(int count)
     {
         var slug = Guid.NewGuid().ToString("N");
@@ -72,6 +73,15 @@ public sealed class TurnaroundWindowWarningsSteps
                 Client, "/register-competitor", new RegisterCompetitor(this.competitionId, personId));
             this.competitors.Add(competitorId);
         }
+    }
+
+    [Given("^a club class flown as best three flights in a ten-minute window, whose time metric is called \"(\\w+)\" and (declares a duration|declares no duration), is published$")]
+    public async Task GivenAClubClassIsPublished(string metricName, string declaration)
+    {
+        this.timeMetric = metricName;
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition",
+            new PublishClassDefinition(ClubClass.Build(metricName, declaration == "declares a duration")));
     }
 
     // For a ChooseFromCatalogue phase (F3K): the table names the task the CD
@@ -112,6 +122,26 @@ public sealed class TurnaroundWindowWarningsSteps
         }
     }
 
+    [When(@"^competitor (\d+) records three times of ([\d.]+), ([\d.]+) and ([\d.]+) seconds in round (\d+), group (\d+)$")]
+    public async Task WhenCompetitorRecordsThreeTimes(
+        int competitorOrdinal, string first, string second, string third, int roundOrdinal, int groupOrdinal)
+    {
+        var times = new[] { first, second, third }.Select(t => decimal.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+        var groupId = await ResolveGroupIdAsync(roundOrdinal, groupOrdinal);
+        var competitorId = this.competitors[competitorOrdinal - 1];
+
+        var entryId = await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupId, competitorId));
+
+        for (var i = 0; i < times.Length; i++)
+        {
+            await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId, i + 1));
+            await ApiClient.PostCommandAsync<EntryId>(
+                Client, "/capture-measurement",
+                new CaptureMeasurement(entryId, i + 1, this.timeMetric, MeasuredValue.Of(times[i])));
+        }
+    }
+
     // ----------------------------------------------------------------- Then
 
     [Then(@"^the task-round result is available for round (\d+)$")]
@@ -122,7 +152,7 @@ public sealed class TurnaroundWindowWarningsSteps
         this.views = await ApiClient.GetAsync<List<GroupScoreView>>(Client,
             new Uri($"/task-round-result?competitionRef={this.competitionId.Value}&phaseOrdinal=0&roundOrdinal={roundOrdinal}&taskRoundOrdinal=1", UriKind.RelativeOrAbsolute));
         this.views.Should().ContainSingle();
-        this.views[0].ValidCount.Should().Be(6);
+        this.views[0].ValidCount.Should().Be(this.competitors.Count);
         this.views[0].IsAnnulled.Should().BeFalse();
     }
 
@@ -143,6 +173,12 @@ public sealed class TurnaroundWindowWarningsSteps
     {
         var flagged = this.views![0].Results.Single(r => !r.Warnings.IsEmpty);
         this.views[0].Results.Where(r => r != flagged).Should().OnlyContain(r => r.Warnings.IsEmpty);
+    }
+
+    [Then("^no row carries a warning$")]
+    public void ThenNoRowCarriesAWarning()
+    {
+        this.views![0].Results.Should().OnlyContain(r => r.Warnings.IsEmpty);
     }
 
     [Then("^the group's pre-normalisation scores are$")]

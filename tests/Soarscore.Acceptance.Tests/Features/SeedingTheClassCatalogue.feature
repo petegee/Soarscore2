@@ -15,3 +15,19 @@ Feature: Seeding the class catalogue
     Given the class corpus the application ships
     When the class catalogue is queried
     Then the NZ F3K GliderScore class is listed under its content hash
+
+  Scenario: A class names its duration metric anything and still gets the flag in the catalogue
+    Given a club class whose time metric is called "time" and declares a duration
+    When the club class is published and read back by its content hash
+    Then the metric "time" is declared as the duration
+    And the metric "height" is not declared as the duration
+
+  Scenario: A metric without the flag reads as a plain number
+    Given a club class whose time metric is called "time" and declares a duration
+    When the club class is published and read back by its content hash
+    Then the metric "height" carries no duration on the wire
+
+  Scenario: The corpus scores and warns identically with the flag declared
+    Given the class corpus the application ships
+    When the class catalogue is queried
+    Then every corpus metric called flightTime, glideTime or courseTime is declared as its task's duration and no other corpus metric is

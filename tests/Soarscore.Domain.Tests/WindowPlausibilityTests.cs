@@ -23,7 +23,7 @@ public class WindowPlausibilityTests
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
 
     private static readonly ImmutableArray<MetricDefinition> FlightTimeDefs =
-        [new() { Name = "flightTime", Kind = MeasuredKind.Number }];
+        [new() { Name = "flightTime", Kind = MeasuredKind.Number, Duration = true }];
 
     private static readonly IReadOnlyDictionary<string, MeasuredValue> EmptyBindings =
         new Dictionary<string, MeasuredValue>();
@@ -381,7 +381,7 @@ public class WindowPlausibilityTests
 
         var defs = (ImmutableArray<MetricDefinition>)
         [
-            new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number },
+            new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Duration = true },
             new MetricDefinition { Name = "landingBonus", Kind = MeasuredKind.Number },
         ];
         var classDef = MakeClassDefinition(task with { Metrics = defs });

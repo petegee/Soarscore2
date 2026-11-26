@@ -66,3 +66,46 @@ Feature: Turn-around cap and window-sum plausibility warnings
       | 4          | 584.8 |
       | 5          | 334.2 |
       | 6          | 167.1 |
+
+  Scenario: A club class whose time metric is called time warns when three flights exceed the window
+    Given a club class flown as best three flights in a ten-minute window, whose time metric is called "time" and declares a duration, is published
+    And a competition adopting the club class is created with 5 registered competitors
+    And the preliminary phase is drawn with these tasks
+      | round | task |
+      | 1     | T    |
+    When competitor 1 records three times of 220, 210 and 210 seconds in round 1, group 1
+    And competitor 2 records three times of 200, 190 and 180 seconds in round 1, group 1
+    And competitor 3 records three times of 150, 150 and 150 seconds in round 1, group 1
+    And competitor 4 records three times of 100, 100 and 100 seconds in round 1, group 1
+    And competitor 5 records three times of 50, 50 and 50 seconds in round 1, group 1
+    Then the task-round result is available for round 1
+    And competitor 1's row carries score.windowSumExceeded
+    And every other row carries no warnings
+    And the group's pre-normalisation scores are
+      | competitor | score |
+      | 1          | 640   |
+      | 2          | 570   |
+      | 3          | 450   |
+      | 4          | 300   |
+      | 5          | 150   |
+
+  Scenario: A task with no duration metric raises no window warning
+    Given a club class flown as best three flights in a ten-minute window, whose time metric is called "flightTime" and declares no duration, is published
+    And a competition adopting the club class is created with 5 registered competitors
+    And the preliminary phase is drawn with these tasks
+      | round | task |
+      | 1     | T    |
+    When competitor 1 records three times of 220, 210 and 210 seconds in round 1, group 1
+    And competitor 2 records three times of 200, 190 and 180 seconds in round 1, group 1
+    And competitor 3 records three times of 150, 150 and 150 seconds in round 1, group 1
+    And competitor 4 records three times of 100, 100 and 100 seconds in round 1, group 1
+    And competitor 5 records three times of 50, 50 and 50 seconds in round 1, group 1
+    Then the task-round result is available for round 1
+    And the group's pre-normalisation scores are
+      | competitor | score |
+      | 1          | 640   |
+      | 2          | 570   |
+      | 3          | 450   |
+      | 4          | 300   |
+      | 5          | 150   |
+    And no row carries a warning

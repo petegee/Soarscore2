@@ -966,4 +966,81 @@ public class ClassDefinitionValidationTests
         defects.Should().NotContain(d => d.Code.StartsWith("class-definition.check-26"));
     }
 
+    // ------------------------------------------------- checks 29 and 30: the duration flag
+
+    private static TaskDefinition TaskWithMetrics(TaskDefinition task, params MetricDefinition[] metrics) =>
+        task with { Metrics = [.. metrics] };
+
+    [Fact]
+    public void Check29_two_duration_metrics_in_one_task_are_rejected_at_the_task()
+    {
+        var baseline = Minimal();
+        var task = TaskWithMetrics(
+            baseline.Phases[0].Tasks[0],
+            new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s", Duration = true },
+            new MetricDefinition { Name = "glideTime", Kind = MeasuredKind.Number, Unit = "s", Duration = true });
+
+        var defects = ClassDefinitionValidation.Validate(WithSingleTask(baseline, task));
+
+        var defect = defects.Should().ContainSingle().Subject;
+        defect.Code.Should().Be("class-definition.check-29.duration-not-unique");
+        defect.Path.Should().Be("$.phases[0].tasks[0]");
+    }
+
+    [Fact]
+    public void Check29_one_duration_metric_in_each_of_two_tasks_is_accepted()
+    {
+        var baseline = Minimal();
+        var first = TaskWithMetrics(
+            baseline.Phases[0].Tasks[0],
+            new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s", Duration = true });
+        var second = first with { Code = "B", Name = "Task B" };
+        var definition = baseline with { Phases = [baseline.Phases[0] with { Tasks = [first, second] }] };
+
+        ClassDefinitionValidation.Validate(definition).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Check30_a_duration_metric_with_any_name_that_is_a_number_in_seconds_is_accepted()
+    {
+        var baseline = Minimal();
+        var task = TaskWithMetrics(
+            baseline.Phases[0].Tasks[0] with { Score = [new RateTerm { MetricRef = "time", Rate = 1 }] },
+            new MetricDefinition { Name = "time", Kind = MeasuredKind.Number, Unit = "s", Duration = true });
+
+        ClassDefinitionValidation.Validate(WithSingleTask(baseline, task)).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(MeasuredKind.Flag, null)]
+    [InlineData(MeasuredKind.Number, "m")]
+    [InlineData(MeasuredKind.Number, null)]
+    public void Check30_a_duration_metric_that_is_not_a_number_in_seconds_is_rejected_at_its_flag(
+        MeasuredKind kind, string? unit)
+    {
+        var baseline = Minimal();
+        var task = TaskWithMetrics(
+            baseline.Phases[0].Tasks[0] with { Score = [] },
+            new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s" },
+            new MetricDefinition { Name = "other", Kind = kind, Unit = unit, Duration = true });
+
+        var defects = ClassDefinitionValidation.Validate(WithSingleTask(baseline, task));
+
+        var defect = defects.Should().ContainSingle().Subject;
+        defect.Code.Should().Be("class-definition.check-30.duration-not-seconds-number");
+        defect.Path.Should().Be("$.phases[0].tasks[0].metrics[1].duration");
+    }
+
+    [Fact]
+    public void An_explicit_false_duration_is_not_an_adoption_defect_wherever_it_sits()
+    {
+        var baseline = Minimal();
+        var task = TaskWithMetrics(
+            baseline.Phases[0].Tasks[0],
+            new MetricDefinition { Name = "flightTime", Kind = MeasuredKind.Number, Unit = "s", Duration = false },
+            new MetricDefinition { Name = "height", Kind = MeasuredKind.Number, Unit = "m", Duration = false },
+            new MetricDefinition { Name = "landedOut", Kind = MeasuredKind.Flag, Duration = false });
+
+        ClassDefinitionValidation.Validate(WithSingleTask(baseline, task)).Should().BeEmpty();
+    }
 }
