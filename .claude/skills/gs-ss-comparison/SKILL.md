@@ -31,6 +31,14 @@ cells are shaded (yellow tiny, red material).
 Because SS is derived from the ledger, the page is only as current as the ledger:
 regenerate after any ledger or fixture change, never hand-edit the HTML.
 
+## New pairs appear on their own
+
+All three scripts discover fixtures from the committed ledgers
+(`tests/GliderscoreFixtures/*/parallel-run/<seed>.json`), so a new parallel-run pair needs
+no script edit. For F3K and F3B the tab title comes from `competition.json` unless `TITLES`
+names it, and a fixture without a hand-written entry in `NOTES`/`notes` shows a generic note:
+add one when the pair has something to explain.
+
 ## Run it
 
 ```bash

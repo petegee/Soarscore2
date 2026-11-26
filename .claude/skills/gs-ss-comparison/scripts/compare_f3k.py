@@ -15,9 +15,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4] / "tests" / "GliderscoreFixtures"
 OUT = Path(sys.argv[1])  # usage: compare_f3k.py <output.html>
 SEED = "85e-nz-f3k-gliderscore.json"
-FX = [("f3k-june-2020", "June 2020 (comp 54)"),
-      ("f3k-southern-fling", "Southern Fling"),
-      ("f3k-ni-series-1-2019", "NI Series 1 2019 (comp 33)")]
+TITLES = {"f3k-june-2020": "June 2020 (comp 54)",
+          "f3k-southern-fling": "Southern Fling",
+          "f3k-ni-series-1-2019": "NI Series 1 2019 (comp 33)"}
+
+
+def discover():
+    """Every fixture with a parallel-run ledger for the F3K seed, so a new pair appears
+    without editing this script (a title and a note are optional extras)."""
+    slugs = sorted(p.parent.parent.name for p in ROOT.glob(f"*/parallel-run/{SEED}"))
+    order = {fx: i for i, fx in enumerate(TITLES)}
+    slugs.sort(key=lambda fx: (order.get(fx, len(order)), fx))
+    out = []
+    for fx in slugs:
+        name = json.loads((ROOT / fx / "competition.json").read_text(encoding="utf-8"))["identity"]
+        out.append((fx, TITLES.get(fx, f'{name["CompName"]} (comp {name["CompNo"]})')))
+    return out
+
+
+FX = discover()
 
 
 def q2(x):
@@ -228,6 +244,9 @@ NOTES = {
 }
 
 
+GENERIC_NOTE = "No hand-written note for this fixture yet: add one to `NOTES` in compare_f3k.py. The tables are derived from the oracle and the committed ledger."
+
+
 def main():
     data = [build(fx) for fx, _ in FX]
     parts = [f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>F3K GS vs SS</title><style>{CSS}</style></head><body>",
@@ -239,7 +258,7 @@ def main():
         n, moved = stats(d)
         mx = max((abs(d["stot"][p] - d["gtot"][p]) for p in d["members"]), default=0)
         parts.append(f'<div class="panel {"on" if i == 0 else ""}" id="c{i}"><h2>{html.escape(FX[i][1])}</h2>'
-                     f'<p class="note">{html.escape(NOTES[d["fx"]])}</p>'
+                     f'<p class="note">{html.escape(NOTES.get(d["fx"], GENERIC_NOTE))}</p>'
                      f'<div class="kpi"><div><b>{moved} of {len(d["members"])}</b>places differ</div>'
                      f'<div><b>{n["norm"][2] + n["norm"][1]}</b>normalised round cells differ</div>'
                      f'<div><b>{n["raw"][2] + n["raw"][1]}</b>raw round cells differ</div>'

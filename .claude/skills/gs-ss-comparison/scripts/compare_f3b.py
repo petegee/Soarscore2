@@ -15,10 +15,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4] / "tests" / "GliderscoreFixtures"
 OUT = Path(sys.argv[1])  # usage: compare_f3b.py <output.html>
 TASKS = {1: "Duration", 2: "Distance", 3: "Speed"}
-FX = [("f3b-international", "F3B International (comp 3)"),
-      ("f3b-nz-series-2", "F3B Series 2 (comp 173)"),
-      ("f3b-nz-ni-series-3", "NI Series 3 (comp 134)"),
-      ("f3b-nz-ni-round-2", "NI Round 2 (comp 118)")]
+SEED = "20-f3b.json"
+TITLES = {"f3b-international": "F3B International (comp 3)",
+          "f3b-nz-series-2": "F3B Series 2 (comp 173)",
+          "f3b-nz-ni-series-3": "NI Series 3 (comp 134)",
+          "f3b-nz-ni-round-2": "NI Round 2 (comp 118)"}
+
+
+def discover():
+    """Every fixture with a parallel-run ledger for the F3B seed, so a new pair appears
+    without editing this script (a title and a note are optional extras)."""
+    slugs = sorted(p.parent.parent.name for p in ROOT.glob(f"*/parallel-run/{SEED}"))
+    order = {fx: i for i, fx in enumerate(TITLES)}
+    slugs.sort(key=lambda fx: (order.get(fx, len(order)), fx))
+    out = []
+    for fx in slugs:
+        name = json.loads((ROOT / fx / "competition.json").read_text(encoding="utf-8"))["identity"]
+        out.append((fx, TITLES.get(fx, f'{name["CompName"]} (comp {name["CompNo"]})')))
+    return out
+
+
+FX = discover()
 
 
 def q2(x):
@@ -46,7 +63,7 @@ def build(fx):
     rows = load(fx, "scores-raw.json")["rows"]
     gs = load(fx, "expected-scores.json")["scores"]
     res = load(fx, "expected-result.json")
-    led = load(fx, "parallel-run/20-f3b.json")["triagedDifferences"]
+    led = load(fx, f"parallel-run/{SEED}")["triagedDifferences"]
     ent = load(fx, "entries.json")
     names = {p["PilotNo"]: f'{p["FirstName"]} {p["LastName"]}'.strip() for p in ent["pilots"]["rows"]}
     team_of = {p["PilotNo"]: p["Team"] for p in ent["compPilots"]["rows"]}
@@ -234,6 +251,9 @@ function mode(c,m){var p=document.getElementById('c'+c);p.querySelectorAll('.vie
 """
 
 
+GENERIC_NOTE = "No hand-written note for this fixture yet: add one to `notes` in compare_f3b.py. The tables are derived from the oracle and the committed ledger."
+
+
 def main():
     data = [build(fx) for fx, _ in FX]
     parts = [f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>F3B GS vs SS</title><style>{CSS}</style></head><body>",
@@ -251,7 +271,7 @@ def main():
         n, moved = stats(d)
         mx = max((abs(d["stot"][p] - d["gtot"][p]) for p in d["members"]), default=0)
         parts.append(f'<div class="panel {"on" if i == 0 else ""}" id="c{i}"><h2>{html.escape(FX[i][1])}</h2>'
-                     f'<p class="note">{html.escape(notes[d["fx"]])}</p>'
+                     f'<p class="note">{html.escape(notes.get(d["fx"], GENERIC_NOTE))}</p>'
                      f'<div class="kpi"><div><b>{moved} of {len(d["members"])}</b>places differ</div>'
                      f'<div><b>{n["norm"][2]}</b>material normalised cells ({n["norm"][1]} tiny, {n["norm"][0]} equal)</div>'
                      f'<div><b>{n["raw"][2] + n["raw"][1]}</b>raw cells differ ({n["raw"][2]} material)</div>'

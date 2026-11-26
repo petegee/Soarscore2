@@ -17,15 +17,6 @@ for script in "$scripts"/compare_f3k.py "$scripts"/compare_f3b.py; do
   echo "wrote $out/$family-gs-vs-ss.html"
 done
 
-# Every other (single-task) pair is discovered from its ledger: one page per family.
+# The F3K and F3B scripts discover their pairs from the ledgers too; so does this one
+# for every other (single-task) pair: one page per family.
 python3 "$scripts/compare_single_task.py" "$out"
-
-# An F3K/F3B pair its own script does not list is invisible on those pages: say so.
-for ledger in tests/GliderscoreFixtures/*/parallel-run/85e-nz-f3k-gliderscore.json \
-              tests/GliderscoreFixtures/*/parallel-run/20-f3b.json; do
-  [ -e "$ledger" ] || continue
-  slug="$(basename "$(dirname "$(dirname "$ledger")")")"
-  if ! grep -qs "\"$slug\"" "$scripts/compare_f3k.py" "$scripts/compare_f3b.py"; then
-    echo "NOT COVERED by compare_f3k.py / compare_f3b.py: $slug" >&2
-  fi
-done
