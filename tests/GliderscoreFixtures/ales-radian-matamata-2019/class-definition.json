@@ -1,0 +1,212 @@
+{
+  "name": "Gliderscore DurALES (ales-radian-matamata-2019)",
+  "faiDesignation": "",
+  "version": "GliderScore NZ master export (comp 30), authored on the ales-radian-nz-nats-2022 shape with group scoring: raw points (flight seconds plus the scheme-10 landing lookup keyed by tape reading) normalised to 1000 for the group's best and rounded half up to 1 dp, no drops",
+  "parameters": [],
+  "reflight": {
+    "entitledScores": "UndefinedRequiresRuling",
+    "othersScore": "UndefinedRequiresRuling",
+    "minNewGroupSize": 2
+  },
+  "penalties": [
+    {
+      "infractionType": "competitionPenalty",
+      "exclusionGroups": [],
+      "accrual": "PerOccurrence",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 50
+        }
+      ]
+    }
+  ],
+  "floorTotalAtZero": true,
+  "phases": [
+    {
+      "ordinal": 1,
+      "type": "Preliminary",
+      "rounds": {
+        "kind": "FixedSequence",
+        "tasksPerRound": 1,
+        "requireDistinctTaskPerRound": false
+      },
+      "validity": {
+        "minRounds": 1
+      },
+      "drops": [],
+      "tieBreaks": [
+        {
+          "$kind": "equalPlaces"
+        }
+      ],
+      "tasks": [
+        {
+          "code": "D",
+          "name": "ALES Radian duration, scheme-10 landing",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "landingDistance",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "single"
+          },
+          "timing": {
+            "kind": "UntilAllFlightsComplete",
+            "maxLaunches": 1
+          },
+          "group": {
+            "minPerGroup": 2
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "HalfUp",
+              "precision": 0.1
+            }
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "piecewise",
+              "metricRef": "flightTime",
+              "bands": [
+                {
+                  "from": 0,
+                  "to": 420,
+                  "ratePerUnit": 1
+                },
+                {
+                  "from": 420,
+                  "ratePerUnit": -1
+                }
+              ]
+            },
+            {
+              "$kind": "lookup",
+              "metricRef": "landingDistance",
+              "rows": [
+                {
+                  "upTo": 0,
+                  "points": 0
+                },
+                {
+                  "upTo": 30,
+                  "points": 25
+                },
+                {
+                  "upTo": 35,
+                  "points": 25
+                },
+                {
+                  "upTo": 40,
+                  "points": 25
+                },
+                {
+                  "upTo": 45,
+                  "points": 25
+                },
+                {
+                  "upTo": 50,
+                  "points": 25
+                },
+                {
+                  "upTo": 55,
+                  "points": 25
+                },
+                {
+                  "upTo": 60,
+                  "points": 25
+                },
+                {
+                  "upTo": 65,
+                  "points": 25
+                },
+                {
+                  "upTo": 70,
+                  "points": 25
+                },
+                {
+                  "upTo": 75,
+                  "points": 50
+                },
+                {
+                  "upTo": 80,
+                  "points": 50
+                },
+                {
+                  "upTo": 85,
+                  "points": 50
+                },
+                {
+                  "upTo": 90,
+                  "points": 50
+                },
+                {
+                  "upTo": 91,
+                  "points": 50
+                },
+                {
+                  "upTo": 92,
+                  "points": 50
+                },
+                {
+                  "upTo": 93,
+                  "points": 50
+                },
+                {
+                  "upTo": 94,
+                  "points": 50
+                },
+                {
+                  "upTo": 95,
+                  "points": 50
+                },
+                {
+                  "upTo": 96,
+                  "points": 50
+                },
+                {
+                  "upTo": 97,
+                  "points": 50
+                },
+                {
+                  "upTo": 98,
+                  "points": 50
+                },
+                {
+                  "upTo": 99,
+                  "points": 50
+                },
+                {
+                  "upTo": 100,
+                  "points": 50
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,31 @@
 # Story stub - Jerilderie-2010 tape witness (50-f3j parallel run)
 
-**Started:** 2026-10-04 · **Blocked:** 2026-10-26 — on the owner's disposition of
-the R11/G3 100-point penalty ("Explicit owner question (the gate)" below).
-Unblocks when the owner picks (a), (b) or (c); (c) closes the story instead.
+**Started:** 2026-10-04 · **Blocked:** 2026-10-26 · **Unblocked:** 2026-12-04
+
+## Decisions (owner, 2026-12-04)
+
+**Track:** tests-only — a registry mapping, scenario and ledger; no `src/` change.
+
+1. **The R11/G3 pilot-2 100-point penalty is recorded as
+   `towlineNotClearedWithin30s`** (F3J.8.3 b: towline not cleared within 30 s,
+   100 points). This is the owner's ruling. GliderScore stores no reason and no other
+   record of the offence is held, so the mapping's `basisRef` and the fixture's
+   provenance say it is assigned by decision, not observed.
+2. This decision settles the penalty gate and replaces the acceptance bullet asking for
+   evidence, the "Before starting" bullet forbidding the label, the "Gate status:
+   BLOCKED" paragraph and the (a)/(b)/(c) question below.
+
+**Mechanism:** a `replay.parallelRun.penaltyInfractions` entry for this fixture (task 1)
+in `corpus-registry.json`, as `f3b-international` does. Parity keeps the fixture's own
+`competitionPenalty`.
+
+**Added invariant:** in the parallel run pilot 2 carries exactly one 100-point
+`towlineNotClearedWithin30s` deduction, no discretionary penalty, and no other pilot
+carries a penalty.
+
+**Added work item:** delete the `kanban/tech-debt.md` item saying parallel-run
+declared-infraction mapping is unimplemented, after confirming the registry map
+discharges it.
 
 **Sequence:** GS 13/13 · Milestone 3: targeted seed witnesses
 **Refined:** 2026-10-01 · **Renamed from:** `jerilderie-2010-tape-witness.md`.
@@ -17,9 +40,8 @@ The original work and penalty gate below remain. Extend its result assertions to
 the complete GS 02 contract and its ledger to GS 03; re-measure all old numeric
 predictions against the current seed, including landing-zero/floor changes.
 
-- [ ] The unknown 100-point offence has an evidence-backed, owner-approved
-  disposition before a full seed replay; matching an amount to an infraction
-  name is not evidence.
+- [ ] The 100-point row replays as `towlineNotClearedWithin30s` under the owner's
+  2026-12-04 decision, disclosed as assigned rather than observed.
 - [ ] The adopted definition is the shipped `50-f3j` seed. Tape readings are
   captured verbatim with a declared compatible instrument through the public API.
 - [ ] The snapshot, dormant bindings and metric assumptions are explicit.

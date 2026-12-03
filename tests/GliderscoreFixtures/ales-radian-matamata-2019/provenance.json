@@ -1,0 +1,59 @@
+{
+  "slug": "ales-radian-matamata-2019",
+  "sourceKind": "master-db-slice",
+  "source": {
+    "originalFilename": "NZContests.mdb",
+    "path": "gliderscore/NZContests.mdb (working copy only - gitignored, never committed)",
+    "sha256": "e62cbce8e11784e59938d5a39ef99d2f7052e52d7ef6f9a9af79fdc4fd1048e7",
+    "slice": "CompNo=30 cut from the all-168-comp master at curation"
+  },
+  "recoveryEvidence": {
+    "file": "tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json",
+    "sha256": "d2a9c74e207acb99ae9e3ba55c9ed857c814d547ef5488af2f7bb65543912d64",
+    "role": "custom Jet4 trailer crack recovering Comps' variable-length Text columns that access_parser drops; comp 30 is not on the crack anomaly list (only comps 2 and 4 are contaminated)"
+  },
+  "producer": {
+    "product": "GliderScore",
+    "dbVersion": "6.78",
+    "source": "DBParams table of the master"
+  },
+  "extraction": {
+    "tool": "tests/GliderscoreFixtures/extract/extract.py",
+    "command": "python3 tests/GliderscoreFixtures/extract/extract.py gliderscore/NZContests.mdb --recovered-texts tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json --out <scratch>",
+    "note": "Whole master extracted to scratch; comp 30's rows (and scheme 10 of LndgNames and LndgPoints) committed as extract/. The 22 pilots' Pilots rows were present during gs_report.py --init-from-extract and are not committed.",
+    "python": "3.10.12",
+    "extracted": "2026-11-30",
+    "extractionOfRecord": "tests/GliderscoreFixtures/ales-radian-matamata-2019/extract/"
+  },
+  "derivation": {
+    "entries": "gs_report.py --init-from-extract 30 from extract/ (CompPilots rows verbatim, names from the master Pilots rows of the 22 pilots).",
+    "scoresRaw": "One row per Scores row of comp 30 (66), verbatim.",
+    "competition": "competition.json is the init output hand-extended with lookups.landingSchemes (master scheme 10 'ALES Radian Landing', 23 LndgPoints rows) and the NZ-master triage block (CompSeriesNo, PrelimCompNo, MergedComps). No DurTargetTimeByRound table: the master holds no rows for comp 30.",
+    "classDefinition": "class-definition.json mirrors GS option 1: ALES time piecewise (1 point per second to 420 s, minus 1 per second above) plus the scheme-10 landing lookup keyed by tape reading summed into the raw, then normalised to 1000 for the group's best and rounded half up to 1 dp (GroupScoreDecimals 1), no drops. It floors each cell and the total at 0 and gives equal places, as GS and its report do (the five never-flown pilots share =18)."
+  },
+  "windowAndDropFacts": [
+    "Three rounds drawn and flown (R1-R3 scored, no excluded rounds): 66 rows, 46 Updated='True' (16, 14, 16) and 20 Updated='False' zero slots; pilots 97, 102, 108, 110 and 112 never fly, pilot 82 is absent in round 2, pilot 115 flies only round 3 and pilot 85 only round 1; three flown rows carry 0 s (R1 pilots 95 and 105, R3 pilot 115) and score 0.",
+    "Drop1AtRound is 99 and DropScoreOption 0, so no drop fires.",
+    "One group of 22 per round (durPilotsMax 20 is inert), one task per round, no re-flights, LandingOver75m false throughout.",
+    "GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate 0: every NormalisedScore is the raw over the group's best raw times 1000, rounded half up to 1 dp (R1 pilot 82's 470 is 1000, pilot 75's 221 is 470.2). GSCompClass is DurGeneral. The Radian seed models no group scoring, so this comp is parity-only.",
+    "Dur: target 420 s, durLndg 10 (scheme 10 'ALES Radian Landing'), durFlightPenalty 0 so the height-penalty settings are inert. Mark 30 is read twice (R1 pilot 80, R2 pilot 114) and scores 25 in GS.",
+    "No Scores.Penalty row."
+  ],
+  "oracle": {
+    "file": "expected-result.json",
+    "source": "proxy-gs-report",
+    "note": "Built by tests/GliderscoreFixtures/extract/gs_report.py over the persisted cells and the corrected Comps settings; no real GliderScore report is held for this comp."
+  },
+  "curationDate": "2026-11-30",
+  "who": "soarscore agent pass 2026-11-30",
+  "perFileSha256": {
+    "extract/CompPilots.json": "842c109f43e664b6700df25d177d6630230860d7ea0b7b776ee56336c5f67b01",
+    "extract/Comps.json": "cd6ea280a5132ce0331a542420603b19aaef5def043e007b670f9ed1c5bd3eeb",
+    "extract/DBParams.json": "6954d89c95f46ca3b4b518f2d533ffbbc967cc8d787bd9c357f51f73630be938",
+    "extract/Dur.json": "910d636501b127ebcaa2c5959f8ee8bbc9842748750f7837ec556f94a190e0af",
+    "extract/LndgNames.json": "c01b3cd4576ed111463c6000808970473a792c34a38410d3fc197d85d39341e0",
+    "extract/LndgPoints.json": "af0543d52575adbf5d14aa2352db7cadaf4b059add1f82193bc4826b56009158",
+    "extract/Scores.json": "2ea6467ef696f6fb851ba254d14f2e2b6a23dd2c10bf728c996a147053cad653",
+    "extract/comps-field-provenance.json": "5dd4fc841daa3d23bb9ad2468d996794f70657e8558dcba3e6717f0a93cb0061"
+  }
+}

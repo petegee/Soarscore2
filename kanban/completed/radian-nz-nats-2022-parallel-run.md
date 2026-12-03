@@ -26,7 +26,7 @@ the seed's `roundDuration` (Premises (h)); Decisions 5 and 6 resolve both.
 discretionary penalty is **implicit** (owner chose it over an opt-in registry key); it
 replaces the loud undeclared-infraction throw for every seed, so
 `ReplayVerdictTests.cs` (the test pinning that throw) is updated and
-`kanban/blocked/gs_13_jerilderie-2010-tape-witness.md` carries a note that its 100-point
+`kanban/backlog/gs_13_jerilderie-2010-tape-witness.md` carries a note that its 100-point
 row would now replay as a discretionary deduction; (2) the predicted ledger is two
 entries covering two cells (raw and normalised, pilot 95 R1), `ledgerSize` 2 on the
 parallel run and 0 on parity; (3) the registry's `uncoveredReason` for
@@ -373,7 +373,7 @@ is not exercised (no `airborneAtRoundEnd` in the data). Class P and N do not nor
   the model's discretionary `DeductPoints` 50 (competition-scoped); `C.19.1` is not an NZ
   rule and the NZ rulebook states no points deduction. The fallback is implicit for every
   pair that declares no matching infraction (owner decision); no registered pair relied on
-  the old throw. `kanban/blocked/gs_13_jerilderie-2010-tape-witness.md` carries a note that
+  the old throw. `kanban/backlog/gs_13_jerilderie-2010-tape-witness.md` carries a note that
   its 100-point row would now replay this way.
 - **Residual risk (not recorded as debt, owner's call):** a typo in a pair's
   `penaltyInfractions` map now becomes a discretionary deduction instead of a loud
@@ -382,3 +382,16 @@ is not exercised (no `airborneAtRoundEnd` in the data). Class P and N do not nor
   the registry's `uncoveredReason` for `85-nz-p-radian.json` removed (9 seeds witnessed);
   generated docs regenerated.
 
+
+## Corrections
+
+- The rule is a 7 m radius (NZ.7.7(e)(v)), not "7 m 50" as written above; the ledger text is
+  corrected.
+- The club lays the NZ F3J tape (15 m long) and each band carries the number printed in it,
+  so mark 70 is the 6-7 m band, mark 75 the 5-6 m band, and mark 30 runs from the 30 | 35
+  line to the 15 m end, inside the circle. The
+  declared `tape-nz-f3j-side` is therefore the right tape, and the mark-70 difference stands as
+  a GS-side error (mis-keyed scheme or entry error): scheme 10 starts its 50 at mark 75, so it
+  awards 25 inside 7 m where the rule awards 50.
+- The oracle is now the real Overall Results report (`overall-results-transcript.csv`,
+  reproduced byte for byte by `gs_report.py`), no longer the proxy.

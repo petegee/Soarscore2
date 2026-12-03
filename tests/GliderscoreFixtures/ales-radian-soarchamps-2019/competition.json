@@ -1,0 +1,206 @@
+{
+  "identity": {
+    "CompNo": 41,
+    "CompName": "Radian ALES Soarchamps",
+    "GSCompClass": "DurGeneral",
+    "CompDate": "2019-09-28 00:00:00",
+    "CompVenue": "Haumoana NZ"
+  },
+  "scoring": {
+    "GSCompClass": "DurGeneral",
+    "GroupScoreOption": 0,
+    "GroupScoreDecimals": 1,
+    "RoundOrTruncate": 0,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 99,
+    "Drop2AtRound": 99,
+    "Drop3AtRound": 99,
+    "Drop4AtRound": 99,
+    "Drop5AtRound": 99,
+    "F3QDrop6to10": "99,99,99,99,99"
+  },
+  "familyRows": {
+    "Dur": {
+      "CompNo": 41,
+      "durTargetTime": 420,
+      "durDecimalsForTiming": 0,
+      "durLndg": 10,
+      "durNumberOfTimekeepers": 1,
+      "durGroupsPerRound": 1,
+      "durPilotsMax": 18,
+      "durDrawLocked": false,
+      "durFlightPenalty": 0,
+      "durNbrOfLanes": 0.0,
+      "durRefHeight": 200.0,
+      "durPenaltyUpToRefHeight": 0.5,
+      "durPenaltyOverRefHeight": 3.0,
+      "durAllowBackToBack": 0,
+      "DurPointsPerSecond": 1.0,
+      "F5JMotorRestartOption": null,
+      "durPilotsMin": "0,1,0,1"
+    }
+  },
+  "scheduleTables": {},
+  "lookups": {
+    "landingSchemes": [
+      {
+        "LndgNo": 10,
+        "Name": "ALES Radian Landing",
+        "points": [
+          {
+            "LndgNo": 10,
+            "Distance": 30.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 35.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 40.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 45.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 50.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 55.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 60.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 65.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 70.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 75.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 80.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 85.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 90.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 91.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 92.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 93.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 94.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 95.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 96.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 97.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 98.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 99.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 10,
+            "Distance": 100.0,
+            "Points": 50
+          }
+        ]
+      }
+    ],
+    "f5kBonusSchemes": []
+  },
+  "triage": {
+    "UseTeams": false,
+    "UseTeamProtection": false,
+    "NbrForTeamScore": 2,
+    "CompSeriesNo": "0",
+    "PrelimCompNo": -1,
+    "MergedComps": "",
+    "triageJustification": {
+      "series": {
+        "deadLinkCount": 0,
+        "evidence": "Recovered Comps.CompSeriesNo='0' references no series of the master; no series data can alter any individual score. PrelimCompNo=-1 (off) and MergedComps is empty, so no preliminary or merged competition feeds this comp."
+      },
+      "teams": {
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 22 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=2 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
+      }
+    }
+  },
+  "oracle": {
+    "lifecycle": "finalised-full",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 3
+    },
+    "excludedRounds": [],
+    "notes": [
+      "Three rounds flown, 22 pilots registered and drawn into one group of 22 per round (66 rows); 57 flown rows (19, 20, 18) and 9 Updated='False' zero slots. Pilots 124 and 125 never fly, pilot 104 is absent in round 3 and pilot 126 flies only round 2. GliderScore also holds a drawn round 4 (21 unflown placeholder slots and one Updated='True' 0 s row for pilot 95); the owner ruled round 4 a data-entry error, so none of its 22 rows is carried in scores-raw.json or expected-scores.json (extract/Scores.json keeps them verbatim).",
+      "GroupScoreOption 0: no group scoring, so each cell's NormalisedScore equals its RawScore and a pilot's total is the sum of the raw points. Drops never activate (Drop1AtRound 99). No penalty, re-flight or landing flagged over 75 m."
+    ]
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  }
+}
