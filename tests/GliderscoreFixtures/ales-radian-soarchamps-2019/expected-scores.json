@@ -1,0 +1,270 @@
+{
+  "keyFormat": "{TaskNo}/{RoundNo}/{GroupNo}/{ReFlightNo}/{PilotNo}",
+  "valuesAsPersisted": "RawScore/NormalisedScore exactly as stored by GliderScore; nothing recomputed or repaired.",
+  "scores": {
+    "1/1/1/0/75": {
+      "RawScore": 139.0,
+      "NormalisedScore": 139.0
+    },
+    "1/1/1/0/77": {
+      "RawScore": 218.0,
+      "NormalisedScore": 218.0
+    },
+    "1/1/1/0/80": {
+      "RawScore": 174.0,
+      "NormalisedScore": 174.0
+    },
+    "1/1/1/0/82": {
+      "RawScore": 180.0,
+      "NormalisedScore": 180.0
+    },
+    "1/1/1/0/88": {
+      "RawScore": 229.0,
+      "NormalisedScore": 229.0
+    },
+    "1/1/1/0/89": {
+      "RawScore": 226.0,
+      "NormalisedScore": 226.0
+    },
+    "1/1/1/0/90": {
+      "RawScore": 227.0,
+      "NormalisedScore": 227.0
+    },
+    "1/1/1/0/94": {
+      "RawScore": 284.0,
+      "NormalisedScore": 284.0
+    },
+    "1/1/1/0/95": {
+      "RawScore": 180.0,
+      "NormalisedScore": 180.0
+    },
+    "1/1/1/0/96": {
+      "RawScore": 222.0,
+      "NormalisedScore": 222.0
+    },
+    "1/1/1/0/97": {
+      "RawScore": 145.0,
+      "NormalisedScore": 145.0
+    },
+    "1/1/1/0/99": {
+      "RawScore": 229.0,
+      "NormalisedScore": 229.0
+    },
+    "1/1/1/0/100": {
+      "RawScore": 147.0,
+      "NormalisedScore": 147.0
+    },
+    "1/2/1/0/87": {
+      "RawScore": 105.0,
+      "NormalisedScore": 105.0
+    },
+    "1/3/1/0/87": {
+      "RawScore": 185.0,
+      "NormalisedScore": 185.0
+    },
+    "1/1/1/0/83": {
+      "RawScore": 209.0,
+      "NormalisedScore": 209.0
+    },
+    "1/2/1/0/83": {
+      "RawScore": 138.0,
+      "NormalisedScore": 138.0
+    },
+    "1/3/1/0/83": {
+      "RawScore": 254.0,
+      "NormalisedScore": 254.0
+    },
+    "1/1/1/0/86": {
+      "RawScore": 304.0,
+      "NormalisedScore": 304.0
+    },
+    "1/2/1/0/86": {
+      "RawScore": 196.0,
+      "NormalisedScore": 196.0
+    },
+    "1/3/1/0/86": {
+      "RawScore": 320.0,
+      "NormalisedScore": 320.0
+    },
+    "1/1/1/0/102": {
+      "RawScore": 269.0,
+      "NormalisedScore": 269.0
+    },
+    "1/1/1/0/104": {
+      "RawScore": 155.0,
+      "NormalisedScore": 155.0
+    },
+    "1/1/1/0/108": {
+      "RawScore": 114.0,
+      "NormalisedScore": 114.0
+    },
+    "1/1/1/0/124": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/1/1/0/125": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/2/1/0/75": {
+      "RawScore": 146.0,
+      "NormalisedScore": 146.0
+    },
+    "1/2/1/0/77": {
+      "RawScore": 143.0,
+      "NormalisedScore": 143.0
+    },
+    "1/2/1/0/80": {
+      "RawScore": 240.0,
+      "NormalisedScore": 240.0
+    },
+    "1/2/1/0/82": {
+      "RawScore": 241.0,
+      "NormalisedScore": 241.0
+    },
+    "1/2/1/0/88": {
+      "RawScore": 201.0,
+      "NormalisedScore": 201.0
+    },
+    "1/2/1/0/89": {
+      "RawScore": 108.0,
+      "NormalisedScore": 108.0
+    },
+    "1/2/1/0/90": {
+      "RawScore": 362.0,
+      "NormalisedScore": 362.0
+    },
+    "1/2/1/0/94": {
+      "RawScore": 95.0,
+      "NormalisedScore": 95.0
+    },
+    "1/2/1/0/95": {
+      "RawScore": 184.0,
+      "NormalisedScore": 184.0
+    },
+    "1/2/1/0/96": {
+      "RawScore": 138.0,
+      "NormalisedScore": 138.0
+    },
+    "1/2/1/0/97": {
+      "RawScore": 195.0,
+      "NormalisedScore": 195.0
+    },
+    "1/2/1/0/99": {
+      "RawScore": 195.0,
+      "NormalisedScore": 195.0
+    },
+    "1/2/1/0/100": {
+      "RawScore": 288.0,
+      "NormalisedScore": 288.0
+    },
+    "1/2/1/0/102": {
+      "RawScore": 166.0,
+      "NormalisedScore": 166.0
+    },
+    "1/2/1/0/104": {
+      "RawScore": 11.0,
+      "NormalisedScore": 11.0
+    },
+    "1/2/1/0/108": {
+      "RawScore": 182.0,
+      "NormalisedScore": 182.0
+    },
+    "1/2/1/0/124": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/2/1/0/125": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/3/1/0/75": {
+      "RawScore": 195.0,
+      "NormalisedScore": 195.0
+    },
+    "1/3/1/0/77": {
+      "RawScore": 260.0,
+      "NormalisedScore": 260.0
+    },
+    "1/3/1/0/80": {
+      "RawScore": 146.0,
+      "NormalisedScore": 146.0
+    },
+    "1/3/1/0/82": {
+      "RawScore": 221.0,
+      "NormalisedScore": 221.0
+    },
+    "1/3/1/0/88": {
+      "RawScore": 186.0,
+      "NormalisedScore": 186.0
+    },
+    "1/3/1/0/89": {
+      "RawScore": 157.0,
+      "NormalisedScore": 157.0
+    },
+    "1/3/1/0/90": {
+      "RawScore": 209.0,
+      "NormalisedScore": 209.0
+    },
+    "1/3/1/0/94": {
+      "RawScore": 148.0,
+      "NormalisedScore": 148.0
+    },
+    "1/3/1/0/95": {
+      "RawScore": 418.0,
+      "NormalisedScore": 418.0
+    },
+    "1/3/1/0/96": {
+      "RawScore": 165.0,
+      "NormalisedScore": 165.0
+    },
+    "1/3/1/0/97": {
+      "RawScore": 197.0,
+      "NormalisedScore": 197.0
+    },
+    "1/3/1/0/99": {
+      "RawScore": 191.0,
+      "NormalisedScore": 191.0
+    },
+    "1/3/1/0/100": {
+      "RawScore": 40.0,
+      "NormalisedScore": 40.0
+    },
+    "1/3/1/0/102": {
+      "RawScore": 148.0,
+      "NormalisedScore": 148.0
+    },
+    "1/3/1/0/104": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/3/1/0/108": {
+      "RawScore": 215.0,
+      "NormalisedScore": 215.0
+    },
+    "1/3/1/0/124": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/3/1/0/125": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/1/1/0/126": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/2/1/0/126": {
+      "RawScore": 131.0,
+      "NormalisedScore": 131.0
+    },
+    "1/3/1/0/126": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/1/1/0/87": {
+      "RawScore": 188.0,
+      "NormalisedScore": 188.0
+    }
+  }
+}

@@ -41,8 +41,8 @@
   ],
   "oracle": {
     "file": "expected-result.json",
-    "source": "proxy-gs-report",
-    "note": "Built by tests/GliderscoreFixtures/extract/gs_report.py over the persisted cells and the corrected Comps settings; no real GliderScore report is held for this comp."
+    "source": "gs-report-transcript",
+    "note": "GliderScore's Overall Results report for R1-R3 is held as overall-results-transcript.csv, and tests/GliderscoreFixtures/extract/gs_report.py, run over the persisted cells and the corrected Comps settings, reproduces it byte for byte."
   },
   "curationDate": "2026-11-24",
   "who": "soarscore agent pass 2026-11-24",

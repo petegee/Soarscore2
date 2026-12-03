@@ -382,3 +382,16 @@ is not exercised (no `airborneAtRoundEnd` in the data). Class P and N do not nor
   the registry's `uncoveredReason` for `85-nz-p-radian.json` removed (9 seeds witnessed);
   generated docs regenerated.
 
+
+## Corrections
+
+- The rule is a 7 m radius (NZ.7.7(e)(v)), not "7 m 50" as written above; the ledger text is
+  corrected.
+- The club lays the NZ F3J tape (15 m long) and each band carries the number printed in it,
+  so mark 70 is the 6-7 m band, mark 75 the 5-6 m band, and mark 30 runs from the 30 | 35
+  line to the 15 m end, inside the circle. The
+  declared `tape-nz-f3j-side` is therefore the right tape, and the mark-70 difference stands as
+  a GS-side error (mis-keyed scheme or entry error): scheme 10 starts its 50 at mark 75, so it
+  awards 25 inside 7 m where the rule awards 50.
+- The oracle is now the real Overall Results report (`overall-results-transcript.csv`,
+  reproduced byte for byte by `gs_report.py`), no longer the proxy.

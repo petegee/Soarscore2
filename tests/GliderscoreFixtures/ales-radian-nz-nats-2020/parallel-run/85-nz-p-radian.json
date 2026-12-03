@@ -1,0 +1,50 @@
+{
+  "pair": {
+    "fixture": "ales-radian-nz-nats-2020",
+    "seed": "85-nz-p-radian"
+  },
+  "seedClass": {
+    "name": "ALES Radian (2 m all-foam electric glider)",
+    "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "roundDuration",
+        "value": 3600,
+        "derivation": "a test-support choice, not data: NZ.7.7(e)(xi) leaves the round's working time to the Contest Director (\"for example, each round could be 1 hour\") and comp 51's Dur row holds none. It governs contest flow only and is never scored; any value above the longest flight (422 s) is harmless. Bound before /prescribe-draw (CompetitionSetup parameters freeze once the draw is accepted)."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "motorRestarted",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): NZ.7.7(e)(vii) stops the watch and loses the landing points when the motor is restarted, an exception a timer or helper records. No GS column records it on this fixture (the Dur row's F5JMotorRestartOption is unset), so the benign value (no restart; the landing award stands) is the negative recording. The seed gates its landing lookup on the flag."
+      },
+      {
+        "metric": "airborneAtRoundEnd",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: NZ.7.5(k), the class N clause the seed follows for the defective NZ.7.7(e)(x), stops the flight time and withholds the landing points for a model still airborne at the end of the round, an exception a timer records. No GS column records it, so the benign value (landed before the round ended) is the negative recording. The seed gates its landing lookup on the flag."
+      }
+    ],
+    "notes": [
+      "Measured over R1-R3 (57 raw and 57 normalised cells compared; 53 flown rows and 4 absent slots at 0): no cell and no placing differs, so the ledger is empty; no draw refusal (the seed's only parameter, roundDuration, is bound to 3600 s, and the whole-field group of 19 draws with no group-size binding).",
+      "Landing is tape readings on GliderScore scheme 10 'ALES Radian Landing' submitted verbatim on the declared NZ F3J-side tape (each band carries the number printed in it, the 30 band running from the 30 | 35 line to the 15 m end of the tape), so the seed's metre table stands unchanged: all 35 landed readings award the same under the seed as under GS (30-65 award 25, 75-100 award 50; the zero rows award 0 on both sides). The comp reads no mark 70, the one reading where the two differ in comps 41 and 89.",
+      "No normalisation: GS option 0 sets every NormalisedScore equal to its RawScore (53 of 53 flown rows) and the seed carries no normalise step, so each cell is the same value at both grains (NZ.7.7(e)(ix)).",
+      "No penalty: the comp holds no Scores.Penalty row, so the seed's missing penalty infraction is not exercised.",
+      "Never-flown pilots: pilot 138 holds a drawn slot in all three rounds and never flies, and pilot 80 is absent in round 3; each absent slot is an Updated='False' zero row that scores 0 on both sides, and no entry is needed.",
+      "Overtime: four flights run over 420 s (R2 pilots 97 and 99 at 421 s, R3 pilots 88 at 424 s and 108 at 429 s); the seed's -1 per second over 420 agrees with GS. No drop applies (no drop in the seed, Drop1AtRound 99 in GS)."
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ]
+  },
+  "triagedDifferences": []
+}

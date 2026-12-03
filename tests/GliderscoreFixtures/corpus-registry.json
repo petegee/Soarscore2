@@ -734,6 +734,134 @@
         }
       ],
       "sourceRef": "fixture provenance.json (NZ master slice, comp 89) + extract/ staged tables",
+      "oracleRef": "gs-report-transcript: overall-results-transcript.csv + expected-scores.json + expected-result.json (R1-R3 full)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "overall-results-transcript.csv",
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 10 'ALES Radian Landing' (readings 30-70 score 25, 75-100 score 50, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, whose boundaries {7, 15} refine 85-nz-p-radian's landing table) composed with the metre table; declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "85-nz-p-radian.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R3, no draw or binding refusal (roundDuration binds to 3600 s, a test-support choice): 2 cells differ in two ledger entries - 1 raw cell and 1 normalised cell, the same slot (R1 pilot 95, tape mark 70: GS scheme 10 awards 25 and starts its 50 at mark 75 (a GS-side mis-keying or entry error: mark 70 is inside the 7 m circle), the seed awards 50 inside 7 m, so 235 in GS against 260 in the seed; the class does not normalise, so the cell is the same value at both grains). Every placing is exact: pilot 108 totals 815 and places 15th behind pilots 79 (844), 111 (842) and 94 (832) on both sides, and the five never-flown pilots share the last place; pilot 95's total is 921 in GS and 946 in the seed and he places 9th on both. The seed declares no penalty infraction, so pilot 108's one 50-point row replays through the model's general discretionary penalty (a competition-scoped deduction of 50); its authority is the FAI general conduct rule, which the NZ rulebook does not inherit (`rule 00-general-rules.md C.19.1`), and the NZ rules let the Contest Director zero a round or disqualify (NZ.4.17(c), (f), (g)) but state no points deduction. Landing readings reproduce GS's points on the declared tape except mark 70. No drop applies. `rule NZ.7.7(e)(v)` `rule NZ.7.7(e)(ix)` `ledger tests/GliderscoreFixtures/ales-radian-nz-nats-2022/parallel-run/85-nz-p-radian.json`"
+      }
+    },
+    {
+      "slug": "ales-radian-soarchamps-2019",
+      "status": "active",
+      "notes": "DurALES-shaped from the NZ master (comp 41, 'Radian ALES Soarchamps', Haumoana, 2019-09-28; GSCompClass DurGeneral): 22 registered pilots x 3 rounds in one group of 22 per round (66 rows), one task per round; 57 flown rows (19/20/18) and 9 Updated='False' zero slots; pilots 124 and 125 never fly; the master's drawn round 4 (21 unflown slots and one zero-time row for pilot 95) is a data-entry error and is not carried; the club scores Radian by plain raw points with no group scoring (GroupScoreOption 0: every NormalisedScore equals its RawScore) - flight seconds to 420 minus 1 per second above plus the scheme-10 'ALES Radian Landing' tape reading in the raw; no drops (Drop1AtRound 99), no re-flights, no penalty, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "85-nz-p-radian",
+          "ledgerSize": 4,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          }
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 41) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R3 full; the master's round 4 not carried)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py",
+        "landing-report-transcript.csv"
+      ],
+      "seedPairing": {
+        "seed": "85-nz-p-radian.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R3, no draw or binding refusal (roundDuration binds to 3600 s, a test-support choice): 2 cells differ in two ledger entries - 1 raw cell and 1 normalised cell, the same slot (R1 pilot 95, tape mark 70: GS scheme 10 awards 25 and starts its 50 at mark 75 (a GS-side mis-keying or entry error: mark 70 is inside the 7 m circle), the seed awards 50 inside 7 m, so 180 in GS against 205 in the seed; the class does not normalise, so the cell is the same value at both grains) - and two ranking entries: pilot 95 totals 782 in GS and 807 in the seed and swaps 2nd and 3rd with pilot 90 (798 on both sides). Every other placing is exact. The comp holds no penalty row; its two mark-30 landings (R2 pilot 86, R3 pilot 88) score 25 on both sides. Landing readings reproduce GS's points on the declared tape except mark 70. No drop applies. `rule NZ.7.7(e)(v)` `rule NZ.7.7(e)(ix)` `ledger tests/GliderscoreFixtures/ales-radian-soarchamps-2019/parallel-run/85-nz-p-radian.json`"
+      },
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 10 'ALES Radian Landing' (readings 30-70 score 25, 75-100 score 50, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, whose boundaries {7, 15} refine 85-nz-p-radian's landing table) composed with the metre table; declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      }
+    },
+    {
+      "slug": "ales-radian-matamata-2019",
+      "status": "active",
+      "notes": "DurALES-shaped from the NZ master (comp 30, '2019 Radian ALES', Matamata, 2019-01-06; GSCompClass DurGeneral): 22 registered pilots x 3 rounds in one group of 22 per round (66 rows), one task per round; 46 flown rows (16/14/16) and 20 Updated='False' zero slots; pilots 97, 102, 108, 110 and 112 never fly; group scoring on (GroupScoreOption 1, GroupScoreDecimals 1: each cell is the raw over the group's best raw times 1000) - raw is flight seconds to 420 minus 1 per second above plus the scheme-10 'ALES Radian Landing' tape reading; no drops (Drop1AtRound 99), no re-flights, no penalty, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 30) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R3 full)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "seedPairing": {
+        "seed": "85-nz-p-radian.json",
+        "character": "not-expressible",
+        "status": "refused",
+        "why": "G2: the club ran Radian with group scoring (GroupScoreOption 1: each cell is the pilot's raw over the group's best raw times 1000, rounded half up to 1 dp), while the seed declares Class P's plain raw-points sum with no normalise step (`rule NZ.7.7(e)(ix)`: each flight counts, the final score is the total of all points over three flights). Every cell and every placing would differ by the group ratio, so the pair would witness nothing about the landing tape; the comp runs in parity only. Its two mark-30 landings (R1 pilot 80, R2 pilot 114) score 25 in GS. `rule NZ.7.7(e)(ix)` `config tools/Soarscore.SeedData/json/85-nz-p-radian.json`"
+      },
+      "replay": {}
+    },
+    {
+      "slug": "ales-radian-nz-nats-2020",
+      "status": "active",
+      "notes": "DurALES-shaped from the NZ master (comp 51, 'Radian P NATS NZ', Carterton, 2020-01-03; GSCompClass DurGeneral): 19 registered pilots x 3 rounds in one group of 19 per round (57 rows), one task per round; 18, 18 and 17 pilots fly (53 flown rows) and 4 slots are Updated='False' zero rows (pilot 138 never flies, pilot 80 is absent in round 3); the club scores Radian by plain raw points with no group scoring (GroupScoreOption 0: every NormalisedScore equals its RawScore) - flight seconds to 420 minus 1 per second above plus the scheme-10 'ALES Radian Landing' tape reading in the raw; no drops (Drop1AtRound 99), no re-flights, no penalty, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "85-nz-p-radian",
+          "ledgerSize": 0,
+          "expect": {
+            "raw": "exact",
+            "normalised": "exact",
+            "ranking": "exact"
+          }
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 51) + extract/ staged tables",
       "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R3 full)",
       "comparison": {
         "grains": [
@@ -758,7 +886,7 @@
         "seed": "85-nz-p-radian.json",
         "character": "witness",
         "status": "done",
-        "why": "Measured over R1-R3, no draw or binding refusal (roundDuration binds to 3600 s, a test-support choice): 2 cells differ in two ledger entries - 1 raw cell and 1 normalised cell, the same slot (R1 pilot 95, tape mark 70: GS scheme 10 awards 25 and starts its 50 at mark 75, the seed awards 50 inside 7 m 50, so 235 in GS against 260 in the seed; the class does not normalise, so the cell is the same value at both grains). Every placing is exact: pilot 108 totals 815 and places 15th behind pilots 79 (844), 111 (842) and 94 (832) on both sides, and the five never-flown pilots share the last place; pilot 95's total is 921 in GS and 946 in the seed and he places 9th on both. The seed declares no penalty infraction, so pilot 108's one 50-point row replays through the model's general discretionary penalty (a competition-scoped deduction of 50); its authority is the FAI general conduct rule, which the NZ rulebook does not inherit (`rule 00-general-rules.md C.19.1`), and the NZ rules let the Contest Director zero a round or disqualify (NZ.4.17(c), (f), (g)) but state no points deduction. Landing readings reproduce GS's points on the declared tape except mark 70. No drop applies. `rule NZ.7.7(e)(v)` `rule NZ.7.7(e)(ix)` `ledger tests/GliderscoreFixtures/ales-radian-nz-nats-2022/parallel-run/85-nz-p-radian.json`"
+        "why": "Measured over R1-R3, no draw or binding refusal (roundDuration binds to 3600 s, a test-support choice): no cell and no placing differs, so the ledger is empty and every grain is exact. Landing readings reproduce GS's points on the declared tape on all 35 landed rows, including the one mark-30 landing (R3 pilot 99, the 30 band at the end of the tape, inside 15 m, 25 on both sides); the comp reads no mark 70, the one reading where the seed and GS split in comps 41 and 89. The comp holds no penalty row. No drop applies. `rule NZ.7.7(e)(v)` `rule NZ.7.7(e)(ix)` `ledger tests/GliderscoreFixtures/ales-radian-nz-nats-2020/parallel-run/85-nz-p-radian.json`"
       }
     },
     {
