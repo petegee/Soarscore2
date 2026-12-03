@@ -1,5 +1,7 @@
 # Story — Add four NZ F3J competitions in parity and parallel run
 
+**Started:** 2026-12-04
+
 **Raised:** 2026-12-04 (owner: add NZ master comps 85, 137, 122 and 164, chosen for
 30, 70 and 75 point landings and one dropped round)
 
