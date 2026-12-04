@@ -9,19 +9,26 @@ Author the NZMAA national class R, E-RES 2M (Provisional), as a seed class in
 fixtures against it, each with a landed ledger. The rule is `NZ.7.9` in
 `docs/rules/nz/source-docs/nzmaa-s5-soaring-2024.md`:
 
-- Flight: one point per second to 300 s, one point deducted per second over
+- Flight: one launch, no relaunches; timed from leaving the hand to first touching the
+  ground; one point per second to 300 s, one point deducted per second over
   (`NZ.7.9(f)(ii)`), whole seconds only (`(f)(iv)`).
 - Landing: 50 points within 1 m, 5 less per further metre, 5 at 9-10 m, 0 beyond 10 m
   (`(h)(ii)`). No landing points if the model lands 30 s or more after the 5 minutes,
-  or the pilot or helper touches it while landing (`(h)(iv)`).
+  or the pilot or helper touches it while landing (`(h)(iv)`). The general rule is
+  wider: contact with any person before the model comes to rest forfeits the landing
+  points (`NZ.4.10(d)`). The distance rounds up to the next full metre (`NZ.4.13(a)`).
 - Zero flight: landing outside the contest field (`(h)(v)`), or launching more than
-  30 s after the start signal (`(g)(ii)`).
+  30 s after the start signal (`(g)(ii)`). A flight is annulled if the model loses a
+  part during launch or flight (`NZ.3.7(a)(ii)`).
 - Slots: at least 4 pilots where possible (`(f)(iii)`), each normalised to 1000
   (`(f)(iv)`).
 - Contest: minimum 4 rounds (`(f)(i)`); each pilot's lowest score is discarded at five
   or more rounds (`(f)(v)`).
 - NDC format: 4 rounds, raw scores, no normalising; at most 350 a round and 1400 in
-  total (`(j)`).
+  total (`(j)`); the CD sets the round duration (`(j)(ii)`).
+
+The motor-run and 100 m altitude-limiter clauses (`(g)(iv)`, `(g)(v)`) are equipment
+rules with no stated scoring consequence.
 
 ## Why it matters
 
@@ -44,7 +51,10 @@ stored raw score on all 76. Its scheme-11 readings on the F3J-side tape
   `f5l-nz-four-eres-comps-parity-parallel-run` (in progress on branch
   `f5l-nz-four-eres`) adds `f5l-nz-soarchamps-2024`, `f5l-nz-nats-2025`,
   `f5l-nz-soarchamps-2025` and `f5l-nz-nats-2026`. Start this story after it lands.
-- The facts about those four below come from that story's premises, not from a replay.
+- Recomputed on 2026-12-05 from that story's uncommitted extracts: Class R's time and
+  metre rules give the stored raw score on every flown row of all five fixtures (287
+  rows, `f5l-nz-nats-2024` rounds 1-6). Nothing was replayed through Soarscore.
+  Re-verify once the story has landed.
 
 | Fixture | GliderScore group scoring | Scored rounds | `Drop1AtRound` | Predicted Class R pair |
 |---|---|---|---|---|
@@ -60,6 +70,8 @@ stored raw score on all 76. Its scheme-11 readings on the F3J-side tape
 - `NZ.7.9` carries stale clause numbers: `(j)(iii)` cites "3.17.5 d" for normalising
   (read as `(f)(iv)`), and `(h)(ii)` cites "clause 2.4.5" for the 10 m tape (the table
   it prints matches `NZ.4.13`).
+- Annulment (`NZ.3.7(a)(ii)`): `60-f5l.json` records a `lostPart` flag; no NZ seed
+  header cites the clause. Settle how Class R records it at refinement.
 - Expressibility looks within the existing model: the NZ ALES seeds already carry
   overrun deduction, recorded exception flags and a separate raw-scored NDC definition.
   A real model gap is raised with the owner, not worked round (NFR-1, NFR-2).
@@ -95,7 +107,8 @@ stored raw score on all 76. Its scheme-11 readings on the F3J-side tape
    in `kanban/completed/f5l-nz-nats-2024-parallel-run.md` (Decision 5) that the club's
    scoring is a local variation against F5L and is not added to the model. Story
    `f5l-nz-four-eres-comps-parity-parallel-run` carries the same reading to four more
-   comps. `NZ.7.9` shows the scoring is the national Class R rule. **A (recommended):**
+   comps, and its working changes already name `NZ.7.9` in the comparison-page text
+   (`.claude/skills/gs-ss-comparison/scripts/make_index.py`). `NZ.7.9` shows the scoring is the national Class R rule. **A (recommended):**
    let the in-progress story land as written; this story supersedes the "local
    variation, not in the model" reading, leaves the completed story unedited, and
    rewords the live ledger and registry text to say the F5L differences are Class R
@@ -103,13 +116,25 @@ stored raw score on all 76. Its scheme-11 readings on the F3J-side tape
    fixtures only to new domain behaviour.
 7. **What does Class R leave unsaid?** Recommended, following earlier NZ rulings, to be
    confirmed for this class: ties stand as equal places; the competition total floors
-   at zero; the 4-pilot slot minimum warns and never refuses (`f5l-nz-soarchamps-2024`
+   at zero; a round score also floors at zero, as Classes M, N and P do by local
+   practice; the 4-pilot slot minimum warns and never refuses (`f5l-nz-soarchamps-2024`
    has slots of 3); the re-flight scoring that `NZ.7.9(i)` does not state is left to a
    CD ruling.
+8. **Does the 75 m zero reach Class R?** `NZ.4.13(c)` zeroes a flight that lands more
+   than 75 m from the pilot's spot, and `NZ.7.9(h)(ii)` adopts the electric precision
+   landing clause in the way Class M does. Class M NDC drops the 75 m zero by a local
+   ruling (`kanban/deferred-decisions.md`). **A (recommended):** apply it as written in
+   both Class R and Class R NDC, since no ruling names Class R. **B:** apply it in
+   Class R only. A 4:40 flight landing 80 m out, inside the field, scores 0 where the
+   rule applies, and 280 with no landing points where it does not.
 
 ### Dependencies and scope
 
 - Likely track: **full** (a new class definition is new domain behaviour).
+- Goes with the seed: the regenerated seed JSON, the definition count in
+  `tools/Soarscore.SeedData/README.md`, the list of classes each landing tape composes
+  with (`SeedTapeNzF3JSide.cs`, `SeedTapeNzAlesM10m.cs` headers) and the corpus
+  registry's seed pairs.
 - `docs/rules/nz/00-nz-general-rules.md` lists three modelled NZ classes. Whether it is
   updated falls under question 1.
 - No new domain concept is expected, and no core change.
