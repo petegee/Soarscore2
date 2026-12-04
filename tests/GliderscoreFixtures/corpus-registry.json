@@ -165,7 +165,7 @@
     {
       "slug": "jerilderie-2010",
       "status": "active",
-      "notes": "DurGeneral (duration + entered-points landing) — exercises the corpus's largest fixture: 63 pilots × 14 scored rounds × 5 groups (70 groups of 11–14, 882 score rows) with multi-group normalisation throughout; the corpus's ONLY re-flight witness — R13/G1 SeqNo=14 carries OriginalRoundNo=12 (pilot 29 missed R12 entirely and re-flew inside R13, twice in one round; ReFlightNo=0 means the slot normalises within R13/G1 and aggregation keys it to the orig-12 cell); first TWO-drop witness — Drop1@6 + Drop2@12 both crossed over 14 scored rounds, so every pilot loses exactly two worst cells wherever they sit; per-pilot penalty subtraction witnessed (one −100); teams (14 populated) + '1;2' double dead-series activated via sound triageJustification; proxy-gs-report oracle (no real GliderScore Overall Results report is held for this comp) — foundation is an independent recompute matching all 882 persisted RawScore and NormalisedScore values exactly.",
+      "notes": "DurGeneral (duration + entered-points landing) — exercises the corpus's largest fixture: 63 pilots × 14 scored rounds × 5 groups (70 groups of 11–14, 882 score rows) with multi-group normalisation throughout; the corpus's ONLY re-flight witness — R13/G1 SeqNo=14 carries OriginalRoundNo=12 (pilot 29 missed R12 entirely and re-flew inside R13, twice in one round; ReFlightNo=0 means the slot normalises within R13/G1 and aggregation keys it to the orig-12 cell); first TWO-drop witness — Drop1@6 + Drop2@12 both crossed over 14 scored rounds, so every pilot loses exactly two worst cells wherever they sit; per-pilot penalty subtraction witnessed (one −100); teams (14 populated) + '1;2' double dead-series activated via sound triageJustification; gs-report-transcript oracle (the real GliderScore Overall Results report, reproduced byte for byte), over an independent recompute matching all 882 persisted RawScore and NormalisedScore values exactly.",
       "modes": [
         {
           "mode": "parity",
@@ -184,7 +184,7 @@
         }
       ],
       "sourceRef": "fixture provenance.json (Jet export slice)",
-      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R14 full, 2 drops)",
+      "oracleRef": "gs-report-transcript: expected-scores.json + expected-result.json (R1-R14 full, 2 drops)",
       "comparison": {
         "grains": [
           "raw",
@@ -193,6 +193,7 @@
         ]
       },
       "evidenceLinks": [
+        "overall-results-transcript.csv",
         "kanban/completed/gs_02_complete-result-oracles.md",
         "reflight-aggregate-destination.md trap 3"
       ],

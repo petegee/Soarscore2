@@ -46,7 +46,7 @@
     ],
     "notes": [
       "Measured over R1-R14: all 882 raw and 882 normalised oracle cells and all 63 ranked pilots are compared; 227 raw cells, 795 normalised cells and 146 placing cells differ, each pinned below. The same set was predicted by an independent recompute from scores-raw.json under the seed's rules before the ledger was written.",
-      "The oracle is a reconstruction (proxy-gs-report, gs_report.py over the persisted cells), not an observed GliderScore Overall Results report. The raw and normalised cells are GliderScore's own persisted values.",
+      "The oracle is backed by the GliderScore Overall Results report (gs-report-transcript, overall-results-transcript.csv, reproduced byte for byte by gs_report.py). The raw and normalised cells are GliderScore's own persisted values.",
       "Landing is tape readings on GliderScore scheme 3, where the reading is the points. 759 landed readings are submitted verbatim on the declared tape-nz-f3j-side (rule NZ.4.12, composing with 50-f3j's table, rule f3j.md F3J.10.5); the 0 readings are off the tape and award 0 on both sides (84 flown rows and the 39 unflown rows). The seed gives no landing bonus on the 221 landed readings of flights of 600 s or more.",
       "Penalty: the one penalty row (R11/G3 pilot 2, 100 points) is recorded as towlineNotClearedWithin30s (F3J.8.3 b) by owner decision of 2026-12-04. GliderScore stores no reason and no other record of the offence is held: the infraction is assigned, not observed. Both sides deduct the 100 points from the final score.",
       "carryPenalties (no default) is not bound: no fly-off is drawn, so it is never read.",

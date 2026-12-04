@@ -3,7 +3,8 @@
     "CompNo": 4,
     "CompName": "Jerilderie 2010",
     "GSCompClass": "DurGeneral",
-    "CompDate": "2010-06-12 00:00:00"
+    "CompDate": "2010-06-12 00:00:00",
+    "CompVenue": "Jerilderie"
   },
   "scoring": {
     "GSCompClass": "DurGeneral",
@@ -199,7 +200,7 @@
     },
     "excludedRounds": [],
     "notes": [
-      "The per-cell ground truth is strong: all 882 persisted NormalisedScore values (and all 882 RawScore values) were reproduced exactly by an independent recompute from the raw inputs and comp config (2026-08-26, WI-8 curation) before the report was applied to them; what remains unverified against GliderScore itself is only the report-level aggregation step, which no transcript covers yet.",
+      "The per-cell ground truth is strong: all 882 persisted NormalisedScore values (and all 882 RawScore values) were reproduced exactly by an independent recompute from the raw inputs and comp config (2026-08-26, WI-8 curation) before the report was applied to them; the report-level aggregation is covered by the held Overall Results report (overall-results-transcript.csv).",
       "GS 02 complete-result oracle (2026-10-01): Scope: 14 drawn and scored rounds x 63 pilots (882 rows); included-in-standings R1-R14. Pilot 29's R13/G1 make-up cell aggregates into orig-R12 (destination-aware law)."
     ]
   }

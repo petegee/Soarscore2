@@ -63,8 +63,8 @@ regen`.
   Drop2@12 both crossed over 14 scored rounds, so every pilot loses exactly two
   worst cells wherever they sit; per-pilot penalty subtraction witnessed (one
   −100); teams (14 populated) + '1;2' double dead-series activated via sound
-  triageJustification; proxy-gs-report oracle (no real GliderScore Overall
-  Results report is held for this comp) — foundation is an independent recompute
+  triageJustification; gs-report-transcript oracle (the real GliderScore Overall
+  Results report, reproduced byte for byte), over an independent recompute
   matching all 882 persisted RawScore and NormalisedScore values exactly.
 - f5j-christchurch-2019 — active — F5J (height-penalised duration + scheme-11
   landing) — exercises the corpus's first ACTIVE F5J-family fixture and THE
@@ -427,7 +427,7 @@ no fixture's coverage changed, only where each cell is owned:
 | f3j-international | gs-report-transcript (external) | R1–R16, finalised-full | 485 | 485 | ledger 2 (1 normalised, 1 raw); parallel-run excluded 1 cell | 1 (task, 30/30 pilots) | 0 | 50-f3j: ledger 18 entries/291 cells, 1 excluded |
 | f3j-international-flyoff | gs-report-transcript (external) | R1–R4, finalised-full | 28 | 28 | none | 0 (round, proven empty) | 0 | parity only |
 | f3k-sample-comp | gs-report-transcript (external) | R1–R9, finalised-full-including-unflown-placeholders | 90 | 90 | ledger 1 (1 team) | 1 (task, 10/10 pilots) | pilot 42:−100, pilot 56:−200, pilot 65:−100 | parity only |
-| jerilderie-2010 | proxy-gs-report (reconstructed) | R1–R14, finalised-full | 882 | 882 | ledger 1 (1 team) | 2 (task, 63/63 pilots) | pilot 2:−100 | 50-f3j: ledger 54 entries/1168 cells |
+| jerilderie-2010 | gs-report-transcript (external) | R1–R14, finalised-full | 882 | 882 | ledger 1 (1 team) | 2 (task, 63/63 pilots) | pilot 2:−100 | 50-f3j: ledger 54 entries/1168 cells |
 | f5j-christchurch-2019 | proxy-gs-report (reconstructed) | R1–R11 of drawn R1–R18, finalised-snapshot-of-scored-window | 324 | 198 | excludedRounds=[12, 13, 14, 15, 16, 17, 18] (126 cells uncompared) | 1 (task, 18/18 pilots) | 0 | 30-f5j: ledger 1 entries/127 cells (scored window R1–R11) |
 | f5j-hawkes-bay-trials | proxy-gs-report (reconstructed) | R1–R10 of drawn R1–R16, finalised-snapshot-of-scored-window | 288 | 180 | excludedRounds=[11, 12, 13, 14, 15, 16] (108 cells uncompared) | 1 (task, 18/18 pilots) | 0 | parity only |
 | f3k-southern-fling | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-retirement-absence | 218 | 218 | ledger 14 (7 normalised, 7 raw) | 1 (round, 15/15 pilots) | 0 | 85e-nz-f3k-gliderscore: ledger 2 entries/14 cells |
@@ -452,7 +452,7 @@ no fixture's coverage changed, only where each cell is owned:
 | f3j-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R10, finalised-full | 70 | 70 | ledger 3 (3 raw) | 1 (task, 7/7 pilots) | 0 | 50-f3j: ledger 1 entries/3 cells |
 | f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/72 cells |
 
-Corpus: 28 competitions (28 active, 0 skipped); 5058 archive rows; 4463 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 24 seed-witness pairs (24 ledgers landed, 2646 structured witness cells); oracles 7 external / 21 reconstructed; team ladders 2.
+Corpus: 28 competitions (28 active, 0 skipped); 5058 archive rows; 4463 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 24 seed-witness pairs (24 ledgers landed, 2646 structured witness cells); oracles 8 external / 20 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and
