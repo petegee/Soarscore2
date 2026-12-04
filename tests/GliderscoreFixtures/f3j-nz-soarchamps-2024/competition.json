@@ -1,0 +1,213 @@
+{
+  "identity": {
+    "CompNo": 137,
+    "CompName": "F3J SoarChamps",
+    "GSCompClass": "F3J",
+    "CompDate": "2024-10-18 00:00:00",
+    "CompVenue": "Haumoana NZ"
+  },
+  "scoring": {
+    "GSCompClass": "F3J",
+    "GroupScoreOption": 1,
+    "GroupScoreDecimals": 1,
+    "RoundOrTruncate": 1,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 8,
+    "Drop2AtRound": 99,
+    "Drop3AtRound": 99,
+    "Drop4AtRound": 99,
+    "Drop5AtRound": 99,
+    "F3QDrop6to10": "99,99,99,99,99"
+  },
+  "familyRows": {
+    "Dur": {
+      "CompNo": 137,
+      "durTargetTime": 600,
+      "durDecimalsForTiming": 1,
+      "durLndg": 3,
+      "durNumberOfTimekeepers": 1,
+      "durGroupsPerRound": 3,
+      "durPilotsMax": 4,
+      "durDrawLocked": false,
+      "durFlightPenalty": 1,
+      "durNbrOfLanes": 0.0,
+      "durRefHeight": 200.0,
+      "durPenaltyUpToRefHeight": 0.5,
+      "durPenaltyOverRefHeight": 3.0,
+      "durAllowBackToBack": 0,
+      "DurPointsPerSecond": 1.0,
+      "F5JMotorRestartOption": 0,
+      "durPilotsMin": ""
+    }
+  },
+  "scheduleTables": {},
+  "lookups": {
+    "landingSchemes": [
+      {
+        "LndgNo": 3,
+        "Name": "F3J Enter Points",
+        "points": [
+          {
+            "LndgNo": 3,
+            "Distance": 30.0,
+            "Points": 30
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 35.0,
+            "Points": 35
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 40.0,
+            "Points": 40
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 45.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 50.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 55.0,
+            "Points": 55
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 60.0,
+            "Points": 60
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 65.0,
+            "Points": 65
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 70.0,
+            "Points": 70
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 75.0,
+            "Points": 75
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 80.0,
+            "Points": 80
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 85.0,
+            "Points": 85
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 90.0,
+            "Points": 90
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 91.0,
+            "Points": 91
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 92.0,
+            "Points": 92
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 93.0,
+            "Points": 93
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 94.0,
+            "Points": 94
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 95.0,
+            "Points": 95
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 96.0,
+            "Points": 96
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 97.0,
+            "Points": 97
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 98.0,
+            "Points": 98
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 99.0,
+            "Points": 99
+          },
+          {
+            "LndgNo": 3,
+            "Distance": 100.0,
+            "Points": 100
+          }
+        ]
+      }
+    ]
+  },
+  "triage": {
+    "UseTeams": false,
+    "UseTeamProtection": false,
+    "NbrForTeamScore": 3,
+    "CompSeriesNo": "0",
+    "PrelimCompNo": -1,
+    "MergedComps": "",
+    "triageJustification": {
+      "series": {
+        "deadLinkCount": 0,
+        "evidence": "Recovered Comps.CompSeriesNo='0' references no series of the master; no series data can alter any individual score. PrelimCompNo=-1 (off) and MergedComps is empty, so no preliminary or merged competition feeds this comp."
+      },
+      "teams": {
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 12 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=3 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
+      }
+    }
+  },
+  "oracle": {
+    "lifecycle": "finalised-snapshot-of-scored-window",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 4
+    },
+    "excludedRounds": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "notes": [
+      "Eight rounds were drawn (12 registered pilots in three groups of 4, one task per round) but only rounds 1-4 were flown; rounds 5-8 are wholly-unflown placeholder rows (Updated='False').",
+      "Pilot 136 holds a slot in every round and never flies, so 11 pilots fly; pilot 161 is unflown in rounds 3 and 4. The 6 unflown slots inside the scored window are Updated='False' zero rows and score 0.",
+      "Drop1AtRound 8 is not reached by four scored rounds: no drop.",
+      "Scheme 3 'F3J Enter Points': the landing reading is the points awarded (30-90 in fives, 91-100 in ones, 0 off the tape).",
+      "Single task per round, no re-flights, every Penalty and FlightScoreDeduction 0, no teams, no series or merge links."
+    ]
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  }
+}

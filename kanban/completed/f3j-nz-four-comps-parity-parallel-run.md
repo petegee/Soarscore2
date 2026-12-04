@@ -1,5 +1,7 @@
 # Story — Add four NZ F3J competitions in parity and parallel run
 
+**Started:** 2026-12-04
+
 **Raised:** 2026-12-04 (owner: add NZ master comps 85, 137, 122 and 164, chosen for
 30, 70 and 75 point landings and one dropped round)
 
@@ -33,7 +35,10 @@ checks the dropped round: with it pilot 77 is 2nd on 8847.7 and pilot 80 3rd on
 - No penalty, make-up, re-flight or late-landing deduction row, and no flight over
   599 s, in any of the four.
 - Every updated raw equals flight seconds plus landing points, rounded to 0.1 s on comp
-  122's 29 hundredth-second rows.
+  122's 29 hundredth-second rows. Corrected 2026-12-04: four stored raws differ from that
+  exact decimal by a binary-arithmetic artefact (comp 137 R4 pilot 100,
+  495.70000000000005; comp 164 R3 pilot 100, R4 pilot 100 and R9 pilot 100,
+  476.79999999999995, 410.20000000000005 and 488.20000000000005).
 - Every updated normalised cell equals raw over the group maximum times 1000, truncated
   to 0.1.
 - `Drop1AtRound` is 8: only comp 164 reaches it.
@@ -56,14 +61,18 @@ defect or model gap found in triage stops the story and becomes a new full-track
 3. The parallel run declares the existing `tape-nz-f3j-side` for `landingDistance` and
    submits the readings verbatim. No new tape and no seed edit.
 4. Every difference from `50-f3j` is a named ledger cell with a rule ref; prediction is
-   an empty ledger for all four (measure, do not assume).
+   an empty ledger for all four (measure, do not assume). Corrected 2026-12-04: comps 137
+   and 164 carry the four artefact raws above, ledgered `permanent` under the standing
+   exact-decimal ruling (owner); nothing is rounded or tolerated to hide them.
 
 ## Test plan
 
 - **Invariants:**
   1. Each oracle is reproduced byte for byte by `gs_report.py <fixture> --write`, and its
      round cells equal persisted `Scores.NormalisedScore` over the scored window.
-  2. Parity is exact for each fixture: raw, normalised and ranking ledger 0.
+  2. Parity is exact for each fixture apart from GliderScore's stored binary-artefact
+     raws: comps 85 and 122 ledger 0; comp 137 one raw cell and comp 164 three, each
+     `permanent`; normalised and ranking ledger 0 for all four.
   3. Every landing reading is accepted verbatim on `tape-nz-f3j-side` and awards the same
      points as scheme 3, including every 30, 70 and 75.
   4. Comp 122's hundredth-second times give the same raw on both sides.
@@ -85,9 +94,24 @@ defect or model gap found in triage stops the story and becomes a new full-track
 
 ## Acceptance criteria
 
-- [ ] Four new active fixtures, each passing parity with ledger 0 on sqlite and postgres.
-- [ ] Each replays against `50-f3j` with no draw, binding or capture refusal, and every
+- [x] Four new active fixtures, each passing parity on sqlite and postgres with no
+      difference but the four binary-artefact raws (invariant 2).
+- [x] Each replays against `50-f3j` with no draw, binding or capture refusal, and every
       difference explained; counts and placings are in the completion note.
-- [ ] Comp 164's replay shows pilot 77 ahead of pilot 80 after the drop.
-- [ ] `index.md` and `parallel-run-mapping.md` show the four fixtures (regenerated).
-- [ ] `gliderscore/NZContests.mdb` stays untracked; nothing under `docs/` or `src/` changes.
+- [x] Comp 164's replay shows pilot 77 ahead of pilot 80 after the drop.
+- [x] `index.md` and `parallel-run-mapping.md` show the four fixtures (regenerated).
+- [x] `gliderscore/NZContests.mdb` stays untracked; nothing under `docs/` or `src/` changes.
+
+## Completion note (2026-12-04)
+
+| Comp | Rounds compared (cells) | Parity ledger | Parallel-run ledger | Draw warnings | Top three (pilot, total) | Landings (30/70/75) |
+|---|---|---|---|---|---|---|
+| 85 | R1-R6 of 9 (54) | none | none | 27 | 75 5996.6, 82 5990.0, 80 5967.3 | 38 (1/1/3) |
+| 137 | R1-R4 of 8 (48) | 1 raw cell | 1 raw cell | 24 | 77 4000.0, 75 3991.9, 82 3977.3 | 35 (1/2/2) |
+| 122 | R1-R7 of 10 (77) | none | none | 30 | 75 6988.7, 86 6977.1, 105 6964.1 | 69 (1/1/0) |
+| 164 | R1-R10 (70) | 3 raw cells | 3 raw cells | 20 | 75 8974.7, 77 8847.7, 80 8800.0 | 66 (0/0/1) |
+
+Every ledger cell is a GliderScore binary-artefact raw; normalised and ranking
+differences are zero. The draw warnings are for groups under the seed's SHOULD minimum
+of 6. No draw, binding or capture refusal. Full gate passed on both stores (2779 tests,
+516 scenarios per store); QA verify found no coverage defect.

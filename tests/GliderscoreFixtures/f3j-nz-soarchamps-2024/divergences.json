@@ -1,0 +1,14 @@
+[
+  {
+    "grain": "raw",
+    "round": 4,
+    "group": 1,
+    "pilotNo": 100,
+    "reason": "R1: representation divergence - GS computes and persists RawScore in binary64, and this cell carries an unrounded double-sum artefact left verbatim in the committed oracle (495.70000000000005; packed time 815.7, landing 0). Soarscore computes exact decimal, so ours is 495.7. The normalised grain is unaffected - the 0.1 truncation washes the artefact out. No arithmetic divergence on either side.",
+    "disposition": "permanent",
+    "kind": "numeric",
+    "ours": 495.7,
+    "expected": 495.70000000000005,
+    "evidence": "expected-scores.json valuesAsPersisted note; deferred-decisions.md R1"
+  }
+]

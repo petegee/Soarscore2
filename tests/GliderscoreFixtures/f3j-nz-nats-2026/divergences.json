@@ -1,0 +1,38 @@
+[
+  {
+    "grain": "raw",
+    "round": 3,
+    "group": 1,
+    "pilotNo": 100,
+    "reason": "R1: representation divergence - GS computes and persists RawScore in binary64, and this cell carries an unrounded double-sum artefact left verbatim in the committed oracle (476.79999999999995; packed time 619.8, landing 97). Soarscore computes exact decimal, so ours is 476.8. The normalised grain is unaffected - the 0.1 truncation washes the artefact out. No arithmetic divergence on either side.",
+    "disposition": "permanent",
+    "kind": "numeric",
+    "ours": 476.8,
+    "expected": 476.79999999999995,
+    "evidence": "expected-scores.json valuesAsPersisted note; deferred-decisions.md R1"
+  },
+  {
+    "grain": "raw",
+    "round": 4,
+    "group": 2,
+    "pilotNo": 100,
+    "reason": "R1: representation divergence - GS computes and persists RawScore in binary64, and this cell carries an unrounded double-sum artefact left verbatim in the committed oracle (410.20000000000005; packed time 517.2, landing 93). Soarscore computes exact decimal, so ours is 410.2. The normalised grain is unaffected - the 0.1 truncation washes the artefact out. No arithmetic divergence on either side.",
+    "disposition": "permanent",
+    "kind": "numeric",
+    "ours": 410.2,
+    "expected": 410.20000000000005,
+    "evidence": "expected-scores.json valuesAsPersisted note; deferred-decisions.md R1"
+  },
+  {
+    "grain": "raw",
+    "round": 9,
+    "group": 1,
+    "pilotNo": 100,
+    "reason": "R1: representation divergence - GS computes and persists RawScore in binary64, and this cell carries an unrounded double-sum artefact left verbatim in the committed oracle (488.20000000000005; packed time 634.2, landing 94). Soarscore computes exact decimal, so ours is 488.2. The normalised grain is unaffected - the 0.1 truncation washes the artefact out. No arithmetic divergence on either side.",
+    "disposition": "permanent",
+    "kind": "numeric",
+    "ours": 488.2,
+    "expected": 488.20000000000005,
+    "evidence": "expected-scores.json valuesAsPersisted note; deferred-decisions.md R1"
+  }
+]

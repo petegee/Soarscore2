@@ -251,3 +251,4 @@ the discharging story and git history are the record.
   the CA1505 floor.
 - [ ] Draw generator is slow for large fields in groups of 4 or more. `PhaseDraw` enumerates every k-subset of the unplaced pilots for each group, so 65 pilots in groups of 5 over one task-round take about 26 s, groups of 4 about 12 s, groups of 3 over four task-rounds about 5 s (measured with the dummy setting Off and Drawn alike). Groups of 2 stay under a second.
 - [ ] Dummy draw and scoring are tested on a synthetic class and F5J only. Add one scoring-property run (or BDD row) on an NZ seed class to evidence that no code branches on the class when a group holds a dummy.
+- [ ] CI never runs the GliderScore extract unit tests. The `gs-corpus-contract` job runs `validate.py` and the generated-file drift check but not `python3 -m unittest discover tests/GliderscoreFixtures/extract`, so the test that regenerates every committed oracle runs only by hand. Add the step to that job.

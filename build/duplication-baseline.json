@@ -468,6 +468,12 @@
     "src/Soarscore.Domain/Competitions/Dummies.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Competitions/InstrumentSetCheck.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/OpenEntryOptions.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
       "duplicates": 0
     },
@@ -493,6 +499,9 @@
       "duplicates": 0
     },
     "src/Soarscore.Domain/PilotGroups/PilotGroupEvents.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.Tasks.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs": {
@@ -591,6 +600,9 @@
     "src/Soarscore.Domain/Shared.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/UnorderedPairs.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Infrastructure/Auth/OidcUserInfoProvider.cs": {
       "duplicates": 0
     },
@@ -613,6 +625,9 @@
       "duplicates": 0
     },
     "src/Soarscore.Infrastructure/Entries/EntryIndexProjection.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Infrastructure/ExceptionChain.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Infrastructure/FisherConfig.cs": {
@@ -673,6 +688,9 @@
       "duplicates": 2
     },
     "tools/Soarscore.SeedData/SeedAggregate.cs": {
+      "duplicates": 0
+    },
+    "tools/Soarscore.SeedData/SeedCorpusLocation.cs": {
       "duplicates": 0
     },
     "tools/Soarscore.SeedData/SeedF3B.cs": {

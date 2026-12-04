@@ -302,6 +302,61 @@ regen`.
   scored round (pilot 77 leads on 6999.8, pilot 86 second on 6993.4; undropped,
   86 would lead on 7982.7); late-landing setting live but no row carries a
   deduction; no re-flights, no penalties, no teams; proxy-gs-report oracle.
+- f3j-nz-nats-2022 — active — F3J from the NZ master (comp 85, '2022 Nats F3J
+  GL03', Carterton, 2022-01-03): 9 registered pilots x 9 drawn rounds in three
+  groups of 2 to 4 (81 rows), one task per round; pilot 100 holds a slot in
+  every round and never flies, so 8 pilots fly; R1-R6 scored (48 flown rows plus
+  6 unflown zero slots inside the window), R7-R9 wholly-unflown placeholders
+  excluded from the scored window; time to a 600 s target plus the scheme-3 'F3J
+  Enter Points' landing entry (the reading is the points) in the raw, normalised
+  per group to 1000 and truncated to 0.1 (GroupScoreOption 1, GroupScoreDecimals
+  1, RoundOrTruncate 1); 38 landed readings including one 30, one 70 and three
+  75 (round 3 pilot 108 lands for 30 after 7:52.9, raw 502.9, 735.1 in the
+  group); Drop1AtRound 8 is not reached by six rounds, so no drop; pilot 75
+  leads on 5996.6, pilot 82 is second on 5990.0 and pilot 80 third on 5967.3;
+  never-flown pilot 100 is last; no re-flights, no penalties, no teams;
+  proxy-gs-report oracle.
+- f3j-nz-soarchamps-2024 — active — F3J from the NZ master (comp 137, 'F3J
+  SoarChamps', Haumoana, 2024-10-18): 12 registered pilots x 8 drawn rounds in
+  three groups of 4 (96 rows), one task per round; pilot 136 holds a slot in
+  every round and never flies, so 11 pilots fly, and pilot 161 is unflown in R3
+  and R4; R1-R4 scored (42 flown rows plus 6 unflown zero slots inside the
+  window), R5-R8 wholly-unflown placeholders excluded from the scored window;
+  time to a 600 s target plus the scheme-3 'F3J Enter Points' landing entry (the
+  reading is the points) in the raw, normalised per group to 1000 and truncated
+  to 0.1 (GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate 1); 35
+  landed readings including one 30, two 70 and two 75; Drop1AtRound 8 is not
+  reached by four rounds, so no drop (four is also the seed's minimum for a
+  valid preliminary); pilot 77 leads on 4000.0, pilot 75 is second on 3991.9 and
+  pilot 82 third on 3977.3; never-flown pilot 136 is last; no re-flights, no
+  penalties, no teams; 1 raw cell (pilot 100) carries a GliderScore binary64
+  double-sum artefact, ledgered R1; proxy-gs-report oracle.
+- f3j-nz-nats-2024 — active — F3J from the NZ master (comp 122, 'MFNZ Nats F3J',
+  Carterton, 2024-01-01): 11 registered pilots x 10 drawn rounds in groups of 4,
+  4 and 3 (110 rows), one task per round; R1-R7 scored (72 flown rows plus 5
+  unflown zero slots inside the window, four of them the whole of round 7 group
+  3), R8-R10 wholly-unflown placeholders excluded from the scored window; 29
+  rows carry hundredth-second times and GliderScore stores the raw rounded half
+  up to 0.1; time to a 600 s target plus the scheme-3 'F3J Enter Points' landing
+  entry (the reading is the points) in the raw, normalised per group to 1000 and
+  truncated to 0.1 (GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate
+  1); 69 landed readings including one 30 and one 70; pilot 83's R5 row carries
+  LandingOver75m and scores 0 with no flight time; Drop1AtRound 8 is not reached
+  by seven rounds, so no drop; pilot 75 leads on 6988.7, pilot 86 is second on
+  6977.1 and pilot 105 third on 6964.1; no re-flights, no penalties, no teams;
+  proxy-gs-report oracle.
+- f3j-nz-nats-2026 — active — F3J from the NZ master (comp 164, 'F3J NZ Nats',
+  Hawkes Bay, 2026-01-04): 7 registered pilots x 10 drawn rounds in groups of 4
+  and 3 (70 rows), one task per round, all flown; time to a 600 s target plus
+  the scheme-3 'F3J Enter Points' landing entry (the reading is the points) in
+  the raw, normalised per group to 1000 and truncated to 0.1 (GroupScoreOption
+  1, GroupScoreDecimals 1, RoundOrTruncate 1); 66 landed readings including one
+  75; pilot 96's R10 row carries LandingOver75m, scores 0 with no flight time
+  and is the score that pilot drops; Drop1AtRound 8 drops one round per pilot;
+  pilot 75 leads on 8974.7, pilot 77 is second on 8847.7 and pilot 80 third on
+  8800.0 (undropped, pilot 80 on 9650.8 would beat pilot 77 on 9617.7); no
+  re-flights, no penalties, no teams; 3 raw cells (pilot 100) carry a
+  GliderScore binary64 double-sum artefact, ledgered R1; proxy-gs-report oracle.
 - f3b-nz-ni-round-2 — active — F3B (NZ club event, GliderScore class F3B) —
   exercises the corpus's first dummy-flight witness: 11 pilots × 4 rounds × 3
   tasks, 130 rows; in round 3 Distance group 6 pilot 77 flies alone and pilot
@@ -391,9 +446,13 @@ no fixture's coverage changed, only where each cell is owned:
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
 | f3j-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R8 of drawn R1–R10, finalised-snapshot-of-scored-window | 130 | 104 | excludedRounds=[9, 10] (26 cells uncompared); parallel-run excluded 6 cells | 1 (task, 13/13 pilots) | 0 | 50-f3j: ledger 0 entries/0 cells, 6 excluded |
+| f3j-nz-nats-2022 | proxy-gs-report (reconstructed) | R1–R6 of drawn R1–R9, finalised-snapshot-of-scored-window | 81 | 54 | excludedRounds=[7, 8, 9] (27 cells uncompared); parallel-run excluded 9 cells | 0 (task, proven empty) | 0 | 50-f3j: ledger 0 entries/0 cells, 9 excluded |
+| f3j-nz-soarchamps-2024 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R8, finalised-snapshot-of-scored-window | 96 | 48 | excludedRounds=[5, 6, 7, 8] (48 cells uncompared); ledger 1 (1 raw); parallel-run excluded 12 cells | 0 (task, proven empty) | 0 | 50-f3j: ledger 1 entries/1 cells, 12 excluded |
+| f3j-nz-nats-2024 | proxy-gs-report (reconstructed) | R1–R7 of drawn R1–R10, finalised-snapshot-of-scored-window | 110 | 77 | excludedRounds=[8, 9, 10] (33 cells uncompared); parallel-run excluded 9 cells | 0 (task, proven empty) | 0 | 50-f3j: ledger 0 entries/0 cells, 9 excluded |
+| f3j-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R10, finalised-full | 70 | 70 | ledger 3 (3 raw) | 1 (task, 7/7 pilots) | 0 | 50-f3j: ledger 1 entries/3 cells |
 | f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/72 cells |
 
-Corpus: 24 competitions (24 active, 0 skipped); 4701 archive rows; 4214 compared cells; 487 excluded-round cells uncompared; 182 ledgered divergence entries; 19 seed-witness pairs (19 ledgers landed, 1474 structured witness cells); oracles 7 external / 17 reconstructed; team ladders 2.
+Corpus: 28 competitions (28 active, 0 skipped); 5058 archive rows; 4463 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 23 seed-witness pairs (23 ledgers landed, 1478 structured witness cells); oracles 7 external / 21 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and
