@@ -1,0 +1,181 @@
+{
+  "name": "Gliderscore F5L (f5l-nz-soarchamps-2025)",
+  "faiDesignation": "",
+  "version": "GliderScore NZ master export (comp 158), authored on the f5l-nz-nats-2024 shape: the club scores eRES on F5J-style points (time to a 300 s target with 1 point per second overrun deduction, plus the scheme-11 landing lookup keyed by tape reading, both inside the raw score), normalised per group to 1000",
+  "parameters": [],
+  "reflight": {
+    "entitledScores": "UndefinedRequiresRuling",
+    "othersScore": "UndefinedRequiresRuling",
+    "minNewGroupSize": 2
+  },
+  "penalties": [],
+  "phases": [
+    {
+      "ordinal": 1,
+      "type": "Preliminary",
+      "rounds": {
+        "kind": "FixedSequence",
+        "tasksPerRound": 1,
+        "requireDistinctTaskPerRound": false
+      },
+      "validity": {
+        "minRounds": 1
+      },
+      "drops": [
+        {
+          "dimension": "ByRound",
+          "dropCount": 1,
+          "applyWhenRoundsCompletedAtLeast": 6,
+          "tieBreak": "Latest"
+        }
+      ],
+      "tasks": [
+        {
+          "code": "D",
+          "name": "eRES duration, scheme-11 enter landing",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "landingDistance",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "single"
+          },
+          "timing": {
+            "kind": "UntilAllFlightsComplete",
+            "maxLaunches": 1
+          },
+          "group": {
+            "minPerGroup": 5
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "HalfUp",
+              "precision": 1
+            }
+          },
+          "score": [
+            {
+              "$kind": "piecewise",
+              "metricRef": "flightTime",
+              "bands": [
+                {
+                  "from": 0,
+                  "to": 300,
+                  "ratePerUnit": 1
+                },
+                {
+                  "from": 300,
+                  "ratePerUnit": -1
+                }
+              ]
+            },
+            {
+              "$kind": "lookup",
+              "metricRef": "landingDistance",
+              "rows": [
+                {
+                  "upTo": 0,
+                  "points": 0
+                },
+                {
+                  "upTo": 55,
+                  "points": 5
+                },
+                {
+                  "upTo": 60,
+                  "points": 10
+                },
+                {
+                  "upTo": 65,
+                  "points": 15
+                },
+                {
+                  "upTo": 70,
+                  "points": 20
+                },
+                {
+                  "upTo": 75,
+                  "points": 25
+                },
+                {
+                  "upTo": 80,
+                  "points": 30
+                },
+                {
+                  "upTo": 85,
+                  "points": 35
+                },
+                {
+                  "upTo": 90,
+                  "points": 40
+                },
+                {
+                  "upTo": 91,
+                  "points": 45
+                },
+                {
+                  "upTo": 92,
+                  "points": 45
+                },
+                {
+                  "upTo": 93,
+                  "points": 45
+                },
+                {
+                  "upTo": 94,
+                  "points": 45
+                },
+                {
+                  "upTo": 95,
+                  "points": 45
+                },
+                {
+                  "upTo": 96,
+                  "points": 50
+                },
+                {
+                  "upTo": 97,
+                  "points": 50
+                },
+                {
+                  "upTo": 98,
+                  "points": 50
+                },
+                {
+                  "upTo": 99,
+                  "points": 50
+                },
+                {
+                  "upTo": 100,
+                  "points": 50
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        }
+      ]
+    }
+  ]
+}

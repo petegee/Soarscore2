@@ -1,0 +1,852 @@
+{
+  "pair": {
+    "fixture": "f5l-nz-soarchamps-2024",
+    "seed": "60-f5l"
+  },
+  "seedClass": {
+    "name": "RC Electric Thermal Gliders, RES",
+    "version": "FAI F5 Electric 2026 ed.2"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "groupSize",
+        "value": 3,
+        "derivation": "the smallest ACTUAL drawn group size: the four drawn rounds hold groups of 3 to 4, the smallest in R1 group 1, R2 group 3, R3 group 3, R4 group 3. 5.5.12.4 does not fix a group size, and the seed refuses any group below the bound, so the smallest drawn size is the least-constraining honest value. Bound before /prescribe-draw (CompetitionSetup parameters freeze once the draw is accepted). The bound also feeds the seed's fly-off group, which is never drawn: only the first phase is prescribed."
+      },
+      {
+        "parameter": "flyoffSize",
+        "value": 1,
+        "derivation": "5.5.12.4 fixes no fly-off size ('the top normalised qualifiers', number not stated), so 1 is the least-constraining rulebook-consistent choice. Never exercised on this pair: the run prescribes the Preliminary phase only, the fly-off never draws, so promotion never resolves. Bound before /prescribe-draw; CompetitionSetup."
+      },
+      {
+        "parameter": "minNewGroup",
+        "value": 1,
+        "derivation": "the fixture has NO re-flights (every scores-raw row carries OriginalRoundNo == RoundNo and ReFlightNo == 0), so no data determines the value and it is never exercised. 5.5.12.9 states no minimum for a re-flight group, so 1 is the least-constraining rulebook-consistent choice; the engine's own members-empty refusal is the real floor. Not an assertion about this club's practice."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "overflySeconds",
+        "resolved": 0,
+        "mechanism": "seed-declared whenNotRecorded (Number 0), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): the club records exceptions, not compliance. 5.5.12.11.2 b zeroes the landing bonus for a model overflying the group's working time and 5.5.12.11.2 (zero for the entire task) zeroes the task beyond 30 s over; an unrecorded overfly is the negative recording of the exception. Corroborated inside the foil's own data: the longest of the 44 flown rows is 307 s, inside the 540 s working time, so no row could carry a positive value. The seed reads the metric in both its time term and its landing term."
+      },
+      {
+        "metric": "landedInLandingArea",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: 5.5.12.11.2 (zero points for the entire task when the model rests outside the landing area the organiser defines; also 5.5.12.5 d) is an exception a timer or helper records, and an unrecorded exception is the negative recording. Corroborated inside the foil's own data: every one of the 44 scores-raw rows carries LandingOver75m false (no contrary record). The seed gates both its time term and its landing term on the flag."
+      },
+      {
+        "metric": "lostPart",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: 5.5.12.11.2 a zeroes the landing points when the model loses any part, an exception a timer or helper records. No GS column records it on this fixture, so the benign value (nothing lost; the landing award stands) is the negative recording. The seed declares the flag inside the conditional gating its landing lookup."
+      },
+      {
+        "metric": "touchedByCompetitor",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: 5.5.12.11.2 c zeroes the landing points when the model touches the competitor or helper during the landing, an exception a helper records. No contrary record in the fixture data, so the benign value (no contact; the landing award stands) is the negative recording."
+      },
+      {
+        "metric": "touchedBeforeMeasuring",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: 5.5.12.11.2 d zeroes the landing points when the competitor or helper touches the model before the scorekeeper measures the distance, an exception the scorekeeper records. No GS column records it on this fixture, so the benign value (not touched; the landing award stands) is the negative recording."
+      },
+      {
+        "metric": "amrtPresetsCorrect",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: 5.5.12.7 records a flight as a zero score when the AMRT settings differ from the pre-sets the organiser checks before the competition; an unrecorded failure is the negative recording of the exception. No GS column records it on this fixture, so the compliant value (presets correct) stands. The seed gates both its time term and its landing term on the flag."
+      },
+      {
+        "metric": "timingDeviationInFavour",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "P1: 5.5.12.4 d makes a flight a zero score when a sampled timing deviation exceeds 3 s in the competitor's favour, an exception the organiser records when the helper keeps time. No GS column records it on this fixture, so the benign value (no such deviation) is the negative recording. The seed gates both its time term and its landing term on the flag."
+      }
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ],
+    "notes": [
+      "Measured over R1-R4 (44 raw and 44 normalised cells compared): 44 raw and 36 normalised cells differ, plus 12 ranking lines for four moved pilots (75, 77, 82, 95); no draw refusal. Totals differ throughout and are not entries; the run compares placings.",
+      "Landing is tape readings on GliderScore scheme 11 submitted verbatim on the declared NZ F3J-side tape, which composes with 60-f5l's table (5.5.12.11.2) by identity: all 44 flown readings (40 marks of 55-100 and 4 off-tape zeros) are accepted and the seed awards each reading its own value, where GS awards the scheme-11 points for it. The raw difference is that table and the points rate, never the reading.",
+      "Draw: the seed run binds groupSize 3, flyoffSize 1 and minNewGroup 1 and prescribes every drawn group with no refusal and no PhaseDrawn warning; the seed's validity minRounds 4 is met exactly by the four closed rounds; the fly-off is never drawn.",
+      "Unbound parameter: carryPenalties is skipped (standing KNOWN-UNEXERCISED SKIP): the fly-off phase never draws, so promotion's CarryPenalties never resolves, and the F5L rules state nothing about carrying penalties to the fly-off. Disclosed here, not bound.",
+      "Drop, a provenance note and not a ledger entry: four rounds are scored, below the seed's threshold (rule f5l.md 5.5.12.12: the lowest round score is dropped only when more than five rounds are scored) and below GS's Drop1AtRound 6, so no pilot drops a round on either side.",
+      "Honest limits of the witness: no flight reaches the rulebook's 390 s (the longest is 307 s), so the cap and the deduction beyond it are never exercised; GS never awards the rulebook's 0-100 landing values, so the seed's table is witnessed only through identity on the tape.",
+      "Unwitnessed: re-flights (none), penalties (every Penalty 0 and FlightScoreDeduction 0), teams (UseTeams false), the drop (four rounds) and the seed's fly-off phase (never drawn)."
+    ]
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Raw-cell composition: GS's stored RawScore is the flight seconds up to the 300 s target (minus one point per second above it) plus the scheme-11 landing points, while the seed scores two points per second (to 390 s) plus the tape reading itself as the 0-100 landing table. All 44 cells differ, by 204 to 371 points. Eight flights run 302-307 s (R1 pilot 95, R2 pilots 100 and 162, R3 pilots 75, 95 and 100, R4 pilots 90 and 162): GS folds the overrun back from 300 s, the seed's 390 s cap is never reached so it does not. Four flown rows read 0 off the tape and score no landing on either side. Example: raw cell 1/1/1/0/75 flew 293 s and read 0: GS 293, seed-run 2 x 293 = 586.",
+      "citation": "Rulebook: rule f5l.md 5.5.12.11.1 - 'Each second of flight time will be scored two (2) points' with the flight capped at 390 s; rule f5l.md 5.5.12.11.2 - the landing bonus table awards 100 to 30 points. Local practice: the club's GS grid scores 1 point per second to a 300 s target (competition.json familyRows.Dur durTargetTime 300, DurPointsPerSecond 1.0) and scheme 11 'F5J Enter Landing' awards 5 to 50 points for readings 55 to 100 (competition.json lookups.landingSchemes). Triage kind 1 - local variation: the club ran eRES on its F5J-style points; correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 293.0,
+          "seed": 586,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 204.0,
+          "seed": 408,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 162,
+          "gs": 288.0,
+          "seed": 577,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 244.0,
+          "seed": 488,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 348.0,
+          "seed": 693,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 340.0,
+          "seed": 690,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 122,
+          "gs": 342.0,
+          "seed": 689,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 77,
+          "gs": 344.0,
+          "seed": 692,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 88,
+          "gs": 298.0,
+          "seed": 596,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 343.0,
+          "seed": 698,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 100,
+          "gs": 273.0,
+          "seed": 551,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 345.0,
+          "seed": 692,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 347.0,
+          "seed": 690,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 310.0,
+          "seed": 623,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 122,
+          "gs": 340.0,
+          "seed": 690,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 340.0,
+          "seed": 685,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 348.0,
+          "seed": 693,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 340.0,
+          "seed": 705,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 162,
+          "gs": 332.0,
+          "seed": 691,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 77,
+          "gs": 350.0,
+          "seed": 697,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 284.0,
+          "seed": 573,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 343.0,
+          "seed": 691,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 77,
+          "gs": 350.0,
+          "seed": 698,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 337.0,
+          "seed": 684,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 345.0,
+          "seed": 694,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 335.0,
+          "seed": 685,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 75,
+          "gs": 348.0,
+          "seed": 704,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 348.0,
+          "seed": 696,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 88,
+          "gs": 337.0,
+          "seed": 684,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 162,
+          "gs": 345.0,
+          "seed": 691,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 343.0,
+          "seed": 699,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 100,
+          "gs": 347.0,
+          "seed": 705,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 122,
+          "gs": 311.0,
+          "seed": 647,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 350.0,
+          "seed": 698,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 348.0,
+          "seed": 694,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 344.0,
+          "seed": 691,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 349.0,
+          "seed": 694,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 332.0,
+          "seed": 674,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 346.0,
+          "seed": 689,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 90,
+          "gs": 333.0,
+          "seed": 704,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 300.0,
+          "seed": 615,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 77,
+          "gs": 345.0,
+          "seed": 694,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 122,
+          "gs": 333.0,
+          "seed": 681,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 162,
+          "gs": 311.0,
+          "seed": 673,
+          "task": 1
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Normalised-cell basis and grid: each group is normalised to its own best raw (GS 300 s/1 point per second/scheme-11 raw, seed 2 points per second/0-100 table raw), so the two sides give different ratios, and GS also rounds half-up to whole numbers (GroupScoreDecimals 0) while the seed keeps the exact ratio. 36 of the 44 cells differ (25 higher in the seed, 11 lower, by 0.25 to 68.74; two by less than 0.5); the other 8 compare exact. The group winner changes in R1 group 3 (GS pilot 77, seed pilot 95), R2 group 1 (88 to 75), R2 group 2 (82 to 100) and R4 group 2 (83 to 90), and R3 group 2's GS tie of pilots 75 and 83 on 1000 goes to 75 alone.",
+      "citation": "Rulebook: rule f5l.md 5.5.12.11 - the highest raw flight score in each group is assigned 1000 and the others are proportional to it; no rounding precision is stated, so the seed keeps the exact ratio. Local practice: GS normalises its own raw (GroupScoreOption 1) and rounds half-up to GroupScoreDecimals 0 (competition.json scoring). Triage kind 1 - local variation: the club ran eRES on its F5J-style points; correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 696.0,
+          "seed": 696.24573378839590443686006826,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 162,
+          "gs": 983.0,
+          "seed": 984.6416382252559726962457338,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 701.0,
+          "seed": 704.18470418470418470418470418,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 977.0,
+          "seed": 995.6709956709956709956709957,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 122,
+          "gs": 983.0,
+          "seed": 994.2279942279942279942279942,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 77,
+          "gs": 1000.0,
+          "seed": 991.4040114613180515759312321,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 88,
+          "gs": 866.0,
+          "seed": 853.8681948424068767908309456,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 997.0,
+          "seed": 1000,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 100,
+          "gs": 794.0,
+          "seed": 789.39828080229226361031518625,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 994.0,
+          "seed": 1000,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 1000.0,
+          "seed": 997.1098265895953757225433526,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 893.0,
+          "seed": 900.2890173410404624277456647,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 122,
+          "gs": 980.0,
+          "seed": 997.1098265895953757225433526,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 977.0,
+          "seed": 971.6312056737588652482269504,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 1000.0,
+          "seed": 982.9787234042553191489361702,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 977.0,
+          "seed": 1000,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 162,
+          "gs": 954.0,
+          "seed": 980.1418439716312056737588652,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 811.0,
+          "seed": 822.0946915351506456241032999,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 980.0,
+          "seed": 991.3916786226685796269727403,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 963.0,
+          "seed": 979.9426934097421203438395415,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 986.0,
+          "seed": 994.2693409742120343839541547,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 957.0,
+          "seed": 981.3753581661891117478510029,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 1000.0,
+          "seed": 988.6363636363636363636363636,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 88,
+          "gs": 968.0,
+          "seed": 971.5909090909090909090909091,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 162,
+          "gs": 991.0,
+          "seed": 981.5340909090909090909090909,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 988.0,
+          "seed": 991.4893617021276595744680851,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 122,
+          "gs": 896.0,
+          "seed": 917.730496453900709219858156,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 994.0,
+          "seed": 994.2693409742120343839541547,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 983.0,
+          "seed": 989.9713467048710601719197708,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 997.0,
+          "seed": 994.2693409742120343839541547,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 960.0,
+          "seed": 957.3863636363636363636363636,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 1000.0,
+          "seed": 978.6931818181818181818181818,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 90,
+          "gs": 962.0,
+          "seed": 1000,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 867.0,
+          "seed": 873.5795454545454545454545455,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 122,
+          "gs": 965.0,
+          "seed": 981.268011527377521613832853,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 162,
+          "gs": 901.0,
+          "seed": 969.7406340057636887608069164,
+          "task": 1
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Final-placing moves, four pilots (each pilot's rank line and its two tie-group membership lines, 12 lines): the differing round cells reach the totals through the normal rollup, with no drop on either side. Pilot 75 moves 2nd to 1st and pilot 77 1st to 2nd (GS 4000 against 3994; seed-run 3991.40 against 4000.00); pilot 95 moves 4th to 3rd and pilot 82 3rd to 4th (GS 3962 against 3980; seed-run 3977.15 against 3971.52). The other seven placings agree.",
+      "citation": "Rulebook: rule f5l.md 5.5.12.12 - the aggregate is the sum of the round scores, with the lowest dropped only when more than five rounds are scored; four rounds are scored, so no drop fires on either side. rule f5l.md 5.5.12.11 - round scores are group-normalised. Local practice: placings follow the club's scoring bases above. Triage kind 1 - local variation: the club ran eRES on its F5J-style points; correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 75,
+          "gs": 2,
+          "seed": 1
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 75,
+          "gs": null,
+          "seed": 1
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 75,
+          "gs": 2,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 77,
+          "gs": 1,
+          "seed": 2
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 77,
+          "gs": 1,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 77,
+          "gs": null,
+          "seed": 2
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 82,
+          "gs": 3,
+          "seed": 4
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 82,
+          "gs": 3,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 82,
+          "gs": null,
+          "seed": 4
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 95,
+          "gs": 4,
+          "seed": 3
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 95,
+          "gs": null,
+          "seed": 3
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 95,
+          "gs": 4,
+          "seed": null
+        }
+      ]
+    }
+  ]
+}

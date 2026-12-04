@@ -117,10 +117,45 @@ These carry over the owner's decisions for comp 128 and the four NZ F3J competit
 
 ## Acceptance criteria
 
-- [ ] Four new active fixtures, each passing parity on sqlite and postgres with an empty
+- [x] Four new active fixtures, each passing parity on sqlite and postgres with an empty
       ledger.
-- [ ] Each replays against `60-f5l` with no refusal and every difference explained;
+- [x] Each replays against `60-f5l` with no refusal and every difference explained;
       counts and placings are in the completion note.
-- [ ] Comps 169 and 158 record how the seed run orders their two closest pilots.
-- [ ] `index.md` and `parallel-run-mapping.md` show the four fixtures (regenerated).
-- [ ] `gliderscore/NZContests.mdb` stays untracked; nothing under `docs/` or `src/` changes.
+- [x] Comps 169 and 158 record how the seed run orders their two closest pilots.
+- [x] `index.md` and `parallel-run-mapping.md` show the four fixtures (regenerated).
+- [x] `gliderscore/NZContests.mdb` stays untracked; nothing under `docs/` or `src/` changes.
+
+## Completion note (2026-12-05)
+
+| Comp | Raw / normalised cells compared (each) | Parity ledger | Parallel run: entries / cells (raw + normalised + ranking) | Pilots who move | Draw warnings |
+|---|---|---|---|---|---|
+| 138 | 44 | none | 3 / 92 (44 + 36 + 12) | 4 | 0 |
+| 149 | 48 | none | 3 / 107 (43 + 43 + 21) | 7 | 0 |
+| 158 | 68 | none | 3 / 116 (56 + 48 + 12) | 4 | 0 |
+| 169 | 72 | none | 3 / 166 (68 + 68 + 30) | 10 | 0 |
+
+| Comp | GS top three (pilot, total) | Seed top three (pilot, total) |
+|---|---|---|
+| 138 | 77 4000, 75 3994, 82 3980 | 75 4000.00, 77 3991.40, 95 3977.15 |
+| 149 | 102 1339, 75 1315, 96 1296 | 77 3984.31, 75 3915.11, 105 3899.99 |
+| 158 | 77 4000, 123 3997, 80 3966 | 77 3997.14, 123 3977.24, 80 3961.50 |
+| 169 | 77 1396, 75 1392, 82 1384 | 105 4000.00, 77 3994.27, 75 3985.61 |
+
+Close pairs on the seed run:
+
+- Comp 158, pilots 77 and 123 (closest pair): order kept, the gap grows from 3 to 19.90.
+- Comp 169, pilots 77 and 75 (the top two): order kept at 2nd and 3rd behind 105, the
+  gap grows from 4 to 8.66. The closest pair in that comp is 100 and 96 (GS 1165 and
+  1163, 11th and 12th); the seed keeps their order (3412.28 and 3377.61, 12th and 13th).
+
+Every ledger entry is local variation between the club's eRES scoring and the F5L
+rulebook; no draw, binding or capture refusal. Comp 169 pilots 163 (Ted Bealing) and
+166 (Ian Sheppard) are entered by hand (owner, Option A): the reader extracts them
+blank.
+
+Full gate passed: build, all tests, acceptance on both stores, format, inspections,
+complexity and duplication. QA verify: three gaps in ledger and registry wording, all
+fixed; the replay cases (60, SQLite) and corpus checks passed again afterwards.
+Follow-ups in `kanban/tech-debt.md`: the extractor's pilot names, and the libraries the
+inspection gate fails to load.
+

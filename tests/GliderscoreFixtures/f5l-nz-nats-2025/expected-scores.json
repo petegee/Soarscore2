@@ -1,0 +1,198 @@
+{
+  "keyFormat": "{TaskNo}/{RoundNo}/{GroupNo}/{ReFlightNo}/{PilotNo}",
+  "valuesAsPersisted": "RawScore/NormalisedScore exactly as stored by GliderScore; nothing recomputed or repaired.",
+  "scores": {
+    "1/2/2/0/100": {
+      "RawScore": 280.0,
+      "NormalisedScore": 280.0
+    },
+    "1/2/2/0/105": {
+      "RawScore": 285.0,
+      "NormalisedScore": 285.0
+    },
+    "1/2/3/0/80": {
+      "RawScore": 149.0,
+      "NormalisedScore": 149.0
+    },
+    "1/2/3/0/90": {
+      "RawScore": 307.0,
+      "NormalisedScore": 307.0
+    },
+    "1/2/3/0/99": {
+      "RawScore": 225.0,
+      "NormalisedScore": 225.0
+    },
+    "1/3/1/0/102": {
+      "RawScore": 324.0,
+      "NormalisedScore": 324.0
+    },
+    "1/3/1/0/90": {
+      "RawScore": 276.0,
+      "NormalisedScore": 276.0
+    },
+    "1/3/1/0/75": {
+      "RawScore": 311.0,
+      "NormalisedScore": 311.0
+    },
+    "1/3/1/0/95": {
+      "RawScore": 348.0,
+      "NormalisedScore": 348.0
+    },
+    "1/3/2/0/96": {
+      "RawScore": 344.0,
+      "NormalisedScore": 344.0
+    },
+    "1/3/2/0/104": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/3/2/0/77": {
+      "RawScore": 343.0,
+      "NormalisedScore": 343.0
+    },
+    "1/3/2/0/99": {
+      "RawScore": 316.0,
+      "NormalisedScore": 316.0
+    },
+    "1/3/3/0/80": {
+      "RawScore": 200.0,
+      "NormalisedScore": 200.0
+    },
+    "1/3/3/0/100": {
+      "RawScore": 187.0,
+      "NormalisedScore": 187.0
+    },
+    "1/3/3/0/105": {
+      "RawScore": 205.0,
+      "NormalisedScore": 205.0
+    },
+    "1/3/3/0/134": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/4/1/0/96": {
+      "RawScore": 345.0,
+      "NormalisedScore": 345.0
+    },
+    "1/4/1/0/134": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/4/1/0/90": {
+      "RawScore": 341.0,
+      "NormalisedScore": 341.0
+    },
+    "1/4/1/0/75": {
+      "RawScore": 350.0,
+      "NormalisedScore": 350.0
+    },
+    "1/4/2/0/102": {
+      "RawScore": 332.0,
+      "NormalisedScore": 332.0
+    },
+    "1/4/2/0/80": {
+      "RawScore": 231.0,
+      "NormalisedScore": 231.0
+    },
+    "1/4/2/0/77": {
+      "RawScore": 348.0,
+      "NormalisedScore": 348.0
+    },
+    "1/4/2/0/104": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/4/3/0/95": {
+      "RawScore": 295.0,
+      "NormalisedScore": 295.0
+    },
+    "1/4/3/0/99": {
+      "RawScore": 348.0,
+      "NormalisedScore": 348.0
+    },
+    "1/4/3/0/100": {
+      "RawScore": 338.0,
+      "NormalisedScore": 338.0
+    },
+    "1/4/3/0/105": {
+      "RawScore": 350.0,
+      "NormalisedScore": 350.0
+    },
+    "1/2/2/0/96": {
+      "RawScore": 270.0,
+      "NormalisedScore": 270.0
+    },
+    "1/1/1/0/99": {
+      "RawScore": 350.0,
+      "NormalisedScore": 350.0
+    },
+    "1/1/1/0/104": {
+      "RawScore": 349.0,
+      "NormalisedScore": 349.0
+    },
+    "1/1/1/0/134": {
+      "RawScore": 331.0,
+      "NormalisedScore": 331.0
+    },
+    "1/1/1/0/102": {
+      "RawScore": 336.0,
+      "NormalisedScore": 336.0
+    },
+    "1/1/2/0/105": {
+      "RawScore": 233.0,
+      "NormalisedScore": 233.0
+    },
+    "1/1/2/0/100": {
+      "RawScore": 206.0,
+      "NormalisedScore": 206.0
+    },
+    "1/1/2/0/77": {
+      "RawScore": 221.0,
+      "NormalisedScore": 221.0
+    },
+    "1/1/2/0/90": {
+      "RawScore": 209.0,
+      "NormalisedScore": 209.0
+    },
+    "1/1/3/0/75": {
+      "RawScore": 344.0,
+      "NormalisedScore": 344.0
+    },
+    "1/1/3/0/80": {
+      "RawScore": 284.0,
+      "NormalisedScore": 284.0
+    },
+    "1/1/3/0/95": {
+      "RawScore": 345.0,
+      "NormalisedScore": 345.0
+    },
+    "1/1/3/0/96": {
+      "RawScore": 337.0,
+      "NormalisedScore": 337.0
+    },
+    "1/2/1/0/77": {
+      "RawScore": 348.0,
+      "NormalisedScore": 348.0
+    },
+    "1/2/1/0/134": {
+      "RawScore": 339.0,
+      "NormalisedScore": 339.0
+    },
+    "1/2/1/0/95": {
+      "RawScore": 289.0,
+      "NormalisedScore": 289.0
+    },
+    "1/2/1/0/102": {
+      "RawScore": 347.0,
+      "NormalisedScore": 347.0
+    },
+    "1/2/2/0/104": {
+      "RawScore": 0.0,
+      "NormalisedScore": 0.0
+    },
+    "1/2/2/0/75": {
+      "RawScore": 310.0,
+      "NormalisedScore": 310.0
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "identity": {
+    "CompNo": 169,
+    "CompName": "F5L eRES Nats NZ",
+    "GSCompClass": "F5L",
+    "CompDate": "2026-01-07 00:00:00",
+    "CompVenue": "Hawkes Bay New Zealand"
+  },
+  "scoring": {
+    "GSCompClass": "F5L",
+    "GroupScoreOption": 0,
+    "GroupScoreDecimals": 0,
+    "RoundOrTruncate": 0,
+    "DropScoreOption": 0,
+    "Drop1AtRound": 6,
+    "Drop2AtRound": 99,
+    "Drop3AtRound": 99,
+    "Drop4AtRound": 99,
+    "Drop5AtRound": 99,
+    "F3QDrop6to10": "99,99,99,99,99"
+  },
+  "familyRows": {
+    "Dur": {
+      "CompNo": 169,
+      "durTargetTime": 300,
+      "durDecimalsForTiming": 0,
+      "durLndg": 11,
+      "durNumberOfTimekeepers": 1,
+      "durGroupsPerRound": 4,
+      "durPilotsMax": 5,
+      "durDrawLocked": false,
+      "durFlightPenalty": 0,
+      "durNbrOfLanes": 0.0,
+      "durRefHeight": 200.0,
+      "durPenaltyUpToRefHeight": 0.5,
+      "durPenaltyOverRefHeight": 3.0,
+      "durAllowBackToBack": 0,
+      "DurPointsPerSecond": 1.0,
+      "F5JMotorRestartOption": 0,
+      "durPilotsMin": ""
+    }
+  },
+  "scheduleTables": {},
+  "lookups": {
+    "landingSchemes": [
+      {
+        "LndgNo": 11,
+        "Name": "F5J Enter Landing",
+        "points": [
+          {
+            "LndgNo": 11,
+            "Distance": 100.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 99.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 98.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 97.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 96.0,
+            "Points": 50
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 95.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 94.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 93.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 92.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 91.0,
+            "Points": 45
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 90.0,
+            "Points": 40
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 85.0,
+            "Points": 35
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 80.0,
+            "Points": 30
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 75.0,
+            "Points": 25
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 70.0,
+            "Points": 20
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 65.0,
+            "Points": 15
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 60.0,
+            "Points": 10
+          },
+          {
+            "LndgNo": 11,
+            "Distance": 55.0,
+            "Points": 5
+          }
+        ]
+      }
+    ]
+  },
+  "triage": {
+    "UseTeams": false,
+    "UseTeamProtection": false,
+    "NbrForTeamScore": 3,
+    "CompSeriesNo": "0",
+    "PrelimCompNo": -1,
+    "MergedComps": "",
+    "triageJustification": {
+      "series": {
+        "deadLinkCount": 0,
+        "evidence": "Recovered Comps.CompSeriesNo='0' references no series of the master; no series data can alter any individual score. PrelimCompNo=-1 (off) and MergedComps is empty, so no preliminary or merged competition feeds this comp."
+      },
+      "teams": {
+        "evidence": "Scores carries no team columns; team standings are report-time aggregations of unchanged individual normalised scores, never an input to them. The master row reads UseTeams=false and UseTeamProtection=false; all 18 CompPilots carry Team=0 (zero populated teams), and NbrForTeamScore=3 is an inert stored value under UseTeams=false. No team grain runs for this fixture."
+      }
+    }
+  },
+  "oracle": {
+    "lifecycle": "finalised-full-including-unflown-placeholders",
+    "scoredWindow": {
+      "firstRound": 1,
+      "lastRound": 4
+    },
+    "excludedRounds": [],
+    "discardUnit": "round",
+    "notes": [
+      "Four rounds drawn and all four flown in part (four groups per round of 4-5 pilots; 18 pilots, one task per round, 68 flown rows of 72 slots).",
+      "Four slots are Updated='False' zero rows (pilot 125 never flies) and score 0.",
+      "GroupScoreOption 0, so the normalised cell is the raw score. Drop1AtRound 6 never fires over four scored rounds.",
+      "Single task per round, no re-flights, every Penalty 0, no teams, no series or merge links."
+    ]
+  },
+  "gsReport": {
+    "UseTeams": false,
+    "UsePilotNumbering": false,
+    "UseClasses": false,
+    "UseRegistration": false,
+    "UseRegistrationIdx": 0
+  }
+}
