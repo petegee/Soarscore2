@@ -19,9 +19,10 @@ the subagent/task tool with agent `X` in opencode. Brief each one as the
 Run, and keep the output:
 
 1. `dotnet build Soarscore.sln`
-2. `dotnet test --solution Soarscore.sln` (PostgreSQL storage tests included)
-3. BDD on both stores, `SOARSCORE_TEST_STORE=sqlite` then `=postgres`:
-   `dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
+2. `SOARSCORE_TEST_STORE=postgres dotnet test --solution Soarscore.sln`
+   (PostgreSQL storage tests included; this is the BDD run on PostgreSQL)
+3. BDD on SQLite, the other store:
+   `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
 4. `dotnet format Soarscore.sln --verify-no-changes`
 5. `build/check-inspections.sh`
 6. `build/check-complexity.sh` and `build/check-duplication.sh` — the per-file
