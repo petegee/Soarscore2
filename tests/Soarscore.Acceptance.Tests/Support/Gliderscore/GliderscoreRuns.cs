@@ -7,7 +7,8 @@ namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 public sealed record ParityRun(GliderscoreFixture Fixture, ComparisonReport Report, int PhaseDrawnWarnings);
 
 public sealed record ParallelRun(
-    GliderscoreFixture Fixture, ParallelRunLedger Ledger, ParallelRunReport Report, int PhaseDrawnWarnings);
+    GliderscoreFixture Fixture, ReplayOutcome Outcome, ParallelRunLedger Ledger, ParallelRunReport Report,
+    int PhaseDrawnWarnings);
 
 /// <summary>
 /// Replays a fixture once per run and mode and hands the same comparison to
@@ -99,6 +100,6 @@ public static class GliderscoreRuns
             fixture, ledger, outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 
         return new ParallelRun(
-            fixture, ledger, report, await PhaseDrawnWarningCountAsync(outcome.CompetitionId));
+            fixture, outcome, ledger, report, await PhaseDrawnWarningCountAsync(outcome.CompetitionId));
     }
 }

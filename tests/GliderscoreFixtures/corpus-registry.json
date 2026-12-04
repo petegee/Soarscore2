@@ -170,6 +170,17 @@
         {
           "mode": "parity",
           "ledgerSize": 1
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "50-f3j",
+          "ledgerSize": 54,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          },
+          "warningCount": 0
         }
       ],
       "sourceRef": "fixture provenance.json (Jet export slice)",
@@ -186,6 +197,20 @@
         "reflight-aggregate-destination.md trap 3"
       ],
       "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 3 'F3J/F3L/F5L Enter Points' (the reading is the points: 30-90 in fives, 91-100 in ones, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, NZ.4.12 cut-offs, composing with 50-f3j's landing table by identity: a reading's seed award equals the reading) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          },
+          "penaltyInfractions": [
+            {
+              "taskNo": 1,
+              "infractionType": "towlineNotClearedWithin30s",
+              "basisRef": "Owner decision 2026-12-04 (kanban gs_13 jerilderie tape witness): the only penalty row (round 11 group 3, pilot 2, 100 points) is recorded as towline not cleared within 30 s (F3J.8.3 b, 100 points). GliderScore stores no reason and no other record of the offence is held: the infraction is assigned by decision, not observed."
+            }
+          ]
+        },
         "syntheticSlots": {
           "prescriptionOnly": [
             {
@@ -199,9 +224,9 @@
       },
       "seedPairing": {
         "seed": "50-f3j.json",
-        "character": "not-expressible",
-        "status": "refused",
-        "why": "G5: the fixture's scheme-3 landings are readings on the NZ F3J-side tape — the rulebook distance lookup pre-composed on the tape (scheme-3 identity lookup; scores-raw Landing 93 → GS raw 262+93=355 is the tape's identity read, not a distance) — capturable by declaring tape-nz-f3j-side for landingDistance and submitting the marks verbatim naming that tape (expressible since the declared-instrument model landed, `kanban/completed/tape-points-landing-seeds.md` WI-0–WI-5), as the other NZ F3J parallel runs do. The seed's metres metric and rulebook table stand unchanged and no tape-points seed exists: the instrument is declared, not derived. Pair still refused on one gate: this fixture's own witness is unrun. GliderScore stores no reason for the 100-point penalty (R11/G3 pilot 2); the owner ruled it is recorded as towlineNotClearedWithin30s (F3J.8.3 b). `config tests/GliderscoreFixtures/jerilderie-2010/competition.json lookups.landingSchemes[0].Name` `config tools/Soarscore.SeedData/json/50-f3j.json phases[0].tasks[0].metrics.landingDistance` `stub kanban/in-progress/gs_13_jerilderie-2010-tape-witness.md`"
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R14 (882 raw and 882 normalised cells, 63 ranked pilots): 227 raw cells split, all of them flights of 600 s or more, where GliderScore decays past its 600 s target and keeps the landing while the seed caps flight points at 599 and gives no landing (`rule f3j.md F3J.10.1`, `rule f3j.md F3J.10.9`); 795 normalised cells split from those rows, the moved group winners and GliderScore's whole-point rounding against the seed's truncation to 0.1 (`rule f3j.md F3J.10.11`); 49 pilots' placings differ, the seed dropping one score against GliderScore's two (`rule f3j.md F3J.3.1`). The tape readings replay verbatim on the declared tape-nz-f3j-side (`rule NZ.4.12`, `rule f3j.md F3J.10.5`). The single 100-point penalty is recorded as towlineNotClearedWithin30s (`rule f3j.md F3J.8.3`), assigned by owner decision and not observed. `ledger tests/GliderscoreFixtures/jerilderie-2010/parallel-run/50-f3j.json`"
       }
     },
     {
@@ -1557,8 +1582,7 @@
       "seed": "40-f5k.json"
     },
     {
-      "seed": "50-f3j.json",
-      "notes": "also named by refused jerilderie-2010 (G5 landing-evidence refusal): a rejection, not a witness."
+      "seed": "50-f3j.json"
     },
     {
       "seed": "60-f5l.json"
