@@ -108,3 +108,62 @@ Feature: Scoring a competition
     And the preliminary phase is drawn for 5 rounds
     When every competitor flies five rounds, competitor 1's round 2 flight zeroed for a motor restart
     Then competitor 1's leaderboard score is 2242
+
+  Scenario: An E-RES flight of 4:55 landing within 2 metres scores 340
+    Given the NZ E-RES class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 1 round
+    When the pilots fly the E-RES round, pilot 1 flying 4:55 and landing 1.4 metres from the spot
+    Then pilot 1's raw round score is 340
+    And pilot 1's group score is 1000 times 340 over the group's best raw score of 350
+
+  Scenario: An E-RES flight of 5:30 loses its overrun and its landing points
+    Given the NZ E-RES class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 1 round
+    When the pilots fly the E-RES round, pilot 1 flying 5:30 and landing 0.5 metres from the spot
+    Then pilot 1's raw round score is 270
+    And pilot 1's group score is 1000 times 270 over the group's best raw score of 350
+
+  Scenario: An E-RES model at rest 80 metres from the spot scores zero
+    Given the NZ E-RES class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 1 round
+    When the pilots fly the E-RES round, pilot 1 flying 4:55 and coming to rest 80 metres from the spot
+    Then pilot 1's raw round score is 0
+    And pilot 1's group score is 0
+
+  Scenario: A fifth E-RES round drops each pilot's lowest score
+    Given the NZ E-RES class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 5 rounds
+    When the pilots fly these E-RES flight times in seconds, each landing off the tape
+      | pilot | round 1 | round 2 | round 3 | round 4 | round 5 |
+      | 1     | 300     | 150     | 240     | 270     | 300     |
+      | 2     | 150     | 300     | 300     | 300     | 300     |
+      | 3     | 240     | 240     | 240     | 240     | 120     |
+      | 4     | 180     | 180     | 90      | 180     | 90      |
+    Then the E-RES competition totals are
+      | pilot | total |
+      | 1     | 3700  |
+      | 2     | 4000  |
+      | 3     | 3200  |
+      | 4     | 2100  |
+
+  Scenario: An E-RES NDC total is the raw sum of four rounds
+    Given the NZ E-RES NDC class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the contest director sets the E-RES NDC round duration to 600 seconds
+    And the preliminary phase is drawn for 4 rounds
+    When the pilots fly these E-RES flight times in seconds, each landing off the tape
+      | pilot | round 1 | round 2 | round 3 | round 4 |
+      | 1     | 300     | 150     | 240     | 270     |
+      | 2     | 150     | 300     | 300     | 300     |
+      | 3     | 240     | 240     | 240     | 120     |
+      | 4     | 330     | 360     | 90      | 600     |
+    Then the E-RES competition totals are
+      | pilot | total |
+      | 1     | 960   |
+      | 2     | 1050  |
+      | 3     | 840   |
+      | 4     | 600   |

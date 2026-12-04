@@ -159,6 +159,12 @@ public sealed class ScoringACompetitionSteps
     private string? classContentHash;
     private CompetitionId competitionId;
 
+    // Pilot 1 of the E-RES round scenarios, read by their Then steps.
+    private CompetitorId eresPilot1;
+
+    // Round 1's flying order, naming the pilots of the multi-round E-RES tables.
+    private IReadOnlyList<CompetitorId> eresField = [];
+
     // Populated by scenario 1's When step, read by its Then steps.
     private readonly Dictionary<CompetitorId, decimal> scenario1FlightTimes = [];
 
@@ -210,6 +216,27 @@ public sealed class ScoringACompetitionSteps
     {
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
+    }
+
+    // Looked up inside the step: a corpus without the class fails these
+    // scenarios alone, not every scenario of this class.
+    [Given("^the NZ E-RES class is published$")]
+    public async Task GivenTheNzEresClassIsPublished() => await PublishCorpusClassAsync("88-nz-r-eres2m");
+
+    [Given("^the NZ E-RES NDC class is published$")]
+    public async Task GivenTheNzEresNdcClassIsPublished() => await PublishCorpusClassAsync("89-nz-r-ndc");
+
+    [Given(@"^the contest director sets the E-RES NDC round duration to (\d+) seconds$")]
+    public async Task GivenTheContestDirectorSetsTheEresNdcRoundDuration(int seconds) =>
+        await ApiClient.PostCommandAsync<CompetitionId>(
+            Client, "/bind-parameter",
+            new BindParameter(this.competitionId, "roundDuration", MeasuredValue.Of(seconds), "the contest director"));
+
+    private async Task PublishCorpusClassAsync(string fileName)
+    {
+        var definition = Corpus.All.Single(c => c.FileName == fileName).Definition;
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(definition));
     }
 
     [Given("^the F5J class is published with a motor-restart zero that cannot be dropped$")]
@@ -773,6 +800,86 @@ public sealed class ScoringACompetitionSteps
             new RecordEntryPenalty(this.entryDisqualifyEntryId, "prohibitedTelemetry", PenaltyScope.Entry, null, "the scorer"));
     }
 
+    // The other three pilots fly 5:00 and land within 1 m: the group's best
+    // raw score is 350.
+    [When(@"^the pilots fly the E-RES round, pilot 1 flying (\d+):(\d+) and landing ([\d.]+) metres from the spot$")]
+    public async Task WhenThePilotsFlyTheEresRound(int minutes, int seconds, decimal distance) =>
+        await FlyEresRoundAsync(minutes * 60 + seconds, distance, within75M: true);
+
+    [When(@"^the pilots fly the E-RES round, pilot 1 flying (\d+):(\d+) and coming to rest (\d+) metres from the spot$")]
+    public async Task WhenPilot1ComesToRestFarFromTheSpot(int minutes, int seconds, int distance) =>
+        await FlyEresRoundAsync(minutes * 60 + seconds, distance, within75M: distance <= 75);
+
+    private async Task FlyEresRoundAsync(decimal flightTime, decimal distance, bool within75M)
+    {
+        var group = await ResolveGroupAsync(roundOrdinal: 1);
+        this.eresPilot1 = group.CompetitorRefs[0];
+        await CaptureEresFlightAsync(1, group.Id, this.eresPilot1, flightTime, distance, within75M);
+        foreach (var other in group.CompetitorRefs.Skip(1))
+        {
+            await CaptureEresFlightAsync(1, group.Id, other, 300m, 0.5m, within75M: true);
+        }
+    }
+
+    // Pilot n is the n-th competitor of round 1's flying order. A landing 20 m
+    // out is off the 10 m tape, so the raw score is the flight points alone.
+    [When("^the pilots fly these E-RES flight times in seconds, each landing off the tape$")]
+    public async Task WhenThePilotsFlyTheseEresFlightTimes(Table table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        var field = (await ResolveGroupAsync(roundOrdinal: 1)).CompetitorRefs;
+        foreach (var roundOrdinal in Enumerable.Range(1, table.Header.Count - 1))
+        {
+            var groups = await ResolveGroupsAsync(roundOrdinal);
+            foreach (var row in table.Rows)
+            {
+                var pilot = field[ParseInt(row["pilot"]) - 1];
+                var group = groups.Single(g => g.CompetitorRefs.Contains(pilot));
+                await CaptureEresFlightAsync(
+                    roundOrdinal, group.Id, pilot, ParseInt(row[$"round {roundOrdinal}"]), 20m, within75M: true);
+            }
+        }
+
+        this.eresField = field;
+    }
+
+    [Then(@"^pilot 1's raw round score is (\d+)$")]
+    public async Task ThenPilot1SRawRoundScoreIs(int expected)
+    {
+        var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
+        view.Results.Single(r => r.CompetitorRef == this.eresPilot1).PreNormalisationScore.Should().Be(expected);
+    }
+
+    [Then(@"^pilot 1's group score is 1000 times (\d+) over the group's best raw score of (\d+)$")]
+    public async Task ThenPilot1SGroupScoreIsNormalised(int own, int best)
+    {
+        var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
+        view.Results.Single(r => r.CompetitorRef == this.eresPilot1).RawScore.Should().Be(1000m * own / best);
+        view.Results.Where(r => r.CompetitorRef != this.eresPilot1)
+            .Should().OnlyContain(r => r.RawScore == 1000m);
+    }
+
+    [Then("^pilot 1's group score is 0$")]
+    public async Task ThenPilot1SGroupScoreIsZero()
+    {
+        var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1)).Single();
+        view.Results.Single(r => r.CompetitorRef == this.eresPilot1).RawScore.Should().Be(0m);
+        view.Results.Where(r => r.CompetitorRef != this.eresPilot1)
+            .Should().OnlyContain(r => r.RawScore == 1000m);
+    }
+
+    [Then("^the E-RES competition totals are$")]
+    public async Task ThenTheEresCompetitionTotalsAre(Table table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        var view = await ApiClient.GetAsync<CompetitionScoreView>(Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
+        foreach (var row in table.Rows)
+        {
+            var pilot = this.eresField[ParseInt(row["pilot"]) - 1];
+            view.Scores.Single(s => s.CompetitorRef == pilot).Score.Should().Be(ParseInt(row["total"]), $"pilot {row["pilot"]}");
+        }
+    }
+
     // ----------------------------------------------------------------- Then
 
     [Then("^the group's result holds a normalised score for each of its 6 competitors$")]
@@ -1088,6 +1195,24 @@ public sealed class ScoringACompetitionSteps
     }
 
     // --------------------------------------------------------------- helpers
+
+    private static int ParseInt(string value) => int.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+    // The touch flag is left unrecorded (nobody touched the model); the 75 m
+    // flag is recorded only when the model came to rest beyond it.
+    private async Task CaptureEresFlightAsync(
+        int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime, decimal distance, bool within75M)
+    {
+        var entryId = await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupRef, competitorRef));
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId));
+        await CaptureAsync(entryId, "flightTime", MeasuredValue.Of(flightTime));
+        await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(distance));
+        if (!within75M)
+        {
+            await CaptureAsync(entryId, "landedWithin75m", MeasuredValue.Of(false));
+        }
+    }
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)
     {
