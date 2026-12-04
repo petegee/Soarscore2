@@ -31,17 +31,19 @@ one level deeper, roman-numbered — sub-clauses in the clause body.
 Code with the NZ adaptations in §1.2–1.8 and the NDC formats in §2 — those are
 **not** modelled here.
 
-Three NZ classes are currently modelled in `tools/Soarscore.SeedData/`, all in the ALES
-(Altitude Limited Electric Soaring) family:
+The NZ classes with a page here, each modelled in `tools/Soarscore.SeedData/`:
 
 | Class | Name | Doc | Definition |
 |---|---|---|---|
+| H | Thermal 2 Metre | [class-h-thermal-2m.md](class-h-thermal-2m.md) | `SeedNzHThermal2m.cs` |
 | M | ALES 200 | [class-m-ales200.md](class-m-ales200.md) | `SeedNzMAles200.cs`, `SeedNzMNdc.cs` |
 | N | ALES 123 Open | [class-n-ales123.md](class-n-ales123.md) | `SeedNzNAles123.cs` |
 | P | ALES Radian | [class-p-radian.md](class-p-radian.md) | `SeedNzPRadian.cs` |
+| R | E-RES 2M (Provisional) | [class-r-eres-2m.md](class-r-eres-2m.md) | `SeedNzREres2m.cs`, `SeedNzRNdc.cs` |
 
-Their common ground is in
-[nz-ales-general-rules.md](nz-ales-general-rules.md).
+M, N and P form the ALES (Altitude Limited Electric Soaring) family; their
+common ground is in [nz-ales-general-rules.md](nz-ales-general-rules.md). H and
+R inherit this page only.
 
 ---
 
@@ -71,9 +73,9 @@ tables, and which one applies is decided by the class, not by this section:
   measured nose-to-centre. This is the same table as FAI F3J/F5L.
 - **`NZ.4.13` — electric events.** 10 m circle, 50 → 5 points in ten rows,
   **"rounded to the next full metre"** (so a capture rounding of `Ceiling 1`).
-  This is the same table as FAI F5J. Class M adopts it explicitly
-  (`NZ.7.4(c)(ii)`); Classes N and P do not — they use their own three-step
-  bonus instead.
+  This is the same table as FAI F5J. Classes M and R adopt it
+  (`NZ.7.4(c)(ii)`, `NZ.7.9(h)(ii)`); Classes N and P do not — they use their
+  own three-step bonus instead — and Class H states its own single step.
 
 **The 75 m rule is `NZ.4.13(c)`, and it reaches only what `NZ.4.13` reaches.**
 A flight is *cancelled and recorded as a zero score* if the nose does not come
@@ -82,11 +84,10 @@ spot — but `NZ.4.13` opens "The following applies to Electric soaring classes
 that call for precision landings", so the cancellation is scoped to the classes
 that adopt the electric precision-landing table. That is a change from the March
 2024 edition, which carried the same sentence as a standalone clause 2.4.6
-under the general LANDING section and therefore read as universal. In the class
-definitions that adopt it (Class M) it is a `flightValidWhen` gate rather than
-a landing-bonus condition — it zeroes the flight, not the bonus. Classes N and
-P, which do not reference the electric table, are **not** subject to it: outside
-their circles they forfeit only the bonus.
+under the general LANDING section and therefore read as universal. For the
+classes that adopt the table (M and R) it zeroes the flight, not just the
+bonus. Classes N and P, which do not reference the electric table, are **not**
+subject to it: outside their circles they forfeit only the bonus.
 
 > Two stale cross-references survive in Rev 3.0's class text and are left as
 > written: `NZ.7.4(c)(ii)` still says "as per clause 2.4.5" and `NZ.7.5(e)`
@@ -135,15 +136,15 @@ reach the scorer. They are not metrics, not parameters and not penalties.
 
 ## 6. What this rulebook does not state
 
-Recorded because the pattern is consistent across all three modelled classes and
-each gap is a `no default` parameter or an open finding rather than an oversight
-on our side:
+Recorded because the gaps recur across the modelled classes, and each is a
+`no default` parameter or an open finding rather than an oversight on our side:
 
-- **No tie-break, anywhere.** None of §7.4, §7.5 or §7.7 states one.
-- **No group-size minimum** for the one man-on-man class (M).
+- **No tie-break, anywhere.** None of §5.5, §7.4, §7.5, §7.7 or §7.9 states one.
+- **No group-size minimum** for M. R asks for four "where possible"
+  (`NZ.7.9(f)(iii)`).
 - **No round count** for M outside its NDC format.
-- **No normalised-score rounding precision** for M.
-- **No flight-time or landing-distance capture precision** for N and P.
+- **No normalised-score rounding precision** for M or R.
+- **No flight-time or landing-distance capture precision** for H, N and P.
 
 ---
 
