@@ -964,6 +964,206 @@
       }
     },
     {
+      "slug": "f5l-nz-soarchamps-2024",
+      "status": "active",
+      "notes": "F5L from the NZ master (comp 138, 'eRES SoarChamps', Haumoana, 2024-10-18): 11 pilots x 4 rounds in three groups of 3-4 (44 flown rows of 44 slots), one task per round; the club scores eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus 1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50 points) in the raw, normalised per group to 1000 and rounded half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0); Drop1AtRound 6 never fires over four rounds; no re-flights, no penalties, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0,
+          "warningCount": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "60-f5l",
+          "ledgerSize": 3,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          },
+          "warningCount": 0
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 138) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R4 of 4)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 11 'F5J Enter Landing' (readings 55-100 score 5-50 points, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, which composes with 60-f5l's landing table (5.5.12.11.2) by identity: a reading's seed award equals the reading) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "60-f5l.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R4, no draw refusal (groupSize binds the smallest drawn group, 3): 92 cells differ in three ledger entries - 44 raw cells (the club scores 1 point per second to a 300 s target plus scheme-11 landing points of 5-50, the seed 2 points per second to 390 s plus the 0-100 landing table, 5.5.12.11.1 and 5.5.12.11.2; eight 302-307 s flights also fold back in GS only), 36 normalised cells (different group ratios plus GS's whole-number rounding) and the ranking split for four pilots (12 lines): 75 moves 2nd to 1st, 77 1st to 2nd, 95 4th to 3rd and 82 3rd to 4th. No drop fires on either side over four rounds (5.5.12.12). The pair cannot witness the rulebook's 390 s cap (no flight passes 307 s) or the 0-100 landing values (GS never awards them); landing readings are accepted on the declared tape, which composes with the seed's table by identity. `rule f5l.md 5.5.12.11.1` `rule f5l.md 5.5.12.11.2` `rule f5l.md 5.5.12.12` `ledger tests/GliderscoreFixtures/f5l-nz-soarchamps-2024/parallel-run/60-f5l.json`"
+      }
+    },
+    {
+      "slug": "f5l-nz-nats-2025",
+      "status": "active",
+      "notes": "eRES from the NZ master (comp 149, 'eRES NATs', Carterton, 2025-01-02; classed DurGeneral in GliderScore but named eRES with the eRES duration and landing settings): 12 pilots x 4 rounds in three groups of 3-5 (43 flown rows plus 5 Updated='False' zero slots), one task per round; the club scores eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus 1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50 points) in the raw, scored as raw points with no group score (GroupScoreOption 0); Drop1AtRound 99, no drop; no re-flights, no penalties, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0,
+          "warningCount": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "60-f5l",
+          "ledgerSize": 3,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          },
+          "warningCount": 0
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 149) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R4 of 4)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 11 'F5J Enter Landing' (readings 55-100 score 5-50 points, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, which composes with 60-f5l's landing table (5.5.12.11.2) by identity: a reading's seed award equals the reading) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "60-f5l.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Classed DurGeneral in GliderScore but named eRES with the eRES settings. Measured over R1-R4, no draw refusal (groupSize binds the smallest drawn group, 3): 107 cells differ in three ledger entries - 43 raw cells (1 point per second plus 5-50 landing against 2 points per second plus the 0-100 table, 5.5.12.11.1 and 5.5.12.11.2), 43 normalised cells (GS never normalised, the seed scores every group to 1000, 5.5.12.11) and the ranking split for seven pilots (21 lines): 77 moves 5th to 1st, 105 8th to 3rd, 96 3rd to 4th, 102 1st to 5th, 100 9th to 6th, 95 4th to 8th and 99 6th to 9th. No drop fires on either side over four rounds (5.5.12.12). The pair cannot witness the rulebook's 390 s cap (no flight passes 309 s) or the 0-100 landing values (GS never awards them); landing readings are accepted on the declared tape, which composes with the seed's table by identity. `rule f5l.md 5.5.12.11.1` `rule f5l.md 5.5.12.11.2` `rule f5l.md 5.5.12.12` `ledger tests/GliderscoreFixtures/f5l-nz-nats-2025/parallel-run/60-f5l.json`"
+      }
+    },
+    {
+      "slug": "f5l-nz-soarchamps-2025",
+      "status": "active",
+      "notes": "F5L from the NZ master (comp 158, 'SoarChamps eRES', Haumoana, 2025-10-17): 17 registered pilots x 4 rounds in three groups of 5-6 (56 flown rows plus 12 Updated='False' zero slots; pilots 94, 102 and 125 never fly, so 14 fly), one task per round; the club scores eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus 1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50 points) in the raw, normalised per group to 1000 and rounded half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0); Drop1AtRound 6 never fires over four rounds; no re-flights, no penalties, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0,
+          "warningCount": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "60-f5l",
+          "ledgerSize": 3,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          },
+          "warningCount": 0
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 158) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R4 of 4)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 11 'F5J Enter Landing' (readings 55-100 score 5-50 points, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, which composes with 60-f5l's landing table (5.5.12.11.2) by identity: a reading's seed award equals the reading) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "60-f5l.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R4, no draw refusal (groupSize binds the smallest drawn group, 5): 116 cells differ in three ledger entries - 56 raw cells (1 point per second plus 5-50 landing against 2 points per second plus the 0-100 table, 5.5.12.11.1 and 5.5.12.11.2), 48 normalised cells (different group ratios plus GS's whole-number rounding) and the ranking split for four pilots (12 lines): 96 moves 8th to 6th, 83 9th to 7th, 75 6th to 8th and 100 7th to 9th. Pilot 77 stays ahead of 123 (GS 4000 to 3997, seed 3997.14 to 3977.24); the never-flown 94, 102 and 125 share 15th on both sides. No drop fires on either side over four rounds (5.5.12.12). The pair cannot witness the rulebook's 390 s cap (no flight passes 305 s) or the 0-100 landing values (GS never awards them); landing readings are accepted on the declared tape, which composes with the seed's table by identity. `rule f5l.md 5.5.12.11.1` `rule f5l.md 5.5.12.11.2` `rule f5l.md 5.5.12.12` `ledger tests/GliderscoreFixtures/f5l-nz-soarchamps-2025/parallel-run/60-f5l.json`"
+      }
+    },
+    {
+      "slug": "f5l-nz-nats-2026",
+      "status": "active",
+      "notes": "F5L from the NZ master (comp 169, 'F5L eRES Nats NZ', Hawkes Bay, 2026-01-07): 18 registered pilots x 4 rounds in four groups of 4-5 (68 flown rows plus 4 Updated='False' zero slots; pilot 125 never flies, so 17 fly), one task per round; the club scores eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus 1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50 points) in the raw, scored as raw points with no group score (GroupScoreOption 0); Drop1AtRound 6 never fires over four rounds; no re-flights, no penalties, no teams; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0,
+          "warningCount": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "60-f5l",
+          "ledgerSize": 3,
+          "expect": {
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
+          },
+          "warningCount": 0
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 169) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R4 of 4)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 11 'F5J Enter Landing' (readings 55-100 score 5-50 points, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, which composes with 60-f5l's landing table (5.5.12.11.2) by identity: a reading's seed award equals the reading) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "60-f5l.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R4, no draw refusal (groupSize binds the smallest drawn group, 4): 166 cells differ in three ledger entries - 68 raw cells (1 point per second plus 5-50 landing against 2 points per second plus the 0-100 table, 5.5.12.11.1 and 5.5.12.11.2), 68 normalised cells (GS never normalised, the seed scores every group to 1000, 5.5.12.11) and the ranking split for ten pilots (30 lines): 105 moves 4th to 1st, and GS's top two, 77 (1396) and 75 (1392), keep their order at 2nd and 3rd (seed 3994.27 and 3985.61). No drop fires on either side over four rounds (5.5.12.12). The pair cannot witness the rulebook's 390 s cap (no flight passes 312 s) or the 0-100 landing values (GS never awards them); landing readings are accepted on the declared tape, which composes with the seed's table by identity. `rule f5l.md 5.5.12.11.1` `rule f5l.md 5.5.12.11.2` `rule f5l.md 5.5.12.12` `ledger tests/GliderscoreFixtures/f5l-nz-nats-2026/parallel-run/60-f5l.json`"
+      }
+    },
+    {
       "slug": "f3b-international",
       "status": "active",
       "notes": "F3B (three tasks per round: Duration + Distance + Speed) — exercises the corpus's FIRST multi-task fixture and the first Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a Speed-only round, is not curated) × 3 tasks = 556 rows; Duration in groups of 5–6 with 30 over-target decay flights (maximum 613 s) and landing in metres (scheme 1), Distance in groups of 3–4 (integer legs), Speed one all-pilot group with two timekeepers (GS's averaged raw captured as the single course time) and 61 rows with no positive time replayed flight-less (never flown zeros, INV-6); the whole of round 2 Distance group 6 flew again (4 re-flight rows, all four pilots declared entitled — the repeat is the official score, F3B.1.5 e); two 300-point penalties (pilot 37 Duration, pilot 70 Speed); six populated teams with NbrForTeamScore 3 (expected-teams.json). GS's persisted normalised cells are NOT internally consistent: 56 cells sit in groups persisted on a 1 dp grid although the stored GroupScoreDecimals is 2, 9 Speed cells show double rounding, 4 cells equal the raw score (un-normalised) and pilot 49's round 3 raw does not follow from its stored time, so the parity ledger holds 123 numeric entries citing A1 (raw 1, normalised 70, total 20, pre-drop 20, place lines 12) and parity claims no team grain. GS's stored Drop1AtRound is 6 (the F3B.2.8 per-task drop, arithmetic story D6) and GliderScore does drop, but every dropped cell is a zero (comp 3 flew five full rounds plus Duration and Speed of round 6), so totals and places are unchanged; proxy-gs-report oracle.",
