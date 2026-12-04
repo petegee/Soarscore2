@@ -27,8 +27,10 @@ GliderScore as 340. Class R gives 295 + 45 (1-2 m) = 340.
 **Track:** full — two new class definitions are new domain behaviour.
 
 1. **Rules page first.** `NZ.7.9` is transcribed to
-   `docs/rules/nz/class-r-eres-2m.md`, with a Class R row in the modelled-classes
-   table of `docs/rules/nz/00-nz-general-rules.md`, as its own commit before the seed.
+   `docs/rules/nz/class-r-eres-2m.md`, and `docs/rules/nz/00-nz-general-rules.md` is
+   brought up to date for Class R and for the already-modelled Class H (§1 intro and
+   table, the §3 passages naming who uses the electric landing table and 75 m zero,
+   and §6), as its own commit before the seed.
 2. **Two definitions**, Class R and Class R NDC, as Class M has. The scoring of these
    competitions is the national class, not a local variation against F5L. This
    replaces that reading in Decision 5 of
@@ -41,11 +43,11 @@ GliderScore as 340. Class R gives 295 + 45 (1-2 m) = 340.
 4. **The 75 m zero applies to both definitions** (`NZ.4.13(c)`, reached through
    `NZ.7.9(h)(ii)`). The Class M NDC ruling does not extend to Class R.
 5. **Drop** each pilot's lowest round from five rounds (`NZ.7.9(f)(v)`).
-6. **Slot scores are not rounded**; `NZ.7.9(f)(iv)` states no rounding. GliderScore's
+6. **Group scores are not rounded**; `NZ.7.9(f)(iv)` states no rounding. GliderScore's
    whole numbers are ledger differences.
 7. **Ties** stand as equal places. A round score and the competition total floor at
    zero.
-8. **A slot under 4 pilots warns and never refuses** (`NZ.7.9(f)(iii)` "where
+8. **A group under 4 pilots warns and never refuses** (`NZ.7.9(f)(iii)` "where
    possible"), through the existing SHOULD-level minimum.
 9. **Re-flight scoring is a CD ruling**; `NZ.7.9(i)` states the entitlement only.
 10. **Contact with any person before the model comes to rest forfeits the landing
@@ -69,12 +71,27 @@ Both definitions:
 - The motor-run and 100 m altitude-limiter clauses (`(g)(iv)`, `(g)(v)`) are
   equipment rules with no stated scoring consequence.
 
-Class R: slots of at least 4, each normalised to 1000; minimum 4 rounds
+Class R: groups of at least 4, each normalised to 1000; minimum 4 rounds
 (`(f)(i)`); one drop from five rounds.
 
 Class R NDC (`NZ.7.9(j)`): 4 rounds, raw scores, no groups, no normalising, no drop;
 at most 350 a round and 1400 in total. The CD sets the round duration (`(j)(ii)`),
 which no scoring stage reads, as Class H's contest time does.
+
+## Seed names
+
+`NZ.7.9` calls a group a "slot"; this story uses the glossary's **group**.
+
+| | Class R | Class R NDC |
+|---|---|---|
+| Emitted file | `88-nz-r-eres2m` | `89-nz-r-ndc` |
+| C# class (`.Definition`) | `SeedNzREres2M` | `SeedNzRNdc` |
+| Metrics | `flightTime`, `landingDistance`, `touchedByPerson` (absent: false), `landedWithin75m` (absent: true) | the same |
+| Penalties | `launchOutsideBuzzerWindow`, `landedOutsideFieldBounds` (zero the round); `lostPart` (zeroes the flight) | the same |
+| Parameters | `minNewGroup` | `minNewGroup`, `roundDuration` |
+
+The group minimum of 4 is a literal, not a parameter. `roundDuration` is the name the
+replay harness already binds.
 
 ## Before starting
 
@@ -83,14 +100,14 @@ which no scoring stage reads, as Class H's contest time does.
 - The five fixtures are in the corpus. Each has one parallel run, against `60-f5l`,
   and these are that seed's only witnesses.
 - Class R's time and metre rules give the stored GliderScore raw score on all 287
-  flown rows (`f5l-nz-nats-2024` rounds 1-6), reading scheme-11 values through the
+  flown rows of the five fixtures (`f5l-nz-nats-2024` counted over rounds 1-6), reading scheme-11 values through the
   F3J-side tape's bands. Nothing was replayed through Soarscore.
 - No flown row reaches 330 s (longest 5:12) or carries `LandingOver75m`.
 
 | Fixture | GliderScore group scoring | Scored rounds | `Drop1AtRound` | Pair | Expected differences |
 |---|---|---|---|---|---|
 | `f5l-nz-nats-2024` | 1000, whole numbers | 6 | 6 | Class R | rounding only; one drop on both |
-| `f5l-nz-soarchamps-2024` | 1000, whole numbers | 4 | 6 | Class R | rounding only; short-slot warnings |
+| `f5l-nz-soarchamps-2024` | 1000, whole numbers | 4 | 6 | Class R | rounding only; short-group warnings |
 | `f5l-nz-soarchamps-2025` | 1000, whole numbers | 4 | 6 | Class R | rounding only |
 | `f5l-nz-nats-2025` | raw points | 4 | 99 | Class R NDC | none |
 | `f5l-nz-nats-2026` | raw points | 4 | 6 | Class R NDC | none |
@@ -100,8 +117,8 @@ ties place, are not predicted.
 
 ### To confirm at start
 
-- No landed parallel run is known to prescribe drawn groups against a class with no
-  group. Show it for the two NDC pairs. A harness change under `tests/` is in scope;
+- No landed parallel run prescribes more than one group per round against a class with
+  no group rule. Reading the code, it needs no change; show it for the two NDC pairs. A harness change under `tests/` is in scope;
   a change under `src/` stops the story for the owner (NFR-1, NFR-2).
 - The source text is the October 2024 Rev 3.0 edition. `f5l-nz-nats-2024` was flown in
   January 2024 and the Class R text then in force has not been checked. Its ledger
@@ -114,21 +131,25 @@ ties place, are not predicted.
 
 - **Invariants:**
   1. For whole seconds *t*, flight points are *t* up to 300 and 600 − *t* above; the
-     round score is never below 0 or above 350.
-  2. Landing points are one of 0, 5, … 50, never rise as distance grows, are read at
-     the distance rounded up to the next metre, and are 0 beyond 10 m.
+     raw round score is never below 0 or above 350, in both definitions.
+  2. Landing points are one of 0, 5, … 50. For distances above 0 they never rise as
+     distance grows, are read at the distance rounded up to the next metre, and are 0
+     beyond 10 m. Exactly 0 m scores 0 (the paper "beyond the tape" convention).
   3. A flight of 330 s or more, or a model touched by a person before rest, earns no
      landing points and keeps its flight points.
   4. A flight landing outside the field, launched late, losing a part, or at rest
      beyond 75 m scores 0, in both definitions.
-  5. In Class R a slot's best score normalises to 1000 and every other to own over best
-     times 1000, unrounded.
+  5. In Class R, when a group's best raw score is above 0, each valid pilot scores
+     1000 × own ÷ best, computed in that order, with no rounding. An all-zero group and
+     a pilot with no valid result score 0.
   6. In Class R no round is dropped below five completed rounds, and exactly one of
      each pilot's lowest is dropped at five or more.
   7. A Class R NDC total is the sum of the four round raw scores, whoever else flew;
      four perfect rounds total 1400.
-  8. No competition total is negative, and equal totals take equal places.
-  9. A Class R slot under 4 pilots is prescribed with one warning and never refused.
+  8. No competition total is negative. Equal totals share a place, the next total's
+     place counts everyone above it, and no tie-break is pending.
+  9. A Class R group of 2 or 3 pilots is prescribed with one warning per short group;
+     a group of 1 is refused, as for every class.
   10. Every reading of the F3J-side tape and the ALES 10 m tape composes with both
       definitions' landing tables.
   11. In every parallel run no raw cell differs from GliderScore, and each ledger is
@@ -139,33 +160,43 @@ ties place, are not predicted.
     "An E-RES model at rest 80 metres from the spot scores zero"; "A fifth E-RES round
     drops each pilot's lowest score"; "An E-RES NDC total is the raw sum of four
     rounds".
-  - `PrescribingADraw.feature` — "An E-RES slot of three pilots is drawn with a
+  - `PrescribingADraw.feature` — "An E-RES group of three pilots is drawn with a
     warning".
   - Registry cases run by `GliderscoreReplayTests.Replay_matches_GliderScore` for the
     five new parallel runs. All on both stores.
 
 ## Work items
 
-- **WI-1** — Rules page and modelled-classes row (Decision 1), committed alone, before
-  any seed work.
-- **WI-2** — The two seed definitions and their regenerated JSON; the class count (19
-  to 21) in `Corpus.cs` and `tools/Soarscore.SeedData/README.md`; Class R in the
-  composes-with lists of `SeedTapeNzF3JSide.cs` and `SeedTapeNzAlesM10m.cs`.
-- **WI-3** — Tests for invariants 1-10 and the scenarios.
+- **WI-1** — Rules page and the general-rules updates (Decision 1), committed alone,
+  before any seed work. The Class H line in `kanban/tech-debt.md` is deleted with it.
+- **WI-2** — The two seed definitions (see Seed names) and their regenerated JSON, with
+  everything that pins today's corpus:
+  - `Corpus.cs` entries, `ExpectedCount` 19 to 21 and its header comment;
+    `tools/Soarscore.SeedData/README.md`.
+  - The tape composes-with comments in `SeedTapeNzF3JSide.cs`,
+    `SeedTapeNzAlesM10m.cs`, `SeedTapeNzF3BSide.cs` and `SeedTapeMeasure.cs`.
+  - The count of 19 in `NzF3KGliderscoreSeedPropertyTests.cs` (and its test name),
+    `TapeLandingScaleProofTests.cs`, `ScoringCorpusPropertyTests.cs` and
+    `SeedingTheClassCatalogueSteps.cs`; two new hashes in `DurationFlagHashTests.cs`.
+  - `build/check-duplication.sh` stays green; the landing table repeats other seeds'.
+- **WI-3** — Tests for invariants 1-10 and the scenarios. The existing F3J-side
+  composition sweep covers that half of invariant 10; the ALES 10 m half is new.
 - **WI-4** — Replace each fixture's `60-f5l` parallel run with its Class R or NDC run:
-  ledger, registry mode, replay declarations, seed pairing and notes. Triage every
+  delete the `parallel-run/60-f5l.json` ledgers; add the new ledgers, registry modes,
+  seed pairing and notes; rewrite the `landingInstrument.basisRef` text. Triage every
   difference with a rule ref.
-- **WI-5** — Follow through the removal: `60-f5l.json` marked uncovered with its reason
-  in the registry; the F5L lines in the corpus index templates; the eRES notes in
-  `.claude/skills/gs-ss-comparison/scripts/make_index.py`; a
-  `kanban/deferred-decisions.md` entry that `60-f5l` has no corpus witness by choice.
+- **WI-5** — Follow through: registry `seeds[]` entries for the two new files and
+  `60-f5l.json` marked uncovered with its reason; the F5L lines in the corpus index
+  templates; the eRES notes in `.claude/skills/gs-ss-comparison/scripts/make_index.py`;
+  `kanban/deferred-decisions.md` entries that `60-f5l` has no corpus witness by choice
+  and that Class R's zero floor extends the NZ ALES local practice (Decision 7).
 - **WI-6** — `corpus.py regen`, `validate.py --registry`, the extract unit tests and
   the story gate on both stores.
 
 ## Acceptance criteria
 
 - [ ] `docs/rules/nz/class-r-eres-2m.md` exists in its own commit ahead of the seed;
-      nothing else under `docs/` changes beyond the Class R additions to
+      nothing else under `docs/` changes beyond the Decision 1 updates to
       `00-nz-general-rules.md`.
 - [ ] The class catalogue serves Class R and Class R NDC, and the seed drift guard
       passes.
@@ -178,3 +209,10 @@ ties place, are not predicted.
 - [ ] No fixture carries a `60-f5l` parallel run; `index.md` and
       `parallel-run-mapping.md` (regenerated) show `60-f5l` as uncovered and why.
 - [ ] No change under `src/`.
+
+## Audit note (2026-12-05)
+
+Corrected after the plan audit, with the owner's approval: seed names fixed up front,
+two premises reworded, missed corpus pins added to the work items, "slot" replaced by
+"group", invariants 1, 2, 5, 8 and 9 made precise, and Class H added to the
+general-rules update.
