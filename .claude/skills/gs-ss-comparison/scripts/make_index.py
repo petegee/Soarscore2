@@ -12,13 +12,13 @@ from pathlib import Path
 # Hand-written "why they differ" bullets, shown under a page's entry. One per difference type.
 SUMMARIES = {
     "f5l-gs-vs-ss.html": (
-        "The club scored this eRES competition on its own F5J-style points, while the Soarscore seed "
-        "follows the FAI F5L rulebook; parity against the club's own rules is exact.",
-        [("Flight time", "GliderScore gives 1 point per second up to a 300 s target, while the seed gives "
+        "f5l-nz-nats-2024 was scored under the NZ E-RES 2M rules (NZ.7.9), while the Soarscore seed "
+        "follows the FAI F5L rulebook; parity against a class definition mirroring GliderScore is exact.",
+        [("Flight time", "NZ E-RES gives 1 point per second up to 300 s (NZ.7.9(f)(ii)), while the seed gives "
           "2 points per second up to 390 s (F5L 5.5.12.11.1)."),
-         ("Landing", "The same tape reading earns 5–50 points in GliderScore's club table but 0–100 in the "
+         ("Landing", "The same tape reading earns 0–50 points under NZ E-RES (NZ.7.9(h)(ii)) but 0–100 in the "
           "seed (F5L 5.5.12.11.2), so a 98 scores 50 against 98."),
-         ("Overrun", "Four flights of 301–304 s lose a point per second over target in GliderScore, but the "
+         ("Overrun", "Four flights of 301–304 s lose a point per second over 300 s under NZ E-RES, but the "
           "seed keeps rewarding them because they are under its 390 s limit."),
          ("Raw scores", "As a result, all 76 flown scores differ, by 128 to 362 points each."),
          ("Normalised scores", "60 of 90 differ because the changed raw ratios (plus GliderScore's rounding "
