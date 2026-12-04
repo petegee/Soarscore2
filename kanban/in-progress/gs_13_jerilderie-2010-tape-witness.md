@@ -1,6 +1,7 @@
 # Story stub - Jerilderie-2010 tape witness (50-f3j parallel run)
 
-**Started:** 2026-10-04 · **Blocked:** 2026-10-26 · **Unblocked:** 2026-12-04
+**Started:** 2026-12-04
+**First attempt:** 2026-10-04 · **Blocked:** 2026-10-26 · **Unblocked:** 2026-12-04
 
 ## Decisions (owner, 2026-12-04)
 
