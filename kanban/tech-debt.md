@@ -54,15 +54,6 @@ the discharging story and git history are the record.
   Nothing actionable unless a version-sensitive behaviour surfaces; recorded in
   `tests/GliderscoreFixtures/f5k-ni-round-2/provenance.json`. Found 2026-09-04
   during `kanban/completed/f5k-fixture-from-server-db.md` WI-2.
-- [ ] Parallel-run declared-infraction penalty mapping is unimplemented —
-  unknown infraction under a seed class refuses loudly. WI-1.4 of
-  `kanban/completed/seed-definition-parallel-run.md`: `RecordPenalty`
-  validates infraction types against the adopted rules, so a GS penalty row
-  under a seed class needs a declared-infraction mapping that does not exist
-  yet. Deliberately deferred there: moot for the landed ales pair (no
-  `Scores.Penalty` rows), the loud refusal is correct behaviour (mapping gap
-  = fail the scenario), and the mapping belongs to the first pair that needs
-  it — justified against the rulebook, never against GS.
 - [ ] Declaration validation and TaskResolver both read AdoptedRules.Definition,
   not the RulesAmendments-effective definition. Consistent today (nothing
   appends RulesAmended yet), but when rule amendments land both must move to

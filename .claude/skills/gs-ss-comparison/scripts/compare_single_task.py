@@ -26,6 +26,22 @@ OUT = Path(sys.argv[1])
 OWN_SCRIPT_SEEDS = {"85e-nz-f3k-gliderscore", "20-f3b"}
 TOL_NORM, TOL_RAW = Decimal("0.051"), Decimal("0.0101")
 
+# Plain-language bullets shown above a fixture's table; re-check them when its ledger changes.
+SUMMARY = {
+    "jerilderie-2010": [
+        "Long flights: for flights of 600 seconds or more, GS reduces points past 600 but keeps the landing bonus, while SS caps flight points at 599 and gives no landing bonus.",
+        "Raw scores: that rule accounts for all 227 raw score differences out of 882.",
+        "Group winners: where it changes a group's best score, everyone else in the group is rescaled, causing 414 normalised differences.",
+        "Own scores: another 220 normalised differences come directly from the pilot's own changed raw score.",
+        "Rounding: GS rounds normalised scores to whole points and SS truncates to one decimal place, causing a further 161 differences.",
+        "Dropped scores: GS drops each pilot's two worst scores, while SS drops only one.",
+        "Placings: 49 of the 63 pilots finish in a different place (the count of places differing below also includes pilot 21, whose GS tie marker is the only change).",
+        "Penalty: both deduct pilot 2's 100 points, but SS must name an offence, so it records a late towline clearance that was assigned by the owner rather than observed.",
+        "Landings: the landing readings themselves are entered the same way, and differ in score only where SS refuses the bonus on a long flight.",
+        "Assumption: SS treats none of the long flights as overflying the working time, because GS doesn't record that.",
+    ],
+}
+
 
 def q2(x):
     return Decimal(str(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -295,6 +311,7 @@ table.t{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-n
 .num{text-align:right}.nm{text-align:left}.pn{color:var(--mut);font-size:12px}
 .eq{color:var(--mut)}.tiny{background:var(--tiny)}.big{background:var(--big);color:var(--bigfg);font-weight:600}
 .drop{text-decoration:line-through}.rnd{border-left:2px solid var(--line)}.small{margin-top:6px}.note{color:var(--mut);font-size:12px;max-width:90ch}
+.sum{max-width:90ch;padding-left:20px}.sum li{margin:2px 0}
 .kpi{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}.kpi div{border:1px solid var(--line);padding:6px 12px;border-radius:4px}.kpi b{font-size:18px;display:block}
 """
 
@@ -316,8 +333,10 @@ def page(family, data):
         mx = max((abs(d["stot"][p] - d["gtot"][p]) for p in d["members"]), default=0)
         text, items = note(d)
         lis = "".join(f"<li>{html.escape(t)}</li>" for t in items)
+        bullets = "".join(f"<li>{html.escape(t)}</li>" for t in SUMMARY.get(d["fx"], []))
+        summary = f'<ul class="sum">{bullets}</ul>' if bullets else ""
         parts.append(f'<div class="panel {"on" if i == 0 else ""}" id="c{i}"><h2>{html.escape(d["fx"])} <span class="pn">under {html.escape(d["seed"])}</span></h2>'
-                     f'<p class="note">{html.escape(text)}</p><details class="note"><summary>Triaged differences</summary><ul>{lis}</ul></details>'
+                     f'<p class="note">{html.escape(text)}</p>{summary}<details class="note"><summary>Triaged differences</summary><ul>{lis}</ul></details>'
                      f'<div class="kpi"><div><b>{moved} of {len(d["members"])}</b>places differ</div>'
                      f'<div><b>{n["norm"][2]}</b>material normalised cells ({n["norm"][1]} tiny, {n["norm"][0]} equal)</div>'
                      f'<div><b>{n["raw"][2] + n["raw"][1]}</b>raw cells differ ({n["raw"][2]} material)</div>'

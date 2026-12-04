@@ -1,6 +1,7 @@
 # Story stub - Jerilderie-2010 tape witness (50-f3j parallel run)
 
-**Started:** 2026-10-04 · **Blocked:** 2026-10-26 · **Unblocked:** 2026-12-04
+**Started:** 2026-12-04
+**First attempt:** 2026-10-04 · **Blocked:** 2026-10-26 · **Unblocked:** 2026-12-04
 
 ## Decisions (owner, 2026-12-04)
 
@@ -34,22 +35,51 @@ existing owner gate below), GS 02 complete-result comparison and GS 03 exact
 difference contracts. Use GS 04 coverage tooling when available. GS 06 may
 strengthen this fixture's reconstructed result oracle independently.
 
+## Premises re-verified (2026-12-04)
+
+- Fixture, seed and tape premises in the 2026-10-04 table hold against the tree.
+- The tape's rule ref is `NZ.4.12`, not `NZ.2.4.4`.
+- `flyoffMinRounds` is bound 1 by the harness (not the rounds flown) and `carryPenalties`
+  is not bound; both are dormant because no fly-off is drawn.
+- The "do not weaken the refusal" line, the "Gate status: BLOCKED" paragraph and the
+  (a)/(b)/(c) question below are superseded by the decisions above.
+
+## Completion note (2026-12-04)
+
+| | Result |
+|---|---|
+| Compared | 882 raw cells, 882 normalised cells, 63 pilots; totals, discards, penalty, places and population pinned |
+| Raw differences | 227: 82 flights of exactly 600 s, 145 over 600 s |
+| Normalised differences | 795: 220 own raw, 414 moved group winner (50 of 70 groups), 161 rounding grid alone |
+| Placing differences | 146 cells over 49 pilots |
+| Ledger | 54 entries, 1168 cells, all `permanent`; strict mode |
+| Draw warnings | none |
+| Penalty | pilot 2, 100 points, `towlineNotClearedWithin30s`, assigned by owner decision |
+
+The difference cells match a recompute from `scores-raw.json` under the seed's rules made
+without the engine. No scoring defect or model gap was found. The GliderScore ranking
+oracle is a reconstruction (`proxy-gs-report`); no Overall Results report is held.
+
+Gate: 2783 solution tests (PostgreSQL storage included) and 520 BDD scenarios on each of
+sqlite and postgres passed; format, inspections (after removing one unused using),
+complexity and duplication passed. QA verify: clean.
+
 ## Delivery and acceptance (2026-10-01 refinement)
 
 The original work and penalty gate below remain. Extend its result assertions to
 the complete GS 02 contract and its ledger to GS 03; re-measure all old numeric
 predictions against the current seed, including landing-zero/floor changes.
 
-- [ ] The 100-point row replays as `towlineNotClearedWithin30s` under the owner's
+- [x] The 100-point row replays as `towlineNotClearedWithin30s` under the owner's
   2026-12-04 decision, disclosed as assigned rather than observed.
-- [ ] The adopted definition is the shipped `50-f3j` seed. Tape readings are
+- [x] The adopted definition is the shipped `50-f3j` seed. Tape readings are
   captured verbatim with a declared compatible instrument through the public API.
-- [ ] The snapshot, dormant bindings and metric assumptions are explicit.
-- [ ] All available cell, total, discard, penalty, place and population fields
+- [x] The snapshot, dormant bindings and metric assumptions are explicit.
+- [x] All available cell, total, discard, penalty, place and population fields
   are compared; reconstructed versus independently observed evidence stays visible.
-- [ ] Every difference is precisely explained and pinned; no particular ranking
+- [x] Every difference is precisely explained and pinned; no particular ranking
   split is assumed merely because cell scores or totals differ.
-- [ ] The historical parity replay remains covered, strict GliderScore tests pass
+- [x] The historical parity replay remains covered, strict GliderScore tests pass
   on both stores and corpus/seed coverage records the completed witness.
 
 **Requirements:** `docs/users.md` raw-metric capture and trustworthy results;

@@ -26,7 +26,7 @@ the seed's `roundDuration` (Premises (h)); Decisions 5 and 6 resolve both.
 discretionary penalty is **implicit** (owner chose it over an opt-in registry key); it
 replaces the loud undeclared-infraction throw for every seed, so
 `ReplayVerdictTests.cs` (the test pinning that throw) is updated and
-`kanban/backlog/gs_13_jerilderie-2010-tape-witness.md` carries a note that its 100-point
+`kanban/completed/gs_13_jerilderie-2010-tape-witness.md` carries a note that its 100-point
 row would now replay as a discretionary deduction; (2) the predicted ledger is two
 entries covering two cells (raw and normalised, pilot 95 R1), `ledgerSize` 2 on the
 parallel run and 0 on parity; (3) the registry's `uncoveredReason` for
@@ -373,7 +373,7 @@ is not exercised (no `airborneAtRoundEnd` in the data). Class P and N do not nor
   the model's discretionary `DeductPoints` 50 (competition-scoped); `C.19.1` is not an NZ
   rule and the NZ rulebook states no points deduction. The fallback is implicit for every
   pair that declares no matching infraction (owner decision); no registered pair relied on
-  the old throw. `kanban/backlog/gs_13_jerilderie-2010-tape-witness.md` carries a note that
+  the old throw. `kanban/completed/gs_13_jerilderie-2010-tape-witness.md` carries a note that
   its 100-point row would now replay this way.
 - **Residual risk (not recorded as debt, owner's call):** a typo in a pair's
   `penaltyInfractions` map now becomes a discretionary deduction instead of a loud
