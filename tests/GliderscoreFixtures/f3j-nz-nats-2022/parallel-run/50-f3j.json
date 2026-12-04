@@ -1,0 +1,111 @@
+{
+  "pair": {
+    "fixture": "f3j-nz-nats-2022",
+    "seed": "50-f3j"
+  },
+  "seedClass": {
+    "name": "RC Thermal Duration Gliders",
+    "version": "FAI F3 Soaring 2025 ed.2"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "flyoffMinRounds",
+        "value": 1,
+        "derivation": "the seed declares no default (50-f3j.json phases[1].validity.minRounds resolves through the parameter) and it is bound 1 before /prescribe-draw. F3J.11 states no minimum number of fly-off rounds and nothing through F3J.12 states one either, so 1 is the least-constraining rulebook-consistent choice. Never exercised on this pair: no fly-off is drawn."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "overflySeconds",
+        "resolved": 0,
+        "mechanism": "seed-declared whenNotRecorded (Number 0), resolved by the engine (FlightMetricResolution tier 1, metric-absence-semantics.md) — the harness emits NO assumed values; the capture map records only what the fixture data carries (the seed declares no lateLandingDeduction/launchHeight metrics, so the definition-gated arms capture nothing).",
+        "justification": "P1 (assumed-clean unless recorded to the contrary): seconds past the working time are what the timekeeper records; a flight landing within time has none. F3J.10.3 — 'A penalty of thirty (30) points will be deducted from the flight score for overflying the end of the group's working time for up to a maximum of one (1) minute' — and F3J.10.4 — 'A zero score will be recorded for overflying the end of the group's working time by more than one (1) minute' — are the rulebook shape the seed's overflySeconds metric and its flightValidWhen gate implement. Corroborated inside the fixture's own data: every flown time in this comp is under the 600 s working time, so no row could carry a positive value."
+      },
+      {
+        "metric": "touchedByCompetitor",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine — no harness-emitted values.",
+        "justification": "P1: F3J.10.8 — 'the model aircraft touches either the competitor or his helper during the landing manoeuvre, no landing points will be given' — is an exception a helper records. No GS column records it, so the benign value (no contact; the landing award stands) is the negative recording. The seed declares the flag inside the conditional gating its landing lookup (overflySeconds = 0 AND touchedByCompetitor = false)."
+      },
+      {
+        "metric": "restedWithin75m",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine — no harness-emitted values.",
+        "justification": "P1: F3J.5.1 e — 'The flight is cancelled and recorded as a zero score if, during landing, some part of the model aircraft does not come to rest within 75 metres of the centre of the competitor's designated landing circle' — is an exception a timer/helper records; an unrecorded cancellation is the negative recording of the exception. No row carries LandingOver75m, so nothing in the data bears on the flag. The seed declares the flag as the flightValidWhen gate, matching F3J.5.1 e's shape — it zeroes the flight, not the bonus."
+      }
+    ],
+    "excludedOracleCells": [
+      {
+        "round": 7,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R7-G1 unflown placeholder rows - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json. Declared scope in provenance, never a triaged entry: a never-compared cell is not a difference."
+      },
+      {
+        "round": 7,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R7-G2 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      },
+      {
+        "round": 7,
+        "group": 3,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R7-G3 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      },
+      {
+        "round": 8,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R8-G1 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      },
+      {
+        "round": 8,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R8-G2 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      },
+      {
+        "round": 8,
+        "group": 3,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R8-G3 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      },
+      {
+        "round": 9,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R9-G1 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      },
+      {
+        "round": 9,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R9-G2 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      },
+      {
+        "round": 9,
+        "group": 3,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R9-G3 unflown placeholder rows - prescribed but never entered/completed/compared (see R7-G1 basis)."
+      }
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ],
+    "notes": [
+      "Measured over R1-R6 (48 flown rows plus 6 unflown slots at 0): every raw cell, every normalised cell and every placing agrees, so the ledger is empty. No draw refusal: the seed's group floor of 6 is a SHOULD and only warns, and the fly-off phase is never drawn.",
+      "Both sides truncate the group normalisation to 0.1 (GS RoundOrTruncate 1; rule f3j.md F3J.10.11), so the two grids coincide and the pair is a near-twin.",
+      "Landing is tape readings on GliderScore scheme 3 'F3J Enter Points', where the reading is the points. The 38 landed readings are submitted verbatim on the declared tape-nz-f3j-side, whose cut-offs are rule NZ.4.12 and whose marks compose with 50-f3j's landing table (rule f3j.md F3J.10.5).",
+      "Fewer than eight rounds are scored, so neither side drops a round (rule f3j.md F3J.3.1 a).",
+      "The late-landing setting durFlightPenalty 1 is live in GS, but FlightScoreDeduction is 0 on every row and the seed declares no late-landing metric, so nothing is captured on either side."
+    ]
+  },
+  "triagedDifferences": []
+}

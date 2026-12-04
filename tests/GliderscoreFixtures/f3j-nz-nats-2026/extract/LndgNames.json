@@ -1,0 +1,12 @@
+{
+  "schema": {
+    "LndgNo": "Integer",
+    "Name": "Text"
+  },
+  "rows": [
+    {
+      "LndgNo": 3,
+      "Name": "F3J Enter Points"
+    }
+  ]
+}
