@@ -32,7 +32,7 @@ using Xunit;
 namespace Soarscore.Acceptance.Tests.Steps;
 
 [Binding]
-public sealed class CapturingAScoreSteps
+public sealed partial class CapturingAScoreSteps
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
@@ -687,6 +687,11 @@ public sealed class CapturingAScoreSteps
         "F5J" => Corpus.All.Single(c => c.FileName == "30-f5j").Definition,
         "NZ Class M ALES 200" => Corpus.All.Single(c => c.FileName == "80-nz-m-ales200").Definition,
         "F3K" => Corpus.All.Single(c => c.FileName == "10-f3k").Definition,
+        "NZ Class M ALES 200 NDC" => Corpus.All.Single(c => c.FileName == "81-nz-m-ndc").Definition,
+        "NZ Class N ALES 123" => Corpus.All.Single(c => c.FileName == "83-nz-n-ales123").Definition,
+        "NZ Class P ALES Radian" => Corpus.All.Single(c => c.FileName == "85-nz-p-radian").Definition,
+        "NZ Class X5J" => Corpus.All.Single(c => c.FileName == "86-nz-x5j").Definition,
+        "NZ Class H Thermal 2 Metre" => Corpus.All.Single(c => c.FileName == "87-nz-h-thermal-2m").Definition,
         _ => throw new NotSupportedException($"No class definition wired up for '{className}'."),
     };
 }
