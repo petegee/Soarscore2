@@ -1,6 +1,16 @@
 # Story — Add the NZ Class Q (F5K) seed class and run both NZ F5K comps against it
 
 **Started:** 2026-12-05
+**Red commit:** 89246979
+
+**Blocked (owner, 2026-12-06):** waiting on the per-task-round penalty accrual
+story, built first. Today a second safety incident in another round is not
+charged, and decision 8 puts every Class Q safety deduction on that path.
+Unblocks when that story is on this branch; then every safety record names a
+task-round, and the locked red tests may need the owner's approval to change.
+Left for the green step: the corpus pin tests the contract broke, the
+`SeedNzQF5k.cs` file-name inspection finding, and the complexity gate on
+`Corpus.cs`.
 
 **Raised:** 2026-12-05 (owner, from a review of the two F5K parallel runs)
 
