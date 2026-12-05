@@ -464,10 +464,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
             this.entryIdBySlot[(roundNo, 1, pilotNo)] = entryId;
 
-            // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the
-            // penalty arm: one POST per occurrence row (pilot 56's two rows →
-            // two occurrences → one 200 deduction via PerOccurrence accrual),
-            // exactly ReplayDriver.cs:741-748's payload.
+            // One POST per occurrence row, naming that row's task-round: PerOccurrence
+            // accrual multiplies the points per row.
             var penaltyCell = table.Header.Contains("Penalty") ? row["Penalty"] : null;
 
             if (penaltyCell is not null && penaltyCell != "—")
@@ -482,7 +480,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     "/record-competition-penalty",
                     new RecordCompetitionPenalty(
                         this.competitionId, ReplayDriver.CompetitionPenaltyInfractionType, PenaltyScope.Competition,
-                        this.competitorByPilotNo[pilotNo], TaskRound: null, By: CdName));
+                        this.competitorByPilotNo[pilotNo],
+                        new TaskRoundCoordinate(this.phaseOrdinal, this.roundOrdinalByRoundNo[roundNo], 1), By: CdName));
             }
 
             foreach (var i in Enumerable.Range(0, captures.Count))

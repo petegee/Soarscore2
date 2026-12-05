@@ -92,7 +92,8 @@ public sealed partial class PenaltyListSteps
             Pete,
             "/record-competition-penalty",
             new RecordCompetitionPenalty(
-                this.competitionId, infractionType, PenaltyScope.Competition, this.competitors[pilot - 1], null, "the contest director"));
+                this.competitionId, infractionType, PenaltyScope.Competition, this.competitors[pilot - 1],
+                new TaskRoundCoordinate(0, 1, 1), "the contest director"));
         recorded.IsSuccessStatusCode.Should().BeTrue("the Contest Director's declared penalty should be accepted");
     }
 

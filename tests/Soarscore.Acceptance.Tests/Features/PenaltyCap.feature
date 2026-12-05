@@ -34,3 +34,12 @@ Feature: Penalty cap on safety infractions (F3F.1.10)
     Given competitor 1 has flown flights 1, 2, and 3 in the round
     When the CD records a safetyPlaneCrossing penalty with 11 occurrences on flight 3 for competitor 1
     Then competitor 1's total penalty deduction is 1000 points
+
+  @penalty-cap
+  Scenario: F3F crossings in two rounds are capped in each round separately
+    Given a competition is created adopting the class, with 6 registered competitors
+    And the preliminary phase is drawn for 4 rounds of different tasks
+    And competitor 1 has won rounds 1 and 2 and the competition totals are noted
+    When the CD records 8 safetyPlaneCrossing penalties against competitor 1 in round 1's task-round
+    And the CD records 7 safetyPlaneCrossing penalties against competitor 1 in round 4's task-round
+    Then competitor 1's competition total is 1500 points lower

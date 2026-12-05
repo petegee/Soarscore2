@@ -111,10 +111,10 @@ public class GetCompetitionPenaltiesHandlerTests
         gen.Sample(generated =>
         {
             var world = WorldAsync(
-                competitionPenalties: [.. generated.competitionPenalties.Select(s => Build(s.Kind, s.Pilot, s.Recorder))],
+                competitionPenalties: [.. generated.competitionPenalties.Select(s => Build(s.Kind, s.Pilot, s.Recorder, s.Flight))],
                 entryPenalties: [.. generated.entryPenalties.Select((flights, i) =>
                     (Pilot: i + 1, Penalties: flights.Select(f => FlightOrEntry(f.Kind, f.Flight, f.Recorder)).ToArray()))],
-                otherCompetitionPenalties: [.. generated.otherPenalties.Select(s => Build(s.Kind, s.Pilot, s.Recorder))]).Result;
+                otherCompetitionPenalties: [.. generated.otherPenalties.Select(s => Build(s.Kind, s.Pilot, s.Recorder, s.Flight))]).Result;
 
             var result = new GetCompetitionPenaltiesHandler(world.Store, world.Entries, world.People)
                 .HandleAsync(new GetCompetitionPenalties(world.Id), TestContext.Current.CancellationToken).Result;
@@ -145,7 +145,8 @@ public class GetCompetitionPenaltiesHandlerTests
 
     // A row's fields are exactly the ones its penalty has: an infraction row shows no
     // amount, no effect and no reason; the amount appears only on a points deduction;
-    // a flight number only on a Flight-scoped penalty; every row names its competitor.
+    // a flight number on every Flight-scoped penalty, on no Entry-scoped or
+    // discretionary one; every row names its competitor.
     private static bool FieldsMatchTheirPenalty(CompetitionPenaltyView row)
     {
         if (row.Competitor is null)
@@ -168,7 +169,12 @@ public class GetCompetitionPenaltiesHandlerTests
             return false;
         }
 
-        return (row.FlightSequence is not null) == (row.Scope == PenaltyScope.Flight);
+        return row.Scope switch
+        {
+            PenaltyScope.Flight => row.FlightSequence is not null,
+            PenaltyScope.Entry => row.FlightSequence is null,
+            _ => row.FlightSequence is null || row.InfractionType is not null,
+        };
     }
 
     private static Penalty DeclaredPenalty(int pilot, string? by) => new()
@@ -197,11 +203,12 @@ public class GetCompetitionPenaltiesHandlerTests
 
     private static CompetitorId CompetitorFor(int pilot) => CompetitorIds[pilot - 1];
 
-    private static readonly Gen<(int Pilot, int Kind, string? Recorder)> CompetitionPenaltyShape =
+    private static readonly Gen<(int Pilot, int Kind, string? Recorder, int? Flight)> CompetitionPenaltyShape =
         from pilot in Gen.Int[1, 3]
         from kind in Gen.Int[0, 3]
         from recorded in Gen.Bool
-        select (pilot, kind, Recorder: recorded ? "the contest director" : null);
+        from flight in Gen.Int[0, 3]
+        select (pilot, kind, Recorder: recorded ? "the contest director" : null, Flight: flight == 0 ? (int?)null : flight);
 
     private static readonly Gen<(int Kind, int Flight, string? Recorder)> EntryPenaltyShape =
         from kind in Gen.Int[0, 1]
@@ -209,8 +216,9 @@ public class GetCompetitionPenaltiesHandlerTests
         from recorded in Gen.Bool
         select (kind, flight, Recorder: recorded ? "the contest director" : null);
 
-    // Kinds 0-2 are discretionary (points, disqualification, round zero); 3 is declared.
-    private static Penalty Build(int kind, int pilot, string? by) => kind switch
+    // Kinds 0-2 are discretionary (points, disqualification, round zero); 3 is declared,
+    // naming a task-round and sometimes a flight.
+    private static Penalty Build(int kind, int pilot, string? by, int? flight) => kind switch
     {
         0 => new Penalty
         {
@@ -242,6 +250,8 @@ public class GetCompetitionPenaltiesHandlerTests
             InfractionType = DeclaredInfraction,
             Scope = PenaltyScope.Competition,
             CompetitorRef = CompetitorFor(pilot),
+            TaskRound = new TaskRoundCoordinate(0, 1, 1),
+            FlightSequence = flight,
             By = by,
         },
     };

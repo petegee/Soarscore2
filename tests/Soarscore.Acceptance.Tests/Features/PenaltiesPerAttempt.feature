@@ -150,3 +150,79 @@ Feature: Penalties per flight attempt
     And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
     When the CD records an outsideControl penalty against competitor 1 in round 1's Distance task-round
     Then competitor 1 is disqualified and holds no placing
+
+  @penalty-per-attempt @f3b
+  Scenario: Object contacts in two F3B rounds deduct 600
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for 9 rounds
+    And competitor 1 won both Duration and Distance in rounds 1 and 2 and the competition totals are noted
+    When the CD records a safetyAreaObjectContact penalty against competitor 1 in round 4's Duration task-round
+    And the CD records a safetyAreaObjectContact penalty against competitor 1 in round 9's Duration task-round
+    Then competitor 1's competition total is 600 points lower
+
+  @penalty-per-attempt @f3b
+  Scenario: An object contact in one round and a person contact in another deduct 1300
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for 9 rounds
+    And competitor 1 won both Duration and Distance in rounds 1 and 2 and the competition totals are noted
+    When the CD records a safetyAreaObjectContact penalty against competitor 1 in round 4's Duration task-round
+    And the CD records a safetyAreaPersonContact penalty against competitor 1 in round 9's Duration task-round
+    Then competitor 1's competition total is 1300 points lower
+
+  @penalty-per-attempt @f3b
+  Scenario: An object contact in Duration and one in Distance of the same round deduct 600
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
+    When the CD records a safetyAreaObjectContact penalty against competitor 1 in round 1's Duration task-round
+    And the CD records a safetyAreaObjectContact penalty against competitor 1 in round 1's Distance task-round
+    Then competitor 1's competition total is 600 points lower
+
+  @penalty-per-attempt @f3b
+  Scenario: A winch torn out in two rounds takes 2000 off the total
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for 9 rounds
+    And competitor 1 won both Duration and Distance in rounds 1 and 2 and the competition totals are noted
+    When the CD records a winchTornOut penalty against competitor 1 in round 4's Distance task-round
+    And the CD records a winchTornOut penalty against competitor 1 in round 9's Distance task-round
+    Then competitor 1's competition total is 2000 points lower
+
+  @penalty-per-attempt @f3b
+  Scenario: A points penalty recorded without a task-round is refused
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
+    When the CD attempts to record a safetyAreaObjectContact penalty against competitor 1 without a task-round
+    Then the request is refused with error "recordPenalty.deductionRequiresTaskRound"
+    And the competition's penalty list is empty
+    And competitor 1's competition total is 0 points lower
+    When the CD records an outsideControl penalty against competitor 1 without a task-round
+    And the CD records a discretionary deduction of 250 points against competitor 1 without a task-round
+    Then the competition's penalty list holds 2 penalties
+
+  @penalty-per-attempt @f3b
+  Scenario: Round penalties naming two different flights both charge
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
+    When the CD records a safetyAreaObjectContact penalty against competitor 1 in round 1's Duration task-round naming flight 1
+    And the CD records a safetyAreaObjectContact penalty against competitor 1 in round 1's Duration task-round naming flight 3
+    Then competitor 1's competition total is 600 points lower
+    And the competition's penalty list shows flights 1 and 3
+
+  @penalty-per-attempt @f3b
+  Scenario: A person and an object contact naming the same flight deduct only the larger
+    Given the F3B class definition is published
+    And a competition is created adopting the class, with 12 registered competitors
+    And the F3B preliminary phase is drawn for a single round
+    And competitor 1 won both Duration and Distance in round 1 and the competition totals are noted
+    When the CD records a safetyAreaObjectContact penalty against competitor 1 in round 1's Duration task-round naming flight 2
+    And the CD records a safetyAreaPersonContact penalty against competitor 1 in round 1's Duration task-round naming flight 2
+    Then competitor 1's competition total is 1000 points lower
+    And the competition's penalty list shows flights 2 and 2

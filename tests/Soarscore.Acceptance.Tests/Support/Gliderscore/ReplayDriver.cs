@@ -41,12 +41,12 @@
 //     flights positionally with descending ladder targets (ExactlyNInOrder).
 //     The map and the per-task arithmetic it feeds were PROVEN against
 //     expected-scores.json before this harness trusted them (90/90 raw cells);
-//   - Scores.Penalty rows replay as competition-scoped penalties via
-//     /record-competition-penalty — post-sum per-pilot deductions (provenance),
+//   - Scores.Penalty rows each name their own task-round. A declared row replays
+//     competition-scoped via /record-competition-penalty — post-sum per-pilot deductions (provenance),
 //     which our pipeline applies after aggregation before ranking
 //     (ScoringService.GetAggregatePenalties), the same placement as GS. A seed
 //     class that does not declare the infraction takes each row through
-//     /record-discretionary-penalty as a competition-scoped DeductPoints.
+//     /record-discretionary-penalty as a DeductPoints.
 //
 // reflight-aggregate-destination.md WI-4 widens three more places, cited
 // where they happen below:
@@ -1023,13 +1023,14 @@ public sealed class ReplayDriver(HttpClient client)
         // Scores.Penalty rows are post-sum per-pilot competition penalties: GS
         // subtracts each pilot's penalty total from the summed kept cells
         // afterwards. One POST per occurrence row, because PerOccurrence
-        // accrual multiplies the points per row. Recorded before finalise.
+        // accrual multiplies the points per row. Each names its row's own
+        // task-round. Recorded before finalise.
         //
         // The infraction comes from the pair's registry map
         // (replay.parallelRun.penaltyInfractions, by GliderScore task number),
         // else the GS-mirrored 'competitionPenalty'. A seed class that does not
-        // declare that infraction takes the row as a competition-scoped
-        // discretionary points deduction of the row's points instead.
+        // declare that infraction takes the row as a discretionary points
+        // deduction of the row's points instead.
         var penaltyMap = parallelRun is null
             ? new Dictionary<int, string>()
             : CorpusReplayRegistry.PenaltyInfractions().GetValueOrDefault(fixture.Slug)
@@ -1040,20 +1041,23 @@ public sealed class ReplayDriver(HttpClient client)
 
         foreach (var row in fixture.ScoresRaw.Rows.Where(r => r.Penalty > 0))
         {
+            var replayed = taskRounds.Single(t => t.TaskNo == row.TaskNo && t.RoundNo == row.RoundNo);
+            var taskRoundRef = new TaskRoundCoordinate(phase.Ordinal, replayed.RoundOrdinal, replayed.TaskRoundOrdinal);
+
             if (declaredInfractions is null || IsDeclaredPenalty(row, penaltyMap, declaredInfractions))
             {
                 await PostAsync<CompetitionId>(
                     "/record-competition-penalty",
                     new RecordCompetitionPenalty(
                         competitionId, PenaltyInfractionFor(penaltyMap, row.TaskNo), PenaltyScope.Competition,
-                        competitorByPilotNo[row.PilotNo], TaskRound: null, By: CdName));
+                        competitorByPilotNo[row.PilotNo], taskRoundRef, By: CdName));
             }
             else
             {
                 await PostAsync<CompetitionId>(
                     "/record-discretionary-penalty",
                     new RecordDiscretionaryPenalty(
-                        competitionId, competitorByPilotNo[row.PilotNo], TaskRound: null,
+                        competitionId, competitorByPilotNo[row.PilotNo], taskRoundRef,
                         new PenaltyEffectSpec(PenaltyEffect.DeductPoints, row.Penalty),
                         DiscretionaryPenaltyReason, By: CdName));
             }
