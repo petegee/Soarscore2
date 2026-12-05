@@ -31,7 +31,7 @@
     "note": "no DBParams table exists in the server slice (comp-scoped tables only), so no product version is available; the Jet corpus pins 6.78"
   },
   "extraction": {
-    "tool": "tests/GliderscoreFixtures/extract/extract-mssql.py (WI-1, redaction on)",
+    "tool": "tests/GliderscoreFixtures/extract/extract-mssql.py (WI-1, redaction on; pilot names then restored, see redaction)",
     "command": "python3 extract-mssql.py 237BA891f9949 --out tests/GliderscoreFixtures/f5k-ni-round-2",
     "python": "3.10.12",
     "extracted": "2026-09-04",
@@ -48,8 +48,8 @@
     }
   },
   "redaction": {
-    "pilotNames": "REQUIRED (story): server ScoringData.PilotName carries real pilot names. The WI-1 tool redacted 6 distinct pilots (55 name cells) to deterministic Simpsons pilot-pool names keyed on sha256(CompID|PilotNo) before serialisation; FAI_ID blanked on all 55 rows; no helper names existed (HelperName empty everywhere). The mapping is NOT retained anywhere — it exists only in the tool's memory during a run. Real names live only in the gitignored server DB; curated files carry the redacted names only.",
-    "entriesPilots": "entries.json pilots rows carry the redacted names (FirstName/LastName split of the tool's PilotName) so the loader's join and the replay's /register-person have labels; they are fiction, never real names."
+    "pilotNames": "REAL names, by owner's decision. ScoringData.PilotName carries the server values verbatim ('Last, First') for the 6 pilots (55 name cells), matched by PilotNo. FAI_ID is blank on all 55 rows; no helper names exist (HelperName empty everywhere).",
+    "entriesPilots": "entries.json pilots rows carry the same names, split into FirstName/LastName, for the loader's join and the replay's /register-person."
   },
   "derivation": {
     "entries": "DERIVED from ScoringData distinct pilots (75, 79, 80, 82, 88, 102): PilotNo, PilotStartNo, Team (server decimal 0 -> 0) and OmitFromTeamScore (false) come from the rows; the server has NO CompPilots table, so Retired / IsPilot / Role / DrawFreq are NOT derivable and are honestly absent — no defaults invented. Pilot 88 'never flew' is a data fact (all his rows are zero stubs), NOT a Retired flag.",
@@ -109,7 +109,7 @@
   ],
   "perFileSha256": {
     "extract/CompData.json": "ad720310e73fbba32aa6224102ee671ca4b4f233a317b926ed70908260622484",
-    "extract/ScoringData.json": "a0a6f5dfea9ea63b1e88a3c0d0da4b57abfe57ee0eb6b72e5f0c8343fcfd7703",
+    "extract/ScoringData.json": "1c4d5a6fefea008c7267e3d0bb7cca80fb7b32362ac1b9f75663cd15844d29d7",
     "extract/F5KData.json": "37e6c041b6ef41da60ba7e9ef0f2f4a1558b16bec91724bdc932d3eceb1cf7c6",
     "extract/F5KBonusData.json": "751b8cf60853fc468d985ce792d39fb03904b705c766107c577ea22219716494"
   },
