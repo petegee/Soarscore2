@@ -1,5 +1,6 @@
 # Story — Zero an NZ flight whose model loses a part
 
+**Started:** 2026-12-05
 **Raised:** 2026-12-05 (the `tech-debt.md` item left by
 `kanban/completed/nz-class-r-eres-2m-seed.md`)
 
@@ -21,7 +22,8 @@ landing points.
 
 ## Before starting
 
-Premises to re-verify (kanban rule 8):
+Premises, verified against the tree on 2026-12-05; re-verify at start (kanban
+rule 8):
 
 - `80-nz-m-ales200` and `81-nz-m-ndc` declare `launchOutsideBuzzerWindow` and
   `landedOutsideFieldBounds`, and `87-nz-h-thermal-2m` declares
@@ -31,7 +33,16 @@ Premises to re-verify (kanban rule 8):
   overrides `NZ.3.7`. `NZ.7.4(e)(i)` mentions shed parts only to say they do not
   make an out-of-field landing in-bounds.
 - A zeroing penalty goes through the same engine path whether it is `ZeroFlight`
-  or `ZeroRound`.
+  or `ZeroRound` (`PenaltyEngine.cs:108`). The zeroed result takes no part in
+  finding the group winner and gets no after-normalising points
+  (`NormalisationEngine.Steps.cs:65`).
+- All six score one flight per task-round (`SingleFlight`; `LastFlight` in H),
+  so annulling the flight is zeroing the task-round. In H this also zeroes a
+  repeat attempt recorded in the same entry, as `NZ.3.7(a)` requires. None of
+  the six drops a score.
+- Recording scope decides the reach. A task-round-scoped record zeroes every
+  entry the pilot has in that task-round, a granted re-flight included; a
+  flight- or entry-scoped record zeroes only the entry it is on.
 
 ## Decisions (owner, 2026-12-05)
 
@@ -57,10 +68,13 @@ control); the FAI classes flown in NZ; Classes Q and R.
     distance, including Class M's landing points added after normalising.
   - In Class M, a pilot zeroed for a lost part never sets the group's 1000: the
     others score as if that pilot had no result.
-  - In the classes that sum raw scores, recording `lostPart` against one pilot
-    changes no other pilot's score.
+  - In `81`, `83`, `85`, `86` and `87`, which sum raw scores, recording
+    `lostPart` against one pilot changes no other pilot's score.
+  - For a pilot with one entry in the task-round, recording `lostPart` at entry
+    scope or at task-round scope gives the same results.
   - Recording `lostPart` changes no other task-round of the same pilot.
-  - With no `lostPart` recorded, every score is as before.
+  - With no `lostPart` recorded, each of the six definitions scores a contest
+    exactly as the same definition without the `lostPart` declaration does.
 - **Scenarios** (new `NzLostPart.feature`):
   - A Class M pilot whose model loses a part scores nothing, landing included,
     and the next best pilot takes the 1000
