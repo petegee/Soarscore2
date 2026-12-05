@@ -1,13 +1,13 @@
 // The seed definitions, in file-name order.
 //
-// Seven FAI classes, one GliderScore-parity F5J variant, nine NZ national soaring
-// ones, one NZ club-practice F3K class (GliderScore's task table) and one MFNZ
-// free-flight power class. The NZ national classes are a different rulebook: they needed things the FAI corpus
-// did not, and one of them — Class M adding its landing bonus after
-// normalisation — would otherwise have mis-scored a class that adopted and ran
-// cleanly. Aggregate is
-// here because it is a different DISCIPLINE — the first non-soaring class — and
-// the model expresses it without a single soaring concept.
+// Seven FAI classes, one GliderScore-parity F5J variant, eleven NZ national
+// soaring ones, one NZ club-practice F3K class (GliderScore's task table) and
+// one MFNZ free-flight power class. The NZ national classes are a different
+// rulebook: they need things the FAI corpus does not, and one of them — Class M
+// adding its landing bonus after normalisation — would otherwise mis-score a
+// class that adopted and ran cleanly. Aggregate is here because it is a
+// different DISCIPLINE, a non-soaring class, and the model expresses it without
+// a single soaring concept.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -26,7 +26,7 @@ internal static class Corpus
     /// that story). A new class bumps this literal in the same commit that adds
     /// its SeedClass — the count moves only by an explicit corpus change.
     /// </summary>
-    public const int ExpectedCount = 19;
+    public const int ExpectedCount = 21;
 
     public static ImmutableArray<SeedClass> All =>
     [
@@ -48,6 +48,8 @@ internal static class Corpus
         new("85e-nz-f3k-gliderscore", SeedNzF3KGliderscore.Definition),
         new("86-nz-x5j", SeedX5J.Definition),
         new("87-nz-h-thermal-2m", SeedNzHThermal2M.Definition),
+        new("88-nz-r-eres2m", SeedNzREres2M.Definition),
+        new("89-nz-r-ndc", SeedNzRNdc.Definition),
         new("90-aggregate", SeedAggregate.Definition),
     ];
 }

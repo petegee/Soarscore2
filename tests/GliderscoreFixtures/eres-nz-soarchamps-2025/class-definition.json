@@ -1,7 +1,7 @@
 {
-  "name": "Gliderscore F5L (f5l-nz-soarchamps-2025)",
+  "name": "Gliderscore eRES (eres-nz-soarchamps-2025)",
   "faiDesignation": "",
-  "version": "GliderScore NZ master export (comp 158), authored on the f5l-nz-nats-2024 shape: the club scores eRES on F5J-style points (time to a 300 s target with 1 point per second overrun deduction, plus the scheme-11 landing lookup keyed by tape reading, both inside the raw score), normalised per group to 1000",
+  "version": "GliderScore NZ master export (comp 158), authored on the eres-nz-nats-2024 shape: the club scores eRES on F5J-style points (time to a 300 s target with 1 point per second overrun deduction, plus the scheme-11 landing lookup keyed by tape reading, both inside the raw score), normalised per group to 1000",
   "parameters": [],
   "reflight": {
     "entitledScores": "UndefinedRequiresRuling",

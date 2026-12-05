@@ -33,6 +33,8 @@ public class DurationFlagHashTests
         ["85e-nz-f3k-gliderscore"] = "9b2f16e7bfe9319b98fd0992e61e6c05e3f844228cede0cfa3c8929763d76428",
         ["86-nz-x5j"] = "01eedacb9e654d6ba8d9700515f12c826c997846969826ae3169ac6ada46eefc",
         ["87-nz-h-thermal-2m"] = "56a1a77ad6661a4b006cc9fefadb57509125109b4f9b3a2d6c40393647b5eb7a",
+        ["88-nz-r-eres2m"] = "d780e31cc1abb45844da2d92d77440328116f88ae62a21f9a3e42001b8469e79",
+        ["89-nz-r-ndc"] = "3af7540da95c1ae2332e33d02ad9b76997ff55f6e6beb6936b0cf65d6668120d",
         ["90-aggregate"] = "995e09f9dd88189f8ed0d72b479bcde909618974f9b559ddf147828ef59e6ccd",
     }.ToImmutableDictionary();
 

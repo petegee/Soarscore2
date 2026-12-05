@@ -4,11 +4,13 @@
 
 **Started:** 2026-12-05
 
+**Red commit:** ba8b8427
+
 ## What
 
 Author the NZMAA national class R, E-RES 2M (Provisional), as two seed classes in
 `tools/Soarscore.SeedData`: Class R and its National Decentralised Competition (NDC)
-format. Parallel-run the five `tests/GliderscoreFixtures/f5l-*` fixtures against them,
+format. Parallel-run the five `tests/GliderscoreFixtures/eres-nz-*` fixtures against them,
 in place of their runs against the FAI F5L seed. The rule is `NZ.7.9` in
 `docs/rules/nz/source-docs/nzmaa-s5-soaring-2024.md`.
 
@@ -19,7 +21,7 @@ seed class carries it. The corpus compares eRES competitions with `60-f5l.json`,
 scores 2 points per second to 390 s with a 0-100 landing table, so every flown score
 differs and nothing shows Soarscore reproducing an eRES result from a rulebook class.
 
-Example from `f5l-nz-nats-2024`: a flight of 4:55 with tape reading 94 is stored by
+Example from `eres-nz-nats-2024`: a flight of 4:55 with tape reading 94 is stored by
 GliderScore as 340. Class R gives 295 + 45 (1-2 m) = 340.
 
 ## Decisions (owner, 2026-12-05)
@@ -37,9 +39,9 @@ GliderScore as 340. Class R gives 295 + 45 (1-2 m) = 340.
    `kanban/completed/f5l-nz-nats-2024-parallel-run.md` and Decision 4 of
    `kanban/completed/f5l-nz-four-eres-comps-parity-parallel-run.md`.
 3. **The F5L parallel runs are removed**, accepting that no fixture then witnesses
-   `60-f5l.json`. Pairing: `f5l-nz-nats-2024`, `f5l-nz-soarchamps-2024` and
-   `f5l-nz-soarchamps-2025` with Class R; `f5l-nz-nats-2025` and `f5l-nz-nats-2026`
-   with Class R NDC. Parity runs and fixture slugs do not change.
+   `60-f5l.json`. Pairing: `eres-nz-nats-2024`, `eres-nz-soarchamps-2024` and
+   `eres-nz-soarchamps-2025` with Class R; `eres-nz-nats-2025` and `eres-nz-nats-2026`
+   with Class R NDC. Parity runs do not change.
 4. **The 75 m zero applies to both definitions** (`NZ.4.13(c)`, reached through
    `NZ.7.9(h)(ii)`). The Class M NDC ruling does not extend to Class R.
 5. **Drop** each pilot's lowest round from five rounds (`NZ.7.9(f)(v)`).
@@ -100,17 +102,17 @@ replay harness already binds.
 - The five fixtures are in the corpus. Each has one parallel run, against `60-f5l`,
   and these are that seed's only witnesses.
 - Class R's time and metre rules give the stored GliderScore raw score on all 287
-  flown rows of the five fixtures (`f5l-nz-nats-2024` counted over rounds 1-6), reading scheme-11 values through the
+  flown rows of the five fixtures (`eres-nz-nats-2024` counted over rounds 1-6), reading scheme-11 values through the
   F3J-side tape's bands. Nothing was replayed through Soarscore.
 - No flown row reaches 330 s (longest 5:12) or carries `LandingOver75m`.
 
 | Fixture | GliderScore group scoring | Scored rounds | `Drop1AtRound` | Pair | Expected differences |
 |---|---|---|---|---|---|
-| `f5l-nz-nats-2024` | 1000, whole numbers | 6 | 6 | Class R | rounding only; one drop on both |
-| `f5l-nz-soarchamps-2024` | 1000, whole numbers | 4 | 6 | Class R | rounding only; short-group warnings |
-| `f5l-nz-soarchamps-2025` | 1000, whole numbers | 4 | 6 | Class R | rounding only |
-| `f5l-nz-nats-2025` | raw points | 4 | 99 | Class R NDC | none |
-| `f5l-nz-nats-2026` | raw points | 4 | 6 | Class R NDC | none |
+| `eres-nz-nats-2024` | 1000, whole numbers | 6 | 6 | Class R | rounding only; one drop on both |
+| `eres-nz-soarchamps-2024` | 1000, whole numbers | 4 | 6 | Class R | rounding only; short-group warnings |
+| `eres-nz-soarchamps-2025` | 1000, whole numbers | 4 | 6 | Class R | rounding only |
+| `eres-nz-nats-2025` | raw points | 4 | 99 | Class R NDC | none |
+| `eres-nz-nats-2026` | raw points | 4 | 6 | Class R NDC | none |
 
 The last column is a prediction to be measured. Ranking differences, including how
 ties place, are not predicted.
@@ -120,7 +122,7 @@ ties place, are not predicted.
 - No landed parallel run prescribes more than one group per round against a class with
   no group rule. Reading the code, it needs no change; show it for the two NDC pairs. A harness change under `tests/` is in scope;
   a change under `src/` stops the story for the owner (NFR-1, NFR-2).
-- The source text is the October 2024 Rev 3.0 edition. `f5l-nz-nats-2024` was flown in
+- The source text is the October 2024 Rev 3.0 edition. `eres-nz-nats-2024` was flown in
   January 2024 and the Class R text then in force has not been checked. Its ledger
   states which edition it is compared with.
 - `NZ.7.9` carries stale clause numbers: `(j)(iii)` cites "3.17.5 d" for normalising
@@ -195,20 +197,20 @@ ties place, are not predicted.
 
 ## Acceptance criteria
 
-- [ ] `docs/rules/nz/class-r-eres-2m.md` exists in its own commit ahead of the seed;
+- [x] `docs/rules/nz/class-r-eres-2m.md` exists in its own commit ahead of the seed;
       nothing else under `docs/` changes beyond the Decision 1 updates to
       `00-nz-general-rules.md`.
-- [ ] The class catalogue serves Class R and Class R NDC, and the seed drift guard
+- [x] The class catalogue serves Class R and Class R NDC, and the seed drift guard
       passes.
-- [ ] The invariants and scenarios pass on sqlite and postgres.
-- [ ] Each of the five fixtures passes parity unchanged and replays against its Class R
+- [x] The invariants and scenarios pass on sqlite and postgres.
+- [x] Each of the five fixtures passes parity unchanged and replays against its Class R
       pair with no refusal, no differing raw cell and every difference explained;
       counts, warnings and placings are in the completion note.
-- [ ] The completion note records how the NDC run places pilots 77 and 75 of comp 169
+- [x] The completion note records how the NDC run places pilots 77 and 75 of comp 169
       (GliderScore 1396 and 1392).
-- [ ] No fixture carries a `60-f5l` parallel run; `index.md` and
+- [x] No fixture carries a `60-f5l` parallel run; `index.md` and
       `parallel-run-mapping.md` (regenerated) show `60-f5l` as uncovered and why.
-- [ ] No change under `src/`.
+- [x] No change under `src/`.
 
 ## Audit note (2026-12-05)
 
@@ -216,3 +218,44 @@ Corrected after the plan audit, with the owner's approval: seed names fixed up f
 two premises reworded, missed corpus pins added to the work items, "slot" replaced by
 "group", invariants 1, 2, 5, 8 and 9 made precise, and Class H added to the
 general-rules update.
+
+## Scope change (owner, 2026-12-05)
+
+The five fixtures are renamed from `f5l-nz-*` to `eres-nz-*`, so that reports name the
+class flown. `GSCompClass` and the other GliderScore source data stay as extracted.
+Earlier completed stories cite them under the old names.
+
+## Completion note (2026-12-05)
+
+Strict-mode parallel runs. "Cells" counts the raw, and again the normalised, cells
+compared; no raw cell differs in any run, and no placing moves.
+
+| Fixture | Class | Cells (each) | Normalised differences (largest) | Ledger entries | Warnings | Top three, both sides (GliderScore totals) |
+|---|---|---|---|---|---|---|
+| `eres-nz-nats-2024` | R | 90 | 52 (0.469) | 1 | 0 | 75 5000, 105 4901, 80 4785 |
+| `eres-nz-soarchamps-2024` | R | 44 | 30 (0.473) | 1 | 4 | 77 4000, 75 3994, 82 3980 |
+| `eres-nz-soarchamps-2025` | R | 68 | 43 (0.493) | 1 | 0 | 77 4000, 123 3997, 80 3966 |
+| `eres-nz-nats-2025` | R NDC | 48 | none | 0 | 0 | 102 1339, 75 1315, 96 1296 |
+| `eres-nz-nats-2026` | R NDC | 72 | none | 0 | 0 | 77 1396, 75 1392, 82 1384 |
+
+- Every Class R difference is GliderScore's rounding to whole numbers
+  (`NZ.7.9(f)(iv)` states none). Class R totals therefore differ from the figures above
+  by fractions of a point; the places do not.
+- Comp 169: the NDC run places pilot 77 first on 1396 and pilot 75 second on 1392.
+- The four warnings are the groups of 3 in `eres-nz-soarchamps-2024`.
+- No fixture witnesses the 330 s landing forfeit, the 75 m zero or any infraction;
+  property tests and scenarios cover them.
+- The duplication baseline rose (`SeedNzMAles200.cs`, `SeedNzMNdc.cs`, `SeedX5j.cs`
+  2 to 3, plus the new seed files) because each class writes out its own `NZ.4.13`
+  landing table. The line counts of `Corpus.cs` and four tape files rose by the new
+  entries and composes-with comments.
+- Owner changes during the story: fixtures renamed to `eres-nz-*`, and the eRES
+  summary text removed from the comparison index page.
+- With a whole field of 2 or 3, the existing "field too small" warning accompanies the
+  group warning.
+
+Full gate passed: build, all tests on PostgreSQL (2822; the first run hit the known
+Marten race in five draw scenarios, the re-run was clean), acceptance on SQLite (542),
+format, inspections, complexity, duplication and the test lock. Code review: three
+comment and path findings, all fixed; acceptance waited only on this note. QA verify:
+clean. Follow-ups are in `kanban/tech-debt.md`.

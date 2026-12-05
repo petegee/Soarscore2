@@ -301,6 +301,16 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   given; scope is exactly the four definitions asked about, not H/O/Q. Reopen
   if NZMAA writes a floor into Section 5 or the SIG ruling is refined/withdrawn.
 
+- **NZ Class R and Class R NDC floor the round score and the competition total at
+  zero as local practice.** **Decided 2026-12-05** (owner;
+  `kanban/completed/nz-class-r-eres-2m-seed.md`, Decision 7). `NZ.7.9` states no
+  floor, yet a long overrun prints a negative raw score: a 650 s flight scores
+  300 − 350 = −50. `SeedNzREres2M` and `SeedNzRNdc` therefore carry
+  `FloorAtZero = true` and `FloorTotalAtZero = true`, extending the NZ ALES local
+  practice recorded above, whose ruling covered Classes M, N and P only.
+  `docs/rules/nz/` is untouched (house-keeping rule 1). Reopen if NZMAA writes a
+  floor, or rules one out, in Section 5.
+
 - **OPEN CD question — 50-f3j all-negative group: no datum seeded against silent
   text.** **Recorded 2026-09-30** (WI-6 of
   `kanban/completed/competition-total-floor-and-fai-floor-audit.md`, no local ruling
@@ -343,6 +353,15 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   accepted. Reopen on an NZMAA revision of Section 5.
 
 ## GliderScore replay harness
+
+- **The FAI F5L seed `60-f5l` has no corpus witness, by choice.** **Decided
+  2026-12-05** (owner; `kanban/completed/nz-class-r-eres-2m-seed.md`, Decision
+  3). The only fixtures that flew it are NZ eRES competitions, and those are scored
+  under the national Class R (`NZ.7.9`), so their parallel runs pair with
+  `88-nz-r-eres2m` or `89-nz-r-ndc` instead. Nothing replays `60-f5l` against a
+  GliderScore result; its tests are the seed's own. Don't restore an F5L parallel
+  run on an eRES fixture for coverage. Reopen when the corpus gains a competition
+  flown under the FAI F5L rules.
 
 - **Exact-decimal oracle comparison stands; GliderScore's binary64 raw artefacts are
   ledgered, never tolerated or emulated.** **Decided 2026-08-28** (WI-6 stop-and-triage

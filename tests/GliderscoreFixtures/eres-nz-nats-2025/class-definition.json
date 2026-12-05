@@ -1,7 +1,7 @@
 {
-  "name": "Gliderscore F5L (f5l-nz-nats-2024)",
+  "name": "Gliderscore eRES (eres-nz-nats-2025)",
   "faiDesignation": "",
-  "version": "GliderScore NZ master export (comp 128), authored on the ales-nz-nats-2020 shape: the club scores eRES on F5J-style points (time to a 300 s target with 1 point per second overrun deduction, plus the scheme-11 landing lookup keyed by tape reading, both inside the raw score that is normalised)",
+  "version": "GliderScore NZ master export (comp 149), classed DurGeneral in GliderScore and named eRES, authored on the eres-nz-nats-2024 shape: the club scores eRES on F5J-style points (time to a 300 s target with 1 point per second overrun deduction, plus the scheme-11 landing lookup keyed by tape reading, both inside the raw score), summed as raw points with no group normalisation (GroupScoreOption 0)",
   "parameters": [],
   "reflight": {
     "entitledScores": "UndefinedRequiresRuling",
@@ -21,14 +21,7 @@
       "validity": {
         "minRounds": 1
       },
-      "drops": [
-        {
-          "dimension": "ByRound",
-          "dropCount": 1,
-          "applyWhenRoundsCompletedAtLeast": 6,
-          "tieBreak": "Latest"
-        }
-      ],
+      "drops": [],
       "tasks": [
         {
           "code": "D",
@@ -64,15 +57,7 @@
             "maxLaunches": 1
           },
           "group": {
-            "minPerGroup": 4
-          },
-          "normalise": {
-            "direction": "HigherIsBetter",
-            "winnerScore": 1000,
-            "round": {
-              "mode": "HalfUp",
-              "precision": 1
-            }
+            "minPerGroup": 3
           },
           "score": [
             {
@@ -172,8 +157,7 @@
                 }
               ]
             }
-          ],
-          "scoreNormalised": []
+          ]
         }
       ]
     }

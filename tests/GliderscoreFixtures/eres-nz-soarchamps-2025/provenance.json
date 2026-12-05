@@ -1,5 +1,5 @@
 {
-  "slug": "f5l-nz-soarchamps-2025",
+  "slug": "eres-nz-soarchamps-2025",
   "sourceKind": "master-db-slice",
   "source": {
     "originalFilename": "NZContests.mdb",
@@ -23,7 +23,7 @@
     "note": "Whole master extracted to scratch; comp 158's rows (and scheme 11 of LndgNames and LndgPoints) committed as extract/. The 17 pilots' Pilots rows were present during gs_report.py --init-from-extract and are not committed.",
     "python": "3.12.3",
     "extracted": "2026-12-04",
-    "extractionOfRecord": "tests/GliderscoreFixtures/f5l-nz-soarchamps-2025/extract/"
+    "extractionOfRecord": "tests/GliderscoreFixtures/eres-nz-soarchamps-2025/extract/"
   },
   "derivation": {
     "entries": "gs_report.py --init-from-extract 158 from extract/ (CompPilots rows verbatim, names from the master Pilots rows of the 17 pilots).",

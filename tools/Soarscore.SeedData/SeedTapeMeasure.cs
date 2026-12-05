@@ -49,6 +49,7 @@
 //   - 80-nz-m-ales200, 81-nz-m-ndc (NZ.7.4(c)(ii), table at NZ.4.13)
 //   - 83-nz-n-ales123 (NZ.7.5(f)), 85-nz-p-radian (NZ.7.7(e)(v))
 //   - 87-nz-h-thermal-2m (NZ.5.5(f)(i))
+//   - 88-nz-r-eres2m, 89-nz-r-ndc (NZ.7.9(h)(ii), table at NZ.4.13)
 // Refuses — a tape band straddling two awards is refused, never approximated
 // (decision 2); a metre scale cannot score a unitless metric either:
 //   - 40-f5k, 85d-nz-f5k-ndc: lookup over intrinsic flight.sequence — unit

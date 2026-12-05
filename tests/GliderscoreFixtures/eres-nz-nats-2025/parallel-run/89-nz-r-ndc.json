@@ -1,0 +1,56 @@
+{
+  "pair": {
+    "fixture": "eres-nz-nats-2025",
+    "seed": "89-nz-r-ndc"
+  },
+  "seedClass": {
+    "name": "NZ E-RES 2M (Class R, NDC format)",
+    "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "minNewGroup",
+        "value": 1,
+        "derivation": "the fixture has NO re-flights (every scores-raw row carries ReFlightNo 0), so no data determines the value and it is never exercised. NZ.7.9(i) states the entitlement to a re-flight and no minimum group, so 1 is the least-constraining rulebook-consistent choice. Not an assertion about this club's practice."
+      },
+      {
+        "parameter": "roundDuration",
+        "value": 3600,
+        "derivation": "NZ.7.9(j)(ii) leaves the duration of the open rounds to the CD and the fixture holds none; 3600 s is the harness's choice. No scoring stage reads it (the longest flight is 309 s)."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "touchedByPerson",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine - the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "Assumed clean unless recorded to the contrary: NZ.4.10(d) and NZ.7.9(h)(iv) forfeit the landing points when a person touches the model before it comes to rest, an exception a timer or helper records. No GliderScore column records it on this fixture, so the benign value (no contact; the landing award stands) is the negative recording. The seed gates its landing term on the flag."
+      },
+      {
+        "metric": "landedWithin75m",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine - the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "Assumed clean unless recorded to the contrary: NZ.4.13(c) zeroes a flight whose model does not come to rest within 75 m of the spot, an exception the timer records. Every scores-raw row of this fixture carries LandingOver75m false. The seed gates the whole flight on the flag."
+      }
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ],
+    "notes": [
+      "Measured over R1-R4 (48 raw and 48 normalised cells compared; 43 flown rows and 5 absent slots at 0): no cell and no placing differs, so the ledger is empty and every grain is exact.",
+      "Landing is tape readings on GliderScore scheme 11 submitted verbatim on the declared NZ F3J-side tape: each of the tape's bands lies inside one metre of the Class R landing table (NZ.7.9(h)(ii), the table of NZ.4.13, distance rounded up to the next full metre), so a reading takes the award of the metre its band falls in: 96-100 (within 1 m) 50, 91-95 (1-2 m) 45, 90 40, then 5 less per mark down to 55 (9-10 m) 5, 50 and below and the off-tape 0 nothing. Those are the points GliderScore's scheme 11 awards on every reading the comp carries (43 flown rows: 37 marks and 6 off-tape zeros).",
+      "Flight time is one point a second to 300 s and one off per second over on both sides (NZ.7.9(f)(ii)): 6 flights run over 300 s, the longest 309 s, and every raw cell matches.",
+      "Draw: each round is prescribed as several groups although the NDC class declares no group rule (NZ.7.9(j)(iii) records raw scores, with nothing normalised), so the groups order the flying and never a score. No refusal and no PhaseDrawn warning, R2 group 3 of three pilots included.",
+      "Drop, a provenance note: the NDC format drops no round (NZ.7.9(j)(ii)-(iii), four rounds summed), and GliderScore drops none over four rounds (Drop1AtRound 99).",
+      "Honest limits of the witness: no flight reaches 330 s (the longest is 309 s), so the landing forfeit of NZ.7.9(h)(iv) is never exercised; no model is recorded beyond 75 m or touched by a person.",
+      "Unwitnessed: re-flights (none), penalties and zeroing infractions (every Penalty 0 and FlightScoreDeduction 0) and teams."
+    ]
+  },
+  "triagedDifferences": []
+}

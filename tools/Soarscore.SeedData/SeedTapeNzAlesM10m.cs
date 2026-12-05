@@ -28,6 +28,7 @@
 //   - 30-f5j, 85c-nz-f5j-ndc (5.5.11.12 h)
 //   - 86-nz-x5j (NZ.7.6(c)(v), table at NZ.4.13)
 //   - 80-nz-m-ales200, 81-nz-m-ndc (NZ.7.4(c)(ii), table at NZ.4.13)
+//   - 88-nz-r-eres2m, 89-nz-r-ndc (NZ.7.9(h)(ii), table at NZ.4.13)
 // Refuses — a tape band straddling two awards is refused, never approximated
 // (decision 2); the refusal must name the reading, its band and the straddled
 // awards (WI-1):
