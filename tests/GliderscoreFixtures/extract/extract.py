@@ -21,6 +21,7 @@ from collections import Counter
 from datetime import date, datetime, time
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 
 from access_parser import AccessParser
 from access_parser import utils as apu
@@ -57,6 +58,22 @@ def _install_tolerant_parser_patch():
 
     logging.getLogger("access_parser").setLevel(logging.ERROR)
 
+    library_parse_variable = ap.AccessTable._parse_dynamic_length_data
+
+    def parse_variable_by_column_slot(self, original_record, metadata, columns, null_table):
+        # A record keeps a slot for every deleted variable column, so a column's own
+        # number picks its slot; its position among the live columns does not.
+        offsets = metadata.variable_length_field_offsets
+        for index, column in columns.items():
+            slot = column.variable_column_number
+            if slot >= len(offsets):
+                # The record predates the column.
+                self.parsed_table[column.col_name_str].append(None)
+                continue
+            end = offsets[slot + 1] if slot + 1 < len(offsets) else metadata.var_len_count
+            one_slot = SimpleNamespace(variable_length_field_offsets=[offsets[slot]], var_len_count=end)
+            library_parse_variable(self, original_record, one_slot, {index: column}, null_table)
+
     def parse_row_with_record_field_count(self, record):
         original_record = record
         reverse_record = record[::-1]
@@ -81,7 +98,12 @@ def _install_tolerant_parser_patch():
             metadata = self._parse_dynamic_length_records_metadata(reverse_record, original_record, library_null_len)
             if not metadata:
                 return
-            if metadata.variable_length_field_offsets:
+            if not metadata.variable_length_field_offsets:
+                return
+            if self.version > 3:
+                parse_variable_by_column_slot(self, original_record, metadata, variable_columns, null_table)
+            else:
+                # Jet 3 jump tables are indexed by position, which only the library tracks.
                 self._parse_dynamic_length_data(original_record, metadata, variable_columns, null_table)
 
     ap.AccessTable._parse_row = parse_row_with_record_field_count

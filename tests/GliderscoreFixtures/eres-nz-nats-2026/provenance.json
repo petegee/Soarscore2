@@ -36,7 +36,7 @@
     "Drop1AtRound is 6 and DropScoreOption 0: the drop never fires over four scored rounds.",
     "Four groups per round with drawn sizes 4 and 5; one task per round, no re-flights, every Penalty 0, FlightScoreDeduction 0 and LandingOver75m false.",
     "GroupScoreOption 0 (no group score): every NormalisedScore equals its RawScore, so the class definition has no normalise step.",
-    "Pilots 163 and 166 carry the names Ted Bealing and Ian Sheppard in entries.json, entered by hand: extract/ holds them blank, a reader defect rather than master data, because access_parser 0.0.6 reads the Pilots table's name columns from a deleted column's slot while the two master records hold their names in the live columns.",
+    "Pilots 163 and 166 carry the names Ted Bealing and Ian Sheppard in entries.json, entered by hand and matching the master Pilots rows, which are not committed.",
     "Club scoring differs from the F5L rulebook: Dur target 300 s, durLndg 11 (scheme 11 'F5J Enter Landing', tape readings 55-100 scoring 5-50 points), DurPointsPerSecond 1.0 (one point per second, against the rulebook's 2), durFlightPenalty 0 so the height-penalty settings are inert. 6 flights run over 300 s (the longest 312 s) and lose one point per second above 300; no flight reaches the rulebook's 390 s."
   ],
   "oracle": {

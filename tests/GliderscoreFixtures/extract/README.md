@@ -68,7 +68,13 @@ staging agents (2026-08-27) verified every other table parses clean:
    WasLastUploadPublic, F3QDrop6to10`. They are not restorable from within
    access_parser.
 
-The default reader addresses only defect 1, surgically: it replaces `AccessTable._parse_row`
+A deleted variable-length column also keeps its slot in every record. The pinned
+library takes slots by position among the live columns, so the master's `Pilots`
+name columns and the `*PilotsMin` columns of `Dur`, `Dis`, `Spd`, `F3K` and `F5K`
+read a neighbouring or deleted slot. The default reader picks each column's slot
+by its own variable-column number.
+
+Of the two defects above, the default reader addresses only defect 1, surgically: it replaces `AccessTable._parse_row`
 with a copy that sizes the bitmap from the record's own field count. Variable-length
 column handling keeps the library's own bitmap length, so which columns the library
 returns does not change. Where the field count equals the live column count (a clean
