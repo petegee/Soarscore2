@@ -116,3 +116,13 @@ Feature: Discretionary penalties
     Then the recording is accepted
     And pilot 1's total is 100 points lower than before the penalty
     And the event log's latest penalty summary is "Penalty recorded (Competition) against Pilot 1 (#1): safetyAreaObjectContact"
+
+  Scenario: A Premier Duration safety area contact takes 100 points off the total
+    Given a competition adopts the NZ Premier Duration class
+    And six Premier Duration pilots are registered and drawn for round 1
+    And every Premier Duration pilot flies 10:00 landing within 0.2 metres in round 1
+    When the Contest Director records a "safetyAreaContact" penalty against pilot 1 in round 1
+    Then the recording is accepted
+    And pilot 1's total is 100 points lower than before the penalty
+    And pilot 1's total is 900 points
+    And no pilot's round 1 normalised score has changed

@@ -167,3 +167,35 @@ Feature: Scoring a competition
       | 2     | 1050  |
       | 3     | 840   |
       | 4     | 600   |
+
+  Scenario: A Premier Duration flight of 9:50 landing 4 metres from the spot scores 675
+    Given the NZ Premier Duration class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 1 round
+    When the pilots fly the Premier Duration round, pilot 1 flying 9:50 and landing 4 metres from the spot
+    Then Premier Duration pilot 1's raw round score is 675
+    And Premier Duration pilot 1's group score is 1000 times 675 over the group's best raw score of 700
+
+  Scenario: A Premier Duration flight of 10:10 loses 10 points for its overrun
+    Given the NZ Premier Duration class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 1 round
+    When the pilots fly the Premier Duration round, pilot 1 flying 10:10 and landing 20 metres from the spot
+    Then Premier Duration pilot 1's raw round score is 590
+
+  Scenario: A Premier Duration model still airborne when the working time ends earns no landing points
+    Given the NZ Premier Duration class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 1 round
+    When the pilots fly the Premier Duration round, pilot 1 flying 9:30 and still airborne when the working time ends, entered at 0.1 metres
+    Then Premier Duration pilot 1's raw round score is 570
+
+  Scenario: Only the last Premier Duration flight counts after a lost part
+    Given the NZ Premier Duration class is published
+    And a competition is created adopting it, with 4 registered competitors
+    And the preliminary phase is drawn for 1 round
+    When the pilots fly the Premier Duration round, pilot 1 flying 9:50 and landing 4 metres from the spot
+    And Premier Duration pilot 1 relaunches, flies 2:00 and loses a part, with no landing measured
+    Then Premier Duration pilot 1's raw round score is 0
+    When Premier Duration pilot 1 relaunches, flies 5:00 and lands 20 metres from the spot
+    Then Premier Duration pilot 1's raw round score is 300

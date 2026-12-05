@@ -69,6 +69,7 @@ public sealed partial class DiscretionaryPenaltiesSteps
 
     private Dictionary<CompetitorId, decimal> baselineTotals = [];
     private Dictionary<CompetitorId, decimal> baselineRaw = [];
+    private Dictionary<CompetitorId, decimal> baselineNormalised = [];
 
     private HttpResponseMessage? lastResponse;
     private (string Effect, decimal? Amount, string? Reason)? lastPenalty;
@@ -83,18 +84,45 @@ public sealed partial class DiscretionaryPenaltiesSteps
     public async Task GivenACompetitionAdoptsAClassNormalisingLowerIsBetter() =>
         await CreateCompetitionAsync(F3KLowerIsBetter);
 
+    // Looked up inside the step: a corpus without the class fails this scenario
+    // alone, not every scenario of this class.
+    [Given("^a competition adopts the NZ Premier Duration class$")]
+    public async Task GivenACompetitionAdoptsTheNzPremierDurationClass() =>
+        await CreateCompetitionAsync(
+            Corpus.All.Should().ContainSingle(c => c.FileName == "79-nz-c-premier-duration").Which.Definition);
+
+    [Given("^six Premier Duration pilots are registered and drawn for round 1$")]
+    public async Task GivenSixPremierDurationPilotsAreRegisteredAndDrawnForRound1()
+    {
+        await RegisterSixPilotsAsync();
+        await AuthApi.PostCommandAsync<CompetitionId>(Pete, "/draw-phase", new DrawPhase(this.competitionId, 1));
+        await AuthApi.PostCommandAsync<CompetitionId>(Pete, "/accept-draw", new AcceptDraw(this.competitionId));
+    }
+
+    [Given("^every Premier Duration pilot flies 10:00 landing within 0.2 metres in round 1$")]
+    public async Task GivenEveryPremierDurationPilotFliesInRound1()
+    {
+        var view = await GetAsync<CompetitionView>($"/competition?id={this.competitionId.Value}");
+        var groups = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single().Groups;
+        foreach (var group in groups)
+        {
+            foreach (var competitorRef in group.CompetitorRefs)
+            {
+                var entryId = await AuthApi.PostCommandAsync<EntryId>(
+                    Pete, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, group.Id, competitorRef));
+                await AuthApi.PostCommandAsync<EntryId>(Pete, "/open-flight", new OpenFlight(entryId, 1));
+                await AuthApi.PostCommandAsync<EntryId>(
+                    Pete, "/capture-measurement", new CaptureMeasurement(entryId, 1, "flightTime", MeasuredValue.Of(600m)));
+                await AuthApi.PostCommandAsync<EntryId>(
+                    Pete, "/capture-measurement", new CaptureMeasurement(entryId, 1, "landingDistance", MeasuredValue.Of(0.2m)));
+            }
+        }
+    }
+
     [Given("^six pilots are registered and drawn into one group for round 1$")]
     public async Task GivenSixPilotsAreRegisteredAndDrawnIntoOneGroupForRound1()
     {
-        var slug = Guid.NewGuid().ToString("N")[..8];
-        foreach (var i in Enumerable.Range(0, 6))
-        {
-            var personId = await AuthApi.PostCommandAsync<PersonId>(
-                Pete, "/register-person",
-                new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = $"pilot-{slug}-{i}@soarscore.test" }, null));
-            this.competitors.Add(await AuthApi.PostCommandAsync<CompetitorId>(
-                Pete, "/register-competitor", new RegisterCompetitor(this.competitionId, personId)));
-        }
+        await RegisterSixPilotsAsync();
 
         // Task C is the three-launch all-flights task of the F3K corpus class.
         await AuthApi.PostCommandAsync<CompetitionId>(Pete, "/draw-phase", new DrawPhase(this.competitionId, 1, ["C"]));
@@ -138,6 +166,18 @@ public sealed partial class DiscretionaryPenaltiesSteps
     [When(@"^the Contest Director records a discretionary round zero against pilot (\d+) with the reason ""([^""]*)""$")]
     public async Task WhenTheContestDirectorRecordsADiscretionaryRoundZero(int pilot, string reason) =>
         await RecordDiscretionaryAsync(pilot, new PenaltyEffectSpec(PenaltyEffect.ZeroRound), new TaskRoundCoordinate(0, 1, 1), reason);
+
+    [When(@"^the Contest Director records a ""([^""]*)"" penalty against pilot (\d+) in round 1$")]
+    public async Task WhenTheContestDirectorRecordsATaskRoundPenalty(string infractionType, int pilot)
+    {
+        await CaptureBaselineAsync();
+        this.lastResponse = await AuthApi.PostAsync(
+            Pete,
+            "/record-competition-penalty",
+            new RecordCompetitionPenalty(
+                this.competitionId, infractionType, PenaltyScope.TaskRound, this.competitors[pilot - 1],
+                new TaskRoundCoordinate(0, 1, 1), "the contest director"));
+    }
 
     [When(@"^a competitor attempts a discretionary deduction of (\d+) points against pilot (\d+) with the reason ""([^""]*)""$")]
     public async Task WhenACompetitorAttemptsADiscretionaryDeduction(decimal points, int pilot, string reason) =>
@@ -216,6 +256,14 @@ public sealed partial class DiscretionaryPenaltiesSteps
             "a discretionary deduction applies after normalisation, so the raw score it leaves is the pilot's own");
     }
 
+    [Then("^no pilot's round 1 normalised score has changed$")]
+    public async Task ThenNoPilotsRound1NormalisedScoreHasChanged()
+    {
+        var groups = await GetAsync<List<GroupScoreView>>(RoundOneUrl());
+        groups.SelectMany(g => g.Results).ToDictionary(r => r.CompetitorRef, r => r.RawScore)
+            .Should().BeEquivalentTo(this.baselineNormalised, "a deduction comes off the competition total");
+    }
+
     [Then(@"^pilot (\d+)'s round 1 score is zeroed$")]
     public async Task ThenPilotsRound1ScoreIsZeroed(int pilot)
     {
@@ -278,6 +326,19 @@ public sealed partial class DiscretionaryPenaltiesSteps
     [GeneratedRegex(@"discretionary \w+ (?<amount>\d+(?:\.\d+)?) — ")]
     private static partial Regex SummaryAmountRegex();
 
+    private async Task RegisterSixPilotsAsync()
+    {
+        var slug = Guid.NewGuid().ToString("N")[..8];
+        foreach (var i in Enumerable.Range(0, 6))
+        {
+            var personId = await AuthApi.PostCommandAsync<PersonId>(
+                Pete, "/register-person",
+                new RegisterPerson($"Pilot {i + 1}", new ContactDetails { Email = $"pilot-{slug}-{i}@soarscore.test" }, null));
+            this.competitors.Add(await AuthApi.PostCommandAsync<CompetitorId>(
+                Pete, "/register-competitor", new RegisterCompetitor(this.competitionId, personId)));
+        }
+    }
+
     private async Task CreateCompetitionAsync(ClassDefinition definition)
     {
         var contentHash = await AuthApi.PostCommandAsync<string>(Pete, "/publish-class-definition", new PublishClassDefinition(definition));
@@ -309,6 +370,7 @@ public sealed partial class DiscretionaryPenaltiesSteps
         var groups = await GetAsync<List<GroupScoreView>>(RoundOneUrl());
         this.baselineTotals = totals.Scores.ToDictionary(s => s.CompetitorRef, s => s.Score);
         this.baselineRaw = groups.SelectMany(g => g.Results).ToDictionary(r => r.CompetitorRef, r => r.PreNormalisationScore);
+        this.baselineNormalised = groups.SelectMany(g => g.Results).ToDictionary(r => r.CompetitorRef, r => r.RawScore);
     }
 
     private async Task RecordDiscretionaryAsync(int pilot, PenaltyEffectSpec effect, TaskRoundCoordinate? taskRound, string? reason)

@@ -83,7 +83,7 @@ public class ScoringCorpusPropertyTests
         // Guards the premise: every corpus class. A corpus change that alters
         // this set should fail here loudly, rather than silently under- or
         // over-testing.
-        drawable.Length.Should().Be(21);
+        drawable.Length.Should().Be(22);
 
         foreach (var seedClass in drawable)
         {

@@ -51,7 +51,8 @@ public class TapeLandingScaleProofTests
         "landedInLandingArea", "amrtPresetsCorrect", "timingDeviationInFavour",
         "atRestBy12Min", "lostPart", "touchedBeforeMeasuring",
         "damagedAndNotSafelyFlyable", "motorRestarted", "airborneAtRoundEnd",
-        "touchedByPerson",
+        "touchedByPerson", "airborneAtWorkingTimeEnd", "launchDeviceThrown",
+        "annulledForInfraction",
     ];
 
     // ------------------------------------------------------------ helpers
@@ -251,6 +252,9 @@ public class TapeLandingScaleProofTests
         ["motorRestarted"] = MeasuredValue.Of(false),
         ["airborneAtRoundEnd"] = MeasuredValue.Of(false),
         ["touchedByPerson"] = MeasuredValue.Of(false),
+        ["airborneAtWorkingTimeEnd"] = MeasuredValue.Of(false),
+        ["launchDeviceThrown"] = MeasuredValue.Of(false),
+        ["annulledForInfraction"] = MeasuredValue.Of(false),
     };
 
     // ============================================================ WI-2 catalogue
@@ -268,7 +272,7 @@ public class TapeLandingScaleProofTests
         // The story's hard boundary: no class definition changes, no new class
         // seed, no 31-f5j-tape-points variant from this story or its consumer.
         // The count twins Corpus.ExpectedCount.
-        Corpus.All.Should().HaveCount(21);
+        Corpus.All.Should().HaveCount(22);
         Corpus.All.Select(c => c.FileName).Should().NotContain("31-f5j-tape-points");
     }
 
@@ -353,6 +357,42 @@ public class TapeLandingScaleProofTests
              select cents / 100m).Sample(d =>
                  composed.Value.Resolve(ReadingOf(scale, d)).Value.Should().Be(
                      DirectAward(table.Lookup.Rows, d), $"{fileName} d={d}"));
+        }
+    }
+
+    [Fact]
+    public void The_Premier_Duration_landing_table_composes_with_the_F3J_side_and_the_tape_measure_and_refuses_the_ALES_10m_and_F3B_side_tapes()
+    {
+        var tables = LandingTables().Where(t => t.FileName == "79-nz-c-premier-duration").ToArray();
+        tables.Should().NotBeEmpty("Premier Duration is in the corpus with a landing table");
+
+        foreach (var table in tables)
+        {
+            foreach (var scale in new[] { NzF3JSideScale(), TapeMeasureScale() })
+            {
+                var composed = TapeComposition.Compose(scale, "m", table.Lookup.Rows);
+                composed.IsSuccess.Should().BeTrue($"{composed.Code} {composed.Message}");
+
+                foreach (var mark in scale.Marks)
+                {
+                    composed.Value.Resolve(mark.Reading).Value.Should().Be(
+                        DirectAward(table.Lookup.Rows, mark.UpTo), $"reading {mark.Reading}");
+                }
+
+                composed.Value.Resolve(scale.OffScaleReading!.Value).Value.Should().Be(0m, "past the tape earns nothing");
+            }
+
+            // NZ.4.12: the F3J side is printed in this table's own points.
+            var f3JSide = TapeComposition.Compose(NzF3JSideScale(), "m", table.Lookup.Rows).Value;
+            foreach (var mark in NzF3JSideScale().Marks)
+                f3JSide.Resolve(mark.Reading).Value.Should().Be(mark.Reading, $"reading {mark.Reading}");
+
+            foreach (var scale in new[] { AlesMetreScale(), NzF3BSideScale() })
+            {
+                var refused = TapeComposition.Compose(scale, "m", table.Lookup.Rows);
+                refused.IsSuccess.Should().BeFalse("a 1 m mark straddles the 0.2 m award steps");
+                refused.Code.Should().Be("tapeComposition.straddledBand");
+            }
         }
     }
 
@@ -929,7 +969,7 @@ public class TapeLandingScaleProofTests
 
         (from cents in Gen.Int[0, 3000]
          from overfly in Gen.Int[0, 4].Select(i => LandingOverflySeconds[i])
-         from flags in Gen.Int[0, 8191]
+         from flags in Gen.Int[0, 65535]
          select (d: cents / 100m, overfly, flags)).Sample(t =>
          {
              var metrics = BaseMetrics(t.d);
