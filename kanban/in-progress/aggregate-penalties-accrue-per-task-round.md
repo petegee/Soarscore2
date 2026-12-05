@@ -67,13 +67,17 @@ attempt to be charged; the Pilot expects the result the rules give.
 2. **A TaskRound- or Competition-scope declared penalty may carry a flight
    number** (1 or more). It labels the attempt and is not checked against
    captured flights. Without one the task-round is one attempt. A re-flight
-   flight with the same number as the original is not told apart.
+   flight with the same number as the original is not told apart. A flight number
+   with no task-round is refused.
 3. **Approved:** the glossary's Penalty entry, the class diagram and
    `docs/aggregate-roots.md` say a class points penalty names its round and may
    name the flight. No new concept.
 
 Settled by the rules: the attempt key is the task-round, not the round, so the
 tasks of a multi-task round are charged separately (F3B.1.10 b).
+
+*Corrected 2026-12-06 after the plan audit, with the owner: decision 2's last
+sentence, the refusal codes, two invariants and WI-5.*
 
 **Track:** full — it changes penalty scoring and what may be recorded.
 
@@ -86,7 +90,8 @@ tasks of a multi-task round are charged separately (F3B.1.10 b).
   - Within one key, a `OncePerAttempt` penalty is charged once however many
     records it has.
   - Within one key, only the largest contribution in an exclusion group is
-    charged; a penalty suppressed in one key is still charged in another.
+    charged, a tie going to the earlier-declared definition; a penalty suppressed
+    in one key is still charged in another.
   - `MaxDeduction` caps each key separately.
   - A `PerOccurrence` penalty with no cap and no exclusion group costs points
     times records, however they are spread over keys.
@@ -96,11 +101,19 @@ tasks of a multi-task round are charged separately (F3B.1.10 b).
   - The deduction does not depend on the order of recording.
   - The deduction is the same whether the named task-round is scored, unscored,
     annulled or dropped.
-  - Disqualification and discretionary penalties give the same result as before.
+  - A competitor is disqualified exactly when they have a recorded declared
+    penalty with a disqualify effect, whatever its task-round or flight number.
+  - The discretionary deduction is the sum of the discretionary points, whatever
+    their task-rounds.
   - Recording a declared penalty with a points deduction and no task-round is
-    refused at either scope with a stable code, and appends nothing. Scoring
-    refuses such a record rather than guess its attempt.
-  - A flight number below 1 is refused.
+    refused at either scope (`recordPenalty.deductionRequiresTaskRound`,
+    `$.taskRound`) and appends nothing; a definition that also zeroes keeps the
+    refusal `recordPenalty.zeroEffectRequiresTaskRound`. Scoring refuses such a
+    record rather than guess its attempt (`score.deductionUnanchored`).
+  - A flight number below 1 is refused (`recordPenalty.flightSequenceInvalid`,
+    `$.flightSequence`).
+  - A flight number with no task-round is refused
+    (`recordPenalty.flightSequenceRequiresTaskRound`, `$.flightSequence`).
 - **Scenarios** (`PenaltiesPerAttempt.feature`, `@penalty-per-attempt`):
   - Object contacts in two F3B rounds deduct 600
   - An object contact in one round and a person contact in another deduct 1300
@@ -127,7 +140,8 @@ tasks of a multi-task round are charged separately (F3B.1.10 b).
 - **WI-5** Reconcile the glossary Penalty entry, the class diagram,
   `docs/aggregate-roots.md` and the "task-round coordinate" entry in
   `kanban/deferred-decisions.md`. Update the integrators' guide entry for
-  `/record-competition-penalty` and the stale comment on `Penalty.TaskRound`.
+  `/record-competition-penalty`, and the comments on `Penalty.TaskRound`,
+  `Penalty.FlightSequence` and `CompetitionPenaltyView` that stop being true.
 
 ## Acceptance criteria
 

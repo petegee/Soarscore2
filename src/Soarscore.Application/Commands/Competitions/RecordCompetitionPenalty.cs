@@ -18,7 +18,8 @@ public sealed record RecordCompetitionPenalty(
     PenaltyScope Scope,
     CompetitorId CompetitorRef,
     TaskRoundCoordinate? TaskRound,
-    string? By) : ICommand<CompetitionId>;
+    string? By,
+    int? FlightSequence = null) : ICommand<CompetitionId>;
 
 public sealed class RecordCompetitionPenaltyHandler(IEventStore eventStore, ICurrentUser currentUser)
     : ICommandHandler<RecordCompetitionPenalty, CompetitionId>
