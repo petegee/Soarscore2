@@ -121,9 +121,13 @@ internal static class SeedX5J
             MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // as Class M
         },
 
-        // no penalty definitions — every consequence in NZ.7.6(c) is derived
-        //   from something measured; a motor restart is a score term above,
-        //   not a penalty
+        // every consequence NZ.7.6(c) itself states is derived from something
+        //   measured (a motor restart is a score term above), so the only
+        //   penalty is the general one
+        Penalties =
+        [
+            new() { InfractionType = "lostPart", Effects = [new(PenaltyEffect.ZeroFlight)] },   // NZ.3.7(a)(ii) a part lost in launch or flight annuls the flight
+        ],
 
         // Competition-total floor: NZ rulebook silent — applied per owner decision
         //   2026-09-30 (universal corpus-wide application).

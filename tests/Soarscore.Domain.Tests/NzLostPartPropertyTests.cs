@@ -103,9 +103,7 @@ public class NzLostPartPropertyTests
 
     private static Gen<int> RoundCount(string variant, int atLeast)
     {
-        var maximum = DefinitionOf(variant).Phases[0].Rounds?.MaxRounds is { } stated
-            ? stated
-            : 16;
+        var maximum = DefinitionOf(variant).Phases[0].Rounds.MaxRounds ?? 16;
         return maximum > 8
             ? Gen.OneOf(Gen.Int[atLeast, 8], Gen.Const(maximum))
             : Gen.Int[atLeast, maximum];
@@ -130,7 +128,7 @@ public class NzLostPartPropertyTests
     private static Gen<(Contest Contest, Dictionary<Site, PenaltyScope> Lost)> ContestWithLostParts(
         string variant, int atLeastRounds = 1) =>
         from contest in ContestOf(variant, atLeastRounds)
-        from picks in Gen.Select(Gen.Int[0, 15], Gen.Int[0, 64], AnyScope).Array[1, 6]
+        from picks in Gen.Int[0, 15].Select(Gen.Int[0, 64], AnyScope).Array[1, 6]
         from wholeRound in Rarely
         select (contest, LostSites(contest, picks, wholeRound));
 
@@ -287,7 +285,7 @@ public class NzLostPartPropertyTests
         var (competition, pilots) = Adopt(definition, contest.Field);
         var groups = Groups(contest.Field, contest.GroupSize);
         var phase = definition.Phases[0];
-        var fromCatalogue = phase.Rounds?.Kind == CompositionKind.ChooseFromCatalogue;
+        var fromCatalogue = phase.Rounds.Kind == CompositionKind.ChooseFromCatalogue;
 
         var drawn = competition.PrescribeDraw(
             [.. contest.Rounds.Index().Select(r => new PrescribedRound(
@@ -320,12 +318,16 @@ public class NzLostPartPropertyTests
                     if (rulings.Lost.TryGetValue(site, out var scope))
                     {
                         if (scope == PenaltyScope.TaskRound)
+                        {
                             competition = WithTaskRoundPenalty(competition, LostPart, pilot, coordinate);
+                        }
                         else
+                        {
                             // A flight-scoped record names the first attempt;
                             // in Class H a repeat in the same entry goes with it.
                             entry = WithEntryPenalty(
                                 entry, definition, LostPart, scope, scope == PenaltyScope.Flight ? 1 : null);
+                        }
                     }
 
                     if (rulings.Other.TryGetValue(site, out var infraction))
@@ -399,7 +401,7 @@ public class NzLostPartPropertyTests
     public void In_class_M_a_pilot_zeroed_for_a_lost_part_never_sets_the_groups_1000()
     {
         var definition = SeedNzMAles200.Definition;
-        ImmutableArray<Attempt> unbeatable = [new Attempt(600m, 0.5m, [false, false, false], 0m)];
+        ImmutableArray<Attempt> unbeatable = [new(600m, 0.5m, [false, false, false], 0m)];
 
         // Two times in three the annulled flight is the best possible one, so
         // it would have taken the 1000 had it stood.
@@ -424,10 +426,14 @@ public class NzLostPartPropertyTests
                 foreach (var site in AllSites(contest))
                 {
                     if (t.Lost.ContainsKey(site))
+                    {
                         Cell(zeroed, site).Should().Be(0m, $"{site} lost a part");
+                    }
                     else
+                    {
                         Cell(zeroed, site).Should().BeApproximately(
                             Cell(without, site), Tolerance, $"{site} scores as if the zeroed pilots had no result");
+                    }
                 }
             },
             iter: 80);
@@ -447,7 +453,7 @@ public class NzLostPartPropertyTests
 
         (from contest in ContestOf(variant)
          from victim in Gen.Int[0, 64]
-         from rounds in Gen.Select(Gen.Int[0, 15], AnyScope).Array[1, 4]
+         from rounds in Gen.Int[0, 15].Select(AnyScope).Array[1, 4]
          select (contest, lost: LostSites(
              contest, [.. rounds.Select(r => (r.Item1, victim, r.Item2))], wholeRound: false)))
         .Sample(
@@ -557,8 +563,8 @@ public class NzLostPartPropertyTests
         // Missed task-rounds, the class's other penalties and CD deductions
         // (one large enough to reach the zero floor) ride along.
         (from contest in ContestOf(variant)
-         from absent in Gen.Select(Gen.Int[0, 15], Gen.Int[0, 64]).Array[0, 4]
-         from penalised in Gen.Select(Gen.Int[0, 15], Gen.Int[0, 64], Gen.Int[0, 7]).Array[0, 4]
+         from absent in Gen.Int[0, 15].Select(Gen.Int[0, 64]).Array[0, 4]
+         from penalised in Gen.Int[0, 15].Select(Gen.Int[0, 64], Gen.Int[0, 7]).Array[0, 4]
          from deducted in Gen.Int[0, 64].Array[0, 3]
          from points in Gen.OneOfConst(100m, 100_000m)
          select (contest, absent, penalised, deducted, points))

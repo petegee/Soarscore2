@@ -38,7 +38,7 @@ public sealed partial class CapturingAScoreSteps
         }
 
         var phase = this.classDefinition.Phases[0];
-        var rounds = phase.Rounds!.MaxRounds!.Value;
+        var rounds = phase.Rounds.MaxRounds!.Value;
         IReadOnlyList<string>? tasks = phase.Rounds.Kind == CompositionKind.ChooseFromCatalogue
             ? [.. phase.Tasks.Take(rounds).Select(t => t.Code)]
             : null;

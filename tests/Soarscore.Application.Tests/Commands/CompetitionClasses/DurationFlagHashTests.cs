@@ -1,7 +1,6 @@
-// Adding the optional duration flag to the class model must not move any
-// published identity: a definition that declares no duration hashes as it did
-// before the flag existed. The hashes below were recorded from the seed
-// corpus before any metric carried the flag.
+// The optional duration flag must not move any published identity: a
+// definition that declares no duration hashes as though the flag were not part
+// of the class model. Each recorded hash is of a seed with its flags cleared.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -23,16 +22,16 @@ public class DurationFlagHashTests
         ["50-f3j"] = "02e136a8d7f8ae0c7a7bfe034d141028e73b96e6c7d83d92d3527c5336cd7036",
         ["60-f5l"] = "6db8f97c065546cd248fa25098037c4669eeb3f835506fee961e0107343c607f",
         ["70-f3f"] = "6954c4277944b09104b60456063cfb604bfdfc3d66b5c1f9638e04032ba4b996",
-        ["80-nz-m-ales200"] = "61a6c63fc2c1b7ac331b5f7319cc0677a4f8c52a3cbe176c142e63fc2d9454cb",
-        ["81-nz-m-ndc"] = "1c4850b4267a34dff7e12ee480a3ff8b5894cb507afb256036edd36ecff76421",
-        ["83-nz-n-ales123"] = "132fc67c50c24c2ec531c03340a146c1ef7a1750cdf9118ad52b4f065348b09f",
-        ["85-nz-p-radian"] = "4af2bcb0183d4f174c8fb3eb1f9249e79e5c570d2d8b93bdc67dd502cd9a4d7d",
+        ["80-nz-m-ales200"] = "98dc2a720bd3b8fe4ad02228c622583704a022954ad1d7513547745d2b366216",
+        ["81-nz-m-ndc"] = "45b9243a16ba41ba746eb2ce3b2aa19e5eb75a7d83fe0e1415cd5879701a62f2",
+        ["83-nz-n-ales123"] = "63afcf7197f211de37491c2d56ae41ada27d83cfe5704589a68d89b71739f93a",
+        ["85-nz-p-radian"] = "0166d0356efec77ab1a94027b0b50ff09925f5aae5b4ffd081d6bd4fcec2c42e",
         ["85b-nz-f3k-ndc"] = "bc1aa26aab0caca14cb0b40c2b988266cc3565aa84e809ac2b3dd06b8f9e8e3f",
         ["85c-nz-f5j-ndc"] = "66f35f805ac2b2ca811d9d0d5b41fb97ee094a16cec1d737586a74c7e62f889f",
         ["85d-nz-f5k-ndc"] = "bfc3caa3127cdca8a61ad1572bd791b5f4df9af1e9797499563bf0912b1189ad",
         ["85e-nz-f3k-gliderscore"] = "9b2f16e7bfe9319b98fd0992e61e6c05e3f844228cede0cfa3c8929763d76428",
-        ["86-nz-x5j"] = "01eedacb9e654d6ba8d9700515f12c826c997846969826ae3169ac6ada46eefc",
-        ["87-nz-h-thermal-2m"] = "56a1a77ad6661a4b006cc9fefadb57509125109b4f9b3a2d6c40393647b5eb7a",
+        ["86-nz-x5j"] = "6b391151add8a526b77484c2f792275c8cae021de29e021d209e8c30956c4db8",
+        ["87-nz-h-thermal-2m"] = "035b9a5355c97b5ba86937a8c70bce8cbcafa0e1e353bbf75ce100d699fcf241",
         ["88-nz-r-eres2m"] = "d780e31cc1abb45844da2d92d77440328116f88ae62a21f9a3e42001b8469e79",
         ["89-nz-r-ndc"] = "3af7540da95c1ae2332e33d02ad9b76997ff55f6e6beb6936b0cf65d6668120d",
         ["90-aggregate"] = "995e09f9dd88189f8ed0d72b479bcde909618974f9b559ddf147828ef59e6ccd",
@@ -65,7 +64,7 @@ public class DurationFlagHashTests
 
             ClassDefinitionHashing.ComputeContentHash(cleared).Should().Be(
                 RecordedHashes[seed.FileName],
-                $"{seed.FileName} without the flag must hash as it did before the flag existed");
+                $"{seed.FileName} without the flag must keep its recorded identity");
         }
     }
 }

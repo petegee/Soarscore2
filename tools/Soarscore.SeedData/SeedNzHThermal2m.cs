@@ -153,6 +153,7 @@ internal static class SeedNzHThermal2M
                                                                                 //   the model lands outside the appointed flying field" — the
                                                                                 //   Class M reading of NZ.7.4(e)(i): zero for that flight (a round
                                                                                 //   here IS one flight), not the whole contest
+            new() { InfractionType = "lostPart", Effects = [new(PenaltyEffect.ZeroFlight)] },   // NZ.3.7(a)(ii) a part lost in launch or flight annuls the flight
         ],
 
         // Competition-total floor: NZ rulebook silent — applied per owner decision

@@ -1,6 +1,7 @@
 # Story — Zero an NZ flight whose model loses a part
 
 **Started:** 2026-12-05
+**Red commit:** db31b25c
 **Raised:** 2026-12-05 (the `tech-debt.md` item left by
 `kanban/completed/nz-class-r-eres-2m-seed.md`)
 
@@ -91,14 +92,24 @@ control); the FAI classes flown in NZ; Classes Q and R.
 - **WI-3** In `corpus-registry.json`, correct the `ales-radian-nz-nats-2022`
   reason, which says the Class P definition declares no penalty infraction (its
   50-point deduction still replays as a discretionary penalty); regenerate the
-  generated corpus files.
+  generated corpus files. *Widened 2026-12-05 (plan audit, owner approved):*
+  also correct the two hand-written ledger notes that regeneration leaves
+  alone: `ales-radian-nz-nats-2022/parallel-run/85-nz-p-radian.json` (Class P
+  "declares no infraction") and
+  `ales-sample-comp/parallel-run/80-nz-m-ales200.json` (lists two Class M
+  zeroing penalties, citing the superseded `NZ.3.12.1 h` and `NZ.3.12.4 a` for
+  `NZ.7.4(b)(viii)` and `NZ.7.4(e)(i)`).
 - **WI-4** Delete the lost-part item from `kanban/tech-debt.md`.
+
+*2026-12-06, owner approved:* the test lock was lifted after the red phase to
+clear inspection findings in the locked test files. The edits are style only; no
+assertion changed.
 
 ## Acceptance criteria
 
-- [ ] Through the API, recording `lostPart` for a task-round is accepted in
+- [x] Through the API, recording `lostPart` for a task-round is accepted in
       `80`, `81`, `83`, `85`, `86` and `87`, and that task-round scores zero.
-- [ ] The Test plan invariants and scenarios pass on both stores.
-- [ ] The seed drift guard and the corpus registry validation pass, and no
+- [x] The Test plan invariants and scenarios pass on both stores.
+- [x] The seed drift guard and the corpus registry validation pass, and no
       parity or parallel-run ledger difference changes.
-- [ ] No file under `src/` changes.
+- [x] No file under `src/` changes.
