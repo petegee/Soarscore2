@@ -51,6 +51,7 @@ public class TapeLandingScaleProofTests
         "landedInLandingArea", "amrtPresetsCorrect", "timingDeviationInFavour",
         "atRestBy12Min", "lostPart", "touchedBeforeMeasuring",
         "damagedAndNotSafelyFlyable", "motorRestarted", "airborneAtRoundEnd",
+        "touchedByPerson",
     ];
 
     // ------------------------------------------------------------ helpers
@@ -249,6 +250,7 @@ public class TapeLandingScaleProofTests
         ["damagedAndNotSafelyFlyable"] = MeasuredValue.Of(false),
         ["motorRestarted"] = MeasuredValue.Of(false),
         ["airborneAtRoundEnd"] = MeasuredValue.Of(false),
+        ["touchedByPerson"] = MeasuredValue.Of(false),
     };
 
     // ============================================================ WI-2 catalogue
@@ -266,7 +268,7 @@ public class TapeLandingScaleProofTests
         // The story's hard boundary: no class definition changes, no new class
         // seed, no 31-f5j-tape-points variant from this story or its consumer.
         // The count twins Corpus.ExpectedCount.
-        Corpus.All.Should().HaveCount(19);
+        Corpus.All.Should().HaveCount(21);
         Corpus.All.Select(c => c.FileName).Should().NotContain("31-f5j-tape-points");
     }
 
@@ -325,6 +327,32 @@ public class TapeLandingScaleProofTests
             composed.Value.Resolve(ReadingOf(scale, 0m)).Value.Should().Be(
                 composed.Value.Resolve(ReadingOf(scale, 0.01m)).Value,
                 $"{table.FileName} d=0 on the tape path reads the same top mark as any d in (0, first mark] (deferred carve-out)");
+        }
+    }
+
+    [Theory]
+    [InlineData("88-nz-r-eres2m")]
+    [InlineData("89-nz-r-ndc")]
+    public void Every_ALES_10m_reading_composes_with_the_E_RES_landing_table(string fileName)
+    {
+        var scale = AlesMetreScale();
+        var tables = LandingTables().Where(t => t.FileName == fileName).ToArray();
+        tables.Should().NotBeEmpty($"{fileName} is in the corpus with a landing table");
+
+        foreach (var table in tables)
+        {
+            var composed = TapeComposition.Compose(scale, "m", table.Lookup.Rows);
+            composed.IsSuccess.Should().BeTrue(
+                $"{fileName}/{table.TaskCode}/{table.Stage} must compose: {composed.Code} {composed.Message}");
+
+            // NZ.7.9(h)(ii): 50 points within 1 m, 5 less per further metre.
+            foreach (var metres in Enumerable.Range(1, 10))
+                composed.Value.Resolve(metres).Value.Should().Be(55m - (5m * metres), $"{fileName} reading {metres}");
+
+            (from cents in Gen.Int[1, 1000]
+             select cents / 100m).Sample(d =>
+                 composed.Value.Resolve(ReadingOf(scale, d)).Value.Should().Be(
+                     DirectAward(table.Lookup.Rows, d), $"{fileName} d={d}"));
         }
     }
 
@@ -901,7 +929,7 @@ public class TapeLandingScaleProofTests
 
         (from cents in Gen.Int[0, 3000]
          from overfly in Gen.Int[0, 4].Select(i => LandingOverflySeconds[i])
-         from flags in Gen.Int[0, 4095]
+         from flags in Gen.Int[0, 8191]
          select (d: cents / 100m, overfly, flags)).Sample(t =>
          {
              var metrics = BaseMetrics(t.d);

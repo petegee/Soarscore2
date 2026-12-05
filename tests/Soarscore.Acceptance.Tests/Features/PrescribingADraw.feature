@@ -106,3 +106,17 @@ Feature: Prescribing a draw
       | C    | 2     | 12                  |
     Then the F3B prescription is refused because a group has a single pilot
     And the competition reads as having nothing drawn
+
+  Scenario: An E-RES group of three pilots is drawn with a warning
+    Given a published NZ E-RES rulebook for prescribed drawing
+    And a prescribed-draw competition with 7 registered competitors
+    When the contest director tries to prescribe the preliminary phase setting these groups
+      | group | flying order |
+      | 1     | 1, 2, 3      |
+      | 2     | 4, 5, 6, 7   |
+    Then the prescription warns that group 1 of 3 pilots is below the E-RES minimum of 4
+    And the drawn phase retains the E-RES warning naming group 1
+    And the competition reads these groups in these flying orders
+      | group | flying order |
+      | 1     | 1, 2, 3      |
+      | 2     | 4, 5, 6, 7   |

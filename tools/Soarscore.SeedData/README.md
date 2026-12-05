@@ -1,6 +1,6 @@
 # Seed classes — the authoring source
 
-The nineteen Competition Class definitions, authored as C# records per ADR-0002 §2,
+The twenty-one Competition Class definitions, authored as C# records per ADR-0002 §2,
 plus the five-tape catalogue. The C# is the sole source of truth; the canonical
 JSON under `json/` is checked in, byte-exact, and CI-enforced — the seed-corpus
 drift guard fails the build when regenerating differs from what is committed.
@@ -66,7 +66,7 @@ unset, not the parent's value.
 
 ADR-0002 §6 requires each class to be reviewed **against the rule refs**, class by
 class — re-deriving from the source is what catches a transcription error. That review has **not** happened.
-Until it has, treat the nineteen definitions as untranscribed-but-plausible, and
+Until it has, treat the twenty-one definitions as untranscribed-but-plausible, and
 check F3K Tasks E and H against the worked examples in the rule text
 (`F3K.11.5` → 142 s, `F3K.11.8` → 569 s) rather than against each other — the
 failure there is silent in both directions.

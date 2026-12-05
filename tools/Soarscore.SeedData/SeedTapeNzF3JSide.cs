@@ -19,7 +19,8 @@
 //   - identity: 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2) — {0.2 ... 15}
 //   - 20-f3b (F3B.2.3 d) — {1 ... 15}
 //   - 30-f5j, 85c-nz-f5j-ndc (5.5.11.12 h); 86-nz-x5j (NZ.4.13);
-//     80-nz-m-ales200, 81-nz-m-ndc (NZ.7.4(c)(ii), table at NZ.4.13) — {1 ... 10}
+//     80-nz-m-ales200, 81-nz-m-ndc (NZ.7.4(c)(ii), table at NZ.4.13);
+//     88-nz-r-eres2m, 89-nz-r-ndc (NZ.7.9(h)(ii), table at NZ.4.13) — {1 ... 10}
 //   - 83-nz-n-ales123 (NZ.7.5(f)), 85-nz-p-radian (NZ.7.7(e)(v)) — {7, 15}
 // Refuses (unit mismatch — a metre scale cannot score a unitless metric):
 // 40-f5k, 85d-nz-f5k-ndc (lookup over intrinsic flight.sequence).

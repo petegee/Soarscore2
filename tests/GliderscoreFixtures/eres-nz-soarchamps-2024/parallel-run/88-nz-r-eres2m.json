@@ -1,0 +1,304 @@
+{
+  "pair": {
+    "fixture": "eres-nz-soarchamps-2024",
+    "seed": "88-nz-r-eres2m"
+  },
+  "seedClass": {
+    "name": "NZ E-RES 2M (Class R)",
+    "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "minNewGroup",
+        "value": 1,
+        "derivation": "the fixture has NO re-flights (every scores-raw row carries ReFlightNo 0), so no data determines the value and it is never exercised. NZ.7.9(i) states the entitlement to a re-flight and no minimum group, so 1 is the least-constraining rulebook-consistent choice. Not an assertion about this club's practice."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "touchedByPerson",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine - the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "Assumed clean unless recorded to the contrary: NZ.4.10(d) and NZ.7.9(h)(iv) forfeit the landing points when a person touches the model before it comes to rest, an exception a timer or helper records. No GliderScore column records it on this fixture, so the benign value (no contact; the landing award stands) is the negative recording. The seed gates its landing term on the flag."
+      },
+      {
+        "metric": "landedWithin75m",
+        "resolved": true,
+        "mechanism": "seed-declared whenNotRecorded (Flag true), resolved by the engine - the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "Assumed clean unless recorded to the contrary: NZ.4.13(c) zeroes a flight whose model does not come to rest within 75 m of the spot, an exception the timer records. Every scores-raw row of this fixture carries LandingOver75m false. The seed gates the whole flight on the flag."
+      }
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ],
+    "notes": [
+      "Measured over R1-R4 (44 raw and 44 normalised cells compared): no raw cell and no placing differs; 30 normalised cells differ, each by GliderScore's rounding to whole numbers alone (at most 0.473 of a point).",
+      "Landing is tape readings on GliderScore scheme 11 submitted verbatim on the declared NZ F3J-side tape: each of the tape's bands lies inside one metre of the Class R landing table (NZ.7.9(h)(ii), the table of NZ.4.13, distance rounded up to the next full metre), so a reading takes the award of the metre its band falls in: 96-100 (within 1 m) 50, 91-95 (1-2 m) 45, 90 40, then 5 less per mark down to 55 (9-10 m) 5, 50 and below and the off-tape 0 nothing. Those are the points GliderScore's scheme 11 awards on every reading the comp carries (44 flown rows: 40 marks and 4 off-tape zeros).",
+      "Flight time is one point a second to 300 s and one off per second over on both sides (NZ.7.9(f)(ii)): 8 flights run over 300 s, the longest 307 s, and every raw cell matches.",
+      "Drop, a provenance note and not a ledger entry: four rounds are scored, below Class R's five (NZ.7.9(f)(v)) and GliderScore's Drop1AtRound 6, so no pilot drops a round on either side.",
+      "Draw: four drawn groups hold three pilots (R1 group 1 and group 3 of R2, R3 and R4). NZ.7.9(f)(iii) asks for at least 4 where possible, so the prescription is accepted with four PhaseDrawn warnings and never refused.",
+      "Honest limits of the witness: no flight reaches 330 s (the longest is 307 s), so the landing forfeit of NZ.7.9(h)(iv) is never exercised; no model is recorded beyond 75 m or touched by a person.",
+      "Unwitnessed: re-flights (none), penalties and zeroing infractions (every Penalty 0 and FlightScoreDeduction 0), teams and the dropped round (four rounds)."
+    ]
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Normalised-cell rounding: GliderScore stores the group score rounded to a whole number, the seed class keeps the unrounded 1000 x raw / best raw. Raw cells are identical, the winners score 1000 on both sides and no placing differs. 30 cells differ, each by less than half a point. Example: cell 1/1/1/0/90 is 696.0 in GliderScore and 696.2457 in the seed run.",
+      "citation": "Rulebook: rule NZ.7.9(f)(iv) normalises each group (the rulebook's slot) to 1000 and states no rounding precision, so the seed class keeps the exact ratio. Local practice: the club's GliderScore setup rounds group scores to whole numbers (competition.json scoring GroupScoreOption 1, GroupScoreDecimals 0). Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 696.0,
+          "seed": 696.24573378839590443686006826,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 162,
+          "gs": 983.0,
+          "seed": 982.9351535836177474402730375,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 701.0,
+          "seed": 701.14942528735632183908045977,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 83,
+          "gs": 977.0,
+          "seed": 977.0114942528735632183908046,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 122,
+          "gs": 983.0,
+          "seed": 982.7586206896551724137931034,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 88,
+          "gs": 866.0,
+          "seed": 866.2790697674418604651162791,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 997.0,
+          "seed": 997.093023255813953488372093,
+          "task": 1
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 100,
+          "gs": 794.0,
+          "seed": 793.6046511627906976744186047,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 994.0,
+          "seed": 994.2363112391930835734870317,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 893.0,
+          "seed": 893.3717579250720461095100865,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 122,
+          "gs": 980.0,
+          "seed": 979.827089337175792507204611,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 977.0,
+          "seed": 977.0114942528735632183908046,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 977.0,
+          "seed": 977.0114942528735632183908046,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 162,
+          "gs": 954.0,
+          "seed": 954.0229885057471264367816092,
+          "task": 1
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 811.0,
+          "seed": 811.4285714285714285714285714,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 963.0,
+          "seed": 962.8571428571428571428571429,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 986.0,
+          "seed": 985.7142857142857142857142857,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 90,
+          "gs": 957.0,
+          "seed": 957.1428571428571428571428571,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 88,
+          "gs": 968.0,
+          "seed": 968.3908045977011494252873563,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 162,
+          "gs": 991.0,
+          "seed": 991.3793103448275862068965517,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 988.0,
+          "seed": 988.4726224783861671469740634,
+          "task": 1
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 122,
+          "gs": 896.0,
+          "seed": 896.2536023054755043227665706,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 994.0,
+          "seed": 994.2857142857142857142857143,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 983.0,
+          "seed": 982.8571428571428571428571429,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 997.0,
+          "seed": 997.1428571428571428571428571,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 960.0,
+          "seed": 959.5375722543352601156069364,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 90,
+          "gs": 962.0,
+          "seed": 962.4277456647398843930635838,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 867.0,
+          "seed": 867.0520231213872832369942197,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 122,
+          "gs": 965.0,
+          "seed": 965.2173913043478260869565217,
+          "task": 1
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 162,
+          "gs": 901.0,
+          "seed": 901.4492753623188405797101449,
+          "task": 1
+        }
+      ]
+    }
+  ]
+}

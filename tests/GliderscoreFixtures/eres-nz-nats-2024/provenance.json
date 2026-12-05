@@ -1,5 +1,5 @@
 {
-  "slug": "f5l-nz-nats-2024",
+  "slug": "eres-nz-nats-2024",
   "sourceKind": "master-db-slice",
   "source": {
     "originalFilename": "NZContests.mdb",
@@ -23,7 +23,7 @@
     "note": "Whole master extracted to scratch; comp 128's rows (and scheme 11 of LndgNames and LndgPoints) committed as extract/. The 15 pilots' Pilots rows were present during gs_report.py --init-from-extract and are not committed.",
     "python": "3.10.12",
     "extracted": "2026-11-24",
-    "extractionOfRecord": "tests/GliderscoreFixtures/f5l-nz-nats-2024/extract/"
+    "extractionOfRecord": "tests/GliderscoreFixtures/eres-nz-nats-2024/extract/"
   },
   "derivation": {
     "entries": "gs_report.py --init-from-extract 128 from extract/ (CompPilots rows verbatim, names from the master Pilots rows of the 15 pilots).",

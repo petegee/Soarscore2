@@ -66,6 +66,7 @@ public class ScoringCorpusPropertyTests
             ["85-nz-p-radian"] = [("roundDuration", MeasuredValue.Of(420m))],
             ["40-f5k"] = [("minPerGroup", MeasuredValue.Of(5m))],
             ["85d-nz-f5k-ndc"] = [("minPerGroup", MeasuredValue.Of(5m))],
+            ["89-nz-r-ndc"] = [("roundDuration", MeasuredValue.Of(600m))],
         }.ToImmutableDictionary();
 
     [Fact]
@@ -82,7 +83,7 @@ public class ScoringCorpusPropertyTests
         // Guards the premise: every corpus class. A corpus change that alters
         // this set should fail here loudly, rather than silently under- or
         // over-testing.
-        drawable.Length.Should().Be(19);
+        drawable.Length.Should().Be(21);
 
         foreach (var seedClass in drawable)
         {

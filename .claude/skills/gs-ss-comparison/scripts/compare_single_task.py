@@ -25,6 +25,14 @@ OUT = Path(sys.argv[1])
 # Families with their own, richer script: skipped here.
 OWN_SCRIPT_SEEDS = {"85e-nz-f3k-gliderscore", "20-f3b"}
 TOL_NORM, TOL_RAW = Decimal("0.051"), Decimal("0.0101")
+TITLES = {"eres": "NZ E-RES (Class R)"}
+LABELS = {
+    "eres-nz-nats-2024": "eRES NATs 2024",
+    "eres-nz-soarchamps-2024": "eRES SoarChamps 2024",
+    "eres-nz-nats-2025": "eRES NATs 2025 (NDC)",
+    "eres-nz-soarchamps-2025": "eRES SoarChamps 2025",
+    "eres-nz-nats-2026": "eRES NATs 2026 (NDC)",
+}
 
 # Plain-language bullets shown above a fixture's table; re-check them when its ledger changes.
 SUMMARY = {
@@ -323,11 +331,12 @@ function mode(c,m){var p=document.getElementById('c'+c);p.querySelectorAll('.vie
 
 def page(family, data):
     seeds = ", ".join(sorted({d["seed"] for d in data}))
-    parts = [f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{html.escape(family.upper())} GS vs SS</title><style>{CSS}</style></head><body>",
-             f"<h1>{html.escape(family.upper())} parallel run: GliderScore (GS) vs Soarscore (SS)</h1>",
+    title = TITLES.get(family, family.upper())
+    parts = [f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{html.escape(title)} GS vs SS</title><style>{CSS}</style></head><body>",
+             f"<h1>{html.escape(title)} parallel run: GliderScore (GS) vs Soarscore (SS)</h1>",
              f'<p class="sub">GS is the committed oracle (GliderScore\'s own stored cells). SS is the same data scored under the seed <code>{html.escape(seeds)}</code>: every differing cell is the seed value recorded in the parallel-run ledger, SS drops each pilot\'s worst round under the seed\'s own drop rule, and SS totals and places are recomputed. GS totals, dropped rounds and places are read from the oracle. Cells not in the ledger are equal by construction.</p>',
              '<p class="legend"><span>equal</span><span class="tiny">tiny: rounding grid or 1/100 s truncation</span><span class="big">material</span></p>',
-             '<div class="tabs">' + "".join(f'<button class="{"on" if i == 0 else ""}" onclick="pick({i})">{html.escape(d["fx"])}</button>' for i, d in enumerate(data)) + "</div>"]
+             '<div class="tabs">' + "".join(f'<button class="{"on" if i == 0 else ""}" onclick="pick({i})">{html.escape(LABELS.get(d["fx"], d["fx"]))}</button>' for i, d in enumerate(data)) + "</div>"]
     for i, d in enumerate(data):
         n, moved = stats(d)
         mx = max((abs(d["stot"][p] - d["gtot"][p]) for p in d["members"]), default=0)
@@ -335,7 +344,7 @@ def page(family, data):
         lis = "".join(f"<li>{html.escape(t)}</li>" for t in items)
         bullets = "".join(f"<li>{html.escape(t)}</li>" for t in SUMMARY.get(d["fx"], []))
         summary = f'<ul class="sum">{bullets}</ul>' if bullets else ""
-        parts.append(f'<div class="panel {"on" if i == 0 else ""}" id="c{i}"><h2>{html.escape(d["fx"])} <span class="pn">under {html.escape(d["seed"])}</span></h2>'
+        parts.append(f'<div class="panel {"on" if i == 0 else ""}" id="c{i}"><h2>{html.escape(LABELS.get(d["fx"], d["fx"]))} <span class="pn">under {html.escape(d["seed"])}</span></h2>'
                      f'<p class="note">{html.escape(text)}</p>{summary}<details class="note"><summary>Triaged differences</summary><ul>{lis}</ul></details>'
                      f'<div class="kpi"><div><b>{moved} of {len(d["members"])}</b>places differ</div>'
                      f'<div><b>{n["norm"][2]}</b>material normalised cells ({n["norm"][1]} tiny, {n["norm"][0]} equal)</div>'

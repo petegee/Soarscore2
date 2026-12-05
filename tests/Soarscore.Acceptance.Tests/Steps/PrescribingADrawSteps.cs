@@ -49,6 +49,7 @@ public sealed class PrescribingADrawSteps
             "F3B" => "20-f3b",
             "F3K" => "10-f3k",
             "F5J" => "30-f5j",
+            "NZ E-RES" => "88-nz-r-eres2m",
             _ => throw new ArgumentException($"No corpus file mapped for {faiDesignation}.", nameof(faiDesignation)),
         };
         var definition = Corpus.All.Single(c => c.FileName == fileName).Definition;
@@ -243,6 +244,31 @@ public sealed class PrescribingADrawSteps
         rawWarning.TryGetProperty("subjects", out var subjects).Should().BeTrue(
             "the advisory carries the optional subject list on the API path");
         subjects.ValueKind.Should().Be(System.Text.Json.JsonValueKind.Null);
+    }
+
+    // NZ.7.9(f)(iii): a minimum of 4 pilots a group "where possible".
+    [Then(@"^the prescription warns that group (\d+) of (\d+) pilots is below the E-RES minimum of (\d+)$")]
+    public async Task ThenThePrescriptionWarnsThatAGroupIsBelowTheEresMinimum(int groupOrdinal, int size, int minimum)
+    {
+        this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.OK, "a short E-RES group warns, it is never refused");
+        using var document = System.Text.Json.JsonDocument.Parse(
+            await this.rawResponse.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
+        document.RootElement.TryGetProperty("warnings", out var warningsElement).Should().BeTrue();
+        var warnings = System.Text.Json.JsonSerializer.Deserialize<IReadOnlyList<Advisory>>(warningsElement.GetRawText(), ApiClient.Options)!;
+        var warning = warnings.Should().ContainSingle().Subject;
+        warning.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
+        warning.Message.Should().Contain($"group {groupOrdinal}:");
+        warning.Message.Should().Contain($"{size} member(s)");
+        warning.Message.Should().Contain($"({minimum})");
+    }
+
+    [Then(@"^the drawn phase retains the E-RES warning naming group (\d+)$")]
+    public async Task ThenTheDrawnPhaseRetainsTheEresWarning(int groupOrdinal)
+    {
+        var phase = await CompetitionPhaseAsync();
+        var warning = phase.Warnings.Should().ContainSingle().Subject;
+        warning.Code.Should().Be("prescribeDraw.groupBelowClassMinimum");
+        warning.Message.Should().Contain($"group {groupOrdinal}:");
     }
 
     // WI-4 — the same warning is retained on the folded phase, visible via the

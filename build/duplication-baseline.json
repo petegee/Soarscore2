@@ -733,16 +733,22 @@
       "duplicates": 0
     },
     "tools/Soarscore.SeedData/SeedNzMAles200.cs": {
-      "duplicates": 2
+      "duplicates": 3
     },
     "tools/Soarscore.SeedData/SeedNzMNdc.cs": {
-      "duplicates": 2
+      "duplicates": 3
     },
     "tools/Soarscore.SeedData/SeedNzNAles123.cs": {
       "duplicates": 2
     },
     "tools/Soarscore.SeedData/SeedNzPRadian.cs": {
       "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedNzREres2m.cs": {
+      "duplicates": 2
+    },
+    "tools/Soarscore.SeedData/SeedNzRNdc.cs": {
+      "duplicates": 0
     },
     "tools/Soarscore.SeedData/SeedTapeMeasure.cs": {
       "duplicates": 0
@@ -760,7 +766,7 @@
       "duplicates": 2
     },
     "tools/Soarscore.SeedData/SeedX5j.cs": {
-      "duplicates": 2
+      "duplicates": 3
     },
     "tools/Soarscore.SeedData/TapeCorpus.cs": {
       "duplicates": 0

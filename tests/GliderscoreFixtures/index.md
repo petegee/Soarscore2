@@ -229,55 +229,60 @@ regen`.
   seconds to 420 minus 1 per second above plus the scheme-10 'ALES Radian
   Landing' tape reading in the raw; no drops (Drop1AtRound 99), no re-flights,
   no penalty, no teams; proxy-gs-report oracle.
-- f5l-nz-nats-2024 — active — F5L from the NZ master (comp 128, 'NATS NZ eRES',
-  Carterton, 2024-01-04): 15 registered pilots x 10 drawn rounds in three groups
-  of 4-6 (150 rows), one task per round; pilots 95 and 99 hold a draw slot in
-  every round and never fly, so 13 pilots fly; mid-comp snapshot - R1-R6 scored
-  (76 flown rows plus 14 Updated='False' zero slots inside the window), R7-R10
-  wholly-unflown placeholders excluded from the scored window; the club scores
-  eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus
-  1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading
-  (55-100 scoring 5-50 points) in the raw, normalised per group to 1000 and
-  rounded half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0);
-  Drop1AtRound 6 drops one round per pilot once six rounds are scored; no
-  re-flights, no penalties, no teams; proxy-gs-report oracle.
-- f5l-nz-soarchamps-2024 — active — F5L from the NZ master (comp 138, 'eRES
-  SoarChamps', Haumoana, 2024-10-18): 11 pilots x 4 rounds in three groups of
-  3-4 (44 flown rows of 44 slots), one task per round; the club scores eRES on
-  F5J-style points - min(flight seconds, 300) (times packed mmss) minus 1 per
+- eres-nz-nats-2024 — active — eRES (GliderScore class F5L) from the NZ master
+  (comp 128, 'NATS NZ eRES', Carterton, 2024-01-04): 15 registered pilots x 10
+  drawn rounds in three groups of 4-6 (150 rows), one task per round; pilots 95
+  and 99 hold a draw slot in every round and never fly, so 13 pilots fly;
+  mid-comp snapshot - R1-R6 scored (76 flown rows plus 14 Updated='False' zero
+  slots inside the window), R7-R10 wholly-unflown placeholders excluded from the
+  scored window; the club scores eRES on the national Class R flight and landing
+  points (NZ.7.9) - min(flight seconds, 300) (times packed mmss) minus 1 per
   second above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100
   scoring 5-50 points) in the raw, normalised per group to 1000 and rounded
   half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0);
-  Drop1AtRound 6 never fires over four rounds; no re-flights, no penalties, no
-  teams; proxy-gs-report oracle.
-- f5l-nz-nats-2025 — active — eRES from the NZ master (comp 149, 'eRES NATs',
+  Drop1AtRound 6 drops one round per pilot once six rounds are scored; no
+  re-flights, no penalties, no teams; proxy-gs-report oracle.
+- eres-nz-soarchamps-2024 — active — eRES (GliderScore class F5L) from the NZ
+  master (comp 138, 'eRES SoarChamps', Haumoana, 2024-10-18): 11 pilots x 4
+  rounds in three groups of 3-4 (44 flown rows of 44 slots), one task per round;
+  the club scores eRES on the national Class R flight and landing points
+  (NZ.7.9) - min(flight seconds, 300) (times packed mmss) minus 1 per second
+  above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring
+  5-50 points) in the raw, normalised per group to 1000 and rounded half-up to
+  whole numbers (GroupScoreOption 1, GroupScoreDecimals 0); Drop1AtRound 6 never
+  fires over four rounds; no re-flights, no penalties, no teams; proxy-gs-report
+  oracle.
+- eres-nz-nats-2025 — active — eRES from the NZ master (comp 149, 'eRES NATs',
   Carterton, 2025-01-02; classed DurGeneral in GliderScore but named eRES with
   the eRES duration and landing settings): 12 pilots x 4 rounds in three groups
   of 3-5 (43 flown rows plus 5 Updated='False' zero slots), one task per round;
-  the club scores eRES on F5J-style points - min(flight seconds, 300) (times
-  packed mmss) minus 1 per second above 300 plus the scheme-11 'F5J Enter
-  Landing' tape reading (55-100 scoring 5-50 points) in the raw, scored as raw
-  points with no group score (GroupScoreOption 0); Drop1AtRound 99, no drop; no
-  re-flights, no penalties, no teams; proxy-gs-report oracle.
-- f5l-nz-soarchamps-2025 — active — F5L from the NZ master (comp 158,
-  'SoarChamps eRES', Haumoana, 2025-10-17): 17 registered pilots x 4 rounds in
-  three groups of 5-6 (56 flown rows plus 12 Updated='False' zero slots; pilots
-  94, 102 and 125 never fly, so 14 fly), one task per round; the club scores
-  eRES on F5J-style points - min(flight seconds, 300) (times packed mmss) minus
-  1 per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading
+  the club scores eRES on the national Class R flight and landing points
+  (NZ.7.9) - min(flight seconds, 300) (times packed mmss) minus 1 per second
+  above 300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring
+  5-50 points) in the raw, scored as raw points with no group score
+  (GroupScoreOption 0); Drop1AtRound 99, no drop; no re-flights, no penalties,
+  no teams; proxy-gs-report oracle.
+- eres-nz-soarchamps-2025 — active — eRES (GliderScore class F5L) from the NZ
+  master (comp 158, 'SoarChamps eRES', Haumoana, 2025-10-17): 17 registered
+  pilots x 4 rounds in three groups of 5-6 (56 flown rows plus 12
+  Updated='False' zero slots; pilots 94, 102 and 125 never fly, so 14 fly), one
+  task per round; the club scores eRES on the national Class R flight and
+  landing points (NZ.7.9) - min(flight seconds, 300) (times packed mmss) minus 1
+  per second above 300 plus the scheme-11 'F5J Enter Landing' tape reading
   (55-100 scoring 5-50 points) in the raw, normalised per group to 1000 and
   rounded half-up to whole numbers (GroupScoreOption 1, GroupScoreDecimals 0);
   Drop1AtRound 6 never fires over four rounds; no re-flights, no penalties, no
   teams; proxy-gs-report oracle.
-- f5l-nz-nats-2026 — active — F5L from the NZ master (comp 169, 'F5L eRES Nats
-  NZ', Hawkes Bay, 2026-01-07): 18 registered pilots x 4 rounds in four groups
-  of 4-5 (68 flown rows plus 4 Updated='False' zero slots; pilot 125 never
-  flies, so 17 fly), one task per round; the club scores eRES on F5J-style
-  points - min(flight seconds, 300) (times packed mmss) minus 1 per second above
-  300 plus the scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50
-  points) in the raw, scored as raw points with no group score (GroupScoreOption
-  0); Drop1AtRound 6 never fires over four rounds; no re-flights, no penalties,
-  no teams; proxy-gs-report oracle.
+- eres-nz-nats-2026 — active — eRES (GliderScore class F5L) from the NZ master
+  (comp 169, 'F5L eRES Nats NZ', Hawkes Bay, 2026-01-07): 18 registered pilots x
+  4 rounds in four groups of 4-5 (68 flown rows plus 4 Updated='False' zero
+  slots; pilot 125 never flies, so 17 fly), one task per round; the club scores
+  eRES on the national Class R flight and landing points (NZ.7.9) - min(flight
+  seconds, 300) (times packed mmss) minus 1 per second above 300 plus the
+  scheme-11 'F5J Enter Landing' tape reading (55-100 scoring 5-50 points) in the
+  raw, scored as raw points with no group score (GroupScoreOption 0);
+  Drop1AtRound 6 never fires over four rounds; no re-flights, no penalties, no
+  teams; proxy-gs-report oracle.
 - f3b-international — active — F3B (three tasks per round: Duration + Distance +
   Speed) — exercises the corpus's FIRST multi-task fixture and the first
   Speed/Distance family-row witness: 23 pilots × 8 scored rounds (round 9, a
@@ -478,11 +483,11 @@ no fixture's coverage changed, only where each cell is owned:
 | ales-radian-soarchamps-2019 | proxy-gs-report (reconstructed) | R1–R3, finalised-full | 66 | 66 | none | 0 (task, proven empty) | 0 | 85-nz-p-radian: ledger 4 entries/8 cells |
 | ales-radian-matamata-2019 | proxy-gs-report (reconstructed) | R1–R3, finalised-full | 66 | 66 | none | 0 (task, proven empty) | 0 | parity only |
 | ales-radian-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R3, finalised-full | 57 | 57 | none | 0 (task, proven empty) | 0 | 85-nz-p-radian: ledger 0 entries/0 cells |
-| f5l-nz-nats-2024 | proxy-gs-report (reconstructed) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 150 | 90 | excludedRounds=[7, 8, 9, 10] (60 cells uncompared); parallel-run excluded 12 cells | 1 (round, 15/15 pilots) | 0 | 60-f5l: ledger 3 entries/154 cells, 12 excluded |
-| f5l-nz-soarchamps-2024 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 44 | 44 | none | 0 (round, proven empty) | 0 | 60-f5l: ledger 3 entries/92 cells |
-| f5l-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4, finalised-full-including-unflown-placeholders | 48 | 48 | none | 0 (round, proven empty) | 0 | 60-f5l: ledger 3 entries/107 cells |
-| f5l-nz-soarchamps-2025 | proxy-gs-report (reconstructed) | R1–R4, finalised-full-including-unflown-placeholders | 68 | 68 | none | 0 (round, proven empty) | 0 | 60-f5l: ledger 3 entries/116 cells |
-| f5l-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R4, finalised-full-including-unflown-placeholders | 72 | 72 | none | 0 (round, proven empty) | 0 | 60-f5l: ledger 3 entries/166 cells |
+| eres-nz-nats-2024 | proxy-gs-report (reconstructed) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 150 | 90 | excludedRounds=[7, 8, 9, 10] (60 cells uncompared); parallel-run excluded 12 cells | 1 (round, 15/15 pilots) | 0 | 88-nz-r-eres2m: ledger 1 entries/52 cells, 12 excluded |
+| eres-nz-soarchamps-2024 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 44 | 44 | none | 0 (round, proven empty) | 0 | 88-nz-r-eres2m: ledger 1 entries/30 cells |
+| eres-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4, finalised-full-including-unflown-placeholders | 48 | 48 | none | 0 (round, proven empty) | 0 | 89-nz-r-ndc: ledger 0 entries/0 cells |
+| eres-nz-soarchamps-2025 | proxy-gs-report (reconstructed) | R1–R4, finalised-full-including-unflown-placeholders | 68 | 68 | none | 0 (round, proven empty) | 0 | 88-nz-r-eres2m: ledger 1 entries/43 cells |
+| eres-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R4, finalised-full-including-unflown-placeholders | 72 | 72 | none | 0 (round, proven empty) | 0 | 89-nz-r-ndc: ledger 0 entries/0 cells |
 | f3b-international | proxy-gs-report (reconstructed) | R1–R8, finalised-full | 556 | 556 | ledger 123 (70 normalised, 20 preDrop, 12 ranking, 1 raw, 20 total) | 0 (task, proven empty) | pilot 37:−300, pilot 70:−300 | 20-f3b: ledger 11 entries/342 cells |
 | f3b-nz-series-2 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 120 | 120 | none | 0 (task, proven empty) | 0 | 20-f3b: ledger 1 entries/66 cells |
 | f3b-nz-ni-series-3 | proxy-gs-report (reconstructed) | R1–R4, finalised-full | 132 | 132 | ledger 24 (12 normalised, 12 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/106 cells |
@@ -493,7 +498,7 @@ no fixture's coverage changed, only where each cell is owned:
 | f3j-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R10, finalised-full | 70 | 70 | ledger 3 (3 raw) | 1 (task, 7/7 pilots) | 0 | 50-f3j: ledger 1 entries/3 cells |
 | f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/72 cells |
 
-Corpus: 32 competitions (32 active, 0 skipped); 5290 archive rows; 4695 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 28 seed-witness pairs (28 ledgers landed, 3127 structured witness cells); oracles 8 external / 24 reconstructed; team ladders 2.
+Corpus: 32 competitions (32 active, 0 skipped); 5290 archive rows; 4695 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 28 seed-witness pairs (28 ledgers landed, 2617 structured witness cells); oracles 8 external / 24 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and
@@ -587,7 +592,7 @@ Still open:
 
 - Divergence D6 proper (factory-default drop thresholds, GS default 12 vs
   official 6) — the NZ-master fixtures cross 5 (the F5J fixtures and
-  three F3K comps), 6 (f5l-nz-nats-2024) and 12 (f3k-june-2020, where a
+  three F3K comps), 6 (eres-nz-nats-2024) and 12 (f3k-june-2020, where a
   stored 12 cannot be told from an untouched default). The NZ master does not
   settle it: Drop1AtRound is populated on all 168
   Comps rows (5 on 58, 6 on 43, 8 on 12, 12 on 19, 99 = off on 36), so a row
@@ -595,7 +600,9 @@ Still open:
 - More than one Duration timekeeper — absent DB-wide on the NZ master; every
   Dur row carried by the corpus sets durNumberOfTimekeepers=1 (f3b-international's
   Speed has two timekeepers, captured as GliderScore's averaged raw);
-- F5B family — still absent entirely (the F5L family is witnessed by f5l-nz-nats-2024);
+- F5B family — still absent entirely (the eRES fixtures, GliderScore class F5L or
+  DurGeneral, run against the NZ Class R seeds, so the FAI F5L seed `60-f5l`
+  has no witness, by owner choice);
 - Merged/prelim comp (fly-off selected within one comp) — PrelimCompNo=-1 and
   MergedComps empty throughout, NZ fixtures included;
 - Second Nbr=3 team-standings witness — a second ACTIVE comp meeting the
