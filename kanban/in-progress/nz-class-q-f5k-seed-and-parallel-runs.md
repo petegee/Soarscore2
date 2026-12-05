@@ -1,5 +1,7 @@
 # Story — Add the NZ Class Q (F5K) seed class and run both NZ F5K comps against it
 
+**Started:** 2026-12-05
+
 **Raised:** 2026-12-05 (owner, from a review of the two F5K parallel runs)
 
 ## What
