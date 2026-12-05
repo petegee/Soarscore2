@@ -1,6 +1,6 @@
 // The seed definitions, in file-name order.
 //
-// Seven FAI classes, one GliderScore-parity F5J variant, eleven NZ national
+// Seven FAI classes, one GliderScore-parity F5J variant, twelve NZ national
 // soaring ones, one NZ club-practice F3K class (GliderScore's task table) and
 // one MFNZ free-flight power class. The NZ national classes are a different
 // rulebook: they need things the FAI corpus does not, and one of them — Class M
@@ -26,7 +26,7 @@ internal static class Corpus
     /// that story). A new class bumps this literal in the same commit that adds
     /// its SeedClass — the count moves only by an explicit corpus change.
     /// </summary>
-    public const int ExpectedCount = 21;
+    public const int ExpectedCount = 22;
 
     public static ImmutableArray<SeedClass> All =>
     [
@@ -46,6 +46,7 @@ internal static class Corpus
         new("85c-nz-f5j-ndc", SeedF5JNdc.Definition),
         new("85d-nz-f5k-ndc", SeedF5KNdc.Definition),
         new("85e-nz-f3k-gliderscore", SeedNzF3KGliderscore.Definition),
+        new("85f-nz-q-f5k", SeedNzQF5K.Definition),
         new("86-nz-x5j", SeedX5J.Definition),
         new("87-nz-h-thermal-2m", SeedNzHThermal2M.Definition),
         new("88-nz-r-eres2m", SeedNzREres2M.Definition),
