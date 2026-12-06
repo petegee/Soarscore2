@@ -750,6 +750,9 @@
     "tools/Soarscore.SeedData/SeedNzPRadian.cs": {
       "duplicates": 2
     },
+    "tools/Soarscore.SeedData/SeedNzQf5K.cs": {
+      "duplicates": 0
+    },
     "tools/Soarscore.SeedData/SeedNzREres2m.cs": {
       "duplicates": 2
     },

@@ -59,7 +59,8 @@ Feature: NZ Class Q standard-format contests
   Scenario: Task D scores three flights against 3, 3 and 4 minute targets
     Sam flies the rule book's example (NZ.7.8(ll)(iv)): 147 + 148 + 204.
     Aroha's longest flight takes the 4 minute target whenever it was flown; her
-    240 + 180 + 180 seconds count as 585.
+    flights count 240 + 180 + 180 = 600 seconds, and the 585 second cap makes
+    her result 585.
     Given a Class Q competition with pilots Sam and Aroha
     And the Class Q rounds are drawn as tasks D, A and B
     When Class Q round 1 is flown:

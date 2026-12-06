@@ -351,19 +351,14 @@ public sealed class ReplayDriver(HttpClient client)
     ///              is harmless because it is never scored.
     /// </para>
     /// <para>
-    /// Derivations for the f5k pair (f5k-ni-round-2 ↔ 40-f5k.json, gs_07):
-    ///   minRounds  = 6  — the rounds actually flown (the oracle's scored
-    ///              window R1–R6; R7–R10 are prescribed-but-unentered per the
-    ///              GS 01 snapshot contract), matching the phase validity the
-    ///              seed resolves at finalisation.
-    ///   minPerGroup = 2 — the smallest group that will actually fly in the
-    ///              scored window (R6 G2 flies two; pilot 88's prescription-only
-    ///              slot restores the prescribed group to three).
-    ///   flyoffSize = 1  — 5.5.10 fixes no fly-off size; least-
-    ///              constraining, never exercised (no fly-off drawn).
-    ///   nlh binds nothing — the seed's default (60) is the announced value:
-    ///              every F5KData row carries RefHeight 60 (TaskByRound guard).
-    ///   carryPenalties binds nothing — the standing KNOWN-UNEXERCISED SKIP.
+    /// Derivations for the f5k pairs (f5k-ni-round-2 and f5k-nz-nats-2025 ↔
+    /// 85f-nz-q-f5k.json):
+    ///   minPerGroup = the smallest group that will actually fly in the scored
+    ///              window (prescription-only slots excluded), so prescription
+    ///              validates and the flown reality never drops below it.
+    ///   flyoffSize, flyoffMinRounds = 1 — NZ.7.8(ff) fixes neither, so 1 is the
+    ///              least-constraining choice; never exercised (no fly-off drawn).
+    ///   The Nominal Launch Height is a Class Q rule constant, so nothing binds it.
     /// </para>
     /// </summary>
     private static List<(string Parameter, decimal Value)> DeriveParallelRunBindings(
@@ -430,13 +425,10 @@ public sealed class ReplayDriver(HttpClient client)
                     // prescription carries >= this many everywhere and the
                     // flown reality never drops below it.
                     "minPerGroup" => smallestEnteredGroup,
-                    // gs_07 — flyoffSize = 1: 5.5.10 fixes no fly-off size
-                    // (SeedF5K.cs: the size is not fixed by the rules, so it
-                    // is a parameter), so 1 is the least-constraining
-                    // rulebook-consistent choice (the ales minNewGroup=1 and
-                    // f3j flyoffMinRounds=1 precedents). Never exercised — the
-                    // fly-off never draws on a single-phase prescription, so
-                    // promotion's TopN never resolves.
+                    // flyoffSize = 1: the rules fix no fly-off size, so it is a
+                    // parameter; 1 is the least-constraining choice and never
+                    // resolves, as the fly-off never draws on a single-phase
+                    // prescription.
                     "flyoffSize" => 1m,
                     "minNewGroup" => 1m,
                     // flyoffMinRounds = 1 — F3J.11 states no fly-off minimum
@@ -1524,7 +1516,7 @@ public sealed class ReplayDriver(HttpClient client)
         }
 
         return IsF5KFamily(fixture)
-            ? CaptureF5KInputs(fixture, row)
+            ? CaptureF5KInputs(fixture, captureGateDefinition, row)
             : CaptureDurationInputs(fixture, captureGateDefinition, row, landingInstrument);
     }
 
@@ -2077,8 +2069,11 @@ public sealed class ReplayDriver(HttpClient client)
     ///   landedInPilotArea     — !(LOT/LdgOut): the witnessed landed-out row
     ///                           scores its −10 through the class's conditional.
     ///   landedOnField         — !(OOF/OutOfFld): the flight-zeroing flag
-    ///                           (5.5.10.12 flight penalty b); never true in
-    ///                           this fixture, so flightValidWhen passes.
+    ///                           (5.5.10.12 flight penalty b).
+    ///   landedInLandingArea   — !(LOT || OOF): a class with a single Launch and
+    ///                           Landing Area zeroes the flight on either tick.
+    ///                           Each landing flag is captured only when the gate
+    ///                           definition declares it.
     ///   overflewLandingWindow — LLN/LateLdg, the late-landing flag; never true
     ///                           here (its LLP payload is 0 on every row).
     /// </para>
@@ -2091,8 +2086,15 @@ public sealed class ReplayDriver(HttpClient client)
     /// identical to that recompute on all 80 flight strings / 30 scored cells).
     /// </para>
     /// </summary>
-    private static List<SlotCapture>? CaptureF5KInputs(GliderscoreFixture fixture, ScoresRow row)
+    private static List<SlotCapture>? CaptureF5KInputs(
+        GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row)
     {
+        var declared = captureGateDefinition.Phases
+            .SelectMany(phase => phase.Tasks)
+            .SelectMany(task => task.Metrics)
+            .Select(metric => metric.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
         var taskByRound = TaskByRound(fixture);
         var taskCode = taskByRound.GetValueOrDefault(row.RoundNo)
             ?? throw new InvalidOperationException(
@@ -2101,6 +2103,7 @@ public sealed class ReplayDriver(HttpClient client)
         var flights = new[] { row.Flight1, row.Flight2, row.Flight3, row.Flight4 }
             .Where(s => !string.IsNullOrEmpty(s))
             .Select(s => DecodeF5KFlightString(s!))
+            .Where(IsFlownF5KSlot)
             .ToList();
 
         if (flights.Count == 0)
@@ -2110,8 +2113,8 @@ public sealed class ReplayDriver(HttpClient client)
 
         return taskCode switch
         {
-            "B" => CaptureF5BLastFlight(fixture, row, flights),
-            "A" or "C" or "D" => [.. flights.SelectMany((flight, index) => F5KFlightCaptures(flight, index + 1))],
+            "B" => CaptureF5BLastFlight(fixture, row, flights, declared),
+            "A" or "C" or "D" => [.. flights.SelectMany((flight, index) => F5KFlightCaptures(flight, index + 1, declared))],
             _ => throw new NotSupportedException(
                 $"Fixture '{fixture.Slug}': round {row.RoundNo} names GS task '{taskCode}', which is not in the "
                 + "F5K capture map (this comp's F5KData catalogue is A–D) — widen CaptureF5KInputs with its semantics first."),
@@ -2131,7 +2134,8 @@ public sealed class ReplayDriver(HttpClient client)
     private static List<SlotCapture> CaptureF5BLastFlight(
         GliderscoreFixture fixture,
         ScoresRow row,
-        List<Dictionary<string, string>> flights)
+        List<Dictionary<string, string>> flights,
+        IReadOnlySet<string> declared)
     {
         if (flights.Count != 1)
         {
@@ -2153,10 +2157,10 @@ public sealed class ReplayDriver(HttpClient client)
 
         foreach (var launch in Enumerable.Range(1, launches - 1))
         {
-            captures.AddRange(F5KPlaceholderFlightCaptures(launch));
+            captures.AddRange(F5KPlaceholderFlightCaptures(launch, declared));
         }
 
-        captures.AddRange(F5KFlightCaptures(flights[0], launches));
+        captures.AddRange(F5KFlightCaptures(flights[0], launches, declared));
 
         return captures;
     }
@@ -2167,25 +2171,64 @@ public sealed class ReplayDriver(HttpClient client)
     /// selection, so nothing can read them — they exist to hold the sequence
     /// numbers below the counted flight.
     /// </summary>
-    private static IEnumerable<SlotCapture> F5KPlaceholderFlightCaptures(int sequence)
+    private static IEnumerable<SlotCapture> F5KPlaceholderFlightCaptures(int sequence, IReadOnlySet<string> declared)
     {
         yield return new SlotCapture("flightTime", 0m, sequence);
         yield return new SlotCapture("launchAltitude", 0m, sequence);
-        yield return SlotCapture.Flag("landedInPilotArea", true, sequence);
-        yield return SlotCapture.Flag("landedOnField", true, sequence);
         yield return SlotCapture.Flag("overflewLandingWindow", false, sequence);
+
+        foreach (var landing in F5KLandingFlags(declared, outsidePilotArea: false, outOfField: false, sequence))
+        {
+            yield return landing;
+        }
     }
 
     private static IEnumerable<SlotCapture> F5KFlightCaptures(
-        IReadOnlyDictionary<string, string> flight, int sequence)
+        IReadOnlyDictionary<string, string> flight, int sequence, IReadOnlySet<string> declared)
     {
         yield return new SlotCapture(
             "flightTime", DecodePackedMinutesSeconds(F5KNumber(flight, "ftm", "flttim")), sequence);
         yield return new SlotCapture("launchAltitude", F5KNumber(flight, "hva", "hgtval"), sequence);
-        yield return SlotCapture.Flag("landedInPilotArea", !F5KFlag(flight, "lot", "ldgout"), sequence);
-        yield return SlotCapture.Flag("landedOnField", !F5KFlag(flight, "oof", "outoffld"), sequence);
         yield return SlotCapture.Flag("overflewLandingWindow", F5KFlag(flight, "lln", "lateldg"), sequence);
+
+        foreach (var landing in F5KLandingFlags(
+                     declared, F5KFlag(flight, "lot", "ldgout"), F5KFlag(flight, "oof", "outoffld"), sequence))
+        {
+            yield return landing;
+        }
     }
+
+    /// <summary>
+    /// The landing flags the gate definition declares: the FAI shape keeps GS's
+    /// two ticks apart (pilot area, field); a class with one Launch and Landing
+    /// Area takes either tick as landing outside it.
+    /// </summary>
+    private static IEnumerable<SlotCapture> F5KLandingFlags(
+        IReadOnlySet<string> declared, bool outsidePilotArea, bool outOfField, int sequence)
+    {
+        if (declared.Contains("landedInPilotArea"))
+        {
+            yield return SlotCapture.Flag("landedInPilotArea", !outsidePilotArea, sequence);
+        }
+
+        if (declared.Contains("landedOnField"))
+        {
+            yield return SlotCapture.Flag("landedOnField", !outOfField, sequence);
+        }
+
+        if (declared.Contains("landedInLandingArea"))
+        {
+            yield return SlotCapture.Flag("landedInLandingArea", !(outsidePilotArea || outOfField), sequence);
+        }
+    }
+
+    // A slot with no time, no launch height and no landing tick holds no flight;
+    // GliderScore keeps such slots as empty placeholders.
+    private static bool IsFlownF5KSlot(IReadOnlyDictionary<string, string> flight) =>
+        F5KNumber(flight, "ftm", "flttim") != 0m
+        || F5KNumber(flight, "hva", "hgtval") != 0m
+        || F5KFlag(flight, "lot", "ldgout")
+        || F5KFlag(flight, "oof", "outoffld");
 
     /// <summary>
     /// One Flight1..4 string → case-insensitive key → raw value. The server's

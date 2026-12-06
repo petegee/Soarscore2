@@ -39,6 +39,7 @@ The NZ classes with a page here, each modelled in `tools/Soarscore.SeedData/`:
 | M | ALES 200 | [class-m-ales200.md](class-m-ales200.md) | `SeedNzMAles200.cs`, `SeedNzMNdc.cs` |
 | N | ALES 123 Open | [class-n-ales123.md](class-n-ales123.md) | `SeedNzNAles123.cs` |
 | P | ALES Radian | [class-p-radian.md](class-p-radian.md) | `SeedNzPRadian.cs` |
+| Q | F5K, hand-launch electric | [class-q-f5k.md](class-q-f5k.md) | `SeedNzQf5K.cs`, `SeedF5kNdc.cs` |
 | R | E-RES 2M (Provisional) | [class-r-eres-2m.md](class-r-eres-2m.md) | `SeedNzREres2m.cs`, `SeedNzRNdc.cs` |
 
 M, N and P form the ALES (Altitude Limited Electric Soaring) family; their

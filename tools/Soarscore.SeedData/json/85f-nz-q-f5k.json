@@ -2,12 +2,29 @@
   "name": "NZ F5K Hand Launch Electric Glider",
   "faiDesignation": "",
   "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0",
+  "finalRanking": "LastPhaseReplaces",
   "parameters": [
     {
       "name": "minPerGroup",
       "kind": "Number",
       "label": "Minimum per group",
       "description": "Minimum pilots per group (NZ.7.8(y) states no minimum; CD decides).",
+      "allowedValues": [],
+      "boundAt": "CompetitionSetup"
+    },
+    {
+      "name": "flyoffSize",
+      "kind": "Number",
+      "label": "Fly-off size",
+      "description": "Pilots promoted to the fly-off (NZ.7.8(ff) states no number; CD decides).",
+      "allowedValues": [],
+      "boundAt": "CompetitionSetup"
+    },
+    {
+      "name": "flyoffMinRounds",
+      "kind": "Number",
+      "label": "Fly-off minimum rounds",
+      "description": "Rounds a fly-off needs to replace the preliminary result (NZ.7.8(ff) states none; CD decides).",
       "allowedValues": [],
       "boundAt": "CompetitionSetup"
     }
@@ -89,6 +106,10 @@
           "effect": "DeductPoints",
           "points": 100
         }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
       ]
     },
     {
@@ -102,6 +123,10 @@
           "effect": "DeductPoints",
           "points": 300
         }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
       ]
     },
     {
@@ -115,6 +140,10 @@
           "effect": "DeductPoints",
           "points": 100
         }
+      ],
+      "permittedScopes": [
+        "TaskRound",
+        "Competition"
       ]
     }
   ],
@@ -126,16 +155,26 @@
       "rounds": {
         "kind": "ChooseFromCatalogue",
         "tasksPerRound": 1,
-        "requireDistinctTaskPerRound": true,
-        "maxRounds": 4
+        "requireDistinctTaskPerRound": false
       },
       "validity": {
-        "minRounds": 4
+        "minRounds": 3,
+        "minTasks": 3
       },
-      "drops": [],
+      "drops": [
+        {
+          "dimension": "ByRound",
+          "dropCount": 1,
+          "applyWhenRoundsCompletedAtLeast": 6,
+          "tieBreak": "Latest"
+        }
+      ],
       "tieBreaks": [
         {
-          "$kind": "equalPlaces"
+          "$kind": "bestDroppedScore"
+        },
+        {
+          "$kind": "tiebreakFlyoff"
         }
       ],
       "tasks": [
@@ -150,7 +189,7 @@
               "declaredBeforeLaunch": false,
               "precision": {
                 "mode": "Truncate",
-                "precision": 0.1
+                "precision": 1
               },
               "duration": true
             },
@@ -224,6 +263,14 @@
               "param": "minPerGroup"
             }
           },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
           "flightValidWhen": {
             "$kind": "allOf",
             "children": [
@@ -267,7 +314,7 @@
           },
           "rawScore": {
             "mode": "Truncate",
-            "precision": 0.1
+            "precision": 1
           },
           "floorAtZero": true,
           "score": [
@@ -322,7 +369,7 @@
               "declaredBeforeLaunch": false,
               "precision": {
                 "mode": "Truncate",
-                "precision": 0.1
+                "precision": 1
               },
               "duration": true
             },
@@ -387,6 +434,14 @@
               "param": "minPerGroup"
             }
           },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
           "flightValidWhen": {
             "$kind": "allOf",
             "children": [
@@ -430,7 +485,7 @@
           },
           "rawScore": {
             "mode": "Truncate",
-            "precision": 0.1
+            "precision": 1
           },
           "floorAtZero": true,
           "score": [
@@ -502,7 +557,7 @@
               "declaredBeforeLaunch": false,
               "precision": {
                 "mode": "Truncate",
-                "precision": 0.1
+                "precision": 1
               },
               "duration": true
             },
@@ -567,6 +622,14 @@
               "param": "minPerGroup"
             }
           },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
           "flightValidWhen": {
             "$kind": "allOf",
             "children": [
@@ -610,7 +673,7 @@
           },
           "rawScore": {
             "mode": "Truncate",
-            "precision": 0.1
+            "precision": 1
           },
           "floorAtZero": true,
           "score": [
@@ -620,6 +683,185 @@
               "rate": 1,
               "cap": 240,
               "capScope": "PerFlight"
+            },
+            {
+              "$kind": "piecewise",
+              "metricRef": "launchAltitude",
+              "origin": 60,
+              "bands": [
+                {
+                  "to": -6,
+                  "ratePerUnit": -2
+                },
+                {
+                  "from": -6,
+                  "to": -2,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": -2,
+                  "to": 2,
+                  "ratePerUnit": 0
+                },
+                {
+                  "from": 2,
+                  "to": 6,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": 6,
+                  "ratePerUnit": -2
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        },
+        {
+          "code": "D",
+          "name": "3, 3, 4 minute flights in any order",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "launchAltitude",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            },
+            {
+              "name": "landedInLandingArea",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "overflewLandingWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "launchedInWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "touchedBeforeStop",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "bestN",
+            "count": 3,
+            "rankByMetric": "flightTime",
+            "targets": "AnyOrder",
+            "targetValues": [
+              180,
+              180,
+              240
+            ]
+          },
+          "timing": {
+            "kind": "Fixed",
+            "workingTime": 600,
+            "preparationTime": 180,
+            "maxLaunches": 3
+          },
+          "group": {
+            "minPerGroup": {
+              "param": "minPerGroup"
+            }
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
+          "flightValidWhen": {
+            "$kind": "allOf",
+            "children": [
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "landedInLandingArea",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "overflewLandingWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "launchedInWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "touchedBeforeStop",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              }
+            ]
+          },
+          "rawScore": {
+            "mode": "Truncate",
+            "precision": 1
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "rate",
+              "metricRef": "flightTime",
+              "rate": 1,
+              "cap": 585,
+              "capScope": "PerTask"
             },
             {
               "$kind": "piecewise",
@@ -665,7 +907,7 @@
               "declaredBeforeLaunch": false,
               "precision": {
                 "mode": "Truncate",
-                "precision": 0.1
+                "precision": 1
               },
               "duration": true
             },
@@ -722,7 +964,7 @@
               "declaredBeforeLaunch": true,
               "precision": {
                 "mode": "Truncate",
-                "precision": 0.1
+                "precision": 1
               }
             }
           ],
@@ -738,6 +980,14 @@
           "group": {
             "minPerGroup": {
               "param": "minPerGroup"
+            }
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
             }
           },
           "flightValidWhen": {
@@ -783,7 +1033,969 @@
           },
           "rawScore": {
             "mode": "Truncate",
-            "precision": 0.1
+            "precision": 1
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "conditional",
+              "when": {
+                "$kind": "comparison",
+                "leftMetricRef": "flightTime",
+                "op": "GreaterOrEqual",
+                "rightMetricRef": "targetTime"
+              },
+              "then": {
+                "$kind": "rate",
+                "metricRef": "targetTime",
+                "rate": 1,
+                "cap": 599,
+                "capScope": "PerFlight"
+              }
+            },
+            {
+              "$kind": "conditional",
+              "when": {
+                "$kind": "comparison",
+                "leftMetricRef": "flightTime",
+                "op": "GreaterOrEqual",
+                "rightMetricRef": "targetTime"
+              },
+              "then": {
+                "$kind": "piecewise",
+                "metricRef": "launchAltitude",
+                "origin": 60,
+                "bands": [
+                  {
+                    "to": -6,
+                    "ratePerUnit": -2
+                  },
+                  {
+                    "from": -6,
+                    "to": -2,
+                    "ratePerUnit": -1
+                  },
+                  {
+                    "from": -2,
+                    "to": 2,
+                    "ratePerUnit": 0
+                  },
+                  {
+                    "from": 2,
+                    "to": 6,
+                    "ratePerUnit": -1
+                  },
+                  {
+                    "from": 6,
+                    "ratePerUnit": -2
+                  }
+                ]
+              }
+            },
+            {
+              "$kind": "lookup",
+              "metricRef": "flight.sequence",
+              "rows": [
+                {
+                  "upTo": 1,
+                  "points": 0
+                },
+                {
+                  "upTo": 2,
+                  "points": -10
+                },
+                {
+                  "points": -20
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        }
+      ]
+    },
+    {
+      "ordinal": 2,
+      "type": "Flyoff",
+      "rounds": {
+        "kind": "ChooseFromCatalogue",
+        "tasksPerRound": 1,
+        "requireDistinctTaskPerRound": false
+      },
+      "validity": {
+        "minRounds": {
+          "param": "flyoffMinRounds"
+        }
+      },
+      "drops": [],
+      "tieBreaks": [],
+      "promotion": {
+        "kind": "TopN",
+        "topN": {
+          "param": "flyoffSize"
+        },
+        "minGroupSize": {
+          "param": "minPerGroup"
+        },
+        "carryPenalties": false
+      },
+      "tasks": [
+        {
+          "code": "A",
+          "name": "1, 2, 3, 4 minute flights in any order",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "launchAltitude",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            },
+            {
+              "name": "landedInLandingArea",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "overflewLandingWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "launchedInWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "touchedBeforeStop",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "bestN",
+            "count": 4,
+            "rankByMetric": "flightTime",
+            "targets": "AnyOrder",
+            "targetValues": [
+              60,
+              120,
+              180,
+              240
+            ]
+          },
+          "timing": {
+            "kind": "Fixed",
+            "workingTime": 600,
+            "preparationTime": 180,
+            "maxLaunches": 4
+          },
+          "group": {
+            "minPerGroup": {
+              "param": "minPerGroup"
+            }
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
+          "flightValidWhen": {
+            "$kind": "allOf",
+            "children": [
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "landedInLandingArea",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "overflewLandingWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "launchedInWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "touchedBeforeStop",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              }
+            ]
+          },
+          "rawScore": {
+            "mode": "Truncate",
+            "precision": 1
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "rate",
+              "metricRef": "flightTime",
+              "rate": 1,
+              "cap": 585,
+              "capScope": "PerTask"
+            },
+            {
+              "$kind": "piecewise",
+              "metricRef": "launchAltitude",
+              "origin": 60,
+              "bands": [
+                {
+                  "to": -6,
+                  "ratePerUnit": -2
+                },
+                {
+                  "from": -6,
+                  "to": -2,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": -2,
+                  "to": 2,
+                  "ratePerUnit": 0
+                },
+                {
+                  "from": 2,
+                  "to": 6,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": 6,
+                  "ratePerUnit": -2
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        },
+        {
+          "code": "B",
+          "name": "Last flight",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "launchAltitude",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            },
+            {
+              "name": "landedInLandingArea",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "overflewLandingWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "launchedInWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "touchedBeforeStop",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "last"
+          },
+          "timing": {
+            "kind": "Fixed",
+            "workingTime": 420,
+            "preparationTime": 180,
+            "maxLaunches": 3
+          },
+          "group": {
+            "minPerGroup": {
+              "param": "minPerGroup"
+            }
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
+          "flightValidWhen": {
+            "$kind": "allOf",
+            "children": [
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "landedInLandingArea",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "overflewLandingWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "launchedInWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "touchedBeforeStop",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              }
+            ]
+          },
+          "rawScore": {
+            "mode": "Truncate",
+            "precision": 1
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "rate",
+              "metricRef": "flightTime",
+              "rate": 1,
+              "cap": 300,
+              "capScope": "PerFlight"
+            },
+            {
+              "$kind": "lookup",
+              "metricRef": "flight.sequence",
+              "rows": [
+                {
+                  "upTo": 1,
+                  "points": 0
+                },
+                {
+                  "upTo": 2,
+                  "points": -10
+                },
+                {
+                  "points": -20
+                }
+              ]
+            },
+            {
+              "$kind": "piecewise",
+              "metricRef": "launchAltitude",
+              "origin": 60,
+              "bands": [
+                {
+                  "to": -6,
+                  "ratePerUnit": -2
+                },
+                {
+                  "from": -6,
+                  "to": -2,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": -2,
+                  "to": 2,
+                  "ratePerUnit": 0
+                },
+                {
+                  "from": 2,
+                  "to": 6,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": 6,
+                  "ratePerUnit": -2
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        },
+        {
+          "code": "C",
+          "name": "All up, Last down, 4 minutes maximum (3x)",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "launchAltitude",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            },
+            {
+              "name": "landedInLandingArea",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "overflewLandingWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "launchedInWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "touchedBeforeStop",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "all"
+          },
+          "timing": {
+            "kind": "Fixed",
+            "workingTime": 258,
+            "preparationTime": 180,
+            "maxLaunches": 3
+          },
+          "group": {
+            "minPerGroup": {
+              "param": "minPerGroup"
+            }
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
+          "flightValidWhen": {
+            "$kind": "allOf",
+            "children": [
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "landedInLandingArea",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "overflewLandingWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "launchedInWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "touchedBeforeStop",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              }
+            ]
+          },
+          "rawScore": {
+            "mode": "Truncate",
+            "precision": 1
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "rate",
+              "metricRef": "flightTime",
+              "rate": 1,
+              "cap": 240,
+              "capScope": "PerFlight"
+            },
+            {
+              "$kind": "piecewise",
+              "metricRef": "launchAltitude",
+              "origin": 60,
+              "bands": [
+                {
+                  "to": -6,
+                  "ratePerUnit": -2
+                },
+                {
+                  "from": -6,
+                  "to": -2,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": -2,
+                  "to": 2,
+                  "ratePerUnit": 0
+                },
+                {
+                  "from": 2,
+                  "to": 6,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": 6,
+                  "ratePerUnit": -2
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        },
+        {
+          "code": "D",
+          "name": "3, 3, 4 minute flights in any order",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "launchAltitude",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            },
+            {
+              "name": "landedInLandingArea",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "overflewLandingWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "launchedInWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "touchedBeforeStop",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "bestN",
+            "count": 3,
+            "rankByMetric": "flightTime",
+            "targets": "AnyOrder",
+            "targetValues": [
+              180,
+              180,
+              240
+            ]
+          },
+          "timing": {
+            "kind": "Fixed",
+            "workingTime": 600,
+            "preparationTime": 180,
+            "maxLaunches": 3
+          },
+          "group": {
+            "minPerGroup": {
+              "param": "minPerGroup"
+            }
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
+          "flightValidWhen": {
+            "$kind": "allOf",
+            "children": [
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "landedInLandingArea",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "overflewLandingWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "launchedInWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "touchedBeforeStop",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              }
+            ]
+          },
+          "rawScore": {
+            "mode": "Truncate",
+            "precision": 1
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "rate",
+              "metricRef": "flightTime",
+              "rate": 1,
+              "cap": 585,
+              "capScope": "PerTask"
+            },
+            {
+              "$kind": "piecewise",
+              "metricRef": "launchAltitude",
+              "origin": 60,
+              "bands": [
+                {
+                  "to": -6,
+                  "ratePerUnit": -2
+                },
+                {
+                  "from": -6,
+                  "to": -2,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": -2,
+                  "to": 2,
+                  "ratePerUnit": 0
+                },
+                {
+                  "from": 2,
+                  "to": 6,
+                  "ratePerUnit": -1
+                },
+                {
+                  "from": 6,
+                  "ratePerUnit": -2
+                }
+              ]
+            }
+          ],
+          "scoreNormalised": []
+        },
+        {
+          "code": "E",
+          "name": "Poker",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "launchAltitude",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            },
+            {
+              "name": "landedInLandingArea",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "overflewLandingWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "launchedInWindow",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": true
+              }
+            },
+            {
+              "name": "touchedBeforeStop",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "targetTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": true,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "all"
+          },
+          "timing": {
+            "kind": "Fixed",
+            "workingTime": 600,
+            "preparationTime": 180,
+            "maxLaunches": 3
+          },
+          "group": {
+            "minPerGroup": {
+              "param": "minPerGroup"
+            }
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "Truncate",
+              "precision": 0.1
+            }
+          },
+          "flightValidWhen": {
+            "$kind": "allOf",
+            "children": [
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "landedInLandingArea",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "overflewLandingWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "launchedInWindow",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": true
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "touchedBeforeStop",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              }
+            ]
+          },
+          "rawScore": {
+            "mode": "Truncate",
+            "precision": 1
           },
           "floorAtZero": true,
           "score": [

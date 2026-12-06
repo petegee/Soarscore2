@@ -135,29 +135,31 @@ regen`.
   motor-restart flag, inert on F3K; normalisation exact 210/210
   (GroupScoreOption 1 at 1 dp stored; Drop1AtRound 5 drops one round per pilot);
   proxy-gs-report oracle asserting the penalty once.
-- f5k-ni-round-2 — active — F5K2024 (multiple-task duration scored against a
-  per-round nominal launch height) — exercises the corpus's FIRST F5K-family
-  witness and the FIRST server-DB acquisition (`extract/extract-mssql.py`, WI-1
-  tooling, PII redaction on — a new path beside the Jet one): 6 pilots × 10
-  rounds × 2 groups (55 rows); per-round task schedule A–D carried faithfully
-  from F5KTaskandRefHeightByRound (A,B,C,D,A,B,C,D,B,D) with NLH 60 every round;
-  launch-altitude band-integral scoring per flight (0.5/m bonus below the NLH
-  under the ≥30 s guard, 1.0/m to 10 m over, 3.0/m beyond — SeedF5K LaunchBands
-  exactly), decoded from GS's structured Flight1..4 strings in THREE coexisting
-  serialisations (uppercase, lowercase, one legacy long-key row); task B's
-  stored-last-flight shape replayed with NOF launch-count padding so the counted
-  flight carries its true sequence for the cumulative launch cost (0/−10/−20);
-  every scored group's winner at exactly 1000.000 under HalfUp-1dp points
-  normalisation; mid-comp snapshot — R1–R6 scored, R7–R10 unscored placeholder
-  stubs (Updated=False) replayed as flight-less zeros, GS's results never
-  recomputed past R6; a never-flew pilot (88: zero stubs R1–R5, rows deleted
-  from R6, group unknowable — prescription-only slots, no entry, oracle omits
-  him from R6 on); drop activation Drop1@5 over the ten prescribed rounds — our
-  drop lands on a placeholder zero where GS's scored-round-gated pool drops a
-  real score, placing-identical (verified at curation and by the replay), the
-  score-level difference formerly never compared by any grain; oracle = GS's own
-  persisted round-6 progressive standings, independently recomputed cell-exact
-  (30/30 raw, normalisation and drop arithmetic); empty divergence ledger. GS 01
+- f5k-ni-round-2 — active — Operated under NZ Class Q (NZ.7.8; NZ.1.8(a): F5K is
+  flown to New Zealand rules), not FAI F5K. F5K2024 (multiple-task duration
+  scored against a per-round nominal launch height) — exercises the corpus's
+  FIRST F5K-family witness and the FIRST server-DB acquisition
+  (`extract/extract-mssql.py`, WI-1 tooling, PII redaction on — a new path
+  beside the Jet one): 6 pilots × 10 rounds × 2 groups (55 rows); per-round task
+  schedule A–D carried faithfully from F5KTaskandRefHeightByRound
+  (A,B,C,D,A,B,C,D,B,D) with NLH 60 every round; launch-altitude band-integral
+  scoring per flight (0.5/m bonus below the NLH under the ≥30 s guard, 1.0/m to
+  10 m over, 3.0/m beyond — SeedF5K LaunchBands exactly), decoded from GS's
+  structured Flight1..4 strings in THREE coexisting serialisations (uppercase,
+  lowercase, one legacy long-key row); task B's stored-last-flight shape
+  replayed with NOF launch-count padding so the counted flight carries its true
+  sequence for the cumulative launch cost (0/−10/−20); every scored group's
+  winner at exactly 1000.000 under HalfUp-1dp points normalisation; mid-comp
+  snapshot — R1–R6 scored, R7–R10 unscored placeholder stubs (Updated=False)
+  replayed as flight-less zeros, GS's results never recomputed past R6; a
+  never-flew pilot (88: zero stubs R1–R5, rows deleted from R6, group unknowable
+  — prescription-only slots, no entry, oracle omits him from R6 on); drop
+  activation Drop1@5 over the ten prescribed rounds — our drop lands on a
+  placeholder zero where GS's scored-round-gated pool drops a real score,
+  placing-identical (verified at curation and by the replay), the score-level
+  difference formerly never compared by any grain; oracle = GS's own persisted
+  round-6 progressive standings, independently recomputed cell-exact (30/30 raw,
+  normalisation and drop arithmetic); empty divergence ledger. GS 01
   (2026-10-01) closes the score-level gap as a finalised snapshot: the replay
   prescribes the full ten-round draw but enters and completes only R1-R6, then
   finalises (6 flown >= minRounds 1 -- no invented completion), so R7-R10 stay
@@ -167,14 +169,16 @@ regen`.
   pilot 88 zero-only unranked (registered, never flew), excludes R7-R10 from
   comparison (35 cells compared of 55 intact), and the ranking grain enforces
   bidirectional population equality.
-- f5k-nz-nats-2025 — active — F5K2024 from the NZ master (comp 148, 'F5K NATs',
-  Carterton, 2025-01-01) - the corpus's second F5K witness and its first F5K cut
-  from the Jet master rather than the server: 11 pilots x 8 drawn rounds x 2
-  groups of 5 and 6 (88 rows); schedule A, B, C, D, A, B, C, D at a 60 m
-  reference height with launch-bonus ladder 1; mid-comp snapshot - R1-R4 flown
-  (44 rows), R5-R8 wholly-unflown placeholders (Updated='False') excluded from
-  the scored window, so Drop1AtRound 5 never fires; no re-flights, no penalties,
-  no teams; GroupScoreOption 1 at 1 dp half-up; proxy-gs-report oracle.
+- f5k-nz-nats-2025 — active — Operated under NZ Class Q (NZ.7.8; NZ.1.8(a): F5K
+  is flown to New Zealand rules), not FAI F5K. F5K2024 from the NZ master (comp
+  148, 'F5K NATs', Carterton, 2025-01-01) - the corpus's second F5K witness and
+  its first F5K cut from the Jet master rather than the server: 11 pilots x 8
+  drawn rounds x 2 groups of 5 and 6 (88 rows); schedule A, B, C, D, A, B, C, D
+  at a 60 m reference height with launch-bonus ladder 1; mid-comp snapshot -
+  R1-R4 flown (44 rows), R5-R8 wholly-unflown placeholders (Updated='False')
+  excluded from the scored window, so Drop1AtRound 5 never fires; no re-flights,
+  no penalties, no teams; GroupScoreOption 1 at 1 dp half-up; proxy-gs-report
+  oracle.
 - ales-nz-nats-2020 — active — DurALES from the NZ master (comp 46, '2020 NATS
   ALES 200', Carterton, 2019-12-31) - the corpus's first real ALES comp: 19
   pilots x 6 drawn rounds in three groups of 5-7 (114 rows), one task per round;
@@ -476,8 +480,8 @@ no fixture's coverage changed, only where each cell is owned:
 | f5j-nz-south-island | proxy-gs-report (reconstructed) | R1–R11 of drawn R1–R16, finalised-snapshot-of-scored-window | 208 | 143 | excludedRounds=[12, 13, 14, 15, 16] (65 cells uncompared) | 1 (task, 13/13 pilots) | 0 | 31-f5j-gliderscore: ledger 2 entries/92 cells (scored window R1–R11) |
 | f3k-june-2020 | gs-report-transcript (external) | R1–R13, finalised-full-with-redraw-dedup | 199 | 199 | ledger 11 (4 normalised, 7 raw); parallel-run excluded 4 cells | 1 (round, 15/15 pilots) | 0 | 85e-nz-f3k-gliderscore: ledger 3 entries/11 cells, 4 excluded |
 | f3k-ni-series-1-2019 | proxy-gs-report (reconstructed) | R1–R15, finalised-full-with-one-penalty | 210 | 210 | none | 1 (round, 14/14 pilots) | pilot 80:−300 | 85e-nz-f3k-gliderscore: ledger 0 entries/0 cells |
-| f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 40-f5k: ledger 2 entries/25 cells, 8 excluded |
-| f5k-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R8, finalised-snapshot-of-scored-window | 88 | 44 | excludedRounds=[5, 6, 7, 8] (44 cells uncompared); parallel-run excluded 8 cells | 0 (round, proven empty) | 0 | 40-f5k: ledger 4 entries/48 cells, 8 excluded |
+| f5k-ni-round-2 | server-persisted-progressive (external) | R1–R6 of drawn R1–R10, finalised-snapshot-of-scored-window | 55 | 35 | excludedRounds=[7, 8, 9, 10] (20 cells uncompared); parallel-run excluded 8 cells | 1 (round, 5/5 pilots) | 0 | 85f-nz-q-f5k: ledger 8 entries/60 cells, 8 excluded |
+| f5k-nz-nats-2025 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R8, finalised-snapshot-of-scored-window | 88 | 44 | excludedRounds=[5, 6, 7, 8] (44 cells uncompared); parallel-run excluded 8 cells | 0 (round, proven empty) | 0 | 85f-nz-q-f5k: ledger 7 entries/80 cells, 8 excluded |
 | ales-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R6, finalised-snapshot-of-scored-window | 114 | 76 | excludedRounds=[5, 6] (38 cells uncompared); parallel-run excluded 6 cells | 0 (task, proven empty) | 0 | 80-nz-m-ales200: ledger 3 entries/113 cells, 6 excluded |
 | ales-radian-nz-nats-2022 | gs-report-transcript (external) | R1–R3, finalised-full | 75 | 75 | none | 0 (task, proven empty) | pilot 108:−50 | 85-nz-p-radian: ledger 2 entries/2 cells |
 | ales-radian-soarchamps-2019 | proxy-gs-report (reconstructed) | R1–R3, finalised-full | 66 | 66 | none | 0 (task, proven empty) | 0 | 85-nz-p-radian: ledger 4 entries/8 cells |
@@ -498,7 +502,7 @@ no fixture's coverage changed, only where each cell is owned:
 | f3j-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R10, finalised-full | 70 | 70 | ledger 3 (3 raw) | 1 (task, 7/7 pilots) | 0 | 50-f3j: ledger 1 entries/3 cells |
 | f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/72 cells |
 
-Corpus: 32 competitions (32 active, 0 skipped); 5290 archive rows; 4695 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 28 seed-witness pairs (28 ledgers landed, 2617 structured witness cells); oracles 8 external / 24 reconstructed; team ladders 2.
+Corpus: 32 competitions (32 active, 0 skipped); 5290 archive rows; 4695 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 28 seed-witness pairs (28 ledgers landed, 2684 structured witness cells); oracles 8 external / 24 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

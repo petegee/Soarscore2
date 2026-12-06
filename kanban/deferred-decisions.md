@@ -271,6 +271,23 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   for genuine silence: F5L and FAI General `C.15.6.1`. Reopen only if NZMAA
   amends `NZ.2.4` / `NZ.7.8(mm)` / `NZ.7.8(ee)`.
 
+  **Narrowed 2026-12-05 (owner):** the ruling no longer covers the
+  standard-format Class Q (`85f-nz-q-f5k`). It breaks ties as `NZ.7.8(ee)(i)`
+  says — the best dropped score, then a tie-break fly-off on a task the Contest
+  Director names — through `BestDroppedScore` and `TieBreakFlyoff`. The NDC
+  seeds and the other NZ seeds keep `EqualPlaces`.
+
+- **Class Q reads two clauses that disagree as follows.** **Decided 2026-12-05**
+  (owner, `kanban/completed/nz-class-q-f5k-seed-and-parallel-runs.md`
+  decisions 2 and 3). (1) A flight landed outside the Launch and Landing Area
+  scores **zero** (`NZ.7.8(l)(iv)`); `NZ.7.8(cc)(iii)` also mentions a penalty
+  for it but gives no amount, so none is applied — GliderScore's "landed out of
+  pilot area" tick is read as this landing. (2) Task A and D total flight time
+  is capped at **585 s**, the tasks' own number (`NZ.7.8(ll)(i)`, `(iv)`), not
+  the working time less one second per scored flight (`NZ.7.8(w)(v)`).
+  `docs/rules/nz/` is untouched by either reading (house-keeping rule 1).
+  Reopen if the NZMAA amends `NZ.7.8`.
+
 - **The ALES 200 NDC format is scored without the 75 m flight cancellation.**
   **Decided 2026-09-27** (Joe Wurts, senior MFNZ Soaring SIG member, verbal
   ruling). The rulebook clause `NZ.4.13(c)` cancels a flight landing more than

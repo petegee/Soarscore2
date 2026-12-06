@@ -618,7 +618,7 @@
     },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
       "cyclomatic": 30,
-      "lines": 2691
+      "lines": 2690
     },
     "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
       "cyclomatic": 1,
@@ -914,7 +914,7 @@
     },
     "tools/Soarscore.SeedData/Corpus.cs": {
       "cyclomatic": 1,
-      "lines": 50
+      "lines": 49
     },
     "tools/Soarscore.SeedData/Json.cs": {
       "cyclomatic": 1,
@@ -970,7 +970,7 @@
     },
     "tools/Soarscore.SeedData/SeedF5kNdc.cs": {
       "cyclomatic": 1,
-      "lines": 435
+      "lines": 420
     },
     "tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs": {
       "cyclomatic": 1,
@@ -999,6 +999,10 @@
     "tools/Soarscore.SeedData/SeedNzPRadian.cs": {
       "cyclomatic": 1,
       "lines": 152
+    },
+    "tools/Soarscore.SeedData/SeedNzQf5K.cs": {
+      "cyclomatic": 2,
+      "lines": 138
     },
     "tools/Soarscore.SeedData/SeedNzREres2m.cs": {
       "cyclomatic": 1,

@@ -66,6 +66,11 @@ no Class Q tie-break to resolve.
    `kanban/backlog/any-order-targets-skip-zeroed-flights.md`. No score in either
    fixture depends on it, and this story tests neither behaviour.
 
+*Note 2026-12-06: the owner approved unlocking two red tests so their
+safety-deduction records name a task-round, because the per-task-round fix
+refuses a points deduction with no task-round. A competition-scoped safety
+deduction must now name a task-round; decision 8 reads accordingly.*
+
 *Corrected 2026-12-05 after the plan audit: a fly-off cannot be drawn or scored
 today; decisions 6, 8 and 9, the invariants, the zeroed-flight list and the work
 items were revised with the owner.*

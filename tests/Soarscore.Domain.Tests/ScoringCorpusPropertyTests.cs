@@ -48,9 +48,9 @@ public class ScoringCorpusPropertyTests
 
     /// <summary>
     /// FileName -> the parameter bindings that class's first phase/tasks need
-    /// resolved before it can be drawn/opened. Only F5L, NZ-M-ALES200, F5K and
-    /// NZ-F5K-NDC parameterise Group.MinPerGroup (BindParameterPropertyTests'
-    /// property 5 discovers the same four); only NZ-N-ALES123 and NZ-P-Radian
+    /// resolved before it can be drawn/opened. Only F5L, NZ-M-ALES200, F5K,
+    /// NZ-F5K-NDC and NZ Class Q parameterise Group.MinPerGroup
+    /// (BindParameterPropertyTests' property 5 discovers the same five); only NZ-N-ALES123 and NZ-P-Radian
     /// parameterise a Fixed task's WorkingTime with no declared default
     /// (OpenEntryDecideTests.OpenEntry_against_an_unbound_undefaulted_parameterised_WorkingTime_fails_with_a_stable_code
     /// is the same NZ-N shape). F3K needs nothing — its MinPerGroup is the
@@ -66,6 +66,7 @@ public class ScoringCorpusPropertyTests
             ["85-nz-p-radian"] = [("roundDuration", MeasuredValue.Of(420m))],
             ["40-f5k"] = [("minPerGroup", MeasuredValue.Of(5m))],
             ["85d-nz-f5k-ndc"] = [("minPerGroup", MeasuredValue.Of(5m))],
+            ["85f-nz-q-f5k"] = [("minPerGroup", MeasuredValue.Of(5m))],
             ["89-nz-r-ndc"] = [("roundDuration", MeasuredValue.Of(600m))],
         }.ToImmutableDictionary();
 
@@ -83,7 +84,7 @@ public class ScoringCorpusPropertyTests
         // Guards the premise: every corpus class. A corpus change that alters
         // this set should fail here loudly, rather than silently under- or
         // over-testing.
-        drawable.Length.Should().Be(21);
+        drawable.Length.Should().Be(22);
 
         foreach (var seedClass in drawable)
         {

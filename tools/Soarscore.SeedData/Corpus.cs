@@ -21,10 +21,8 @@ internal sealed record SeedClass(string FileName, ClassDefinition Definition);
 internal static class Corpus
 {
     /// <summary>
-    /// The pinned class count (tape-points-landing-seeds.md WI-2: the tape
-    /// catalogue is counted separately and the class corpus shows no delta from
-    /// that story). A new class bumps this literal in the same commit that adds
-    /// its SeedClass — the count moves only by an explicit corpus change.
+    /// The pinned class count (the tape catalogue is counted separately). A new
+    /// class bumps this literal in the same commit that adds its SeedClass.
     /// </summary>
     public const int ExpectedCount = 22;
 
@@ -46,7 +44,7 @@ internal static class Corpus
         new("85c-nz-f5j-ndc", SeedF5JNdc.Definition),
         new("85d-nz-f5k-ndc", SeedF5KNdc.Definition),
         new("85e-nz-f3k-gliderscore", SeedNzF3KGliderscore.Definition),
-        new("85f-nz-q-f5k", SeedNzQF5K.Definition),
+        new("85f-nz-q-f5k", SeedNzQf5K.Definition),
         new("86-nz-x5j", SeedX5J.Definition),
         new("87-nz-h-thermal-2m", SeedNzHThermal2M.Definition),
         new("88-nz-r-eres2m", SeedNzREres2M.Definition),

@@ -1,0 +1,735 @@
+{
+  "pair": {
+    "fixture": "f5k-nz-nats-2025",
+    "seed": "85f-nz-q-f5k"
+  },
+  "seedClass": {
+    "name": "NZ F5K Hand Launch Electric Glider",
+    "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "minPerGroup",
+        "value": 5,
+        "derivation": "The smallest group that flies in the scored window: groups of 5 (group 1) and 6 (group 2) in every round R1-R4, so the parameter binds to 5. NZ.7.8(y) states no group minimum. Computed mechanically over in-window rows. Bound before /prescribe-draw."
+      },
+      {
+        "parameter": "flyoffSize",
+        "value": 1,
+        "derivation": "NZ.7.8(ff) states no fly-off size or minimum rounds, so the organiser sets them; 1 is the least-constraining value. Never exercised on this pair: the run prescribes a single Preliminary phase, the fly-off never draws, so promotion never resolves. Bound before /prescribe-draw; CompetitionSetup."
+      },
+      {
+        "parameter": "flyoffMinRounds",
+        "value": 1,
+        "derivation": "NZ.7.8(ff) states no fly-off size or minimum rounds, so the organiser sets them; 1 is the least-constraining value. Never exercised on this pair: the run prescribes a single Preliminary phase, the fly-off never draws, so promotion never resolves. Bound before /prescribe-draw; CompetitionSetup."
+      }
+    ],
+    "metricMappings": [],
+    "excludedOracleCells": [
+      {
+        "round": 5,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R5-G1 wholly-unflown placeholder rows (Updated=False, no flight data, all scores 0.000) - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json. Declared scope in provenance, never a triaged entry: a never-compared cell is not a difference."
+      },
+      {
+        "round": 5,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R5-G2 unflown placeholder rows - prescribed but never entered/completed/compared (see R5-G1 basis)."
+      },
+      {
+        "round": 6,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R6-G1 unflown placeholder rows - prescribed but never entered/completed/compared (see R5-G1 basis)."
+      },
+      {
+        "round": 6,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R6-G2 unflown placeholder rows - prescribed but never entered/completed/compared (see R5-G1 basis)."
+      },
+      {
+        "round": 7,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R7-G1 unflown placeholder rows - prescribed but never entered/completed/compared (see R5-G1 basis)."
+      },
+      {
+        "round": 7,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R7-G2 unflown placeholder rows - prescribed but never entered/completed/compared (see R5-G1 basis)."
+      },
+      {
+        "round": 8,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R8-G1 unflown placeholder rows - prescribed but never entered/completed/compared (see R5-G1 basis)."
+      },
+      {
+        "round": 8,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion: R8-G2 unflown placeholder rows - prescribed but never entered/completed/compared (see R5-G1 basis)."
+      }
+    ],
+    "notes": [
+      "Capture: every metric the Class Q seed declares on the flown tasks is captured from the flight strings by the F5K capture map (ReplayDriver.cs CaptureF5KInputs): flightTime (FTM), launchAltitude (HVA), overflewLandingWindow (LLN) and landedInLandingArea (false on either GS tick, out of pilot area LOT or out of field OOF). launchedInWindow and touchedBeforeStop are never recorded by GS and resolve through the seed's own whenNotRecorded values. A flight slot with no time, no launch height and no landing tick holds no flight and is not captured: this comp holds nine such slots, which Class Q, with no 30 second bonus guard, would otherwise have paid a launch bonus for. GS's own point payloads are never captured.",
+      "Nominal Launch Height is the rule constant 60 m (NZ.7.8(hh)(ii)); every F5KTaskandRefHeightByRound row carries RefHeight 60.",
+      "Class Q validity (NZ.7.8(cc)(i)) is met by the four scored rounds, which fly tasks A, B, C and D; finalising passes without a binding.",
+      "Drop: Class Q drops the lowest score from six rounds (NZ.7.8(dd)(ii)) and the club's GS grid from five (Drop1AtRound 5); only four rounds are scored, so neither fires and no cell moves.",
+      "Out-of-field landings score the flight zero in GS and in Class Q, so they are not differences: pilot 99's round 2 task B slot (no time or height, launch count 3, out-of-field tick), pilot 105's round 3 group 1 flight 2 and pilot 75's round 3 group 2 flight 2 compare on their launch adjustment only.",
+      "Measured 2026-12-06: 44 oracle cells compared at raw and at normalised grain, with every difference in the entries below, 0 untriaged. Ranking: 9 of 11 pilots keep their place; pilots 95 and 99 swap places 10 and 11.",
+      "Unwitnessed: tie-breaks (no two totals level), safety-area deductions and re-flights (none recorded), the optional fly-off (never drawn), the Task A and D zeroed-flight target order (the one zeroed Task A flight is the shortest and no flight is clamped, so the score is the same whether or not it takes a target)."
+    ]
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Launch adjustment in seconds against points: Class Q adds the launch height adjustment to the task result in seconds (free within 2 m of 60 m, 1 s a metre to 6 m, 2 s a metre beyond), where GS adds its FAI points ladder (+0.5 a metre below, -1 to 10 m over, -3 beyond). Every cell here has a flight outside 58-62 m whose two adjustments differ; the flight times, selection and clamps agree.",
+      "citation": "Rulebook: NZ.7.8(hh)(v)-(vii) the launch height adjustment is in seconds added to the task result: free within 2 m of the 60 m NLH, 1 s a metre from 2 to 6 m, 2 s a metre beyond (bonus below, penalty above). Local practice: the comp's GS grid scores the FAI F5K points ladder (+0.5 a metre below the NLH, -1 a metre to 10 m over, -3 beyond; the HPT value on each flight string). Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 582,
+          "seed": 600
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 573.5,
+          "seed": 580
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 526.5,
+          "seed": 544
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 104,
+          "gs": 272.5,
+          "seed": 277
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 105,
+          "gs": 255,
+          "seed": 257
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 493,
+          "seed": 522
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 79,
+          "gs": 541,
+          "seed": 599
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 470,
+          "seed": 530
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 378,
+          "seed": 383
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 293,
+          "seed": 294
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 212,
+          "seed": 210
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 150,
+          "seed": 151
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 287,
+          "seed": 286
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 96,
+          "gs": 65,
+          "seed": 93
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 102,
+          "gs": 265.5,
+          "seed": 277
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 104,
+          "gs": 106,
+          "seed": 107
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 105,
+          "gs": 296,
+          "seed": 298
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 399,
+          "seed": 421
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 104,
+          "gs": 505.5,
+          "seed": 513
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 105,
+          "gs": 275,
+          "seed": 278
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 75,
+          "gs": 363,
+          "seed": 368
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 477,
+          "seed": 496
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 434.5,
+          "seed": 436
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 95,
+          "gs": 330,
+          "seed": 331
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 315,
+          "seed": 313
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 102,
+          "gs": 361.5,
+          "seed": 377
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 474.5,
+          "seed": 481
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 463,
+          "seed": 494
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 311.5,
+          "seed": 330
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 102,
+          "gs": 366.5,
+          "seed": 389
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 105,
+          "gs": 533,
+          "seed": 541
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 584,
+          "seed": 603
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 79,
+          "gs": 551.5,
+          "seed": 556
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 536,
+          "seed": 541
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 504.5,
+          "seed": 516
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 456.5,
+          "seed": 461
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 104,
+          "gs": 458,
+          "seed": 459
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Landing outside the pilot area scores the flight zero under Class Q (NZ.7.8(l)(iv)); GS keeps the flight and deducts 10. Round 1 group 2: pilot 102's flight 4 (0 s at 39 m, GS paid it 0.5); round 3 group 1: pilot 96's 138 s flight at 57 m (GS paid it 129.5) score zero; the remaining launch adjustments differ as in the launch-adjustment entry.",
+      "citation": "Rulebook: NZ.7.8(l)(iv) 'Landing outside the Launch and Landing area results in a zero score for the flight'; NZ.7.8(cc)(iii) also names a penalty for it without an amount (owner decision 2026-12-05: the zero stands). Local practice: GS's 'landed out of pilot area' tick costs 10 points and the flight still scores. Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 102,
+          "gs": 246.5,
+          "seed": 277
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 260.5,
+          "seed": 172
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "raw",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Landing after the landing window scores the flight zero under Class Q (NZ.7.8(z)(ii)); GS keeps the flight and deducts 100. Round 3 group 1: pilot 79's flight 2 (61 s at 56 m, GS paid it -37) scores zero; the remaining launch adjustment differs as in the launch-adjustment entry.",
+      "citation": "Rulebook: NZ.7.8(z)(ii) 'If a model glider lands later, then that flight will score zero'. Local practice: GS deducts 100 for a late landing and the flight still scores. Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 79,
+          "gs": 310.5,
+          "seed": 348
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Normalised-cell cascade: the pilot's own task result moved (raw entries above) and so did the group's best result, so the ratio moves. Class Q truncates the normalised score to one decimal (NZ.7.8(cc)(v)) where GS rounds half up; both normalise each group to 1000 on its best task result.",
+      "citation": "Rulebook: NZ.7.8(cc)(iv)-(v) normalised score = result / best result x 1000, truncated to one decimal. Local practice: GS rounds half up to one decimal (GroupScoreDecimals 1). Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 985.4,
+          "seed": 966.6
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 904.6,
+          "seed": 906.6
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 105,
+          "gs": 438.1,
+          "seed": 428.3
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 104,
+          "gs": 468.2,
+          "seed": 461.6
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 911.3,
+          "seed": 871.4
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 868.8,
+          "seed": 884.8
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 102,
+          "gs": 455.6,
+          "seed": 462.4
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 698.7,
+          "seed": 639.3
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 77,
+          "gs": 969.6,
+          "seed": 959.7
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 96,
+          "gs": 219.6,
+          "seed": 312
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 102,
+          "gs": 897,
+          "seed": 929.5
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 104,
+          "gs": 358.1,
+          "seed": 359
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 515.3,
+          "seed": 335.2
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 82,
+          "gs": 789.3,
+          "seed": 820.6
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 79,
+          "gs": 614.2,
+          "seed": 678.3
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 105,
+          "gs": 544,
+          "seed": 541.9
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 75,
+          "gs": 761,
+          "seed": 741.9
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 910.9,
+          "seed": 879
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 95,
+          "gs": 691.8,
+          "seed": 667.3
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 102,
+          "gs": 757.9,
+          "seed": 760
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 660.4,
+          "seed": 631
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 868.7,
+          "seed": 913.1
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 96,
+          "gs": 584.4,
+          "seed": 609.9
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 102,
+          "gs": 687.6,
+          "seed": 719
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 890.2,
+          "seed": 889
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 79,
+          "gs": 944.3,
+          "seed": 922
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 80,
+          "gs": 917.8,
+          "seed": 897.1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 863.9,
+          "seed": 855.7
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 104,
+          "gs": 784.2,
+          "seed": 761.1
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 781.7,
+          "seed": 764.5
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Normalised-cell cascade: the pilot's own task result moved (raw entries above) while the group's best result did not, so the ratio moves. Class Q truncates the normalised score to one decimal (NZ.7.8(cc)(v)) where GS rounds half up; both normalise each group to 1000 on its best task result.",
+      "citation": "Rulebook: NZ.7.8(cc)(iv)-(v) normalised score = result / best result x 1000, truncated to one decimal. Local practice: GS rounds half up to one decimal (GroupScoreDecimals 1). Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 496.7,
+          "seed": 500
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 702,
+          "seed": 695.3
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 75,
+          "gs": 970.2,
+          "seed": 973.5
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Normalised-cell cascade: the task results and the group best agree, so only the rounding differs (half up in GS, truncation in Class Q). Class Q truncates the normalised score to one decimal (NZ.7.8(cc)(v)) where GS rounds half up; both normalise each group to 1000 on its best task result.",
+      "citation": "Rulebook: NZ.7.8(cc)(iv)-(v) normalised score = result / best result x 1000, truncated to one decimal. Local practice: GS rounds half up to one decimal (GroupScoreDecimals 1). Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 79,
+          "gs": 612.6,
+          "seed": 612.5
+        }
+      ]
+    },
+    {
+      "triageKind": 1,
+      "grain": "ranking",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Final-placing swap, pilots 95 and 99: pilot 95 total 2057.2 (GS) against 2080.4 (Class Q), place 11 against 10: normalised changes round 2 +3.3, round 3 -24.5, round 4 +44.4. pilot 99 total 2140.8 (GS) against 2034.8 (Class Q), place 10 against 11: normalised changes round 1 -59.4, round 3 -29.4, round 4 -17.2. Every other placing agrees.",
+      "citation": "Rulebook: NZ.7.8(cc)-(dd) the final score is the sum of the normalised scores less penalties, the lowest dropped from six rounds, and the launch adjustment is in seconds. Local practice: the comp's GS grid scores the FAI points ladder and its own landing deductions. Triage kind 1 - local variation: correct on both sides.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 95,
+          "gs": 11,
+          "seed": 10
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 95,
+          "gs": 11,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 95,
+          "gs": null,
+          "seed": 10
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 99,
+          "gs": 10,
+          "seed": 11
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 99,
+          "gs": 10,
+          "seed": null
+        },
+        {
+          "round": 0,
+          "group": 0,
+          "pilotNo": 99,
+          "gs": null,
+          "seed": 11
+        }
+      ]
+    }
+  ]
+}

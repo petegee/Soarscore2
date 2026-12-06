@@ -664,12 +664,12 @@ public class NzF3KGliderscoreSeedPropertyTests
     }
 
     [Fact]
-    public void P8_the_corpus_holds_twenty_one_classes_with_the_GliderScore_class_after_85d_and_before_86()
+    public void P8_the_corpus_holds_twenty_two_classes_with_the_GliderScore_class_after_85d_and_before_86()
     {
         var names = Corpus.All.Select(c => c.FileName).ToArray();
 
-        Corpus.ExpectedCount.Should().Be(21);
-        names.Should().HaveCount(21);
+        Corpus.ExpectedCount.Should().Be(22);
+        names.Should().HaveCount(22);
         var index = Array.IndexOf(names, "85e-nz-f3k-gliderscore");
         index.Should().BeGreaterThan(Array.IndexOf(names, "85d-nz-f5k-ndc"));
         index.Should().BeLessThan(Array.IndexOf(names, "86-nz-x5j"));

@@ -40,19 +40,19 @@ internal static class SeedF5KNdc
 {
     // ---- metricSet nzF5kFlight ---------------------------------------------
 
-    // flightTime and launchAltitude are the demanded observations — flightTime
-    // per NZ.7.8(mm)(iv), launchAltitude per NZ.7.8(hh)(iii) ("recorded and captured
-    // in the AMRT", feeding the NZ.7.8(hh)(v)–(vii) adjustment every task scores) —
+    // flightTime and launchAltitude are the demanded observations —
+    // launchAltitude per NZ.7.8(hh)(iii) ("recorded and captured in the AMRT",
+    // feeding the NZ.7.8(hh)(v)–(vii) adjustment every task scores) —
     // no assumption on either; a flight without them is a genuine await. The
     // four flags are the rulebook's recorded EXCEPTIONS, so absence resolves to
     // compliance.
-    private static ImmutableArray<MetricDefinition> FlightMetrics =>
+    internal static ImmutableArray<MetricDefinition> FlightMetricsAt(decimal timePrecision) =>
     [
-        // NZ.7.8(mm)(iv) "Timing to be to 1/10th of a second" — 0.1 s precision.
-        // The ROUNDING MODE is unstated (chosen, not cited); Truncate follows the
+        // The time precision is a parameter of the caller's frame. The ROUNDING
+        // MODE is unstated (chosen, not cited); Truncate follows the
         // FAI 5.5.10.6 f culture and the SeedNzF3kNdc precedent ("59.99 seconds
         // is recorded at 59.9 seconds").
-        Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m, duration: true),              // NZ.7.8(mm)(iv)
+        Metric.Number("flightTime", "s", RoundingMode.Truncate, timePrecision, duration: true),
         Metric.Number("launchAltitude", "m", RoundingMode.Truncate, 1),             // NZ.7.8(hh)(iii): recorded in the AMRT, measured during the
                                                                                 //   10 s after motor stop; whole metres (the worked table)
         Metric.Flag("landedInLandingArea", whenNotRecorded: true),                  // NZ.7.8(l)(iii)/(iv)/(v) — landing outside the Launch and Landing
@@ -73,7 +73,7 @@ internal static class SeedF5KNdc
     // Likewise no pilot-area deduction: landing outside the Launch and Landing
     // Area is a flight zero via landedInLandingArea (NZ.7.8(l)(iv)), and the
     // FAI −10 tier does not carry.
-    private static AllOf FlightValidWhen =>
+    internal static AllOf FlightValidWhen =>
         Predicate.All(
             Predicate.Is("landedInLandingArea", true),                                 // NZ.7.8(l)(iii)/(iv)
             Predicate.Is("overflewLandingWindow", false),                              // NZ.7.8(z)(ii)
@@ -121,7 +121,7 @@ internal static class SeedF5KNdc
     //   66 →  +6:  4×(−1)    = −4         67 →  +7: 4×(−1)+1×(−2) = −6
     //   68 →  +8:  −4 + 2×(−2) = −8       69 →  +9: −4 + 3×(−2) = −10
     //   70 → +10:  −4 + 4×(−2) = −12
-    private static PiecewiseTerm LaunchAdjustment =>                       // NZ.7.8(hh)(v)–(vii)
+    internal static PiecewiseTerm LaunchAdjustment =>                       // NZ.7.8(hh)(v)–(vii)
         ScoreTerm.Piecewise("launchAltitude",
             Bands.Below(-6, -2).UpTo(-2, -1).UpTo(2, 0).UpTo(6, -1).Rest(-2),
             60);                                                           // NLH fixed 60 — NZ.7.8(hh)(ii)
@@ -130,11 +130,11 @@ internal static class SeedF5KNdc
     // Four targets in any order; every flight counts whether or not its target
     // is reached, so the target is a clamp, not a Poker condition.
 
-    private static TaskDefinition TaskA => new()
+    internal static TaskDefinition TaskA => new()
     {
         Code = "A",
         Name = "1, 2, 3, 4 minute flights in any order",                       // NZ.7.8(ll)(i)
-        Metrics = FlightMetrics,
+        Metrics = FlightMetricsAt(0.1m),                                       // NZ.7.8(mm)(iv): NDC timing is to 0.1 s
         Flights = new BestNFlights
         {
             Count = 4,
@@ -199,7 +199,7 @@ internal static class SeedF5KNdc
     // restate — Metrics, Group, RawScore, FlightValidWhen, no normalise —
     // comes from A through the `with`.
 
-    private static TaskDefinition TaskB => TaskA with
+    internal static TaskDefinition TaskB => TaskA with
     {
         Code = "B",
         Name = "Last flight",                                                  // NZ.7.8(ll)(ii)
@@ -230,7 +230,7 @@ internal static class SeedF5KNdc
 
     // ---- C -----------------------------------------------------------------
 
-    private static TaskDefinition TaskC => TaskA with
+    internal static TaskDefinition TaskC => TaskA with
     {
         Code = "C",
         Name = "All up, Last down, 4 minutes maximum (3x)",                    // NZ.7.8(ll)(iii)
@@ -266,11 +266,11 @@ internal static class SeedF5KNdc
     // no flight points and no height adjustment, but still carries its start
     // penalty).
 
-    private static TaskDefinition TaskE => TaskA with
+    internal static TaskDefinition TaskE => TaskA with
     {
         Code = "E",
         Name = "Poker",                                                        // NZ.7.8(ll)(v)
-        Metrics = [.. FlightMetrics,
+        Metrics = [.. FlightMetricsAt(0.1m),
                    Metric.Number("targetTime", "s", RoundingMode.Truncate, 0.1m,
                        declaredBeforeLaunch: true)],                                       // NZ.7.8(ll)(v): the target is announced before each launch
         Flights = new AllFlights(),                                            // NZ.7.8(ll)(v): max 3 flights to achieve up to three targets
@@ -403,23 +403,8 @@ internal static class SeedF5KNdc
                 // no drop: NZ.7.8(mm)(iii) "the sum of the rounds RAW Scores only"
                 //   — and 7.8(dd)(ii)'s discard (6+ rounds) can never fire at a
                 //   fixed four
-                // NZ.7.8(ee)(i) ("the best dropped score defines the ranking. If
-                //   the tie still exists, a separate fly-off ...") — BOTH halves
-                //   are varied away in the NDC frame. Pete's 2026-09-04 ruling:
-                //   there are never any fly-offs in NZ NDC. The scoring fly-off
-                //   is textually impossible (NZ.7.8(ff)(ii) discards prior rounds
-                //   from the final score; 2.4(d) / 7.8(mm)(iii) fix the score at the
-                //   raw sum of four), and the tie-break fly-off half does not
-                //   carry either — superseding the story's Interpretation 2.
-                //   The best-dropped-score half is vacuous besides — a fixed
-                //   four rounds and no discard (7.8(mm)(iii); 7.8(dd)(ii)'s 6+
-                //   discard can never fire) — and adoption check 19 refuses
-                //   BestDroppedScore without a drop policy regardless. The
-                //   ladder is the STATED SETTLEMENT: Pete ruled the same day
-                //   that NZ has NO tie-breaking at all — a tie is never
-                //   broken, the competitors share the place ("1st equal") at
-                //   EVERY placing — EqualPlaces, across all eight NZ classes.
-                //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
+                // The NDC frame has no tie-break: a tie is never broken and competitors
+                //   share the place.
                 TieBreaks = [new EqualPlaces()],                               // Pete 2026-09-04: no fly-offs, no tie-breaking — equal places
                 Tasks = Catalogue,                                             // NZ.7.8(mm)(iii): tasks A, B, C & E only
             },

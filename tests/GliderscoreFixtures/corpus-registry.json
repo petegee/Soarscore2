@@ -582,7 +582,7 @@
     {
       "slug": "f5k-ni-round-2",
       "status": "active",
-      "notes": "F5K2024 (multiple-task duration scored against a per-round nominal launch height) — exercises the corpus's FIRST F5K-family witness and the FIRST server-DB acquisition (`extract/extract-mssql.py`, WI-1 tooling, PII redaction on — a new path beside the Jet one): 6 pilots × 10 rounds × 2 groups (55 rows); per-round task schedule A–D carried faithfully from F5KTaskandRefHeightByRound (A,B,C,D,A,B,C,D,B,D) with NLH 60 every round; launch-altitude band-integral scoring per flight (0.5/m bonus below the NLH under the ≥30 s guard, 1.0/m to 10 m over, 3.0/m beyond — SeedF5K LaunchBands exactly), decoded from GS's structured Flight1..4 strings in THREE coexisting serialisations (uppercase, lowercase, one legacy long-key row); task B's stored-last-flight shape replayed with NOF launch-count padding so the counted flight carries its true sequence for the cumulative launch cost (0/−10/−20); every scored group's winner at exactly 1000.000 under HalfUp-1dp points normalisation; mid-comp snapshot — R1–R6 scored, R7–R10 unscored placeholder stubs (Updated=False) replayed as flight-less zeros, GS's results never recomputed past R6; a never-flew pilot (88: zero stubs R1–R5, rows deleted from R6, group unknowable — prescription-only slots, no entry, oracle omits him from R6 on); drop activation Drop1@5 over the ten prescribed rounds — our drop lands on a placeholder zero where GS's scored-round-gated pool drops a real score, placing-identical (verified at curation and by the replay), the score-level difference formerly never compared by any grain; oracle = GS's own persisted round-6 progressive standings, independently recomputed cell-exact (30/30 raw, normalisation and drop arithmetic); empty divergence ledger. GS 01 (2026-10-01) closes the score-level gap as a finalised snapshot: the replay prescribes the full ten-round draw but enters and completes only R1-R6, then finalises (6 flown >= minRounds 1 -- no invented completion), so R7-R10 stay absent-not-zero (NFR-4, finding 5) and the drop lands on the worst real score exactly as GS's pool does; the oracle pins the five round-6 totals exactly (5000.000 / 4928.100 / 4796.100 / 4359.900 / 4319.200, places 1-5), declares pilot 88 zero-only unranked (registered, never flew), excludes R7-R10 from comparison (35 cells compared of 55 intact), and the ranking grain enforces bidirectional population equality.",
+      "notes": "Operated under NZ Class Q (NZ.7.8; NZ.1.8(a): F5K is flown to New Zealand rules), not FAI F5K. F5K2024 (multiple-task duration scored against a per-round nominal launch height) — exercises the corpus's FIRST F5K-family witness and the FIRST server-DB acquisition (`extract/extract-mssql.py`, WI-1 tooling, PII redaction on — a new path beside the Jet one): 6 pilots × 10 rounds × 2 groups (55 rows); per-round task schedule A–D carried faithfully from F5KTaskandRefHeightByRound (A,B,C,D,A,B,C,D,B,D) with NLH 60 every round; launch-altitude band-integral scoring per flight (0.5/m bonus below the NLH under the ≥30 s guard, 1.0/m to 10 m over, 3.0/m beyond — SeedF5K LaunchBands exactly), decoded from GS's structured Flight1..4 strings in THREE coexisting serialisations (uppercase, lowercase, one legacy long-key row); task B's stored-last-flight shape replayed with NOF launch-count padding so the counted flight carries its true sequence for the cumulative launch cost (0/−10/−20); every scored group's winner at exactly 1000.000 under HalfUp-1dp points normalisation; mid-comp snapshot — R1–R6 scored, R7–R10 unscored placeholder stubs (Updated=False) replayed as flight-less zeros, GS's results never recomputed past R6; a never-flew pilot (88: zero stubs R1–R5, rows deleted from R6, group unknowable — prescription-only slots, no entry, oracle omits him from R6 on); drop activation Drop1@5 over the ten prescribed rounds — our drop lands on a placeholder zero where GS's scored-round-gated pool drops a real score, placing-identical (verified at curation and by the replay), the score-level difference formerly never compared by any grain; oracle = GS's own persisted round-6 progressive standings, independently recomputed cell-exact (30/30 raw, normalisation and drop arithmetic); empty divergence ledger. GS 01 (2026-10-01) closes the score-level gap as a finalised snapshot: the replay prescribes the full ten-round draw but enters and completes only R1-R6, then finalises (6 flown >= minRounds 1 -- no invented completion), so R7-R10 stay absent-not-zero (NFR-4, finding 5) and the drop lands on the worst real score exactly as GS's pool does; the oracle pins the five round-6 totals exactly (5000.000 / 4928.100 / 4796.100 / 4359.900 / 4319.200, places 1-5), declares pilot 88 zero-only unranked (registered, never flew), excludes R7-R10 from comparison (35 cells compared of 55 intact), and the ranking grain enforces bidirectional population equality.",
       "modes": [
         {
           "mode": "parity",
@@ -590,10 +590,12 @@
         },
         {
           "mode": "parallel-run",
-          "seed": "40-f5k",
-          "ledgerSize": 2,
+          "seed": "85f-nz-q-f5k",
+          "ledgerSize": 8,
           "expect": {
-            "ranking": "exact"
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
           }
         }
       ],
@@ -647,16 +649,16 @@
         }
       },
       "seedPairing": {
-        "seed": "40-f5k.json",
+        "seed": "85f-nz-q-f5k.json",
         "character": "witness",
         "status": "done",
-        "why": "Measured split over the R1–R6 snapshot: rulebook whole-point policy moves 25 cells — 7 raw truncations (GS halves to whole, 5.5.10.15) + 18 normalised whole-point roundings (GS HalfUp-1dp vs whole, incl. the r4g1p79 boundary cross on own-truncation); the rulebook drop-from-7 never fires at 6 rounds vs GS Drop1At=5, totals split but final placings identical 80/75/82/79/102. `config tests/GliderscoreFixtures/f5k-ni-round-2/competition.json scoring.Drop1At` `config tools/Soarscore.SeedData/json/40-f5k.json phases[0].drops` `rule f5k.md 5.5.10.15` `rule f5k.md 5.5.10.16` `ledger tests/GliderscoreFixtures/f5k-ni-round-2/parallel-run/40-f5k.json`"
+        "why": "Flown under NZ Class Q (NZ.1.8(a)). Measured over the R1–R6 snapshot, no draw refusal: 28 of 35 oracle cells differ at raw and 20 at normalised. Class Q's launch adjustment is in seconds where GS pays its FAI points ladder (24 cells); pilot 75's rounds 1 and 4 hit the 585 s Task A and D ceiling GS does not apply (2 cells, also moved by the ladder); two out-of-pilot-area flights in round 3 score zero where GS deducts 10 (2 cells, also moved by the ladder). The drop agrees (Class Q drops the lowest from six rounds, GS from five), and placings 80 / 75 / 82 / 79 / 102 become 80 / 82 / 75 / 102 / 79: pilots 75 and 82 swap 2nd and 3rd, pilots 79 and 102 swap 4th and 5th. `rule NZ.7.8(hh)(v)` `rule NZ.7.8(l)(iv)` `rule NZ.7.8(dd)(ii)` `rule NZ.7.8(ll)(i)` `config tools/Soarscore.SeedData/json/85f-nz-q-f5k.json phases[0].drops` `ledger tests/GliderscoreFixtures/f5k-ni-round-2/parallel-run/85f-nz-q-f5k.json`"
       }
     },
     {
       "slug": "f5k-nz-nats-2025",
       "status": "active",
-      "notes": "F5K2024 from the NZ master (comp 148, 'F5K NATs', Carterton, 2025-01-01) - the corpus's second F5K witness and its first F5K cut from the Jet master rather than the server: 11 pilots x 8 drawn rounds x 2 groups of 5 and 6 (88 rows); schedule A, B, C, D, A, B, C, D at a 60 m reference height with launch-bonus ladder 1; mid-comp snapshot - R1-R4 flown (44 rows), R5-R8 wholly-unflown placeholders (Updated='False') excluded from the scored window, so Drop1AtRound 5 never fires; no re-flights, no penalties, no teams; GroupScoreOption 1 at 1 dp half-up; proxy-gs-report oracle.",
+      "notes": "Operated under NZ Class Q (NZ.7.8; NZ.1.8(a): F5K is flown to New Zealand rules), not FAI F5K. F5K2024 from the NZ master (comp 148, 'F5K NATs', Carterton, 2025-01-01) - the corpus's second F5K witness and its first F5K cut from the Jet master rather than the server: 11 pilots x 8 drawn rounds x 2 groups of 5 and 6 (88 rows); schedule A, B, C, D, A, B, C, D at a 60 m reference height with launch-bonus ladder 1; mid-comp snapshot - R1-R4 flown (44 rows), R5-R8 wholly-unflown placeholders (Updated='False') excluded from the scored window, so Drop1AtRound 5 never fires; no re-flights, no penalties, no teams; GroupScoreOption 1 at 1 dp half-up; proxy-gs-report oracle.",
       "modes": [
         {
           "mode": "parity",
@@ -664,10 +666,12 @@
         },
         {
           "mode": "parallel-run",
-          "seed": "40-f5k",
-          "ledgerSize": 4,
+          "seed": "85f-nz-q-f5k",
+          "ledgerSize": 7,
           "expect": {
-            "ranking": "exact"
+            "raw": "split",
+            "normalised": "split",
+            "ranking": "split"
           }
         }
       ],
@@ -685,10 +689,10 @@
       ],
       "replay": {},
       "seedPairing": {
-        "seed": "40-f5k.json",
+        "seed": "85f-nz-q-f5k.json",
         "character": "witness",
         "status": "done",
-        "why": "Measured over the R1-R4 snapshot, no draw refusal: 48 cells differ in four ledger entries - 15 raw truncations (GS keeps half-points, 5.5.10.15), 31 normalised whole-point roundings (GS HalfUp-1dp vs whole, 5.5.10.15), and pilot 102's R1 group 2 flight 4 (a zero-second flight with a recorded 39 m launch: GS pays the below-NLH bonus because f5kMinTimeForHeightBonus is 0, the seed's 5.5.10.4 guard does not) as one raw and one normalised cell. Final placings exact for all 11 pilots. The drop never fires in four scored rounds (GS Drop1AtRound 5, rulebook drop-from-7 at 5.5.10.16), so it is not a ledger entry. `config tests/GliderscoreFixtures/f5k-nz-nats-2025/competition.json scoring.Drop1AtRound` `config tools/Soarscore.SeedData/json/40-f5k.json phases[0].drops` `rule f5k.md 5.5.10.15` `rule f5k.md 5.5.10.4` `rule f5k.md 5.5.10.16` `ledger tests/GliderscoreFixtures/f5k-nz-nats-2025/parallel-run/40-f5k.json`"
+        "why": "Flown under NZ Class Q (NZ.1.8(a)). Measured over the R1–R4 snapshot, no draw refusal: 40 raw cells and 34 normalised cells differ. Class Q's launch adjustment is in seconds where GS pays its FAI points ladder (37 cells); the three flights Class Q zeroes (two out of pilot area, one past the landing window) score zero where GS deducts 10 or 100 (3 cells, also moved by the ladder); Class Q truncates the normalised score where GS rounds half up. The drop fires for neither (four rounds against Class Q's six and GS's five). Placings agree for nine of eleven pilots; pilots 95 and 99 swap 10th and 11th. `rule NZ.7.8(hh)(v)` `rule NZ.7.8(l)(iv)` `rule NZ.7.8(z)(ii)` `rule NZ.7.8(cc)(v)` `config tools/Soarscore.SeedData/json/85f-nz-q-f5k.json phases[0].drops` `ledger tests/GliderscoreFixtures/f5k-nz-nats-2025/parallel-run/85f-nz-q-f5k.json`"
       }
     },
     {
@@ -1781,7 +1785,8 @@
       "seed": "31-f5j-gliderscore.json"
     },
     {
-      "seed": "40-f5k.json"
+      "seed": "40-f5k.json",
+      "uncoveredReason": "no real contest runs under FAI F5K: both corpus F5K fixtures (f5k-ni-round-2, f5k-nz-nats-2025) were flown under NZ Class Q (NZ.1.8(a)) and pair with 85f-nz-q-f5k.json."
     },
     {
       "seed": "50-f3j.json"
@@ -1818,10 +1823,13 @@
     },
     {
       "seed": "85d-nz-f5k-ndc.json",
-      "uncoveredReason": "the corpus's only F5K fixture (f5k-ni-round-2) pairs with 40-f5k.json (single Preliminary phase, catalogue A–D); no NZ F5K NDC fixture exists."
+      "uncoveredReason": "NZ Class Q in NDC format (four rounds, raw sums, tasks A, B, C and E); both corpus F5K fixtures were flown in the standard format and pair with 85f-nz-q-f5k.json."
     },
     {
       "seed": "85e-nz-f3k-gliderscore.json"
+    },
+    {
+      "seed": "85f-nz-q-f5k.json"
     },
     {
       "seed": "86-nz-x5j.json",

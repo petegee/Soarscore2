@@ -20,7 +20,7 @@ public class NzClassQSeedPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
 
-    private static ClassDefinition Definition => SeedNzQF5K.Definition;
+    private static ClassDefinition Definition => SeedNzQf5K.Definition;
 
     private static readonly Dictionary<string, MeasuredValue> OrganiserValues = new()
     {
@@ -240,15 +240,23 @@ public class NzClassQSeedPropertyTests
     private sealed record Round(string Task, Flight[][] Flights);
 
     private static (CompetitionResult Result, ImmutableArray<CompetitorId> Pilots) ScoreContest(
-        int field, int groupSize, IReadOnlyList<Round> rounds, IReadOnlyList<Deduction> deductions)
+        int field, int groupSize, IReadOnlyList<Round> rounds, IReadOnlyList<Deduction> deductions, int? prescribed = null)
     {
         var (competition, pilots) = Adopt(field);
-        competition = Draw(competition, pilots, [.. rounds.Select(r => r.Task)], groupSize);
+
+        // Rounds past the flown ones are drawn but never entered or completed.
+        var drawn = rounds.Select(r => r.Task).Concat(Enumerable.Repeat("B", Math.Max(0, (prescribed ?? rounds.Count) - rounds.Count)));
+        competition = Draw(competition, pilots, [.. drawn], groupSize);
         var definition = competition.AdoptedRules.Definition;
 
         var entries = new Dictionary<EntryId, Entry>();
         foreach (var round in competition.Phases[0].Rounds.ToList())
         {
+            if (round.Ordinal > rounds.Count)
+            {
+                continue;
+            }
+
             var taskRound = round.TaskRounds[0];
             var flown = rounds[round.Ordinal - 1];
             foreach (var group in taskRound.Groups)
@@ -265,6 +273,11 @@ public class NzClassQSeedPropertyTests
             }
         }
 
+        foreach (var ordinal in Enumerable.Range(1, rounds.Count))
+        {
+            competition = competition.Apply(new TaskRoundCompleted(0, ordinal, 1, Now));
+        }
+
         foreach (var deduction in deductions)
         {
             var recorded = competition.RecordPenalty(new Penalty
@@ -272,9 +285,7 @@ public class NzClassQSeedPropertyTests
                 InfractionType = deduction.Infraction,
                 Scope = deduction.Scope,
                 CompetitorRef = pilots[deduction.Pilot],
-                TaskRound = deduction.Scope == PenaltyScope.TaskRound
-                    ? new TaskRoundCoordinate(0, deduction.RoundOrdinal, 1)
-                    : null,
+                TaskRound = new TaskRoundCoordinate(0, deduction.RoundOrdinal, 1),
                 By = "cd",
             });
             recorded.IsSuccess.Should().BeTrue($"{deduction}: {recorded.Code} {recorded.Message}");
@@ -462,9 +473,9 @@ public class NzClassQSeedPropertyTests
     public void Five_or_fewer_rounds_sum_all_scores_six_or_more_drop_the_lowest_and_safety_deductions_always_come_off()
     {
         // Fields of 2 to 12 and of 65, 1 to 16 rounds with 5 and 6 oversampled,
-        // tasks repeating freely; one safety deduction on some pilots, against a
-        // round (their lowest included) or the competition, on totals that it
-        // takes to and below zero.
+        // tasks repeating freely; one to three safety deductions on some pilots, on
+        // distinct rounds (their lowest included) or against the competition, on
+        // totals that they take to and below zero.
         (from field in Gen.OneOf(Gen.Int[2, 12], Gen.Int[2, 12], Gen.Const(65))
          from groupSize in Gen.OneOf(Gen.Int[2, 8], Gen.Const(65))
          from count in Gen.OneOf(Gen.Int[1, 8], Gen.OneOfConst(5, 6, 16))
@@ -475,7 +486,7 @@ public class NzClassQSeedPropertyTests
               from infraction in Gen.OneOfConst(SafetyInfractions)
               from scope in Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition)
               from round in Gen.Int[0, count]
-              select (pilot, infraction, scope, round)).Array[0, 4]
+              select (pilot, infraction, scope, round)).Array[0, 12]
          select (field, groupSize, rounds, idle, deductions))
         .Sample(
             t =>
@@ -488,10 +499,12 @@ public class NzClassQSeedPropertyTests
 
                 // Round 0 stands for the pilot's own lowest round.
                 var deductions = t.deductions
-                    .DistinctBy(d => d.pilot)
                     .Select(d => new Deduction(
                         d.pilot, d.infraction, d.scope,
                         d.round > 0 ? d.round : Array.IndexOf(scores[d.pilot], scores[d.pilot].Min()) + 1))
+                    .DistinctBy(d => (d.Pilot, d.RoundOrdinal))
+                    .GroupBy(d => d.Pilot)
+                    .SelectMany(g => g.Take(3))
                     .ToList();
 
                 var (result, pilots) = ScoreContest(t.field, t.groupSize, rounds, deductions);
@@ -503,6 +516,32 @@ public class NzClassQSeedPropertyTests
                     result.Scores[pilot.ToString()].Score.Should().Be(
                         Math.Max(0m, kept - off),
                         $"pilot {i}, {rounds.Length} rounds {string.Join(", ", scores[i])}, deducted {off}");
+                }
+            },
+            iter: 40);
+    }
+
+    [Fact]
+    public void The_drop_counts_rounds_flown_not_rounds_prescribed()
+    {
+        // 8, 10 and 16 rounds prescribed, 1 to 16 flown with 5 and 6 oversampled:
+        // one score drops once six rounds are flown, however many were drawn.
+        (from prescribed in Gen.OneOfConst(8, 10, 16)
+         from flown in Gen.OneOf(Gen.Int[1, prescribed], Gen.OneOfConst(5, 6))
+         from rounds in RoundOf(3).Array[flown]
+         select (prescribed, rounds))
+        .Sample(
+            t =>
+            {
+                var scores = RoundScores(3, 3, t.rounds);
+
+                var (result, pilots) = ScoreContest(3, 3, t.rounds, [], t.prescribed);
+
+                foreach (var (i, pilot) in pilots.Index())
+                {
+                    var kept = scores[i].Sum() - (t.rounds.Length >= 6 ? scores[i].Min() : 0m);
+                    result.Scores[pilot.ToString()].Score.Should().Be(
+                        kept, $"pilot {i}: {t.rounds.Length} of {t.prescribed} rounds flown");
                 }
             },
             iter: 40);
@@ -669,11 +708,11 @@ public class NzClassQSeedPropertyTests
             {
                 var (times, penalised) = t.field;
                 var contest = Enumerable.Range(0, t.rounds)
-                    .Select(r => new Round("B", [.. times.Select(Flight[] (p) => [new Flight(p[r])])]))
+                    .Select(r => new Round("B", [.. times.Select(Flight[] (p) => [new(p[r])])]))
                     .ToList();
                 List<Deduction> deductions = penalised < 0
                     ? []
-                    : [new Deduction(penalised, "safetyAreaObjectContact", PenaltyScope.Competition, 0)];
+                    : [new Deduction(penalised, "safetyAreaObjectContact", PenaltyScope.Competition, 1)];
 
                 var (result, pilots) = ScoreContest(times.Length, times.Length, contest, deductions);
 

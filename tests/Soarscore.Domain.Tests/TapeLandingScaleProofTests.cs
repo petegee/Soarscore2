@@ -268,7 +268,7 @@ public class TapeLandingScaleProofTests
         // The story's hard boundary: no class definition changes, no new class
         // seed, no 31-f5j-tape-points variant from this story or its consumer.
         // The count twins Corpus.ExpectedCount.
-        Corpus.All.Should().HaveCount(21);
+        Corpus.All.Should().HaveCount(22);
         Corpus.All.Select(c => c.FileName).Should().NotContain("31-f5j-tape-points");
     }
 
