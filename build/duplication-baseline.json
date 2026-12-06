@@ -723,6 +723,9 @@
     "tools/Soarscore.SeedData/SeedF5kNdc.cs": {
       "duplicates": 0
     },
+    "tools/Soarscore.SeedData/SeedNzCPremier.cs": {
+      "duplicates": 0
+    },
     "tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs": {
       "duplicates": 1
     },

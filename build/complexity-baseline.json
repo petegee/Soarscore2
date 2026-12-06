@@ -934,7 +934,7 @@
     },
     "tools/Soarscore.SeedData/SeedF3J.cs": {
       "cyclomatic": 1,
-      "lines": 228
+      "lines": 224
     },
     "tools/Soarscore.SeedData/SeedF3K.cs": {
       "cyclomatic": 1,
@@ -963,6 +963,10 @@
     "tools/Soarscore.SeedData/SeedF5kNdc.cs": {
       "cyclomatic": 1,
       "lines": 435
+    },
+    "tools/Soarscore.SeedData/SeedNzCPremier.cs": {
+      "cyclomatic": 1,
+      "lines": 131
     },
     "tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs": {
       "cyclomatic": 1,

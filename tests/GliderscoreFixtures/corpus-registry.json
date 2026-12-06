@@ -1764,6 +1764,55 @@
         "status": "done",
         "why": "Measured over four rounds: raw is exact on every real cell and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (66 cells, each under 0.005; F3B.2.6 states no precision); pilot 77's lone-pilot Distance group beside pilot 102's dummy scores 1000 on both sides, the group is drawn with a warning and never refused (F3B.1.8 b requires at least three competitors per Distance group; the seed sets that minimum at SHOULD level, 20-f3b.json minEnforcement Should, so an undersized group warns and is never refused); pilot 152's make-up (raw 387, 554.44) and the five Duration flights 1-4 s over 600 s match GS; the 3 retired-pilot slots are our-only cells in both grains and the dummy's oracle cell (round 3 Distance group 6, pilot 102, raw 7.0, normalised 437.5) is compared on both grains and matches; no drop fires (four rounds); 30 PhaseDrawn warnings. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[1].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-round-2/parallel-run/20-f3b.json`"
       }
+    },
+    {
+      "slug": "premier-duration-nz-nats-2020",
+      "status": "active",
+      "notes": "Premier Thermal Duration (NZ class C) from the NZ master (comp 47, '2020 NZ NATS Premiere Duration', Carterton, 2019-12-31; GSCompClass DurGeneral): 15 registered pilots x 6 drawn rounds in three groups of 5 (90 rows), one task per round; R1-R4 flown (60 rows, all Updated='True'), R5-R6 wholly-unflown placeholders excluded from the scored window; time to a 600 s target plus the scheme-3 'F3J Enter Points' landing entry (the reading is the points) in the raw, normalised per group to 1000 and rounded half up to the whole point (GroupScoreOption 1, GroupScoreDecimals 0, RoundOrTruncate 0); 56 landed readings; 14 flights run past 600 s (longest 610 s), each losing a point a second and keeping its landing points; one zero flight (pilot 100, round 3); no drops (every DropAtRound 99), no re-flights, no penalties, no teams; pilot 75 wins on 4000, pilot 77 is second on 3996 and pilot 82 third on 3994; proxy-gs-report oracle.",
+      "modes": [
+        {
+          "mode": "parity",
+          "ledgerSize": 0
+        },
+        {
+          "mode": "parallel-run",
+          "seed": "79-nz-c-premier-duration",
+          "ledgerSize": 1,
+          "expect": {
+            "raw": "exact",
+            "normalised": "split",
+            "ranking": "exact"
+          },
+          "warningCount": 0
+        }
+      ],
+      "sourceRef": "fixture provenance.json (NZ master slice, comp 47) + extract/ staged tables",
+      "oracleRef": "proxy-gs-report: expected-scores.json + expected-result.json (R1-R4 of 6; R5-R6 excluded)",
+      "comparison": {
+        "grains": [
+          "raw",
+          "normalised",
+          "ranking"
+        ]
+      },
+      "evidenceLinks": [
+        "gs_report.py"
+      ],
+      "replay": {
+        "parallelRun": {
+          "landingInstrument": {
+            "instrument": "nz-f3j-side",
+            "tapeFile": "tape-nz-f3j-side",
+            "basisRef": "Landing in this comp is tape readings on GliderScore scheme 3 'F3J Enter Points' (the reading is the points: 30-90 in fives, 91-100 in ones, 0 off the tape), the NZ F3J-side tape (SeedTapeNzF3JSide.cs, NZ.4.12 cut-offs, composing with 79-nz-c-premier-duration's landing table by identity: a reading's seed award equals the reading) declared for landingDistance via POST /declare-instruments and the readings submitted verbatim naming that tape."
+          }
+        }
+      },
+      "seedPairing": {
+        "seed": "79-nz-c-premier-duration.json",
+        "character": "witness",
+        "status": "done",
+        "why": "Measured over R1-R4 (60 raw and 60 normalised cells, 15 ranked pilots), no draw, binding or capture refusal: every raw cell and every placing agrees, and 43 normalised cells differ by under half a point, GliderScore rounding each group score to the whole point where the seed leaves 1000 x own / best unrounded (`rule NZ.5.3(j)(ii)`). The 14 flights past 600 s (10:01 to 10:10) lose a point a second and keep their landing points on both sides (`rule NZ.5.3(e)(ii)`), and all 56 landed readings replay verbatim on the declared tape-nz-f3j-side, each awarding the reading itself (`rule NZ.4.12`). The comp has no drop, penalty or re-flight (`rule NZ.5.3(j)(iii)`). Compared with the October 2024 Rev 3.0 text; the comp was flown at the 2019/20 Nationals. `ledger tests/GliderscoreFixtures/premier-duration-nz-nats-2020/parallel-run/79-nz-c-premier-duration.json`"
+      }
     }
   ],
   "seeds": [
@@ -1793,6 +1842,9 @@
     {
       "seed": "70-f3f.json",
       "uncoveredReason": "F3F family absent corpus-wide: no indexed comp is pure slope racing (index.md \"Still open\" records the sibling F5B absence; f3b-international's Speed/Distance rows are F3B and skip-listed)."
+    },
+    {
+      "seed": "79-nz-c-premier-duration.json"
     },
     {
       "seed": "80-nz-m-ales200.json"

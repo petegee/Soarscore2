@@ -23,6 +23,7 @@ public class DurationFlagHashTests
         ["50-f3j"] = "02e136a8d7f8ae0c7a7bfe034d141028e73b96e6c7d83d92d3527c5336cd7036",
         ["60-f5l"] = "6db8f97c065546cd248fa25098037c4669eeb3f835506fee961e0107343c607f",
         ["70-f3f"] = "6954c4277944b09104b60456063cfb604bfdfc3d66b5c1f9638e04032ba4b996",
+        ["79-nz-c-premier-duration"] = "63faea4f4d40fb98f090a75407ee787c7d034a5b84fb2c99f100416ec31e7f8c",
         ["80-nz-m-ales200"] = "61a6c63fc2c1b7ac331b5f7319cc0677a4f8c52a3cbe176c142e63fc2d9454cb",
         ["81-nz-m-ndc"] = "1c4850b4267a34dff7e12ee480a3ff8b5894cb507afb256036edd36ecff76421",
         ["83-nz-n-ales123"] = "132fc67c50c24c2ec531c03340a146c1ef7a1750cdf9118ad52b4f065348b09f",

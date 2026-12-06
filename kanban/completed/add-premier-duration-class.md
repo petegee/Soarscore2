@@ -4,6 +4,8 @@
 
 **Started:** 2026-12-06
 
+**Red commit:** 36c810db
+
 ## What
 
 A seed class in `tools/Soarscore.SeedData` for the NZMAA national class C,
@@ -68,14 +70,25 @@ or score a Premier Duration contest: no seed class carries it.
 | Flags (absent: false) | `airborneAtWorkingTimeEnd`, `touchedByPerson` |
 | Flags that zero that flight (absent: false) | `lostPart` (`(k)(ii)`), `launchDeviceThrown` (`(k)(v)`), `annulledForInfraction` (`(k)(i)`, `NZ.3.7`) |
 | Penalties zeroing the round | `modelControlledByAnother` (`(k)(iii)`), `winchPulleyCameLoose` (`(k)(vi)`), `winchPartEjected` (`(k)(vii)`) |
-| Penalties deducting 100 | `safetyAreaContact` (`(l)(iii)`, once per flight), `winchLineNotRetrieved` (`NZ.4.8(b)(iii)`) |
+| Penalties deducting 100 | `safetyAreaContact` (`(l)(iii)`), `winchLineNotRetrieved` (`NZ.4.8(b)(iii)`): every record counts (`PerOccurrence`), permitted at task-round scope only |
 | Penalty disqualifying | `flagrantViolation` (`(k)(i)`) |
 | Parameters | `minNewGroup` |
 
 The flight annulments are flags, not penalties, because a zeroing penalty zeroes
 the whole round, and a pilot may relaunch after losing a part. Both 100 point
-deductions are recorded against the pilot's task round, so they come off after
-normalising.
+deductions are recorded against the pilot's task round only, so they come off
+after normalising, and each record takes 100. The Scorer records at most one
+safety area contact per flight; a contact recorded twice takes 200.
+
+A flight is chosen as the last one only once its time and landing distance are
+captured. So an annulled or airborne last flight needs both entered: the timed
+seconds, and 0 m where no landing is measured. Until then the earlier flight
+shows, as a provisional score. The rules page and the seed comment say so.
+
+A deduction comes off the competition total, not the round score: the total is
+what floors at zero (a normalised round score is never negative).
+
+A group of 1 is refused (`MinPerGroup` 2, `MinEnforcement.Shall`).
 
 ## Before starting
 
@@ -111,23 +124,31 @@ normalising.
   3. Landing points never rise as distance grows, are 100 for distances above 0
      up to 0.2 m, 30 at 15 m, and 0 beyond 15 m. Exactly 0 m scores 0 (the paper
      "beyond the tape" convention).
-  4. A flight airborne at the end of working time, or touching a person before
-     rest, earns no landing points and keeps its flight points.
-  5. Only the last flight scores. Adding or zeroing an earlier flight never
-     changes the round's raw score.
-  6. A last flight flagged `lostPart`, `launchDeviceThrown` or
-     `annulledForInfraction` scores 0, with no fall-back to an earlier flight.
+  4. With its time and landing distance captured, a flight airborne at the end
+     of working time, or touching a person before rest, earns no landing points
+     and keeps its flight points.
+  5. Among flights with time and landing distance captured, only the last
+     scores. Adding or zeroing an earlier flight never changes the round's raw
+     score.
+  6. A last flight with time and landing distance captured and flagged
+     `lostPart`, `launchDeviceThrown` or `annulledForInfraction` scores 0, with
+     no fall-back to an earlier flight.
   7. When a group's best raw score is above 0, each valid pilot scores
      1000 × own ÷ best, computed in that order, with no rounding. An all-zero
      group and a pilot with no valid result score 0.
   8. A competition total is the sum of every completed round less recorded
-     deductions, is never negative, and drops no round however many are flown.
+     deductions, floored at zero once; it drops no round however many are flown.
   9. Equal totals share a place, the next total's place counts everyone above it,
      and no tie-break is pending.
-  10. A `safetyAreaContact` deducts at most 100 per flight.
-  11. Every reading of the F3J-side tape composes with the landing table.
+  10. Each recorded `safetyAreaContact` or `winchLineNotRetrieved` takes exactly
+     100 off the total: two records, in one round or two, take 200. Neither
+     changes any normalised score, and neither is accepted at flight or entry
+     scope.
+  11. Every reading of the F3J-side tape and of the measure tape composes with
+     the landing table; the ALES 10 m and F3B-side tapes are refused.
   12. In the parallel run every ledger difference is explained, and the ledger is
-      complete and minimal in strict mode.
+     complete and minimal in strict mode.
+  13. A group of 1 is refused.
 - **Scenarios** (`tests/Soarscore.Acceptance.Tests/Features/`):
   - `ScoringACompetition.feature` — "A Premier Duration flight of 9:50 landing
     4 metres from the spot scores 675"; "A Premier Duration flight of 10:10 loses
@@ -136,23 +157,33 @@ normalising.
     flight counts after a lost part".
   - `DiscretionaryPenalties.feature` — "A Premier Duration safety area contact
     takes 100 points off the total".
+  - `PrescribingADraw.feature` — "A Premier Duration group of one pilot is
+    refused".
+  - One test pins that a flagged last flight with no time captured leaves the
+    earlier flight showing as provisional.
   - A registry case run by `GliderscoreReplayTests.Replay_matches_GliderScore`
     for the new fixture, parity and parallel run. All on both stores.
 
 ## Work items
 
-- **WI-1** — The rules page and the `00-nz-general-rules.md` updates (its class
-  table, and any passage naming who uses the `NZ.4.12` table), committed alone
-  before the seed. The page notes the stale references in `NZ.5.3(d)(vii)`,
-  `(e)(i)` and `(j)(ii)`.
+- **WI-1** — The rules page and the `00-nz-general-rules.md` updates (the §1 class
+  table and the line saying which classes inherit that page only, the §3 passage
+  naming who uses the `NZ.4.12` table, and the §6 lists of what the rulebook does
+  not state), committed alone before the seed. The page notes the stale
+  references in `NZ.5.3(d)(vii)`, `(e)(i)` and `(j)(ii)`, the capture habit for
+  annulled and airborne flights, and that the draw matrices of `(d)(ii)` and
+  `(m)` are not modelled (`(m)(x)` allows any matrix shown to competitors).
 - **WI-2** — The seed definition and its regenerated JSON, with everything that
   pins the corpus: `Corpus.cs` (entry, `ExpectedCount` 21 to 22, header
   comment), the seed tool's `README.md`, the tape composes-with comments, the
   counts in `TapeCatalogueTests.cs`, `ScoringCorpusPropertyTests.cs`,
   `NzF3KGliderscoreSeedPropertyTests.cs`, `TapeLandingScaleProofTests.cs` and
   `SeedingTheClassCatalogueSteps.cs`, and a hash in `DurationFlagHashTests.cs`.
-  `build/check-duplication.sh` stays green; the landing table repeats F3J's.
-- **WI-3** — Tests for invariants 1-11 and the scenarios.
+  `build/check-duplication.sh` and `build/check-complexity.sh` stay green, with
+  `build/duplication-baseline.json` and `build/complexity-baseline.json` updated
+  for the new file; the landing table repeats F3J's, and the F3J and F5L counts
+  must not rise.
+- **WI-3** — Tests for invariants 1-11 and 13 and the scenarios.
 - **WI-4** — Add the 2020 Nationals competition to the corpus (`gs-data-formats`
   and `gs-oracle-from-report` skills): slice, oracle, parity run, Class C
   parallel run, ledger with a rule ref for every difference, registry entry.
@@ -162,12 +193,61 @@ normalising.
 
 ## Acceptance criteria
 
-- [ ] `docs/rules/nz/class-c-premier-duration.md` exists in its own commit ahead
+- [x] `docs/rules/nz/class-c-premier-duration.md` exists in its own commit ahead
       of the seed; nothing else under `docs/` changes beyond
       `00-nz-general-rules.md`.
-- [ ] The class catalogue serves Class C, and the seed drift guard passes.
-- [ ] The invariants and scenarios pass on sqlite and postgres.
-- [ ] The 2020 Nationals fixture passes parity and replays against Class C with
+- [x] The class catalogue serves Class C, and the seed drift guard passes.
+- [x] The invariants and scenarios pass on sqlite and postgres.
+- [x] The 2020 Nationals fixture passes parity and replays against Class C with
       every difference explained; counts, warnings and top placings are in the
       completion note.
-- [ ] No change under `src/`.
+- [x] No change under `src/`.
+
+## Audit note (2026-12-06)
+
+Corrected after the plan audit, with the owner's approval: both 100 point
+deductions count every record and are limited to task-round scope; annulled and
+airborne flights need time and distance captured; the baselines, tape pairings
+and general-rules passages were added to the work items; deductions come off the
+total; and a group of 1 is refused.
+
+## Completion note (2026-12-06)
+
+**Track:** full. **Gates:** code review found no defects (three wording and
+documentation points, all fixed or covered here); QA verify found three coverage
+gaps, closed by `NzCPremierContestRulesTests.cs` (17 cases: the 3-round minimum, the
+three round-zeroing penalties, the re-flight rule, flagrant violation), each
+proven able to fail against a mutated seed.
+
+**2020 Nationals (CompNo 47, Premier Duration, Carterton):** 15 pilots, 6 drawn
+rounds of 3 groups of 5; rounds 1-4 flown (60 results) and compared, rounds 5-6
+unflown and left out. Raw scores: all 60 match flight points plus landing, 14 flights
+ran 601-610 s and kept their landing points. Parity ledger is empty. Class C
+parallel run: raw scores exact, all 15 placings exact, 43 normalised cells differ by
+under half a point because GliderScore rounds group scores to whole points
+(`NZ.5.3(j)(ii)` states no rounding); one ledger entry. Draw warnings: 0.
+Top placings, GliderScore / Class C: #75 4000 / 4000.00, #77 3996 / 3995.70,
+#82 3994 / 3994.28, #86 3987 / 3987.12, #105 3986 / 3985.65.
+The oracle is reconstructed from stored cells, not a real GliderScore report. The
+comp has no drop, penalty, re-flight, airborne flight or tie, and compares against the
+October 2024 text although it was flown in 2019/20.
+
+**Settled at start:** the owner approved downloading `access_parser` 0.0.6,
+`construct` and `tabulate` into a session-only folder; the module hashes matched the
+README pins. Nothing in the 2020 data contradicts Decisions 1, 2 or 5; Decision 5
+(timing ends at first touch) cannot be tested from stored data.
+
+**Shared table:** `SeedF3J.LandingRows` is shared with Class C, since `NZ.4.12` is the
+same table row for row; a future F3J landing-table change reaches Class C too.
+
+**Known limits:** `minNewGroup` must be set before the draw is accepted (the engine
+freezes parameters then); the harness binds it to 1 in the parallel run, so it is
+not exercised there. The round-score floor at zero is unreachable inside a 720 s
+working time and untested.
+
+**Full gate:** build, tests on PostgreSQL (2853 of 2853, storage included),
+acceptance on SQLite (552 of 552), format, complexity and duplication ratchets,
+test lock and citations passed. Inspections failed on two style findings, fixed
+with the owner's approval to unlock two locked test files (braces; a stale
+comment and test name) and rerun. The 17 added tests and the two edits were then
+run on their own, not with the full suite.

@@ -260,7 +260,7 @@ public class TapeLandingScaleProofTests
     // ============================================================ WI-2 catalogue
 
     [Fact]
-    public void Tape_catalogue_is_counted_separately_with_no_class_count_delta()
+    public void Tape_catalogue_is_counted_separately_from_the_class_catalogue()
     {
         TapeCorpus.ExpectedCount.Should().Be(5);
         TapeCorpus.All.Should().HaveCount(TapeCorpus.ExpectedCount);
@@ -269,9 +269,8 @@ public class TapeLandingScaleProofTests
         foreach (var tape in TapeCorpus.All)
             TapeIntegrity.Check(tape.FileName, tape.Tape).Should().BeEmpty($"{tape.FileName} must emit clean");
 
-        // The story's hard boundary: no class definition changes, no new class
-        // seed, no 31-f5j-tape-points variant from this story or its consumer.
-        // The count twins Corpus.ExpectedCount.
+        // The tape catalogue never adds to the class count, which twins
+        // Corpus.ExpectedCount; no 31-f5j-tape-points class variant exists.
         Corpus.All.Should().HaveCount(22);
         Corpus.All.Select(c => c.FileName).Should().NotContain("31-f5j-tape-points");
     }

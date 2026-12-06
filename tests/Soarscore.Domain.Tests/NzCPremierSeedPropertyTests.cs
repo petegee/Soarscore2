@@ -659,10 +659,14 @@ public class NzCPremierSeedPropertyTests
                     var after = penalised.Scores[pilot.ToString()].Score;
 
                     if (count == 0)
+                    {
                         after.Should().Be(before, $"pilot {i} has no record");
+                    }
                     else
+                    {
                         after.Should().BeApproximately(
                             Math.Max(0m, before - 100m * count), SumTolerance, $"pilot {i} with {count} records");
+                    }
                 }
             },
             iter: 60);

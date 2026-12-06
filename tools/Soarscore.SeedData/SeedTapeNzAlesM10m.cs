@@ -32,8 +32,8 @@
 // Refuses — a tape band straddling two awards is refused, never approximated
 // (decision 2); the refusal must name the reading, its band and the straddled
 // awards (WI-1):
-//   - 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2): the 0.2 m award steps straddle
-//     the 1 m marks — e.g. reading 1 means (0, 1], which F3J splits five ways.
+//   - 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2), 79-nz-c-premier-duration (NZ.4.12): the 0.2 m award
+//     steps straddle the 1 m marks — e.g. reading 1 means (0, 1], which those tables split five ways.
 //   - 20-f3b (F3B.2.3 d): award bands 11-15 m lie past the tape's last mark.
 //   - 83-nz-n-ales123 (NZ.7.5(f)), 85-nz-p-radian (NZ.7.7(e)(v)): the 25-point
 //     band boundary at 15 m lies past the tape's last mark.
