@@ -32,7 +32,7 @@
 //   - 83-nz-n-ales123 (NZ.7.5(f)), 85-nz-p-radian (NZ.7.7(e)(v)) — {7, 15}
 // Refuses, loudly (a reading of 95 here means (1, 2], which F3J splits five
 // ways — that side of the tape cannot score this class):
-// 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2) — straddledBand.
+// 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2), 79-nz-c-premier-duration (NZ.4.12) — straddledBand.
 // Refuses (unit mismatch — a metre scale cannot score a unitless metric):
 // 40-f5k, 85d-nz-f5k-ndc (lookup over intrinsic flight.sequence).
 // No pairing to compose (no LookupTerm at all):

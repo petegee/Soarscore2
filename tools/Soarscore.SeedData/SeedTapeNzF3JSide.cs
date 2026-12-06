@@ -16,7 +16,7 @@
 //
 // Composes with every distance-keyed landing lookup in the class corpus — the
 // tape's boundaries {0.2, 0.4 ... 2.0, 3, 4 ... 15} refine each table's:
-//   - identity: 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2) — {0.2 ... 15}
+//   - identity: 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2), 79-nz-c-premier-duration (NZ.4.12) — {0.2 ... 15}
 //   - 20-f3b (F3B.2.3 d) — {1 ... 15}
 //   - 30-f5j, 85c-nz-f5j-ndc (5.5.11.12 h); 86-nz-x5j (NZ.4.13);
 //     80-nz-m-ales200, 81-nz-m-ndc (NZ.7.4(c)(ii), table at NZ.4.13);

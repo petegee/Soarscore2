@@ -50,9 +50,10 @@ public sealed class PrescribingADrawSteps
             "F3K" => "10-f3k",
             "F5J" => "30-f5j",
             "NZ E-RES" => "88-nz-r-eres2m",
+            "NZ Premier Duration" => "79-nz-c-premier-duration",
             _ => throw new ArgumentException($"No corpus file mapped for {faiDesignation}.", nameof(faiDesignation)),
         };
-        var definition = Corpus.All.Single(c => c.FileName == fileName).Definition;
+        var definition = Corpus.All.Should().ContainSingle(c => c.FileName == fileName).Which.Definition;
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
     }
@@ -158,7 +159,8 @@ public sealed class PrescribingADrawSteps
     }
 
     [Then("^the F3B prescription is refused because a group has a single pilot$")]
-    public async Task ThenTheF3BPrescriptionIsRefusedBecauseAGroupHasASinglePilot()
+    [Then("^the prescription is refused because a group has a single pilot$")]
+    public async Task ThenThePrescriptionIsRefusedBecauseAGroupHasASinglePilot()
     {
         this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("prescribeDraw.groupTooSmall");

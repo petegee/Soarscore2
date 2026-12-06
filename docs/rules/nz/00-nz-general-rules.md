@@ -35,6 +35,7 @@ The NZ classes with a page here, each modelled in `tools/Soarscore.SeedData/`:
 
 | Class | Name | Doc | Definition |
 |---|---|---|---|
+| C | Premier Thermal Duration | [class-c-premier-duration.md](class-c-premier-duration.md) | `SeedNzCPremier.cs` |
 | H | Thermal 2 Metre | [class-h-thermal-2m.md](class-h-thermal-2m.md) | `SeedNzHThermal2m.cs` |
 | M | ALES 200 | [class-m-ales200.md](class-m-ales200.md) | `SeedNzMAles200.cs`, `SeedNzMNdc.cs` |
 | N | ALES 123 Open | [class-n-ales123.md](class-n-ales123.md) | `SeedNzNAles123.cs` |
@@ -43,8 +44,8 @@ The NZ classes with a page here, each modelled in `tools/Soarscore.SeedData/`:
 | R | E-RES 2M (Provisional) | [class-r-eres-2m.md](class-r-eres-2m.md) | `SeedNzREres2m.cs`, `SeedNzRNdc.cs` |
 
 M, N and P form the ALES (Altitude Limited Electric Soaring) family; their
-common ground is in [nz-ales-general-rules.md](nz-ales-general-rules.md). H and
-R inherit this page only.
+common ground is in [nz-ales-general-rules.md](nz-ales-general-rules.md). C, H
+and R inherit this page only.
 
 ---
 
@@ -71,7 +72,8 @@ upwind of the spot; score and retrieve with haste). Then two precision-landing
 tables, and which one applies is decided by the class, not by this section:
 
 - **`NZ.4.12` — gliding events.** 15 m circle, 100 → 30 points over 23 rows,
-  measured nose-to-centre. This is the same table as FAI F3J/F5L.
+  measured nose-to-centre. This is the same table as FAI F3J/F5L. Class C uses
+  it by ruling, giving no table of its own.
 - **`NZ.4.13` — electric events.** 10 m circle, 50 → 5 points in ten rows,
   **"rounded to the next full metre"** (so a capture rounding of `Ceiling 1`).
   This is the same table as FAI F5J. Classes M and R adopt it
@@ -140,12 +142,15 @@ reach the scorer. They are not metrics, not parameters and not penalties.
 Recorded because the gaps recur across the modelled classes, and each is a
 `no default` parameter or an open finding rather than an oversight on our side:
 
-- **No tie-break, anywhere.** None of §5.5, §7.4, §7.5, §7.7 or §7.9 states one.
-- **No group-size minimum** for M. R asks for four "where possible"
+- **No tie-break, anywhere.** None of §5.3, §5.5, §7.4, §7.5, §7.7 or §7.9 states
+  one.
+- **No group-size minimum** for C or M. R asks for four "where possible"
   (`NZ.7.9(f)(iii)`).
 - **No round count** for M outside its NDC format.
-- **No normalised-score rounding precision** for M or R.
-- **No flight-time or landing-distance capture precision** for H, N and P.
+- **No normalised-score rounding precision** for C, M or R.
+- **No flight-time or landing-distance capture precision** for H, N and P, and no
+  landing-distance precision for C.
+- **No landing table** for C.
 
 ---
 

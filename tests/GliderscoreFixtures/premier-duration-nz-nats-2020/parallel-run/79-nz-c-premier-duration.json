@@ -1,0 +1,420 @@
+{
+  "pair": {
+    "fixture": "premier-duration-nz-nats-2020",
+    "seed": "79-nz-c-premier-duration"
+  },
+  "seedClass": {
+    "name": "NZ Premier Thermal Duration (Class C)",
+    "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0"
+  },
+  "provenance": {
+    "parameterBindings": [
+      {
+        "parameter": "minNewGroup",
+        "value": 1,
+        "derivation": "a test-support choice, not data: NZ.5.3(h) states no minimum for a re-flight group and the comp has no re-flight (every row has ReFlightNo 0 and OriginalRoundNo equal to RoundNo), so the value is never exercised. 1 is the least-constraining value."
+      }
+    ],
+    "metricMappings": [
+      {
+        "metric": "airborneAtWorkingTimeEnd",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "NZ.5.3(e)(iii) stops the time and withholds the landing points for a model still in the air when the working time ends, an exception a timer records. No GS column records it, so the benign value is the negative recording. Corroborated by the data: no flown time exceeds 610 s, well inside the 720 s working time."
+      },
+      {
+        "metric": "touchedByPerson",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "NZ.4.10(d) withholds the landing points on contact with a person before rest, an exception a timer or helper records. No GS column records it."
+      },
+      {
+        "metric": "lostPart",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "NZ.5.3(k)(ii) annuls the flight in progress when a part is lost, an exception an official records. No GS column records it."
+      },
+      {
+        "metric": "launchDeviceThrown",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "NZ.5.3(k)(v) cancels the flight when the tow launching device is thrown, an exception an official records. No GS column records it."
+      },
+      {
+        "metric": "annulledForInfraction",
+        "resolved": false,
+        "mechanism": "seed-declared whenNotRecorded (Flag false), resolved by the engine (FlightMetricResolution tier 1) — the harness emits NO assumed values; the capture map records only what the fixture data carries.",
+        "justification": "NZ.5.3(k)(i) annuls a flight in progress for an infraction, an exception an official records. No GS column records it."
+      }
+    ],
+    "notes": [
+      "The seed follows NZMAA Section 5: Soaring, October 2024 Rev 3.0. The comp was flown at the 2019/20 Nationals (CompDate 2019-12-31, Carterton); the Class C text in force then has not been checked, so every comparison here is with the October 2024 edition.",
+      "Measured over R1-R4 (60 raw and 60 normalised cells compared; every one a flown row): every raw cell and every placing of the 15 pilots agrees; 43 normalised cells differ by under half a point, all from GliderScore's whole-point rounding. No draw refusal and no draw warning.",
+      "NZ.5.3(a) and (e), flight points to 600 s with one deducted per second over (NZ.5.3(e)(i)'s 360 point maximum read as an error): 14 flights run from 10:01 to 10:10 and every one scores the same raw on both sides.",
+      "Landing is tape readings on GliderScore scheme 3 'F3J Enter Points', where the reading is the points. The 56 landed readings are submitted verbatim on the declared tape-nz-f3j-side, whose cut-offs are the gliding table of NZ.4.12, and each awards the reading itself; the 14 flights past 600 s keep their landing points on both sides.",
+      "NZ.4.10(b) ends timing at first touch of the ground where NZ.5.3(e)(i) words it as coming to rest: GliderScore holds only the entered time, so the data cannot witness either.",
+      "NZ.5.3(j)(iii) adds the scores of all rounds and no drop applies on either side (Drop1AtRound 99). Four rounds meet the three of NZ.5.3(i)(i). Rounds 5 and 6 are drawn and unflown. The comp holds no penalty, re-flight or late-landing deduction row, and no two pilots tie."
+    ],
+    "declaredInstruments": [
+      {
+        "instrument": "nz-f3j-side",
+        "metric": "landingDistance",
+        "tapeSlug": "tape-nz-f3j-side",
+        "clause": "NZ.4.12"
+      }
+    ],
+    "excludedOracleCells": [
+      {
+        "round": 5,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R5-G1 unflown placeholder rows - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json."
+      },
+      {
+        "round": 5,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R5-G2 unflown placeholder rows - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json."
+      },
+      {
+        "round": 5,
+        "group": 3,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R5-G3 unflown placeholder rows - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json."
+      },
+      {
+        "round": 6,
+        "group": 1,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R6-G1 unflown placeholder rows - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json."
+      },
+      {
+        "round": 6,
+        "group": 2,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R6-G2 unflown placeholder rows - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json."
+      },
+      {
+        "round": 6,
+        "group": 3,
+        "pilotNo": "*",
+        "reason": "Snapshot exclusion (expected-result.json excludedRounds): R6-G3 unflown placeholder rows - prescribed but never entered, never completed, never compared. Source rows intact in scores-raw.json."
+      }
+    ]
+  },
+  "triagedDifferences": [
+    {
+      "triageKind": 1,
+      "grain": "normalised",
+      "round": null,
+      "group": null,
+      "pilotNo": "*",
+      "difference": "Group-score precision: GliderScore rounds each normalised score half up to the whole point (GroupScoreDecimals 0, RoundOrTruncate 0); the seed keeps 1000 x own / best unrounded. 43 of the 60 compared cells differ, each by under half a point; the other 17 divide to a whole number. No placing moves.",
+      "citation": "Rulebook: NZ.5.3(j)(ii) gives Partial Score = (P1/Pw) x 1000 and states no rounding, so the seed rounds nothing. Local practice: the club ran the comp in GliderScore with whole-point group scores. Compared with NZMAA Section 5: Soaring, October 2024 Rev 3.0; the comp was flown at the 2019/20 Nationals.",
+      "disposition": "permanent",
+      "cells": [
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 77,
+          "gs": 996.0,
+          "seed": 995.6958393113342898134863702
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 977.0,
+          "seed": 977.0444763271162123385939742
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 974.0,
+          "seed": 974.1750358680057388809182209
+        },
+        {
+          "round": 1,
+          "group": 1,
+          "pilotNo": 97,
+          "gs": 811.0,
+          "seed": 810.6169296987087517934002869
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 95,
+          "gs": 999.0,
+          "seed": 998.5611510791366906474820144
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 99,
+          "gs": 655.0,
+          "seed": 654.67625899280575539568345324
+        },
+        {
+          "round": 1,
+          "group": 2,
+          "pilotNo": 101,
+          "gs": 580.0,
+          "seed": 579.85611510791366906474820144
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 83,
+          "gs": 997.0,
+          "seed": 997.1139971139971139971139971
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 100,
+          "gs": 618.0,
+          "seed": 617.6046176046176046176046176
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 131,
+          "gs": 805.0,
+          "seed": 805.1948051948051948051948052
+        },
+        {
+          "round": 1,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 672.0,
+          "seed": 672.43867243867243867243867244
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 980.0,
+          "seed": 979.8561151079136690647482014
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 83,
+          "gs": 983.0,
+          "seed": 982.7338129496402877697841727
+        },
+        {
+          "round": 2,
+          "group": 1,
+          "pilotNo": 95,
+          "gs": 993.0,
+          "seed": 992.8057553956834532374100719
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 88,
+          "gs": 968.0,
+          "seed": 968.4361549497847919655667145
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 97,
+          "gs": 281.0,
+          "seed": 281.20516499282639885222381636
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 650.0,
+          "seed": 649.92826398852223816355810617
+        },
+        {
+          "round": 2,
+          "group": 2,
+          "pilotNo": 101,
+          "gs": 973.0,
+          "seed": 972.7403156384505021520803443
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 86,
+          "gs": 990.0,
+          "seed": 989.9856938483547925608011445
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 99,
+          "gs": 973.0,
+          "seed": 972.8183118741058655221745351
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 105,
+          "gs": 996.0,
+          "seed": 995.7081545064377682403433476
+        },
+        {
+          "round": 2,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 439.0,
+          "seed": 439.19885550786838340486409156
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 80,
+          "gs": 999.0,
+          "seed": 998.5632183908045977011494253
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 97,
+          "gs": 974.0,
+          "seed": 974.1379310344827586206896552
+        },
+        {
+          "round": 3,
+          "group": 1,
+          "pilotNo": 99,
+          "gs": 997.0,
+          "seed": 997.1264367816091954022988506
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 101,
+          "gs": 319.0,
+          "seed": 319.48424068767908309455587393
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 105,
+          "gs": 996.0,
+          "seed": 995.702005730659025787965616
+        },
+        {
+          "round": 3,
+          "group": 2,
+          "pilotNo": 131,
+          "gs": 490.0,
+          "seed": 489.97134670487106017191977077
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 86,
+          "gs": 997.0,
+          "seed": 997.1346704871060171919770774
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 88,
+          "gs": 904.0,
+          "seed": 904.0114613180515759312320917
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 95,
+          "gs": 754.0,
+          "seed": 753.5816618911174785100286533
+        },
+        {
+          "round": 3,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 590.0,
+          "seed": 590.25787965616045845272206304
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 83,
+          "gs": 983.0,
+          "seed": 982.7338129496402877697841727
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 88,
+          "gs": 988.0,
+          "seed": 988.4892086330935251798561151
+        },
+        {
+          "round": 4,
+          "group": 1,
+          "pilotNo": 105,
+          "gs": 994.0,
+          "seed": 994.2446043165467625899280576
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 82,
+          "gs": 994.0,
+          "seed": 994.2775393419170243204577969
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 95,
+          "gs": 996.0,
+          "seed": 995.7081545064377682403433476
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 97,
+          "gs": 934.0,
+          "seed": 934.1917024320457796852646638
+        },
+        {
+          "round": 4,
+          "group": 2,
+          "pilotNo": 100,
+          "gs": 461.0,
+          "seed": 460.65808297567954220314735336
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 99,
+          "gs": 971.0,
+          "seed": 971.2643678160919540229885057
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 101,
+          "gs": 944.0,
+          "seed": 943.9655172413793103448275862
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 131,
+          "gs": 639.0,
+          "seed": 639.36781609195402298850574713
+        },
+        {
+          "round": 4,
+          "group": 3,
+          "pilotNo": 137,
+          "gs": 721.0,
+          "seed": 721.26436781609195402298850575
+        }
+      ]
+    }
+  ]
+}

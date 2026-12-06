@@ -19,10 +19,16 @@ the subagent/task tool with agent `X` in opencode. Brief each one as the
 Run, and keep the output:
 
 1. `dotnet build Soarscore.sln`
-2. `SOARSCORE_TEST_STORE=postgres dotnet test --solution Soarscore.sln`
+2. `SOARSCORE_TEST_STORE=postgres dotnet test --solution Soarscore.sln --filter "Category!=gliderscore|Tier=smoke"`
    (PostgreSQL storage tests included; this is the BDD run on PostgreSQL)
 3. BDD on SQLite, the other store:
-   `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj`
+   `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --filter "Category!=gliderscore|Tier=smoke"`
+
+   The filter keeps the GliderScore replay corpus to its smoke tier (one
+   fixture per competition class, `Tier=smoke`). CI replays the whole corpus
+   (`Category=gliderscore`) on both stores. Run it here too, on SQLite only
+   (`--filter "Category=gliderscore"`), when the story is **corpus-affecting**
+   — the story says so; see `product-owner`.
 4. `dotnet format Soarscore.sln --verify-no-changes`
 5. `build/check-inspections.sh`
 6. `build/check-complexity.sh` and `build/check-duplication.sh` — the per-file

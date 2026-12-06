@@ -1,0 +1,385 @@
+{
+  "name": "NZ Premier Thermal Duration (Class C)",
+  "faiDesignation": "",
+  "version": "NZMAA Section 5 Soaring, October 2024 Rev 3.0",
+  "parameters": [
+    {
+      "name": "minNewGroup",
+      "kind": "Number",
+      "label": "Re-flight group minimum",
+      "description": "Minimum pilots for a re-flight group (NZ.5.3(h) states no minimum; CD decides).",
+      "allowedValues": [],
+      "boundAt": "CompetitionSetup"
+    }
+  ],
+  "reflight": {
+    "entitledScores": "Replacement",
+    "othersScore": "BetterOf",
+    "minNewGroupSize": {
+      "param": "minNewGroup"
+    }
+  },
+  "penalties": [
+    {
+      "infractionType": "modelControlledByAnother",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "ZeroRound"
+        }
+      ]
+    },
+    {
+      "infractionType": "winchPulleyCameLoose",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "ZeroRound"
+        }
+      ]
+    },
+    {
+      "infractionType": "winchPartEjected",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "ZeroRound"
+        }
+      ]
+    },
+    {
+      "infractionType": "safetyAreaContact",
+      "exclusionGroups": [],
+      "accrual": "PerOccurrence",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 100
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound"
+      ]
+    },
+    {
+      "infractionType": "winchLineNotRetrieved",
+      "exclusionGroups": [],
+      "accrual": "PerOccurrence",
+      "effects": [
+        {
+          "effect": "DeductPoints",
+          "points": 100
+        }
+      ],
+      "permittedScopes": [
+        "TaskRound"
+      ]
+    },
+    {
+      "infractionType": "flagrantViolation",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "Disqualify"
+        }
+      ]
+    }
+  ],
+  "floorTotalAtZero": true,
+  "phases": [
+    {
+      "ordinal": 1,
+      "type": "Preliminary",
+      "rounds": {
+        "kind": "FixedSequence",
+        "tasksPerRound": 1,
+        "requireDistinctTaskPerRound": false
+      },
+      "validity": {
+        "minRounds": 3
+      },
+      "drops": [],
+      "tieBreaks": [
+        {
+          "$kind": "equalPlaces"
+        }
+      ],
+      "tasks": [
+        {
+          "code": "D",
+          "name": "Duration",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "landingDistance",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Ceiling",
+                "precision": 0.1
+              }
+            },
+            {
+              "name": "airborneAtWorkingTimeEnd",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "touchedByPerson",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "lostPart",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "launchDeviceThrown",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            },
+            {
+              "name": "annulledForInfraction",
+              "kind": "Flag",
+              "declaredBeforeLaunch": false,
+              "whenNotRecorded": {
+                "kind": "Flag",
+                "flag": false
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "last"
+          },
+          "timing": {
+            "kind": "Fixed",
+            "workingTime": 720,
+            "preparationTime": 300
+          },
+          "group": {
+            "minPerGroup": 2,
+            "minEnforcement": "Shall"
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000
+          },
+          "flightValidWhen": {
+            "$kind": "allOf",
+            "children": [
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "lostPart",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "launchDeviceThrown",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              },
+              {
+                "$kind": "comparison",
+                "leftMetricRef": "annulledForInfraction",
+                "op": "EqualTo",
+                "rightValue": {
+                  "kind": "Flag",
+                  "flag": false
+                }
+              }
+            ]
+          },
+          "floorAtZero": true,
+          "score": [
+            {
+              "$kind": "piecewise",
+              "metricRef": "flightTime",
+              "bands": [
+                {
+                  "from": 0,
+                  "to": 600,
+                  "ratePerUnit": 1
+                },
+                {
+                  "from": 600,
+                  "ratePerUnit": -1
+                }
+              ]
+            },
+            {
+              "$kind": "conditional",
+              "when": {
+                "$kind": "allOf",
+                "children": [
+                  {
+                    "$kind": "comparison",
+                    "leftMetricRef": "airborneAtWorkingTimeEnd",
+                    "op": "EqualTo",
+                    "rightValue": {
+                      "kind": "Flag",
+                      "flag": false
+                    }
+                  },
+                  {
+                    "$kind": "comparison",
+                    "leftMetricRef": "touchedByPerson",
+                    "op": "EqualTo",
+                    "rightValue": {
+                      "kind": "Flag",
+                      "flag": false
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "$kind": "lookup",
+                "metricRef": "landingDistance",
+                "rows": [
+                  {
+                    "upTo": 0,
+                    "points": 0
+                  },
+                  {
+                    "upTo": 0.2,
+                    "points": 100
+                  },
+                  {
+                    "upTo": 0.4,
+                    "points": 99
+                  },
+                  {
+                    "upTo": 0.6,
+                    "points": 98
+                  },
+                  {
+                    "upTo": 0.8,
+                    "points": 97
+                  },
+                  {
+                    "upTo": 1.0,
+                    "points": 96
+                  },
+                  {
+                    "upTo": 1.2,
+                    "points": 95
+                  },
+                  {
+                    "upTo": 1.4,
+                    "points": 94
+                  },
+                  {
+                    "upTo": 1.6,
+                    "points": 93
+                  },
+                  {
+                    "upTo": 1.8,
+                    "points": 92
+                  },
+                  {
+                    "upTo": 2.0,
+                    "points": 91
+                  },
+                  {
+                    "upTo": 3.0,
+                    "points": 90
+                  },
+                  {
+                    "upTo": 4.0,
+                    "points": 85
+                  },
+                  {
+                    "upTo": 5,
+                    "points": 80
+                  },
+                  {
+                    "upTo": 6,
+                    "points": 75
+                  },
+                  {
+                    "upTo": 7,
+                    "points": 70
+                  },
+                  {
+                    "upTo": 8,
+                    "points": 65
+                  },
+                  {
+                    "upTo": 9,
+                    "points": 60
+                  },
+                  {
+                    "upTo": 10,
+                    "points": 55
+                  },
+                  {
+                    "upTo": 11,
+                    "points": 50
+                  },
+                  {
+                    "upTo": 12,
+                    "points": 45
+                  },
+                  {
+                    "upTo": 13,
+                    "points": 40
+                  },
+                  {
+                    "upTo": 14,
+                    "points": 35
+                  },
+                  {
+                    "upTo": 15,
+                    "points": 30
+                  },
+                  {
+                    "points": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "scoreNormalised": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "name": "Gliderscore DurGeneral (premier-duration-nz-nats-2020)",
+  "faiDesignation": "",
+  "version": "GliderScore NZ master export (comp 47), authored on the f3j-nz-nats-2022 shape: time to a 600 s target plus the scheme-3 'F3J Enter Points' landing lookup keyed by the entered points, normalised to 1000 by group maximum rounded half up to the whole point",
+  "parameters": [
+    {
+      "name": "targetTime",
+      "kind": "Number",
+      "unit": "s",
+      "defaultValue": {
+        "kind": "Number",
+        "number": 600
+      },
+      "allowedValues": [],
+      "boundAt": "PerRound"
+    }
+  ],
+  "reflight": {
+    "entitledScores": "UndefinedRequiresRuling",
+    "othersScore": "UndefinedRequiresRuling",
+    "minNewGroupSize": 2
+  },
+  "penalties": [],
+  "phases": [
+    {
+      "ordinal": 1,
+      "type": "Preliminary",
+      "rounds": {
+        "kind": "FixedSequence",
+        "tasksPerRound": 1,
+        "requireDistinctTaskPerRound": false
+      },
+      "validity": {
+        "minRounds": 1
+      },
+      "drops": [],
+      "tasks": [
+        {
+          "code": "D",
+          "name": "Duration, scheme-3 entered landing points",
+          "metrics": [
+            {
+              "name": "flightTime",
+              "kind": "Number",
+              "unit": "s",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              },
+              "duration": true
+            },
+            {
+              "name": "landingDistance",
+              "kind": "Number",
+              "unit": "m",
+              "declaredBeforeLaunch": false,
+              "precision": {
+                "mode": "Truncate",
+                "precision": 1
+              }
+            }
+          ],
+          "flights": {
+            "$kind": "single"
+          },
+          "timing": {
+            "kind": "UntilAllFlightsComplete",
+            "maxLaunches": 1
+          },
+          "group": {
+            "minPerGroup": 2
+          },
+          "normalise": {
+            "direction": "HigherIsBetter",
+            "winnerScore": 1000,
+            "round": {
+              "mode": "HalfUp",
+              "precision": 1
+            }
+          },
+          "score": [
+            {
+              "$kind": "piecewise",
+              "metricRef": "flightTime",
+              "bands": [
+                {
+                  "from": 0,
+                  "to": {
+                    "param": "targetTime"
+                  },
+                  "ratePerUnit": 1
+                },
+                {
+                  "from": {
+                    "param": "targetTime"
+                  },
+                  "ratePerUnit": -1
+                }
+              ]
+            },
+            {
+              "$kind": "lookup",
+              "metricRef": "landingDistance",
+              "rows": [
+                {
+                  "upTo": 0,
+                  "points": 0
+                },
+                {
+                  "upTo": 30,
+                  "points": 30
+                },
+                {
+                  "upTo": 35,
+                  "points": 35
+                },
+                {
+                  "upTo": 40,
+                  "points": 40
+                },
+                {
+                  "upTo": 45,
+                  "points": 45
+                },
+                {
+                  "upTo": 50,
+                  "points": 50
+                },
+                {
+                  "upTo": 55,
+                  "points": 55
+                },
+                {
+                  "upTo": 60,
+                  "points": 60
+                },
+                {
+                  "upTo": 65,
+                  "points": 65
+                },
+                {
+                  "upTo": 70,
+                  "points": 70
+                },
+                {
+                  "upTo": 75,
+                  "points": 75
+                },
+                {
+                  "upTo": 80,
+                  "points": 80
+                },
+                {
+                  "upTo": 85,
+                  "points": 85
+                },
+                {
+                  "upTo": 90,
+                  "points": 90
+                },
+                {
+                  "upTo": 91,
+                  "points": 91
+                },
+                {
+                  "upTo": 92,
+                  "points": 92
+                },
+                {
+                  "upTo": 93,
+                  "points": 93
+                },
+                {
+                  "upTo": 94,
+                  "points": 94
+                },
+                {
+                  "upTo": 95,
+                  "points": 95
+                },
+                {
+                  "upTo": 96,
+                  "points": 96
+                },
+                {
+                  "upTo": 97,
+                  "points": 97
+                },
+                {
+                  "upTo": 98,
+                  "points": 98
+                },
+                {
+                  "upTo": 99,
+                  "points": 99
+                },
+                {
+                  "upTo": 100,
+                  "points": 100
+                },
+                {
+                  "points": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tieBreaks": [
+        {
+          "$kind": "equalPlaces"
+        }
+      ]
+    }
+  ]
+}

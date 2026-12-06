@@ -44,6 +44,10 @@ production code.
    - **tests-only** — the story adds or hardens tests and changes no `src/`
      behaviour (coverage gaps, test hardening). No audit; QA writes the tests
      directly against the existing code.
+   Also mark the story **corpus-affecting** (one line in the Test plan) when it
+   changes scoring, a class definition or seed data, the draw, or
+   `tests/GliderscoreFixtures`; the full GliderScore corpus then runs locally,
+   otherwise only its smoke tier does and CI runs the rest.
    A tests-only story that finds a real bug stops: the fix is a new **full**
    story (house rule 6), not a quiet change to `src/`.
 5. **Write the Test plan as part of refinement**, with the QA lens:

@@ -120,3 +120,13 @@ Feature: Prescribing a draw
       | group | flying order |
       | 1     | 1, 2, 3      |
       | 2     | 4, 5, 6, 7   |
+
+  Scenario: A Premier Duration group of one pilot is refused
+    Given a published NZ Premier Duration rulebook for prescribed drawing
+    And a prescribed-draw competition with 5 registered competitors
+    When the contest director tries to prescribe the preliminary phase setting these groups
+      | group | flying order |
+      | 1     | 1, 2, 3, 4   |
+      | 2     | 5            |
+    Then the prescription is refused because a group has a single pilot
+    And the competition reads as having nothing drawn

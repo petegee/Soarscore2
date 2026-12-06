@@ -132,6 +132,7 @@ is not required to write a row.
 | f3j-nz-nats-2024 | 50-f3j.json | near-twin | done | Measured over R1-R7: raw and normalised match GS exactly on all 77 oracle cells in the window and every placing agrees, so the ledger is empty and no draw, binding or capture refusal occurs; the draw records 30 warnings from the seed's SHOULD group minimum of 6 (3 groups a round over 10 drawn rounds). Both sides truncate the group normalisation to 0.1 (`rule f3j.md F3J.10.11`). All 69 landed readings replay verbatim on the declared tape-nz-f3j-side, each awarding the reading itself as scheme 3 does (`rule NZ.4.12`, `rule f3j.md F3J.10.5`). The seed records time to one decimal (`rule f3j.md F3J.10.2`) and rounds half up, so GS and the seed give the same raw from a hundredth-second time. No drop is due on either side after 7 rounds (`rule f3j.md F3J.3.1`). `ledger tests/GliderscoreFixtures/f3j-nz-nats-2024/parallel-run/50-f3j.json` |
 | f3j-nz-nats-2026 | 50-f3j.json | near-twin | done | Measured over R1-R10: normalised matches GS exactly on all 70 oracle cells in the window and every placing agrees; raw differs only on 3 cells where GS persisted a binary64 double-sum artefact (R3 P100 476.79999999999995, R4 P100 410.20000000000005, R9 P100 488.20000000000005; deferred decision R1, one ledger entry), and no draw, binding or capture refusal occurs; the draw records 20 warnings from the seed's SHOULD group minimum of 6 (2 groups a round over 10 drawn rounds). Both sides truncate the group normalisation to 0.1 (`rule f3j.md F3J.10.11`). All 66 landed readings replay verbatim on the declared tape-nz-f3j-side, each awarding the reading itself as scheme 3 does (`rule NZ.4.12`, `rule f3j.md F3J.10.5`). The drop fires on both sides (`rule f3j.md F3J.3.1`): pilot 77 is second on 8847.7 ahead of pilot 80 on 8800.0, where without it pilot 80 would be ahead. `ledger tests/GliderscoreFixtures/f3j-nz-nats-2026/parallel-run/50-f3j.json` |
 | f3b-nz-ni-round-2 | 20-f3b.json | witness | done | Measured over four rounds: raw is exact on every real cell and the final placings are exact; the normalised grain splits only on GS's 2 dp rounding (66 cells, each under 0.005; F3B.2.6 states no precision); pilot 77's lone-pilot Distance group beside pilot 102's dummy scores 1000 on both sides, the group is drawn with a warning and never refused (F3B.1.8 b requires at least three competitors per Distance group; the seed sets that minimum at SHOULD level, 20-f3b.json minEnforcement Should, so an undersized group warns and is never refused); pilot 152's make-up (raw 387, 554.44) and the five Duration flights 1-4 s over 600 s match GS; the 3 retired-pilot slots are our-only cells in both grains and the dummy's oracle cell (round 3 Distance group 6, pilot 102, raw 7.0, normalised 437.5) is compared on both grains and matches; no drop fires (four rounds); 30 PhaseDrawn warnings. `config tools/Soarscore.SeedData/json/20-f3b.json phases[0].tasks[1].group` `rule f3b.md F3B.1.8` `ledger tests/GliderscoreFixtures/f3b-nz-ni-round-2/parallel-run/20-f3b.json` |
+| premier-duration-nz-nats-2020 | 79-nz-c-premier-duration.json | witness | done | Measured over R1-R4 (60 raw and 60 normalised cells, 15 ranked pilots), no draw, binding or capture refusal: every raw cell and every placing agrees, and 43 normalised cells differ by under half a point, GliderScore rounding each group score to the whole point where the seed leaves 1000 x own / best unrounded (`rule NZ.5.3(j)(ii)`). The 14 flights past 600 s (10:01 to 10:10) lose a point a second and keep their landing points on both sides (`rule NZ.5.3(e)(ii)`), and all 56 landed readings replay verbatim on the declared tape-nz-f3j-side, each awarding the reading itself (`rule NZ.4.12`). The comp has no drop, penalty or re-flight (`rule NZ.5.3(j)(iii)`). Compared with the October 2024 Rev 3.0 text; the comp was flown at the 2019/20 Nationals. `ledger tests/GliderscoreFixtures/premier-duration-nz-nats-2020/parallel-run/79-nz-c-premier-duration.json` |
 <!-- corpus-generated:end:pairs -->
 
 ## Seed coverage
@@ -166,6 +167,8 @@ free-form notes come from the registry `seeds` section.
 - `70-f3f.json` — uncovered — F3F family absent corpus-wide: no indexed comp is
   pure slope racing (index.md "Still open" records the sibling F5B absence;
   f3b-international's Speed/Distance rows are F3B and skip-listed).
+- `79-nz-c-premier-duration.json` — premier-duration-nz-nats-2020 (witness,
+  done)
 - `80-nz-m-ales200.json` — ales-sample-comp (near-twin, done), ales-nz-nats-2020
   (witness, done)
 - `81-nz-m-ndc.json` — uncovered — NZ class M in NDC format (maxRounds 4, drops
@@ -252,6 +255,7 @@ Executable modes (from the registry; ledgers measured at regen time):
 | f3j-nz-nats-2024 | active | yes | 50-f3j | landed (0 entries, 0 cells) | raw, normalised, ranking |
 | f3j-nz-nats-2026 | active | yes | 50-f3j | landed (1 entries, 3 cells) | raw, normalised, ranking |
 | f3b-nz-ni-round-2 | active | yes | 20-f3b | landed (3 entries, 72 cells) | raw, normalised, ranking |
+| premier-duration-nz-nats-2020 | active | yes | 79-nz-c-premier-duration | landed (1 entries, 43 cells) | raw, normalised, ranking |
 
 Seed coverage (every seed file; pairs from the registry):
 
@@ -265,6 +269,7 @@ Seed coverage (every seed file; pairs from the registry):
 | 50-f3j.json | f3j-international, jerilderie-2010, f3j-nz-nats-2020, f3j-nz-nats-2022, f3j-nz-soarchamps-2024, f3j-nz-nats-2024, f3j-nz-nats-2026 | 7/7 | witnessed (7 ledgers) |
 | 60-f5l.json | — | 0/0 | uncovered (no registry pair) |
 | 70-f3f.json | — | 0/0 | uncovered (no registry pair) |
+| 79-nz-c-premier-duration.json | premier-duration-nz-nats-2020 | 1/1 | witnessed (1 ledger) |
 | 80-nz-m-ales200.json | ales-sample-comp, ales-nz-nats-2020 | 2/2 | witnessed (2 ledgers) |
 | 81-nz-m-ndc.json | — | 0/0 | uncovered (no registry pair) |
 | 83-nz-n-ales123.json | — | 0/0 | uncovered (no registry pair) |
@@ -280,5 +285,5 @@ Seed coverage (every seed file; pairs from the registry):
 | 89-nz-r-ndc.json | eres-nz-nats-2025, eres-nz-nats-2026 | 2/2 | witnessed (2 ledgers) |
 | 90-aggregate.json | — | 0/0 | uncovered (no registry pair) |
 
-Seeds: 22 files (10 witnessed, 0 paired without a full ledger set, 12 uncovered).
+Seeds: 23 files (11 witnessed, 0 paired without a full ledger set, 12 uncovered).
 <!-- corpus-generated:end:seed-coverage -->
