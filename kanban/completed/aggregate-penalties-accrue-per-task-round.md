@@ -1,6 +1,7 @@
 # Story — Count a task-round or competition penalty once per task-round, not once per competition
 
 **Started:** 2026-12-06
+**Red commit:** 007dfba9
 
 **Raised:** 2026-11-17 (code review of `kanban/completed/f3b-seed-minimum-and-penalty-gaps.md`; not fixed there, per house rule 6)
 
@@ -78,6 +79,10 @@ tasks of a multi-task round are charged separately (F3B.1.10 b).
 
 *Corrected 2026-12-06 after the plan audit, with the owner: decision 2's last
 sentence, the refusal codes, two invariants and WI-5.*
+
+*2026-12-06, finishing: with the owner's approval the locked tests were unlocked
+to clear three inspection findings, add an over-cap F3F scenario and correct two
+comments naming a removed method. No existing assertion changed.*
 
 **Track:** full — it changes penalty scoring and what may be recorded.
 

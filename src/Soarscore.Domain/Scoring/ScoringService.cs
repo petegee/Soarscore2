@@ -194,7 +194,10 @@ public static partial class ScoringService
             }
         }
 
-        return BuildResult(competition, classDef, running);
+        // Checked after the walk, so a record that also zeroes reports the zeroing refusal.
+        return FindUnanchoredDeduction(competition.Penalties, classDef) is { } unanchored
+            ? Result<CompetitionResult>.Failure(unanchored.Code, unanchored.Message)
+            : BuildResult(competition, classDef, running);
     }
 
     /// <summary>
@@ -355,143 +358,4 @@ public static partial class ScoringService
         infractions.Count > 0
         && entry.Penalties.Any(p => p.Scope is PenaltyScope.Flight or PenaltyScope.Entry
             && p.InfractionType is { } code && infractions.Contains(code));
-
-    /// <summary>
-    /// The per-competitor map of aggregate-scoped Zero* penalties that anchor to
-    /// one task-round (WI-1, D-A2) — the routing input <see cref="ScoreGroup"/>
-    /// merges at its raw stage. A record qualifies when:
-    /// <list type="bullet">
-    /// <item>its recorded scope is TaskRound or Competition (aggregate scope),</item>
-    /// <item>the class definition matching its infraction type (first match
-    /// wins, mirroring PenaltyEngine.BuildDefinitionLookup) carries at least one
-    /// ZeroFlight/ZeroRound/ZeroTask effect — keyed off <c>PenaltyEffect</c>
-    /// values generically, never on a class (NFR-1),</item>
-    /// <item>its <see cref="Penalty.TaskRound"/> coordinate equals
-    /// <paramref name="coordinate"/> component-wise — the task-round the record
-    /// names is the one that zeroes (D-A2), and</item>
-    /// <item>it names a subject (<c>CompetitorRef</c>, same filter as
-    /// GetAggregatePenalties — one competitor's penalty never hits the field).</item>
-    /// </list>
-    /// A Zero*-carrying record with a NULL coordinate cannot be anchored to any
-    /// task-round: refused loudly here (D-A3 read-side safety net for events
-    /// already in the log — the write side now rejects them at
-    /// <c>Competition.RecordPenalty</c>), never skipped.
-    /// One record is one occurrence; occurrences are grouped per competitor and
-    /// infraction type, the same shape GetEntryPenalties produces.
-    /// GetAggregatePenalties/ApplyAggregatePenalties are unchanged: the
-    /// aggregate stage ignores Zero* effects, so no effect acts twice (D-A4).
-    /// </summary>
-    public static Result<ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>> GetTaskRoundZeroPenalties(
-        ImmutableArray<Penalty> competitionPenalties,
-        ClassDefinition classDef,
-        TaskRoundCoordinate coordinate)
-    {
-        ArgumentNullException.ThrowIfNull(classDef);
-
-        // First-match-wins, same lookup discipline PenaltyEngine builds for both
-        // of its stages.
-        var defLookup = new Dictionary<string, PenaltyDefinition>();
-        foreach (var def in classDef.Penalties)
-        {
-            defLookup.TryAdd(def.InfractionType, def);
-        }
-
-        static bool CarriesZeroEffect(PenaltyDefinition def) =>
-            def.Effects.Any(e => e.Effect is PenaltyEffect.ZeroFlight
-                                            or PenaltyEffect.ZeroRound
-                                            or PenaltyEffect.ZeroTask);
-
-        // Read-side safety net (D-A3): a Zero*-carrying aggregate record with no
-        // coordinate would silently zero nothing if skipped — refuse instead.
-        foreach (var p in competitionPenalties.Where(p =>
-                     p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition))
-        {
-            if (p.InfractionType is { } infraction
-                && defLookup.TryGetValue(infraction, out var def)
-                && CarriesZeroEffect(def)
-                && p.TaskRound is null)
-            {
-                return Result<ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>>.Failure(
-                    "score.zeroEffectUnanchored",
-                    $"Penalty '{p.InfractionType}' against competitor "
-                    + $"{p.CompetitorRef!.Value} (scope {p.Scope}) carries a zeroing effect but names no "
-                    + "task-round — a zeroing rule always names the round it zeroes, so the record "
-                    + "cannot be anchored and scoring refuses rather than zero nothing.");
-            }
-        }
-
-        var map = competitionPenalties
-            .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
-                && p.InfractionType is { } infraction
-                && defLookup.TryGetValue(infraction, out var def) && CarriesZeroEffect(def)
-                && p.TaskRound == coordinate
-                && p.CompetitorRef is not null)
-            .GroupBy(p => p.CompetitorRef!.Value.ToString())
-            .ToImmutableDictionary(
-                g => g.Key,
-                g => g.GroupBy(p => DeclaredInfraction(p))
-                    .Select(t => new RecordedPenalty(t.Key, null, t.Count())) // Aggregate-scoped penalties have no FlightSequence
-                    .ToImmutableArray());
-
-        return Result<ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>>.Success(map);
-    }
-
-    /// <summary>
-    /// Extract TaskRound/Competition-scoped penalties from the Competition
-    /// aggregate, grouped by infraction type and counted — filtered to the one
-    /// <paramref name="competitorRef"/> that is their subject. Since the Penalty
-    /// payload gained a <c>CompetitorRef</c>
-    /// (kanban/completed/annul-and-penalise-the-second-entry-thread.md), an
-    /// aggregate penalty applies to its subject alone, never uniformly to the
-    /// whole field.
-    /// </summary>
-    private static ImmutableArray<RecordedPenalty> GetAggregatePenalties(
-        ImmutableArray<Penalty> competitionPenalties, string competitorRef) =>
-        [.. competitionPenalties
-            .Where(p => p.Discretionary is null
-                        && p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
-                        && p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
-            .GroupBy(p => DeclaredInfraction(p))
-            .Select(g => new RecordedPenalty(g.Key, null, g.Count()))]; // Aggregate-scoped penalties have no FlightSequence
-
-    /// <summary>
-    /// The competitors a discretionary ZeroRound or ZeroTask zeroes in one
-    /// task-round. Like a declared Zero*, it acts there only, before normalisation.
-    /// </summary>
-    public static ImmutableHashSet<string> GetDiscretionaryTaskRoundZeros(
-        ImmutableArray<Penalty> competitionPenalties,
-        TaskRoundCoordinate coordinate) =>
-        [.. competitionPenalties
-            .Where(p => p.Discretionary is { Effect: PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask }
-                        && p.TaskRound == coordinate)
-            .Select(p => p.CompetitorRef)
-            .OfType<CompetitorId>()
-            .Select(c => c.ToString())];
-
-    /// <summary>
-    /// The competitor's discretionary points deduction and disqualification at the
-    /// final aggregate: taken from the normalised total after the drop, on every
-    /// task (C.19.1; general rule §6). The class floor, where it has one, applies
-    /// afterwards. Each record counts once: nothing is grouped or excluded.
-    /// </summary>
-    private static (decimal Deduction, bool Disqualified) GetDiscretionaryAggregate(
-        ImmutableArray<Penalty> competitionPenalties, string competitorRef)
-    {
-        var effects = competitionPenalties
-            .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
-            .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
-            .Select(p => p.Discretionary)
-            .OfType<PenaltyEffectSpec>()
-            .ToList();
-
-        var deduction = effects
-            .Where(e => e.Effect == PenaltyEffect.DeductPoints)
-            .Sum(e => e.Points ?? 0m);
-        return (deduction, effects.Exists(e => e.Effect == PenaltyEffect.Disqualify));
-    }
-
-    // A declared penalty always names its class infraction. Competition and Entry
-    // refuse a declared penalty without one, so only discretionary records lack it.
-    private static string DeclaredInfraction(Penalty penalty) =>
-        penalty.InfractionType ?? throw new InvalidOperationException("A declared penalty names its infraction type.");
 }

@@ -214,7 +214,7 @@
     },
     "src/Soarscore.Application/Commands/Competitions/RecordCompetitionPenalty.cs": {
       "cyclomatic": 4,
-      "lines": 50
+      "lines": 48
     },
     "src/Soarscore.Application/Commands/Competitions/RecordDiscretionaryPenalty.cs": {
       "cyclomatic": 4,
@@ -612,9 +612,13 @@
       "cyclomatic": 6,
       "lines": 131
     },
+    "src/Soarscore.Domain/Competitions/Competition.Penalties.cs": {
+      "cyclomatic": 12,
+      "lines": 150
+    },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
       "cyclomatic": 30,
-      "lines": 2838
+      "lines": 2691
     },
     "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
       "cyclomatic": 1,
@@ -776,13 +780,17 @@
       "cyclomatic": 2,
       "lines": 334
     },
+    "src/Soarscore.Domain/Scoring/ScoringService.Penalties.cs": {
+      "cyclomatic": 7,
+      "lines": 120
+    },
     "src/Soarscore.Domain/Scoring/ScoringService.Walk.cs": {
       "cyclomatic": 11,
-      "lines": 557
+      "lines": 554
     },
     "src/Soarscore.Domain/Scoring/ScoringService.cs": {
-      "cyclomatic": 16,
-      "lines": 435
+      "cyclomatic": 6,
+      "lines": 310
     },
     "src/Soarscore.Domain/Scoring/TeamClassification.Helpers.cs": {
       "cyclomatic": 8,
@@ -798,7 +806,7 @@
     },
     "src/Soarscore.Domain/Shared.cs": {
       "cyclomatic": 1,
-      "lines": 137
+      "lines": 136
     },
     "src/Soarscore.Domain/UnorderedPairs.cs": {
       "cyclomatic": 1,

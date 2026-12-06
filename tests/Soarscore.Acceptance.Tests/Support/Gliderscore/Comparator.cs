@@ -1574,7 +1574,7 @@ public static class Comparator
     /// the same arrangement and destination-collision guard as
     /// <see cref="CompareNormalisedGrainAsync"/>), fold
     /// ScoringService.Aggregate per competitor, mirror
-    /// GetAggregatePenalties, and read the /competition-result final.
+    /// the aggregate penalty stage, and read the /competition-result final.
     /// </summary>
     internal static async Task<IReadOnlyList<ConservationRow>> ConservationByCompetitor(
         ReplayOutcome outcome,

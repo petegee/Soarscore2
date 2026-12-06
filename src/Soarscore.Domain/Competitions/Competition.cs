@@ -2324,124 +2324,6 @@ public sealed partial record Competition
         return Result<Finalised>.Success(new Finalised(finalisation));
     }
 
-    // Instance decide function — WI-4 (kanban/completed/annul-and-penalise-the-second-entry-thread.md).
-    // Defect-chain style, like WithdrawCompetitor: no later check needs a value
-    // an earlier one computed. Reads AdoptedRules.Definition.Penalties from its
-    // own state — the same self-service read OpenEntry makes of AdoptedRules;
-    // unlike Entry, Competition holds the adopted rules. Deliberately no
-    // finalisation gate (an aggregate penalty is a ruling about recorded
-    // results, and the ordinary case is a protest after the contest looked
-    // finished — NFR-4's world, the same stance as decision 6's annulment
-    // note) and no withdrawn check (decision 8: withdrawal leaves scores
-    // intact, so an aggregate deduction against a withdrawn competitor's
-    // accumulated score still deducts).
-    public Result<PenaltyRecorded> RecordPenalty(Penalty penalty)
-    {
-        ArgumentNullException.ThrowIfNull(penalty);
-
-        var defect = ValidatePenaltyScope(penalty)
-            ?? ValidateCompetitorSubject(penalty)
-            ?? ValidateCompetitorExists(penalty.CompetitorRef!.Value)
-            ?? ValidateDeclaredShape(penalty)
-            ?? ValidateTaskRoundCoordinate(penalty.TaskRound, "recordPenalty")
-            ?? ValidateInfractionType(penalty.InfractionType)
-            ?? ValidatePermittedScopes(penalty)
-            ?? ValidateZeroEffectHasTaskRound(penalty)
-            ?? ValidateByNotBlank(penalty.By, "recordPenalty");
-
-        return defect is not null
-            ? Result<PenaltyRecorded>.Failure(defect.Code, defect.Message)
-            : Result<PenaltyRecorded>.Success(new PenaltyRecorded(penalty));
-    }
-
-    // Scope is derived: no task-round means Competition scope, a task-round means TaskRound scope.
-    // The adopted class is not consulted: a discretionary penalty names no declared infraction.
-    public Result<PenaltyRecorded> RecordDiscretionaryPenalty(
-        CompetitorId competitorRef, TaskRoundCoordinate? taskRound, PenaltyEffectSpec effect, string reason, string? by)
-    {
-        ArgumentNullException.ThrowIfNull(effect);
-        var defect = ValidateCompetitorExists(competitorRef)
-            ?? ValidateDiscretionaryReason(reason)
-            ?? ValidateDiscretionaryEffect(effect)
-            ?? ValidateTaskRoundCoordinate(taskRound, "recordDiscretionaryPenalty")
-            ?? ValidateZeroEffectTaskRound(effect, taskRound)
-            ?? ValidateByNotBlank(by, "recordDiscretionaryPenalty");
-
-        if (defect is not null)
-        {
-            return Result<PenaltyRecorded>.Failure(defect.Code, defect.Message);
-        }
-
-        var penalty = new Penalty
-        {
-            Scope = taskRound is null ? PenaltyScope.Competition : PenaltyScope.TaskRound,
-            CompetitorRef = competitorRef,
-            TaskRound = taskRound,
-            Discretionary = effect,
-            Reason = reason,
-            By = by,
-        };
-        return Result<PenaltyRecorded>.Success(new PenaltyRecorded(penalty));
-    }
-
-    // A declared penalty takes its cost from the class definition and carries no reason.
-    private static Defect? ValidateDeclaredShape(Penalty penalty)
-    {
-        if (penalty.Discretionary is not null)
-        {
-            return new Defect("recordPenalty.discretionaryNotAllowed", "$.discretionary",
-                "A declared penalty takes its cost from the class definition; a discretionary cost needs the discretionary command.");
-        }
-
-        return penalty.Reason is not null
-            ? new Defect("recordPenalty.reasonNotAllowed", "$.reason",
-                "A declared penalty carries no reason; the reason belongs to a discretionary penalty.")
-            : null;
-    }
-
-    private static Defect? ValidateDiscretionaryReason(string reason) =>
-        string.IsNullOrWhiteSpace(reason)
-            ? new Defect("recordDiscretionaryPenalty.reasonRequired", "$.reason",
-                "A discretionary penalty needs a reason in the recorder's own words.")
-            : null;
-
-    // Flight scope is not open to discretionary penalties, so ZeroFlight is refused.
-    // A discretionary penalty is never harsher than Disqualify (C.19.1).
-    private static Defect? ValidateDiscretionaryEffect(PenaltyEffectSpec effect) => effect.Effect switch
-    {
-        PenaltyEffect.DeductPoints when effect.Points is null =>
-            new Defect("recordDiscretionaryPenalty.amountRequired", "$.effect.points", "A points deduction needs an amount."),
-        PenaltyEffect.DeductPoints when effect.Points <= 0m =>
-            new Defect("recordDiscretionaryPenalty.amountNotPositive", "$.effect.points", "A points deduction must be above zero."),
-        PenaltyEffect.DeductPoints => null,
-        PenaltyEffect.Disqualify or PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask when effect.Points is not null =>
-            new Defect("recordDiscretionaryPenalty.amountForbidden", "$.effect.points", "Only a points deduction takes an amount."),
-        PenaltyEffect.Disqualify or PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask => null,
-        PenaltyEffect.ZeroFlight => new Defect("recordDiscretionaryPenalty.zeroFlightRefused", "$.effect",
-            "A discretionary penalty cannot zero a flight; flight scope is not open to discretionary penalties."),
-        _ => new Defect("recordDiscretionaryPenalty.effectNotDefined", "$.effect",
-            "The effect is not one of the defined penalty effects."),
-    };
-
-    // Each zeroing effect names the task-round it zeroes.
-    private static Defect? ValidateZeroEffectTaskRound(PenaltyEffectSpec effect, TaskRoundCoordinate? taskRound) =>
-        (effect.Effect is PenaltyEffect.ZeroRound or PenaltyEffect.ZeroTask) && taskRound is null
-            ? new Defect("recordDiscretionaryPenalty.zeroEffectRequiresTaskRound", "$.taskRound",
-                "A zeroing effect zeroes the task-round it names, so a task-round is required.")
-            : null;
-
-    private static Defect? ValidatePenaltyScope(Penalty penalty) =>
-        penalty.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition
-            ? null
-            : new Defect("recordPenalty.wrongScope", "$.scope",
-                $"A penalty recorded against a Competition must be TaskRound or Competition scoped; got {penalty.Scope}.");
-
-    private static Defect? ValidateCompetitorSubject(Penalty penalty) =>
-        penalty.CompetitorRef is null
-            ? new Defect("recordPenalty.competitorRequired", "$.competitorRef",
-                "A TaskRound/Competition-scoped penalty must name the competitor it is against.")
-            : null;
-
     // Code-prefix parameter, not a hardcoded "recordPenalty.*": the coordinate
     // navigation is shared with RecordReflightRuling
     // (reflight-scoring-rulings.md WI-2), and each command keeps its own code.
@@ -2476,61 +2358,14 @@ public sealed partial record Competition
         return null;
     }
 
-    // The single infraction-type lookup for the decide chain (WI-1:
-    // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-1) —
-    // extracted so ValidateInfractionType and the Zero*-anchoring check below
-    // share it instead of each re-scanning AdoptedRules.Definition.Penalties.
-    // First match wins, the same discipline PenaltyEngine.BuildDefinitionLookup
-    // uses at score time.
-    private PenaltyDefinition? FindPenaltyDefinition(string? infractionType) =>
-        AdoptedRules.Definition.Penalties.FirstOrDefault(d => d.InfractionType == infractionType);
-
-    private Defect? ValidateInfractionType(string? infractionType) =>
-        FindPenaltyDefinition(infractionType) is not null
-            ? null
-            : new Defect("recordPenalty.infractionTypeNotDeclared", "$.infractionType",
-                $"'{infractionType}' is not an infraction type declared by the adopted class definition.");
-
-    // Scope gate (WI-1: kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-1,
-    // D-2): sits immediately after ValidateInfractionType so it shares the
-    // FindPenaltyDefinition lookup, and precedes ValidateZeroEffectHasTaskRound
-    // so a mis-scoped Zero* record reports the scope, not the missing coordinate.
-    private Defect? ValidatePermittedScopes(Penalty penalty) =>
-        FindPenaltyDefinition(penalty.InfractionType) is { } def
-        && def.PermittedScopes is { } permitted
-        && !permitted.Contains(penalty.Scope)
-            ? new Defect("recordPenalty.scopeNotAllowed", "$.scope",
-                $"'{penalty.InfractionType}' declares permitted scopes "
-                + $"[{string.Join(", ", permitted)}]; {penalty.Scope} is not one of them.")
-            : null;
-
-    // WI-1, D-A3 (write side): every zeroing clause in the rule corpus names its
-    // round (F3K.1.2, F3K.4.1, F3B.2.2 p — story cross-references), so a
-    // Zero*-carrying record without a task-round coordinate is incomplete data,
-    // not a differently-scoped one: the coordinate is what routes the zeroing
-    // to the one stage that can act on it (ScoringService's task-round walk).
-    // Keyed off PenaltyEffect values generically, never on a class (NFR-1).
-    // Wired after ValidateInfractionType so the definition lookup is shared.
-    private Defect? ValidateZeroEffectHasTaskRound(Penalty penalty) =>
-        FindPenaltyDefinition(penalty.InfractionType) is { } def
-        && def.Effects.Any(e => e.Effect is PenaltyEffect.ZeroFlight
-                                         or PenaltyEffect.ZeroRound
-                                         or PenaltyEffect.ZeroTask)
-        && penalty.TaskRound is null
-            ? new Defect("recordPenalty.zeroEffectRequiresTaskRound", "$.taskRound",
-                $"'{penalty.InfractionType}' carries a zeroing effect, which acts on the task-round it "
-                + "zeroes — a task-round coordinate is required.")
-            : null;
-
     private static Defect? ValidateByNotBlank(string? by, string command) =>
         by is not null && string.IsNullOrWhiteSpace(by)
             ? new Defect($"{command}.byBlank", "$.by",
                 "By, when supplied, must not be blank — an absent By is fine, a blank one is a typo.")
             : null;
 
-    // Instance decide function — WI-2 (reflight-scoring-rulings.md). Defect-chain
-    // style, like RecordPenalty beside it: no later check needs a value an
-    // earlier one computed beyond what FindTaskRound already returns. Validates
+    // Instance decide function. Defect-chain style: no later check needs a value
+    // an earlier one computed beyond what FindTaskRound already returns. Validates
     // the ruling against the adopted class's RESOLVED ReflightRule — data, never
     // a branch on class (AGENTS.md's core architectural law).
     //

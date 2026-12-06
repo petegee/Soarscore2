@@ -401,7 +401,7 @@ finalisation.</td>
 </tr>
 <tr>
 <td><code>/record-competition-penalty</code></td>
-<td>Penalty with scope TaskRound or Competition, subject required.</td>
+<td>Penalty with scope TaskRound or Competition, subject required; a points deduction needs a task-round; optional flight number.</td>
 </tr>
 <tr>
 <td><code>/record-discretionary-penalty</code></td>
@@ -1247,7 +1247,7 @@ prompt to the CD.</li>
 <h3 id="74-penalties-mis-behaviour-after-the-fact">7.4 Penalties
 (mis-behaviour after the fact)</h3>
 <pre class="http"><code>POST /record-entry-penalty          (scope: Flight or Entry)
-POST /record-competition-penalty    (scope: TaskRound or Competition; competitorRef required)
+POST /record-competition-penalty    (scope: TaskRound or Competition; competitorRef required; taskRound, flightSequence)
 POST /record-discretionary-penalty (scope: TaskRound or Competition; competitorRef, effect and reason required)</code></pre>
 <ul>
 <li><strong>Entry endpoint</strong>: Flight/Entry-scoped, raw stage
@@ -1257,13 +1257,25 @@ subtracted from raw before the 1000-basis winner is found (floored at
 0), scaling inside the group ratio.</li>
 <li><strong>Competition endpoint</strong>: TaskRound/Competition-scoped,
 aggregate stage — after drops, before ranking; <code>DeductPoints</code>
-is flat. A <code>Zero*</code>-carrying infraction requires the
-task-round coordinate.</li>
+comes off the final total. An infraction that deducts points or zeroes
+requires <code>taskRound</code>
+(<code>recordPenalty.deductionRequiresTaskRound</code>,
+<code>recordPenalty.zeroEffectRequiresTaskRound</code>); a
+disqualify-only one does not.</li>
+<li><strong>Attempts</strong> (competition endpoint): the optional
+<code>flightSequence</code> (1 or more, else
+<code>recordPenalty.flightSequenceInvalid</code>; needs a
+<code>taskRound</code>, else
+<code>recordPenalty.flightSequenceRequiresTaskRound</code>) labels the
+attempt and is not checked against captured flights. Accrual, the cap
+and exclusion groups are resolved separately for each competitor,
+task-round and flight number; without a number the task-round is one
+attempt.</li>
 <li>Both validate: infraction type declared by the adopted class
 (<code>infractionTypeNotDeclared</code>), permitted scopes include the
 recorded scope (<code>scopeNotAllowed</code>).</li>
 <li>One record = one occurrence; <code>OncePerAttempt</code> definitions
-accrue once.</li>
+accrue once per attempt.</li>
 <li><code>Disqualify</code> is a <strong>flag, not arithmetic</strong> —
 excluded from placings, placing reads as 0 in the declared result, the
 score is still declared.</li>
@@ -1370,6 +1382,10 @@ destination.</td>
 <tr>
 <td><code>score.zeroEffectUnanchored</code></td>
 <td>A zeroing penalty recorded without its task-round coordinate.</td>
+</tr>
+<tr>
+<td><code>score.deductionUnanchored</code></td>
+<td>A points penalty recorded without its task-round coordinate.</td>
 </tr>
 </tbody>
 </table>

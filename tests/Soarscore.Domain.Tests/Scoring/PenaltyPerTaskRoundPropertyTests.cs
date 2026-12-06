@@ -164,7 +164,7 @@ public class PenaltyPerTaskRoundPropertyTests
             {
                 var expected = t.Records.Where(r => r.Key.Pilot == pilot)
                     .GroupBy(r => r.Key)
-                    .Sum(g => ExcludedKeyCost(g.Select(r => r.Infraction).ToHashSet()));
+                    .Sum(g => ExcludedKeyCost([.. g.Select(r => r.Infraction)]));
                 deductions[pilot].Should().Be(expected);
             }
         });
@@ -243,7 +243,7 @@ public class PenaltyPerTaskRoundPropertyTests
                 .. t.keys.SelectMany(k => new[]
                 {
                     new Rec(k, "winch", PenaltyScope.TaskRound),
-                    new Rec(k, "winch", PenaltyScope.Competition),
+                    new Rec(k, "winch"),
                 }),
             ];
 
@@ -320,7 +320,7 @@ public class PenaltyPerTaskRoundPropertyTests
             {
                 var expected = t.Records.Where(r => r.Key.Pilot == pilot)
                     .GroupBy(r => r.Key)
-                    .Sum(g => ContactCost(g.Select(r => r.Infraction).ToHashSet())
+                    .Sum(g => ContactCost([.. g.Select(r => r.Infraction)])
                         + Math.Min(100m * g.Count(r => r.Infraction == "crossing"), 1000m));
                 inOrder[pilot].Should().Be(expected);
                 reordered[pilot].Should().Be(expected);

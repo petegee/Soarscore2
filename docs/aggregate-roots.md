@@ -313,12 +313,14 @@ classDiagram
         +string? by
         +CompetitorId? competitorRef
         +TaskRoundCoordinate? taskRound
+        +int? flightSequence
         +string? reason
         +PenaltyEffectSpec? discretionary
     }
     %% A discretionary penalty (C.19.1) has no declared infraction type and carries
     %% the cost the Contest Director chose, with a reason. A declared penalty has
     %% neither; its cost comes from the class's PenaltyDefinition.
+    %% A class points penalty names its round and may name the flight.
     class CompetitionClass {
         <<external root>>
     }

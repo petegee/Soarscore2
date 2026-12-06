@@ -44,7 +44,7 @@
 //   - Scores.Penalty rows each name their own task-round. A declared row replays
 //     competition-scoped via /record-competition-penalty — post-sum per-pilot deductions (provenance),
 //     which our pipeline applies after aggregation before ranking
-//     (ScoringService.GetAggregatePenalties), the same placement as GS. A seed
+//     (the aggregate penalty stage), the same placement as GS. A seed
 //     class that does not declare the infraction takes each row through
 //     /record-discretionary-penalty as a DeductPoints.
 //

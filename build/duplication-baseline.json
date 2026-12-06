@@ -459,6 +459,9 @@
     "src/Soarscore.Domain/Competitions/Competition.Lifecycle.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Competitions/Competition.Penalties.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
       "duplicates": 0
     },
@@ -580,6 +583,9 @@
       "duplicates": 0
     },
     "src/Soarscore.Domain/Scoring/ScoringResultTypes.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Scoring/ScoringService.Penalties.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/Scoring/ScoringService.Walk.cs": {

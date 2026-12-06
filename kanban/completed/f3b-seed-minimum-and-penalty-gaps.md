@@ -81,7 +81,7 @@ and a Flight-scoped record acts before normalisation (INV-8 pins it; the scenari
 "A final-score F3B penalty cannot be recorded on a flight" proves the refusal). The
 object-contact scenario now records at task-round scope and asserts the competition
 total. A penalty recorded at these scopes still counts once per competition, not once
-per task-round; that engine gap is `kanban/backlog/aggregate-penalties-accrue-per-task-round.md`.
+per task-round; that engine gap is `kanban/completed/aggregate-penalties-accrue-per-task-round.md`.
 Slow-draw debt is in `kanban/tech-debt.md`.
 
 ## Premises verified (2026-11-16, against the tree)
