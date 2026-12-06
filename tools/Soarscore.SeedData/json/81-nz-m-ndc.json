@@ -39,6 +39,16 @@
           "effect": "ZeroRound"
         }
       ]
+    },
+    {
+      "infractionType": "lostPart",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "ZeroFlight"
+        }
+      ]
     }
   ],
   "floorTotalAtZero": true,

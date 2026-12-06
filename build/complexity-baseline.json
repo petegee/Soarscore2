@@ -982,23 +982,23 @@
     },
     "tools/Soarscore.SeedData/SeedNzHThermal2m.cs": {
       "cyclomatic": 1,
-      "lines": 190
+      "lines": 191
     },
     "tools/Soarscore.SeedData/SeedNzMAles200.cs": {
       "cyclomatic": 1,
-      "lines": 184
+      "lines": 181
     },
     "tools/Soarscore.SeedData/SeedNzMNdc.cs": {
       "cyclomatic": 1,
-      "lines": 165
+      "lines": 155
     },
     "tools/Soarscore.SeedData/SeedNzNAles123.cs": {
       "cyclomatic": 1,
-      "lines": 136
+      "lines": 140
     },
     "tools/Soarscore.SeedData/SeedNzPRadian.cs": {
       "cyclomatic": 1,
-      "lines": 148
+      "lines": 152
     },
     "tools/Soarscore.SeedData/SeedNzREres2m.cs": {
       "cyclomatic": 1,
@@ -1030,7 +1030,7 @@
     },
     "tools/Soarscore.SeedData/SeedX5j.cs": {
       "cyclomatic": 1,
-      "lines": 156
+      "lines": 160
     },
     "tools/Soarscore.SeedData/TapeCorpus.cs": {
       "cyclomatic": 1,

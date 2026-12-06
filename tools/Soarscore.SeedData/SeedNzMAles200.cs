@@ -13,6 +13,7 @@
 // The NDC variant of this class scores raw and is a separate definition — and
 // drops the 75 m gate by local ruling; see SeedNzMNdc's header.
 
+using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.SeedData;
@@ -107,6 +108,19 @@ internal static class SeedNzMAles200
         ],
     };
 
+    internal static ImmutableArray<PenaltyDefinition> Penalties =>
+    [
+        ZeroRound("launchOutsideBuzzerWindow"),                             // NZ.7.4(b)(viii) "launched before or after the launch buzzer will
+                                                                            //   receive 0 points for the round"
+        ZeroRound("landedOutsideFieldBounds"),                              // NZ.7.4(e)(i) "landing beyond the field boundaries will receive
+                                                                            //   0 points for the round"
+        new() { InfractionType = "lostPart", Effects = [new(PenaltyEffect.ZeroFlight)] },   // NZ.3.7(a)(ii) a part lost in launch or flight annuls the flight
+
+        // No launchHeightExceeded: NZ.4.17(c) and (f) say the CD "may assign a score
+        // of zero" for a 10% launch overrun. A discretion is not a rule the class
+        // can state, so the CD's zero is recorded as a ruling on the Competition.
+    ];
+
     public static ClassDefinition Definition => new()
     {
         Name = "ALES 200 (Altitude Limited Electric Soaring)",
@@ -146,23 +160,7 @@ internal static class SeedNzMAles200
             MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // NZ.7.4(f)(xii) states no minimum, so the CD decides at setup
         },
 
-        Penalties =
-        [
-            ZeroRound("launchOutsideBuzzerWindow"),                             // NZ.7.4(b)(viii) "launched before or after the launch buzzer will
-                                                                                //   receive 0 points for the round"
-            ZeroRound("landedOutsideFieldBounds"),                              // NZ.7.4(e)(i) "landing beyond the field boundaries will receive
-                                                                                //   0 points for the round"
-
-            // NO launchHeightExceeded. NZ.4.17(c) and NZ.4.17(f) both say the CD "MAY
-            // assign a score of zero" for a 10% launch overrun — a DISCRETION, not
-            // a rule the class can state, in the same category as F3B.2.3 b's
-            // midair exception (class diagram, Modelling notes). NZ.4.17 applies to all ALES models and
-            // is incorporated by all three classes (NZ.7.4(b)(iii), NZ.7.5(e),
-            // NZ.7.7(e)(iv)), so recording it here and not in Classes N and P made
-            // the four definitions disagree about one rule; both parent rule docs
-            // also state it is "not a penalty". Removed rather than propagated.
-            // The CD's zero is recorded as a ruling on the Competition.
-        ],
+        Penalties = Penalties,
 
         // Competition-total floor: NZ rulebook silent — applied per owner decision
         //   2026-09-30 (universal corpus-wide application). The round-grain task
