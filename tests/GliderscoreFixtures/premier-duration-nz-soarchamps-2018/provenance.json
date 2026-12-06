@@ -1,0 +1,60 @@
+{
+  "slug": "premier-duration-nz-soarchamps-2018",
+  "sourceKind": "master-db-slice",
+  "source": {
+    "originalFilename": "NZContests.mdb",
+    "path": "gliderscore/NZContests.mdb (working copy only - gitignored, never committed)",
+    "sha256": "e62cbce8e11784e59938d5a39ef99d2f7052e52d7ef6f9a9af79fdc4fd1048e7",
+    "slice": "CompNo=20 cut from the all-168-comp master at curation"
+  },
+  "recoveryEvidence": {
+    "file": "tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json",
+    "sha256": "d2a9c74e207acb99ae9e3ba55c9ed857c814d547ef5488af2f7bb65543912d64",
+    "role": "custom Jet4 trailer crack recovering Comps' variable-length Text columns that access_parser drops; comp 20 is not on the crack anomaly list (only comps 2 and 4 are contaminated)"
+  },
+  "producer": {
+    "product": "GliderScore",
+    "dbVersion": "6.78",
+    "source": "DBParams table of the master"
+  },
+  "extraction": {
+    "tool": "tests/GliderscoreFixtures/extract/extract.py",
+    "command": "python3 tests/GliderscoreFixtures/extract/extract.py gliderscore/NZContests.mdb --recovered-texts tests/GliderscoreFixtures/extract/nz-master/comps-var-columns.json --out <scratch>",
+    "note": "Whole master extracted to scratch; comp 20's rows (and scheme 3 of LndgNames and LndgPoints) committed as extract/. The 16 pilots' Pilots rows were present during gs_report.py --init-from-extract and are not committed.",
+    "python": "3.12.3",
+    "extracted": "2026-12-06",
+    "extractionOfRecord": "tests/GliderscoreFixtures/premier-duration-nz-nats-2020/extract/"
+  },
+  "derivation": {
+    "entries": "gs_report.py --init-from-extract 20 from extract/ (CompPilots rows verbatim, names from the master Pilots rows of the 16 pilots).",
+    "scoresRaw": "One row per Scores row of comp 20 (160: 10 rounds x 16 pilots), verbatim.",
+    "competition": "competition.json is the init output hand-extended with lookups.landingSchemes (master scheme 3 'F3J Enter Points', 23 LndgPoints rows) and the NZ-master triage block (CompSeriesNo, PrelimCompNo, MergedComps). No DurTargetTimeByRound table: the master holds no rows for comp 20.",
+    "classDefinition": "class-definition.json mirrors GS option 0 with group scoring: time (whole seconds) to a 600 s target (1 point per second, minus 1 per second above) plus the scheme-3 landing lookup keyed by the entered points, summed raw and normalised to 1000 by group maximum rounded half up to one decimal place (GroupScoreDecimals 1), no drop, equal places as the GS report ties on Score alone."
+  },
+  "windowAndDropFacts": [
+    "Ten rounds drawn, R1-R5 flown and scored (R1-R4 each 15 Updated=True rows, R5 16), R6-R10 wholly-unflown placeholders (80 rows, Updated=False) listed in excludedRounds.",
+    "16 registered pilots in four groups of 4 every round. Pilot 97 has an unflown placeholder row in R1-R4 (Updated=False, no time) and a recorded zero in R5 (Updated=True, time 0, landing 0).",
+    "No drops: Drop1AtRound to Drop5AtRound are all 99.",
+    "GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate 0: normalised cells are raw over the group maximum times 1000 rounded half up to one decimal place.",
+    "Dur: target 600 s, DurPointsPerSecond 1, durDecimalsForTiming 0, durLndg 3, durFlightPenalty 0. Times are packed minutes-and-seconds; 12 flights run past 600 s, the longest 608 s.",
+    "Scheme 3 F3J Enter Points (23 LndgPoints rows): the reading is the points, 30-90 in fives and 91-100 in ones, 0 off the tape. 67 of the 76 Updated rows carry a landing reading.",
+    "No re-flights, no retirements, no penalty or late-landing deduction rows, no teams, every OriginalRoundNo equals RoundNo."
+  ],
+  "oracle": {
+    "file": "expected-result.json",
+    "source": "proxy-gs-report",
+    "note": "Built by tests/GliderscoreFixtures/extract/gs_report.py over the persisted cells and the corrected Comps settings; no real GliderScore report is held for this comp."
+  },
+  "curationDate": "2026-12-06",
+  "who": "soarscore agent pass 2026-12-06",
+  "perFileSha256": {
+    "extract/CompPilots.json": "4ef7db8b2f0e25197435b6a96718ca24388c62490ae3e3f59d71840aa2f6a8e1",
+    "extract/Comps.json": "d154efec5f726fc64fbe3a42c8b034e7a9dee67f8784889d5209169f5cfe6f9e",
+    "extract/DBParams.json": "6954d89c95f46ca3b4b518f2d533ffbbc967cc8d787bd9c357f51f73630be938",
+    "extract/Dur.json": "cbd4f011d9ddc783ffb86e030c1e9ffe1a6f1bececd564dc8e98e1fa2052941f",
+    "extract/LndgNames.json": "1dbeb7af3154419894e41fc89cb282a4f0ace43952f29ad8619d5e989c0a2ac7",
+    "extract/LndgPoints.json": "5396fb447a84171280f080557c16fc257fe1911933966d72ff73115fb1d9b278",
+    "extract/Scores.json": "dd9863f1eac45018d4a7045e54032d663f8896b408681f7f7922f41ab715d058",
+    "extract/comps-field-provenance.json": "08233b79a48cb6d03c14d7b6c0a8f084b0b63d60248911f6eb70997934698724"
+  }
+}

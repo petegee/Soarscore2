@@ -1,0 +1,346 @@
+{
+  "compPilots": {
+    "rows": [
+      {
+        "CompNo": 20,
+        "PilotNo": 86,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 96,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 77,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 75,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 93,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 82,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 94,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 78,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 89,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 95,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 90,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 83,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 92,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 97,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 98,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      },
+      {
+        "CompNo": 20,
+        "PilotNo": 99,
+        "Team": 0,
+        "DrawFreq": 2.4,
+        "Retired": false,
+        "StartNo": 0,
+        "IsPilot": true,
+        "OmitFromTeamScore": false,
+        "PilotClass": "",
+        "Model": "",
+        "Role": "Plt",
+        "ModelData": "-1"
+      }
+    ]
+  },
+  "pilots": {
+    "rows": [
+      {
+        "PilotNo": 75,
+        "FirstName": "Kevin",
+        "LastName": "Botherway",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 77,
+        "FirstName": "Joe",
+        "LastName": "Wurts",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 78,
+        "FirstName": "Len",
+        "LastName": "Drabble",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 82,
+        "FirstName": "Peter",
+        "LastName": "Williams",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 83,
+        "FirstName": "Andrew",
+        "LastName": "Hiscock",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 86,
+        "FirstName": "John",
+        "LastName": "Shaw",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 89,
+        "FirstName": "Gavin",
+        "LastName": "Rhodes",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 90,
+        "FirstName": "David",
+        "LastName": "James",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 92,
+        "FirstName": "Ken",
+        "LastName": "Fox",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 93,
+        "FirstName": "Neal",
+        "LastName": "Moss",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 94,
+        "FirstName": "Andrew",
+        "LastName": "Stiver",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 95,
+        "FirstName": "Richard",
+        "LastName": "Thompson",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 96,
+        "FirstName": "David",
+        "LastName": "Griffin",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 97,
+        "FirstName": "Bruce",
+        "LastName": "Clarke",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 98,
+        "FirstName": "Ernst",
+        "LastName": "Klein",
+        "Country": "",
+        "Club": ""
+      },
+      {
+        "PilotNo": 99,
+        "FirstName": "Allan",
+        "LastName": "Knox",
+        "Country": "",
+        "Club": ""
+      }
+    ]
+  }
+}

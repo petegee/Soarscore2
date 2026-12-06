@@ -428,6 +428,30 @@ regen`.
   flight (pilot 100, round 3); no drops (every DropAtRound 99), no re-flights,
   no penalties, no teams; pilot 75 wins on 4000, pilot 77 is second on 3996 and
   pilot 82 third on 3994; proxy-gs-report oracle.
+- premier-duration-nz-soarchamps-2018 — active — Premier Thermal Duration (NZ
+  class C) from the NZ master (comp 20, '2018 SoarChamps PD 4 groups', Haumoana,
+  2018-11-02; GSCompClass DurGeneral): 16 registered pilots x 10 drawn rounds in
+  four groups of 4 (160 rows), one task per round; R1-R5 flown (76 Updated
+  rows), R6-R10 wholly-unflown placeholders excluded from the scored window;
+  time to a 600 s target plus the scheme-3 'F3J Enter Points' landing entry (the
+  reading is the points) in the raw, normalised per group to 1000 and rounded
+  half up to one decimal place (GroupScoreOption 1, GroupScoreDecimals 1,
+  RoundOrTruncate 0); 67 landed readings; 12 flights run past 600 s (longest 608
+  s); pilot 97 is absent R1-R4 and flies a recorded zero in R5; no drops (every
+  DropAtRound 99), no re-flights, no penalties, no teams; pilot 75 wins on 5000;
+  proxy-gs-report oracle.
+- premier-duration-nz-nats-2019 — active — Premier Thermal Duration (NZ class C)
+  from the NZ master (comp 26, '2019 NATS PD', Matamata, 2019-01-03; GSCompClass
+  DurGeneral): 12 registered pilots x 6 drawn rounds in three groups of 3-5 (72
+  rows), one task per round; R1-R3 flown (28 Updated rows), R4-R6 wholly-unflown
+  placeholders excluded from the scored window; time to a 600 s target plus the
+  scheme-3 'F3J Enter Points' landing entry (the reading is the points) in the
+  raw, normalised per group to 1000 and rounded half up to one decimal place
+  (GroupScoreOption 1, GroupScoreDecimals 1, RoundOrTruncate 0); 21 landed
+  readings; 2 flights run past 600 s (longest 604 s); pilots 94 and 101 never
+  fly and pilots 81 and 97 miss R3; no drops (every DropAtRound 99), no
+  re-flights, no penalties, no teams; pilot 77 wins on 3000; proxy-gs-report
+  oracle.
 <!-- corpus-generated:end:competitions -->
 
 ## Complete-result oracle coverage (GS 02, 2026-10-01)
@@ -515,8 +539,10 @@ no fixture's coverage changed, only where each cell is owned:
 | f3j-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R10, finalised-full | 70 | 70 | ledger 3 (3 raw) | 1 (task, 7/7 pilots) | 0 | 50-f3j: ledger 1 entries/3 cells |
 | f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/72 cells |
 | premier-duration-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R6, finalised-snapshot-of-scored-window | 90 | 60 | excludedRounds=[5, 6] (30 cells uncompared); parallel-run excluded 6 cells | 0 (task, proven empty) | 0 | 79-nz-c-premier-duration: ledger 1 entries/43 cells, 6 excluded |
+| premier-duration-nz-soarchamps-2018 | proxy-gs-report (reconstructed) | R1–R5 of drawn R1–R10, finalised-snapshot-of-scored-window | 160 | 80 | excludedRounds=[6, 7, 8, 9, 10] (80 cells uncompared); parallel-run excluded 20 cells | 0 (task, proven empty) | 0 | 79-nz-c-premier-duration: ledger 1 entries/53 cells, 20 excluded |
+| premier-duration-nz-nats-2019 | proxy-gs-report (reconstructed) | R1–R3 of drawn R1–R6, finalised-snapshot-of-scored-window | 72 | 36 | excludedRounds=[4, 5, 6] (36 cells uncompared); parallel-run excluded 9 cells | 0 (task, proven empty) | 0 | 79-nz-c-premier-duration: ledger 1 entries/19 cells, 9 excluded |
 
-Corpus: 33 competitions (33 active, 0 skipped); 5380 archive rows; 4755 compared cells; 625 excluded-round cells uncompared; 186 ledgered divergence entries; 29 seed-witness pairs (29 ledgers landed, 2727 structured witness cells); oracles 8 external / 25 reconstructed; team ladders 2.
+Corpus: 35 competitions (35 active, 0 skipped); 5612 archive rows; 4871 compared cells; 741 excluded-round cells uncompared; 186 ledgered divergence entries; 31 seed-witness pairs (31 ledgers landed, 2799 structured witness cells); oracles 8 external / 27 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and
