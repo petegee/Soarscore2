@@ -1574,7 +1574,7 @@ public static class Comparator
     /// the same arrangement and destination-collision guard as
     /// <see cref="CompareNormalisedGrainAsync"/>), fold
     /// ScoringService.Aggregate per competitor, mirror
-    /// GetAggregatePenalties, and read the /competition-result final.
+    /// the aggregate penalty stage, and read the /competition-result final.
     /// </summary>
     internal static async Task<IReadOnlyList<ConservationRow>> ConservationByCompetitor(
         ReplayOutcome outcome,
@@ -1694,22 +1694,23 @@ public static class Comparator
             // harness re-implementation of tie-breaks (story trap 2).
             var phaseScores = ScoringService.Aggregate(competitorRef, phaseDefinition, rounds, allScores);
 
-            // Mirrors ScoringService.GetAggregatePenalties (private there):
-            // TaskRound/Competition-scoped penalties whose subject is this
-            // competitor, grouped by infraction type — one recorded Penalty is
-            // one occurrence. PenaltyEngine does the arithmetic.
-            var aggregatePenalties = competition.Penalties
+            // The engine's aggregate-penalty rule, mirrored: this competitor's
+            // TaskRound/Competition-scoped penalties resolve once per attempt
+            // (task-round plus flight number), one recorded Penalty being one
+            // occurrence. PenaltyEngine does the arithmetic.
+            var applied = competition.Penalties
                 .Where(p => p.Scope is PenaltyScope.TaskRound or PenaltyScope.Competition)
                 .Where(p => p.CompetitorRef is { } subject && subject.ToString() == competitorRef)
-                .GroupBy(p => p.InfractionType!)
-                .Select(g => new RecordedPenalty(g.Key, null, g.Count()))
+                .GroupBy(p => (p.TaskRound, p.FlightSequence))
+                .Select(attempt => PenaltyEngine.ApplyAggregatePenalties(
+                    phaseScores.Aggregate,
+                    [.. attempt.GroupBy(p => p.InfractionType!).Select(g => new RecordedPenalty(g.Key, attempt.Key.FlightSequence, g.Count()))],
+                    classDef.Penalties))
                 .ToImmutableArray();
-
-            var applied = PenaltyEngine.ApplyAggregatePenalties(
-                phaseScores.Aggregate, aggregatePenalties, classDef.Penalties);
+            var deduction = applied.Sum(a => a.Deduction);
 
             var droppedSum = phaseScores.DroppedScores.Sum(s => s.Score);
-            var expectedFinal = phaseScores.Aggregate - applied.Deduction;
+            var expectedFinal = phaseScores.Aggregate - deduction;
 
             var droppedRoundNos = new List<int>();
 
@@ -1752,10 +1753,10 @@ public static class Comparator
                 [.. droppedRoundNos.Distinct().Order()],
                 droppedCells,
                 phaseScores.Aggregate,
-                applied.Deduction,
+                deduction,
                 expectedFinal,
                 final?.Score ?? 0m,
-                applied.Disqualified,
+                applied.Any(a => a.Disqualified),
                 final?.Disqualified ?? false));
         }
 

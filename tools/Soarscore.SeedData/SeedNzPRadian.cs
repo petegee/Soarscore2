@@ -105,8 +105,12 @@ internal static class SeedNzPRadian
             //   ever formed and the field is INAPPLICABLE, not unstated
         },
 
-        // no penalty definitions — every consequence in NZ.7.7 is derived from
-        // something measured
+        // every consequence NZ.7.7 itself states is derived from something
+        // measured, so the only penalty is the general one
+        Penalties =
+        [
+            new() { InfractionType = "lostPart", Effects = [new(PenaltyEffect.ZeroFlight)] },   // NZ.3.7(a)(ii) a part lost in launch or flight annuls the flight
+        ],
 
         // Competition-total floor: NZ rulebook silent — applied per owner decision
         //   2026-09-30 (universal corpus-wide application). The round-grain task

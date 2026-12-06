@@ -566,6 +566,12 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   D-A2/WI-1): the coordinate now also has a **scoring** reader — aggregate-scoped
   Zero* effects are routed by it to the task-round stage that zeroes. The deferred
   *score-sheet report* half above stands unchanged.
+  *Amended 2026-12-06*
+  (`kanban/completed/aggregate-penalties-accrue-per-task-round.md`): every declared
+  points deduction now names a task-round, and aggregate-stage accrual, the cap and
+  exclusion groups are resolved per task-round and flight number, so the coordinate
+  also decides what a points penalty costs. The *score-sheet report* half still
+  stands unchanged.
 
 - **A declared-points deduction pre-normalisation stays direction-blind: no
   LowerIsBetter-aware behaviour until a rulebook or fixture exercises it.**

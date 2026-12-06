@@ -112,8 +112,12 @@ internal static class SeedNzNAles123
             //   Adoption rejects a populated minNewGroupSize here (check 13).
         },
 
-        // no penalty definitions — every consequence in NZ.7.5 is derived from
-        // something measured, as in F5L
+        // every consequence NZ.7.5 itself states is derived from something
+        // measured, so the only penalty is the general one
+        Penalties =
+        [
+            new() { InfractionType = "lostPart", Effects = [new(PenaltyEffect.ZeroFlight)] },   // NZ.3.7(a)(ii) a part lost in launch or flight annuls the flight
+        ],
 
         // Competition-total floor: NZ rulebook silent — applied per owner decision
         //   2026-09-30 (universal corpus-wide application). The round-grain task

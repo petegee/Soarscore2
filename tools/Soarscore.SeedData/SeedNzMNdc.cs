@@ -124,12 +124,7 @@ internal static class SeedNzMNdc
             MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // NZ.7.4(f)(xii), as the parent
         },
 
-        Penalties =
-        [
-            ZeroRound("launchOutsideBuzzerWindow"),                             // NZ.7.4(b)(viii)
-            ZeroRound("landedOutsideFieldBounds"),                              // NZ.7.4(e)(i)
-            // no launchHeightExceeded: NZ.4.17(c)/2.8.6 are a CD discretion — see the parent
-        ],
+        Penalties = SeedNzMAles200.Penalties,                                  // NZ.7.4(h) takes the parent's rules except for the scoring
 
         // Competition-total floor: NZ rulebook silent — applied per owner decision
         //   2026-09-30 (universal corpus-wide application). The round-grain task
@@ -161,12 +156,6 @@ internal static class SeedNzMNdc
                 Tasks = [TaskD],
             },
         ],
-    };
-
-    private static PenaltyDefinition ZeroRound(string infraction) => new()
-    {
-        InfractionType = infraction,
-        Effects = [new(PenaltyEffect.ZeroRound)],
     };
 
     // ---- arithmetic check --------------------------------------------------

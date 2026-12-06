@@ -6,6 +6,7 @@
 // codes surfaced unchanged, and the concurrency append.
 
 using AwesomeAssertions;
+using CsCheck;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Tests.Common.Competitions;
@@ -23,24 +24,27 @@ public class RecordCompetitionPenaltyHandlerTests
     private static readonly DateTimeOffset Now = new(2026, 8, 8, 9, 0, 0, TimeSpan.Zero);
     private static readonly ClassDefinition F5K = SeedF5K.Definition;
 
-    private static AdoptedRules SampleAdoptedRules() =>
+    private static readonly TaskRoundCoordinate Round1 = new(0, 1, 1);
+
+    private static AdoptedRules SampleAdoptedRules(ClassDefinition definition) =>
         new()
         {
-            Definition = F5K,
+            Definition = definition,
             SourceClassId = "content-hash-abc123",
-            SourceVersion = F5K.Version,
+            SourceVersion = definition.Version,
             AdoptedAt = Now,
         };
 
     /// <summary>CompetitionCreated → CompetitorRegistered → PhaseDrawn, one competitor in one group.</summary>
-    private static (FakeEventStore Store, CompetitionId CompetitionId, CompetitorId CompetitorId) SeedCompetition()
+    private static (FakeEventStore Store, CompetitionId CompetitionId, CompetitorId CompetitorId) SeedCompetition(
+        ClassDefinition? definition = null)
     {
         var store = new FakeEventStore();
         var competitionId = CompetitionId.New();
         var created = new CompetitionCreated(
             competitionId, "Club Champs 2026", "Auckland",
             new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13),
-            "1", SampleAdoptedRules(), Now);
+            "1", SampleAdoptedRules(definition ?? F5K), Now);
         store.AppendAsync(competitionId.Value, ExpectedVersion.NoStream, TestActor.Value, [created], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
         var competitor = new Competitor
@@ -86,6 +90,51 @@ public class RecordCompetitionPenaltyHandlerTests
     }
 
     [Fact]
+    public async Task A_recorded_penalty_carries_the_flight_number_it_was_given()
+    {
+        var scopes = Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition);
+        var flights = Gen.Frequency((1, Gen.Const((int?)null)), (3, Gen.Int[1, 99].Select(i => (int?)i)));
+
+        await (from scope in scopes
+               from flight in flights
+               select (scope, flight))
+            .SampleAsync(async t =>
+            {
+                var (store, competitionId, competitorId) = SeedCompetition();
+                var handler = new RecordCompetitionPenaltyHandler(store, TestActor.CurrentUser);
+
+                var result = await handler.HandleAsync(
+                    new RecordCompetitionPenalty(competitionId, "safetyZone", t.scope, competitorId, Round1, null, t.flight),
+                    TestContext.Current.CancellationToken);
+
+                result.IsSuccess.Should().BeTrue(result.Code);
+                store.Streams[competitionId.Value][3].Should().BeOfType<PenaltyRecorded>()
+                    .Which.Penalty.FlightSequence.Should().Be(t.flight);
+            });
+    }
+
+    // F3B: winchTornOut costs 1000 points (F3B.1.7 f) and outsideControl disqualifies (F3B.1.7 c).
+    [Theory]
+    [InlineData("winchTornOut", false, null, "recordPenalty.deductionRequiresTaskRound")]
+    [InlineData("winchTornOut", true, 0, "recordPenalty.flightSequenceInvalid")]
+    [InlineData("outsideControl", false, 1, "recordPenalty.flightSequenceRequiresTaskRound")]
+    public async Task A_refused_recording_appends_nothing(string infractionType, bool namesTaskRound, int? flight, string code)
+    {
+        var (store, competitionId, competitorId) = SeedCompetition(SeedF3B.Definition);
+        var handler = new RecordCompetitionPenaltyHandler(store, TestActor.CurrentUser);
+
+        var result = await handler.HandleAsync(
+            new RecordCompetitionPenalty(
+                competitionId, infractionType, PenaltyScope.Competition, competitorId,
+                namesTaskRound ? Round1 : null, null, flight),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.Should().BeTrue();
+        result.Code.Should().Be(code);
+        store.Streams[competitionId.Value].Should().HaveCount(3);
+    }
+
+    [Fact]
     public async Task Recording_against_an_unknown_competition_fails_with_competition_notFound()
     {
         var store = new FakeEventStore();
@@ -108,7 +157,7 @@ public class RecordCompetitionPenaltyHandlerTests
 
         var result = await handler.HandleAsync(
             new RecordCompetitionPenalty(competitionId, "safetyZone", PenaltyScope.Competition,
-                CompetitorId.New(), null, null),
+                CompetitorId.New(), Round1, null),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();
@@ -122,7 +171,7 @@ public class RecordCompetitionPenaltyHandlerTests
         var handler = new RecordCompetitionPenaltyHandler(store, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
-            new RecordCompetitionPenalty(competitionId, "madeUp", PenaltyScope.Competition, competitorId, null, null),
+            new RecordCompetitionPenalty(competitionId, "madeUp", PenaltyScope.Competition, competitorId, Round1, null),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();
@@ -144,7 +193,7 @@ public class RecordCompetitionPenaltyHandlerTests
         var handler = new RecordCompetitionPenaltyHandler(staleReadStore, TestActor.CurrentUser);
 
         var result = await handler.HandleAsync(
-            new RecordCompetitionPenalty(competitionId, "safetyZone", PenaltyScope.Competition, competitorId, null, null),
+            new RecordCompetitionPenalty(competitionId, "safetyZone", PenaltyScope.Competition, competitorId, Round1, null),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();

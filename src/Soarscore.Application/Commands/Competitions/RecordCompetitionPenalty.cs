@@ -1,9 +1,5 @@
-// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. The
-// Competition-scoped penalty command: the plain BindParameter template —
-// CompetitionLoader.LoadAsync -> decide -> AppendAsync at ExpectedVersion.Exact.
-// The Competition holds the adopted rules, so the decide function validates the
-// infraction type and the competitor/coordinate itself; the handler only
-// constructs the Penalty payload. No IClock — Penalty carries no At (decision 2).
+// The Competition holds the adopted rules, so its decide function validates the
+// whole penalty; the handler only builds the payload.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -18,7 +14,8 @@ public sealed record RecordCompetitionPenalty(
     PenaltyScope Scope,
     CompetitorId CompetitorRef,
     TaskRoundCoordinate? TaskRound,
-    string? By) : ICommand<CompetitionId>;
+    string? By,
+    int? FlightSequence = null) : ICommand<CompetitionId>;
 
 public sealed class RecordCompetitionPenaltyHandler(IEventStore eventStore, ICurrentUser currentUser)
     : ICommandHandler<RecordCompetitionPenalty, CompetitionId>
@@ -40,6 +37,7 @@ public sealed class RecordCompetitionPenaltyHandler(IEventStore eventStore, ICur
             Scope = command.Scope,
             CompetitorRef = command.CompetitorRef,
             TaskRound = command.TaskRound,
+            FlightSequence = command.FlightSequence,
             By = command.By,
         };
 

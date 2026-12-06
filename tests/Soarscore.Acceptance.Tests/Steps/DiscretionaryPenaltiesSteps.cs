@@ -156,7 +156,8 @@ public sealed partial class DiscretionaryPenaltiesSteps
             Pete,
             "/record-competition-penalty",
             new RecordCompetitionPenalty(
-                this.competitionId, infractionType, PenaltyScope.Competition, this.competitors[pilot - 1], null, "the contest director"));
+                this.competitionId, infractionType, PenaltyScope.Competition, this.competitors[pilot - 1],
+                new TaskRoundCoordinate(0, 1, 1), "the contest director"));
     }
 
     // ---------------------------------------------------------------- Then: refusals and acceptance

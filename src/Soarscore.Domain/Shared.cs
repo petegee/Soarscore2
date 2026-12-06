@@ -63,9 +63,9 @@ public sealed record Penalty
 
     /// <summary>
     /// The flight attempt (launch sequence number) this penalty was observed on.
-    /// Required when <see cref="Scope"/> is <see cref="PenaltyScope.Flight"/>.
-    /// Forbidden for all other scopes. This makes the implementation match the
-    /// glossary: "attached to ... a particular flight" (soaring-domain-glossary.md).
+    /// Required at <see cref="PenaltyScope.Flight"/> and forbidden at
+    /// <see cref="PenaltyScope.Entry"/>. A declared TaskRound or Competition penalty
+    /// may carry one, with its <see cref="TaskRound"/>, to label the attempt.
     /// </summary>
     public int? FlightSequence { get; init; }
 
@@ -87,10 +87,9 @@ public sealed record Penalty
     public CompetitorId? CompetitorRef { get; init; }
 
     /// <summary>
-    /// The reporting coordinate the rules ask to list the deduction against
-    /// (F3B.1.7.b: "listed on the score sheet of the round in which the
-    /// penalisation was applied"). Recorded when supplied, validated for
-    /// existence, and read by nothing yet — no score-sheet report exists.
+    /// The task-round the infraction happened in. Required on a declared TaskRound or
+    /// Competition penalty that deducts points or zeroes: with <see cref="FlightSequence"/>
+    /// it is the attempt the penalty is charged to, and the task-round a zero acts on.
     /// </summary>
     public TaskRoundCoordinate? TaskRound { get; init; }
 }

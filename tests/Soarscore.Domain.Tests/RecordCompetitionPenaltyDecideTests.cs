@@ -67,8 +67,10 @@ public class RecordCompetitionPenaltyDecideTests
         return (competition, competitor.Id);
     }
 
+    private static readonly TaskRoundCoordinate Round1 = new(0, 1, 1);
+
     private static Penalty CompetitionPenalty(CompetitorId competitorRef) =>
-        new() { InfractionType = "safetyZone", Scope = PenaltyScope.Competition, CompetitorRef = competitorRef };
+        new() { InfractionType = "safetyZone", Scope = PenaltyScope.Competition, CompetitorRef = competitorRef, TaskRound = Round1 };
 
     /// <summary>CompetitionCreated → CompetitorRegistered → PhaseDrawn, one competitor in one group,
     /// adopting <paramref name="definition"/> instead of F5K.</summary>
@@ -232,9 +234,11 @@ public class RecordCompetitionPenaltyDecideTests
     [Fact]
     public void RecordPenalty_with_an_absent_coordinate_and_by_succeeds()
     {
-        var (competition, competitorRef) = SeedCompetition();
+        // A disqualification carries no points, so it names no task-round.
+        var (competition, competitorRef) = SeedCompetitionWith(SeedF3B.Definition);
 
-        var result = competition.RecordPenalty(CompetitionPenalty(competitorRef));
+        var result = competition.RecordPenalty(
+            CompetitionPenalty(competitorRef) with { InfractionType = "outsideControl", TaskRound = null });
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Penalty.TaskRound.Should().BeNull();
@@ -262,6 +266,7 @@ public class RecordCompetitionPenaltyDecideTests
             InfractionType = "safetyZone",
             Scope = PenaltyScope.Competition,
             CompetitorRef = competitorRef,
+            TaskRound = Round1,
             By = byValue,
         };
 
@@ -342,7 +347,7 @@ public class RecordCompetitionPenaltyDecideTests
         };
 
     private static Penalty ScopedPenalty(CompetitorId competitorRef, PenaltyScope scope) =>
-        new() { InfractionType = "testInfraction", Scope = scope, CompetitorRef = competitorRef };
+        new() { InfractionType = "testInfraction", Scope = scope, CompetitorRef = competitorRef, TaskRound = Round1 };
 
     [Fact]
     public void RecordPenalty_outside_the_permitted_scopes_fails_with_a_stable_code()
@@ -374,7 +379,8 @@ public class RecordCompetitionPenaltyDecideTests
         var (competition, competitorRef) =
             SeedCompetitionWith(MakeDefinition([PenaltyScope.TaskRound], withZeroEffect: true));
 
-        var result = competition.RecordPenalty(ScopedPenalty(competitorRef, PenaltyScope.Competition));
+        var result = competition.RecordPenalty(
+            ScopedPenalty(competitorRef, PenaltyScope.Competition) with { TaskRound = null });
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("recordPenalty.scopeNotAllowed");

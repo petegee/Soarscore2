@@ -19,7 +19,18 @@
       "param": "minNewGroup"
     }
   },
-  "penalties": [],
+  "penalties": [
+    {
+      "infractionType": "lostPart",
+      "exclusionGroups": [],
+      "accrual": "OncePerAttempt",
+      "effects": [
+        {
+          "effect": "ZeroFlight"
+        }
+      ]
+    }
+  ],
   "floorTotalAtZero": true,
   "phases": [
     {

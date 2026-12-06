@@ -17,8 +17,8 @@ namespace Soarscore.Application.Queries.Competitions;
 /// <summary>
 /// One listed penalty. <see cref="Competitor"/> uses the event log's "Name (#n)" label.
 /// <see cref="InfractionType"/> is set on a declared penalty; <see cref="Effect"/> and
-/// <see cref="Reason"/> on a discretionary one. <see cref="Amount"/> is set only on a
-/// points deduction, and <see cref="FlightSequence"/> only on a Flight-scoped penalty.
+/// <see cref="Reason"/> on a discretionary one. <see cref="Amount"/> is set only on a points
+/// deduction, <see cref="FlightSequence"/> on a Flight penalty or a declared round penalty naming one.
 /// <see cref="By"/> is the recorder, when one was supplied.
 /// </summary>
 public sealed record CompetitionPenaltyView(

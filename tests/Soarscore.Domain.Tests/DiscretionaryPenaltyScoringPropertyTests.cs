@@ -162,8 +162,13 @@ public class DiscretionaryPenaltyScoringPropertyTests
             Reason = "conduct at the launch point",
         };
 
-    private static Penalty Declared(string infractionType, CompetitorId subject) =>
-        new() { InfractionType = infractionType, Scope = PenaltyScope.Competition, CompetitorRef = subject };
+    private static Penalty Declared(string infractionType, CompetitorId subject) => new()
+    {
+        InfractionType = infractionType,
+        Scope = PenaltyScope.Competition,
+        CompetitorRef = subject,
+        TaskRound = new TaskRoundCoordinate(0, 1, 1),
+    };
 
     // A competitor-by-round matrix of values 0..300 in steps of 10: small enough to tie often.
     private static Gen<decimal[][]> Matrix(int competitors, int rounds) =>

@@ -532,6 +532,14 @@ public class ScoreFloorTests
         return (competition, entries, subject, other);
     }
 
+    private static Penalty RoundOnePenalty(string infractionType, CompetitorId subject) => new()
+    {
+        InfractionType = infractionType,
+        Scope = PenaltyScope.Competition,
+        CompetitorRef = subject,
+        TaskRound = new TaskRoundCoordinate(0, 1, 1),
+    };
+
     private static CompetitionResult ScoreWholeCompetition(
         Competition competition, Dictionary<EntryId, Entry> entries)
     {
@@ -550,7 +558,7 @@ public class ScoreFloorTests
             floorTotal: true, subjectRounds: [500m], otherRounds: [400m], penalties: defs);
         competition = competition with
         {
-            Penalties = [new Penalty { InfractionType = "safety", Scope = PenaltyScope.Competition, CompetitorRef = subject }],
+            Penalties = [RoundOnePenalty("safety", subject)],
         };
 
         var result = ScoreWholeCompetition(competition, entries);
@@ -577,7 +585,7 @@ public class ScoreFloorTests
             penalties: defs, taskFloor: true);
         competition = competition with
         {
-            Penalties = [new Penalty { InfractionType = "safety", Scope = PenaltyScope.Competition, CompetitorRef = subject }],
+            Penalties = [RoundOnePenalty("safety", subject)],
         };
 
         var result = ScoreWholeCompetition(competition, entries);
@@ -599,7 +607,7 @@ public class ScoreFloorTests
             floorTotal: null, subjectRounds: [100m], otherRounds: [100m], penalties: defs);
         competition = competition with
         {
-            Penalties = [new Penalty { InfractionType = "safety", Scope = PenaltyScope.Competition, CompetitorRef = subject }],
+            Penalties = [RoundOnePenalty("safety", subject)],
         };
 
         var result = ScoreWholeCompetition(competition, entries);
@@ -669,7 +677,7 @@ public class ScoreFloorTests
             floorTotal: true, subjectRounds: [100m], otherRounds: [200m], penalties: defs);
         competition = competition with
         {
-            Penalties = [new Penalty { InfractionType = "misconduct", Scope = PenaltyScope.Competition, CompetitorRef = subject }],
+            Penalties = [RoundOnePenalty("misconduct", subject)],
         };
 
         var result = ScoreWholeCompetition(competition, entries);
@@ -701,12 +709,7 @@ public class ScoreFloorTests
                 floorTotal: true, subjectRounds: t.values, otherRounds: otherRounds, penalties: defs);
             competition = competition with
             {
-                Penalties = [.. Enumerable.Range(0, t.occurrences).Select(_ => new Penalty
-                {
-                    InfractionType = "safety",
-                    Scope = PenaltyScope.Competition,
-                    CompetitorRef = subject,
-                })],
+                Penalties = [.. Enumerable.Range(0, t.occurrences).Select(_ => RoundOnePenalty("safety", subject))],
             };
 
             var result = ScoreWholeCompetition(competition, entries);

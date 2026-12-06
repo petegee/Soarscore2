@@ -552,11 +552,8 @@ public static partial class ScoringService
 
         foreach (var (competitorRef, totalScore) in running.TotalsByCompetitor)
         {
-            // Subject-filtered: an aggregate penalty names the competitor it is
-            // against, so each competitor is deducted only their own penalties,
-            // never the whole field's.
-            var aggregatePenalties = GetAggregatePenalties(competition.Penalties, competitorRef);
-            var penaltyResult = PenaltyEngine.ApplyAggregatePenalties(totalScore, aggregatePenalties, classDef.Penalties);
+            var penaltyResult = ApplyDeclaredAggregatePenalties(
+                totalScore, competition.Penalties, competitorRef, classDef.Penalties);
             var discretionary = GetDiscretionaryAggregate(competition.Penalties, competitorRef);
             var deduction = penaltyResult.Deduction + discretionary.Deduction;
 

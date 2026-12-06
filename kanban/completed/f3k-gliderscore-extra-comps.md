@@ -187,7 +187,7 @@ is data, seed untouched), NFR-4 (a missing score never gates results; no pilot i
 here) and `docs/rules/f3k.md` § penalties (`F3K.4.3` 2: −300 for airborne contact with a
 person inside a safety area). `docs/rules/nz/` has no non-NDC penalty, so ledger reasons
 cite GS settings. No new glossary concept. The related backlog story
-`kanban/backlog/aggregate-penalties-accrue-per-task-round.md` does not bite: there is one
+`kanban/completed/aggregate-penalties-accrue-per-task-round.md` does not bite: there is one
 penalty, so once-per-attempt accrual cannot over- or under-count it.
 
 ## Completion note (2026-11-20)

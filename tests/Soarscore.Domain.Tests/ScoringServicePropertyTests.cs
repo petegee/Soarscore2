@@ -319,7 +319,16 @@ public class ScoringServicePropertyTests
         var (competition, entries, competitors) = BuildCompetitionWithPenalties(2, AggregatePenaltyDefs);
         competition = competition with
         {
-            Penalties = [new Penalty { InfractionType = "safetyZone", Scope = PenaltyScope.Competition, CompetitorRef = competitors[0] }],
+            Penalties =
+            [
+                new Penalty
+                {
+                    InfractionType = "safetyZone",
+                    Scope = PenaltyScope.Competition,
+                    CompetitorRef = competitors[0],
+                    TaskRound = new TaskRoundCoordinate(0, 1, 1),
+                },
+            ],
         };
 
         var result = Score(competition, entries);
@@ -369,6 +378,7 @@ public class ScoringServicePropertyTests
                     InfractionType = infractionType,
                     Scope = PenaltyScope.Competition,
                     CompetitorRef = competitors[subjectIndex],
+                    TaskRound = new TaskRoundCoordinate(0, 1, 1),
                 });
             }
 
@@ -602,6 +612,7 @@ public class ScoringServicePropertyTests
                     InfractionType = infractionType,
                     Scope = PenaltyScope.Competition,
                     CompetitorRef = subject,
+                    TaskRound = new TaskRoundCoordinate(0, 1, 1),
                 });
             }
         }

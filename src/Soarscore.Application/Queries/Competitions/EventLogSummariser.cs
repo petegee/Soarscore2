@@ -170,7 +170,7 @@ public static class EventLogSummariser
     {
         if (penalty.Discretionary is not { } effect)
         {
-            return penalty.InfractionType ?? string.Empty;
+            return penalty.InfractionType + (penalty.FlightSequence is { } flight ? string.Create(CultureInfo.InvariantCulture, $", flight {flight}") : string.Empty);
         }
 
         var amount = effect.Points is { } points

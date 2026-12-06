@@ -438,6 +438,7 @@ public class LadderFlightSelectionPropertyTests
                     InfractionType = "landing",
                     Scope = PenaltyScope.Competition,
                     CompetitorRef = competitors[0],
+                    TaskRound = new TaskRoundCoordinate(0, 1, 1),
                 }],
             };
 
