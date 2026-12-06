@@ -17,6 +17,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Reqnroll;
+using Xunit;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
@@ -344,8 +345,9 @@ internal static class ComparisonPages
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         })!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var errors = process.StandardError.ReadToEndAsync();
+        var cancellation = TestContext.Current.CancellationToken;
+        var output = process.StandardOutput.ReadToEndAsync(cancellation);
+        var errors = process.StandardError.ReadToEndAsync(cancellation);
 
         if (!process.WaitForExit(Limit))
         {
