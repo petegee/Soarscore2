@@ -19,6 +19,22 @@ namespace Soarscore.Acceptance.Tests;
 [Trait("Category", "gliderscore")]
 public sealed class GliderscoreReplayTests
 {
+    // One representative fixture per competition class, chosen for the feature
+    // each witnesses; the fast local run replays only these.
+    private static readonly HashSet<string> SmokeSlugs =
+    [
+        "f3b-international",
+        "f3j-international",
+        "f3k-southern-fling",
+        "f5j-christchurch-2019",
+        "f5k-nz-nats-2025",
+        "ales-nz-nats-2020",
+        "ales-radian-nz-nats-2022",
+        "eres-nz-nats-2024",
+        "eres-nz-nats-2025",
+        "premier-duration-nz-nats-2020",
+    ];
+
     public static IEnumerable<TheoryDataRow<string, string, string>> Cases() =>
         CorpusReplayRegistry.ManifestEntries()
             .Where(entry => entry.Status == "active")
@@ -26,6 +42,9 @@ public sealed class GliderscoreReplayTests
                 new TheoryDataRow<string, string, string>(entry.Slug, mode.Mode, mode.Seed ?? string.Empty)
                 {
                     TestDisplayName = mode.DisplayName(entry.Slug),
+                    Traits = SmokeSlugs.Contains(entry.Slug)
+                        ? new Dictionary<string, HashSet<string>> { ["Tier"] = ["smoke"] }
+                        : [],
                 }));
 
     [Theory]

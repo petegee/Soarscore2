@@ -42,7 +42,7 @@
 // and the 15 m last mark covers the furthest one, so no band straddles.
 // Verified by composing each pairing (1500 marks + the off-scale reading =
 // 1501 awards each):
-//   - 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2)
+//   - 50-f3j (F3J.10.5), 60-f5l (5.5.12.11.2), 79-nz-c-premier-duration (NZ.4.12)
 //   - 20-f3b (F3B.2.3 d)
 //   - 30-f5j, 85c-nz-f5j-ndc (5.5.11.12 h)
 //   - 86-nz-x5j (NZ.7.6(c)(v), table at NZ.4.13)

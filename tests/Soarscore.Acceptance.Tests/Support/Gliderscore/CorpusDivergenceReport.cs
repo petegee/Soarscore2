@@ -14,6 +14,7 @@
 // Ledger visibility only: per-test outcomes live in the TRX, and a red run
 // claims no coverage from this file.
 
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Reqnroll;
 
@@ -305,10 +306,57 @@ public sealed class CorpusDivergenceReportHook
         {
             var path = ParallelRunHtmlReport.Write();
             Console.WriteLine($"GS parallel-run HTML report: {path}");
+            ComparisonPages.Write(Path.GetDirectoryName(path)!);
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"GS parallel-run HTML report could not be written: {ex.Message}");
         }
+    }
+}
+
+/// <summary>Writes the GS-vs-SS side-by-side comparison pages and the index that
+/// links them next to the parallel-run report, by running the same script CI runs.
+/// Skipped on CI, whose workflow runs it as its own step.</summary>
+internal static class ComparisonPages
+{
+    private static readonly TimeSpan Limit = TimeSpan.FromMinutes(2);
+
+    public static void Write(string resultsDirectory)
+    {
+        if (Environment.GetEnvironmentVariable("CI") is { Length: > 0 })
+        {
+            return;
+        }
+
+        var repositoryRoot = Directory.GetParent(resultsDirectory)!.FullName;
+        var script = Path.Combine(repositoryRoot, "build", "gs-ss-comparison.sh");
+        if (!File.Exists(script))
+        {
+            return;
+        }
+
+        using var process = Process.Start(new ProcessStartInfo("bash")
+        {
+            ArgumentList = { script, resultsDirectory },
+            WorkingDirectory = repositoryRoot,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        })!;
+        var output = process.StandardOutput.ReadToEndAsync();
+        var errors = process.StandardError.ReadToEndAsync();
+
+        if (!process.WaitForExit(Limit))
+        {
+            process.Kill(entireProcessTree: true);
+            Console.Error.WriteLine("GS comparison pages timed out.");
+            return;
+        }
+
+        Task.WaitAll(output, errors);
+        Console.WriteLine(process.ExitCode == 0
+            ? $"GS comparison pages: {Path.Combine(resultsDirectory, "gs-index.html")}"
+            : $"GS comparison pages failed ({process.ExitCode}): {errors.Result}");
     }
 }

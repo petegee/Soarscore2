@@ -7,7 +7,7 @@
 // transcription of the table; only the reading labels differ. Reading 0 is the
 // landing past the 15 m end, as on that side.
 //
-// Composes with SeedTapeNzF3JSide's lookups, sharing 50-f3j's (F3J.10.5) boundaries:
+// Composes with SeedTapeNzF3JSide's lookups, sharing the boundaries of 50-f3j (F3J.10.5) and 79-nz-c-premier-duration (NZ.4.12):
 // a reading past 2 m scores its band's award (reading 4 scores 85), not 4.
 
 namespace Soarscore.SeedData;

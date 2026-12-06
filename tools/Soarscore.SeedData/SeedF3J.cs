@@ -33,15 +33,11 @@ internal static class SeedF3J
                                                                                 //   absence ⇒ came to rest within 75 m
     ];
 
-    // The landing table of F3J.10.5, declared once and used by both phases.
-    // One rulebook clause, one table: the fly-off scores against
-    // exactly the preliminary's twenty-four measured bands (plus the exact-zero
-    // convention row) and differs only in the working
-    // time and the flight-points cap. Written out twice it was a hand-maintained
-    // duplicate — the drifting-copy failure shape, where one drifted row still adopts,
-    // still runs and still produces a plausible number.
-    private static ImmutableArray<LookupRow> LandingRows => // F3J.10.5
-                                                            // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
+    // The landing table of F3J.10.5, declared once: a second copy that drifted by a
+    // row would still adopt, run and score plausibly. NZ.4.12, the NZ gliding
+    // landing table, is the same table row for row.
+    internal static ImmutableArray<LookupRow> LandingRows => // F3J.10.5
+                                                             // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
         Rows.UpTo(0, 0)
             .ThenUpTo(0.2m, 100)
             .ThenUpTo(0.4m, 99)

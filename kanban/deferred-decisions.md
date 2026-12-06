@@ -352,6 +352,20 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   "required to complete" reading) — a weather-truncated contest scores invalid,
   accepted. Reopen on an NZMAA revision of Section 5.
 
+- **NZ Class C (Premier Thermal Duration) — three readings of defective or silent
+  text.** **Decided 2026-12-06** (owner;
+  `kanban/completed/add-premier-duration-class.md`, Decisions 1, 2 and 5).
+  **(a) Flight points run to 600.** `NZ.5.3(e)(i)` says "up to a maximum of 360
+  points"; it is read as an error against the 10 minute flight of `(a)` and the
+  deduction from 600 s of `(e)(ii)`, so `SeedNzCPremier` scores 9:50 as 590, not
+  360. Don't add a 360 cap. **(b) Landing points use the gliding table of
+  `NZ.4.12`** (100 within 0.2 m down to 30 within 15 m, nothing beyond):
+  `NZ.5.3` assumes precision landings and gives no table. **(c) Timing ends at
+  first touch of the ground** (`NZ.4.10(b)`), not when the model comes to rest
+  as `NZ.5.3(e)(i)` words it. This is how the timekeeper reads the watch, so no
+  seed datum carries it. `docs/rules/nz/source-docs/` is untouched
+  (house-keeping rule 1). Reopen if NZMAA revises `NZ.5.3` or rules otherwise.
+
 ## GliderScore replay harness
 
 - **The FAI F5L seed `60-f5l` has no corpus witness, by choice.** **Decided

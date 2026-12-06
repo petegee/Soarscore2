@@ -411,6 +411,19 @@ regen`.
   round 4 Distance and Speed are unflown placeholders; Duration groups of 3–4,
   Distance pairs, Speed one group; GroupScoreOption 1, GroupScoreDecimals 2
   (Drop1AtRound 6 does not fire in four rounds); gs-report-transcript oracle.
+- premier-duration-nz-nats-2020 — active — Premier Thermal Duration (NZ class C)
+  from the NZ master (comp 47, '2020 NZ NATS Premiere Duration', Carterton,
+  2019-12-31; GSCompClass DurGeneral): 15 registered pilots x 6 drawn rounds in
+  three groups of 5 (90 rows), one task per round; R1-R4 flown (60 rows, all
+  Updated='True'), R5-R6 wholly-unflown placeholders excluded from the scored
+  window; time to a 600 s target plus the scheme-3 'F3J Enter Points' landing
+  entry (the reading is the points) in the raw, normalised per group to 1000 and
+  rounded half up to the whole point (GroupScoreOption 1, GroupScoreDecimals 0,
+  RoundOrTruncate 0); 56 landed readings; 14 flights run past 600 s (longest 610
+  s), each losing a point a second and keeping its landing points; one zero
+  flight (pilot 100, round 3); no drops (every DropAtRound 99), no re-flights,
+  no penalties, no teams; pilot 75 wins on 4000, pilot 77 is second on 3996 and
+  pilot 82 third on 3994; proxy-gs-report oracle.
 <!-- corpus-generated:end:competitions -->
 
 ## Complete-result oracle coverage (GS 02, 2026-10-01)
@@ -497,8 +510,9 @@ no fixture's coverage changed, only where each cell is owned:
 | f3j-nz-nats-2024 | proxy-gs-report (reconstructed) | R1–R7 of drawn R1–R10, finalised-snapshot-of-scored-window | 110 | 77 | excludedRounds=[8, 9, 10] (33 cells uncompared); parallel-run excluded 9 cells | 0 (task, proven empty) | 0 | 50-f3j: ledger 0 entries/0 cells, 9 excluded |
 | f3j-nz-nats-2026 | proxy-gs-report (reconstructed) | R1–R10, finalised-full | 70 | 70 | ledger 3 (3 raw) | 1 (task, 7/7 pilots) | 0 | 50-f3j: ledger 1 entries/3 cells |
 | f3b-nz-ni-round-2 | gs-report-transcript (external) | R1–R4, finalised-full-including-unflown-placeholders | 130 | 130 | ledger 6 (3 normalised, 3 raw) | 0 (task, proven empty) | 0 | 20-f3b: ledger 3 entries/72 cells |
+| premier-duration-nz-nats-2020 | proxy-gs-report (reconstructed) | R1–R4 of drawn R1–R6, finalised-snapshot-of-scored-window | 90 | 60 | excludedRounds=[5, 6] (30 cells uncompared); parallel-run excluded 6 cells | 0 (task, proven empty) | 0 | 79-nz-c-premier-duration: ledger 1 entries/43 cells, 6 excluded |
 
-Corpus: 32 competitions (32 active, 0 skipped); 5290 archive rows; 4695 compared cells; 595 excluded-round cells uncompared; 186 ledgered divergence entries; 28 seed-witness pairs (28 ledgers landed, 2617 structured witness cells); oracles 8 external / 24 reconstructed; team ladders 2.
+Corpus: 33 competitions (33 active, 0 skipped); 5380 archive rows; 4755 compared cells; 625 excluded-round cells uncompared; 186 ledgered divergence entries; 29 seed-witness pairs (29 ledgers landed, 2660 structured witness cells); oracles 8 external / 25 reconstructed; team ladders 2.
 <!-- corpus-generated:end:oracle-coverage -->
 
 Pilot 88 (f5k, registered never-flew) is declared zero-only unranked and

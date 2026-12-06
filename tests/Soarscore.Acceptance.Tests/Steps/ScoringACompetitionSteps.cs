@@ -162,6 +162,10 @@ public sealed class ScoringACompetitionSteps
     // Pilot 1 of the E-RES round scenarios, read by their Then steps.
     private CompetitorId eresPilot1;
 
+    // Pilot 1 of the Premier Duration scenarios and that pilot's entry.
+    private CompetitorId premierPilot1;
+    private EntryId premierEntry1;
+
     // Round 1's flying order, naming the pilots of the multi-round E-RES tables.
     private IReadOnlyList<CompetitorId> eresField = [];
 
@@ -232,9 +236,12 @@ public sealed class ScoringACompetitionSteps
             Client, "/bind-parameter",
             new BindParameter(this.competitionId, "roundDuration", MeasuredValue.Of(seconds), "the contest director"));
 
+    [Given("^the NZ Premier Duration class is published$")]
+    public async Task GivenTheNzPremierDurationClassIsPublished() => await PublishCorpusClassAsync("79-nz-c-premier-duration");
+
     private async Task PublishCorpusClassAsync(string fileName)
     {
-        var definition = Corpus.All.Single(c => c.FileName == fileName).Definition;
+        var definition = Corpus.All.Should().ContainSingle(c => c.FileName == fileName).Which.Definition;
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
     }
@@ -880,6 +887,40 @@ public sealed class ScoringACompetitionSteps
         }
     }
 
+    [When(@"^the pilots fly the Premier Duration round, pilot 1 flying (\d+):(\d+) and landing ([\d.]+) metres from the spot$")]
+    public async Task WhenThePilotsFlyThePremierRound(int minutes, int seconds, decimal distance) =>
+        await FlyPremierRoundAsync(minutes * 60 + seconds, distance, airborne: false);
+
+    // A model with no measured landing is entered at 0 m; entered at 0.1 m here,
+    // a landing that would otherwise earn the full 100.
+    [When(@"^the pilots fly the Premier Duration round, pilot 1 flying (\d+):(\d+) and still airborne when the working time ends, entered at ([\d.]+) metres$")]
+    public async Task WhenPilot1IsStillAirborneAtTheEndOfWorkingTime(int minutes, int seconds, decimal distance) =>
+        await FlyPremierRoundAsync(minutes * 60 + seconds, distance, airborne: true);
+
+    [When(@"^Premier Duration pilot 1 relaunches, flies (\d+):(\d+) and loses a part, with no landing measured$")]
+    public async Task WhenPilot1RelaunchesAndLosesAPart(int minutes, int seconds)
+    {
+        var sequence = await FlyPremierFlightAsync(this.premierEntry1, minutes * 60 + seconds, 0m);
+        await CapturePremierFlagAsync(this.premierEntry1, sequence, "lostPart");
+    }
+
+    [When(@"^Premier Duration pilot 1 relaunches, flies (\d+):(\d+) and lands (\d+) metres from the spot$")]
+    public async Task WhenPilot1RelaunchesAndLands(int minutes, int seconds, int distance) =>
+        await FlyPremierFlightAsync(this.premierEntry1, minutes * 60 + seconds, distance);
+
+    [Then(@"^Premier Duration pilot 1's raw round score is (\d+)$")]
+    public async Task ThenPremierPilot1SRawRoundScoreIs(int expected) =>
+        (await PremierResultOfPilot1Async()).Result.PreNormalisationScore.Should().Be(expected);
+
+    [Then(@"^Premier Duration pilot 1's group score is 1000 times (\d+) over the group's best raw score of (\d+)$")]
+    public async Task ThenPremierPilot1SGroupScoreIsNormalised(int own, int best)
+    {
+        var (view, result) = await PremierResultOfPilot1Async();
+        result.RawScore.Should().Be(1000m * own / best);
+        view.Results.Where(r => r.CompetitorRef != this.premierPilot1)
+            .Should().OnlyContain(r => r.PreNormalisationScore == best && r.RawScore == 1000m);
+    }
+
     // ----------------------------------------------------------------- Then
 
     [Then("^the group's result holds a normalised score for each of its 6 competitors$")]
@@ -1212,6 +1253,59 @@ public sealed class ScoringACompetitionSteps
         {
             await CaptureAsync(entryId, "landedWithin75m", MeasuredValue.Of(false));
         }
+    }
+
+    // Everyone but pilot 1 flies 10:00 and lands within 0.2 m, so every group's
+    // best raw score is 700, however the field is split.
+    private async Task FlyPremierRoundAsync(decimal flightTime, decimal distance, bool airborne)
+    {
+        var groups = await ResolveGroupsAsync(roundOrdinal: 1);
+        this.premierPilot1 = groups[0].CompetitorRefs[0];
+        foreach (var group in groups)
+        {
+            foreach (var pilot in group.CompetitorRefs)
+            {
+                var entryId = await ApiClient.PostCommandAsync<EntryId>(
+                    Client, "/open-entry", new OpenEntry(this.competitionId, 0, 1, 1, group.Id, pilot));
+                if (pilot != this.premierPilot1)
+                {
+                    await FlyPremierFlightAsync(entryId, 600m, 0.2m);
+                    continue;
+                }
+
+                this.premierEntry1 = entryId;
+                var sequence = await FlyPremierFlightAsync(entryId, flightTime, distance);
+                if (airborne)
+                {
+                    await CapturePremierFlagAsync(entryId, sequence, "airborneAtWorkingTimeEnd");
+                }
+            }
+        }
+    }
+
+    private readonly Dictionary<EntryId, int> premierFlightCounts = [];
+
+    private async Task<int> FlyPremierFlightAsync(EntryId entryId, decimal flightTime, decimal distance)
+    {
+        var sequence = this.premierFlightCounts.GetValueOrDefault(entryId) + 1;
+        this.premierFlightCounts[entryId] = sequence;
+        await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(entryId, sequence));
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/capture-measurement", new CaptureMeasurement(entryId, sequence, "flightTime", MeasuredValue.Of(flightTime)));
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/capture-measurement", new CaptureMeasurement(entryId, sequence, "landingDistance", MeasuredValue.Of(distance)));
+        return sequence;
+    }
+
+    private static async Task CapturePremierFlagAsync(EntryId entryId, int sequence, string flag) =>
+        await ApiClient.PostCommandAsync<EntryId>(
+            Client, "/capture-measurement", new CaptureMeasurement(entryId, sequence, flag, MeasuredValue.Of(true)));
+
+    private async Task<(GroupScoreView View, CompetitorTaskResultView Result)> PremierResultOfPilot1Async()
+    {
+        var view = (await FetchAllGroupViewsAsync(roundOrdinal: 1))
+            .Single(v => v.Results.Any(r => r.CompetitorRef == this.premierPilot1));
+        return (view, view.Results.Single(r => r.CompetitorRef == this.premierPilot1));
     }
 
     private static async Task<string> ReadProblemTitleAsync(HttpResponseMessage response)

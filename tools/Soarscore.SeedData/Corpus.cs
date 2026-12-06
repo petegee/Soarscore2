@@ -1,6 +1,6 @@
 // The seed definitions, in file-name order.
 //
-// Seven FAI classes, one GliderScore-parity F5J variant, eleven NZ national
+// Seven FAI classes, one GliderScore-parity F5J variant, twelve NZ national
 // soaring ones, one NZ club-practice F3K class (GliderScore's task table) and
 // one MFNZ free-flight power class. The NZ national classes are a different
 // rulebook: they need things the FAI corpus does not, and one of them — Class M
@@ -21,12 +21,11 @@ internal sealed record SeedClass(string FileName, ClassDefinition Definition);
 internal static class Corpus
 {
     /// <summary>
-    /// The pinned class count (tape-points-landing-seeds.md WI-2: the tape
-    /// catalogue is counted separately and the class corpus shows no delta from
-    /// that story). A new class bumps this literal in the same commit that adds
-    /// its SeedClass — the count moves only by an explicit corpus change.
+    /// The pinned class count; the tape catalogue is counted separately. A new
+    /// class bumps this literal in the same commit that adds its SeedClass — the
+    /// count moves only by an explicit corpus change.
     /// </summary>
-    public const int ExpectedCount = 21;
+    public const int ExpectedCount = 22;
 
     public static ImmutableArray<SeedClass> All =>
     [
@@ -38,6 +37,7 @@ internal static class Corpus
         new("50-f3j", SeedF3J.Definition),
         new("60-f5l", SeedF5L.Definition),
         new("70-f3f", SeedF3F.Definition),
+        new("79-nz-c-premier-duration", SeedNzCPremier.Definition),
         new("80-nz-m-ales200", SeedNzMAles200.Definition),
         new("81-nz-m-ndc", SeedNzMNdc.Definition),
         new("83-nz-n-ales123", SeedNzNAles123.Definition),
