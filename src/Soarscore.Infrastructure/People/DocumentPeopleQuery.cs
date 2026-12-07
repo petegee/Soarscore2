@@ -22,7 +22,8 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
     public async Task<PersonSummary?> FindByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();
-        return await session.Query<PersonSummary>().FirstOrDefaultAsync(p => p.Email == email, cancellationToken);
+        var normalised = Person.NormaliseEmail(email);
+        return await session.Query<PersonSummary>().FirstOrDefaultAsync(p => p.Email == normalised, cancellationToken);
     }
 
     /// <summary>

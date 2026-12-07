@@ -1,6 +1,6 @@
 # Story — Bound scoring reads and cap request bodies
 
-**Raised:** 2026-12-07 (split from `kanban/in-progress/repo-audit-hardening.md`, findings 2 and 3 of the 2026-11-24 repo audit; the load assumed was ~65 pilots, 16 rounds, a few dozen people watching results on a contest day)
+**Raised:** 2026-12-07 (split from `kanban/completed/repo-audit-hardening.md`, findings 2 and 3 of the 2026-11-24 repo audit; the load assumed was ~65 pilots, 16 rounds, a few dozen people watching results on a contest day)
 
 ## What
 1. **Every scoring read re-reads about 1,000 event streams one at a time.** `EntryCollector.CollectAsync` (`EntryCollector.cs:37-46`) fans out one stream read per entry; its callers are `ScoreCompetition`, `ScoreTaskRound`, `GetPendingTieBreaks`, `ScoreTeamStandings`, `GetCompetitionProgress` and `FinaliseCompetition`. A leaderboard refresh costs a bounded, small number of store calls instead.

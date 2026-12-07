@@ -193,6 +193,8 @@ the discharging story and git history are the record.
   2026-11-04: the same five draw scenarios failed on the first full-solution run in
   two gates of `discretionary-penalties` (same stack); the immediate rerun passed
   both times.
+  2026-12-08: the same five draw scenarios failed on the first full postgres run of the
+  `repo-audit-hardening` gate (same stack); the immediate rerun passed 2811 of 2811.
 - [ ] Unidentified intermittent fast-loop failure. The first fast-loop run of `discretionary-penalties`' green step had one failing test that was not captured; the next six runs of the same suite passed. If it returns, capture the TRX output so the name is recorded.
 - [ ] `ScoringServicePropertyTests` carries an unexplained `InfractionType!` null-forgiving operator in its GroupBy. It has been there since the `discretionary-penalties` contract (ac2792b) and is harmless for declared-only corpus data, but it should either be removed or given a reason.
 - [ ] Scoring property and BDD coverage uses only the synthetic class and F3K. The NZ classes (for example `SeedNzHThermal2M`) reach the decide functions only, not the scoring path. Add one scoring property or BDD case per NZ class shape when the NZ scoring path is next changed.

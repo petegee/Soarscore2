@@ -703,6 +703,19 @@ WI-11).
   was an over-grant. The policy table maps `GetCompetitionEventLog` ->
   `OrganiserPolicy`; non-organisers get 403 `auth.forbidden`. Every other
   query stays `Authenticated`. Earlier D4 text stands as history; this entry wins.
+- **Open IdP sign-ups are closed in the Auth0 tenant, not in code.** **Decided
+  2026-12-07** (owner, `kanban/completed/repo-audit-hardening.md` WI-2). The
+  2026-09-16 D4 amendment above assumes "open IdP signups": any Google login
+  that passes `email_verified` becomes a registered person and can read
+  competitions and their audit logs, and could enter scores wherever a
+  competition's capture mode is `AnyRegisteredPerson`. The decision is to restrict who can sign in at
+  the identity provider — close sign-ups or allow-list the club's emails in the
+  Auth0 tenant — so the people who reach the API are the people the organisers
+  have named. No code changes: the API keeps trusting any validated token, and
+  `AnyRegisteredPerson` keeps meaning "any person the IdP lets in". Until the
+  tenant is configured, the open-sign-up exposure stands; that is an
+  operational step for the owner, not something the repository enforces.
+  Reopen if the club ever wants the API itself to refuse unlisted people.
 
 ---
 
