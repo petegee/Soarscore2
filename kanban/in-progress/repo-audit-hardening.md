@@ -17,8 +17,8 @@ Sign-in finds a pre-registered person with `p.Email == email` (`Infrastructure/P
 - **Existing data:** none to migrate (green-field), so no backfill.
 - **Not corpus-affecting:** scores do not change.
 - **Caveat for the owner:** strictly, the part of an address before the `@` can be case-sensitive (RFC 5321). Google, Auth0 and every real provider treat it as case-insensitive, which is fine for a small trusted group.
-- **Optional doc line (needs owner approval):** `docs/aggregate-roots.md:170` "Email is unique system-wide" could add "case-insensitive".
-- **Open sign-ups (not part of this story's code):** `deferred-decisions.md` (D4 amendment, 2026-09-16) already accepts "open IdP signups". Any Google login becomes a registered person, can read every competition, roster and audit log, and could enter scores under capture mode `AnyRegisteredPerson`. Option A (recommended): close sign-ups or allow-list emails in the Auth0 tenant, no code. Option B: leave as is and record that `AnyRegisteredPerson` means "anyone on the internet". Awaiting the owner's answer; WI-2 records it and does not block WI-1.
+- **Doc line (owner-approved 2026-12-07):** `docs/aggregate-roots.md` §2 now says email is unique system-wide ignoring letter case, stored lowercase. The `ContactDetails` comment in `Person.cs` is corrected in WI-1.
+- **Open sign-ups (not part of this story's code):** `deferred-decisions.md` (D4 amendment, 2026-09-16) already accepts "open IdP signups". Any Google login becomes a registered person, can read every competition, roster and audit log, and could enter scores under capture mode `AnyRegisteredPerson`. Option A (recommended): close sign-ups or allow-list emails in the Auth0 tenant, no code. Option B: leave as is and record that `AnyRegisteredPerson` means "anyone on the internet". The owner keeps this decision in this story and will answer before the green step; WI-2 records it.
 
 ## Decisions (owner, 2026-12-07)
 **Track:** full — changes sign-in and person-registration behaviour (test-first, red tests locked).
@@ -26,21 +26,22 @@ Sign-in finds a pre-registered person with `p.Email == email` (`Infrastructure/P
 - Registering the same email in another casing is refused as a duplicate (409), not resolved to the same person.
 
 ## Test plan
-- **Invariants:**
-  - For any email E and any re-casing E′, registering E then E′ is refused as a duplicate (CsCheck over generated case-mixed emails).
-  - Signing in with a verified E′ links the person registered as E, if that person has no sign-in yet, and creates no new person.
-  - The people list never holds two people whose emails differ only by case.
-  - `FindByEmailAsync` and `GET /people?email=` find a person whatever the casing of the argument.
-  - `Person.ChangeContactDetails` to a re-casing of another person's email is refused as a duplicate.
+- **Invariants** (a re-casing E′ of E is E with any subset of its ASCII letters case-flipped; generated emails are plausible ASCII):
+  - Domain: for any E, `Person.Register` and `Person.ChangeContactDetails` emit an event whose `Contact.Email` is E lowercased, and deciding twice gives the same value.
+  - Registering E then any re-casing E′ is refused as a duplicate (409 `eventStore.uniqueConstraintViolation`), pinned in `Infrastructure.Tests` on both stores.
+  - `ChangePersonContactDetails` to a re-casing of another person's email returns 409 `eventStore.uniqueConstraintViolation` (`Infrastructure.Tests`, both stores).
+  - Signing in with a verified E′ links the person registered as E, if that person has no sign-in yet, and creates no new person (Application tests through the fixed fake, and the `SigningIn.feature` scenario).
+  - After any sequence of `RegisterPerson`, `ChangePersonContactDetails` and `LinkSignIn`, no two people in the read model have emails equal ignoring case (`Infrastructure.Tests`, reading the read model directly).
+  - `FindByEmailAsync` finds a person whatever the casing of the argument.
 - **Scenarios** (`SigningIn.feature`, beside "A first sign-in links to an organiser pre-registered person"):
   - "A pilot signs in with a differently-cased email and is linked to the pre-registered person".
   - "Registering the same email in a different case is refused as a duplicate".
 
 ## Work items
-- **WI-1** Lowercase the email in `Person.Register` and `Person.ChangeContactDetails`; lowercase the `FindByEmailAsync` argument.
-- **WI-2** Record the owner's open sign-ups answer in `deferred-decisions.md` once given.
+- **WI-1** Add `Person.NormaliseEmail(string)` (lowercase invariant, one justified CA1308 suppression, as `NormaliseProvider`); use it in `Person.Register`, `Person.ChangeContactDetails` and `DocumentPeopleQuery.FindByEmailAsync`; make `FakePeopleQuery.FindByEmailAsync` (`tests/Soarscore.Application.Tests/Common/People/TestDoubles.cs`) lowercase its argument like the adapter; correct the `ContactDetails` comment in `Person.cs`.
+- **WI-2** Record the owner's open sign-ups answer in `deferred-decisions.md`; the owner answers before the green step.
 
 ## Acceptance criteria
-- Registering `Tama.Smith@Gmail.com` then signing in as `tama.smith@gmail.com` yields one person (`GET /people` shows one row).
+- Registering `Tama.Smith@Gmail.com` then signing in with a verified `tama.smith@gmail.com` returns the pre-registered person's id; `GET /people?name=Tama Smith` returns exactly one person, whose email is `tama.smith@gmail.com`.
 - Registering `TAMA.SMITH@gmail.com` after `tama.smith@gmail.com` returns 409.
 - `deferred-decisions.md` states the owner's answer on open sign-ups.
