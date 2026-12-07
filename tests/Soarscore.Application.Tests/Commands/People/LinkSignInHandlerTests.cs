@@ -172,6 +172,24 @@ public class LinkSignInHandlerTests
     }
 
     [Fact]
+    public async Task A_first_sign_in_with_a_differently_cased_email_links_the_person_registered_as_that_email_and_creates_no_new_person()
+    {
+        var store = new FakeEventStore();
+        var people = new FakePeopleQuery();
+        var personId = SeedPerson(store, "tama.smith@gmail.com");
+        people.Seed(new PersonSummary(personId, "Tama Smith", "tama.smith@gmail.com", null, null, null, []));
+        var handler = Handler(store, people, SignedIn("Tama.Smith@Gmail.COM", provider: "auth0", subject: "sub-9"));
+
+        var result = await handler.HandleAsync(new LinkSignIn(), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().BeEquivalentTo(new LinkSignInResult(personId));
+        Stream(store, personId.Value)[^1].Should().BeOfType<IdentityLinked>();
+        (await store.ReadAllAsync(0, 100, TestContext.Current.CancellationToken)).Value
+            .Select(r => r.StreamId).Distinct().Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task An_email_hit_with_a_listed_email_links_then_grants_in_sequence()
     {
         var store = new FakeEventStore();
