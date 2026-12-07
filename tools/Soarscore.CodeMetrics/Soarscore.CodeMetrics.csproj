@@ -14,6 +14,7 @@
        so it runs the same on every OS. No product project references it. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" VersionOverride="9.0.1" />
   </ItemGroup>
 
 </Project>
