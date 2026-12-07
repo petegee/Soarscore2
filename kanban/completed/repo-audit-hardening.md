@@ -2,6 +2,8 @@
 
 **Started:** 2026-12-07
 
+**Red commit:** 1e5b9b81 (generator fixed and inspection findings cleared 2026-12-08 with owner approval; first red commit ed33fd03)
+
 **Raised:** 2026-11-24 (ponytail audit of the whole repo; the load assumed was ~65 pilots, 16 rounds, a few dozen people watching results on a contest day)
 
 **Split 2026-12-07:** the audit's findings 2 and 3 moved to `kanban/backlog/repo-audit-read-and-body-cap.md` (standard track). Finding 4 (production-safety guard tests) was dropped: every Production refusal in `AuthSettings.From` is already pinned in `CompositionGuardTests.cs`. This story keeps finding 1 only.
