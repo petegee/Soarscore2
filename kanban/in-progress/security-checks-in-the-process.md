@@ -1,5 +1,7 @@
 # Story — Add light security checks to CI and the review process (OWASP Top 10 lens)
 
+**Started:** 2026-12-07
+
 **Raised:** 2026-12-07 (owner: "add security review and testing to our process, with an eye on OWASP Top 10; light and focused, anything is better than nothing; not live yet")
 
 ## What
