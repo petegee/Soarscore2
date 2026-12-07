@@ -1,0 +1,15 @@
+title = "Soarscore gitleaks config"
+
+[extend]
+useDefault = true
+
+# The development signing key is committed on purpose: it only signs tokens in
+# Development and Mock auth, and Production refuses to start with it (see
+# CompositionGuardTests). appsettings.Development.json was tracked in early
+# history and carried the same key. Anything else gitleaks finds is real.
+[[allowlists]]
+description = "Dev-only signing key, refused in Production"
+paths = [
+  '''src/Soarscore\.Api/appsettings\.Development\.json(\.example)?$''',
+  '''tests/Soarscore\.Architecture\.Tests/CompositionGuardTests\.cs$''',
+]

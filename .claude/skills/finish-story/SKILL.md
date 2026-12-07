@@ -39,6 +39,9 @@ Run, and keep the output:
    baselines, so gains lock in
 7. Full track: `build/test-lock.sh check`
 
+A story touching the API, auth, an endpoint, a store adapter or configuration
+also records "security checklist applied" (the code-reviewer's Security section).
+
 Anything failing → fix it (or send it to **developer**) before the gates. Note
 the commit the gate passed on; it is not re-run later unless the code changes,
 and then only the checks the change touches.
