@@ -74,3 +74,9 @@ Whole-tree read-only review of auth, JWT validation, the policy table, capture p
 - **For the owner, no code defect:** `AnyRegisteredPerson` capture mode plus open sign-up lets any Google account holder capture scores; owner chose to remove the mode: `kanban/backlog/remove-any-registered-person-capture-mode.md`.
 - **Dismissed:** none.
 - **Checked and sound:** JwtBearer issuer/audience/lifetime and no algorithm confusion; Production refuses `none`, `mock` and the mock key; `sub` parsing and the machine-actor path; `LinkSignIn` (verified email, no linking to a person who already has a sign-in); policy pipeline fails closed; `SelfOrOrganiser` and capture-policy scoping; closed polymorphic JSON and Organiser-only class publishing; CORS exact origins; static page has no script; Dockerfile non-root with no baked secrets; workflows use `pull_request`, no secrets, no PR text interpolated.
+
+## CI verification (2026-12-07)
+A throwaway draft PR (closed, branch deleted) added Newtonsoft.Json 9.0.1 and a random `ghp_` dummy token.
+- **Secret scan failed with exactly one finding**, rule `github-pat` in the throwaway file, across 902 commits. The allowlists therefore clear the 1,640 earlier false positives and still catch a new secret.
+- **Vulnerable packages failed** on `NU1903` (known high-severity vulnerability, warnings as errors) at restore, so NuGet audit is the gate; the job's own report step was not reached.
+- The bad package also failed restore in every other job, so CodeQL's build failed too. CodeQL's alert path was not exercised.
