@@ -67,3 +67,10 @@ Also one baseline pass: run `/security-review` once over the whole tree, and tur
 - The anonymous-route test fails when a new route is mapped that is neither a command, a query nor allowlisted, and when a command or query policy would admit an anonymous caller.
 - The cross-competition scenario passes.
 - Every finding from the baseline pass is a stub, a debt item or a recorded dismissal.
+
+## Baseline security review (WI-4, 2026-12-07)
+Whole-tree read-only review of auth, JWT validation, the policy table, capture policy, class-definition ingestion, reads, `wwwroot`, CORS, Dockerfile, `fly.toml` and the workflows.
+- **Finding (Medium):** `GET /competition-event-log` is open to any signed-in user and exposes every actor's provider and subject. Recorded as `kanban/backlog/competition-event-log-organiser-only.md`.
+- **For the owner, no code defect:** `AnyRegisteredPerson` capture mode plus open sign-up lets any Google account holder capture scores; raised in the same stub.
+- **Dismissed:** none.
+- **Checked and sound:** JwtBearer issuer/audience/lifetime and no algorithm confusion; Production refuses `none`, `mock` and the mock key; `sub` parsing and the machine-actor path; `LinkSignIn` (verified email, no linking to a person who already has a sign-in); policy pipeline fails closed; `SelfOrOrganiser` and capture-policy scoping; closed polymorphic JSON and Organiser-only class publishing; CORS exact origins; static page has no script; Dockerfile non-root with no baked secrets; workflows use `pull_request`, no secrets, no PR text interpolated.
