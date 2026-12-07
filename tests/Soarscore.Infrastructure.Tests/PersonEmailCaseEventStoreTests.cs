@@ -10,7 +10,6 @@
 using System.Globalization;
 using AwesomeAssertions;
 using CsCheck;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.People;
 using Soarscore.Domain;
@@ -54,15 +53,11 @@ public abstract class PersonEmailCaseEventStoreTests<TFixture>(TFixture fixture)
         public Actor Actor => Actor.ForPerson(null, Provider, Subject);
     }
 
-    private RegisterPersonHandler RegisterHandler => new(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
-
-    private ChangePersonContactDetailsHandler ChangeHandler => new(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
-
     private Task<Result<PersonId>> RegisterAsync(string name, string email) =>
-        RegisterHandler.HandleAsync(new RegisterPerson(name, new ContactDetails { Email = email }, null), TestContext.Current.CancellationToken);
+        new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(new RegisterPerson(name, new ContactDetails { Email = email }, null), TestContext.Current.CancellationToken);
 
     private Task<Result<PersonId>> ChangeEmailAsync(PersonId id, string email) =>
-        ChangeHandler.HandleAsync(new ChangePersonContactDetails(id, new ContactDetails { Email = email }), TestContext.Current.CancellationToken);
+        new ChangePersonContactDetailsHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(new ChangePersonContactDetails(id, new ContactDetails { Email = email }), TestContext.Current.CancellationToken);
 
     private Task<Result<LinkSignInResult>> SignInAsync(string email, string name) =>
         new LinkSignInHandler(
@@ -75,7 +70,7 @@ public abstract class PersonEmailCaseEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task Registering_an_email_then_any_re_casing_of_it_is_refused_as_a_duplicate()
     {
-        await Gen.Select(Letters, FlipMask).SampleAsync(
+        await Letters.Select(FlipMask).SampleAsync(
             async t =>
             {
                 var email = Tagged(t.Item1, Guid.NewGuid());
@@ -92,7 +87,7 @@ public abstract class PersonEmailCaseEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task Changing_contact_details_to_a_re_casing_of_another_persons_email_is_refused_as_a_duplicate()
     {
-        await Gen.Select(Letters, FlipMask).SampleAsync(
+        await Letters.Select(FlipMask).SampleAsync(
             async t =>
             {
                 var owned = Tagged(t.Item1, Guid.NewGuid());
@@ -111,7 +106,7 @@ public abstract class PersonEmailCaseEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task FindByEmail_finds_a_person_whatever_the_casing_of_the_argument()
     {
-        await Gen.Select(Letters, FlipMask).SampleAsync(
+        await Letters.Select(FlipMask).SampleAsync(
             async t =>
             {
                 var email = Tagged(t.Item1, Guid.NewGuid());
@@ -138,7 +133,7 @@ public abstract class PersonEmailCaseEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task No_two_people_in_the_read_model_share_an_email_ignoring_case_after_any_sequence_of_commands()
     {
-        var move = Gen.Select(Gen.Enum<Step>(), Gen.Int[0, 3], Gen.Int[0, 2], FlipMask, (step, person, address, mask) => new Move(step, person, address, mask));
+        var move = Gen.Enum<Step>().Select(Gen.Int[0, 3], Gen.Int[0, 2], FlipMask, (step, person, address, mask) => new Move(step, person, address, mask));
 
         await move.List[1, 10].SampleAsync(
             async moves =>
@@ -170,8 +165,6 @@ public abstract class PersonEmailCaseEventStoreTests<TFixture>(TFixture fixture)
                                 people.Add(signedIn.Value.PersonId);
                             }
 
-                            break;
-                        default:
                             break;
                     }
                 }
