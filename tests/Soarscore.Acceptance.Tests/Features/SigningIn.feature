@@ -28,6 +28,17 @@ Feature: Signing in
     Then the sign-in returns the pre-registered person
     And /who-am-i resolves the newcomer to that person holding no roles
 
+  Scenario: A pilot signs in with a differently-cased email and is linked to the pre-registered person
+    Given an organiser has pre-registered a person under Aroha's email in capital letters
+    When Aroha signs in
+    Then the sign-in returns the pre-registered person
+    And searching people by that name finds exactly one person, holding Aroha's email in lowercase
+
+  Scenario: Registering the same email in a different case is refused as a duplicate
+    Given an organiser has pre-registered a person under Aroha's email
+    When an organiser registers another person under Aroha's email in capital letters
+    Then the registration is refused as a duplicate
+
   Scenario: A second provider is refused when the person already has a sign-in
     Given Aroha has signed in
     When the same email signs in through google-oauth2
