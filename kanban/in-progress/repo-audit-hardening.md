@@ -1,5 +1,7 @@
 # Story — Fix the findings of the 2026-11-24 repo audit
 
+**Started:** 2026-12-07
+
 **Raised:** 2026-11-24 (ponytail audit of the whole repo; the load assumed was ~65 pilots, 16 rounds, a few dozen people watching results on a contest day)
 
 ## What
