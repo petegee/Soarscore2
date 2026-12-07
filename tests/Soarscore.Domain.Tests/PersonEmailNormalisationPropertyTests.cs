@@ -21,7 +21,7 @@ public class PersonEmailNormalisationPropertyTests
             .Select(chars => new string(chars));
 
     private static readonly Gen<string> Email =
-        Gen.Select(Part, Part, Part, (local, domain, tld) => $"{local}@d{domain}x.{tld}z");
+        Part.Select(Part, Part, (local, domain, tld) => $"{local}@d{domain}x.{tld}z");
 
     [Fact]
     public void Register_emits_the_email_lowercased_and_deciding_twice_agrees()
