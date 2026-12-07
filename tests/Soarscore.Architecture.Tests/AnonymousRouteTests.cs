@@ -41,7 +41,7 @@ public sealed class AnonymousRouteTests
             .SelectMany(dataSource => dataSource.Endpoints)
             .OfType<RouteEndpoint>()
             .Select(endpoint => new MappedRoute(
-                string.Join(",", endpoint.Metadata.OfType<HttpMethodMetadata>().SelectMany(m => m.HttpMethods)),
+                string.Join(',', endpoint.Metadata.OfType<HttpMethodMetadata>().SelectMany(m => m.HttpMethods)),
                 endpoint.RoutePattern.RawText ?? string.Empty,
                 MessageTypeOf(endpoint)))];
     }
