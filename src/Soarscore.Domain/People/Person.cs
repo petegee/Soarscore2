@@ -254,6 +254,9 @@ public sealed record Person
         Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching against stored identities.")]
     private static string NormaliseProvider(string provider) => provider.ToLowerInvariant();
 
+    /// <summary>The canonical, case-insensitive form of an email address used for storage and lookup.</summary>
+    public static string NormaliseEmail(string email) => throw new NotSupportedException();
+
     private static Defect? ValidateName(string name) =>
         string.IsNullOrWhiteSpace(name)
             ? new Defect("person.name.blank", "$.name", "Name must not be blank.")
