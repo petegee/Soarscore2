@@ -1,6 +1,6 @@
 # Story — Stop any signed-in user reading who did what in a competition's event log
 
-**Raised:** 2026-12-07 (baseline `/security-review` of the whole tree, `kanban/in-progress/security-checks-in-the-process.md` WI-4)
+**Raised:** 2026-12-07 (baseline `/security-review` of the whole tree, `kanban/completed/security-checks-in-the-process.md` WI-4)
 
 ## What
 `GET /competition-event-log` is open to any signed-in caller (`CommandPolicyTable.cs`, `[typeof(GetCompetitionEventLog)] = new AuthenticatedPolicy()`). For every event in the competition and its entries it returns the `Actor`: kind, `PersonId`, and the raw sign-in `Provider` and `Subject` (for example `google-oauth2|1234…`), plus the full payload with `IncludePayload=true`. The sibling audit reads are already gated: `GetClassDefinitionEventLog` is Organiser-only ("actor audit data"), `GetPersonEventLog` is self-or-organiser, and the D4 amendment in `deferred-decisions.md` narrowed `GetPerson` so the raw provider/subject links are not readable by any token. This read is the one that was missed.
