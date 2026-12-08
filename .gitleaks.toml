@@ -10,6 +10,11 @@ useDefault = true
 description = "Dev-only signing key, refused in Production"
 regexes = ['''CWXAris6K9JZ7Jl0Yndf0RyozBB3jkfdjpuWjnLvx4LmQaKc6GijFxPkBlYj7Xpk''']
 
+# Deliberately weak keys in a test that proves Production refuses them.
+[[allowlists]]
+description = "Throwaway weak keys in the composition guard test"
+regexes = ['''Qu1Yb2FkcHdkcmFzc2lzdHM9Cg==''', '''dG9vLXNob3J0Cg==''']
+
 # graphify's file-hash cache is keyed by path; the generic-api-key rule mistakes
 # the hashes for keys. They are derived data, never credentials.
 [[allowlists]]
