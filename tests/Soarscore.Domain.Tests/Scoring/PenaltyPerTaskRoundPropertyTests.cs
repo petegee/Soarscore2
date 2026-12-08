@@ -102,14 +102,14 @@ public class PenaltyPerTaskRoundPropertyTests
         from flight in AnyFlight
         select new Key(pilot, round, task, flight);
 
-    private static readonly Gen<PenaltyScope> AnyScope = Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition);
+    private static readonly Gen<PenaltyScope> AnyScope = Gen.OneOf(PenaltyScope.TaskRound, PenaltyScope.Competition);
 
     // A few keys, each hit by several records, so that both "same key twice" and "same
     // infraction under two keys" are common.
     private static Gen<Rec[]> RecordsIn(Shape shape, Gen<string> infraction) =>
         from keys in KeyIn(shape).Array[1, 5]
         from records in (
-            from key in Gen.OneOfConst(keys)
+            from key in Gen.OneOf(keys)
             from type in infraction
             from scope in AnyScope
             select new Rec(key, type, scope)).Array[1, 12]
@@ -117,7 +117,7 @@ public class PenaltyPerTaskRoundPropertyTests
 
     private static Gen<(Shape Shape, Rec[] Records)> Scenario(params string[] infractions) =>
         from shape in AnyShape
-        from records in RecordsIn(shape, Gen.OneOfConst(infractions))
+        from records in RecordsIn(shape, Gen.OneOf(infractions))
         select (shape, records);
 
     // ================================================================ properties
@@ -340,7 +340,7 @@ public class PenaltyPerTaskRoundPropertyTests
         (from pilots in Gen.Int[1, 4]
          from rounds in Gen.Int[2, 5]
          from tasks in Gen.Int[1, 2]
-         from fates in Gen.OneOfConst(Fate.Scored, Fate.Unscored, Fate.Annulled).Array[rounds * tasks]
+         from fates in Gen.OneOf(Fate.Scored, Fate.Unscored, Fate.Annulled).Array[rounds * tasks]
          from flown in Gen.Int[0, (rounds * tasks) - 1]
          let shape = new Shape(pilots, rounds, tasks)
          from records in RecordsIn(shape, Gen.Const("winch"))
@@ -383,7 +383,7 @@ public class PenaltyPerTaskRoundPropertyTests
     public void A_competitor_is_disqualified_exactly_when_a_recorded_declared_penalty_disqualifies()
     {
         (from shape in AnyShape
-         from records in RecordsIn(shape, Gen.OneOfConst("dsq", "misconduct", "winch", "launch"))
+         from records in RecordsIn(shape, Gen.OneOf("dsq", "misconduct", "winch", "launch"))
          from unanchored in Gen.Int[0, shape.Pilots - 1].Array[0, 2]
          select (shape, records, unanchored))
         .Sample(t =>
@@ -451,7 +451,7 @@ public class PenaltyPerTaskRoundPropertyTests
     {
         var field = BuildField(new Shape(1, 1, 1));
 
-        (from infraction in Gen.OneOfConst([.. Definitions.Select(d => d.InfractionType)])
+        (from infraction in Gen.OneOf([.. Definitions.Select(d => d.InfractionType)])
          from scope in AnyScope
          from anchored in Gen.Bool
          select (infraction, scope, anchored))
@@ -486,7 +486,7 @@ public class PenaltyPerTaskRoundPropertyTests
         // event already in the log, among well-formed ones.
         (from shape in AnyShape
          from records in RecordsIn(shape, Gen.Const("winch"))
-         from infraction in Gen.OneOfConst(PointsInfractions)
+         from infraction in Gen.OneOf(PointsInfractions)
          from scope in AnyScope
          from pilot in Gen.Int[0, shape.Pilots - 1]
          from before in Gen.Bool
@@ -514,7 +514,7 @@ public class PenaltyPerTaskRoundPropertyTests
         var field = BuildField(new Shape(1, 2, 1));
 
         (from flight in Gen.Frequency((3, Gen.Int[-3, 3]), (1, Gen.Int[int.MinValue, -4]), (1, Gen.Int[4, 99]))
-         from infraction in Gen.OneOfConst("object", "launch", "dsq", "misconduct")
+         from infraction in Gen.OneOf("object", "launch", "dsq", "misconduct")
          from scope in AnyScope
          from round in Gen.Int[1, 2]
          select (flight, infraction, scope, round))

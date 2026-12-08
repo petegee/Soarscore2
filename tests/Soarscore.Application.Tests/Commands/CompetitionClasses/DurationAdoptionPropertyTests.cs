@@ -19,9 +19,9 @@ public class DurationAdoptionPropertyTests
     // Flag metrics (with or without a seconds unit) and on non-seconds or
     // unit-less numbers (check 30), and an explicit false beside valid flags.
     private static readonly Gen<MetricDefinition> Metric =
-        from kind in Gen.OneOfConst(MeasuredKind.Number, MeasuredKind.Number, MeasuredKind.Flag)
-        from unit in Gen.OneOfConst("s", "s", "m", null)
-        from flag in Gen.OneOfConst<bool?>(null, true, true, false)
+        from kind in Gen.OneOf(MeasuredKind.Number, MeasuredKind.Number, MeasuredKind.Flag)
+        from unit in Gen.OneOf("s", "s", "m", null)
+        from flag in Gen.OneOf<bool?>(null, true, true, false)
         select new MetricDefinition
         {
             Name = "m",

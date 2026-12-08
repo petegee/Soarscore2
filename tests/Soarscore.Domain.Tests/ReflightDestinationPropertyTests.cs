@@ -185,7 +185,7 @@ public class ReflightDestinationPropertyTests
     public void One_cell_per_destination_and_the_own_round_candidates_collapse_to_one()
     {
         (from totalRounds in Gen.Int[2, 3]
-         from companion in Gen.OneOfConst<ReflightRole?>(null, ReflightRole.Entitled, ReflightRole.Filler)
+         from companion in Gen.OneOf<ReflightRole?>(null, ReflightRole.Entitled, ReflightRole.Filler)
          from originalCents in Gen.Int[100, 100000]
          from companionCents in Gen.Int[100, 100000]
          select (totalRounds, companion, originalCents, companionCents))
@@ -344,7 +344,7 @@ public class ReflightDestinationPropertyTests
     [Fact]
     public void With_no_counts_for_set_the_destination_aware_law_equals_the_old_law()
     {
-        (from roles in Gen.OneOfConst(
+        (from roles in Gen.OneOf(
                 ReflightRole.Original, ReflightRole.Entitled, ReflightRole.Filler).Array[1, 4]
          from roundOrdinal in Gen.Int[1, 3]
          select (roles, roundOrdinal))

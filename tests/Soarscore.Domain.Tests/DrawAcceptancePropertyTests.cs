@@ -59,7 +59,7 @@ public class DrawAcceptancePropertyTests
     private sealed record Op(DrawOp Kind, int Index, int Rounds, bool BlankReason);
 
     private static readonly Gen<Op> Operation =
-        from kind in Gen.OneOfConst(DrawOp.Register, DrawOp.Withdraw, DrawOp.DrawPhase, DrawOp.Accept, DrawOp.Reject)
+        from kind in Gen.OneOf(DrawOp.Register, DrawOp.Withdraw, DrawOp.DrawPhase, DrawOp.Accept, DrawOp.Reject)
         from index in Gen.Int[0, 999]
         from rounds in Gen.Int[1, 3]
         from blank in Gen.Bool

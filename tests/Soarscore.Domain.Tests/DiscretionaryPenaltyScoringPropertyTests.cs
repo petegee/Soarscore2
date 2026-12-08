@@ -185,7 +185,7 @@ public class DiscretionaryPenaltyScoringPropertyTests
         // Normalisation runs per task-round before the deduction. A discretionary DeductPoints
         // is applied to the normalised total, after it, so the subject's total falls by exactly
         // the points and no other competitor's total moves. Both directions are covered.
-        var directions = Gen.OneOfConst(NormalisationDirection.HigherIsBetter, NormalisationDirection.LowerIsBetter);
+        var directions = Gen.OneOf(NormalisationDirection.HigherIsBetter, NormalisationDirection.LowerIsBetter);
         var gen = from direction in directions
                   from competitors in Gen.Int[1, 4]
                   from rounds in Gen.Int[1, 3]
@@ -295,7 +295,7 @@ public class DiscretionaryPenaltyScoringPropertyTests
         var gen = from declaredA in Gen.Bool
                   from declaredB in Gen.Bool
                   from records in Gen.Int[1, 4]
-                  from points in Gen.OneOfConst(50m, 120m, 300m)
+                  from points in Gen.OneOf(50m, 120m, 300m)
                   from matrix in Matrix(2, 1)
                   select (declaredA, declaredB, records, points, matrix);
 
@@ -380,7 +380,7 @@ public class DiscretionaryPenaltyScoringPropertyTests
         // A discretionary ZeroRound or ZeroTask zeroes its named task-round and nothing else. The
         // competitor's total falls by that round's captured score, once. No normalisation here,
         // so the arithmetic is exact: normalisation, if configured, runs on the zeroed round.
-        var effects = Gen.OneOfConst(PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
+        var effects = Gen.OneOf(PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
         var gen = from effect in effects
                   from competitors in Gen.Int[1, 3]
                   from rounds in Gen.Int[2, 3]

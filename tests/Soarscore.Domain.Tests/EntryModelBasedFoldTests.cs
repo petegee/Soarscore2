@@ -69,12 +69,12 @@ public class EntryModelBasedFoldTests
 
     private static readonly Gen<int> SequenceAttempt = Gen.Int[1, GeneratedSequenceRange];
 
-    private static readonly Gen<string> MetricGen = Gen.OneOfConst("flightTime", "landingBonus", "distance");
+    private static readonly Gen<string> MetricGen = Gen.OneOf("flightTime", "landingBonus", "distance");
 
     private static readonly Gen<decimal> NumericValue = Gen.Int[0, 100_000].Select(i => i / 100m);
 
     private static readonly Gen<string> AnnulmentReason =
-        Gen.OneOfConst("outside course", "late launch", "boundary violation");
+        Gen.OneOf("outside course", "late launch", "boundary violation");
 
     private static readonly GenOperation<Actual, Model> OpenFlight =
         SequenceAttempt.Operation<Actual, Model>(

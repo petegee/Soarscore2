@@ -84,7 +84,7 @@ public class F3BSeedMinimumAndPenaltyTests
         // DrawnFieldLimit pilots, past which a draw takes minutes.
         var fieldSizes = Gen.OneOf(
             Gen.Int[2, 65],
-            Gen.OneOfConst(2, 3, 4, 5, 6, 7, 8, 9, 65));
+            Gen.OneOf(2, 3, 4, 5, 6, 7, 8, 9, 65));
         var gen = fieldSizes.Select(Gen.Int[1, 16]);
 
         gen.Sample(

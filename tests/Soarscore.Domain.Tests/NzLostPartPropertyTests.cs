@@ -78,13 +78,13 @@ public class NzLostPartPropertyTests
     private static readonly Gen<decimal> AnyTime =
         from whole in Gen.OneOf(
             Gen.Int[0, 900].Select(i => (decimal)i),
-            Gen.OneOfConst(0m, 1m, 180m, 240m, 299m, 300m, 301m, 360m, 361m, 420m, 480m, 600m, 601m, 660m))
+            Gen.OneOf(0m, 1m, 180m, 240m, 299m, 300m, 301m, 360m, 361m, 420m, 480m, 600m, 601m, 660m))
         from hundredths in Gen.OneOf(Gen.Const(0), Gen.Int[1, 99])
         select whole + hundredths / 100m;
 
     private static readonly Gen<decimal> AnyDistance = Gen.OneOf(
         Gen.Int[0, 2000].Select(i => i / 100m),
-        Gen.OneOfConst(0m, 0.5m, 1m, 7m, 10m, 15m, 15.1m, 80m));
+        Gen.OneOf(0m, 0.5m, 1m, 7m, 10m, 15m, 15.1m, 80m));
 
     private static readonly Gen<bool> Rarely = Gen.Int[0, 7].Select(i => i == 0);
 
@@ -121,7 +121,7 @@ public class NzLostPartPropertyTests
         select new Contest(field, groupSize, [.. rounds.Select(r => r.ToImmutableArray())]);
 
     private static readonly Gen<PenaltyScope> AnyScope =
-        Gen.OneOfConst(PenaltyScope.Entry, PenaltyScope.Flight, PenaltyScope.TaskRound);
+        Gen.OneOf(PenaltyScope.Entry, PenaltyScope.Flight, PenaltyScope.TaskRound);
 
     // One to six annulled task-rounds anywhere in the contest; one time in
     // eight, a whole round's field loses parts, so no group has a winner.
@@ -566,7 +566,7 @@ public class NzLostPartPropertyTests
          from absent in Gen.Int[0, 15].Select(Gen.Int[0, 64]).Array[0, 4]
          from penalised in Gen.Int[0, 15].Select(Gen.Int[0, 64], Gen.Int[0, 7]).Array[0, 4]
          from deducted in Gen.Int[0, 64].Array[0, 3]
-         from points in Gen.OneOfConst(100m, 100_000m)
+         from points in Gen.OneOf(100m, 100_000m)
          select (contest, absent, penalised, deducted, points))
         .Sample(
             t =>

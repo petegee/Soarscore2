@@ -148,7 +148,7 @@ public class ReflightSelectionPropertyTests
     [Fact]
     public void A_competitor_with_two_live_entries_gets_exactly_one_score()
     {
-        (from reflightRole in Gen.OneOfConst(ReflightRole.Entitled, ReflightRole.Filler)
+        (from reflightRole in Gen.OneOf(ReflightRole.Entitled, ReflightRole.Filler)
          from reflightRaw in Gen.Decimal[1, 1000]
          select (reflightRole, reflightRaw))
         .Sample(t =>
@@ -180,7 +180,7 @@ public class ReflightSelectionPropertyTests
     {
         (from original in Gen.Decimal[1, 1000]
          from reflight in Gen.Decimal[1, 1000]
-         from selection in Gen.OneOfConst(ReflightSelection.Replacement, ReflightSelection.BetterOf)
+         from selection in Gen.OneOf(ReflightSelection.Replacement, ReflightSelection.BetterOf)
          select (original, reflight, selection))
         .Sample(t =>
         {
@@ -266,9 +266,9 @@ public class ReflightSelectionPropertyTests
     {
         (from original in Gen.Decimal[1, 1000]
          from reflight in Gen.Decimal[1, 1000]
-         from role in Gen.OneOfConst(ReflightRole.Entitled, ReflightRole.Filler)
-         from slot in Gen.OneOfConst(ReflightSelection.Replacement, ReflightSelection.BetterOf)
-         from ruled in Gen.OneOfConst(
+         from role in Gen.OneOf(ReflightRole.Entitled, ReflightRole.Filler)
+         from slot in Gen.OneOf(ReflightSelection.Replacement, ReflightSelection.BetterOf)
+         from ruled in Gen.OneOf(
              ReflightSelection.Replacement,
              ReflightSelection.BetterOf,
              ReflightSelection.NotPermitted,
@@ -306,8 +306,8 @@ public class ReflightSelectionPropertyTests
     {
         (from original in Gen.Decimal[1, 1000]
          from reflight in Gen.Decimal[1, 1000]
-         from role in Gen.OneOfConst(ReflightRole.Entitled, ReflightRole.Filler)
-         from ruled in Gen.OneOfConst(ReflightSelection.Replacement, ReflightSelection.BetterOf)
+         from role in Gen.OneOf(ReflightRole.Entitled, ReflightRole.Filler)
+         from ruled in Gen.OneOf(ReflightSelection.Replacement, ReflightSelection.BetterOf)
          select (original, reflight, role, ruled))
         .Sample(t =>
         {
@@ -341,7 +341,7 @@ public class ReflightSelectionPropertyTests
     public void The_folded_rulings_lookup_per_key_equals_the_final_logged_selection()
     {
         (from keys in Gen.Int[0, 2].Array[2, 8]
-         from selections in Gen.OneOfConst(ReflightSelection.Replacement, ReflightSelection.BetterOf).Array[keys.Length]
+         from selections in Gen.OneOf(ReflightSelection.Replacement, ReflightSelection.BetterOf).Array[keys.Length]
          select (keys, selections))
         .Sample(t =>
         {

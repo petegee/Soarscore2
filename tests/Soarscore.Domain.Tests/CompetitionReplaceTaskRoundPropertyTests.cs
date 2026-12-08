@@ -42,7 +42,7 @@ public class CompetitionReplaceTaskRoundPropertyTests
         from targetPhase in Gen.Int[1, phaseCount]
         from targetRound in Gen.Int[1, roundsPerPhase]
         from targetTaskRound in Gen.Int[1, taskRoundsPerRound]
-        from kind in Gen.OneOfConst(EventKind.AppendGroup, EventKind.Complete, EventKind.Annul, EventKind.Reopen)
+        from kind in Gen.OneOf(EventKind.AppendGroup, EventKind.Complete, EventKind.Annul, EventKind.Reopen)
         select (phaseCount, roundsPerPhase, taskRoundsPerRound, targetPhase, targetRound, targetTaskRound, kind);
 
     [Fact]

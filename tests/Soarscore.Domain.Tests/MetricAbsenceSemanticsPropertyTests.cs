@@ -154,7 +154,7 @@ public class MetricAbsenceSemanticsPropertyTests
     [Fact]
     public void P_AbsenceTransparency_scoring_with_explicit_assumed_captures_equals_scoring_without()
     {
-        (from shape in Gen.OneOfConst(Shapes)
+        (from shape in Gen.OneOf(Shapes)
          from flightCount in Gen.Int[1, 3]
          from plans in shape.FlightPlan.Array[flightCount]
          select (shape, plans))
@@ -190,7 +190,7 @@ public class MetricAbsenceSemanticsPropertyTests
     [Fact]
     public void P_ExplicitCaptureWins_a_captured_value_scores_as_it_does_without_the_assumption()
     {
-        (from shape in Gen.OneOfConst(Shapes)
+        (from shape in Gen.OneOf(Shapes)
          from displaced in shape.Displaced
          from complete in shape.CompleteFlight
          select (shape, displaced, complete))
@@ -230,7 +230,7 @@ public class MetricAbsenceSemanticsPropertyTests
     [Fact]
     public void P_PendingArithmeticallyInvisible_a_partially_pending_entry_scores_its_complete_flights_only()
     {
-        (from selection in Gen.OneOfConst<FlightSelection>(
+        (from selection in Gen.OneOf<FlightSelection>(
              new AllFlights(),
              new LastFlight(),
              new LastNFlights(2),

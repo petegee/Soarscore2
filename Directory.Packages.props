@@ -16,7 +16,7 @@
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.16.0.128591" />
     <PackageVersion Include="xunit.analyzers" Version="1.26.0" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-    <PackageVersion Include="CsCheck" Version="4.9.1" />
+    <PackageVersion Include="CsCheck" Version="5.0.2" />
     <!-- kanban/completed/multi-backend-deployment.md WI-1: the SQLite backend.
          Fisher 0.7.1 depends on JasperFx.Events 2.48.0 — the same version Marten
          9.24.0 pulls — so the store-agnostic adapter bodies in

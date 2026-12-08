@@ -64,7 +64,7 @@ public class EntryCapturePropertyTests
     private const int GeneratedSequenceRange = 8;
 
     private static readonly Gen<(StepKind Kind, int Pick, int MetricIndex)> AppendOnlyStep =
-        from kind in Gen.OneOfConst(StepKind.OpenFlight, StepKind.CaptureMeasurement)
+        from kind in Gen.OneOf(StepKind.OpenFlight, StepKind.CaptureMeasurement)
         from pick in Gen.Int[0, 999]
         from metricIndex in Gen.Int[0, SampleMetricNames.Length - 1]
         select (kind, pick, metricIndex);
@@ -643,7 +643,7 @@ public class EntryCapturePropertyTests
     [Fact]
     public void The_launch_limit_is_a_count_not_an_ordinal()
     {
-        (from max in Gen.OneOfConst(ProbeMaxima)
+        (from max in Gen.OneOf(ProbeMaxima)
          from order in Gen.Shuffle(Enumerable.Range(1, max).ToArray())
          select (max, order))
         .Sample(t =>

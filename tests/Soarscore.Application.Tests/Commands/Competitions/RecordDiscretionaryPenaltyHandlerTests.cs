@@ -67,10 +67,10 @@ public class RecordDiscretionaryPenaltyHandlerTests
     [Fact]
     public void Every_recorded_discretionary_penalty_is_appended_with_its_recorder_effect_amount_and_reason()
     {
-        var kinds = Gen.OneOfConst("deduct", "disqualify", "zeroRound", "zeroTask");
+        var kinds = Gen.OneOf("deduct", "disqualify", "zeroRound", "zeroTask");
         var points = Gen.Int[1, 500];
-        var bys = Gen.OneOfConst(null, "the contest director");
-        var taskRoundsForDeduct = Gen.OneOfConst(null, Round1);
+        var bys = Gen.OneOf(null, "the contest director");
+        var taskRoundsForDeduct = Gen.OneOf(null, Round1);
 
         var gen = from kind in kinds
                   from amount in points
@@ -143,7 +143,7 @@ public class RecordDiscretionaryPenaltyHandlerTests
     [Fact]
     public void Every_refused_discretionary_penalty_surfaces_its_defect_code_and_appends_nothing()
     {
-        Gen.OneOfConst(Refusals).Sample(refusal =>
+        Gen.OneOf(Refusals).Sample(refusal =>
         {
             var (store, competitionId, competitorId) = SeedCompetition();
             var appendsBefore = store.AppendCallCount;

@@ -105,13 +105,13 @@ public class ProtectScoringTeamPropertyTests
     private static readonly Gen<Scenario> ScenarioGen =
         from competitorCount in Gen.Int[2, 16]
         from numbers in ShuffledNumbers(competitorCount)
-        from teamName in Gen.OneOfConst("Kahu", "Rangi", "kahu", "KAHU")
+        from teamName in Gen.OneOf("Kahu", "Rangi", "kahu", "KAHU")
         from perm in Gen.Shuffle(Enumerable.Range(0, competitorCount).ToArray())
         from withdrawnPerm in Gen.Shuffle(Enumerable.Range(0, competitorCount).ToArray())
         from memberCount in Gen.Int[1, competitorCount - 1]
         from withdrawnCount in Gen.Int[0, memberCount - 1]
         from manualCount in Gen.Int[0, 2]
-        from transition in Gen.OneOfConst(Transition.Add, Transition.Clear, Transition.Withdraw)
+        from transition in Gen.OneOf(Transition.Add, Transition.Clear, Transition.Withdraw)
         from preLinked in Gen.Bool
         from withdrawnInGroup in Gen.Bool
         from memberInOtherGroup in Gen.Bool
