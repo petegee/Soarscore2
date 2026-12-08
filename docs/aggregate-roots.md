@@ -167,7 +167,8 @@ Anyone known to the system: identity, contact details, and club affiliation.
 Registering with the system happens once, and is what lets an organiser build a
 competition's field from known people. Deliberately free of contest data: it is
 referenced by id from each Competition's Competitor records and owns nothing
-downstream of that. Email is unique system-wide (enforced at the repository /
+downstream of that. Email is unique system-wide, ignoring letter case (stored
+lowercase; enforced at the repository /
 unique-index level — the standard cross-aggregate uniqueness answer).
 
 ```mermaid

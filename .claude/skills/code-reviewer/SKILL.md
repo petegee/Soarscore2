@@ -56,6 +56,22 @@ against what it set out to do.
 - House rule 7: any new concept, aggregate or term has its doc reconciliation.
 - Nothing transient written to `docs/` (house rule 3).
 
+## Security (OWASP Top 10)
+
+Apply when the diff touches the API, auth, an endpoint, a store adapter or
+configuration. One question per category; a "no" is a finding.
+
+- **A01 Broken access control:** is every new route behind a policy, capture policy enforced server-side, and no id that reaches another competition's data?
+- **A02 Cryptographic failures:** are tokens validated (signature, issuer, audience, expiry), and are secrets and keys kept out of committed config?
+- **A03 Injection:** is any query, path or command built from user input by string concatenation?
+- **A04 Insecure design:** does the event log record who did what, and are request sizes bounded?
+- **A05 Security misconfiguration:** are mock auth, Swagger, CORS and detailed errors on only where intended, and is Production still refusing unsafe modes?
+- **A06 Vulnerable components:** does the diff add a package, and is it maintained and free of known advisories?
+- **A07 Identification and authentication failures:** can a caller link or bind an identity they do not own (unverified email, reused subject)?
+- **A08 Integrity failures:** are events append-only, and is anything deserialised from untrusted input into a type it chooses?
+- **A09 Logging and monitoring failures:** are failed authentication and denied authorisation logged, without logging secrets?
+- **A10 SSRF:** does the server fetch any URL a user supplied?
+
 ## Acceptance (folded in from the Product Owner)
 
 Against the story file, so no separate acceptance pass is needed:

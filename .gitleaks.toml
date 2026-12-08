@@ -1,0 +1,42 @@
+title = "Soarscore gitleaks config"
+
+[extend]
+useDefault = true
+
+# The development signing key is committed on purpose: it only signs tokens in
+# Development and Mock auth, and Production refuses to start with it (see
+# CompositionGuardTests). appsettings.Development.json was tracked in early
+# history and carried the same key. Anything else gitleaks finds is real.
+[[allowlists]]
+description = "Dev-only signing key, refused in Production"
+paths = [
+  '''src/Soarscore\.Api/appsettings\.Development\.json(\.example)?$''',
+  '''tests/Soarscore\.Architecture\.Tests/CompositionGuardTests\.cs$''',
+]
+
+# graphify-out/cache holds file hashes keyed by path, which the generic-api-key
+# rule mistakes for keys. They are derived data, never credentials.
+[[allowlists]]
+description = "graphify file-hash cache"
+paths = ['''graphify-out/.*''']
+
+# Two early commits tracked the same dev-only signing key in appsettings.json
+# (verified identical to the key in CompositionGuardTests); the file no longer
+# carries it. Scoped to those commits, so a new key in appsettings.json is
+# still caught.
+[[allowlists]]
+description = "Dev-only signing key in early appsettings.json history"
+commits = [
+  "c8fe4473985ffca5c7b97e54923cb83d2f240945",
+  "8635858b69fad7fc6144e2e2e4db0fc42680c469",
+]
+paths = ['''src/Soarscore\.Api/appsettings\.json$''']
+condition = "AND"
+
+# A code-review skill's "BAD" example shows a hardcoded key (sk-abc123...) on
+# purpose.
+[[allowlists]]
+description = "Illustrative bad-code example in a review skill reference"
+commits = ["0c3defe898011c2e6a2c1ecd16f74a5bc0e7af47"]
+paths = ['''\.claude/skills/Code-Review/skills/code-review/references/patterns\.md$''']
+condition = "AND"

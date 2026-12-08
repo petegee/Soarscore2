@@ -25,6 +25,16 @@ Feature: Capture policy
     When FieldRig captures flightTime of 300 seconds on the entry
     Then the response is 403 refusing with auth.capturePolicy.denied
 
+  Scenario: A competitor allow-listed in one competition cannot capture in another
+    When Pete allow-lists Tama for capture
+    And Tama captures flightTime of 412 seconds on the entry
+    Then the capture is accepted
+    Given an F3K task-A competition Pete created with 6 registered competitors
+    And the organiser drew a single task-A round and accepted it
+    And an entry opened for competitor 1 in round 1, group 1 with its first flight open
+    When Tama captures flightTime of 412 seconds on the entry
+    Then the response is 403 refusing with auth.capturePolicy.denied
+
   Scenario: A late capture is recorded, never gated on round currency
     Given an F3K task-A competition Pete created with 6 registered competitors
     And the organiser drew a single task-A round and accepted it
