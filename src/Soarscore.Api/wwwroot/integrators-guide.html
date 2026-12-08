@@ -268,7 +268,7 @@ JWT; <em>which</em> identity is calling comes from the token, <em>who they
 are to SoarScore</em> is resolved server-side per request, and roles never
 live in tokens. Auditability comes from the immutable
 event log (readable via
-<code>GET /competition-event-log</code>).</li>
+<code>GET /competition-event-log</code>, organiser only).</li>
 <li><strong>OpenAPI</strong> is published
 (<code>/openapi/v1.json</code>).</li>
 </ul>
@@ -518,7 +518,7 @@ pairwise co-occurrence).</td>
 </tr>
 <tr>
 <td><code>/competition-event-log</code></td>
-<td>The audit view: every event on the competition stream plus each
+<td>Organiser only. The audit view: every event on the competition stream plus each
 entry stream — version, name, human summary;
 <code>&amp;includePayload=true</code> adds the full record (see
 §8.5).</td>
@@ -1346,7 +1346,7 @@ replacement draw gets the next phase ordinal.</li>
 commands again.</li>
 <li>The log keeps every rejected draw; <code>GET /competition</code>
 shows only the live one. To see <strong>why</strong> a draw was
-rejected, read the audit view
+rejected, an organiser reads the audit view
 <code>GET /competition-event-log?id=…</code> — the
 <code>drawRejected</code> event carries the reason. (A polished
 draw-history surface remains deferred — see
@@ -1544,7 +1544,9 @@ control → leaderboard. The capture grid polls
 teams, instruments) is optional and additive.</p>
 <h3 id="85-the-audit-view">8.5 The audit view</h3>
 <p><code>GET /competition-event-log?id=&lt;guid&gt;</code> returns the
-immutable event log for a competition. The competition stream comes
+immutable event log for a competition. It is organiser only: any other
+signed-in caller, including a bound machine client, gets <code>403</code>
+(<code>auth.forbidden</code>). The competition stream comes
 first, then every entry stream in contest order, <strong>grouped per
 stream</strong> — the response does not interleave the streams into one
 timeline. Every event carries <code>recordedAt</code>, which orders events
@@ -1637,7 +1639,7 @@ GET  /competition-pending-tie-breaks    (CD settles)
 POST /finalise-competition              → declared results frozen
 
 # Audit (any time)
-GET  /competition-event-log             (the immutable log, human-readable)
+GET  /competition-event-log             (organiser only; the immutable log, human-readable)
 GET  /competition-penalties             (every penalty, one row each)</code></pre>
 </body>
 </html>

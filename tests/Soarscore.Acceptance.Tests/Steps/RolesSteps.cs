@@ -8,10 +8,12 @@
 using AwesomeAssertions;
 using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
+using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.People;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.People;
+using Soarscore.SeedData;
 using HttpStatusCode = System.Net.HttpStatusCode;
 
 namespace Soarscore.Acceptance.Tests.Steps;
@@ -22,6 +24,10 @@ public sealed class RolesSteps(CapturePolicyState capturePolicyState)
     private readonly CapturePolicyState capturePolicyState = capturePolicyState;
     private readonly Dictionary<AuthPersona, PersonId> personIds = [];
     private HttpResponseMessage? response;
+    private CompetitionId competitionId;
+
+    private Uri EventLogUri() =>
+        new($"/competition-event-log?id={this.competitionId.Value}", UriKind.Relative);
 
     private async Task<PersonId> PersonIdOfAsync(AuthPersona persona)
     {
@@ -48,7 +54,28 @@ public sealed class RolesSteps(CapturePolicyState capturePolicyState)
             _ => AuthActors.Bootstrap,
         });
 
+    [Given("^a competition exists$")]
+    public async Task GivenACompetitionExists()
+    {
+        var organiser = TestJwt.ForPerson(AuthActors.Organiser);
+        var contentHash = await AuthApi.PostCommandAsync<string>(
+            organiser, "/publish-class-definition",
+            new PublishClassDefinition(Corpus.All.Single(c => c.FileName == "30-f5j").Definition));
+        this.competitionId = await AuthApi.PostCommandAsync<CompetitionId>(
+            organiser, "/create-competition",
+            new CreateCompetition($"EventLogAccess {Guid.NewGuid():N}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), contentHash));
+    }
+
     // ----------------------------------------------------------------- When
+
+    [When("^(Pete|Tama) reads the competition's event log$")]
+    public async Task WhenPersonaReadsTheCompetitionsEventLog(string persona) =>
+        this.response = await AuthApi.GetAsync(
+            TestJwt.ForPerson(persona == "Pete" ? AuthActors.Organiser : AuthActors.Competitor), EventLogUri());
+
+    [When("^an anonymous caller reads the competition's event log$")]
+    public async Task WhenAnAnonymousCallerReadsTheCompetitionsEventLog() =>
+        this.response = await AuthApi.GetAnonymousAsync(EventLogUri().ToString());
 
     [When("^Pete grants (Tama|FieldRig) the Competitor role$")]
     public async Task WhenPeteGrantsTheCompetitorRole(string persona)
@@ -186,6 +213,16 @@ public sealed class RolesSteps(CapturePolicyState capturePolicyState)
     {
         this.response!.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await AuthApi.ProblemTitleAsync(this.response)).Should().Be("person.lastOrganiser");
+    }
+
+    [Then("^the event log is returned$")]
+    public void ThenTheEventLogIsReturned() => this.response!.StatusCode.Should().Be(HttpStatusCode.OK);
+
+    [Then("^the event log read is refused as not signed in$")]
+    public async Task ThenTheEventLogReadIsRefusedAsNotSignedIn()
+    {
+        this.response!.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await AuthApi.ProblemTitleAsync(this.response)).Should().Be("auth.notAuthenticated");
     }
 
     [Then("^/who-am-i shows (Tama|FieldRig) holding (the Competitor role|no roles)$")]

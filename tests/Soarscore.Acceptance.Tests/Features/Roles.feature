@@ -22,6 +22,21 @@ Feature: Roles
     When Tama reads /people
     Then the response is 403 refusing with auth.forbidden
 
+  Scenario: An organiser reads a competition's event log
+    Given a competition exists
+    When Pete reads the competition's event log
+    Then the event log is returned
+
+  Scenario: A competitor cannot read a competition's event log
+    Given a competition exists
+    When Tama reads the competition's event log
+    Then the response is 403 refusing with auth.forbidden
+
+  Scenario: An anonymous caller cannot read a competition's event log
+    Given a competition exists
+    When an anonymous caller reads the competition's event log
+    Then the event log read is refused as not signed in
+
   Scenario: Revoking the last organiser is refused
     Given Nova has signed in
     When Pete revokes Nova's Organiser role
