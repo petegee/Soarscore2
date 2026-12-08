@@ -80,3 +80,10 @@ A throwaway draft PR (closed, branch deleted) added Newtonsoft.Json 9.0.1 and a 
 - **Secret scan failed with exactly one finding**, rule `github-pat` in the throwaway file, across 902 commits. The allowlists therefore clear the 1,640 earlier false positives and still catch a new secret.
 - **Vulnerable packages failed** on `NU1903` (known high-severity vulnerability, warnings as errors) at restore, so NuGet audit is the gate; the job's own report step was not reached.
 - The bad package also failed restore in every other job, so CodeQL's build failed too. CodeQL's alert path was not exercised.
+
+## Code review (2026-12-07)
+Full gate passed on `3382f92a`: build, PostgreSQL run 2,801 passed, SQLite BDD 411 passed, format, inspection gate (2 findings, baselined), complexity and duplication ratchets. Code reviewer: REVIEW: FINDINGS (6), all fixed or recorded; acceptance gaps closed below.
+- **Fixed:** the dev-key allowlist matches the key value instead of three whole files (and replaces the commit-scoped entries); the graphify allowlist is `graphify-out/cache/` only; the gitleaks download is checksum-verified; `dependency-audit` restores with warnings as warnings so its list step is the readable gate; comments in the workflow, `.gitleaks.toml` and `AnonymousRouteTests.cs` shortened and made self-contained.
+- **Recorded in `kanban/tech-debt.md`:** the workflow's missing top-level `permissions:` block (older than this story), and checking Dependabot's first PRs after merge.
+- **CodeQL results:** appear under Security > Code scanning on pull requests. Blocking merges on high-severity alerts is a repository setting (a branch ruleset requiring code scanning results at High or higher); it is the owner's step, raised with the owner on 2026-12-07.
+- **Verified by CI after the review fixes:** the narrowed gitleaks allowlists and the new `dependency-audit` restore run on the pull request; if either fails, that is a follow-up fix on this branch before merge.

@@ -1,11 +1,5 @@
-// Anonymous access is closed by default: every route the app maps is a command,
-// a query, or on a named allowlist, and every command and query policy denies an
-// anonymous caller. Swagger UI and the wwwroot static files (the integrators
-// guide) are open middleware, not routes, so they are outside this enumeration.
-//
-// In-process with no store: the composition is built in Development (auth mode
-// none registers no pipeline), so the policies are called directly with an
-// anonymous principal and an empty service provider.
+// Every mapped route is a command, a query or on a named allowlist, and every
+// command and query policy denies an anonymous caller.
 
 using System.Reflection;
 using System.Runtime.CompilerServices;

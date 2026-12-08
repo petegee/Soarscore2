@@ -1,6 +1,6 @@
 # Story — Remove the AnyRegisteredPerson capture-policy mode
 
-**Raised:** 2026-12-07 (baseline `/security-review`, `kanban/in-progress/security-checks-in-the-process.md` WI-4; owner decision to remove it)
+**Raised:** 2026-12-07 (baseline `/security-review`, `kanban/completed/security-checks-in-the-process.md` WI-4; owner decision to remove it)
 
 ## What
 Capture policy loses the `AnyRegisteredPerson` mode. Remaining modes: `OrganisersOnly` (the default), `CompetitorsOnly`, `OwnEntryOnly`, `AllowList`. Configuring the removed mode is refused like any unknown mode. It appears in `Domain/Competitions/CapturePolicy.cs`, the `AnyRegisteredPerson` branch of `Application/Auth/Policies/CapturePolicyPolicy.cs`, the integrators guide (`Api/wwwroot/integrators-guide.html`), and the Domain, Application and Infrastructure tests that name it.

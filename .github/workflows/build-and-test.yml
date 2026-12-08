@@ -312,9 +312,10 @@ jobs:
             TestResults/*-gs-vs-ss.html
             TestResults/gs-index.html
 
-  # Restore already fails on a vulnerable package (NuGet audit plus warnings as
-  # errors); this step reports every direct and transitive hit in readable
-  # form and fails on it, because `dotnet list package` exits 0 on a finding.
+  # The other jobs fail restore on a vulnerable package (NuGet audit plus
+  # warnings as errors). This job restores with warnings as warnings so the list
+  # step can report every direct and transitive hit and fail on it, because
+  # `dotnet list package` exits 0 on a finding.
   dependency-audit:
     name: Vulnerable packages
     runs-on: ubuntu-latest
@@ -329,7 +330,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore Soarscore.sln
+        run: dotnet restore Soarscore.sln -p:TreatWarningsAsErrors=false
 
       - name: List vulnerable packages
         run: |
@@ -340,8 +341,8 @@ jobs:
           fi
 
   # Full history, with the CLI rather than the action (the action can need a
-  # licence key on organisation-owned repos). .gitleaks.toml allowlists the
-  # dev-only signing key.
+  # licence key on organisation-owned repos). .gitleaks.toml lists the known
+  # false positives.
   secret-scan:
     name: Secret scan
     runs-on: ubuntu-latest
@@ -354,8 +355,11 @@ jobs:
 
       - name: Install gitleaks
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz \
-            | tar -xz -C /usr/local/bin gitleaks
+          base=https://github.com/gitleaks/gitleaks/releases/download/v8.28.0
+          curl -sSfLO "$base/gitleaks_8.28.0_linux_x64.tar.gz"
+          curl -sSfLO "$base/gitleaks_8.28.0_checksums.txt"
+          sha256sum --ignore-missing -c gitleaks_8.28.0_checksums.txt
+          tar -xz -C /usr/local/bin -f gitleaks_8.28.0_linux_x64.tar.gz gitleaks
 
       - name: Scan history
         run: gitleaks git --config .gitleaks.toml --redact --verbose
