@@ -39,6 +39,12 @@ the limit. Further rules may surface once these clear.
 **Track:** standard — analyzer bump, `.editorconfig` and a behaviour-preserving
 fix; no domain behaviour or corpus change.
 
+**New v3 inspection rules (owner, 2026-12-08):** fix all six rather than
+decline them, including MA0188: the `IClock` port is replaced by
+`System.TimeProvider` (`IClock` and `SystemClock` deleted; handlers take
+`TimeProvider`; the test fakes keep the name `FakeClock` and derive from
+`TimeProvider`; registered as `TimeProvider.System`).
+
 **MA0051 on the seed classes:** exempt `tools/Soarscore.SeedData/**.cs` with a
 one-line justification (declarative class data that reads best top to bottom,
 like the tests exemption). The 100-line limit stays enforced everywhere else.
@@ -63,7 +69,11 @@ like the tests exemption). The 100-line limit stays enforced everywhere else.
   setting `dotnet_diagnostic.MA0051.severity = none`, with the justification
   and `(Decided 2026-12-08.)`; update the MA0051 limit comment to say the rule
   is exempt in tests and the seed classes.
-- **WI-4** Clear any further v3 rules that appear; each is fixed or given a
+- **WI-4** (delivered: MA0244 double parameter plus cast in three theories;
+  MA0054 inner exception in `AuthorizationPipelinePropertyTests`; MA0154 langword;
+  MA0185 plain interpolation; MA0188 `TimeProvider`; MA0190 partial regex
+  properties; MA0193 explicit `MidpointRounding.ToEven`; MA0194 merged `is`
+  patterns.) Clear any further v3 rules that appear; each is fixed or given a
   justified `.editorconfig` entry. Gate: build, tests, format, inspections,
   complexity, duplication all pass.
 

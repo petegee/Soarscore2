@@ -34,7 +34,7 @@ public sealed record AppendReflightGroup(
     IReadOnlyList<CompetitorId> Members,
     string Reason) : ICommand<GroupId>;
 
-public sealed class AppendReflightGroupHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class AppendReflightGroupHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<AppendReflightGroup, GroupId>
 {
     public async Task<Result<GroupId>> HandleAsync(
@@ -54,7 +54,7 @@ public sealed class AppendReflightGroupHandler(IEventStore eventStore, IClock cl
             command.TaskRoundOrdinal,
             [.. command.Members],
             command.Reason,
-            clock.UtcNow);
+            clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<GroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

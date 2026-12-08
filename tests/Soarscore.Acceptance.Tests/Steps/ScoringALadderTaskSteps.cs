@@ -311,8 +311,8 @@ public sealed partial class ScoringALadderTaskSteps
     }
 
     private static ImmutableArray<decimal> ParseNumbers(string list) =>
-        [.. DigitsRegex().Matches(list).Select(m => decimal.Parse(m.Value, CultureInfo.InvariantCulture))];
+        [.. DigitsRegex.Matches(list).Select(m => decimal.Parse(m.Value, CultureInfo.InvariantCulture))];
 
     [GeneratedRegex(@"\d+")]
-    private static partial Regex DigitsRegex();
+    private static partial Regex DigitsRegex { get; }
 }

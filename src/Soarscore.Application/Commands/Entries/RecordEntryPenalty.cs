@@ -1,11 +1,9 @@
-// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. The
-// Entry-scoped penalty command: the two-load shape from AmendMeasurementHandler
+// The Entry-scoped penalty command: the two-load shape from AmendMeasurementHandler
 // — the Entry for its state, the Competition (via the Entry's own coordinate)
 // for the adopted class's declared penalties. The Penalty is constructed here
 // with CompetitorRef/TaskRound null: the Entry is its own subject and
 // coordinate, and the decide function rejects any other shape. No TaskResolver —
-// penalties are task-agnostic, and no IClock — Penalty carries no At (decision 2).
-// WI-1 (kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
+// penalties are task-agnostic, and no TimeProvider — Penalty carries no At.
 // FlightSequence is required for Flight-scoped penalties.
 
 using Soarscore.Application.Auth;

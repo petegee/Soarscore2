@@ -12,7 +12,7 @@ namespace Soarscore.Application.Commands.PilotGroups;
 
 public sealed record RemovePilotGroupMember(PilotGroupId Id, PersonId PersonRef) : ICommand<PilotGroupId>;
 
-public sealed class RemovePilotGroupMemberHandler(IEventStore eventStore, ICurrentUser currentUser, IClock clock)
+public sealed class RemovePilotGroupMemberHandler(IEventStore eventStore, ICurrentUser currentUser, TimeProvider clock)
     : ICommandHandler<RemovePilotGroupMember, PilotGroupId>
 {
     public async Task<Result<PilotGroupId>> HandleAsync(RemovePilotGroupMember command, CancellationToken cancellationToken)
@@ -30,7 +30,7 @@ public sealed class RemovePilotGroupMemberHandler(IEventStore eventStore, ICurre
             return Result<PilotGroupId>.Failure("auth.forbidden", "This pilot group belongs to another organiser.");
         }
 
-        var decision = group.RemoveMember(command.PersonRef, clock.UtcNow);
+        var decision = group.RemoveMember(command.PersonRef, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PilotGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

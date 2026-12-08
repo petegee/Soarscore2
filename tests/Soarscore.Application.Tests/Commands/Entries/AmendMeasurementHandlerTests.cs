@@ -2,7 +2,7 @@
 // directly against a FakeEventStore — the same style as
 // CaptureMeasurementHandlerTests.cs, with a flight and a captured flightTime
 // already on the fixture Entry so an amendment has something to correct. Covers
-// the IClock instant reaching the Amendment.At, the rounded value, the recorded
+// the TimeProvider instant reaching the Amendment.At, the rounded value, the recorded
 // Reason/By, and the optimistic-concurrency append.
 
 using AwesomeAssertions;
@@ -100,7 +100,7 @@ public class AmendMeasurementHandlerTests
         amended.Amendment.NewValue.Number.Should().Be(412.3m);
         amended.Amendment.Reason.Should().Be("mistyped the flight time");
         amended.Amendment.By.Should().Be("the contest director");
-        // At comes from IClock, never the caller — captures carry the same rule.
+        // At comes from TimeProvider, never the caller — captures carry the same rule.
         amended.Amendment.At.Should().Be(Now);
     }
 

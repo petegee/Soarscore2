@@ -861,8 +861,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     }
 
     private static ImmutableArray<int> ParseFlightList(string flightList) =>
-        [.. DigitsRegex().Matches(flightList).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))];
+        [.. DigitsRegex.Matches(flightList).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))];
 
     [GeneratedRegex(@"\d+")]
-    private static partial Regex DigitsRegex();
+    private static partial Regex DigitsRegex { get; }
 }

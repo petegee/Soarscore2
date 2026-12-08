@@ -40,7 +40,7 @@ namespace Soarscore.Application.Commands.Competitions;
 /// </summary>
 public sealed record DrawPhase(CompetitionId CompetitionId, int Rounds, IReadOnlyList<string>? TaskRefs = null, int? TargetGroupSize = null, IReadOnlyList<int?>? TargetGroupSizes = null, DummySetting Dummies = DummySetting.Off) : ICommand<CompetitionId>;
 
-public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<DrawPhase, CompetitionId>
+public sealed class DrawPhaseHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<DrawPhase, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(DrawPhase command, CancellationToken cancellationToken)
     {
@@ -54,7 +54,7 @@ public sealed class DrawPhaseHandler(IEventStore eventStore, IClock clock, ICurr
         var (competition, version) = loaded.Value;
         var taskRefs = command.TaskRefs?.ToImmutableArray() ?? [];
         var targetGroupSizes = command.TargetGroupSizes?.ToImmutableArray();
-        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.UtcNow, command.TargetGroupSize, targetGroupSizes, command.Dummies);
+        var decision = competition.DrawPhase(command.Rounds, taskRefs, clock.GetUtcNow(), command.TargetGroupSize, targetGroupSizes, command.Dummies);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

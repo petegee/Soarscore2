@@ -28,7 +28,7 @@ namespace Soarscore.Application.Commands.CompetitionClasses;
 
 public sealed record PublishClassDefinition(ClassDefinition Definition) : ICommand<string>;
 
-public sealed class PublishClassDefinitionHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<PublishClassDefinition, string>
+public sealed class PublishClassDefinitionHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<PublishClassDefinition, string>
 {
     public async Task<Result<string>> HandleAsync(PublishClassDefinition command, CancellationToken cancellationToken)
     {
@@ -47,7 +47,7 @@ public sealed class PublishClassDefinitionHandler(IEventStore eventStore, IClock
 
         var hash = ClassDefinitionHashing.ComputeContentHash(command.Definition);
         var streamId = ClassDefinitionStreamId.From(hash);
-        var published = new ClassDefinitionPublished(hash, command.Definition, clock.UtcNow);
+        var published = new ClassDefinitionPublished(hash, command.Definition, clock.GetUtcNow());
 
         var append = await eventStore.AppendAsync(streamId, ExpectedVersion.NoStream, currentUser.Actor, [published], cancellationToken);
         if (append.IsSuccess || append.Code == "eventStore.streamAlreadyExists")

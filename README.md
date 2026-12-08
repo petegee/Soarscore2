@@ -52,7 +52,7 @@ data-driven **Competition Class** definition the system reads and interprets.
 | Path | What it is |
 |---|---|
 | `src/Soarscore.Domain` | Aggregates as immutable state + `Apply` folds, `Result`-returning decide functions, the scoring engine. BCL-only. |
-| `src/Soarscore.Application` | Hexagonal core: `IDispatcher`, command/query handlers, ports (`IEventStore`, `IPeopleQuery`, `IClock`), read-model projections. Domain-only. |
+| `src/Soarscore.Application` | Hexagonal core: `IDispatcher`, command/query handlers, ports (`IEventStore`, `IPeopleQuery`, `TimeProvider`), read-model projections. Domain-only. |
 | `src/Soarscore.Infrastructure` | Event-store adapters (Marten/PostgreSQL, Fisher/SQLite), selected at composition time by `Soarscore:Store`. |
 | `src/Soarscore.Api` | ASP.NET Core Minimal API front door. `MapCommand`/`MapQuery` is the only routing surface. |
 | `tests/` | Unit/property tests (`Domain`, `Application`), architecture rules (`Architecture`), store-backed tests run against every backend (`Infrastructure`), and end-to-end Gherkin-style acceptance tests (`Acceptance`). |

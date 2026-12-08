@@ -331,7 +331,7 @@ dotnet_diagnostic.S1118.severity = none
 
 # MA0051 Method length: 100 lines (decided 2026-10-21), and the analyser's own
 # statement cap. Enforced — any longer method fails the build. Exempt in tests,
-# where BDD scenarios and fixtures are naturally long.
+# where BDD scenarios and fixtures are naturally long, and in the seed classes.
 MA0051.maximum_lines_per_method = 100
 dotnet_diagnostic.MA0051.severity = warning
 
@@ -384,6 +384,11 @@ dotnet_diagnostic.MA0084.severity = none
 dotnet_diagnostic.S1117.severity = none
 resharper_parameter_hides_member_highlighting = none
 resharper_local_variable_hides_member_highlighting = none
+
+# Seed classes: declarative class data reads best top to bottom, so method
+# length (MA0051) is declined. (Decided 2026-12-08.)
+[tools/Soarscore.SeedData/**.cs]
+dotnet_diagnostic.MA0051.severity = none
 
 # Infrastructure tests: the store-agnostic test bases are generic on the
 # IStoreFixture so each test is written once and run against every backend; their

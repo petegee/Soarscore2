@@ -1,11 +1,10 @@
-// kanban/completed/amend-a-measurement.md WI-3. The correcting counterpart to
-// CaptureMeasurementHandler (WI-8 of the capture plan): loads the Entry for its
-// state and the Competition (via the Entry's own coordinate — WI-1) for the
+// The correcting counterpart to CaptureMeasurementHandler: loads the Entry for
+// its state and the Competition (via the Entry's own coordinate) for the
 // task's declared Metrics, via TaskResolver — the same two-load shape as
-// CaptureMeasurement. At comes from IClock, never the caller — the same rule
+// CaptureMeasurement. At comes from TimeProvider, never the caller — the same rule
 // capture holds, and the reason MeasurementDigest's latest-by-At ordering can
 // be trusted. Reason and By are the corrector's substantive record of the
-// change (decided by the user 2026-08-18, amend-a-measurement.md decision 1):
+// change:
 // recorded, enforced on nobody's role.
 
 using Soarscore.Application.Auth;
@@ -28,7 +27,7 @@ public sealed record AmendMeasurement(
     string? Instrument = null,
     bool ChangeInstrument = false) : ICommand<EntryId>, IEntryScopedCommand;
 
-public sealed class AmendMeasurementHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class AmendMeasurementHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<AmendMeasurement, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(AmendMeasurement command, CancellationToken cancellationToken)
@@ -68,7 +67,7 @@ public sealed class AmendMeasurementHandler(IEventStore eventStore, IClock clock
         var effectiveInstrument = command.ChangeInstrument ? command.Instrument : measurement?.EffectiveInstrument;
 
         var decision = entry.AmendMeasurement(
-            command.FlightSequence, command.Metric, command.NewValue, command.Reason, command.By, clock.UtcNow,
+            command.FlightSequence, command.Metric, command.NewValue, command.Reason, command.By, clock.GetUtcNow(),
             resolvedTask.Value.Metrics, effectiveInstrument, competition.DeclaredInstruments?.Instruments ?? []);
         if (decision.IsFailure)
         {

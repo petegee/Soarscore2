@@ -13,7 +13,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record DefineProtectionGroup(CompetitionId CompetitionRef, string Name) : ICommand<ProtectionGroupId>;
 
-public sealed class DefineProtectionGroupHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class DefineProtectionGroupHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<DefineProtectionGroup, ProtectionGroupId>
 {
     public async Task<Result<ProtectionGroupId>> HandleAsync(DefineProtectionGroup command, CancellationToken cancellationToken)
@@ -28,7 +28,7 @@ public sealed class DefineProtectionGroupHandler(IEventStore eventStore, IClock 
         var (competition, version) = loaded.Value;
 
         var id = ProtectionGroupId.New();
-        var decision = competition.DefineProtectionGroup(id, command.Name, clock.UtcNow);
+        var decision = competition.DefineProtectionGroup(id, command.Name, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<ProtectionGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

@@ -93,10 +93,9 @@ public sealed record ProtectionGroup
 
     /// <summary>
     /// Authoring provenance, not a domain concept: the scoring team this group
-    /// was created for by <c>ProtectScoringTeam</c>
-    /// (kanban/completed/ui_protect-scoring-team.md, D2/D7). Null for every
-    /// manually defined group, so pre-existing payloads deserialise unchanged —
-    /// nullable and deliberately not <c>required</c>.
+    /// was created for by <c>ProtectScoringTeam</c>. Null for every
+    /// manually defined group, so older payloads deserialise unchanged —
+    /// nullable and deliberately not <see langword="required"/>.
     /// </summary>
     public ScoringTeamId? ScoringTeamRef { get; init; }
 }

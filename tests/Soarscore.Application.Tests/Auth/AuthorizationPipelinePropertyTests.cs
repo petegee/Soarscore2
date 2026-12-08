@@ -88,7 +88,7 @@ public class AuthorizationPipelinePropertyTests
                 catch (Exception ex)
                 {
                     throw new Xunit.Sdk.XunitException(
-                        $"{type.Name} × {StateNames[state]}: AuthorizeAsync threw — totality broken. {ex}");
+                        $"{type.Name} × {StateNames[state]}: AuthorizeAsync threw — totality broken. {ex}", ex);
                 }
 
                 if (outcome.Allowed)

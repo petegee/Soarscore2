@@ -18,7 +18,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record ConfigureCapturePolicy(CompetitionId CompetitionRef, CapturePolicy Policy) : ICommand<CompetitionId>;
 
-public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopleQuery peopleQuery, IClock clock, ICurrentUser currentUser)
+public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopleQuery peopleQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ConfigureCapturePolicy, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureCapturePolicy command, CancellationToken cancellationToken)
@@ -48,7 +48,7 @@ public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopl
         }
 
         var (_, version) = loaded.Value;
-        var decision = Competition.ConfigureCapturePolicy(command.Policy, clock.UtcNow);
+        var decision = Competition.ConfigureCapturePolicy(command.Policy, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

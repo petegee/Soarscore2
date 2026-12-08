@@ -15,9 +15,8 @@
 // The derivation is a convenience for the scorer-working-down-a-card workflow;
 // the decide function remains the real guard.
 //
-// No LaunchAt either — kanban/completed/remove-flight-launchat.md
-// removed it, since no rule wants a launch instant and the classes that care
-// about launch timing declare a metric instead. The only timestamp is IClock's.
+// No LaunchAt: no rule wants a launch instant, and classes that care about
+// launch timing declare a metric instead. The only timestamp is TimeProvider's.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -33,7 +32,7 @@ namespace Soarscore.Application.Commands.Entries;
 // entryRef filter).
 public sealed record OpenFlight(EntryId EntryRef, int? Sequence = null) : ICommand<EntryId>, IEntryScopedCommand;
 
-public sealed class OpenFlightHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<OpenFlight, EntryId>
+public sealed class OpenFlightHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<OpenFlight, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(OpenFlight command, CancellationToken cancellationToken)
     {
@@ -62,7 +61,7 @@ public sealed class OpenFlightHandler(IEventStore eventStore, IClock clock, ICur
 
         var sequence = command.Sequence ??
             (entry.Flights.Length == 0 ? 1 : entry.Flights.Max(f => f.Sequence) + 1);
-        var decision = entry.OpenFlight(sequence, resolvedTask.Value.Timing.MaxLaunches, clock.UtcNow);
+        var decision = entry.OpenFlight(sequence, resolvedTask.Value.Timing.MaxLaunches, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<EntryId>.Failure(decision.Code!, decision.Message!, decision.Defects);

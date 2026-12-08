@@ -364,10 +364,6 @@
       "cyclomatic": 2,
       "lines": 73
     },
-    "src/Soarscore.Application/IClock.cs": {
-      "cyclomatic": 1,
-      "lines": 8
-    },
     "src/Soarscore.Application/IEventStore.cs": {
       "cyclomatic": 1,
       "lines": 77
@@ -891,10 +887,6 @@
     "src/Soarscore.Infrastructure/SoarscoreEventTypes.cs": {
       "cyclomatic": 1,
       "lines": 131
-    },
-    "src/Soarscore.Infrastructure/SystemClock.cs": {
-      "cyclomatic": 1,
-      "lines": 6
     },
     "tools/Soarscore.CodeMetrics/FileMetrics.cs": {
       "cyclomatic": 8,

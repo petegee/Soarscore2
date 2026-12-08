@@ -273,9 +273,6 @@
     "src/Soarscore.Application/EventJson.cs": {
       "duplicates": 0
     },
-    "src/Soarscore.Application/IClock.cs": {
-      "duplicates": 0
-    },
     "src/Soarscore.Application/IEventStore.cs": {
       "duplicates": 0
     },
@@ -667,9 +664,6 @@
       "duplicates": 0
     },
     "src/Soarscore.Infrastructure/SoarscoreEventTypes.cs": {
-      "duplicates": 0
-    },
-    "src/Soarscore.Infrastructure/SystemClock.cs": {
       "duplicates": 0
     },
     "tools/Soarscore.CodeMetrics/FileMetrics.cs": {

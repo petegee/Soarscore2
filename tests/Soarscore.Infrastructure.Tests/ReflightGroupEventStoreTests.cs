@@ -44,11 +44,11 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5JDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition(name, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             Ct);
@@ -59,12 +59,12 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var person = await registerPersonHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null), Ct);
         person.IsSuccess.Should().BeTrue();
 
-        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var competitor = await registerCompetitorHandler.HandleAsync(
             new RegisterCompetitor(competitionId, person.Value), Ct);
         competitor.IsSuccess.Should().BeTrue();
@@ -92,7 +92,7 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
             competitors.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-{emailSlug}-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
@@ -106,7 +106,7 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Reflight Round Trip", "reflight");
 
-        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var appended = await appendHandler.HandleAsync(
             new AppendReflightGroup(competitionId, 0, 1, 1, competitors, "Mid-air collision"), Ct);
         appended.IsSuccess.Should().BeTrue($"{appended.Code}: {appended.Message}");
@@ -129,7 +129,7 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Reflight Kind", "kind");
 
-        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var appended = await appendHandler.HandleAsync(
             new AppendReflightGroup(competitionId, 0, 1, 1, competitors, "Mid-air collision"), Ct);
         appended.IsSuccess.Should().BeTrue($"{appended.Code}: {appended.Message}");
@@ -150,7 +150,7 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
         // with the domain code, surfaced through the real append path.
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Reflight Too Small", "too-small");
 
-        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var appended = await appendHandler.HandleAsync(
             new AppendReflightGroup(competitionId, 0, 1, 1, [.. competitors.Take(5)], "Mid-air collision"), Ct);
 
@@ -163,7 +163,7 @@ public abstract class ReflightGroupEventStoreTests<TFixture>(TFixture fixture) :
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Reason Required", "reason");
 
-        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var appendHandler = new AppendReflightGroupHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var appended = await appendHandler.HandleAsync(
             new AppendReflightGroup(competitionId, 0, 1, 1, competitors, "   "), Ct);
 

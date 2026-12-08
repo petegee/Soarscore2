@@ -27,7 +27,7 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record RevokeRole(PersonId PersonRef, PersonRole Role) : ICommand<PersonId>;
 
-public sealed class RevokeRoleHandler(IEventStore eventStore, IPeopleQuery peopleQuery, IClock clock, ICurrentUser currentUser)
+public sealed class RevokeRoleHandler(IEventStore eventStore, IPeopleQuery peopleQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<RevokeRole, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(RevokeRole command, CancellationToken cancellationToken)
@@ -40,7 +40,7 @@ public sealed class RevokeRoleHandler(IEventStore eventStore, IPeopleQuery peopl
         }
 
         var (person, version) = loaded.Value;
-        var decision = person.RevokeRole(command.Role, clock.UtcNow);
+        var decision = person.RevokeRole(command.Role, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

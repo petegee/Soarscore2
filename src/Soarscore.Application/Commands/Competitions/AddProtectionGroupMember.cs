@@ -17,7 +17,7 @@ public sealed record AddProtectionGroupMember(
     CompetitorId CompetitorRef,
     ProtectionGroupId GroupRef) : ICommand<CompetitionId>;
 
-public sealed class AddProtectionGroupMemberHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class AddProtectionGroupMemberHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<AddProtectionGroupMember, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(AddProtectionGroupMember command, CancellationToken cancellationToken)
@@ -31,7 +31,7 @@ public sealed class AddProtectionGroupMemberHandler(IEventStore eventStore, IClo
 
         var (competition, version) = loaded.Value;
         var decision = competition.AddProtectionGroupMember(
-            command.CompetitorRef, command.GroupRef, clock.UtcNow);
+            command.CompetitorRef, command.GroupRef, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

@@ -119,7 +119,7 @@ public sealed partial class NzClassQSteps
         {
             Flown[] flights =
             [
-                .. FlightRegex().Matches(row["flights"]).Select(m => new Flown(
+                .. FlightRegex.Matches(row["flights"]).Select(m => new Flown(
                     decimal.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture),
                     decimal.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture),
                     m.Groups[3].Success)),
@@ -215,5 +215,5 @@ public sealed partial class NzClassQSteps
         list.Split([", ", " and "], StringSplitOptions.RemoveEmptyEntries);
 
     [GeneratedRegex(@"(\d+) s at (\d+) m( outside)?")]
-    private static partial Regex FlightRegex();
+    private static partial Regex FlightRegex { get; }
 }

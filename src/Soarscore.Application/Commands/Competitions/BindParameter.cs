@@ -25,7 +25,7 @@ public sealed record BindParameter(
     int? PhaseOrdinal = null,
     int? RoundOrdinal = null) : ICommand<CompetitionId>;
 
-public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
+public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery entryQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<BindParameter, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(BindParameter command, CancellationToken cancellationToken)
@@ -59,7 +59,7 @@ public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery ent
         }
 
         var decision = competition.BindParameter(
-            command.ParameterName, command.Value, command.By, clock.UtcNow,
+            command.ParameterName, command.Value, command.By, clock.GetUtcNow(),
             command.PhaseOrdinal, command.RoundOrdinal, roundHasEntries);
         if (decision.IsFailure)
         {

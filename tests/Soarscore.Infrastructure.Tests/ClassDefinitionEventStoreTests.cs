@@ -33,7 +33,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task Publish_then_GetClassDefinition_round_trips_the_full_definition()
     {
-        var handler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var handler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await handler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -85,7 +85,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task Publish_then_GetClassDefinition_round_trips_whenNotRecorded_assumed_values()
     {
-        var handler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var handler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await handler.HandleAsync(new PublishClassDefinition(WhenNotRecordedDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -108,7 +108,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task Publishing_identical_content_twice_appends_exactly_one_event_and_both_calls_return_the_same_hash()
     {
-        var handler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var handler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
 
         var first = await handler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         var second = await handler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
@@ -134,7 +134,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task Publish_then_GetClassDefinition_round_trips_the_IsRecorded_predicate()
     {
-        var handler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var handler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await handler.HandleAsync(new PublishClassDefinition(RecordednessDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -152,7 +152,7 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
     [Fact]
     public async Task Class_library_read_model_dropped_and_fully_replayed_lands_identical()
     {
-        var handler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var handler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await handler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 

@@ -44,7 +44,7 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
 
     private static LinkSignInHandler Handler(
         IEventStore eventStore, IPeopleQuery peopleQuery, ICurrentUser user) =>
-        new(eventStore, peopleQuery, user, new SystemClock(), new AuthBootstrap([]));
+        new(eventStore, peopleQuery, user, TimeProvider.System, new AuthBootstrap([]));
 
     private static PersonRegistered Registered(PersonId id, string email) =>
         new(id, $"Person {email}", new ContactDetails { Email = email }, null, DateTimeOffset.UtcNow);

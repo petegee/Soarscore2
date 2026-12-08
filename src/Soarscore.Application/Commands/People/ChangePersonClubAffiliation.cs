@@ -14,7 +14,7 @@ public sealed record ChangePersonClubAffiliation(PersonId Id, ClubAffiliation? C
     PersonId ISelfPersonCommand.PersonRef => Id;
 }
 
-public sealed class ChangePersonClubAffiliationHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class ChangePersonClubAffiliationHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ChangePersonClubAffiliation, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(ChangePersonClubAffiliation command, CancellationToken cancellationToken)
@@ -27,7 +27,7 @@ public sealed class ChangePersonClubAffiliationHandler(IEventStore eventStore, I
         }
 
         var (_, version) = loaded.Value;
-        var decision = Person.ChangeClubAffiliation(command.Club, clock.UtcNow);
+        var decision = Person.ChangeClubAffiliation(command.Club, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

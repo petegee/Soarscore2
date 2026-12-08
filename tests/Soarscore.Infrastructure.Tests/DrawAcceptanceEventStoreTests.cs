@@ -52,7 +52,7 @@ public abstract class DrawAcceptanceEventStoreTests<TFixture>(TFixture fixture) 
     // production's dispatch path, not a hand-wired handler call.
     private static Dispatcher CreateDispatcher(IStoreFixture fixture)
     {
-        var clock = new SystemClock();
+        var clock = TimeProvider.System;
         var services = new ServiceCollection();
         services.AddSingleton<ICommandHandler<PublishClassDefinition, string>>(new PublishClassDefinitionHandler(fixture.EventStore, clock, TestActor.CurrentUser));
         services.AddSingleton<ICommandHandler<CreateCompetition, CompetitionId>>(new CreateCompetitionHandler(fixture.EventStore, clock, new SystemCurrentUser()));

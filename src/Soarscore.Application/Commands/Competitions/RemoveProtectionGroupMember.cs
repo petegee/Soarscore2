@@ -15,7 +15,7 @@ public sealed record RemoveProtectionGroupMember(
     CompetitorId CompetitorRef,
     ProtectionGroupId GroupRef) : ICommand<CompetitionId>;
 
-public sealed class RemoveProtectionGroupMemberHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class RemoveProtectionGroupMemberHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<RemoveProtectionGroupMember, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RemoveProtectionGroupMember command, CancellationToken cancellationToken)
@@ -29,7 +29,7 @@ public sealed class RemoveProtectionGroupMemberHandler(IEventStore eventStore, I
 
         var (competition, version) = loaded.Value;
         var decision = competition.RemoveProtectionGroupMember(
-            command.CompetitorRef, command.GroupRef, clock.UtcNow);
+            command.CompetitorRef, command.GroupRef, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

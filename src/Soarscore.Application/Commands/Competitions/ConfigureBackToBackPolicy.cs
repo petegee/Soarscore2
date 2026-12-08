@@ -13,7 +13,7 @@ namespace Soarscore.Application.Commands.Competitions;
 public sealed record ConfigureBackToBackPolicy(CompetitionId CompetitionRef, bool AllowBackToBacks, string By)
     : ICommand<CompetitionId>;
 
-public sealed class ConfigureBackToBackPolicyHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class ConfigureBackToBackPolicyHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ConfigureBackToBackPolicy, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureBackToBackPolicy command, CancellationToken cancellationToken)
@@ -26,7 +26,7 @@ public sealed class ConfigureBackToBackPolicyHandler(IEventStore eventStore, ICl
         }
 
         var (_, version) = loaded.Value;
-        var decision = Competition.ConfigureBackToBackPolicy(command.AllowBackToBacks, command.By, clock.UtcNow);
+        var decision = Competition.ConfigureBackToBackPolicy(command.AllowBackToBacks, command.By, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

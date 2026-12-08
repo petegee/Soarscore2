@@ -488,7 +488,7 @@ public static partial class ScoringService
                 $"Competitor {conflict.Key.CompetitorRef} holds {conflict.Count()} scores for one "
                 + string.Create(CultureInfo.InvariantCulture, $"destination slot (round {conflict.Key.RoundOrdinal}, task '{conflict.Key.TaskCode}') — ")
                 + "contributed by "
-                + string.Create(CultureInfo.InvariantCulture, $"{string.Join(", ", conflict.Select(c => string.Create(CultureInfo.InvariantCulture, $"round {c.HostingRoundOrdinal}/task-round {c.HostingTaskRoundOrdinal}")))}. ")
+                + $"{string.Join(", ", conflict.Select(c => string.Create(CultureInfo.InvariantCulture, $"round {c.HostingRoundOrdinal}/task-round {c.HostingTaskRoundOrdinal}")))}. "
                 + "Merging scores for one destination across task-rounds is unwitnessed and refused (D3).");
         }
 

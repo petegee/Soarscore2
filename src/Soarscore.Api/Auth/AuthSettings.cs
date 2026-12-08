@@ -163,9 +163,9 @@ internal sealed record AuthSettings
         {
             key = Convert.FromBase64String(raw);
         }
-        catch (FormatException)
+        catch (FormatException ex)
         {
-            throw new InvalidOperationException($"{failure}: the value is not valid base64.");
+            throw new InvalidOperationException($"{failure}: the value is not valid base64.", ex);
         }
 
         return key.Length >= 32

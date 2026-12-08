@@ -61,11 +61,11 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5JDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition(name, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             Ct);
@@ -76,12 +76,12 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var person = await registerPersonHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null), Ct);
         person.IsSuccess.Should().BeTrue();
 
-        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var competitor = await registerCompetitorHandler.HandleAsync(
             new RegisterCompetitor(competitionId, person.Value), Ct);
         competitor.IsSuccess.Should().BeTrue();
@@ -122,11 +122,11 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         opened.IsSuccess.Should().BeTrue($"{opened.Code}: {opened.Message}");
         var entryId = opened.Value;
 
-        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var openedFlight = await openFlightHandler.HandleAsync(new OpenFlight(entryId), Ct);
         openedFlight.IsSuccess.Should().BeTrue();
 
-        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
 
         async Task CaptureAsync(string metric, MeasuredValue value)
         {
@@ -143,7 +143,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
 
     private static Task<Result<EntryId>> OpenEntryAsync(
         IStoreFixture fixture, CompetitionId competitionId, int roundOrdinal, GroupId groupRef, CompetitorId competitorRef) =>
-        new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser)
+        new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new OpenEntry(competitionId, 0, roundOrdinal, 1, groupRef, competitorRef), Ct);
 
     /// <summary>
@@ -153,7 +153,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
     /// </summary>
     private static async Task AcceptDrawAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
     }
@@ -174,7 +174,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
             competitors.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-{emailSlug}-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, rounds), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
@@ -212,9 +212,9 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
             }
         }
 
-        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
-        var annulHandler = new AnnulTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
-        var reopenHandler = new ReopenTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
+        var annulHandler = new AnnulTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
+        var reopenHandler = new ReopenTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
 
         // TaskRoundCompleted.
         var completed = await completeHandler.HandleAsync(new CompleteTaskRound(competitionId, 0, 1, 1), Ct);
@@ -245,7 +245,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         }
 
         // Finalised.
-        var finaliseHandler = new FinaliseCompetitionHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
+        var finaliseHandler = new FinaliseCompetitionHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser);
         var finalised = await finaliseHandler.HandleAsync(new FinaliseCompetition(competitionId, "CD Jane"), Ct);
         finalised.IsSuccess.Should().BeTrue($"{finalised.Code}: {finalised.Message}");
 
@@ -298,7 +298,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
             await OpenAndCaptureFlightAsync(fixture, competitionId, 1, group.Id, group.CompetitorRefs[i], 350m + i * 50m);
         }
 
-        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var completed = await completeHandler.HandleAsync(new CompleteTaskRound(competitionId, 0, 1, 1), Ct);
         completed.IsSuccess.Should().BeTrue($"{completed.Code}: {completed.Message}");
 
@@ -309,7 +309,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         refused.IsFailure.Should().BeTrue();
         refused.Code.Should().Be("openEntry.taskRoundClosed");
 
-        var reopenHandler = new ReopenTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var reopenHandler = new ReopenTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var reopened = await reopenHandler.HandleAsync(
             new ReopenTaskRound(competitionId, 0, 1, 1, "Late score from the timing sheet"), Ct);
         reopened.IsSuccess.Should().BeTrue($"{reopened.Code}: {reopened.Message}");
@@ -341,12 +341,12 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
                     fixture, competitionId, round.Ordinal, group.Id, group.CompetitorRefs[i], 350m + i * 50m);
             }
 
-            var completed = await new CompleteTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+            var completed = await new CompleteTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
                 .HandleAsync(new CompleteTaskRound(competitionId, 0, round.Ordinal, 1), Ct);
             completed.IsSuccess.Should().BeTrue($"{completed.Code}: {completed.Message}");
         }
 
-        var finaliseHandler = new FinaliseCompetitionHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
+        var finaliseHandler = new FinaliseCompetitionHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser);
         var finalised = await finaliseHandler.HandleAsync(new FinaliseCompetition(competitionId, "CD Jane"), Ct);
         finalised.IsSuccess.Should().BeTrue($"{finalised.Code}: {finalised.Message}");
 
@@ -383,8 +383,8 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
         var competition = await LoadAsync(fixture, competitionId);
         var rounds = competition.Phases.Single().Rounds;
 
-        var finaliseHandler = new FinaliseCompetitionHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
-        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var finaliseHandler = new FinaliseCompetitionHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser);
+        var completeHandler = new CompleteTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
 
         foreach (var round in rounds)
         {
@@ -410,7 +410,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
             completed.IsSuccess.Should().BeTrue($"{completed.Code}: {completed.Message}");
         }
 
-        var annulled = await new AnnulTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var annulled = await new AnnulTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AnnulTaskRound(competitionId, 0, 4, 1, "Thermal cycle collapsed for the second group"), Ct);
         annulled.IsSuccess.Should().BeTrue($"{annulled.Code}: {annulled.Message}");
 
@@ -423,7 +423,7 @@ public abstract class TaskRoundLifecycleEventStoreTests<TFixture>(TFixture fixtu
 
         // Reopen the annulled round and complete it: now four rounds are fully
         // flown and the class's own gate opens.
-        var reopened = await new ReopenTaskRoundHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var reopened = await new ReopenTaskRoundHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new ReopenTaskRound(competitionId, 0, 4, 1, "Re-ruled: the round stands"), Ct);
         reopened.IsSuccess.Should().BeTrue($"{reopened.Code}: {reopened.Message}");
 

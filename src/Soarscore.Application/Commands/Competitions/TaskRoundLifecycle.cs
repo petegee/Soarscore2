@@ -42,7 +42,7 @@ public sealed record ReopenTaskRound(
     int TaskRoundOrdinal,
     string Reason) : ICommand<CompetitionId>;
 
-public sealed class CompleteTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class CompleteTaskRoundHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<CompleteTaskRound, CompetitionId>
 {
     public Task<Result<CompetitionId>> HandleAsync(CompleteTaskRound command, CancellationToken cancellationToken)
@@ -51,12 +51,12 @@ public sealed class CompleteTaskRoundHandler(IEventStore eventStore, IClock cloc
         return TaskRoundLifecycle.AppendAsync(
             eventStore, currentUser.Actor, command.CompetitionRef,
             competition => competition.CompleteTaskRound(
-                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, clock.UtcNow),
+                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, clock.GetUtcNow()),
             cancellationToken);
     }
 }
 
-public sealed class AnnulTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class AnnulTaskRoundHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<AnnulTaskRound, CompetitionId>
 {
     public Task<Result<CompetitionId>> HandleAsync(AnnulTaskRound command, CancellationToken cancellationToken)
@@ -65,12 +65,12 @@ public sealed class AnnulTaskRoundHandler(IEventStore eventStore, IClock clock, 
         return TaskRoundLifecycle.AppendAsync(
             eventStore, currentUser.Actor, command.CompetitionRef,
             competition => competition.AnnulTaskRound(
-                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow),
+                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.GetUtcNow()),
             cancellationToken);
     }
 }
 
-public sealed class ReopenTaskRoundHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class ReopenTaskRoundHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ReopenTaskRound, CompetitionId>
 {
     public Task<Result<CompetitionId>> HandleAsync(ReopenTaskRound command, CancellationToken cancellationToken)
@@ -79,7 +79,7 @@ public sealed class ReopenTaskRoundHandler(IEventStore eventStore, IClock clock,
         return TaskRoundLifecycle.AppendAsync(
             eventStore, currentUser.Actor, command.CompetitionRef,
             competition => competition.ReopenTaskRound(
-                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.UtcNow),
+                command.PhaseOrdinal, command.RoundOrdinal, command.TaskRoundOrdinal, command.Reason, clock.GetUtcNow()),
             cancellationToken);
     }
 }

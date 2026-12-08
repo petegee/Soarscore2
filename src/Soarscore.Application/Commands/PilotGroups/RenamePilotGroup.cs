@@ -15,7 +15,7 @@ namespace Soarscore.Application.Commands.PilotGroups;
 
 public sealed record RenamePilotGroup(PilotGroupId Id, string Name) : ICommand<PilotGroupId>;
 
-public sealed class RenamePilotGroupHandler(IEventStore eventStore, ICurrentUser currentUser, IClock clock)
+public sealed class RenamePilotGroupHandler(IEventStore eventStore, ICurrentUser currentUser, TimeProvider clock)
     : ICommandHandler<RenamePilotGroup, PilotGroupId>
 {
     public async Task<Result<PilotGroupId>> HandleAsync(RenamePilotGroup command, CancellationToken cancellationToken)
@@ -36,7 +36,7 @@ public sealed class RenamePilotGroupHandler(IEventStore eventStore, ICurrentUser
         // Renames name no person and take no extra read — the decide owns the
         // blank check unconditionally (a blank rename refused here spends no
         // further store contact beyond the load above).
-        var decision = group.Rename(command.Name, clock.UtcNow);
+        var decision = group.Rename(command.Name, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PilotGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

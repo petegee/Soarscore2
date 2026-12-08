@@ -70,7 +70,7 @@ public sealed record OpenEntry(
     ReflightRole Role = ReflightRole.Original,
     int? CountsForRoundOrdinal = null, string? Reason = null, string? DummyLabel = null) : ICommand<EntryId>, ICompetitionScopedCommand;
 
-public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
+public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery entryQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<OpenEntry, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(OpenEntry command, CancellationToken cancellationToken)
@@ -128,7 +128,7 @@ public sealed partial class OpenEntryHandler(IEventStore eventStore, IEntryQuery
             command.GroupRef,
             command.CompetitorRef,
             command.Role,
-            clock.UtcNow,
+            clock.GetUtcNow(),
             new OpenEntryOptions(command.CountsForRoundOrdinal, command.Reason, command.DummyLabel));
         if (decision.IsFailure)
         {

@@ -114,7 +114,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IClassLibraryQuery, DocumentClassLibraryQuery>();
         services.AddSingleton<ICompetitionsQuery, DocumentCompetitionsQuery>();
         services.AddSingleton<IEntryQuery, DocumentEntryQuery>();
-        services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

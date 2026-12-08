@@ -42,11 +42,11 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
     [Fact]
     public async Task CreateCompetition_adopting_a_published_definition_round_trips_the_full_definition()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             TestContext.Current.CancellationToken);
@@ -65,7 +65,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
     [Fact]
     public async Task CreateCompetition_against_a_retired_definition_is_rejected()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RetirementCandidateDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
@@ -80,7 +80,7 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
             TestContext.Current.CancellationToken);
         retire.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             TestContext.Current.CancellationToken);
@@ -92,11 +92,11 @@ public abstract class CompetitionEventStoreTests<TFixture>(TFixture fixture) : I
     [Fact]
     public async Task Competitions_read_model_dropped_and_fully_replayed_lands_identical()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition("Nationals", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             TestContext.Current.CancellationToken);

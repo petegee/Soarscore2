@@ -12,9 +12,9 @@ using Soarscore.Domain.PilotGroups;
 
 namespace Soarscore.Application.Tests.Common.People;
 
-internal sealed class FakeClock(DateTimeOffset now) : IClock
+internal sealed class FakeClock(DateTimeOffset now) : TimeProvider
 {
-    public DateTimeOffset UtcNow { get; } = now;
+    public override DateTimeOffset GetUtcNow() => now;
 }
 
 /// <summary>

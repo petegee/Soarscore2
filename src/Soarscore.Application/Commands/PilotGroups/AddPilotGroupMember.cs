@@ -16,7 +16,7 @@ namespace Soarscore.Application.Commands.PilotGroups;
 
 public sealed record AddPilotGroupMember(PilotGroupId Id, PersonId PersonRef) : ICommand<PilotGroupId>;
 
-public sealed class AddPilotGroupMemberHandler(IEventStore eventStore, ICurrentUser currentUser, IClock clock)
+public sealed class AddPilotGroupMemberHandler(IEventStore eventStore, ICurrentUser currentUser, TimeProvider clock)
     : ICommandHandler<AddPilotGroupMember, PilotGroupId>
 {
     public async Task<Result<PilotGroupId>> HandleAsync(AddPilotGroupMember command, CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ public sealed class AddPilotGroupMemberHandler(IEventStore eventStore, ICurrentU
                 "pilotGroup.unknownPerson", $"No person found with id {command.PersonRef} — every group member must be a registered person.");
         }
 
-        var decision = group.AddMember(command.PersonRef, clock.UtcNow);
+        var decision = group.AddMember(command.PersonRef, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PilotGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

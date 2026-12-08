@@ -32,7 +32,7 @@ public sealed record RecordTieBreakOutcome(
     string Reason,
     string? By = null) : ICommand<CompetitionId>;
 
-public sealed class RecordTieBreakOutcomeHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class RecordTieBreakOutcomeHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<RecordTieBreakOutcome, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RecordTieBreakOutcome command, CancellationToken cancellationToken)
@@ -53,7 +53,7 @@ public sealed class RecordTieBreakOutcomeHandler(IEventStore eventStore, IClock 
             Placings = command.Placings,
             Reason = command.Reason,
             By = command.By,
-            At = clock.UtcNow,
+            At = clock.GetUtcNow(),
         });
         if (decision.IsFailure)
         {

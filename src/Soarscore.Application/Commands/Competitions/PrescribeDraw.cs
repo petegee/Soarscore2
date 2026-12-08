@@ -28,7 +28,7 @@ namespace Soarscore.Application.Commands.Competitions;
 public sealed record PrescribeDraw(CompetitionId CompetitionId, IReadOnlyList<PrescribedRound> Rounds, string By)
     : ICommand<CompetitionId>;
 
-public sealed class PrescribeDrawHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<PrescribeDraw, CompetitionId>
+public sealed class PrescribeDrawHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<PrescribeDraw, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(PrescribeDraw command, CancellationToken cancellationToken)
     {
@@ -52,7 +52,7 @@ public sealed class PrescribeDrawHandler(IEventStore eventStore, IClock clock, I
         }
 
         var (competition, version) = loaded.Value;
-        var decision = competition.PrescribeDraw(command.Rounds, command.By, clock.UtcNow);
+        var decision = competition.PrescribeDraw(command.Rounds, command.By, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

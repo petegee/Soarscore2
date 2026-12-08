@@ -2,7 +2,7 @@
 // AssignGroupSpotsHandler directly against a FakeEventStore — same style as
 // DrawPhaseHandlerTests.cs: no cross-aggregate read (finding 9 — the decide
 // function re-derives the group's live membership from the fold itself, so
-// the handler needs no port beyond IEventStore/IClock), the adopted class
+// the handler needs no port beyond IEventStore/TimeProvider), the adopted class
 // definition is already sitting in AdoptedRules. The draw is produced by the
 // real DrawPhaseHandler, and the drawn group's id and members are read back
 // from the fold.

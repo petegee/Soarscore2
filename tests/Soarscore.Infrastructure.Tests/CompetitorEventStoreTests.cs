@@ -42,11 +42,11 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(definition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition(name, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             TestContext.Current.CancellationToken);
@@ -57,7 +57,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
 
     private static async Task<PersonId> RegisterPersonAsync(IStoreFixture fixture, string email)
     {
-        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
@@ -74,7 +74,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var personB = await RegisterPersonAsync(fixture, "pilot-b@example.com");
         var personC = await RegisterPersonAsync(fixture, "pilot-c@example.com");
 
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var first = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personA), TestContext.Current.CancellationToken);
         var second = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personB), TestContext.Current.CancellationToken);
         var third = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personC), TestContext.Current.CancellationToken);
@@ -98,7 +98,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var competitionId = await CreateCompetitionAsync(fixture, F5JDefinition, "Double Entry");
         var person = await RegisterPersonAsync(fixture, "pilot-double@example.com");
 
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var first = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, person), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
 
@@ -119,12 +119,12 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var personB = await RegisterPersonAsync(fixture, "pilot-withdraw-b@example.com");
         var personC = await RegisterPersonAsync(fixture, "pilot-withdraw-c@example.com");
 
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var first = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personA), TestContext.Current.CancellationToken);
         await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personB), TestContext.Current.CancellationToken);
         await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personC), TestContext.Current.CancellationToken);
 
-        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var withdrawn = await withdrawHandler.HandleAsync(new WithdrawCompetitor(competitionId, first.Value), TestContext.Current.CancellationToken);
         withdrawn.IsSuccess.Should().BeTrue();
 
@@ -147,13 +147,13 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var personWithdrawn = await RegisterPersonAsync(fixture, "pilot-lookup-withdrawn@example.com");
         var personOutsider = await RegisterPersonAsync(fixture, "pilot-lookup-outsider@example.com");
 
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var live = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personLive), TestContext.Current.CancellationToken);
         var outgoing = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personWithdrawn), TestContext.Current.CancellationToken);
         live.IsSuccess.Should().BeTrue();
         outgoing.IsSuccess.Should().BeTrue();
 
-        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var withdrawn = await withdrawHandler.HandleAsync(new WithdrawCompetitor(competitionId, outgoing.Value), TestContext.Current.CancellationToken);
         withdrawn.IsSuccess.Should().BeTrue();
 
@@ -193,7 +193,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var second = await CreateCompetitionAsync(fixture, NzmDefinition, "Lookup Scope Two");
         var person = await RegisterPersonAsync(fixture, "pilot-lookup-scope@example.com");
 
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var firstId = await registerHandler.HandleAsync(new RegisterCompetitor(first, person), TestContext.Current.CancellationToken);
         var secondId = await registerHandler.HandleAsync(new RegisterCompetitor(second, person), TestContext.Current.CancellationToken);
         firstId.IsSuccess.Should().BeTrue();
@@ -219,11 +219,11 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var personA = await RegisterPersonAsync(fixture, "pilot-replay-a@example.com");
         var personB = await RegisterPersonAsync(fixture, "pilot-replay-b@example.com");
 
-        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var first = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personA), TestContext.Current.CancellationToken);
         await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, personB), TestContext.Current.CancellationToken);
 
-        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var withdrawHandler = new WithdrawCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         await withdrawHandler.HandleAsync(new WithdrawCompetitor(competitionId, first.Value), TestContext.Current.CancellationToken);
 
         var getHandler = new GetCompetitionHandler(fixture.EventStore);

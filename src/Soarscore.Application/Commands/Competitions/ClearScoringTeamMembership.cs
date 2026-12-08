@@ -15,7 +15,7 @@ namespace Soarscore.Application.Commands.Competitions;
 public sealed record ClearScoringTeamMembership(CompetitionId CompetitionRef, CompetitorId CompetitorRef)
     : ICommand<CompetitionId>;
 
-public sealed class ClearScoringTeamMembershipHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class ClearScoringTeamMembershipHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ClearScoringTeamMembership, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(ClearScoringTeamMembership command, CancellationToken cancellationToken)
@@ -28,7 +28,7 @@ public sealed class ClearScoringTeamMembershipHandler(IEventStore eventStore, IC
         }
 
         var (competition, version) = loaded.Value;
-        var decision = competition.ClearScoringTeamMembership(command.CompetitorRef, clock.UtcNow);
+        var decision = competition.ClearScoringTeamMembership(command.CompetitorRef, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

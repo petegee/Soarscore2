@@ -63,11 +63,11 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(F5JDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition(name, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             TestContext.Current.CancellationToken);
@@ -78,13 +78,13 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var person = await registerPersonHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
         person.IsSuccess.Should().BeTrue();
 
-        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var competitor = await registerCompetitorHandler.HandleAsync(
             new RegisterCompetitor(competitionId, person.Value), TestContext.Current.CancellationToken);
         competitor.IsSuccess.Should().BeTrue();
@@ -99,7 +99,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
     /// </summary>
     private static async Task AcceptDrawAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
-        var accepted = await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
     }
@@ -121,18 +121,18 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
         decimal flightTime,
         ReflightRole role = ReflightRole.Original)
     {
-        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
+        var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser);
         var opened = await openEntryHandler.HandleAsync(
             new OpenEntry(competitionId, phaseOrdinal, roundOrdinal, taskRoundOrdinal, groupRef, competitorRef, role),
             TestContext.Current.CancellationToken);
         opened.IsSuccess.Should().BeTrue($"{opened.Code}: {opened.Message}");
         var entryId = opened.Value;
 
-        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var openFlightHandler = new OpenFlightHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var openedFlight = await openFlightHandler.HandleAsync(new OpenFlight(entryId), TestContext.Current.CancellationToken);
         openedFlight.IsSuccess.Should().BeTrue();
 
-        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var captureHandler = new CaptureMeasurementHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
 
         async Task CaptureAsync(string metric, MeasuredValue value)
         {
@@ -161,7 +161,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-group-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
         await AcceptDrawAsync(fixture, competitionId);
@@ -231,7 +231,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
             competitorIds.Add(await RegisterCompetitorAsync(fixture, competitionId, $"pilot-reflight-{i}@example.com"));
         }
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
         await AcceptDrawAsync(fixture, competitionId);
@@ -301,7 +301,7 @@ public abstract class ScoringEventStoreTests<TFixture>(TFixture fixture) : IClas
             .Select((c, i) => (c, skill: 300m + i * 20m)) // 300, 320, ..., 520
             .ToDictionary(x => x.c, x => x.skill);
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
         await AcceptDrawAsync(fixture, competitionId);

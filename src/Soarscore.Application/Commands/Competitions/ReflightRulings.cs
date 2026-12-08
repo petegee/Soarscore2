@@ -10,7 +10,7 @@
 //
 // `Reason` and `Selection` are NOT validated here — they are substantive parts
 // of the ruling, so the decide function owns them
-// (Competition.RecordReflightRuling's doc comment). At comes from IClock, per
+// (Competition.RecordReflightRuling's doc comment). At comes from TimeProvider, per
 // the ReflightGroups precedent.
 
 using Soarscore.Application.Auth;
@@ -38,7 +38,7 @@ public sealed record RecordReflightRuling(
     string Reason,
     string? By) : ICommand<CompetitionId>;
 
-public sealed class RecordReflightRulingHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class RecordReflightRulingHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<RecordReflightRuling, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RecordReflightRuling command, CancellationToken cancellationToken)
@@ -59,7 +59,7 @@ public sealed class RecordReflightRulingHandler(IEventStore eventStore, IClock c
             Selection = command.Selection,
             Reason = command.Reason,
             By = command.By,
-            At = clock.UtcNow,
+            At = clock.GetUtcNow(),
         });
         if (decision.IsFailure)
         {

@@ -40,7 +40,7 @@ public sealed record FinaliseCompetition(
     CompetitionId CompetitionRef,
     string By) : ICommand<CompetitionId>;
 
-public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
+public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQuery entryQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<FinaliseCompetition, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(FinaliseCompetition command, CancellationToken cancellationToken)
@@ -96,7 +96,7 @@ public sealed class FinaliseCompetitionHandler(IEventStore eventStore, IEntryQue
         }
 
         var decision = competition.Finalise(
-            DeclaredResultsOf(scored.Value), declaredTeamResults, command.By, clock.UtcNow);
+            DeclaredResultsOf(scored.Value), declaredTeamResults, command.By, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

@@ -75,7 +75,7 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
 
     private async Task<PersonId> RegisterPersonAsync(string email)
     {
-        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterPerson("Replay Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
@@ -114,7 +114,7 @@ public abstract class PilotGroupReplayPropertyTests<TFixture>(TFixture fixture) 
         shapes.Should().Contain(s => s.DeleteAndReuse, "the generator must reach deleted-and-reused histories");
         shapes.Should().Contain(s => !s.DeleteAndReuse, "the generator must reach surviving histories");
 
-        var clock = new SystemClock();
+        var clock = TimeProvider.System;
         var finalStates = new List<(PilotGroupId Id, PilotGroupId FinalId, PersonId Owner, string Name, IReadOnlyList<PersonId> MemberSet, bool Deleted)>();
 
         foreach (var (renames, memberOps, deleteAndReuse) in shapes)

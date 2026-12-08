@@ -224,10 +224,10 @@ public sealed partial class PenaltyListSteps
     private Uri ListUri() => new($"/competition-penalties?id={this.competitionId.Value}", UriKind.Relative);
 
     private static ImmutableArray<int> ParseFlightList(string flightList) =>
-        [.. DigitsRegex().Matches(flightList).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))];
+        [.. DigitsRegex.Matches(flightList).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))];
 
     [GeneratedRegex(@"\d+")]
-    private static partial Regex DigitsRegex();
+    private static partial Regex DigitsRegex { get; }
 
     private async Task FlyAsync(CompetitorId competitorRef, int sequence)
     {

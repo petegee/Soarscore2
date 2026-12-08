@@ -13,7 +13,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record DefineScoringTeam(CompetitionId CompetitionRef, string Name) : ICommand<ScoringTeamId>;
 
-public sealed class DefineScoringTeamHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class DefineScoringTeamHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<DefineScoringTeam, ScoringTeamId>
 {
     public async Task<Result<ScoringTeamId>> HandleAsync(DefineScoringTeam command, CancellationToken cancellationToken)
@@ -28,7 +28,7 @@ public sealed class DefineScoringTeamHandler(IEventStore eventStore, IClock cloc
         var (competition, version) = loaded.Value;
 
         var id = ScoringTeamId.New();
-        var decision = competition.DefineScoringTeam(id, command.Name, clock.UtcNow);
+        var decision = competition.DefineScoringTeam(id, command.Name, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<ScoringTeamId>.Failure(decision.Code!, decision.Message!, decision.Defects);

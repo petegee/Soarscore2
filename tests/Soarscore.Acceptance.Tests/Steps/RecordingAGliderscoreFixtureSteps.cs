@@ -43,18 +43,18 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     private const string CdName = "Gliderscore literal record";
 
     [GeneratedRegex(@"^(\d+):(\d{1,2})$")]
-    private static partial Regex MmssPattern();
+    private static partial Regex MmssPattern { get; }
 
     // The citation tokens a ledgered reason must carry; the same rule
     // ReplayVerdict enforces over the committed ledger.
     [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b|\bA1\b")]
-    private static partial Regex TriageCitationPattern();
+    private static partial Regex TriageCitationPattern { get; }
 
     [GeneratedRegex(@"\bT1\b", RegexOptions.IgnoreCase)]
-    private static partial Regex T1CitationPattern();
+    private static partial Regex T1CitationPattern { get; }
 
     [GeneratedRegex(@"\bR1\b", RegexOptions.IgnoreCase)]
-    private static partial Regex R1CitationPattern();
+    private static partial Regex R1CitationPattern { get; }
 
     // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the slot
     // family's two zero-row markers (story decisions 1 and 2).
@@ -321,7 +321,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             var roundNo = int.Parse(row["Round"], CultureInfo.InvariantCulture);
 
             var timeCell = row["Time"];
-            var timeMatch = MmssPattern().Match(timeCell);
+            var timeMatch = MmssPattern.Match(timeCell);
             var isMarker = timeCell == "no flight";
 
             (isMarker || timeMatch.Success).Should().BeTrue(
@@ -429,7 +429,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     continue;
                 }
 
-                var mmss = MmssPattern().Match(cell);
+                var mmss = MmssPattern.Match(cell);
 
                 if (mmss.Success)
                 {
@@ -690,7 +690,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 .FirstOrDefault(p => p.cell is MarkerNoFlight or MarkerZeroUnrecorded);
 
             var fixtureFlown = decodedSlots.Exists(value => value != 0m);
-            var enteredFlown = entered.SlotCells.Any(cell => cell is not null && MmssPattern().IsMatch(cell));
+            var enteredFlown = entered.SlotCells.Any(cell => cell is not null && MmssPattern.IsMatch(cell));
 
             // Flown ⇔ marker, slot edition: a fixture row is unflown iff ALL its
             // task's slots decode to 0 (X rows always are) — a discrepancy is
@@ -700,7 +700,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 var enteredDescription = marker.cell is null ? "no flight values" : $"'{marker.cell}'";
                 mismatches.Add(fixtureFlown
                     ? $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered {enteredDescription} but fixture says task '{taskCode}' slots decode non-zero ({string.Join(", ", decodedSlots.Select(FormatMmss))}) (a flight)"
-                    : $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered flight values ({string.Join(", ", entered.SlotCells.Where(cell => cell is not null && MmssPattern().IsMatch(cell)))}) but fixture says task '{taskCode}' slots all decode zero (no flight)");
+                    : $"scores-raw mismatch — round {entered.RoundNo}, {entered.PilotName}: entered flight values ({string.Join(", ", entered.SlotCells.Where(cell => cell is not null && MmssPattern.IsMatch(cell)))}) but fixture says task '{taskCode}' slots all decode zero (no flight)");
                 continue;
             }
 
@@ -747,7 +747,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                         continue;
                     }
 
-                    var mmss = MmssPattern().Match(cell);
+                    var mmss = MmssPattern.Match(cell);
 
                     if (!mmss.Success)
                     {
@@ -1140,15 +1140,15 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             }
             else
             {
-                if (!TriageCitationPattern().IsMatch(entry.Reason))
+                if (!TriageCitationPattern.IsMatch(entry.Reason))
                 {
                     violations.Add(
                         $"{named}: expected the reason to cite a triage decision (D1..D6 / trap 3 / R1 / T1), found '{entry.Reason}'");
                 }
 
-                var t1Cited = T1CitationPattern().IsMatch(entry.Reason);
+                var t1Cited = T1CitationPattern.IsMatch(entry.Reason);
 
-                if (t1Cited && kind is not null && kind is not "unsupportedComparison")
+                if (t1Cited && kind is not (null or "unsupportedComparison"))
                 {
                     violations.Add(
                         $"{named}: a T1-cited entry discloses an unrun team comparison without witnessing "
@@ -1156,9 +1156,9 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                         + $"found '{kind}'");
                 }
 
-                var r1Cited = R1CitationPattern().IsMatch(entry.Reason);
+                var r1Cited = R1CitationPattern.IsMatch(entry.Reason);
 
-                if (r1Cited && kind is not null && kind is not "numeric")
+                if (r1Cited && kind is not (null or "numeric"))
                 {
                     violations.Add(
                         $"{named}: an R1-cited entry is a representation divergence with pinned values — "
@@ -1221,7 +1221,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         {
             var t1Count = committed
                 .Count(entry => entry.Reason is { } citedReason
-                    && T1CitationPattern().IsMatch(citedReason));
+                    && T1CitationPattern.IsMatch(citedReason));
 
             if (t1Count != 1)
             {
@@ -1245,7 +1245,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             foreach (var entry in committed)
             {
                 if (entry.Reason is { } citedReason
-                    && T1CitationPattern().IsMatch(citedReason))
+                    && T1CitationPattern.IsMatch(citedReason))
                 {
                     continue;
                 }
@@ -1298,7 +1298,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
     private static decimal ParseMmss(string cell)
     {
-        var match = MmssPattern().Match(cell);
+        var match = MmssPattern.Match(cell);
 
         return decimal.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) * 60m
                + decimal.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);

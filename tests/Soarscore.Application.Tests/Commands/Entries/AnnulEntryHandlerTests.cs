@@ -1,7 +1,7 @@
 // kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
 // AnnulEntryHandler directly against a FakeEventStore — the same style as
 // AmendMeasurementHandlerTests.cs, minus the Competition read (an annulment has
-// no class-definition cost to validate against). Covers the IClock instant
+// no class-definition cost to validate against). Covers the TimeProvider instant
 // reaching the Annulment.At, the recorded Reason/By, the domain defect code
 // surfaced unchanged, and the optimistic-concurrency append.
 
@@ -48,7 +48,7 @@ public class AnnulEntryHandlerTests
         var annulled = stream[1].Should().BeOfType<EntryAnnulled>().Subject;
         annulled.Annulment.Reason.Should().Be("the competitor re-flew under protest");
         annulled.Annulment.By.Should().Be("the jury");
-        // At comes from IClock, never the caller.
+        // At comes from TimeProvider, never the caller.
         annulled.Annulment.At.Should().Be(Now);
     }
 
