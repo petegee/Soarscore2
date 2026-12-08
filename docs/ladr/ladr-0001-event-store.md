@@ -433,8 +433,9 @@ a flight. So the read is batched and always fresh.
 
 - For each id it returns what `ReadStreamAsync(id, 0)` returns: the same events in version
   order, with actor and position, without tombstones.
-- If any stream is missing or any id is `Guid.Empty`, the whole call fails, as
-  `ReadStreamAsync` does. Callers get no partial result.
+- A missing stream maps to an empty list, exactly as `ReadStreamAsync` returns it; the
+  caller decides whether that is "not found". Any `Guid.Empty` id fails the whole call, as
+  `ReadStreamAsync` does. Callers get no partial result on failure.
 - An empty id set succeeds with an empty result. Duplicate ids collapse to one key.
 
 The port is now four methods.
