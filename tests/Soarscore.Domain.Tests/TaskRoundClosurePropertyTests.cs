@@ -42,7 +42,7 @@ public class TaskRoundClosurePropertyTests
         from fieldSize in Gen.Int[2, 8]
         from rounds in Gen.Int[1, 4]
         from targetRound in Gen.Int[1, rounds]
-        from closure in Gen.OneOfConst(ClosureKind.Complete, ClosureKind.Annul)
+        from closure in Gen.OneOf(ClosureKind.Complete, ClosureKind.Annul)
         select (fieldSize, rounds, targetRound, closure);
 
     [Fact]

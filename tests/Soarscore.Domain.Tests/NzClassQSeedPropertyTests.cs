@@ -86,17 +86,17 @@ public class NzClassQSeedPropertyTests
 
     private static readonly Gen<decimal> WholeTime = Gen.OneOf(
         Gen.Int[0, 700].Select(i => (decimal)i),
-        Gen.OneOfConst(0m, 59m, 60m, 61m, 120m, 179m, 180m, 181m, 239m, 240m, 241m, 299m, 300m, 301m, 599m));
+        Gen.OneOf(0m, 59m, 60m, 61m, 120m, 179m, 180m, 181m, 239m, 240m, 241m, 299m, 300m, 301m, 599m));
 
     private static readonly Gen<decimal> AnyTime = Gen.OneOf(
-        WholeTime, Gen.Int[0, 70000].Select(i => i / 100m), Gen.OneOfConst(59.99m, 180.9m, 240.99m, 585.5m));
+        WholeTime, Gen.Int[0, 70000].Select(i => i / 100m), Gen.OneOf(59.99m, 180.9m, 240.99m, 585.5m));
 
     // Every band edge of the launch table, oversampled, and the wider range.
     private static readonly Gen<decimal> AnyAltitude = Gen.OneOf(
         Gen.Int[36, 90].Select(i => (decimal)i),
-        Gen.OneOfConst(53m, 54m, 55m, 57m, 58m, 59m, 60m, 61m, 62m, 63m, 65m, 66m, 67m));
+        Gen.OneOf(53m, 54m, 55m, 57m, 58m, 59m, 60m, 61m, 62m, 63m, 65m, 66m, 67m));
 
-    private static readonly Gen<decimal> AnyTarget = Gen.OneOfConst(30m, 60m, 120m, 180m, 240m, 599m);
+    private static readonly Gen<decimal> AnyTarget = Gen.OneOf(30m, 60m, 120m, 180m, 240m, 599m);
 
     private static readonly Gen<bool> Rarely = Gen.Int[0, 5].Select(i => i == 0);
 
@@ -107,7 +107,7 @@ public class NzClassQSeedPropertyTests
         select new Flight(time, altitude, Target: target);
 
     private static Gen<(string Task, Flight[] Flights)> TaskWith(Gen<Flight> flight) =>
-        from task in Gen.OneOfConst(TaskCodes)
+        from task in Gen.OneOf(TaskCodes)
         from flights in flight.Array[1, MaxLaunches(task)]
         select (task, flights);
 
@@ -324,7 +324,7 @@ public class NzClassQSeedPropertyTests
     {
         // One flight of 55 s fits under every task's maximum, so the task result
         // is 55 plus the adjustment alone. Heights 36-90 cover both outer bands.
-        (from task in Gen.OneOfConst(TaskCodes)
+        (from task in Gen.OneOf(TaskCodes)
          from altitude in AnyAltitude
          select (task, altitude))
         .Sample(t =>
@@ -348,7 +348,7 @@ public class NzClassQSeedPropertyTests
         // including every flight outside and Task B's last flight outside. In A
         // and D every time is within the smallest target, so which target any
         // flight takes cannot matter.
-        (from task in Gen.OneOfConst(TaskCodes)
+        (from task in Gen.OneOf(TaskCodes)
          from count in Gen.Int[1, MaxLaunches(task)]
          from flights in (from time in TimesNoTargetCanClamp(task)
                           from altitude in AnyAltitude
@@ -433,7 +433,7 @@ public class NzClassQSeedPropertyTests
         var flights = CleanFlight.Array[1, 3];
         var pilot = Gen.Frequency((6, flights), (1, zero));
 
-        (from task in Gen.OneOfConst(TaskCodes)
+        (from task in Gen.OneOf(TaskCodes)
          from pilots in Gen.OneOf(pilot.Array[1, 8], pilot.Array[65], zero.Array[2, 5])
          select (task, pilots))
         .Sample(
@@ -459,13 +459,13 @@ public class NzClassQSeedPropertyTests
     private static decimal SafetyPoints(string infraction) => infraction == "safetyAreaPersonContact" ? 300m : 100m;
 
     private static readonly Gen<Flight> ContestFlight =
-        from time in Gen.OneOfConst(0m, 45m, 59m, 120m, 181m, 240m, 300m, 420m)
-        from altitude in Gen.OneOfConst(51m, 58m, 60m, 63m, 70m)
-        from target in Gen.OneOfConst(30m, 120m, 240m)
+        from time in Gen.OneOf(0m, 45m, 59m, 120m, 181m, 240m, 300m, 420m)
+        from altitude in Gen.OneOf(51m, 58m, 60m, 63m, 70m)
+        from target in Gen.OneOf(30m, 120m, 240m)
         select new Flight(time, altitude, Target: target);
 
     private static Gen<Round> RoundOf(int field) =>
-        from task in Gen.OneOfConst(TaskCodes)
+        from task in Gen.OneOf(TaskCodes)
         from flights in ContestFlight.Array[1, MaxLaunches(task)].Array[field]
         select new Round(task, flights);
 
@@ -478,13 +478,13 @@ public class NzClassQSeedPropertyTests
         // totals that they take to and below zero.
         (from field in Gen.OneOf(Gen.Int[2, 12], Gen.Int[2, 12], Gen.Const(65))
          from groupSize in Gen.OneOf(Gen.Int[2, 8], Gen.Const(65))
-         from count in Gen.OneOf(Gen.Int[1, 8], Gen.OneOfConst(5, 6, 16))
+         from count in Gen.OneOf(Gen.Int[1, 8], Gen.OneOf(5, 6, 16))
          from rounds in RoundOf(field).Array[count]
          from idle in Gen.Bool
          from deductions in
              (from pilot in Gen.Int[0, field - 1]
-              from infraction in Gen.OneOfConst(SafetyInfractions)
-              from scope in Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition)
+              from infraction in Gen.OneOf(SafetyInfractions)
+              from scope in Gen.OneOf(PenaltyScope.TaskRound, PenaltyScope.Competition)
               from round in Gen.Int[0, count]
               select (pilot, infraction, scope, round)).Array[0, 12]
          select (field, groupSize, rounds, idle, deductions))
@@ -526,8 +526,8 @@ public class NzClassQSeedPropertyTests
     {
         // 8, 10 and 16 rounds prescribed, 1 to 16 flown with 5 and 6 oversampled:
         // one score drops once six rounds are flown, however many were drawn.
-        (from prescribed in Gen.OneOfConst(8, 10, 16)
-         from flown in Gen.OneOf(Gen.Int[1, prescribed], Gen.OneOfConst(5, 6))
+        (from prescribed in Gen.OneOf(8, 10, 16)
+         from flown in Gen.OneOf(Gen.Int[1, prescribed], Gen.OneOf(5, 6))
          from rounds in RoundOf(3).Array[flown]
          select (prescribed, rounds))
         .Sample(
@@ -550,9 +550,9 @@ public class NzClassQSeedPropertyTests
     [Fact]
     public void A_safety_deduction_cannot_be_recorded_against_a_flight()
     {
-        (from infraction in Gen.OneOfConst(SafetyInfractions)
-         from task in Gen.OneOfConst("A", "B", "C", "E")
-         from scope in Gen.OneOfConst(PenaltyScope.Flight, PenaltyScope.Entry)
+        (from infraction in Gen.OneOf(SafetyInfractions)
+         from task in Gen.OneOf("A", "B", "C", "E")
+         from scope in Gen.OneOf(PenaltyScope.Flight, PenaltyScope.Entry)
          select (infraction, task, scope))
         .Sample(
             t =>
@@ -589,11 +589,11 @@ public class NzClassQSeedPropertyTests
         // No flight is zeroed. Fewer flights than targets, equal times, times on
         // and past each target, totals either side of 585 s, any flying order.
         var longFlight =
-            from time in Gen.OneOfConst(180m, 190m, 235m, 240m, 300m)
+            from time in Gen.OneOf(180m, 190m, 235m, 240m, 300m)
             from altitude in AnyAltitude
             select new Flight(time, altitude);
 
-        (from task in Gen.OneOfConst("A", "D")
+        (from task in Gen.OneOf("A", "D")
          from flights in Gen.OneOf(CleanFlight, longFlight).Array[1, MaxLaunches(task)]
          from order in Gen.Int[0, 1000].Array[flights.Length]
          select (task, flights, order))
@@ -630,9 +630,9 @@ public class NzClassQSeedPropertyTests
         // the task gate bites with enough rounds), each round drawn, complete
         // or annulled.
         (from count in Gen.OneOf(Gen.Int[1, 8], Gen.Const(16))
-         from pool in Gen.OneOfConst(TwoTasks, ThreeTasks, TaskCodes)
-         from tasks in Gen.OneOfConst(pool).Array[count]
-         from outcomes in Gen.OneOfConst(Outcome.Complete, Outcome.Complete, Outcome.Drawn, Outcome.Annulled).Array[count]
+         from pool in Gen.OneOf(TwoTasks, ThreeTasks, TaskCodes)
+         from tasks in Gen.OneOf(pool).Array[count]
+         from outcomes in Gen.OneOf(Outcome.Complete, Outcome.Complete, Outcome.Drawn, Outcome.Annulled).Array[count]
          select (tasks, outcomes))
         .Sample(
             t =>
@@ -669,11 +669,11 @@ public class NzClassQSeedPropertyTests
 
     // A pacer flies 300 s every round, so against it these times normalise to
     // 0, 250, 500, 800 and 900 exactly.
-    private static readonly Gen<int> Level = Gen.OneOfConst(0, 75, 150, 240, 270);
+    private static readonly Gen<int> Level = Gen.OneOf(0, 75, 150, 240, 270);
 
     private static Gen<(int[][] Pilots, int Penalised)> TyingField(int rounds) =>
-        from shared in Gen.OneOfConst(150, 240, 270).Array[rounds - 1]
-        from lows in Gen.OneOfConst(0, 75, 150).Array[2, 6]
+        from shared in Gen.OneOf(150, 240, 270).Array[rounds - 1]
+        from lows in Gen.OneOf(0, 75, 150).Array[2, 6]
         from orders in Gen.Int[0, 1000].Array[rounds].Array[lows.Length]
         from others in Gen.OneOf(Level.Array[rounds].Array[0, 4], Level.Array[rounds].Array[58])
         from penalise in Gen.Bool
@@ -700,7 +700,7 @@ public class NzClassQSeedPropertyTests
         // all but their lowest round, flown in any order, so pairs are level on
         // total with equal or different dropped scores; some carry a deduction;
         // the field reaches 65.
-        (from rounds in Gen.OneOfConst(3, 4, 5, 6, 7, 8, 16)
+        (from rounds in Gen.OneOf(3, 4, 5, 6, 7, 8, 16)
          from field in TyingField(rounds)
          select (rounds, field))
         .Sample(

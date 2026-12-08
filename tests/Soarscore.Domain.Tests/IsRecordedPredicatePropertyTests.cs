@@ -82,7 +82,7 @@ public class IsRecordedPredicatePropertyTests
     [Fact]
     public void P_PartialCapture_height_only_missing_flights_zero_and_stay_selected_ordinary_missing_ones_are_removed()
     {
-        (from selection in Gen.OneOfConst<FlightSelection>(
+        (from selection in Gen.OneOf<FlightSelection>(
              new AllFlights(),
              new LastFlight(),
              new LastNFlights(2),

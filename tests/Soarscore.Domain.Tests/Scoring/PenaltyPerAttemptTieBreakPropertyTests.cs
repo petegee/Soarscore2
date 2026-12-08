@@ -22,7 +22,7 @@ public class PenaltyPerAttemptTieBreakPropertyTests
     /// in tieGroup, pC/oB tie in overlapGroup, pA/oC are ungrouped baselines and
     /// uX is an unmatched type.</summary>
     private static readonly Gen<(string Type, int Count)> TieFact =
-        from type in Gen.OneOfConst("pA", "pB", "pB2", "pB3", "pC", "oB", "oC", "uX")
+        from type in Gen.OneOf("pA", "pB", "pB2", "pB3", "pC", "oB", "oC", "uX")
         from count in Gen.Int[0, 3]
         select (type, count);
 

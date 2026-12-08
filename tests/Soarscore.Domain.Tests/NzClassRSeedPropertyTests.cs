@@ -86,7 +86,7 @@ public class NzClassRSeedPropertyTests
 
     private static readonly Gen<decimal> WholeSeconds = Gen.OneOf(
         Gen.Int[0, 1200].Select(i => (decimal)i),
-        Gen.OneOfConst(0m, 1m, 299m, 300m, 301m, 329m, 330m, 331m, 350m, 599m, 600m, 601m, 650m));
+        Gen.OneOf(0m, 1m, 299m, 300m, 301m, 329m, 330m, 331m, 350m, 599m, 600m, 601m, 650m));
 
     private static readonly Gen<decimal> FlightTime =
         from whole in WholeSeconds
@@ -97,7 +97,7 @@ public class NzClassRSeedPropertyTests
         Gen.Int[0, 2500].Select(i => i / 100m),
         Gen.Int[0, 11].Select(i => (decimal)i),
         Gen.Int[0, 11].Select(i => i + 0.01m),
-        Gen.OneOfConst(0m, 75m, 80m, 200m));
+        Gen.OneOf(0m, 75m, 80m, 200m));
 
     private static readonly Gen<bool> Rarely = Gen.Int[0, 7].Select(i => i == 0);
 
@@ -110,10 +110,10 @@ public class NzClassRSeedPropertyTests
         select new Flight(time, distance, touched, !beyond75, recorded);
 
     private static readonly Gen<Cause> AnyCause =
-        Gen.OneOfConst(Cause.LaunchOutsideBuzzerWindow, Cause.LandedOutsideFieldBounds, Cause.LostPart);
+        Gen.OneOf(Cause.LaunchOutsideBuzzerWindow, Cause.LandedOutsideFieldBounds, Cause.LostPart);
 
     private static readonly Gen<PenaltyScope> AnyScope =
-        Gen.OneOfConst(PenaltyScope.Entry, PenaltyScope.Flight, PenaltyScope.TaskRound);
+        Gen.OneOf(PenaltyScope.Entry, PenaltyScope.Flight, PenaltyScope.TaskRound);
 
     private static readonly Gen<Flight> AnyFlight =
         from flight in CleanFlight
@@ -124,7 +124,7 @@ public class NzClassRSeedPropertyTests
 
     // Few distinct raw scores, so equal totals are common, and every ratio
     // between them is exact in decimal: 320, 160, 80, 40 and 0.
-    private static readonly Gen<Flight> TyingFlight = Gen.OneOfConst(
+    private static readonly Gen<Flight> TyingFlight = Gen.OneOf(
         new Flight(270m, 0.5m), new Flight(160m, 100m), new Flight(80m, 100m),
         new Flight(40m, 100m), new Flight(0m, 100m), new Flight(700m, 100m));
 
@@ -425,7 +425,7 @@ public class NzClassRSeedPropertyTests
     {
         var definition = DefinitionOf(variant);
         var time = Gen.OneOf(
-            FlightTime, Gen.OneOfConst(329m, 329.99m, 330m, 330.01m, 331m));
+            FlightTime, Gen.OneOf(329m, 329.99m, 330m, 330.01m, 331m));
         var onTape = Gen.Int[1, 1000].Select(i => i / 100m);
 
         (from t in time
@@ -458,7 +458,7 @@ public class NzClassRSeedPropertyTests
         // Four pilots, two rounds: pilot 0's first flight is annulled by one
         // cause, recorded at entry, flight or task-round scope; every other
         // flight, pilot 0's second included, scores as flown.
-        (from annulment in Gen.OneOfConst(
+        (from annulment in Gen.OneOf(
              Annulment.OutsideField, Annulment.LaunchedLate, Annulment.LostPart, Annulment.BeyondSeventyFiveMetres)
          from scope in AnyScope
          from flights in CleanFlight.Array[4].Array[2]
@@ -504,7 +504,7 @@ public class NzClassRSeedPropertyTests
 
         // Groups of one to 65 pilots, mixing clean flights, annulled ones,
         // pilots with nothing recorded, and groups where every raw score is 0.
-        var noScore = Gen.OneOfConst(
+        var noScore = Gen.OneOf(
             new Flight(0m, 100m), new Flight(600m, 100m), new Flight(200m, 1m, Within75: false), null,
             new Flight(200m, 1m, Cause: Cause.LostPart));
         var anyPilot = Gen.Frequency(
@@ -533,7 +533,7 @@ public class NzClassRSeedPropertyTests
     public void Invariant_6_class_R_drops_nothing_below_five_rounds_and_exactly_one_lowest_from_five()
     {
         var definition = SeedNzREres2M.Definition;
-        var rounds = Gen.OneOf(Gen.Int[1, 8], Gen.OneOfConst(4, 5, 16));
+        var rounds = Gen.OneOf(Gen.Int[1, 8], Gen.OneOf(4, 5, 16));
 
         // Tying flights make a pilot's lowest score repeat across rounds, where
         // one of the equal cells goes and the others stay.
@@ -606,7 +606,7 @@ public class NzClassRSeedPropertyTests
         // some totals to and past zero.
         (from contest in ContestOf(rounds, TyingFlight)
          from deducted in Gen.Int[0, 11].Array[0, 4]
-         from points in Gen.OneOfConst(100m, 100_000m)
+         from points in Gen.OneOf(100m, 100_000m)
          select (contest, deducted, points))
         .Sample(
             t =>

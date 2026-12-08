@@ -87,7 +87,7 @@ public class CompetitionFieldPropertyTests
     private enum FieldOp { Register, Withdraw }
 
     private static readonly Gen<(FieldOp Op, int Index)> FieldOperation =
-        from op in Gen.OneOfConst(FieldOp.Register, FieldOp.Withdraw)
+        from op in Gen.OneOf(FieldOp.Register, FieldOp.Withdraw)
         from index in Gen.Int[0, 999]
         select (op, index);
 

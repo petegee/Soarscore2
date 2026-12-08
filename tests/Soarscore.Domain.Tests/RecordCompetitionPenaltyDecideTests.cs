@@ -260,7 +260,7 @@ public class RecordCompetitionPenaltyDecideTests
     // ======================================================================= PROPERTY TESTS — P3 (Competition half)
 
     private static Gen<Penalty> CompetitionPenaltyGen(CompetitorId competitorRef) =>
-        from byValue in Gen.OneOfConst(null, "the scorer", "the CD")
+        from byValue in Gen.OneOf(null, "the scorer", "the CD")
         select new Penalty
         {
             InfractionType = "safetyZone",
@@ -401,8 +401,8 @@ public class RecordCompetitionPenaltyDecideTests
             [PenaltyScope.TaskRound, PenaltyScope.Competition],
         ];
         var gen =
-            from scope in Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition)
-            from permitted in Gen.OneOfConst(permittedScopes)
+            from scope in Gen.OneOf(PenaltyScope.TaskRound, PenaltyScope.Competition)
+            from permitted in Gen.OneOf(permittedScopes)
             select (scope, permitted);
 
         gen.Sample(tuple =>

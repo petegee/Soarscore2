@@ -209,8 +209,8 @@ public class RecordEntryPenaltyDecideTests
             [PenaltyScope.Flight, PenaltyScope.Entry],
         ];
         var gen =
-            from scope in Gen.OneOfConst(PenaltyScope.Flight, PenaltyScope.Entry)
-            from permitted in Gen.OneOfConst(permittedScopes)
+            from scope in Gen.OneOf(PenaltyScope.Flight, PenaltyScope.Entry)
+            from permitted in Gen.OneOf(permittedScopes)
             select (scope, permitted);
 
         gen.Sample(tuple =>
@@ -296,7 +296,7 @@ public class RecordEntryPenaltyDecideTests
     // order. Holds the fold and the decide function in agreement.
 
     private static readonly Gen<Penalty> EntryPenaltyGen =
-        from byValue in Gen.OneOfConst(null, "the scorer", "the CD")
+        from byValue in Gen.OneOf(null, "the scorer", "the CD")
         select new Penalty
         {
             InfractionType = "motorRestartInFlight",

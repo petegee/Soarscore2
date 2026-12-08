@@ -92,7 +92,7 @@ public class RecordCompetitionPenaltyHandlerTests
     [Fact]
     public async Task A_recorded_penalty_carries_the_flight_number_it_was_given()
     {
-        var scopes = Gen.OneOfConst(PenaltyScope.TaskRound, PenaltyScope.Competition);
+        var scopes = Gen.OneOf(PenaltyScope.TaskRound, PenaltyScope.Competition);
         var flights = Gen.Frequency((1, Gen.Const((int?)null)), (3, Gen.Int[1, 99].Select(i => (int?)i)));
 
         await (from scope in scopes

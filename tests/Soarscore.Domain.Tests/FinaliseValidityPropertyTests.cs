@@ -40,10 +40,10 @@ public class FinaliseValidityPropertyTests
         int minRounds,
         int? minTasks)> Scenario =
         from rounds in Gen.Int[1, 5]
-        from taskRefs in Gen.OneOfConst("A", "B").Array[rounds]
-        from outcomes in Gen.OneOfConst(RoundOutcome.Drawn, RoundOutcome.Complete, RoundOutcome.Annulled).Array[rounds]
+        from taskRefs in Gen.OneOf("A", "B").Array[rounds]
+        from outcomes in Gen.OneOf(RoundOutcome.Drawn, RoundOutcome.Complete, RoundOutcome.Annulled).Array[rounds]
         from minRounds in Gen.Int[1, 5]
-        from minTasks in Gen.OneOfConst<int?>(null, 1, 2)
+        from minTasks in Gen.OneOf<int?>(null, 1, 2)
         select (rounds, taskRefs, outcomes, minRounds, minTasks);
 
     [Fact]

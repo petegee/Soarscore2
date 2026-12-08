@@ -26,12 +26,12 @@ public class NormalisationEnginePropertyTests
     private static readonly Gen<int> WinnerScore = Gen.Int[1, 5000];
 
     private static readonly Gen<NormalisationDirection> Direction =
-        Gen.OneOfConst(NormalisationDirection.HigherIsBetter, NormalisationDirection.LowerIsBetter);
+        Gen.OneOf(NormalisationDirection.HigherIsBetter, NormalisationDirection.LowerIsBetter);
 
     private static readonly Gen<RoundingMode> Mode =
-        Gen.OneOfConst(RoundingMode.Truncate, RoundingMode.HalfUp, RoundingMode.Ceiling);
+        Gen.OneOf(RoundingMode.Truncate, RoundingMode.HalfUp, RoundingMode.Ceiling);
 
-    private static readonly Gen<decimal> Precision = Gen.OneOfConst(1m, 0.1m, 0.01m, 0.001m);
+    private static readonly Gen<decimal> Precision = Gen.OneOf(1m, 0.1m, 0.01m, 0.001m);
 
     private static readonly Gen<Rounding> RoundingGen =
         from mode in Mode
@@ -39,7 +39,7 @@ public class NormalisationEnginePropertyTests
         select new Rounding(mode, precision);
 
     private static readonly Gen<TaskResultState> ResultState =
-        Gen.OneOfConst(TaskResultState.Valid, TaskResultState.NoResult);
+        Gen.OneOf(TaskResultState.Valid, TaskResultState.NoResult);
 
     private static readonly Gen<(TaskResultState state, decimal raw)> Entry =
         from state in ResultState
@@ -436,8 +436,8 @@ public class NormalisationEnginePropertyTests
     private static readonly Gen<decimal> CarrierSignedRaw =
         Gen.Int[-5000, 5000].Where(i => i != 0).Select(i => i / 10m);
 
-    private static readonly Gen<string> AnyMetric = Gen.OneOfConst("m0", "m1", CarrierTapeMetric);
-    private static readonly Gen<string> PlainMetric = Gen.OneOfConst("m0", "m1");
+    private static readonly Gen<string> AnyMetric = Gen.OneOf("m0", "m1", CarrierTapeMetric);
+    private static readonly Gen<string> PlainMetric = Gen.OneOf("m0", "m1");
 
     private static readonly Gen<ScoreTerm> CarrierLeafTerm =
         Gen.OneOf(
@@ -514,7 +514,7 @@ public class NormalisationEnginePropertyTests
         from m0 in Gen.Int[-1000, 1000].Select(i => i / 10m)
         from m1 in Gen.Int[-1000, 1000].Select(i => i / 10m)
         from distance in Gen.Int[-1000, 1000].Select(i => i / 10m)
-        from reading in Gen.OneOfConst(0m, 5m, 10m)
+        from reading in Gen.OneOf(0m, 5m, 10m)
         select new CarrierFlight(
             new Dictionary<string, MeasuredValue>(StringComparer.Ordinal)
             {

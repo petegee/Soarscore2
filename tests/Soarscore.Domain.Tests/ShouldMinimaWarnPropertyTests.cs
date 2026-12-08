@@ -131,9 +131,9 @@ public class ShouldMinimaWarnPropertyTests
     {
         // Fields start at 12: against a minimum of 6 that guarantees at
         // least two groups, which BelowMinimum's donor/receiver move needs.
-        (from hardness in Gen.OneOfConst(MinEnforcement.Shall, MinEnforcement.Should)
+        (from hardness in Gen.OneOf(MinEnforcement.Shall, MinEnforcement.Should)
          from fieldSize in Gen.Int[12, 18]
-         from shape in Gen.OneOfConst(Shape.Valid, Shape.BelowMinimum, Shape.Singleton)
+         from shape in Gen.OneOf(Shape.Valid, Shape.BelowMinimum, Shape.Singleton)
          from seed in Gen.Int[0, 999]
          select (hardness, fieldSize, shape, seed))
         .Sample(t =>
@@ -236,7 +236,7 @@ public class ShouldMinimaWarnPropertyTests
     [Fact]
     public void DrawPhase_below_the_minimum_warns_through_on_SHOULD_and_refuses_on_shall()
     {
-        (from hardness in Gen.OneOfConst(MinEnforcement.Shall, MinEnforcement.Should)
+        (from hardness in Gen.OneOf(MinEnforcement.Shall, MinEnforcement.Should)
          from fieldSize in Gen.Int[2, 10]
          select (hardness, fieldSize))
         .Sample(t =>

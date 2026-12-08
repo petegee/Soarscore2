@@ -97,7 +97,7 @@ public class RecordDiscretionaryPenaltyDecideTests
     {
         // The defined effects other than ZeroFlight are accepted. ZeroFlight and undefined
         // codes are refused.
-        var effects = Gen.OneOfConst(EffectsIncludingUndefined);
+        var effects = Gen.OneOf(EffectsIncludingUndefined);
 
         effects.Sample(effect =>
         {
@@ -127,8 +127,8 @@ public class RecordDiscretionaryPenaltyDecideTests
     {
         // C.19.1 sizes a conduct penalty; an amount means something only for DeductPoints.
         // Amounts cover absent, zero, negative and positive values.
-        var effects = Gen.OneOfConst(PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
-        var amounts = Gen.OneOfConst<decimal?>(null, -50m, 0m, 1m, 250m);
+        var effects = Gen.OneOf(PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
+        var amounts = Gen.OneOf<decimal?>(null, -50m, 0m, 1m, 250m);
 
         var gen = from effect in effects
                   from amount in amounts
@@ -166,8 +166,8 @@ public class RecordDiscretionaryPenaltyDecideTests
     {
         // Every zeroing clause names its round (F3K.1.2, F3K.4.1, F3B.2.2 p), so a zero
         // with no task-round is incomplete data. A deduction or a disqualification is competition scoped.
-        var effects = Gen.OneOfConst(PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask, PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify);
-        var taskRounds = Gen.OneOfConst(null, Round1);
+        var effects = Gen.OneOf(PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask, PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify);
+        var taskRounds = Gen.OneOf(null, Round1);
 
         var gen = from effect in effects
                   from taskRound in taskRounds
@@ -199,7 +199,7 @@ public class RecordDiscretionaryPenaltyDecideTests
     {
         // The recorder's own words are the only record of why the CD imposed the penalty.
         // Null, empty and whitespace-only reasons all count as no reason.
-        var reasons = Gen.OneOfConst(null, "", " ", "\t", "\n  ", ValidReason, "ignored the safety marshal");
+        var reasons = Gen.OneOf(null, "", " ", "\t", "\n  ", ValidReason, "ignored the safety marshal");
 
         reasons.Sample(reason =>
         {
@@ -226,13 +226,13 @@ public class RecordDiscretionaryPenaltyDecideTests
         // Scope is derived: no task-round means Competition scope, a task-round means TaskRound scope.
         // The penalty has no infraction type; the effect, reason and recorder are carried as given.
         // By stays optional.
-        var definitions = Gen.OneOfConst(AdoptableClasses);
-        var effects = Gen.OneOfConst(PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
-        var bys = Gen.OneOfConst(null, "the contest director");
+        var definitions = Gen.OneOf(AdoptableClasses);
+        var effects = Gen.OneOf(PenaltyEffect.DeductPoints, PenaltyEffect.Disqualify, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
+        var bys = Gen.OneOf(null, "the contest director");
 
         var gen = from definition in definitions
                   from effect in effects
-                  from taskRound in Gen.OneOfConst(null, Round1)
+                  from taskRound in Gen.OneOf(null, Round1)
                   from byValue in bys
                   select (definition, effect, taskRound, byValue);
 
@@ -265,8 +265,8 @@ public class RecordDiscretionaryPenaltyDecideTests
     {
         // Declared penalties keep their shape: a discretionary cost or a reason is refused on
         // the declared path. A declared penalty with neither still records.
-        var infractions = Gen.OneOfConst(CompetitionScopedDeclaredInfractions);
-        var variants = Gen.OneOfConst("discretionary", "reason", "declared");
+        var infractions = Gen.OneOf(CompetitionScopedDeclaredInfractions);
+        var variants = Gen.OneOf("discretionary", "reason", "declared");
 
         var gen = from infraction in infractions
                   from variant in variants
@@ -308,8 +308,8 @@ public class RecordDiscretionaryPenaltyDecideTests
     {
         // A discretionary penalty is refused at flight and entry scope. A reason on a
         // declared penalty is refused on the entry path too.
-        var scopes = Gen.OneOfConst(PenaltyScope.Flight, PenaltyScope.Entry);
-        var variants = Gen.OneOfConst("discretionary", "reason");
+        var scopes = Gen.OneOf(PenaltyScope.Flight, PenaltyScope.Entry);
+        var variants = Gen.OneOf("discretionary", "reason");
 
         var gen = from scope in scopes
                   from variant in variants

@@ -229,7 +229,7 @@ public class ScoringServicePropertyTests
     ];
 
     private static readonly Gen<(string InfractionType, int SubjectIndex)> AggregatePenaltyFactGen =
-        from infractionType in Gen.OneOfConst("safetyZone", "disqualify")
+        from infractionType in Gen.OneOf("safetyZone", "disqualify")
         from subjectIndex in Gen.Int[0, 2]
         select (infractionType, subjectIndex);
 
@@ -575,8 +575,8 @@ public class ScoringServicePropertyTests
     ];
 
     private static readonly Gen<(string InfractionType, PenaltyScope Scope)> FlagOrAccumulationFactGen =
-        from infractionType in Gen.OneOfConst("lateLanding", "grossMisconduct")
-        from scope in Gen.OneOfConst(PenaltyScope.Entry, PenaltyScope.Competition)
+        from infractionType in Gen.OneOf("lateLanding", "grossMisconduct")
+        from scope in Gen.OneOf(PenaltyScope.Entry, PenaltyScope.Competition)
         select (infractionType, scope);
 
     /// <summary>
