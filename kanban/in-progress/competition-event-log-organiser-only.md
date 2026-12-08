@@ -74,7 +74,8 @@ domain behaviour. Not corpus-affecting.
 - **WI-4** Update `wwwroot/integrators-guide.html`: ~line 271 add "(organiser
   only)" to the auditability sentence; ~line 520 add "Organiser only." to the
   Queries-table row; ~line 1350 say an organiser reads the audit view; ~line
-  1546 (§8.5) state the 403 for non-organisers.
+  1546 (§8.5) state the 403 for non-organisers; ~line 1640 (route cheat sheet)
+  mark the event-log line organiser only.
 - **WI-5** Reconcile the board: add the narrowing to the D4 entry in
   `deferred-decisions.md`, and the dated correction in
   `scoped-read-policies-for-integrations.md`.
@@ -87,4 +88,4 @@ domain behaviour. Not corpus-affecting.
 - Build, tests, format and the inspection, complexity and duplication gates pass.
 
 ## Notes
-- 2026-12-08: plan audit corrected WI-2 (no callers break), the scenario home and WI-4's guide locations, with owner approval.
+- 2026-12-08: plan audit corrected WI-2 (no callers break), the scenario home and WI-4's guide locations, with owner approval; re-audit added the cheat-sheet line (~1640), also approved.
