@@ -697,6 +697,12 @@ WI-11).
   and D4's per-query public-read opt-out (e.g. a public leaderboard) remains
   with its backlog stub. The closed story's D4 text stands as history; where
   the two disagree, this entry is the newer decision and wins.
+- **D4 is narrowed a third time: `GetCompetitionEventLog` is organiser-only.**
+  **Decided 2026-12-08.** The competition event log carries every actor and
+  ruling, so any validated token (including a bound machine client) reading it
+  was an over-grant. The policy table maps `GetCompetitionEventLog` ->
+  `OrganiserPolicy`; non-organisers get 403 `auth.forbidden`. Every other
+  query stays `Authenticated`. Earlier D4 text stands as history; this entry wins.
 
 ---
 

@@ -24,6 +24,10 @@ can no longer read the whole people read model. The remaining over-grant is the
 `SelfOrOrganiserPolicy` / `OrganiserPolicy` from the start, so they are not
 part of the remaining `Authenticated` over-grant.)
 
+(2026-12-08 correction: `GetCompetitionEventLog` is now `OrganiserPolicy` too, so the
+event log is no longer part of the `Authenticated` over-grant; the competition and
+roster surface remains.)
+
 ## Why it matters
 
 A scoring-rig client is properly narrowed by the capture policy (AllowList on

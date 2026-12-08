@@ -104,7 +104,7 @@ public static class DocumentedPolicyTable
         [typeof(GetTape)] = "A",
         [typeof(FindCompetitions)] = "A",
         [typeof(GetCompetition)] = "A",
-        [typeof(GetCompetitionEventLog)] = "A",
+        [typeof(GetCompetitionEventLog)] = "O",
         [typeof(GetCompetitionPenalties)] = "A",
         [typeof(GetPersonEventLog)] = "S",
         [typeof(GetClassDefinitionEventLog)] = "O",
