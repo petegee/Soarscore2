@@ -1,0 +1,67 @@
+# Story — Upgrade Meziantou.Analyzer to v3
+
+**Raised:** 2026-12-08 (dependabot PR petegee/Soarscore2#13 fails CI)
+**Started:** 2026-12-08
+
+## What
+Move Meziantou.Analyzer from 2.0.257 to 3.0.344 and get the build clean again,
+either by fixing the code the new rules flag or by settling a justified
+`.editorconfig` severity for them.
+
+## Why it matters
+Static analysis is a gate, so the build is red until the new rules are dealt
+with, and the dependabot PR cannot merge. Pinned at v2 the analyzer ages
+without anyone noticing.
+
+## Before starting
+Re-verify (rule 8) against the PR build before acting on these:
+- MA0051 (method over 100 lines) flags the seed-class methods in
+  `tools/Soarscore.SeedData` — `SeedF3B.cs` (131 lines), `SeedF3F.cs` (112),
+  `SeedF3K.cs` (170), `SeedF5J.cs` (124), `SeedF5K.cs` (132). Splitting
+  declarative class definitions may add noise; the owner should decide between
+  splitting and a justified severity setting.
+- MA0054 (embed the caught exception as `innerException`) flags the
+  `FormatException` catch in `src/Soarscore.Api/Auth/AuthSettings.cs`. Passing
+  the exception on is a small, safe fix.
+- Other rules may appear once these are cleared.
+
+## Verified 2026-12-08
+Checked against the failing PR build (run 47955301537). Premises hold, with one
+correction: v2 did not measure expression-bodied properties, v3 does. The five
+seed `Definition => new() { … }` properties are therefore newly counted by
+MA0051, though the 100-line limit itself is unchanged (`.editorconfig`, decided
+2026-10-21, exempt in `tests/**` only). `SeedF3B.cs:162` (131), `SeedF3F.cs:72`
+(112), `SeedF3K.cs:228` (170), `SeedF5J.cs:167` (124), `SeedF5K.cs:309` (132) and
+`AuthSettings.cs:168` (MA0054) are the only errors. Other seed files stay under
+the limit. Further rules may surface once these clear.
+
+## Decisions (owner, 2026-12-08)
+**Track:** standard — analyzer bump, `.editorconfig` and a behaviour-preserving
+fix; no domain behaviour or corpus change.
+
+**MA0051 on the seed classes:** exempt `tools/Soarscore.SeedData/**.cs` with a
+one-line justification (declarative class data that reads best top to bottom,
+like the tests exemption). The 100-line limit stays enforced everywhere else.
+
+## Test plan
+- **Invariants:** the seed JSON emitted into `json/` is byte-identical before
+  and after (the split or exemption changes no class data); the invalid-base64
+  failure still throws `InvalidOperationException` with the same message and now
+  carries the `FormatException` as `InnerException`.
+- **Scenarios:** none new; existing acceptance and `AuthSettings` tests stay
+  green. Not corpus-affecting.
+
+## Work items
+- **WI-1** Bump Meziantou.Analyzer to 3.0.344 in `Directory.Packages.props`.
+- **WI-2** Pass the caught `FormatException` as `innerException` in
+  `AuthSettings.cs:168`; add an assertion on `InnerException`.
+- **WI-3** Add a `[tools/Soarscore.SeedData/**.cs]` section to `.editorconfig`
+  setting `dotnet_diagnostic.MA0051.severity = none`, with the justification.
+- **WI-4** Clear any further v3 rules that appear; each is fixed or given a
+  justified `.editorconfig` entry. Gate: build, tests, format, inspections,
+  complexity, duplication all pass.
+
+## Acceptance criteria
+- Build and all gates pass with 3.0.344; dependabot PR petegee/Soarscore2#13 goes green.
+- Seed corpus check shows no diff in `json/`.
+- `AuthSettings` invalid-base64 test asserts the inner `FormatException`.
