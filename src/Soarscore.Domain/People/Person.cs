@@ -39,8 +39,8 @@ public readonly record struct PersonId(Guid Value) : IParsable<PersonId>
 }
 
 /// <summary>
-/// Email is unique system-wide (aggregate-roots.md §2, LADR-0001 §2/§3), but
-/// that constraint is enforced at the repository / unique-index level — an
+/// Email is unique system-wide ignoring letter case and is stored lowercase,
+/// but that constraint is enforced at the repository / unique-index level — an
 /// infrastructure concern, not something this value object can check for
 /// itself against the rest of the population.
 /// </summary>
@@ -187,7 +187,7 @@ public sealed record Person
         var defect = ValidateName(name) ?? ValidateContact(contact);
         return defect is not null
             ? Result<PersonRegistered>.Failure(defect.Code, defect.Message)
-            : Result<PersonRegistered>.Success(new PersonRegistered(id, name, contact, club, at));
+            : Result<PersonRegistered>.Success(new PersonRegistered(id, name, Normalised(contact), club, at));
     }
 
     public static Result<PersonRenamed> Rename(string name, DateTimeOffset at)
@@ -203,7 +203,7 @@ public sealed record Person
         var defect = ValidateContact(contact);
         return defect is not null
             ? Result<ContactDetailsChanged>.Failure(defect.Code, defect.Message)
-            : Result<ContactDetailsChanged>.Success(new ContactDetailsChanged(contact, at));
+            : Result<ContactDetailsChanged>.Success(new ContactDetailsChanged(Normalised(contact), at));
     }
 
     public static Result<ClubAffiliationChanged> ChangeClubAffiliation(ClubAffiliation? club, DateTimeOffset at) =>
@@ -253,6 +253,21 @@ public sealed record Person
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
         Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching against stored identities.")]
     private static string NormaliseProvider(string provider) => provider.ToLowerInvariant();
+
+    private static ContactDetails Normalised(ContactDetails contact)
+    {
+        ArgumentNullException.ThrowIfNull(contact);
+        return contact with { Email = NormaliseEmail(contact.Email) };
+    }
+
+    /// <summary>The canonical, case-insensitive form of an email address used for storage and lookup.</summary>
+    [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
+        Justification = "Emails are stored and matched lowercase on both write and read sides; uppercasing would break matching against stored values.")]
+    public static string NormaliseEmail(string email)
+    {
+        ArgumentNullException.ThrowIfNull(email);
+        return email.ToLowerInvariant();
+    }
 
     private static Defect? ValidateName(string name) =>
         string.IsNullOrWhiteSpace(name)

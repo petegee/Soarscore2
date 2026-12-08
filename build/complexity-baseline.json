@@ -658,7 +658,7 @@
     },
     "src/Soarscore.Domain/People/Person.cs": {
       "cyclomatic": 9,
-      "lines": 262
+      "lines": 275
     },
     "src/Soarscore.Domain/People/PersonEvents.cs": {
       "cyclomatic": 1,
@@ -870,7 +870,7 @@
     },
     "src/Soarscore.Infrastructure/People/DocumentPeopleQuery.cs": {
       "cyclomatic": 5,
-      "lines": 128
+      "lines": 129
     },
     "src/Soarscore.Infrastructure/People/PersonIdentityProjection.cs": {
       "cyclomatic": 3,

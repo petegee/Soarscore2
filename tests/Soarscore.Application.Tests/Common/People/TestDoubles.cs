@@ -91,7 +91,7 @@ internal sealed class FakePeopleQuery : IPeopleQuery
     public void Seed(PersonSummary summary) => this.people.Add(summary);
 
     public Task<PersonSummary?> FindByEmailAsync(string email, CancellationToken cancellationToken = default) =>
-        Task.FromResult(this.people.FirstOrDefault(p => p.Email == email));
+        Task.FromResult(this.people.FirstOrDefault(p => p.Email == Person.NormaliseEmail(email)));
 
     public Task<IReadOnlyList<PersonSummary>> SearchByNameAsync(string name, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PersonSummary>>(

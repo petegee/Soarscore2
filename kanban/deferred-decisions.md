@@ -697,6 +697,19 @@ WI-11).
   and D4's per-query public-read opt-out (e.g. a public leaderboard) remains
   with its backlog stub. The closed story's D4 text stands as history; where
   the two disagree, this entry is the newer decision and wins.
+- **Open IdP sign-ups are closed in the Auth0 tenant, not in code.** **Decided
+  2026-12-07** (owner, `kanban/completed/repo-audit-hardening.md` WI-2). The
+  2026-09-16 D4 amendment above assumes "open IdP signups": any Google login
+  that passes `email_verified` becomes a registered person and can read
+  competitions, and could enter scores wherever a competition's capture mode
+  is `AnyRegisteredPerson`. The decision is to restrict who can sign in at the
+  identity provider — close sign-ups or allow-list the club's emails in the
+  Auth0 tenant — so the people who reach the API are the people the organisers
+  have named. No code changes: the API keeps trusting any validated token, and
+  `AnyRegisteredPerson` keeps meaning "any person the IdP lets in". Until the
+  tenant is configured, the open-sign-up exposure stands; that is an
+  operational step for the owner, not something the repository enforces.
+  Reopen if the club ever wants the API itself to refuse unlisted people.
 - **D4 is narrowed a third time: `GetCompetitionEventLog` is organiser-only.**
   **Decided 2026-12-08.** The competition event log carries every actor and
   ruling, so any validated token (including a bound machine client) reading it

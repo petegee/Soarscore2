@@ -31,6 +31,7 @@ public sealed class SigningInSteps
 
     private PersonId newcomerPersonId;
     private PersonId preRegisteredPersonId;
+    private string preRegisteredName = "Pre Registered";
     private HttpResponseMessage? response;
 
     // ss_auth_test_coverage_gaps WI-6/WI-8 — the store-backed concurrency and
@@ -92,6 +93,29 @@ public sealed class SigningInSteps
             "/register-person",
             new RegisterPerson("Pre Registered", new ContactDetails { Email = this.newcomerEmail }, null));
         this.preRegisteredPersonId = new PersonId(registered.Value);
+    }
+
+    [Given("^an organiser has pre-registered a person under Aroha's email in capital letters$")]
+    public async Task GivenAnOrganiserHasPreRegisteredAPersonUnderArohasEmailInCapitalLetters()
+    {
+        this.preRegisteredName = $"Pre Registered {Guid.NewGuid():N}";
+        var registered = await AuthApi.PostCommandAsync<PersonIdView>(
+            TestJwt.ForPerson(AuthActors.Organiser),
+            "/register-person",
+            new RegisterPerson(this.preRegisteredName, new ContactDetails { Email = this.newcomerEmail.ToUpperInvariant() }, null));
+        this.preRegisteredPersonId = new PersonId(registered.Value);
+    }
+
+    [When("^an organiser registers another person under Aroha's email in capital letters$")]
+    public async Task WhenAnOrganiserRegistersAnotherPersonUnderArohasEmailInCapitalLetters()
+    {
+        this.response = await AuthApi.PostAsync(
+            TestJwt.ForPerson(AuthActors.Organiser),
+            "/register-person",
+            new RegisterPerson(
+                $"Duplicate {Guid.NewGuid():N}",
+                new ContactDetails { Email = this.newcomerEmail.ToUpperInvariant() },
+                null));
     }
 
     [When("^Aroha signs in again$")]
@@ -262,6 +286,24 @@ public sealed class SigningInSteps
         result.PersonId.Should().Be(this.preRegisteredPersonId);
     }
 
+    [Then("^the registration is refused as a duplicate$")]
+    public async Task ThenTheRegistrationIsRefusedAsADuplicate()
+    {
+        this.response!.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await AuthApi.ProblemTitleAsync(this.response)).Should().Be("eventStore.uniqueConstraintViolation");
+    }
+
+    [Then("^searching people by that name finds exactly one person, holding Aroha's email in lowercase$")]
+    public async Task ThenSearchingPeopleByThatNameFindsExactlyOnePersonHoldingArohasEmailInLowercase()
+    {
+        var found = await AuthApi.ReadAsync<List<PersonRow>>(
+            await AuthApi.GetAsync(
+                TestJwt.ForPerson(AuthActors.Organiser),
+                new Uri($"/people?name={Uri.EscapeDataString(this.preRegisteredName)}", UriKind.Relative)));
+
+        found.Should().ContainSingle().Which.Email.Should().Be(this.newcomerEmail.ToLowerInvariant());
+    }
+
     [Then("^/who-am-i resolves the refused identity to no person$")]
     public async Task ThenWhoAmIResolvesTheRefusedIdentityToNoPerson()
     {
@@ -301,6 +343,8 @@ public sealed class SigningInSteps
     private sealed record LinkSignInView(PersonId PersonId);
 
     private sealed record WhoAmIView(bool IsAuthenticated, PersonId? PersonId, IReadOnlyList<PersonRole> Roles, string? Name);
+
+    private sealed record PersonRow(PersonId Id, string Name, string Email);
 
     private sealed record PersonIdView(Guid Value);
 }
