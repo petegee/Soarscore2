@@ -32,7 +32,7 @@ Batched always-fresh read, no cache (above). LADR-0001 §10 and the 128 KiB cap 
   - For any set of streams, existing or not, `ReadStreamsAsync` maps each id to exactly the events `ReadStreamAsync` returns (empty list for a missing stream), in version order, on both stores.
   - Any `Guid.Empty` id fails the whole call with `eventStore.emptyStreamId`; an empty id set succeeds with an empty result.
   - Duplicate ids collapse to one key.
-  - For each `EntryCollector` caller, the number of event-store calls is the same for 1 entry and for N entries: one competition `ReadStreamAsync`, one `ReadStreamsAsync`, no `ReadStreamAsync` on any entry stream, plus one `AppendAsync` for `FinaliseCompetition`.
+  - For each `EntryCollector` caller, the number of event-store calls is the same for 1 entry and for N entries. On the success path that is one competition `ReadStreamAsync`, one `ReadStreamsAsync`, no `ReadStreamAsync` on any entry stream, plus one `AppendAsync` for `FinaliseCompetition`. `ScoreTeamStandings` makes the `ReadStreamsAsync` only when team classification is enabled.
   - `EntryCollector.CollectAsync` returns the same `Entry` per id as folding each stream with `EntryLoader`, for any competition, and still fails with `entry.notFound` when an indexed entry has no events.
   - A POST whose declared body exceeds 128 KiB is refused with 413 before model binding and before the login check (mock auth on), on every command route except `/publish-class-definition`.
   - `/publish-class-definition` still accepts a body up to 256 KiB, and the cap (128 KiB) is below that figure.
