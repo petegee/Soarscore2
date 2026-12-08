@@ -77,7 +77,8 @@ scores. Group membership resolves through the same index.
 These are binding on our code regardless, because most of them are also just correct.
 
 1. **The port is narrow and total.** `AppendAsync(streamId, expectedVersion, events)`,
-   `ReadStreamAsync(streamId, fromVersion)`, `ReadAllAsync(fromPosition, batchSize)`.
+   `ReadStreamAsync(streamId, fromVersion)`, `ReadStreamsAsync(streamIds)` (§10),
+   `ReadAllAsync(fromPosition, batchSize)`.
    No `IQueryable`, no Marten types above `Infrastructure`.
 2. **Read access is via one query interface per read model**, defined in `Application`,
    implemented in `Infrastructure`. `IDocumentSession` does not appear in `Application`
@@ -410,3 +411,48 @@ pre-existing client-supplied `By` annotation fields on some events are ever fold
 this. The audit endpoint also still covers the competition and entry streams only —
 widening it to person and class-definition streams is a separate backlog story. Tracked
 with the plan at `kanban/completed/event-actor-attribution.md`.
+
+## 10. Amendment, 2026-12-08 — a batched stream read for scoring
+
+**Status: Accepted.** Widens the port by one read method. It overturns no reasoning above;
+it supersedes §9's "still three" count.
+
+### The problem
+
+§3 says a leaderboard "resolves `entry_index` to a set of stream ids, loads them, and
+scores." With `ReadStreamAsync` as the only per-stream read, that is one store call per
+Entry: about 880 for a 63 × 14 competition, repeated on every results refresh. Scores must
+stay unprojected (§3), and a cache would hide staleness from a Scorer who has just captured
+a flight. So the read is batched and always fresh.
+
+### The decision
+
+`IEventStore` gains one method:
+`ReadStreamsAsync(IReadOnlyCollection<Guid> streamIds, CancellationToken)` returning
+`Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>`.
+
+- For each id it returns what `ReadStreamAsync(id, 0)` returns: the same events in version
+  order, with actor and position, without tombstones.
+- If any stream is missing or any id is `Guid.Empty`, the whole call fails, as
+  `ReadStreamAsync` does. Callers get no partial result.
+- An empty id set succeeds with an empty result. Duplicate ids collapse to one key.
+
+The port is now four methods.
+
+### How the adapters do it
+
+The contract is fixed here; the mechanism is not. As §8 requires, per-store behaviour is
+established by building it. The implementing story first spikes a stream-id filter on the
+shared `QueryEventsAsync`, then chooses between one shared body in `JasperFxEventStore`
+(if both stores filter and page identically) and a small per-store override (if not), as
+`ReadAllAsync` already is. Ordering within a stream is by version, so the missing sequence
+cursor that rejected `QueryEventsAsync` for replay (§8) does not apply. A 63 × 14
+competition may take several pages; the call count is bounded by event count over page
+size, not by Entry count.
+
+### What it does not overturn
+
+- **§3.** Scores are still never projected; `entry_index` still says which streams exist.
+- **§4.4.** Concurrency semantics are unchanged; this is a read.
+- **§4.5 and §4.8.** Payloads are untouched.
+- **§5.** A store swap still goes through the port.
