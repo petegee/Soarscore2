@@ -37,10 +37,11 @@ Sam gets 403 and the organiser still sees it.
 ## Before starting
 - Re-verify (rule 8): `CommandPolicyTable.cs:115` still maps the query to
   `AuthenticatedPolicy`; `DocumentedPolicyTable.cs:107` still says `"A"`.
-- Check whether any acceptance or infrastructure test reads the competition log
-  as a non-organiser (`DrawingADummySteps`, `ProtectScoringTeamSteps`,
-  `DiscretionaryPenaltiesSteps`, `GliderscoreRuns`, `CompetitionEventLogRecordedAtTests`);
-  those callers must act as an organiser or use the in-process handler.
+- Test callers were checked at start (2026-12-08 plan audit): none needs
+  changing. `DrawingADummySteps`, `ProtectScoringTeamSteps` and `GliderscoreRuns`
+  use the acceptance client, which runs with auth off; `DiscretionaryPenaltiesSteps`
+  and `CompetitionEventLogRecordedAtTests` already read as Pete, an organiser;
+  the Infrastructure tests call the handler directly.
 - No new concept, no `docs/` change needed.
 
 ## Decisions (owner, 2026-12-08)
@@ -55,21 +56,25 @@ domain behaviour. Not corpus-affecting.
   - The existing policy-table totality property still holds with the entry
     mapped to `OrganiserPolicy` (documented kind `"O"`).
   - An organiser's response is identical to before the change.
-- **Scenarios** (an existing auth feature file, or `Integrations.feature` if
-  that is where bearer-token reads are exercised):
+- **Scenarios** (in `Roles.feature`, which already has "A competitor cannot
+  read the roster"; the no-token one reuses the anonymous-reader step pattern
+  of `TaskRoundEntriesAccessSteps`):
   - Organiser reads a competition's event log
   - A signed-in pilot is refused the competition event log
   - A request with no token is refused the competition event log
+  - Optional, in `Integrations.feature`: a bound machine client gets 403 on the log
 
 ## Work items
 - **WI-1** Map `GetCompetitionEventLog` to `OrganiserPolicy`; update
   `DocumentedPolicyTable` to `"O"`.
-- **WI-2** Fix test callers found in "Before starting" so they read the log as an
-  organiser.
-- **WI-3** Add the three scenarios above.
-- **WI-4** Update `wwwroot/integrators-guide.html` where it lists the route's
-  access, and add the log to the organiser-only queries wherever the guide
-  enumerates them.
+- **WI-2** Verified at start: no test caller needs changing (see "Before
+  starting"). Nothing to do beyond confirming the suites stay green.
+- **WI-3** Add the three scenarios above to `Roles.feature` (steps in
+  `RolesSteps.cs`).
+- **WI-4** Update `wwwroot/integrators-guide.html`: ~line 271 add "(organiser
+  only)" to the auditability sentence; ~line 520 add "Organiser only." to the
+  Queries-table row; ~line 1350 say an organiser reads the audit view; ~line
+  1546 (§8.5) state the 403 for non-organisers.
 - **WI-5** Reconcile the board: add the narrowing to the D4 entry in
   `deferred-decisions.md`, and the dated correction in
   `scoped-read-policies-for-integrations.md`.
@@ -80,3 +85,6 @@ domain behaviour. Not corpus-affecting.
 - The policy-table totality test passes with the new mapping.
 - The integrators guide states the route is organiser-only.
 - Build, tests, format and the inspection, complexity and duplication gates pass.
+
+## Notes
+- 2026-12-08: plan audit corrected WI-2 (no callers break), the scenario home and WI-4's guide locations, with owner approval.
