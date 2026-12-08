@@ -23,7 +23,7 @@
          Soarscore.Infrastructure serve both without a bump on either side.
          Deliberately NOT floated: 0.7.x is pre-1.0 and a minor bump there may
          still be a breaking one. -->
-    <PackageVersion Include="Fisher" Version="1.21.2" />
+    <PackageVersion Include="Fisher" Version="1.29.0" />
     <!-- jasperfx-shared-store-contracts.md WI-1: 9.24.0 pulls JasperFx.Events 2.48.0,
          where the store-agnostic document contracts (IDocumentSessionFactory,
          IDocumentReadOperations/IDocumentWriteOperations, IJasperFxProjection<T>)
