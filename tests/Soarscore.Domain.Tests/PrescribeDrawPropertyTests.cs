@@ -249,7 +249,7 @@ public class PrescribeDrawPropertyTests
         // produces at least two groups, which MoveBetweenGroups needs.
         (from fieldSize in Gen.Int[10, 16]
          from rounds in Gen.Int[1, 3]
-         from mutation in Gen.OneOfConst(
+         from mutation in Gen.OneOf(
              Mutation.DeleteMember,
              Mutation.DuplicateMember,
              Mutation.SubstituteUnregistered,

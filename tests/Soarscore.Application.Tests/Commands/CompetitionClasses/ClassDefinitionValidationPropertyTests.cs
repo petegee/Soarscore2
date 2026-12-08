@@ -66,7 +66,7 @@ public class ClassDefinitionValidationPropertyTests
         });
 
     private static readonly Gen<(ClassDefinition Definition, string ExpectedCode)> Check7 =
-        Gen.OneOfConst("m", "kg", "pts", "deg").Select(unit =>
+        Gen.OneOf("m", "kg", "pts", "deg").Select(unit =>
         {
             var definition = Minimal() with { Parameters = [new Parameter { Name = "wt", Unit = unit }] };
             var task = definition.Phases[0].Tasks[0] with
@@ -175,7 +175,7 @@ public class ClassDefinitionValidationPropertyTests
         });
 
     private static readonly Gen<(ClassDefinition Definition, string ExpectedCode)> Check15 =
-        (from direction in Gen.OneOfConst(NormalisationDirection.HigherIsBetter, NormalisationDirection.LowerIsBetter)
+        (from direction in Gen.OneOf(NormalisationDirection.HigherIsBetter, NormalisationDirection.LowerIsBetter)
          from winnerScore in Gen.Int[1, 5000]
          select (direction, winnerScore))
         .Select(t =>
@@ -186,7 +186,7 @@ public class ClassDefinitionValidationPropertyTests
         });
 
     private static readonly Gen<(ClassDefinition Definition, string ExpectedCode)> Check16 =
-        (from effect in Gen.OneOfConst(PenaltyEffect.ZeroFlight, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask, PenaltyEffect.Disqualify)
+        (from effect in Gen.OneOf(PenaltyEffect.ZeroFlight, PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask, PenaltyEffect.Disqualify)
          from n in Gen.Int[1, 999_999]
          select (effect, n))
         .Select(t =>
@@ -215,7 +215,7 @@ public class ClassDefinitionValidationPropertyTests
     // -------------------------------------------------- totality / non-throwing
 
     private static readonly Gen<ClassDefinition> AnyCorpusDefinition =
-        Gen.OneOfConst([.. Corpus.All.Select(c => c.Definition)]);
+        Gen.OneOf([.. Corpus.All.Select(c => c.Definition)]);
 
     private static readonly Gen<Func<ClassDefinition, ClassDefinition>> ClearFinalRanking =
         Gen.Const<Func<ClassDefinition, ClassDefinition>>(d => d with { FinalRanking = null });

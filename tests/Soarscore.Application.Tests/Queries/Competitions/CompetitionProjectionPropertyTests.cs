@@ -25,11 +25,11 @@ namespace Soarscore.Application.Tests.Queries.Competitions;
 public class CompetitionProjectionPropertyTests
 {
     // One minimal-but-valid instance per non-CompetitionCreated event type —
-    // Gen.OneOfConst samples across these rather than needing a full
+    // Gen.OneOf samples across these rather than needing a full
     // generator per event shape, per WI-1's own suggestion.
     private static readonly CompetitionEvent[] OtherEventTypes = BuildOtherEventTypes();
 
-    private static readonly Gen<CompetitionEvent> AnyOtherEvent = Gen.OneOfConst(OtherEventTypes);
+    private static readonly Gen<CompetitionEvent> AnyOtherEvent = Gen.OneOf(OtherEventTypes);
 
     private static readonly Gen<CompetitionSummary> AnySummary =
         from id in Gen.Guid
@@ -39,7 +39,7 @@ public class CompetitionProjectionPropertyTests
         from endOffset in Gen.Int[0, 3650]
         from className in Gen.String[1, 40]
         from classContentHash in Gen.String[1, 64]
-        from state in Gen.OneOfConst("created", "drawn", "finalised")
+        from state in Gen.OneOf("created", "drawn", "finalised")
         select new CompetitionSummary(
             new CompetitionId(id),
             name,

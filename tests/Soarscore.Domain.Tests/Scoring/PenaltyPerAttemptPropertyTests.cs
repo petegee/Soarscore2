@@ -76,8 +76,8 @@ public class PenaltyPerAttemptPropertyTests
     // Generator for a single recorded penalty fact: (infractionType, flightSequence, occurrenceCount)
     // flightSequence: null = Entry-scoped; 1..5 = Flight-scoped on that attempt
     private static readonly Gen<(string Type, int? FlightSequence, int Count)> RecordedFact =
-        from type in Gen.OneOfConst("obj", "person", "launch", "card", "pA", "pB", "oA", "oB", "uX")
-        from flightSeq in Gen.OneOfConst<int?>(null, 1, 2, 3, 4, 5)
+        from type in Gen.OneOf("obj", "person", "launch", "card", "pA", "pB", "oA", "oB", "uX")
+        from flightSeq in Gen.OneOf<int?>(null, 1, 2, 3, 4, 5)
         from count in Gen.Int[1, 3]
         select (type, flightSeq, count);
 
@@ -102,7 +102,7 @@ public class PenaltyPerAttemptPropertyTests
     public void P_OncePerAttemptPerFlightAttempt_deduction_equals_points_times_distinct_flight_sequences()
     {
         // Generator: create penalties for OncePerAttempt types across multiple flight sequences
-        var gen = from type in Gen.OneOfConst("obj", "person") // OncePerAttempt types in our vocabulary
+        var gen = from type in Gen.OneOf("obj", "person") // OncePerAttempt types in our vocabulary
                   from seqCount in Gen.Int[1, 4]
                   from sequences in Gen.Int[1, 5].Array[seqCount, seqCount].Select(arr => arr.Distinct().ToImmutableArray())
                   from entryScoped in Gen.Bool
@@ -156,7 +156,7 @@ public class PenaltyPerAttemptPropertyTests
     public void P_PerOccurrenceAcrossAllFlights_deduction_equals_points_times_total_occurrences()
     {
         // Dedicated generator for "launch" type to avoid filtering inefficiency
-        var launchFact = from flightSeq in Gen.OneOfConst<int?>(null, 1, 2, 3, 4, 5)
+        var launchFact = from flightSeq in Gen.OneOf<int?>(null, 1, 2, 3, 4, 5)
                          from count in Gen.Int[1, 3]
                          select (Type: "launch", FlightSequence: flightSeq, Count: count);
         var gen = from factCount in Gen.Int[1, 6]
@@ -289,7 +289,7 @@ public class PenaltyPerAttemptPropertyTests
 
         var gen = from hasFlightAdmin in Gen.Bool
                   from hasEntryAdmin in Gen.Bool
-                  from flightSeq in Gen.OneOfConst(1, 2, 3)
+                  from flightSeq in Gen.OneOf(1, 2, 3)
                   where hasFlightAdmin || hasEntryAdmin
                   select (hasFlightAdmin, hasEntryAdmin, flightSeq);
 

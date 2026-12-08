@@ -79,7 +79,7 @@ public class GroupSpotsPropertyTests
     private sealed record Op(OpKind Kind, int TargetRound, int Index, int SpotBase, int[] Perm);
 
     private static Gen<Op> GenOp(int rounds, int fieldSize) =>
-        from kind in Gen.OneOfConst(Enum.GetValues<OpKind>())
+        from kind in Gen.OneOf(Enum.GetValues<OpKind>())
         from targetRound in Gen.Int[1, rounds]
         from index in Gen.Int[0, 999]
         from spotBase in Gen.Int[1, 3]

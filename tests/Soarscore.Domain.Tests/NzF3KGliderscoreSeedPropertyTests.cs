@@ -108,8 +108,8 @@ public class NzF3KGliderscoreSeedPropertyTests
     // six lands outside the landing window and scores zero.
     private static readonly Gen<decimal> TimeGen = Gen.OneOf(
         Gen.Const(0m),
-        Gen.OneOfConst(60m, 90m, 120m, 150m, 180m, 200m, 240m, 300m, 419m, 420m, 599m, 600m),
-        Gen.OneOfConst(60.1m, 180.1m, 240.1m, 300.1m, 419.1m, 599.1m),
+        Gen.OneOf(60m, 90m, 120m, 150m, 180m, 200m, 240m, 300m, 419m, 420m, 599m, 600m),
+        Gen.OneOf(60.1m, 180.1m, 240.1m, 300.1m, 419.1m, 599.1m),
         Gen.Int[0, 7_000].Select(i => i / 10m));
 
     private static readonly Gen<FlightIn> FlightGen =
@@ -119,7 +119,7 @@ public class NzF3KGliderscoreSeedPropertyTests
         select new FlightIn(time, target, landedRoll != 0);
 
     private static readonly Gen<(Mapped Task, FlightIn[] Flights)> EquivalenceCase =
-        from m in Gen.OneOfConst(MappedTasks)
+        from m in Gen.OneOf(MappedTasks)
         from count in Gen.Int[0, m.Code.StartsWith("C(", StringComparison.Ordinal) ? 3 : 8]
         from flights in FlightGen.Array[count]
         select (m, flights);
@@ -266,7 +266,7 @@ public class NzF3KGliderscoreSeedPropertyTests
     }
 
     private static readonly Gen<(GsCode Code, decimal[] Values)> SlotCase =
-        from c in Gen.OneOfConst(GsCodes)
+        from c in Gen.OneOf(GsCodes)
         from values in SlotValuesFor(c)
         select (c, values);
 
@@ -508,7 +508,7 @@ public class NzF3KGliderscoreSeedPropertyTests
     [Fact]
     public void P4_variant_pairs_differ_only_in_window_cap_or_launches_and_carry_them_as_literals()
     {
-        Gen.OneOfConst(Pairs).Sample(p =>
+        Gen.OneOf(Pairs).Sample(p =>
         {
             var a = GsCatalogue.Single(t => t.Code == p.A);
             var b = GsCatalogue.Single(t => t.Code == p.B);

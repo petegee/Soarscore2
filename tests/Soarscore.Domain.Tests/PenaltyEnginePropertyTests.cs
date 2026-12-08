@@ -58,7 +58,7 @@ public class PenaltyEnginePropertyTests
     ];
 
     private static readonly Gen<(string Type, int Count)> RecordedFact =
-        from type in Gen.OneOfConst("pA", "pB", "pC", "oB", "oC", "uX")
+        from type in Gen.OneOf("pA", "pB", "pC", "oB", "oC", "uX")
         from count in Gen.Int[0, 3]
         select (type, count);
 
@@ -208,7 +208,7 @@ public class PenaltyEnginePropertyTests
     ];
 
     private static readonly Gen<(string Type, int Count)> BoundaryFact =
-        from type in Gen.OneOfConst("tieS", "tieC", "bigO", "domA", "domB", "domZ")
+        from type in Gen.OneOf("tieS", "tieC", "bigO", "domA", "domB", "domZ")
         from count in Gen.Int[0, 3]
         select (type, count);
 
@@ -543,7 +543,7 @@ public class PenaltyEnginePropertyTests
     ];
 
     private static readonly Gen<ImmutableArray<RecordedPenalty>> CappedRecordedSet =
-        (from type in Gen.OneOfConst("cA", "cB", "cC", "cD", "cE")
+        (from type in Gen.OneOf("cA", "cB", "cC", "cD", "cE")
          from seq in Gen.Int[0, 2]
          from count in Gen.Int[0, 4]
          select (type, seq, count))
@@ -662,7 +662,7 @@ public class PenaltyEnginePropertyTests
     ];
 
     private static readonly Gen<ImmutableArray<RecordedPenalty>> TieRecordedSet =
-        (from type in Gen.OneOfConst("pA", "pB", "pB2", "pB3", "pC", "oB", "oC", "uX")
+        (from type in Gen.OneOf("pA", "pB", "pB2", "pB3", "pC", "oB", "oC", "uX")
          from count in Gen.Int[0, 3]
          select (type, count))
         .Array[0, 5]

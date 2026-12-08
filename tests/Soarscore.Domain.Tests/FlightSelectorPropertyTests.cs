@@ -20,9 +20,9 @@ public class FlightSelectorPropertyTests
         Gen.Int[1, 100_000].Select(i => i / 100m);
 
     private static readonly Gen<RoundingMode> Mode =
-        Gen.OneOfConst(RoundingMode.Truncate, RoundingMode.HalfUp, RoundingMode.Ceiling);
+        Gen.OneOf(RoundingMode.Truncate, RoundingMode.HalfUp, RoundingMode.Ceiling);
 
-    private static readonly Gen<decimal> Precision = Gen.OneOfConst(1m, 0.1m, 0.01m, 0.001m);
+    private static readonly Gen<decimal> Precision = Gen.OneOf(1m, 0.1m, 0.01m, 0.001m);
 
     private static readonly Gen<Rounding> RoundingGen =
         from mode in Mode

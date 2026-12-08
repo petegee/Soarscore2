@@ -100,14 +100,14 @@ public class NzCPremierSeedPropertyTests
 
     private static readonly Gen<decimal> WholeSeconds = Gen.OneOf(
         Gen.Int[0, 720].Select(i => (decimal)i),
-        Gen.OneOfConst(0m, 1m, 359m, 360m, 361m, 599m, 600m, 601m, 610m, 719m, 720m));
+        Gen.OneOf(0m, 1m, 359m, 360m, 361m, 599m, 600m, 601m, 610m, 719m, 720m));
 
     private static readonly Gen<decimal> FlightTime =
         from whole in WholeSeconds
         from hundredths in Gen.OneOf(Gen.Const(0), Gen.Int[1, 99])
         select whole + hundredths / 100m;
 
-    private static readonly Gen<decimal> BandEdge = Gen.OneOfConst(
+    private static readonly Gen<decimal> BandEdge = Gen.OneOf(
         0m, 0.2m, 0.4m, 0.6m, 0.8m, 1m, 1.2m, 1.4m, 1.6m, 1.8m, 2m,
         3m, 4m, 5m, 6m, 7m, 8m, 9m, 10m, 11m, 12m, 13m, 14m, 15m);
 
@@ -116,13 +116,13 @@ public class NzCPremierSeedPropertyTests
         BandEdge,
         BandEdge.Select(edge => edge + 0.01m),
         BandEdge.Select(edge => Math.Max(0m, edge - 0.01m)),
-        Gen.OneOfConst(15.1m, 75m, 80m, 200m));
+        Gen.OneOf(15.1m, 75m, 80m, 200m));
 
     private static readonly Gen<decimal> OnTape = Gen.Int[1, 1500].Select(i => i / 100m);
 
     private static readonly Gen<bool> Rarely = Gen.Int[0, 5].Select(i => i == 0);
 
-    private static readonly Gen<string> AnyAnnulment = Gen.OneOfConst(AnnullingFlags);
+    private static readonly Gen<string> AnyAnnulment = Gen.OneOf(AnnullingFlags);
 
     private static readonly Gen<Flight> CapturedFlight =
         from time in FlightTime
@@ -155,7 +155,7 @@ public class NzCPremierSeedPropertyTests
 
     // Few distinct raw scores (700, 350, 175, 70 and 0), every ratio between
     // them exact in decimal, so equal totals are common.
-    private static readonly Gen<Flight> TyingFlight = Gen.OneOfConst(
+    private static readonly Gen<Flight> TyingFlight = Gen.OneOf(
         new Flight(600m, 0.2m), new Flight(350m, 100m), new Flight(175m, 100m),
         new Flight(70m, 100m), new Flight(0m, 100m), new Flight(600m, 0.2m, Annulled: "lostPart"));
 
@@ -166,7 +166,7 @@ public class NzCPremierSeedPropertyTests
 
     private static readonly Gen<int> AnyGroupSize = Gen.OneOf(Gen.Int[2, 8], Gen.Const(65));
 
-    private static readonly Gen<int> AnyRoundCount = Gen.OneOf(Gen.Int[1, 8], Gen.OneOfConst(3, 16));
+    private static readonly Gen<int> AnyRoundCount = Gen.OneOf(Gen.Int[1, 8], Gen.OneOf(3, 16));
 
     private sealed record Contest(int Field, int GroupSize, ImmutableArray<ImmutableArray<Flight?>> Rounds);
 
@@ -195,7 +195,7 @@ public class NzCPremierSeedPropertyTests
     private static readonly Gen<Record> AnyRecord =
         from pilot in Gen.Int[0, 3]
         from round in Gen.Int[0, 15]
-        from infraction in Gen.OneOfConst(HundredPointPenalties)
+        from infraction in Gen.OneOf(HundredPointPenalties)
         select new Record(pilot, round, infraction);
 
     private static ImmutableArray<Record> Fitted(IEnumerable<Record> records, Contest contest) =>
@@ -554,7 +554,7 @@ public class NzCPremierSeedPropertyTests
         // every raw score is 0.
         var noResult = Gen.OneOf(
             Gen.Const(ImmutableArray<Flight>.Empty), PartialFlight.Select(f => ImmutableArray.Create(f)));
-        var zero = Gen.OneOfConst(
+        var zero = Gen.OneOf(
                 new Flight(0m, 100m), new Flight(0m, 0m), new Flight(500m, 1m, Annulled: "lostPart"))
             .Select(f => ImmutableArray.Create(f));
         var anyPilot = Gen.Frequency((8, Attempts), (1, noResult), (1, zero));

@@ -16,7 +16,7 @@ namespace Soarscore.Application.Tests.Commands.CompetitionClasses;
 public class PublishClassDefinitionPropertyTests
 {
     private static readonly Gen<ClassDefinition> AnyCorpusDefinition =
-        Gen.OneOfConst([.. Corpus.All.Select(c => c.Definition)]);
+        Gen.OneOf([.. Corpus.All.Select(c => c.Definition)]);
 
     [Fact]
     public void Republishing_the_same_definition_any_number_of_times_always_returns_the_same_hash_and_appends_once()

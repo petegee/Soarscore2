@@ -43,12 +43,12 @@ public class DurationMetricPropertyTests
     private sealed record Sample(Shape Shape, string NameA, string NameB, decimal Sum, bool? OtherFlag);
 
     private static readonly Gen<Sample> Samples =
-        from shape in Gen.OneOfConst(Shapes)
-        from nameA in Gen.OneOfConst(Names)
-        from nameB in Gen.OneOfConst(Names)
-        from offset in Gen.OneOfConst(Offsets)
+        from shape in Gen.OneOf(Shapes)
+        from nameA in Gen.OneOf(Names)
+        from nameB in Gen.OneOf(Names)
+        from offset in Gen.OneOf(Offsets)
         from anchorIsWindow in Gen.Bool
-        from otherFlag in Gen.OneOfConst<bool?>(null, false)
+        from otherFlag in Gen.OneOf<bool?>(null, false)
         let anchor = anchorIsWindow ? Window : Window - shape.Flights
         select new Sample(shape, nameA, nameB, Math.Max(0m, anchor + offset), otherFlag);
 
