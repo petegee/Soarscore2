@@ -1,5 +1,7 @@
 # Story — Draw large fields in seconds, not minutes
 
+**Started:** 2026-12-09
+
 **Raised:** 2026-12-09 (owner, from the tech-debt review: the two draw-speed items)
 
 ## What
