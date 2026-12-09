@@ -14,6 +14,13 @@ for the final commit named below; never push.
 the subagent/task tool with agent `X` in opencode. Brief each one as the
 `start-story` skill's "Briefing a subagent" section says.
 
+## 0. Be on the story's branch
+
+The story lives on `story/<story>` (cut by `/start-story`). Confirm
+`git branch --show-current` names it before anything else; if not, switch to it,
+and if no such branch exists stop and ask the owner. Never finish a story on
+`master`.
+
 ## 1. The full gate — once
 
 Run, and keep the output:
@@ -88,3 +95,5 @@ Re-run a gate only if its fixes were substantial.
 4. Commit the green work, the review fixes and the move together:
    `Complete <story>`, listing in the body the track, each gate's verdict and
    every recorded follow-up.
+5. Leave the branch as it is: do not merge it into `master`, delete it or push
+   it. Tell the owner it is ready to merge, naming `story/<story>`.

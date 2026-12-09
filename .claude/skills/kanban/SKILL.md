@@ -34,7 +34,9 @@ standing inventories at `kanban/` root:
    story* is still moved when that work lands — never leave a finished story in
    `backlog/`.
 3. **Take a story into `in-progress/` before writing code** (`/start-story`),
-   and keep the lane thin — finish or park before pulling another.
+   and keep the lane thin — finish or park before pulling another. Each story
+   is worked on its own branch, `story/<file-name-without-.md>`, cut from
+   a freshly pulled `origin/master` by `/start-story`; never on `master`.
 4. **Park to `blocked/`** when something outside the story stops it — an owner
    decision, external data, another story — recording the blocker and what would
    unblock it in the file. Waiting is not in-progress.
