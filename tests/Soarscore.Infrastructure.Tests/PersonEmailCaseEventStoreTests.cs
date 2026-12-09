@@ -54,17 +54,17 @@ public abstract class PersonEmailCaseEventStoreTests<TFixture>(TFixture fixture)
     }
 
     private Task<Result<PersonId>> RegisterAsync(string name, string email) =>
-        new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(new RegisterPerson(name, new ContactDetails { Email = email }, null), TestContext.Current.CancellationToken);
+        new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser).HandleAsync(new RegisterPerson(name, new ContactDetails { Email = email }, null), TestContext.Current.CancellationToken);
 
     private Task<Result<PersonId>> ChangeEmailAsync(PersonId id, string email) =>
-        new ChangePersonContactDetailsHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser).HandleAsync(new ChangePersonContactDetails(id, new ContactDetails { Email = email }), TestContext.Current.CancellationToken);
+        new ChangePersonContactDetailsHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser).HandleAsync(new ChangePersonContactDetails(id, new ContactDetails { Email = email }), TestContext.Current.CancellationToken);
 
     private Task<Result<LinkSignInResult>> SignInAsync(string email, string name) =>
         new LinkSignInHandler(
             fixture.EventStore,
             fixture.PeopleQuery,
             new SignInUser("auth0", $"sub-{Guid.NewGuid():N}", email, name),
-            new SystemClock(),
+            TimeProvider.System,
             new AuthBootstrap([])).HandleAsync(new LinkSignIn(), TestContext.Current.CancellationToken);
 
     [Fact]
