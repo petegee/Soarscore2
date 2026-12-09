@@ -52,6 +52,11 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
             Client, "/publish-class-definition", new PublishClassDefinition(definition));
     }
 
+    [Given("^a published F3B rulebook for draw acceptance$")]
+    public async Task GivenAPublishedF3BRulebookForDrawAcceptance() =>
+        this.classContentHash = await ApiClient.PostCommandAsync<string>(
+            Client, "/publish-class-definition", new PublishClassDefinition(ResolveF3B()));
+
     [Given(@"^a draw-acceptance competition with (\d+) registered competitors$")]
     public async Task GivenADrawAcceptanceCompetitionWithRegisteredCompetitors(int count)
     {
@@ -106,6 +111,10 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
     [When("^the contest director accepts the draw$")]
     public async Task WhenTheContestDirectorAcceptsTheDraw() =>
         await AcceptAsync();
+
+    [When(@"^the contest director draws the preliminary phase for (\d+) rounds$")]
+    public async Task WhenTheContestDirectorDrawsThePreliminaryPhaseForRounds(int rounds) =>
+        await DrawAsync(rounds);
 
     [When(@"^the contest director rejects the draw because ""(.+)""$")]
     public async Task WhenTheContestDirectorRejectsTheDrawBecause(string reason)
@@ -188,6 +197,19 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         placed.Should().BeSubsetOf(this.competitors);
     }
 
+    [Then(@"^every competitor is placed once in every task-round of the (\d+) rounds$")]
+    public async Task ThenEveryCompetitorIsPlacedOnceInEveryTaskRound(int rounds)
+    {
+        var view = await CompetitionViewAsync();
+        var drawnRounds = view.Competition.Phases.Single().Rounds;
+
+        drawnRounds.Should().HaveCount(rounds);
+        foreach (var taskRound in drawnRounds.SelectMany(r => r.TaskRounds))
+        {
+            taskRound.Groups.SelectMany(g => g.CompetitorRefs).Should().BeEquivalentTo(this.competitors);
+        }
+    }
+
     [Then("^the rejection is refused because entries exist against the phase$")]
     public async Task ThenTheRejectionIsRefusedBecauseEntriesExistAgainstThePhase()
     {
@@ -258,6 +280,9 @@ public sealed class AcceptingTheDrawSteps(DrawAcceptanceState state)
         using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken));
         return document.RootElement.GetProperty("title").GetString()!;
     }
+
+    private static ClassDefinition ResolveF3B() =>
+        Corpus.All.Single(c => c.FileName == "20-f3b").Definition;
 
     private static ClassDefinition ResolveF5J() =>
         Corpus.All.Single(c => c.FileName == "30-f5j").Definition;

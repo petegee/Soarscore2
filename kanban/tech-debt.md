@@ -200,7 +200,6 @@ the discharging story and git history are the record.
 - [ ] Scoring property and BDD coverage uses only the synthetic class and F3K. The NZ classes (for example `SeedNzHThermal2M`) reach the decide functions only, not the scoring path. Add one scoring property or BDD case per NZ class shape when the NZ scoring path is next changed.
 - [ ] Penalty-list tie-break is not pinned by any test. `GetCompetitionPenaltiesHandlerTests` uses the fake store, which stamps each event by its index in its own stream, so no two penalties in one stream share an append time and the version tie-break never decides an order. Cover it with a store-backed test that appends two penalties in one batch, on both stores.
 - [ ] `GetCompetitionPenaltiesHandlerTests` builds its expected rows with the same row-building code as the handler, so the property copies rather than checks reason and recorder. The single-case facts pin those fields with literal values; the property should assert them from the generated penalty.
-- [ ] `DrawPhase` is very slow on larger F3B fields. A 30-pilot, 1-round draw takes about 68 s and a 65-pilot, 16-round draw did not finish in 3 minutes. `F3BSeedMinimumAndPenaltyTests` therefore draws in full only up to 16 pilots and checks fields of 17 to 65 through `ResolveSchedule` alone. Profile the draw search and restore a full-draw check across the whole range.
 - [ ] No fixture witnesses the F3B 630 s landing forfeit. Comp 3's longest flight is 613 s and comps 173 and 134 never pass 630 s, so the forfeit above 630 s is witnessed by no corpus fixture. A corpus F3B fixture with a Duration flight over 630 s would discharge it.
 - [ ] No fixture witnesses a non-zero per-task drop (F3B.2.8). Comp 3 flew five full rounds plus Duration and Speed of round 6, so its drop removes only zeros, and comps 173 and 134 fly four rounds. A fixture with more than five full rounds, plus the discard-identity check in `kanban/backlog/gliderscore-multi-task-discard-identity.md`, would discharge it.
 - [ ] The adoption-check list in `docs/high-level-architecture.md` omits checks 23, 24 and 26 although it claims to be the complete inventory. Add a line for each, with the owner's approval of the wording.
@@ -232,7 +231,7 @@ the discharging story and git history are the record.
   `src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs`;
   S107 (default 7, cap 10) `Competition.cs` 2129 (10), `Entry.cs` 519 (9),
   `Competition.cs` 1014 (9), `TaskRoundRecording.cs` 265 (9), `ScoringService.cs` 115
-  (8), `PhaseDraw.cs` 213 (8), `IEntryQuery.cs` 31 (8); S104 (default 1000, cap 2262)
+  (8), `IEntryQuery.cs` 31 (8); S104 (default 1000, cap 2262)
   `Competition.cs` alone; CA1502 (default 25, cap 49) `ScoreCompetition` 49,
   `Competition.ResolveSchedule` 37, `RankingEngine.Rank` 34, SeedData `Program` 29;
   CA1506 type (default 95, cap 149) `Competition` 149, SeedData `ClassDefinitionContext`
@@ -242,7 +241,13 @@ the discharging story and git history are the record.
   `tools/Soarscore.SeedData` is capped by the same numbers, not exempt: its worst values
   all sit within the `src/` caps, except its maintainability index of 17, which sets
   the CA1505 floor.
-- [ ] Draw generator is slow for large fields in groups of 4 or more. `PhaseDraw` enumerates every k-subset of the unplaced pilots for each group, so 65 pilots in groups of 5 over one task-round take about 26 s, groups of 4 about 12 s, groups of 3 over four task-rounds about 5 s (measured with the dummy setting Off and Drawn alike). Groups of 2 stay under a second.
+- [ ] A heavily protected draw can exceed the 10 s draw budget. Each retry at a higher
+  protection budget restarts the phase search with the full 10-million-step allowance, so run time
+  grows with the protection budget the draw ends up needing, and a round that runs out of steps
+  can push the budget above the smallest one that works. Measured on 65 pilots over 16 rounds in a
+  release build: a 20-pilot protection group in groups of 10 took 14.4 s; a 12-pilot group in
+  groups of 10, 5.6 s; teams of 5, 0.8 to 2.1 s. Carry the halved allowance across protection
+  retries, or cap the total steps per draw.
 - [ ] Dummy draw and scoring are tested on a synthetic class and F5J only. Add one scoring-property run (or BDD row) on an NZ seed class to evidence that no code branches on the class when a group holds a dummy.
 - [ ] CI never runs the GliderScore extract unit tests. The `gs-corpus-contract` job runs `validate.py` and the generated-file drift check but not `python3 -m unittest discover tests/GliderscoreFixtures/extract`, so the test that regenerates every committed oracle runs only by hand. Add the step to that job.
 - [ ] Inspection gate logs missing libraries. Under `build/check-inspections.sh`, `jb inspectcode` fails to load `System.Composition.AttributedModel` and `Microsoft.Bcl.AsyncInterfaces` (10.0.0.x), so Roslyn code fixes and completion providers from the .NET and ASP.NET analyser packages (e.g. `SealInternalTypesFixer`) throw `ProviderInstantiation` errors and flood the output with stack traces. No analyser is among the failures seen; supply the libraries or silence the noise.

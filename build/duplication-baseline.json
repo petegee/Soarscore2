@@ -468,13 +468,22 @@
     "src/Soarscore.Domain/Competitions/Dummies.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Competitions/GroupCandidates.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Competitions/InstrumentSetCheck.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/Competitions/OpenEntryOptions.cs": {
       "duplicates": 0
     },
+    "src/Soarscore.Domain/Competitions/PairTable.cs": {
+      "duplicates": 0
+    },
     "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
+      "duplicates": 0
+    },
+    "src/Soarscore.Domain/Competitions/RoundSearch.cs": {
       "duplicates": 0
     },
     "src/Soarscore.Domain/Competitions/Teams.cs": {
