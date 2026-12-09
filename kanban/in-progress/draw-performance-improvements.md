@@ -7,7 +7,7 @@
 ## What
 
 Drawing a phase for a large field finishes quickly at every field size and group size
-the product supports (up to about 65 pilots, 16 rounds, groups of 2 to 5). The draw
+the product supports (up to about 65 pilots, 16 rounds, groups of 2 to 10). The draw
 the Contest Director gets is the same fair draw as today; only the wait changes.
 
 ## Why it matters
@@ -46,13 +46,21 @@ corpus runs locally.
   group sizes, history, protected pairs and back-to-back constraint where today's search
   finishes within the reference time limit, the faster search returns exactly the groups
   the current search returns: same members, same order within and between groups, same
-  ordinals and dummy flyers (group ids are fresh each draw and never compared). Example:
+  ordinals and dummy flyers (group ids are fresh each draw and never compared). The
+  reference time limit is 5 s per generated case. Example:
   a 30-pilot F3B field drawn in 3 groups of 10 gets the same three groups as today, in
   seconds. Beyond a fixed search budget, the new search stops trying to prove that no
   repeat-free round exists and allows the repeat pairing sooner, so in those slow cases
-  the draw may differ from today's; it is still a valid fair draw.
-- **D2. Fast enough means:** 65 pilots, every group size from 2 to 10, and a full
-  16-round F3B draw (48 task-rounds) each finish in under 10 s on a laptop.
+  the draw may differ from today's; it is still a valid fair draw. The budget is a
+  count of search steps, never time, so the same inputs give the same draw on every
+  machine; WI-2 sets its value from WI-1's measurements and records it in this story.
+  The identical-draw property fails if the new search exhausts its budget on a case the
+  reference finished within 5 s, which forces the budget to be large enough.
+- **D2. Fast enough means:** 65 pilots over 16 rounds for every group size from 2 to 10,
+  and a full 16-round F3B draw (48 task-rounds), each finish in under 10 s on a laptop.
+
+*Corrections 2026-12-09 (re-audit, owner approved): the search budget is a step count
+with the reference limit at 5 s per case; the per-group-size check draws 16 rounds.*
 
 *Corrections 2026-12-09 (plan audit, owner approved): D1 narrowed to "where today's
 search finishes" because proving no repeat-free round exists is slow for groups of 3 or
@@ -71,12 +79,13 @@ group; "16 rounds" means 16 F3B rounds, 48 task-rounds.*
     for the dummy overload the same ordinals and dummy flyers (never group ids). The
     current search is kept in the test project as the reference.
   - Deterministic: the same inputs always give the same groups.
-  - Each task-round's worst pairing is the lowest any partition of that task-round can
-    reach, given the earlier task-rounds (checked by brute force on small fields).
+  - Where the new search finishes within its budget, each task-round's worst pairing is
+    the lowest any partition of that task-round can reach, given the earlier
+    task-rounds (checked by brute force on small fields).
   - Each task-round has at most v protected pairs together, where v is the smallest
     per-round cap that works for every task-round in the phase.
-  - The first group of a task-round holds nobody from the previous task-round's last
-    group, whenever some partition with that first group exists within the current
+  - Where the new search finishes within its budget, the first group of a task-round
+    holds nobody from the previous task-round's last group, whenever some partition with that first group exists within the current
     protection budget and repeat ceiling; otherwise the search falls back as today.
   - Past the search budget the draw is still valid: every pilot placed once in groups of
     the requested sizes.
@@ -89,8 +98,8 @@ group; "16 rounds" means 16 F3B rounds, 48 task-rounds.*
   - `DrawingADummy.feature`: "The same draw gives the same dummy pilot".
   - New, in `AcceptingTheDraw.feature`: "A full F3B field of 65 pilots is drawn for 16
     rounds and every pilot is placed in every round" (no time assertion).
-- **Timing guard:** one Domain test per group size 2 to 10 and one for the 16-round F3B
-  draw, each failing above the D2 budget with headroom for slow CI machines. Tagged
+- **Timing guard:** one Domain test per group size 2 to 10 (65 pilots, 16 rounds) and one
+  for the 16-round F3B draw, each failing above the D2 budget with headroom for slow CI machines. Tagged
   `Trait("Category", "Timing")` and excluded from the developer fast loop; the full gate
   runs them.
 
@@ -117,7 +126,7 @@ group; "16 rounds" means 16 F3B rounds, 48 task-rounds.*
 
 ## Acceptance criteria
 
-- 65 pilots finish in under 10 s for every group size 2 to 10, and a 16-round F3B draw
+- 65 pilots over 16 rounds finish in under 10 s for every group size 2 to 10, and a 16-round F3B draw
   (48 task-rounds) finishes in under 10 s (timing guards).
 - Wherever the reference search finishes, the new draw equals it (property test).
 - `F3BSeedMinimumAndPenaltyTests` draws in full for every field from 2 to 65 pilots.
