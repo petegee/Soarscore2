@@ -51,7 +51,7 @@ corpus runs locally.
   a 30-pilot F3B field drawn in 3 groups of 10 gets the same three groups as today, in
   seconds. Beyond a fixed search budget, the new search stops trying to prove that no
   repeat-free round exists and allows the repeat pairing sooner, so in those slow cases
-  the draw may differ from today's; it is still a valid fair draw. The budget is a
+  the draw may differ from today's; it is still a valid draw (every pilot once per round, groups of the requested sizes), but it may repeat pairings earlier than the search would. The budget is a
   count of search steps, never time, so the same inputs give the same draw on every
   machine; WI-2 sets its value from WI-1's measurements and records it in this story.
   The identical-draw property fails if the new search exhausts its budget on a case the
@@ -123,6 +123,42 @@ group; "16 rounds" means 16 F3B rounds, 48 task-rounds.*
   65-pilot scenario; add `Category!=Timing` to the fast-loop filter in
   `.claude/skills/developer/SKILL.md`.
 - **WI-4.** Delete the two draw-speed items from `kanban/tech-debt.md`.
+
+## Measurements and search budget (WI-1, WI-2)
+
+Before: the old search, 65 pilots, back-to-back prevention off (the product default; the
+allowed setting is within a factor of two), a pilot field drawn once each, stopped after 5 minutes.
+
+| Group size | 1 round | 16 rounds |
+|---|---|---|
+| 2 | 0.3 s | stopped after 5 minutes |
+| 3 | 2.4 s | stopped after 5 minutes |
+| 4 | 28 s | stopped after 5 minutes |
+| 5 | 56 s | stopped after 5 minutes |
+| 6 to 10 | stopped after 5 minutes | stopped after 5 minutes |
+| 16 F3B rounds (48 task-rounds) | | stopped after 5 minutes |
+
+Where the time goes: at every 1-round point that finishes, all of it is listing candidates
+(the first candidate works, so there are no failed searches); at 6 to 10 the first group's
+candidate list alone (C(65,6) = 82 million subsets and up) never finishes. Over 16 rounds failed
+searches dominate: size 2 made 114 million of them in 5 minutes, the F3B draw 83 thousand, and
+each failed search re-lists its candidates. Failed searches are therefore what the search budget
+bounds.
+
+After: 65 pilots over 16 rounds finish in 0.2 to 1.3 s (release build, slowest at group sizes 2
+and 3) and the 16-round F3B draw in 0.4 s; the timing guards run the debug build in 1 to 3 s.
+
+Search budget: one round may spend 10 million search steps (a step is one pilot considered
+for a group) proving which repeat ceiling works; past that the round stops proving and, at the
+top ceiling (which constrains no repeats), builds each remaining group pilot by pilot, adding
+whoever has the fewest protected pairs, then the lowest worst and total of resulting pairings,
+then field order. Each search that runs out halves the allowance for the next, down
+to 250 thousand. With back-to-back prevention a round may search twice (the avoid attempt, then
+its fallback without it), each with its own allowance; both can run out, halving twice and
+counting twice in the exhausted-rounds tally, so a phase never pays the full budget more
+than a few times. Every case the old search finished within 5 s needed at most about 1.1
+million steps (largest seen over 2000 generated cases and a grid of 24 to 30 pilots in groups of
+3 to 7), so the budget is about ten times what the identical-draw property needs.
 
 ## Acceptance criteria
 

@@ -74,8 +74,8 @@ PostgreSQL, `build/check-inspections.sh`, `build/check-complexity.sh`,
 gate, so do not run them here unless the brief asks.
 
 1. `dotnet build Soarscore.sln` — warnings are errors in practice.
-2. `dotnet test --solution Soarscore.sln --filter "Category!=Storage&(Category!=gliderscore|Tier=smoke)"`
-   (the GliderScore corpus runs as its smoke tier only).
+2. `dotnet test --solution Soarscore.sln --filter "Category!=Storage&Category!=Timing&(Category!=gliderscore|Tier=smoke)"`
+   (the GliderScore corpus runs as its smoke tier only; `Timing` tests run in the full gate).
 3. BDD on SQLite: `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --filter "Category!=gliderscore|Tier=smoke"`
    (only when the story touches a workflow the BDD suite covers). On a
    corpus-affecting story, also run the full corpus once before reporting:

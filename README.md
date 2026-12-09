@@ -66,7 +66,7 @@ Requires the .NET 10 SDK.
 
 ```sh
 dotnet build Soarscore.sln
-dotnet test --solution Soarscore.sln --filter "Category!=Storage&(Category!=gliderscore|Tier=smoke)"   # fast loop, no Docker, corpus smoke tier
+dotnet test --solution Soarscore.sln --filter "Category!=Storage&Category!=Timing&(Category!=gliderscore|Tier=smoke)"   # fast loop, no Docker, corpus smoke tier
 dotnet test --solution Soarscore.sln                                # full suite incl. PostgreSQL and the whole GliderScore corpus
 ```
 

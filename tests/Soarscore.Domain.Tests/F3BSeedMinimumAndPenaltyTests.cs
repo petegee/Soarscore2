@@ -19,13 +19,13 @@ namespace Soarscore.Domain.Tests;
 /// </summary>
 public class F3BSeedMinimumAndPenaltyTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 11, 17, 9, 0, 0, TimeSpan.Zero);
+    internal static readonly DateTimeOffset Now = new(2026, 11, 17, 9, 0, 0, TimeSpan.Zero);
 
     private static readonly int[] TaskMinimums = [5, 3, 8];
 
     private static readonly string[] TaskCodes = ["A", "B", "C"];
 
-    private static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
+    internal static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
     {
         var adoptedRules = new AdoptedRules
         {
@@ -49,7 +49,7 @@ public class F3BSeedMinimumAndPenaltyTests
         return competition;
     }
 
-    private static ImmutableArray<CompetitorId> EligibleField(Competition competition) =>
+    internal static ImmutableArray<CompetitorId> EligibleField(Competition competition) =>
         [.. competition.Competitors.Where(c => c.WithdrawnAt is null).Select(c => c.Id)];
 
     private static PrescribedTaskRound TaskRoundOf(ImmutableArray<CompetitorId> field, params int[] groupSizes)
@@ -74,55 +74,61 @@ public class F3BSeedMinimumAndPenaltyTests
 
     // ------------------------------------------------------------ INV-1
 
-    [Fact]
-    public void INV_1_an_undersized_F3B_group_never_refuses_and_each_short_task_round_carries_one_fieldTooSmall_warning()
-    {
-        // Field sizes cover 2 (the floor), each task's minimum and its
-        // neighbours (just under, at, just over), and the 65-pilot ceiling;
-        // round counts run 1..16 so the warnings repeat per round. The
-        // schedule check runs on every sample; the full draw only up to
-        // DrawnFieldLimit pilots, past which a draw takes minutes.
-        var fieldSizes = Gen.OneOf(
-            Gen.Int[2, 65],
-            Gen.OneOf(2, 3, 4, 5, 6, 7, 8, 9, 65));
-        var gen = fieldSizes.Select(Gen.Int[1, 16]);
+    // Field sizes cover 2 (the floor), each task's minimum and its neighbours (just under, at,
+    // just over), and the 65-pilot ceiling; round counts run 1..16 so the warnings repeat per round.
+    private static readonly Gen<(int Field, int Rounds)> FieldsAndRounds =
+        Gen.OneOf(Gen.Int[2, 65], Gen.OneOf(2, 3, 4, 5, 6, 7, 8, 9, 65)).Select(Gen.Int[1, 16]);
 
-        gen.Sample(
+    private static List<string> ExpectedFieldTooSmallPrefixes(int field, int rounds) =>
+    [
+        .. Enumerable.Range(1, rounds)
+            .SelectMany(round => Enumerable.Range(1, 3).Select(taskRound => (round, taskRound)))
+            .Where(slot => TaskMinimums[slot.taskRound - 1] > field)
+            .Select(slot => TaskRoundPrefix(slot.round, slot.taskRound)),
+    ];
+
+    private static void AssertScheduleWarnsOncePerShortTaskRound(Competition competition, int field, int rounds, List<string> expected)
+    {
+        var schedule = competition.ResolveSchedule(rounds, [], "drawPhase");
+        schedule.IsSuccess.Should().BeTrue($"{field} pilots x {rounds} rounds: {schedule.Code}");
+        AssertOneFieldTooSmallWarningEach(schedule.Value.Warnings.Select(w => w.Message), expected, field, rounds);
+    }
+
+    [Fact]
+    public void INV_1_an_undersized_F3B_group_never_refuses_and_each_short_task_round_schedules_one_fieldTooSmall_warning()
+    {
+        FieldsAndRounds.Sample(
             t =>
             {
                 var (field, rounds) = t;
-                var competition = CompetitionAdopting(SeedF3B.Definition, field);
-
-                var expected = new List<string>();
-                foreach (var round in Enumerable.Range(1, rounds - 1 + 1))
-                {
-                    foreach (var taskRound in Enumerable.Range(1, 3))
-                    {
-                        if (TaskMinimums[taskRound - 1] > field)
-                        {
-                            expected.Add(TaskRoundPrefix(round, taskRound));
-                        }
-                    }
-                }
-
-                var schedule = competition.ResolveSchedule(rounds, [], "drawPhase");
-                schedule.IsSuccess.Should().BeTrue($"{field} pilots x {rounds} rounds: {schedule.Code}");
-                AssertOneFieldTooSmallWarningEach(schedule.Value.Warnings.Select(w => w.Message), expected, field, rounds);
-
-                if (field <= DrawnFieldLimit)
-                {
-                    var drawn = competition.DrawPhase(rounds, [], Now);
-                    drawn.IsSuccess.Should().BeTrue($"{field} pilots x {rounds} rounds: {drawn.Code}");
-                    AssertOneFieldTooSmallWarningEach(
-                        drawn.Advisories.Where(a => a.Code == "drawPhase.fieldTooSmall").Select(a => a.Message), expected, field, rounds);
-                    AssertOneFieldTooSmallWarningEach(
-                        drawn.Value.Warnings!.Where(a => a.Code == "drawPhase.fieldTooSmall").Select(a => a.Message), expected, field, rounds);
-                }
+                AssertScheduleWarnsOncePerShortTaskRound(
+                    CompetitionAdopting(SeedF3B.Definition, field), field, rounds, ExpectedFieldTooSmallPrefixes(field, rounds));
             },
             iter: 60);
     }
 
-    private const int DrawnFieldLimit = 16;
+    [Fact]
+    [Trait("Category", "Timing")]
+    public void INV_1_an_undersized_F3B_group_never_refuses_and_each_short_task_round_draws_with_one_fieldTooSmall_warning()
+    {
+        FieldsAndRounds.Sample(
+            t =>
+            {
+                var (field, rounds) = t;
+                var competition = CompetitionAdopting(SeedF3B.Definition, field);
+                var expected = ExpectedFieldTooSmallPrefixes(field, rounds);
+
+                AssertScheduleWarnsOncePerShortTaskRound(competition, field, rounds, expected);
+
+                var drawn = competition.DrawPhase(rounds, [], Now);
+                drawn.IsSuccess.Should().BeTrue($"{field} pilots x {rounds} rounds: {drawn.Code}");
+                AssertOneFieldTooSmallWarningEach(
+                    drawn.Advisories.Where(a => a.Code == "drawPhase.fieldTooSmall").Select(a => a.Message), expected, field, rounds);
+                AssertOneFieldTooSmallWarningEach(
+                    drawn.Value.Warnings!.Where(a => a.Code == "drawPhase.fieldTooSmall").Select(a => a.Message), expected, field, rounds);
+            },
+            iter: 60);
+    }
 
     private static void AssertOneFieldTooSmallWarningEach(IEnumerable<string> messages, List<string> expectedPrefixes, int field, int rounds)
     {

@@ -47,3 +47,9 @@ Feature: Accepting the draw
     When the contest director accepts the draw
     And competitor 2 withdraws from the competition
     Then the competition still reads as having an accepted draw
+
+  Scenario: A full F3B field of 65 pilots is drawn for 16 rounds and every pilot is placed in every round
+    Given a published F3B rulebook for draw acceptance
+    And a draw-acceptance competition with 65 registered competitors
+    When the contest director draws the preliminary phase for 16 rounds
+    Then every competitor is placed once in every task-round of the 16 rounds

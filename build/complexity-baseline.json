@@ -254,7 +254,7 @@
     },
     "src/Soarscore.Application/Commands/Entries/AmendMeasurement.cs": {
       "cyclomatic": 11,
-      "lines": 73
+      "lines": 72
     },
     "src/Soarscore.Application/Commands/Entries/AnnulEntry.cs": {
       "cyclomatic": 4,
@@ -262,7 +262,7 @@
     },
     "src/Soarscore.Application/Commands/Entries/CaptureMeasurement.cs": {
       "cyclomatic": 8,
-      "lines": 53
+      "lines": 52
     },
     "src/Soarscore.Application/Commands/Entries/OpenEntry.Guard.cs": {
       "cyclomatic": 12,
@@ -274,11 +274,11 @@
     },
     "src/Soarscore.Application/Commands/Entries/OpenFlight.cs": {
       "cyclomatic": 8,
-      "lines": 67
+      "lines": 66
     },
     "src/Soarscore.Application/Commands/Entries/RecordEntryPenalty.cs": {
       "cyclomatic": 5,
-      "lines": 54
+      "lines": 52
     },
     "src/Soarscore.Application/Commands/Entries/TaskResolver.cs": {
       "cyclomatic": 6,
@@ -624,6 +624,10 @@
       "cyclomatic": 1,
       "lines": 5
     },
+    "src/Soarscore.Domain/Competitions/GroupCandidates.cs": {
+      "cyclomatic": 13,
+      "lines": 187
+    },
     "src/Soarscore.Domain/Competitions/InstrumentSetCheck.cs": {
       "cyclomatic": 9,
       "lines": 120
@@ -632,13 +636,21 @@
       "cyclomatic": 1,
       "lines": 10
     },
+    "src/Soarscore.Domain/Competitions/PairTable.cs": {
+      "cyclomatic": 2,
+      "lines": 38
+    },
     "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
       "cyclomatic": 8,
-      "lines": 370
+      "lines": 170
+    },
+    "src/Soarscore.Domain/Competitions/RoundSearch.cs": {
+      "cyclomatic": 7,
+      "lines": 154
     },
     "src/Soarscore.Domain/Competitions/Teams.cs": {
       "cyclomatic": 2,
-      "lines": 153
+      "lines": 152
     },
     "src/Soarscore.Domain/Entries/Entry.Amend.cs": {
       "cyclomatic": 6,
@@ -646,7 +658,7 @@
     },
     "src/Soarscore.Domain/Entries/Entry.cs": {
       "cyclomatic": 19,
-      "lines": 705
+      "lines": 703
     },
     "src/Soarscore.Domain/Entries/EntryEvents.cs": {
       "cyclomatic": 1,
