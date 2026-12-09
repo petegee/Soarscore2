@@ -177,6 +177,8 @@ moving, citing or completing a story. A story is worked through:
   standard), then build as the track says; developers run a fast loop only.
 - `/finish-story <story>` — the full gate once, then the track's gates (code
   reviewer, QA, or both), every finding fixed or recorded, then `completed/`.
+- `/whats-next` — when unsure what to pick up, four ranked candidates from
+  `backlog/`, `tech-debt.md` and `deferred-decisions.md`, with what, why and how.
 
 ## Skills and subagents
 
