@@ -27,13 +27,23 @@ subagent gets the earlier one's verdict and file list, not a request to redo it.
 
 ## 1. Take the story
 
-1. Resolve the story file. If it is already in `in-progress/`, go straight to
-   §2. If `kanban/in-progress/` already holds another story, say so and ask
-   whether to park or finish it first (kanban rule 3).
-2. `git mv` it to `kanban/in-progress/`, add `**Started:** <today>` under the
+1. Resolve the story file. If it is already in `in-progress/`, check you are on
+   its branch (`story/<story>`, step 2) and `git switch` to it if it exists,
+   then go straight to §2. If `kanban/in-progress/` already holds another story,
+   say so and ask whether to park or finish it first (kanban rule 3).
+2. **Use the story's own branch — every story gets one.** Never work a story on
+   `master` or on another story's branch. If `story/<story-file-name-without-.md>`
+   exists (normally cut when the `product-owner` skill wrote or refined the
+   story), `git switch` to it. Otherwise switch to `master` (if the tree holds
+   uncommitted changes that are not this story's, stop and ask the owner), run
+   `git pull --ff-only origin master` so the branch starts from the latest
+   upstream (if it cannot fast-forward, stop and ask the owner), then
+   `git switch -c story/<story-file-name-without-.md>`. All commits below land
+   on this branch.
+3. `git mv` it to `kanban/in-progress/`, add `**Started:** <today>` under the
    title, re-point every citation of the old path, run
    `build/check-citations.sh` (must print nothing).
-3. Commit: `Start <story>`.
+4. Commit: `Start <story>`.
 
 ## 2. Read the track
 
@@ -99,7 +109,8 @@ to the owner with its worked example; the fix is a new full-track story.
 
 ## 8. Hand over
 
-Do not commit the green work unless the owner asks. Report what is done, with
+Do not commit the green work unless the owner asks. Stay on the story's branch;
+never merge it into `master`. Report what is done, with
 the fast-loop result, and suggest `/finish-story <story>`. Put any
 `deferred-decisions.md` entry a subagent proposed to the owner, with its drafted
 text; add only those they approve.
