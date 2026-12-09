@@ -17,13 +17,13 @@ Premises re-checked against the tree on 2026-12-08: the loop at `EntryCollector.
 
 - **Owner decision made 2026-12-07:** read all of a competition's entry events in one batched read (always fresh), not a cache — LADR-0001 §3 forbids projecting scores, and a cache hides staleness from scorers who just captured a flight.
 - **LADR-0001 amendment approved 2026-12-08 and written as §10.** It adds `IEventStore.ReadStreamsAsync(IReadOnlyCollection<Guid> streamIds, CancellationToken)` returning `Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>`, mapping a missing stream to an empty list as `ReadStreamAsync` does (corrected 2026-12-08 after plan audit; the first §10 draft said it failed). The amendment states (a) whether a stream-id filter on the shared `QueryEventsAsync` gives one shared adapter body or each backend overrides (the earlier rejection of `QueryEventsAsync` was for *global replay ordering*, which this does not need — within a stream, order is by version), and (b) that a 63 × 14 competition may take a few pages, still bounded.
-- **Body cap approved 2026-12-08: 128 KiB** for all other POST routes, half the class route's 256 KiB. The largest legal command is `PrescribeDraw`, which lists every competitor id per round (~40 bytes each): 63 pilots × 14 rounds is ~35 KiB, and a class that repeats groups per task round (F3B, three tasks) is ~100 KiB, so 64 KiB would refuse a legal draw. WI-3 measures a 65 × 16 F3B `PrescribeDraw` and reports it to the owner before the cap is fixed.
+- **Body cap approved 2026-12-08: 128 KiB; raised to 256 KiB for every command route on 2026-12-08 after measurement.** A 65 × 16 three-task `PrescribeDraw` serialises to 158,389 bytes, because each competitor id is `{"value":"<guid>"}` (~51 bytes). 128 KiB would refuse a legal draw; 256 KiB leaves ~1.6× headroom. The class route's limit is the same number, so it needs no separate raise.
 - **Proving the 413:** the in-memory test host enforces no body limit, so a middleware refuses a POST whose `Content-Length` exceeds the cap with 413 (recommended over booting real Kestrel). A chunked body with no `Content-Length` is still capped by the Kestrel feature in production; the middleware covers only the declared-length case in tests.
 - **Counting reads:** count port calls with a fake event store in Application tests; prove the batched read equals per-stream reads on both stores in Infrastructure tests. Do not count database round-trips.
 - **Out of scope:** the other per-entry loops (`GetTaskRoundEntries.cs:72`, `TaskRoundRecording.Loader.cs:18`, `GetCompetitionEventLog.cs:126`, `GetCompetitionPenalties.cs:67`, `OpenEntry.Guard.cs:82`) are recorded in `kanban/backlog/repo-audit-other-per-entry-reads.md`.
 
 ## Decisions (owner, 2026-12-07)
-Batched always-fresh read, no cache (above). LADR-0001 §10 and the 128 KiB cap approved 2026-12-08.
+Batched always-fresh read, no cache (above). LADR-0001 §10 approved 2026-12-08; cap set at 256 KiB on 2026-12-08.
 
 **Track:** standard — a port addition, a read-path change that must return identical results, and API wiring; no scoring behaviour changes, so tests alongside the code. Not corpus-affecting: scores are unchanged, so only the smoke tier of the corpus runs locally.
 
@@ -34,9 +34,9 @@ Batched always-fresh read, no cache (above). LADR-0001 §10 and the 128 KiB cap 
   - Duplicate ids collapse to one key.
   - For each `EntryCollector` caller, the number of event-store calls is the same for 1 entry and for N entries. On the success path that is one competition `ReadStreamAsync`, one `ReadStreamsAsync`, no `ReadStreamAsync` on any entry stream, plus one `AppendAsync` for `FinaliseCompetition`. `ScoreTeamStandings` makes the `ReadStreamsAsync` only when team classification is enabled.
   - `EntryCollector.CollectAsync` returns the same `Entry` per id as folding each stream with `EntryLoader`, for any competition, and still fails with `entry.notFound` when an indexed entry has no events.
-  - A POST whose declared body exceeds 128 KiB is refused with 413 before model binding and before the login check (mock auth on), on every command route except `/publish-class-definition`.
-  - `/publish-class-definition` still accepts a body up to 256 KiB, and the cap (128 KiB) is below that figure.
-  - A 65 × 16, three-task `PrescribeDraw`, serialised with the API's JSON options, is under 128 KiB.
+  - A POST whose declared body exceeds 256 KiB is refused with 413 before model binding and before the login check (mock auth on), on every command route except `/publish-class-definition`.
+  - `/publish-class-definition` still accepts a body up to 256 KiB.
+  - A 65 × 16, three-task `PrescribeDraw`, serialised with the API's JSON options, is under 256 KiB.
 - **Scenarios:**
   - `ScoringACompetition.feature`: unchanged and passing on both stores.
   - API-level tests (not Gherkin): with mock auth on, a 2 MiB POST with a declared length to each command route except the class route gets 413 with no login; a legal class definition still publishes.
@@ -44,7 +44,7 @@ Batched always-fresh read, no cache (above). LADR-0001 §10 and the 128 KiB cap 
 ## Work items
 - **WI-1** Spike the stream-id filter on both stores (LADR-0001 §10), then add `ReadStreamsAsync` to the port and both adapters, with Infrastructure tests against `IStoreFixture` on both stores. Every test double of `IEventStore` gains the method: each fake over its own dictionary, each wrapper (including the ten `StaleReadEventStore` copies — mind the duplication gate) passing it to the store it wraps. No default interface method. Reword the `IEventStore.cs` header comment that says "exactly three methods".
 - **WI-2** `EntryCollector.CollectAsync` uses the batched read; signature unchanged; a missing stream still surfaces as `entry.notFound`. Application test with a counting fake store; replay `jerilderie-2010` (63 × 14) locally on both stores.
-- **WI-3** Measure a 65 × 16 three-task `PrescribeDraw` and report it to the owner before fixing the cap. Then: set Kestrel's server-wide body limit to 128 KiB (the production defence, including chunked bodies); the class route raises its own per-request limit to 256 KiB before the body is read. Add a 413 middleware for declared-length bodies in tests, placed after `UseCors` and before `UseAuthenticationAndIdentity`, skipping `/publish-class-definition`. The 413 tests send a declared length (`StringContent`/`ByteArrayContent`).
+- **WI-3** Set Kestrel's server-wide body limit to 256 KiB (the production defence, including chunked bodies), sharing one constant with `ClassDefinitionIngestion.MaxPayloadBytes`. Add a 413 middleware for declared-length bodies in tests, placed after `UseCors` and before `UseAuthenticationAndIdentity`; the class route needs no special case. The 413 tests send a declared length (`StringContent`/`ByteArrayContent`).
 
 ## Acceptance criteria
 - A leaderboard request issues a constant number of event-store calls whatever the entry count (counting-fake test), and returns the same scores as before on the 63 × 14 fixture.

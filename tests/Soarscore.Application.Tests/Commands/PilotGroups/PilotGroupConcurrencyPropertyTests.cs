@@ -54,6 +54,10 @@ public class PilotGroupConcurrencyPropertyTests
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default) =>
             inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
 
+        public Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+            IReadOnlyCollection<Guid> streamIds, CancellationToken cancellationToken = default) =>
+            inner.ReadStreamsAsync(streamIds, cancellationToken);
+
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
             long fromPosition, int batchSize, CancellationToken cancellationToken = default) =>
             inner.ReadAllAsync(fromPosition, batchSize, cancellationToken);
@@ -92,6 +96,10 @@ public class PilotGroupConcurrencyPropertyTests
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
             Guid streamId, long fromVersion, CancellationToken cancellationToken = default) =>
             inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
+
+        public Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+            IReadOnlyCollection<Guid> streamIds, CancellationToken cancellationToken = default) =>
+            inner.ReadStreamsAsync(streamIds, cancellationToken);
 
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
             long fromPosition, int batchSize, CancellationToken cancellationToken = default) =>

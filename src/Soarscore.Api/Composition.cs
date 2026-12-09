@@ -6,7 +6,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Tokens;
 using Soarscore.Api.Auth;
 using Soarscore.Api.Commands;
@@ -49,6 +48,11 @@ internal static class Composition
         var corsOrigins = CorsOrigins(builder.Configuration);
 
         AddSoarscoreServices(builder, auth, corsOrigins);
+
+        // The production defence, chunked bodies included; UseRequestBodyCap
+        // adds the declared-length refusal that TestServer also honours.
+        builder.WebHost.ConfigureKestrel(kestrel =>
+            kestrel.Limits.MaxRequestBodySize = ClassDefinitionIngestion.MaxPayloadBytes);
 
         var app = builder.Build();
 
@@ -301,12 +305,14 @@ internal static class Composition
             app.UseCors();
         }
 
+        UseRequestBodyCap(app);
+
         if (auth.Mode is AuthMode.Mock or AuthMode.Oidc)
         {
             UseAuthenticationAndIdentity(app);
         }
 
-        UseClassDefinitionPayloadCeiling(app);
+        UseClassDefinitionDepthCeiling(app);
 
         app.MapOpenApi();
 
@@ -346,29 +352,37 @@ internal static class Composition
         });
     }
 
-    // The payload-size and nesting-depth ceiling, ahead of routing and therefore
-    // ahead of model binding — Kestrel enforces the size while reading the body
-    // stream, and the depth walk enforces LADR-0002 §4's nesting bound with the
+    // Refuses a POST whose declared Content-Length exceeds the cap with 413,
+    // before authentication and model binding. TestServer enforces no body limit
+    // of its own, so this is what makes the cap observable there; Kestrel's
+    // server-wide limit covers bodies with no declared length.
+    private static void UseRequestBodyCap(WebApplication app)
+    {
+        app.Use(async (context, next) =>
+        {
+            if (HttpMethods.IsPost(context.Request.Method)
+                && context.Request.ContentLength > ClassDefinitionIngestion.MaxPayloadBytes)
+            {
+                context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
+                return;
+            }
+
+            await next();
+        });
+    }
+
+    // The nesting-depth ceiling for the class-definition route, ahead of model
+    // binding: the depth walk enforces LADR-0002 §4's nesting bound with the
     // same parser semantics before binding parses at the shared default. Scoped
     // to this one path; every other endpoint's body is small and shallow.
-    private static void UseClassDefinitionPayloadCeiling(WebApplication app)
+    private static void UseClassDefinitionDepthCeiling(WebApplication app)
     {
         app.Use(async (context, next) =>
         {
             if (HttpMethods.IsPost(context.Request.Method)
                 && context.Request.Path.Equals("/publish-class-definition", StringComparison.OrdinalIgnoreCase))
             {
-                // Kestrel always provides IHttpMaxRequestBodySizeFeature, but
-                // WebApplicationFactory hosts this app over TestServer, which does
-                // not — null-conditional so TestServer skips it (it enforces no
-                // body-size limit of its own either).
-                var bodySizeFeature = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
-                if (bodySizeFeature is not null)
-                {
-                    bodySizeFeature.MaxRequestBodySize = ClassDefinitionIngestion.MaxPayloadBytes;
-                }
-
-                // The body is buffered (already size-capped above) and walked once
+                // The body is buffered (already size-capped by the server-wide limit) and walked once
                 // with Utf8JsonReader at the ingestion MaxDepth, so a JsonException
                 // means malformed JSON or depth beyond the ceiling, both rejected as
                 // a 400. The buffered bytes are put back for binding to parse.

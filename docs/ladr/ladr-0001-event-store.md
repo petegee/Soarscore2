@@ -442,14 +442,14 @@ The port is now four methods.
 
 ### How the adapters do it
 
-The contract is fixed here; the mechanism is not. As §8 requires, per-store behaviour is
-established by building it. The implementing story first spikes a stream-id filter on the
-shared `QueryEventsAsync`, then chooses between one shared body in `JasperFxEventStore`
-(if both stores filter and page identically) and a small per-store override (if not), as
-`ReadAllAsync` already is. Ordering within a stream is by version, so the missing sequence
-cursor that rejected `QueryEventsAsync` for replay (§8) does not apply. A 63 × 14
-competition may take several pages; the call count is bounded by event count over page
-size, not by Entry count.
+The shared `EventQuery` filters on a single stream id, so it cannot batch. Each store
+therefore overrides one narrow `QueryStreamsAsync` seam behind a shared body in
+`JasperFxEventStore`, which rejects `Guid.Empty`, collapses duplicates, drops tombstones,
+orders each stream by version and maps a missing stream to an empty list. This is a seventh
+per-store seam beside the six §8 lists. Ordering within a stream is by version, so the
+missing sequence cursor that rejected `QueryEventsAsync` for replay (§8) does not apply. A
+call is one unpaged store query; at about 65 × 16 a competition's entry events fit in one
+result.
 
 ### What it does not overturn
 

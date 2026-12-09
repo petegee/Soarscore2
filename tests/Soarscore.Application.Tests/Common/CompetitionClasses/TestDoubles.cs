@@ -64,6 +64,10 @@ internal sealed class FakeEventStore : IEventStore
         return Task.FromResult(Result<IReadOnlyList<RecordedEvent>>.Success(slice));
     }
 
+    public Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+        IReadOnlyCollection<Guid> streamIds, CancellationToken cancellationToken = default) =>
+        EventStoreReads.ReadStreamsAsync(this, streamIds, cancellationToken);
+
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition, int batchSize, CancellationToken cancellationToken = default)
     {

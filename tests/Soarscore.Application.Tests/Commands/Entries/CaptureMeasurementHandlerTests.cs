@@ -197,6 +197,10 @@ public class CaptureMeasurementHandlerTests
             return Result<IReadOnlyList<RecordedEvent>>.Success([.. read.Value.Take(visibleCount)]);
         }
 
+        public Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+            IReadOnlyCollection<Guid> streamIds, CancellationToken cancellationToken = default) =>
+            inner.ReadStreamsAsync(streamIds, cancellationToken);
+
         public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
             long fromPosition, int batchSize, CancellationToken cancellationToken = default) =>
             inner.ReadAllAsync(fromPosition, batchSize, cancellationToken);

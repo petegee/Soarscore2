@@ -56,6 +56,24 @@ public static class AuthAcceptanceFixture
 
     public static IEventStore EventStore { get; private set; } = null!;
 
+    /// <summary>The server-wide request-body limit the host configures on Kestrel.</summary>
+    public static long? ServerBodyLimit() =>
+        (Factory ?? throw new InvalidOperationException("The acceptance fixture is not initialised."))
+            .Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>>()
+            .Value.Limits.MaxRequestBodySize;
+
+    /// <summary>The route patterns of every POST endpoint the host maps.</summary>
+    public static IReadOnlyList<string> PostRoutes() =>
+    [
+        .. (Factory ?? throw new InvalidOperationException("The acceptance fixture is not initialised."))
+            .Services.GetServices<Microsoft.AspNetCore.Routing.EndpointDataSource>()
+            .SelectMany(source => source.Endpoints)
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()
+                ?.HttpMethods.Contains("POST") == true)
+            .Select(endpoint => endpoint.RoutePattern.RawText!),
+    ];
+
     private static readonly SemaphoreSlim InitGate = new(1, 1);
 
     public static async Task EnsureInitializedAsync()

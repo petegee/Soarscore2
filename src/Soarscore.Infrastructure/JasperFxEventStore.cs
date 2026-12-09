@@ -5,7 +5,7 @@
 //
 // Everything here is written against the JasperFx.Events shared contracts that
 // Marten, Polecat and Fisher each implement as their own types — no wrapper, no
-// adapter. A subclass supplies only the four things the shared contracts do not
+// adapter. A subclass supplies only the things the shared contracts do not
 // reach (see the abstract members below); nothing store-shaped appears in this
 // file, and nothing store-shaped escapes the pair to the Application layer.
 //
@@ -50,7 +50,7 @@ namespace Soarscore.Infrastructure;
 /// <summary>
 /// Store-agnostic <see cref="Soarscore.Application.IEventStore"/> implementation
 /// over <see cref="IDocumentSessionFactory"/>. Subclass per backend and supply
-/// the four abstract members.
+/// the abstract members.
 /// </summary>
 /// <remarks>
 /// The port is written out in full because JasperFx.Events has an
@@ -165,6 +165,40 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
         return Result<IReadOnlyList<RecordedEvent>>.Success(result);
     }
 
+    public async Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+        IReadOnlyCollection<Guid> streamIds,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(streamIds);
+
+        if (streamIds.Contains(Guid.Empty))
+        {
+            return RejectEmptyStreamId<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>();
+        }
+
+        var wanted = streamIds.Distinct().ToArray();
+        var found = new Dictionary<Guid, IReadOnlyList<RecordedEvent>>();
+
+        if (wanted.Length > 0)
+        {
+            var events = await QueryStreamsAsync(wanted, cancellationToken);
+
+            // Tombstones are filtered as in ReadStreamAsync; version order is
+            // restored here because the filter query promises no ordering.
+            found = events
+                .Where(e => e.Data is IDomainEvent)
+                .GroupBy(e => e.StreamId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => (IReadOnlyList<RecordedEvent>)[.. g.OrderBy(e => e.Version).Select(e => RecordedOf(e))]);
+        }
+
+        IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>> result = wanted.ToDictionary(
+            id => id,
+            id => found.TryGetValue(id, out var list) ? list : []);
+        return Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>.Success(result);
+    }
+
     /// <summary>
     /// Per-store: there is no shared global-sequence read.
     /// kanban/completed/jasperfx-shared-store-contracts.md WI-4 "Decision"
@@ -176,6 +210,15 @@ public abstract class JasperFxEventStore(IDocumentSessionFactory sessions) : App
         long fromPosition,
         int batchSize,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Per-store: the shared <c>EventQuery</c> filters on a single stream id, so
+    /// a many-stream read needs each backend's own set filter. Returns every
+    /// event of the given streams, in any order, tombstones included.
+    /// </summary>
+    protected abstract Task<IReadOnlyList<IEvent>> QueryStreamsAsync(
+        IReadOnlyCollection<Guid> streamIds,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// The <c>.Events</c> accessor is the one thing WI-4 found is not on any

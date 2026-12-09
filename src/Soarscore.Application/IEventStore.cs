@@ -1,10 +1,6 @@
-// The event-store port — kanban/completed/command-side-steel-thread-plan.md WI-3,
-// LADR-0001 §4.1, amended by §9 (kanban/completed/event-actor-attribution.md).
-// Exactly the three methods the ADR permits, and no more: no IQueryable, no
-// Marten type appears above Soarscore.Infrastructure, which is the only project
-// allowed to implement this interface (WI-7). §9 adds one required argument —
-// the acting identity on AppendAsync, WI-3 — and its read-side widening lands
-// in WI-4; the three methods survive in name and number.
+// The event-store port. It exposes no IQueryable and no Marten type: only
+// Soarscore.Infrastructure implements it, and every other project depends on
+// this interface alone. Every append carries the acting identity.
 
 using Soarscore.Application.Auth;
 using Soarscore.Domain;
@@ -84,6 +80,16 @@ public interface IEventStore
     Task<Result<IReadOnlyList<RecordedEvent>>> ReadStreamAsync(
         Guid streamId,
         long fromVersion,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reads many streams in one call. Each id maps to what
+    /// <see cref="ReadStreamAsync"/> returns from version 0 (empty for a
+    /// missing stream); duplicate ids collapse to one key and any
+    /// <see cref="Guid.Empty"/> fails the whole call.
+    /// </summary>
+    Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+        IReadOnlyCollection<Guid> streamIds,
         CancellationToken cancellationToken = default);
 
     Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(

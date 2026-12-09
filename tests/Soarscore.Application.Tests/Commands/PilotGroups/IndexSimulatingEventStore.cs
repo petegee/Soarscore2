@@ -83,6 +83,10 @@ internal sealed class IndexSimulatingEventStore : IEventStore
         Guid streamId, long fromVersion, CancellationToken cancellationToken = default) =>
         this.inner.ReadStreamAsync(streamId, fromVersion, cancellationToken);
 
+    public Task<Result<IReadOnlyDictionary<Guid, IReadOnlyList<RecordedEvent>>>> ReadStreamsAsync(
+        IReadOnlyCollection<Guid> streamIds, CancellationToken cancellationToken = default) =>
+        this.inner.ReadStreamsAsync(streamIds, cancellationToken);
+
     public Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition, int batchSize, CancellationToken cancellationToken = default) =>
         this.inner.ReadAllAsync(fromPosition, batchSize, cancellationToken);

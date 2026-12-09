@@ -41,8 +41,8 @@
       "lines": 18
     },
     "src/Soarscore.Api/Composition.cs": {
-      "cyclomatic": 6,
-      "lines": 426
+      "cyclomatic": 5,
+      "lines": 437
     },
     "src/Soarscore.Api/Program.cs": {
       "cyclomatic": 1,
@@ -345,8 +345,8 @@
       "lines": 29
     },
     "src/Soarscore.Application/Common/Entries/EntryLoader.cs": {
-      "cyclomatic": 3,
-      "lines": 30
+      "cyclomatic": 2,
+      "lines": 34
     },
     "src/Soarscore.Application/Common/People/PersonLoader.cs": {
       "cyclomatic": 3,
@@ -366,7 +366,7 @@
     },
     "src/Soarscore.Application/IEventStore.cs": {
       "cyclomatic": 1,
-      "lines": 77
+      "lines": 82
     },
     "src/Soarscore.Application/Queries/CompetitionClasses/ClassDefinitionLoader.cs": {
       "cyclomatic": 3,
@@ -461,8 +461,8 @@
       "lines": 53
     },
     "src/Soarscore.Application/Queries/Entries/EntryCollector.cs": {
-      "cyclomatic": 3,
-      "lines": 44
+      "cyclomatic": 4,
+      "lines": 45
     },
     "src/Soarscore.Application/Queries/Entries/EntryProjection.cs": {
       "cyclomatic": 3,
@@ -850,11 +850,11 @@
     },
     "src/Soarscore.Infrastructure/FisherEventStore.cs": {
       "cyclomatic": 3,
-      "lines": 143
+      "lines": 151
     },
     "src/Soarscore.Infrastructure/JasperFxEventStore.cs": {
       "cyclomatic": 6,
-      "lines": 239
+      "lines": 275
     },
     "src/Soarscore.Infrastructure/MartenConfig.cs": {
       "cyclomatic": 2,
@@ -862,7 +862,7 @@
     },
     "src/Soarscore.Infrastructure/MartenEventStore.cs": {
       "cyclomatic": 3,
-      "lines": 132
+      "lines": 142
     },
     "src/Soarscore.Infrastructure/People/DocumentPeopleQuery.cs": {
       "cyclomatic": 5,

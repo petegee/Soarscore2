@@ -6,7 +6,7 @@
 
 **Raised:** 2026-11-24 (ponytail audit of the whole repo; the load assumed was ~65 pilots, 16 rounds, a few dozen people watching results on a contest day)
 
-**Split 2026-12-07:** the audit's findings 2 and 3 moved to `kanban/in-progress/repo-audit-read-and-body-cap.md` (standard track). Finding 4 (production-safety guard tests) was dropped: every Production refusal in `AuthSettings.From` is already pinned in `CompositionGuardTests.cs`. This story keeps finding 1 only.
+**Split 2026-12-07:** the audit's findings 2 and 3 moved to `kanban/completed/repo-audit-read-and-body-cap.md` (standard track). Finding 4 (production-safety guard tests) was dropped: every Production refusal in `AuthSettings.From` is already pinned in `CompositionGuardTests.cs`. This story keeps finding 1 only.
 
 ## What
 Sign-in finds a pre-registered person with `p.Email == email` (`Infrastructure/People/DocumentPeopleQuery.cs`, `FindByEmailAsync`), and the unique email index is case-sensitive too. An organiser registers `Tama.Smith@Gmail.com`; Google's token says `tama.smith@gmail.com`; step 2 of `LinkSignIn` misses and step 3 creates a second person. The bootstrap-organiser check (`LinkSignIn.cs`, `OrdinalIgnoreCase`) and `ContactDetailsPolicy` already ignore case, so the rules disagree. Emails are stored and matched in one case-insensitive form: lowercase (`ToLowerInvariant`).

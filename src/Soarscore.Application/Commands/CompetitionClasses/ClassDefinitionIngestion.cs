@@ -39,7 +39,7 @@ public static class ClassDefinitionIngestion
     /// <summary>ADR-0002 §4: the input is untrusted, so nesting depth is bounded. Copied from SoarscoreJson.IngestionMaxDepth.</summary>
     public const int MaxDepth = 24;
 
-    /// <summary>Enforced at the Api/model-binding layer (WI-6), not by this file's CheckLimits — a byte cap applies before any JSON is parsed at all.</summary>
+    /// <summary>The request-body cap for every POST route, enforced at the Api before any JSON is parsed; not checked by this file's CheckLimits.</summary>
     public const long MaxPayloadBytes = 262_144;
 
     public const int MaxParametersPerDefinition = 64;

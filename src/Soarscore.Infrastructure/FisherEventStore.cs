@@ -84,6 +84,15 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
         return null;
     }
 
+    protected override async Task<IReadOnlyList<JasperFx.Events.IEvent>> QueryStreamsAsync(
+        IReadOnlyCollection<Guid> streamIds,
+        CancellationToken cancellationToken)
+    {
+        var wanted = streamIds.ToList();
+        await using var session = store.QuerySession();
+        return await session.Events.QueryEventsAsync(e => wanted.Contains(e.StreamId), cancellationToken);
+    }
+
     /// <summary>
     /// Per-store by decision (kanban/completed/jasperfx-shared-store-contracts.md
     /// WI-4 "Decision"), and per-store by necessity here: Fisher has no
