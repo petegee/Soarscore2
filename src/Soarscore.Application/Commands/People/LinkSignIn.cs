@@ -56,7 +56,7 @@ public sealed class LinkSignInHandler(
     IEventStore eventStore,
     IPeopleQuery peopleQuery,
     ICurrentUser currentUser,
-    IClock clock,
+    TimeProvider clock,
     AuthBootstrap bootstrap,
     // The /userinfo fallback (ui_production-oidc-sign-in.md, owner decision
     // ii): real Auth0 custom-API access tokens carry no email claim, so arms
@@ -215,7 +215,7 @@ public sealed class LinkSignInHandler(
         // caller resolves themself through /who-am-i.
         // A racing sign-in of this same identity already linked it to this
         // person: nothing to append, and the sign-in resolves to them.
-        var link = folded.LinkIdentity(provider, subject, clock.UtcNow);
+        var link = folded.LinkIdentity(provider, subject, clock.GetUtcNow());
         if (link.Code != "person.identityAlreadyLinked")
         {
             if (!folded.Identities.IsEmpty)
@@ -259,14 +259,14 @@ public sealed class LinkSignInHandler(
             ? name
             : email.Split('@')[0];
 
-        var registered = Person.Register(id, displayName, new ContactDetails { Email = email }, null, clock.UtcNow);
+        var registered = Person.Register(id, displayName, new ContactDetails { Email = email }, null, clock.GetUtcNow());
         if (registered.IsFailure)
         {
             return Result<LinkSignInResult>.Failure(registered.Code!, registered.Message!, registered.Defects);
         }
 
         var person = Person.Apply(null, registered.Value);
-        var link = person.LinkIdentity(currentUser.Provider, currentUser.Subject, clock.UtcNow);
+        var link = person.LinkIdentity(currentUser.Provider, currentUser.Subject, clock.GetUtcNow());
         if (link.IsFailure)
         {
             return Result<LinkSignInResult>.Failure(link.Code!, link.Message!, link.Defects);
@@ -279,7 +279,7 @@ public sealed class LinkSignInHandler(
         // check is the empty Roles set this person was just born with.
         if (IsBootstrapEmail(email))
         {
-            var grant = person.GrantRole(PersonRole.Organiser, clock.UtcNow);
+            var grant = person.GrantRole(PersonRole.Organiser, clock.GetUtcNow());
             if (grant.IsFailure)
             {
                 return Result<LinkSignInResult>.Failure(grant.Code!, grant.Message!, grant.Defects);
@@ -337,7 +337,7 @@ public sealed class LinkSignInHandler(
             return Result<PersonId>.Success(personId);
         }
 
-        var grant = person.GrantRole(PersonRole.Organiser, clock.UtcNow);
+        var grant = person.GrantRole(PersonRole.Organiser, clock.GetUtcNow());
         if (grant.IsFailure)
         {
             return Result<PersonId>.Failure(grant.Code!, grant.Message!, grant.Defects);

@@ -16,14 +16,14 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record RegisterPerson(string Name, ContactDetails Contact, ClubAffiliation? Club) : ICommand<PersonId>;
 
-public sealed class RegisterPersonHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<RegisterPerson, PersonId>
+public sealed class RegisterPersonHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<RegisterPerson, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(RegisterPerson command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
         var id = PersonId.New();
 
-        var decision = Person.Register(id, command.Name, command.Contact, command.Club, clock.UtcNow);
+        var decision = Person.Register(id, command.Name, command.Contact, command.Club, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

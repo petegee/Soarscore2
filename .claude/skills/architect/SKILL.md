@@ -29,7 +29,7 @@ they cannot express is a gap in the model, not a reason for a special case.
 - `Soarscore.Domain` — immutable state + `Apply` folds, decide functions
   returning `Result<T>`, the scoring engine. **BCL only.**
 - `Soarscore.Application` — dispatcher, handlers, ports (`IEventStore`,
-  `I*Query`, `IClock`), projection functions. Depends on Domain only — never
+  `I*Query`, `TimeProvider`), projection functions. Depends on Domain only — never
   Marten, Fisher or JasperFx.
 - `Soarscore.Infrastructure` — the only place that names an event store. Adapter
   bodies are written against store-agnostic `JasperFx.Events` contracts; only the

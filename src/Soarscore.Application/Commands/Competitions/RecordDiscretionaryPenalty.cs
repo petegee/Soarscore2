@@ -1,7 +1,7 @@
 // The discretionary penalty command: an infraction the adopted class does not
 // declare, sized by the Contest Director (C.19.1). The decide function on
 // Competition validates the effect, amount, reason and task-round; the handler
-// only constructs the call. No IClock — Penalty carries no At.
+// only constructs the call. No TimeProvider — Penalty carries no At.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

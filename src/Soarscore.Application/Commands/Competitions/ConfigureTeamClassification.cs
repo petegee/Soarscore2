@@ -16,7 +16,7 @@ namespace Soarscore.Application.Commands.Competitions;
 public sealed record ConfigureTeamClassification(CompetitionId CompetitionRef, bool Enabled, string By)
     : ICommand<CompetitionId>;
 
-public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ConfigureTeamClassification, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureTeamClassification command, CancellationToken cancellationToken)
@@ -29,7 +29,7 @@ public sealed class ConfigureTeamClassificationHandler(IEventStore eventStore, I
         }
 
         var (_, version) = loaded.Value;
-        var decision = Competition.ConfigureTeamClassification(command.Enabled, command.By, clock.UtcNow);
+        var decision = Competition.ConfigureTeamClassification(command.Enabled, command.By, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

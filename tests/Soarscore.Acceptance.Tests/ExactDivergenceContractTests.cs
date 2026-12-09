@@ -70,10 +70,10 @@ public sealed class ExactDivergenceContractTests
     [Theory]
     [InlineData(505.1)]
     [InlineData(500.0)]
-    public void AlteredOursValue_Fails_AtTheSameKey(decimal otherOurs)
+    public void AlteredOursValue_Fails_AtTheSameKey(double otherOurs)
     {
         var computed = TwoCellComputed();
-        computed[0] = computed[0] with { Ours = otherOurs };
+        computed[0] = computed[0] with { Ours = (decimal)otherOurs };
 
         var report = Build(TwoCellLedger(), computed);
 
@@ -85,10 +85,10 @@ public sealed class ExactDivergenceContractTests
     [Theory]
     [InlineData(495.1)]
     [InlineData(490.0)]
-    public void AlteredExpectedDelta_Fails_AtTheSameKey(decimal otherExpected)
+    public void AlteredExpectedDelta_Fails_AtTheSameKey(double otherExpected)
     {
         var computed = TwoCellComputed();
-        computed[0] = computed[0] with { Expected = otherExpected };
+        computed[0] = computed[0] with { Expected = (decimal)otherExpected };
 
         var report = Build(TwoCellLedger(), computed);
 

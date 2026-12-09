@@ -26,7 +26,7 @@ internal static class SeedTapeNzF3JHybrid
                 Name = "NZ F3J hybrid entry",
                 Marks =
                 [
-                    .. side.Marks.Select(m => m.UpTo <= PointsEntryLimitMetres ? m : m with { Reading = decimal.Round(m.UpTo!.Value) }),
+                    .. side.Marks.Select(m => m.UpTo <= PointsEntryLimitMetres ? m : m with { Reading = decimal.Round(m.UpTo!.Value, MidpointRounding.ToEven) }),
                 ],
             };
         }

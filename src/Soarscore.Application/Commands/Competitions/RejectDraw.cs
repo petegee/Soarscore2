@@ -15,7 +15,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record RejectDraw(CompetitionId CompetitionRef, string Reason) : ICommand<CompetitionId>;
 
-public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQuery, IClock clock, ICurrentUser currentUser)
+public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQuery, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<RejectDraw, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(RejectDraw command, CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ public sealed class RejectDrawHandler(IEventStore eventStore, IEntryQuery entryQ
             phaseHasEntries = entries.Count > 0;
         }
 
-        var decision = competition.RejectDraw(phaseHasEntries, command.Reason, clock.UtcNow);
+        var decision = competition.RejectDraw(phaseHasEntries, command.Reason, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

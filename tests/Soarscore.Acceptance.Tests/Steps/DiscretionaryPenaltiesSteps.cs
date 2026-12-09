@@ -296,7 +296,7 @@ public sealed partial class DiscretionaryPenaltiesSteps
 
         var summary = latest.GetProperty("summary").GetString() ?? string.Empty;
         summary.Should().Contain(reason!, "the summary carries the reason");
-        var summaryAmount = SummaryAmountRegex().Match(summary).Groups["amount"];
+        var summaryAmount = SummaryAmountRegex.Match(summary).Groups["amount"];
         summaryAmount.Success.Should().BeTrue("the summary carries the amount");
         decimal.Parse(summaryAmount.Value, NumberStyles.Number, CultureInfo.InvariantCulture)
             .Should().Be(amountValue, "the summary carries the exact amount");
@@ -318,14 +318,14 @@ public sealed partial class DiscretionaryPenaltiesSteps
     // ---------------------------------------------------------------- helpers
 
     private static ImmutableArray<int> ParseFlightList(string flightList) =>
-        [.. DigitsRegex().Matches(flightList).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))];
+        [.. DigitsRegex.Matches(flightList).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))];
 
     [GeneratedRegex(@"\d+")]
-    private static partial Regex DigitsRegex();
+    private static partial Regex DigitsRegex { get; }
 
     // The summary's amount sits between the effect name and the reason: "discretionary DeductPoints 250 — reason".
     [GeneratedRegex(@"discretionary \w+ (?<amount>\d+(?:\.\d+)?) — ")]
-    private static partial Regex SummaryAmountRegex();
+    private static partial Regex SummaryAmountRegex { get; }
 
     private async Task RegisterSixPilotsAsync()
     {

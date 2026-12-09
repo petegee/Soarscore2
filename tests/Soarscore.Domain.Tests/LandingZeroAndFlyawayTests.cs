@@ -262,7 +262,7 @@ public class LandingZeroAndFlyawayTests
     [InlineData("86-nz-x5j", 1, 50)]
     [InlineData("87-nz-h-thermal-2m", 1, 50)]
     public void Entered_zero_on_landing_scores_zero_while_the_top_award_is_unchanged(
-        string fileName, decimal topDistance, decimal topAward)
+        string fileName, double topDistance, decimal topAward)
     {
         // The exact-0 reading is physically impossible, so the paper
         // beyond-the-tape convention reserves it: distance 0 earns exactly 0
@@ -272,7 +272,7 @@ public class LandingZeroAndFlyawayTests
 
         LandingPoints(task, metrics(0m)).Should().Be(0m,
             $"{fileName}: an entered 0 is beyond the tape, not a spot landing");
-        LandingPoints(task, metrics(topDistance)).Should().Be(topAward,
+        LandingPoints(task, metrics((decimal)topDistance)).Should().Be(topAward,
             $"{fileName}: the first band above zero keeps its legacy award");
     }
 

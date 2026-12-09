@@ -172,7 +172,7 @@ public class AmendMeasurementDecideTests
         result.Value.Amendment.NewValue.Number.Should().Be(121.4m);
         result.Value.Amendment.Reason.Should().Be("fat-fingered the flight time");
         result.Value.Amendment.By.Should().Be("the contest director");
-        // The instant is the caller's (the handler supplies IClock's), not invented here.
+        // The instant is the caller's (the handler supplies TimeProvider's), not invented here.
         result.Value.Amendment.At.Should().Be(at);
     }
 

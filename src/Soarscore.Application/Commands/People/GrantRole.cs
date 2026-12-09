@@ -15,7 +15,7 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record GrantRole(PersonId PersonRef, PersonRole Role) : ICommand<PersonId>;
 
-public sealed class GrantRoleHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<GrantRole, PersonId>
+public sealed class GrantRoleHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<GrantRole, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(GrantRole command, CancellationToken cancellationToken)
     {
@@ -27,7 +27,7 @@ public sealed class GrantRoleHandler(IEventStore eventStore, IClock clock, ICurr
         }
 
         var (person, version) = loaded.Value;
-        var decision = person.GrantRole(command.Role, clock.UtcNow);
+        var decision = person.GrantRole(command.Role, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

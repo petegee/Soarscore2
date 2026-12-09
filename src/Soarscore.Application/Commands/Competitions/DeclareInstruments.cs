@@ -20,7 +20,7 @@ public sealed record DeclareInstruments(
     ImmutableArray<DeclaredInstrument> Instruments,
     string By) : ICommand<CompetitionId>;
 
-public sealed class DeclareInstrumentsHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class DeclareInstrumentsHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<DeclareInstruments, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(DeclareInstruments command, CancellationToken cancellationToken)
@@ -40,7 +40,7 @@ public sealed class DeclareInstrumentsHandler(IEventStore eventStore, IClock clo
 
         var (competition, version) = loaded.Value;
 
-        var decision = competition.DeclareInstruments(command.Instruments, command.By, clock.UtcNow);
+        var decision = competition.DeclareInstruments(command.Instruments, command.By, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

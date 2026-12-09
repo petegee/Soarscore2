@@ -1,7 +1,7 @@
-// kanban/completed/draw-acceptance-redraw.md WI-3. The plain DrawPhase
+// The plain DrawPhase
 // read->fold->decide->append template — no cross-aggregate read: acceptance
 // only moves the live phase's Draw.Status, so this handler needs no port
-// beyond IEventStore/IClock.
+// beyond IEventStore/TimeProvider.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -12,7 +12,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record AcceptDraw(CompetitionId CompetitionId) : ICommand<CompetitionId>;
 
-public sealed class AcceptDrawHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<AcceptDraw, CompetitionId>
+public sealed class AcceptDrawHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<AcceptDraw, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(AcceptDraw command, CancellationToken cancellationToken)
     {
@@ -24,7 +24,7 @@ public sealed class AcceptDrawHandler(IEventStore eventStore, IClock clock, ICur
         }
 
         var (competition, version) = loaded.Value;
-        var decision = competition.AcceptDraw(clock.UtcNow);
+        var decision = competition.AcceptDraw(clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

@@ -507,9 +507,8 @@ public sealed partial record Entry
         return Result<MeasurementCaptured>.Success(new MeasurementCaptured(flightSequence, measurement));
     }
 
-    // Instance decide function — WI-1 (kanban/completed/amend-a-measurement.md).
-    // The correcting counterpart to CaptureMeasurement above: a metric already
-    // captured on a
+    // Instance decide function. The correcting counterpart to CaptureMeasurement
+    // above: a metric already captured on a
     // flight is amended (appends a MeasurementAmended) rather than captured
     // again. metrics arrives already resolved from the task's declared
     // MetricDefinitions, exactly as it does for capture — Entry never learns
@@ -517,8 +516,7 @@ public sealed partial record Entry
     // the handler, following Competition.AnnulTaskRound's ReasonGiven and
     // Competition.Finalise's byRequired rather than BindParameter's
     // handler-side By: an amendment's justification is a substantive record of
-    // a correction, not an audit breadcrumb (amend-a-measurement.md, decision
-    // 1). At comes from IClock in the handler; the write path enforces nobody's
+    // a correction, not an audit breadcrumb. At comes from TimeProvider in the handler; the write path enforces nobody's
     // role — the corrector may be anyone, recorded rather than refused.
     public Result<MeasurementAmended> AmendMeasurement(
         int flightSequence,

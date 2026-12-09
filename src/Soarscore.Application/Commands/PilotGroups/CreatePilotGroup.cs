@@ -16,7 +16,7 @@ namespace Soarscore.Application.Commands.PilotGroups;
 public sealed record CreatePilotGroup(string Name, IReadOnlyList<PersonId> Members) : ICommand<PilotGroupId>;
 
 public sealed class CreatePilotGroupHandler(
-    IEventStore eventStore, IPeopleQuery peopleQuery, ICurrentUser currentUser, IClock clock)
+    IEventStore eventStore, IPeopleQuery peopleQuery, ICurrentUser currentUser, TimeProvider clock)
     : ICommandHandler<CreatePilotGroup, PilotGroupId>
 {
     public async Task<Result<PilotGroupId>> HandleAsync(CreatePilotGroup command, CancellationToken cancellationToken)
@@ -78,7 +78,7 @@ public sealed class CreatePilotGroupHandler(
         // The id is minted here and passed in — never in the decide
         // (determinism lets WI-2 compare expected against actual events).
         var id = PilotGroupId.New();
-        var decision = PilotGroup.Create(id, owner, command.Name, members, clock.UtcNow);
+        var decision = PilotGroup.Create(id, owner, command.Name, members, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PilotGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

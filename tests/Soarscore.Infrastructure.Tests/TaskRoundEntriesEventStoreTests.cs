@@ -45,11 +45,11 @@ public abstract class TaskRoundEntriesEventStoreTests<TFixture>(TFixture fixture
 
     private async Task<CompetitionId> CreateCompetitionAsync(string slug)
     {
-        var published = await new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var published = await new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new PublishClassDefinition(F5JDefinition), Ct);
         published.IsSuccess.Should().BeTrue();
 
-        var created = await new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser())
+        var created = await new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser())
             .HandleAsync(
                 new CreateCompetition($"Task-round entries {slug}", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
                 Ct);
@@ -59,11 +59,11 @@ public abstract class TaskRoundEntriesEventStoreTests<TFixture>(TFixture fixture
 
     private async Task RegisterCompetitorAsync(CompetitionId competitionId, string email)
     {
-        var person = await new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var person = await new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null), Ct);
         person.IsSuccess.Should().BeTrue();
 
-        var competitor = await new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var competitor = await new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new RegisterCompetitor(competitionId, person.Value), Ct);
         competitor.IsSuccess.Should().BeTrue();
     }
@@ -72,7 +72,7 @@ public abstract class TaskRoundEntriesEventStoreTests<TFixture>(TFixture fixture
         CompetitionId competitionId, int round, GroupId groupRef, CompetitorId competitorRef, ReflightRole role = ReflightRole.Original)
     {
         // Phase.Ordinal is 0 for the first phase drawn; round and task-round are 1-based.
-        var opened = await new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser)
+        var opened = await new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new OpenEntry(competitionId, 0, round, 1, groupRef, competitorRef, role), Ct);
         opened.IsSuccess.Should().BeTrue($"{opened.Code}: {opened.Message}");
         return opened.Value;
@@ -80,11 +80,11 @@ public abstract class TaskRoundEntriesEventStoreTests<TFixture>(TFixture fixture
 
     private async Task FlyAsync(EntryId entryId, decimal flightTime)
     {
-        var flight = await new OpenFlightHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var flight = await new OpenFlightHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new OpenFlight(entryId), Ct);
         flight.IsSuccess.Should().BeTrue($"{flight.Code}: {flight.Message}");
 
-        var captured = await new CaptureMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var captured = await new CaptureMeasurementHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new CaptureMeasurement(entryId, 1, "flightTime", MeasuredValue.Of(flightTime)), Ct);
         captured.IsSuccess.Should().BeTrue($"{captured.Code}: {captured.Message}");
     }
@@ -99,9 +99,9 @@ public abstract class TaskRoundEntriesEventStoreTests<TFixture>(TFixture fixture
             await RegisterCompetitorAsync(competitionId, $"pilot-tre-{slug}-{i}@example.com");
         }
 
-        (await new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        (await new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new DrawPhase(competitionId, 2), Ct)).IsSuccess.Should().BeTrue();
-        (await new AcceptDrawHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        (await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), Ct)).IsSuccess.Should().BeTrue();
 
         var competition = (await new GetCompetitionHandler(fixture.EventStore).HandleAsync(new GetCompetition(competitionId), Ct)).Value.Competition;
@@ -134,12 +134,12 @@ public abstract class TaskRoundEntriesEventStoreTests<TFixture>(TFixture fixture
         await FlyAsync(filler, 450m);
 
         // A corrected flight time: the original and the amendment both ride.
-        var amended = await new AmendMeasurementHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var amended = await new AmendMeasurementHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AmendMeasurement(opened[0], 1, "flightTime", MeasuredValue.Of(412m), "mistyped", "the contest director"), Ct);
         amended.IsSuccess.Should().BeTrue($"{amended.Code}: {amended.Message}");
 
         // An annulled entry is still part of the task-round.
-        var annulled = await new AnnulEntryHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser)
+        var annulled = await new AnnulEntryHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AnnulEntry(opened[1], "re-flew under protest", "the jury"), Ct);
         annulled.IsSuccess.Should().BeTrue($"{annulled.Code}: {annulled.Message}");
 

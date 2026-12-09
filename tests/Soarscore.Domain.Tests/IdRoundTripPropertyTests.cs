@@ -6,12 +6,11 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// WI-5 invariant 6 (kanban/completed/scoring-steel-thread-plan.md, finding 3):
-/// stringify-then-parse is the identity for <see cref="CompetitorId"/> and
+/// Stringify-then-parse is the identity for <see cref="CompetitorId"/> and
 /// <see cref="GroupId"/> — the property that lets the scoring engine keep
-/// speaking <c>string</c> (the Guid's "D" form) rather than retyping
+/// speaking <see langword="string"/> (the Guid's "D" form) rather than retyping
 /// ScoringResultTypes against Soarscore.Domain.Competitions, since the
-/// Application-layer mapping back to typed ids (finding 3's decision) is
+/// Application-layer mapping back to typed ids is
 /// total and lossless in both directions only if this holds.
 /// </summary>
 public class IdRoundTripPropertyTests

@@ -253,11 +253,11 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
     [Fact]
     public async Task CapturePolicyConfigured_round_trips_on_the_competitions_summary_and_reconfiguration_wins()
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(RichestDefinition), TestContext.Current.CancellationToken);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition("Capture Policy Round Trip", "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             TestContext.Current.CancellationToken);

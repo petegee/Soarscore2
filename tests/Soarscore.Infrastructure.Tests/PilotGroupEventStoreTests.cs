@@ -71,7 +71,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
 
     private static async Task<PersonId> RegisterPersonAsync(IStoreFixture fixture, string email)
     {
-        var registerHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerHandler = new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var registered = await registerHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null),
             TestContext.Current.CancellationToken);
@@ -88,7 +88,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var alice = await RegisterPersonAsync(fixture, "pilot-group-a@example.com");
         var bob = await RegisterPersonAsync(fixture, "pilot-group-b@example.com");
 
-        var createHandler = new CreatePilotGroupHandler(fixture.EventStore, fixture.PeopleQuery, user, new SystemClock());
+        var createHandler = new CreatePilotGroupHandler(fixture.EventStore, fixture.PeopleQuery, user, TimeProvider.System);
         var created = await createHandler.HandleAsync(
             new CreatePilotGroup("NZ Pilots", [alice, bob]),
             TestContext.Current.CancellationToken);
@@ -123,7 +123,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var user = new StubCurrentUser(owner);
         var alice = await RegisterPersonAsync(fixture, "pilot-group-rename-a@example.com");
         var bob = await RegisterPersonAsync(fixture, "pilot-group-rename-b@example.com");
-        var clock = new SystemClock();
+        var clock = TimeProvider.System;
 
         var createHandler = new CreatePilotGroupHandler(fixture.EventStore, fixture.PeopleQuery, user, clock);
         var created = await createHandler.HandleAsync(
@@ -290,7 +290,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
     {
         var ownerA = PersonId.New();
         var ownerB = PersonId.New();
-        var clock = new SystemClock();
+        var clock = TimeProvider.System;
 
         // The two groups land through the real create handlers — the same
         // owner-attributed path a contest day uses — so the listing under
@@ -329,7 +329,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
     {
         var owner = PersonId.New();
         var user = new StubCurrentUser(owner);
-        var clock = new SystemClock();
+        var clock = TimeProvider.System;
         var alice = await RegisterPersonAsync(fixture, "pilot-group-delete-a@example.com");
 
         var createHandler = new CreatePilotGroupHandler(fixture.EventStore, fixture.PeopleQuery, user, clock);
@@ -366,7 +366,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
     {
         var owner = PersonId.New();
         var user = new StubCurrentUser(owner);
-        var clock = new SystemClock();
+        var clock = TimeProvider.System;
         var alice = await RegisterPersonAsync(fixture, "pilot-group-replay-a@example.com");
         var bob = await RegisterPersonAsync(fixture, "pilot-group-replay-b@example.com");
 

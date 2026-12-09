@@ -32,7 +32,7 @@ public sealed record CreateCompetition(
     DateOnly EndDate,
     string ClassContentHash) : ICommand<CompetitionId>;
 
-public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<CreateCompetition, CompetitionId>
+public sealed class CreateCompetitionHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<CreateCompetition, CompetitionId>
 {
     private const string EvaluatorVersion = "1";
 
@@ -79,11 +79,11 @@ public sealed class CreateCompetitionHandler(IEventStore eventStore, IClock cloc
             Definition = folded.Definition,
             SourceClassId = folded.ContentHash,
             SourceVersion = folded.Definition.Version,
-            AdoptedAt = clock.UtcNow,
+            AdoptedAt = clock.GetUtcNow(),
         };
 
         var decision = Competition.Decide(
-            id, command.Name, command.Location, command.StartDate, command.EndDate, EvaluatorVersion, adoptedRules, clock.UtcNow, currentUser.PersonId);
+            id, command.Name, command.Location, command.StartDate, command.EndDate, EvaluatorVersion, adoptedRules, clock.GetUtcNow(), currentUser.PersonId);
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

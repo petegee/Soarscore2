@@ -176,7 +176,7 @@ public static class EventLogSummariser
         var amount = effect.Points is { } points
             ? " " + points.ToString("0.############", CultureInfo.InvariantCulture)
             : string.Empty;
-        return string.Create(CultureInfo.InvariantCulture, $"discretionary {effect.Effect}{amount} — {penalty.Reason}");
+        return $"discretionary {effect.Effect}{amount} — {penalty.Reason}";
     }
 
     private static string Value(MeasuredValue value) => value.Kind switch

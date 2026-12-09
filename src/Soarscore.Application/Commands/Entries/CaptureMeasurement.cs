@@ -1,9 +1,8 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-8. The highest-volume
-// write in the system. Loads the Entry for its state and the Competition
-// (via the Entry's own coordinate — WI-1) for the task's declared Metrics,
+// The highest-volume write in the system. Loads the Entry for its state and
+// the Competition (via the Entry's own coordinate) for the task's declared Metrics,
 // via TaskResolver — same shape as OpenFlightHandler. CapturedAt comes from
-// IClock, never the caller; Metric/Value are the timekeeper's raw
-// observation, validated and rounded by Entry.CaptureMeasurement (WI-4).
+// TimeProvider, never the caller; Metric/Value are the timekeeper's raw
+// observation, validated and rounded by Entry.CaptureMeasurement.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -18,7 +17,7 @@ namespace Soarscore.Application.Commands.Entries;
 public sealed record CaptureMeasurement(
     EntryId EntryRef, int FlightSequence, string Metric, MeasuredValue Value, string? Instrument = null) : ICommand<EntryId>, IEntryScopedCommand;
 
-public sealed class CaptureMeasurementHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class CaptureMeasurementHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<CaptureMeasurement, EntryId>
 {
     public async Task<Result<EntryId>> HandleAsync(CaptureMeasurement command, CancellationToken cancellationToken)
@@ -47,7 +46,7 @@ public sealed class CaptureMeasurementHandler(IEventStore eventStore, IClock clo
         }
 
         var decision = entry.CaptureMeasurement(
-            command.FlightSequence, command.Metric, command.Value, clock.UtcNow, resolvedTask.Value.Metrics,
+            command.FlightSequence, command.Metric, command.Value, clock.GetUtcNow(), resolvedTask.Value.Metrics,
             command.Instrument, competition.DeclaredInstruments?.Instruments ?? []);
         if (decision.IsFailure)
         {

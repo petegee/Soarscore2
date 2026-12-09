@@ -17,7 +17,7 @@ public sealed record ProtectScoringTeam(
     CompetitionId CompetitionRef,
     ScoringTeamId TeamRef) : ICommand<ProtectionGroupId>;
 
-public sealed class ProtectScoringTeamHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class ProtectScoringTeamHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ProtectScoringTeam, ProtectionGroupId>
 {
     public async Task<Result<ProtectionGroupId>> HandleAsync(
@@ -33,7 +33,7 @@ public sealed class ProtectScoringTeamHandler(IEventStore eventStore, IClock clo
         var (competition, version) = loaded.Value;
 
         var groupId = ProtectionGroupId.New();
-        var decision = competition.ProtectScoringTeam(command.TeamRef, groupId, clock.UtcNow);
+        var decision = competition.ProtectScoringTeam(command.TeamRef, groupId, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<ProtectionGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

@@ -14,7 +14,7 @@ public sealed record ChangePersonContactDetails(PersonId Id, ContactDetails Cont
     PersonId ISelfPersonCommand.PersonRef => Id;
 }
 
-public sealed class ChangePersonContactDetailsHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class ChangePersonContactDetailsHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<ChangePersonContactDetails, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(ChangePersonContactDetails command, CancellationToken cancellationToken)
@@ -27,7 +27,7 @@ public sealed class ChangePersonContactDetailsHandler(IEventStore eventStore, IC
         }
 
         var (_, version) = loaded.Value;
-        var decision = Person.ChangeContactDetails(command.Contact, clock.UtcNow);
+        var decision = Person.ChangeContactDetails(command.Contact, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

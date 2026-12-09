@@ -18,7 +18,7 @@ public sealed record AssignScoringTeamMembership(
     ScoringTeamId TeamRef,
     bool Contributes) : ICommand<CompetitionId>;
 
-public sealed class AssignScoringTeamMembershipHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class AssignScoringTeamMembershipHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<AssignScoringTeamMembership, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(AssignScoringTeamMembership command, CancellationToken cancellationToken)
@@ -32,7 +32,7 @@ public sealed class AssignScoringTeamMembershipHandler(IEventStore eventStore, I
 
         var (competition, version) = loaded.Value;
         var decision = competition.AssignScoringTeamMembership(
-            command.CompetitorRef, command.TeamRef, command.Contributes, clock.UtcNow);
+            command.CompetitorRef, command.TeamRef, command.Contributes, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

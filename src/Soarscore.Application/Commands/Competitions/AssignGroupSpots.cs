@@ -1,15 +1,15 @@
-// kanban/completed/lane-assignment.md WI-3. The command that makes a
+// The command that makes a
 // group's field spots explicit data: the CD (or a consuming setup UI)
 // assigns — or re-assigns — the complete spot mapping for one group of a
-// task-round. Whole-replacement semantics (story decision D3): the payload
+// task-round. Whole-replacement semantics : the payload
 // is the complete mapping and replaces whatever was there; until assigned a
-// group simply reads unassigned (D2).
+// group simply reads unassigned.
 //
 // The plain CompetitionLoader.LoadAsync -> decide -> AppendAsync walk at
 // ExpectedVersion.Exact (the AcceptDraw.cs template): no cross-aggregate
-// fact is needed at assignment time (finding 9) — the decide function
+// fact is needed at assignment time — the decide function
 // re-derives the group's live membership from the fold itself, so this
-// handler needs no port beyond IEventStore/IClock.
+// handler needs no port beyond IEventStore/TimeProvider.
 //
 // The command returns the GroupId it named — the caller already knows it,
 // but the shape keeps the competition-command family uniform
@@ -37,7 +37,7 @@ public sealed record AssignGroupSpots(
     GroupId GroupRef,
     IReadOnlyList<GroupSpot> Spots) : ICommand<GroupId>;
 
-public sealed class AssignGroupSpotsHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class AssignGroupSpotsHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<AssignGroupSpots, GroupId>
 {
     public async Task<Result<GroupId>> HandleAsync(
@@ -57,7 +57,7 @@ public sealed class AssignGroupSpotsHandler(IEventStore eventStore, IClock clock
             command.TaskRoundOrdinal,
             command.GroupRef,
             command.Spots,
-            clock.UtcNow);
+            clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<GroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);

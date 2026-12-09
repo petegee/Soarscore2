@@ -19,9 +19,9 @@ public static partial class ReplayVerdict
     // reproduce: a stale rounding grid, an un-normalised cell). A ledgered
     // reason must cite one.
     [GeneratedRegex(@"\bD[1-6]\b|\btrap\s*3\b|\bR1\b|\bT1\b|\bA1\b", RegexOptions.IgnoreCase)]
-    private static partial Regex TriageCitationPattern();
+    private static partial Regex TriageCitationPattern { get; }
 
-    internal static bool IsCitation(string reason) => TriageCitationPattern().IsMatch(reason);
+    internal static bool IsCitation(string reason) => TriageCitationPattern.IsMatch(reason);
 
     private static readonly string[] CompleteResultFields =
         ["total", "preDropTotal", "penaltyDeduction", "discards", "places", "population"];

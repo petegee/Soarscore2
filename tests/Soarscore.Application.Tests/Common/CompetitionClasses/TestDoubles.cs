@@ -13,9 +13,9 @@ using Soarscore.Domain;
 
 namespace Soarscore.Application.Tests.Common.CompetitionClasses;
 
-internal sealed class FakeClock(DateTimeOffset now) : IClock
+internal sealed class FakeClock(DateTimeOffset now) : TimeProvider
 {
-    public DateTimeOffset UtcNow { get; } = now;
+    public override DateTimeOffset GetUtcNow() => now;
 }
 
 internal sealed class FakeEventStore : IEventStore

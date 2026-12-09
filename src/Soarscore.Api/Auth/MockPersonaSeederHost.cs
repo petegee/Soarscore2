@@ -37,7 +37,7 @@ namespace Soarscore.Api.Auth;
 internal sealed partial class MockPersonaSeederHost(
     MockAuthOptions options,
     IServiceScopeFactory scopeFactory,
-    IClock clock,
+    TimeProvider clock,
     ILogger<MockPersonaSeederHost> logger) : IHostedService
 {
     // CA1873: the minted token IS the payload of this log line — StartAsync
@@ -73,7 +73,7 @@ internal sealed partial class MockPersonaSeederHost(
                 logger,
                 persona.Name,
                 persona.Email,
-                MockTokens.Mint(options, persona, clock.UtcNow));
+                MockTokens.Mint(options, persona, clock.GetUtcNow()));
         }
 
         LogSeeded(logger, options.Personas.Count);

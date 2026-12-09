@@ -166,6 +166,18 @@ public sealed class CompositionGuardTests
     }
 
     [Fact]
+    public void Mock_refuses_a_non_base64_signing_key()
+    {
+        var boot = () => Composition.Build(
+            ("--environment=Development --Soarscore:Auth:Mode=mock "
+             + "--Soarscore:Auth:Mock:SigningKey=not!base64 " + StoreArgs).Split(' '));
+
+        boot.Should().Throw<InvalidOperationException>()
+            .WithMessage("*not valid base64*")
+            .WithInnerException<FormatException>();
+    }
+
+    [Fact]
     public void An_unknown_mode_value_refuses_to_boot()
     {
         var boot = () => Composition.Build(

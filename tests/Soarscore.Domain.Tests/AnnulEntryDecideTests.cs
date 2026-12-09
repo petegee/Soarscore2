@@ -74,7 +74,7 @@ public class AnnulEntryDecideTests
         result.IsSuccess.Should().BeTrue();
         result.Value.Annulment.Reason.Should().Be("the competitor re-flew under protest");
         result.Value.Annulment.By.Should().Be("the jury");
-        // The instant is the caller's (the handler supplies IClock's), not invented here.
+        // The instant is the caller's (the handler supplies TimeProvider's), not invented here.
         result.Value.Annulment.At.Should().Be(at);
     }
 

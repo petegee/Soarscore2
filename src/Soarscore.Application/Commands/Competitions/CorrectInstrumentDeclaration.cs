@@ -20,7 +20,7 @@ public sealed record CorrectInstrumentDeclaration(
     string Reason,
     string By) : ICommand<CompetitionId>;
 
-public sealed class CorrectInstrumentDeclarationHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser)
+public sealed class CorrectInstrumentDeclarationHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser)
     : ICommandHandler<CorrectInstrumentDeclaration, CompetitionId>
 {
     public async Task<Result<CompetitionId>> HandleAsync(CorrectInstrumentDeclaration command, CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ public sealed class CorrectInstrumentDeclarationHandler(IEventStore eventStore, 
         var (competition, version) = loaded.Value;
 
         var decision = competition.CorrectInstrumentDeclaration(
-            command.Instruments, command.Reason, command.By, clock.UtcNow);
+            command.Instruments, command.Reason, command.By, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitionId>.Failure(decision.Code!, decision.Message!, decision.Defects);

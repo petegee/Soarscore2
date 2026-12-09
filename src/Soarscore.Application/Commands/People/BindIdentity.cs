@@ -19,7 +19,7 @@ namespace Soarscore.Application.Commands.People;
 
 public sealed record BindIdentity(PersonId PersonRef, string Provider, string Subject) : ICommand<PersonId>;
 
-public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<BindIdentity, PersonId>
+public sealed class BindIdentityHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<BindIdentity, PersonId>
 {
     public async Task<Result<PersonId>> HandleAsync(BindIdentity command, CancellationToken cancellationToken)
     {
@@ -37,7 +37,7 @@ public sealed class BindIdentityHandler(IEventStore eventStore, IClock clock, IC
         // (HttpCurrentUser) — a case variant must land on the first bind's
         // unique-index key, not open a second, unresolvable row. The decide
         // normalises too; this is the boundary normalisation.
-        var decision = person.LinkIdentity(NormaliseProvider(command.Provider), command.Subject, clock.UtcNow);
+        var decision = person.LinkIdentity(NormaliseProvider(command.Provider), command.Subject, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<PersonId>.Failure(decision.Code!, decision.Message!, decision.Defects);

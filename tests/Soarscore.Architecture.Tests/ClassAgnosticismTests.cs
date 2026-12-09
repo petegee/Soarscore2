@@ -50,7 +50,7 @@ public sealed partial class ClassAgnosticismTests
         files.Should().HaveCountGreaterThan(20, "src/ holds four projects' worth of C#");
 
         files.Select(File.ReadAllText)
-            .Any(text => ClassNames().IsMatch(text))
+            .Any(text => ClassNames.IsMatch(text))
             .Should()
             .BeTrue("class names appear in rule-reference comments throughout src/; "
                     + "if none is found, the scan is not reading what it thinks it is");
@@ -131,7 +131,7 @@ public sealed partial class ClassAgnosticismTests
     /// inside block comments are preserved for the same reason.
     /// </summary>
     private static string StripComments(string source) =>
-        CommentSyntax().Replace(source, match =>
+        CommentSyntax.Replace(source, match =>
             string.Concat(match.Value.Select(c => c == '\n' ? '\n' : ' ')));
 
     /// <summary>
@@ -147,7 +147,7 @@ public sealed partial class ClassAgnosticismTests
         {
             var code = StripComments(File.ReadAllText(file));
 
-            foreach (Match match in ClassNames().Matches(code))
+            foreach (Match match in ClassNames.Matches(code))
             {
                 var line = code.Take(match.Index).Count(c => c == '\n') + 1;
                 offenders.Add($"{Path.GetRelativePath(rootForDisplay, file)}:{line} — '{match.Value}'");
@@ -167,8 +167,8 @@ public sealed partial class ClassAgnosticismTests
     // `radian` inside `radians`) — those live in comments, which are stripped;
     // a genuine code hit would be a design conversation, not a suppression.
     [GeneratedRegex("f3b|f3f|f3j|f3k|f5j|f5k|f5l|nzmaa|ales|radian|f3|f5", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex ClassNames();
+    private static partial Regex ClassNames { get; }
 
     [GeneratedRegex(@"/\*.*?\*/|//[^\n]*", RegexOptions.Singleline)]
-    private static partial Regex CommentSyntax();
+    private static partial Regex CommentSyntax { get; }
 }

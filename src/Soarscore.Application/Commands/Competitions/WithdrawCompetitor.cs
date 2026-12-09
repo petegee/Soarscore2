@@ -12,7 +12,7 @@ namespace Soarscore.Application.Commands.Competitions;
 
 public sealed record WithdrawCompetitor(CompetitionId CompetitionId, CompetitorId CompetitorId) : ICommand<CompetitorId>;
 
-public sealed class WithdrawCompetitorHandler(IEventStore eventStore, IClock clock, ICurrentUser currentUser) : ICommandHandler<WithdrawCompetitor, CompetitorId>
+public sealed class WithdrawCompetitorHandler(IEventStore eventStore, TimeProvider clock, ICurrentUser currentUser) : ICommandHandler<WithdrawCompetitor, CompetitorId>
 {
     public async Task<Result<CompetitorId>> HandleAsync(WithdrawCompetitor command, CancellationToken cancellationToken)
     {
@@ -24,7 +24,7 @@ public sealed class WithdrawCompetitorHandler(IEventStore eventStore, IClock clo
         }
 
         var (competition, version) = loaded.Value;
-        var decision = competition.WithdrawCompetitor(command.CompetitorId, clock.UtcNow);
+        var decision = competition.WithdrawCompetitor(command.CompetitorId, clock.GetUtcNow());
         if (decision.IsFailure)
         {
             return Result<CompetitorId>.Failure(decision.Code!, decision.Message!, decision.Defects);

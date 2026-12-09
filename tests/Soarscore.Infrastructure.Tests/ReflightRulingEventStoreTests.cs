@@ -48,11 +48,11 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, string name)
     {
-        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var publishHandler = new PublishClassDefinitionHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var published = await publishHandler.HandleAsync(new PublishClassDefinition(NzMAles200Definition), Ct);
         published.IsSuccess.Should().BeTrue();
 
-        var createHandler = new CreateCompetitionHandler(fixture.EventStore, new SystemClock(), new SystemCurrentUser());
+        var createHandler = new CreateCompetitionHandler(fixture.EventStore, TimeProvider.System, new SystemCurrentUser());
         var created = await createHandler.HandleAsync(
             new CreateCompetition(name, "Taupo", new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12), published.Value),
             Ct);
@@ -63,12 +63,12 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
 
     private static async Task<CompetitorId> RegisterCompetitorAsync(IStoreFixture fixture, CompetitionId competitionId, string email)
     {
-        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerPersonHandler = new RegisterPersonHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var person = await registerPersonHandler.HandleAsync(
             new RegisterPerson("Test Pilot", new ContactDetails { Email = email }, Club: null), Ct);
         person.IsSuccess.Should().BeTrue();
 
-        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var registerCompetitorHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var competitor = await registerCompetitorHandler.HandleAsync(
             new RegisterCompetitor(competitionId, person.Value), Ct);
         competitor.IsSuccess.Should().BeTrue();
@@ -98,13 +98,13 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
 
         // NZ Class M ALES 200's MinPerGroup is the parameter "groupSize" with
         // no default — unbound, DrawPhase fails drawPhase.parameterUnbound.
-        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, new SystemClock(), TestActor.CurrentUser);
+        var bindHandler = new BindParameterHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser);
         var bound = await bindHandler.HandleAsync(
             new BindParameter(competitionId, "groupSize", MeasuredValue.Of(2m), "CD"),
             Ct);
         bound.IsSuccess.Should().BeTrue($"{bound.Code}: {bound.Message}");
 
-        var drawHandler = new DrawPhaseHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var drawHandler = new DrawPhaseHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
@@ -118,9 +118,9 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Ruling Round Trip", "ruling");
 
-        var instantBefore = new SystemClock().UtcNow;
+        var instantBefore = TimeProvider.System.GetUtcNow();
 
-        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var appended = await recordHandler.HandleAsync(
             new RecordReflightRuling(
                 competitionId, 0, 1, 1, competitors[0],
@@ -152,7 +152,7 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Ruling Superseded", "supersede");
 
-        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var first = await recordHandler.HandleAsync(
             new RecordReflightRuling(
                 competitionId, 0, 1, 1, competitors[0],
@@ -185,7 +185,7 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Reason Required", "reason");
 
-        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var appended = await recordHandler.HandleAsync(
             new RecordReflightRuling(
                 competitionId, 0, 1, 1, competitors[0],
@@ -200,7 +200,7 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
     {
         var (competitionId, competitors) = await DrawnCompetitionAsync(fixture, "Coordinate Not Found", "coord");
 
-        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, new SystemClock(), TestActor.CurrentUser);
+        var recordHandler = new RecordReflightRulingHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var appended = await recordHandler.HandleAsync(
             new RecordReflightRuling(
                 competitionId, 99, 1, 1, competitors[0],
