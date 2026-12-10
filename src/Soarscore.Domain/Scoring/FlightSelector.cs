@@ -1,10 +1,6 @@
-// FlightSelector — kanban/completed/scoring-service-plan.md WI-4.
-//
-// Applies flight selection to an Entry, checks validWhen, assembles the raw
-// score, applies CapScope.PerTask caps, and rounds. Issues #1, #2, #3, #6 are
-// resolved — validWhen is checked AFTER selection (Issue #6), PerTask caps are
-// corrected post-selection (Issue #1), and BestNFlights AnyOrder pairs with
-// TargetValues[n-1-i] (Issue #3).
+// FlightSelector — selects flights, applies target clamping, checks
+// validWhen, assembles the raw score, applies PerTask caps, and rounds.
+// AnyOrder: the largest target goes to the highest-ranked flight that scores.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.Competitions;
@@ -266,15 +262,11 @@ public static class FlightSelector
 
             return
             [
-                .. selected.Take(bn.TargetValues.Length).Select((flight, i) =>
-                {
-                    // AnyOrder: best flight (i=0) → largest target (Issue #3).
-                    var target = bn.Targets == TargetAssignment.AnyOrder
-                        ? bn.TargetValues[bn.TargetValues.Length - 1 - i]
-                        : bn.TargetValues[i];
-
-                    return ClampAndRecompute(flight, targetMetric, target, scoreTerms, flightValidWhen, declaredInstruments, metricUnits);
-                }),
+                .. selected.Zip(
+                    bn.Targets == TargetAssignment.AnyOrder ? AnyOrderTargets(selected, bn) : bn.TargetValues.Select(t => (decimal?)t),
+                    (flight, target) => target is { } value
+                        ? ClampAndRecompute(flight, targetMetric, value, scoreTerms, flightValidWhen, declaredInstruments, metricUnits)
+                        : flight),
             ];
         }
 
@@ -306,6 +298,13 @@ public static class FlightSelector
 
         return selected;
     }
+
+    // A flight whose interpreted score is exactly 0 takes no target (null): the
+    // k-th flight that scores takes the k-th target from the top.
+    private static IEnumerable<decimal?> AnyOrderTargets(ImmutableArray<InterpretedFlight> selected, BestNFlights bn) =>
+        selected.Take(bn.TargetValues.Length).Select((flight, rank) => flight.Score == 0m
+            ? null
+            : (decimal?)bn.TargetValues[bn.TargetValues.Length - 1 - selected.Take(rank).Count(f => f.Score != 0m)]);
 
     /// <summary>
     /// Find the primary metric for target clamping — the first metric-based term
