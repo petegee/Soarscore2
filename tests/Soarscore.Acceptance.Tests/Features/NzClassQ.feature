@@ -70,6 +70,33 @@ Feature: NZ Class Q standard-format contests
     Then Sam's Class Q round 1 task result is 499 and score is 852.9
     And Aroha's Class Q round 1 task result is 585 and score is 1000.0
 
+  Scenario: A flight landed outside takes no target, so the other flights move up
+    Sam's 200 s flight lands outside the Launch and Landing Area and takes no
+    target: his 250, 170 and 110 s flights take the 240, 180 and 120 s
+    targets and the 60 s target goes unfilled. Aroha's four clean flights
+    fill their targets to the 585 second cap.
+    Given a Class Q competition with pilots Sam and Aroha
+    And the Class Q rounds are drawn as tasks A, B and C
+    When Class Q round 1 is flown:
+      | pilot | flights                                                            |
+      | Sam   | 250 s at 60 m, 200 s at 60 m outside, 170 s at 60 m, 110 s at 60 m |
+      | Aroha | 240 s at 60 m, 240 s at 60 m, 240 s at 60 m, 240 s at 60 m         |
+    Then Sam's Class Q round 1 task result is 520 and score is 888.8
+    And Aroha's Class Q round 1 task result is 585 and score is 1000.0
+
+  Scenario: Task D's longest flight landing outside moves the other two up
+    Sam's 250 s flight lands outside the Launch and Landing Area: it takes no
+    target, so his 230 and 200 s flights take the 4 and 3 minute targets —
+    230 + 180 = 410, one 3 minute target unfilled — not 360.
+    Given a Class Q competition with pilots Sam and Aroha
+    And the Class Q rounds are drawn as tasks D, A and B
+    When Class Q round 1 is flown:
+      | pilot | flights                                              |
+      | Sam   | 250 s at 60 m outside, 230 s at 60 m, 200 s at 60 m  |
+      | Aroha | 200 s at 60 m, 250 s at 60 m, 230 s at 60 m          |
+    Then Sam's Class Q round 1 task result is 410 and score is 700.8
+    And Aroha's Class Q round 1 task result is 585 and score is 1000.0
+
   Scenario: Pilots level on total are split by their dropped score
     Sam and Aroha both keep 4100. Sam dropped a 500, Aroha a 250.
     Given a Class Q competition with pilots Aroha, Sam and Kiri

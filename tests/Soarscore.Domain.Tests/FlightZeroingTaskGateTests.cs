@@ -185,19 +185,20 @@ public class FlightZeroingTaskGateTests
     [Fact]
     public void Clamp_recompute_does_not_un_zero_a_flight_zeroed_by_flight_gate()
     {
-        // F5K Task A: the off-field 300 s flight ranks longest, takes the 240 s
-        // target, and ClampAndRecompute re-scores every term on the clamped
-        // metrics WITHOUT re-checking flightValidWhen — silently un-zeroing it
-        // (240 instead of 0). The zero must survive the clamp: the zeroed
-        // flight contributes exactly 0 and the raw score is the other three.
+        // F5K Task A: the off-field 300 s flight ranks longest but, zeroed,
+        // takes NO target — so the 200 s flight moves up to the 240 s target
+        // and ClampAndRecompute re-scores every term on the clamped metrics
+        // WITHOUT re-checking flightValidWhen. The zero must survive the
+        // clamp: the zeroed flight contributes exactly 0 and the raw score is
+        // the other three at their moved-up targets (60 s left unfilled).
         var task = ResolveF5KTaskA();
 
         var flights = new List<InterpretedFlight>
         {
-            InterpretF5K(task, 1, flightTime: 300m, landedOnField: false), // clamped to 240
-            InterpretF5K(task, 2, flightTime: 200m),                       // clamped to 180
-            InterpretF5K(task, 3, flightTime: 110m),                       // under 120 target
-            InterpretF5K(task, 4, flightTime: 50m),                        // under 60 target
+            InterpretF5K(task, 1, flightTime: 300m, landedOnField: false), // zeroed: takes no target
+            InterpretF5K(task, 2, flightTime: 200m),                       // takes the 240 s target
+            InterpretF5K(task, 3, flightTime: 110m),                       // takes the 180 s target
+            InterpretF5K(task, 4, flightTime: 50m),                        // takes the 120 s target
         };
 
         var result = FlightSelector.SelectAndScore(
@@ -206,10 +207,10 @@ public class FlightZeroingTaskGateTests
         result.State.Should().Be(TaskResultState.Valid);
         result.Selection!.Flights.Should().HaveCount(4);
         ScoreOf(result, 1).Should().Be(0m);
-        ScoreOf(result, 2).Should().Be(180m); // clamping still applies to countable flights
+        ScoreOf(result, 2).Should().Be(200m); // clamping still applies to countable flights
         ScoreOf(result, 3).Should().Be(110m);
         ScoreOf(result, 4).Should().Be(50m);
-        result.RawScore.Should().Be(340m); // 180 + 110 + 50
+        result.RawScore.Should().Be(360m); // 200 + 110 + 50
     }
 
     // ------------------------------------------------------ the invariant as a property
@@ -302,13 +303,13 @@ public class FlightZeroingTaskGateTests
     }
 
     /// <summary>
-    /// ... and the clamp cannot un-zero it: ranked by flightTime the
-    /// height-less 300 s flight ranks longest, takes the 240 s target, and
-    /// ClampAndRecompute's guard re-evaluates the gate on the flight's
-    /// post-insertion metrics — where the assumption loop can never have
-    /// inserted a start height (check 24), so the recordedness arm is still
-    /// false and the zero stands whatever the clamped flight time would have
-    /// scored.
+    /// ... and the recordedness zero takes no target: ranked by flightTime
+    /// the height-less 300 s flight ranks longest and, zeroed, consumes no
+    /// target — the 200 s flight moves up to the freed 240 s target, where
+    /// the clamp never fires (200 &lt; 240). The zero stands: the gate
+    /// re-evaluates on the flight's post-insertion metrics, where the
+    /// assumption loop can never have inserted a start height (check 24), so
+    /// the zeroed flight still scores exactly 0 and stays selected.
     /// </summary>
     [Fact]
     public void Recordedness_gate_zeroed_flight_survives_the_target_clamp()
@@ -326,9 +327,9 @@ public class FlightZeroingTaskGateTests
         };
         var classDef = RecordednessFixtures.Class(task);
 
-        // Three flights, ranked by flightTime: the height-less 300 s flight
-        // ranks longest and is selected BestN-2 beside the 200 s flight —
-        // whose 200 s clamps to its 120 s target.
+        // Three flights, ranked by flightTime: the zeroed height-less 300 s
+        // flight takes no target, so the 200 s flight takes the freed 240 s
+        // target and the 100 s flight goes unselected.
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: 3);
         entry = CaptureRecordednessRound(entry, 1, flightTime: 200m, startHeight: 0m, landing: 1m);
         entry = CaptureRecordednessRound(entry, 2, flightTime: 100m, startHeight: 0m, landing: 1m);
@@ -338,9 +339,9 @@ public class FlightZeroingTaskGateTests
 
         row.State.Should().Be(TaskResultState.Valid);
         row.Selection!.Flights.Should().HaveCount(2, "the zeroed flight is FLOWN and consumes a BestN slot");
-        ScoreOf(row, 3).Should().Be(0m, "the clamp re-evaluates the gate on the post-insertion metrics — no height was inserted, so the zero stands");
-        ScoreOf(row, 1).Should().Be(170m, "the countable flight clamps 200→120: 120 flight + 0 height + 50 landing");
-        row.RawScore.Should().Be(170m);
+        ScoreOf(row, 3).Should().Be(0m, "the gate re-evaluates on the post-insertion metrics — no height was inserted, so the zero stands");
+        ScoreOf(row, 1).Should().Be(250m, "the 200 s flight takes the freed 240 s target: 200 flight + 0 height + 50 landing");
+        row.RawScore.Should().Be(250m);
         row.AwaitingCapture.Should().BeEmpty();
     }
 
