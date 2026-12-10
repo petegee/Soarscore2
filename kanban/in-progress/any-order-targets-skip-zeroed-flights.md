@@ -1,5 +1,6 @@
 # Story — A zeroed flight takes no target in any-order tasks
 
+**Started:** 2026-12-10
 **Raised:** 2026-12-05 (owner, from the plan audit of the NZ Class Q seed story)
 
 ## What

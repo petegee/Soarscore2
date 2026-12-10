@@ -63,7 +63,7 @@ no Class Q tie-break to resolve.
    targets**, so a zeroed flight takes no target. In tasks that require a time
    to be achieved before the next target (Poker, ladders) a zero counts. Today's
    scoring lets a zeroed flight take a target; the change is core scoring and is
-   `kanban/backlog/any-order-targets-skip-zeroed-flights.md`. No score in either
+   `kanban/in-progress/any-order-targets-skip-zeroed-flights.md`. No score in either
    fixture depends on it, and this story tests neither behaviour.
 
 *Note 2026-12-06: the owner approved unlocking two red tests so their
