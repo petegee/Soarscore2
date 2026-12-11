@@ -15,8 +15,6 @@ document's list of adoption checks says it is complete and lacks six.
 ## Before starting
 - Re-count every figure below; they were measured on `origin/master` at
   `b3291070` or on a working tree of the same day (kanban rule 8).
-- **Owner:** OK the `docs/high-level-architecture.md` edit in WI-1.
-- **Owner:** confirm the default marked *proposed* under Decisions.
 - The comment rewrite touches about 600 files. Start it only when no other story
   branch is open, or expect merge conflicts.
 - **Owner:** should LADR-0003 say that Swagger UI is not an application UI? It
@@ -36,11 +34,13 @@ result. No domain behaviour changes. Not corpus-affecting.
   baseline: 1866 lines in 501 files, many of them inside the long blocks above.
 - **No `double` or `float`, anywhere.** The draw matrix statistics become
   `decimal`.
-  - *Proposed:* one named exception,
+  - One named exception,
     `tests/Soarscore.Acceptance.Tests/GliderscoreReplayTests.cs`, which rounds
     through `float` on purpose to reproduce GliderScore's 32-bit values.
 - **Swagger UI is not a UI of the application** (NFR-3 is not breached by it).
 - **Claude and opencode agent files share one body.**
+- **The `docs/high-level-architecture.md` edit in WI-1 is approved**: one line
+  each for checks 23, 24, 26, 28, 29 and 30.
 
 ## Test plan
 Not corpus-affecting. Every test also: has self-tests that plant violations and
