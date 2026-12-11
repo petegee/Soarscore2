@@ -382,6 +382,11 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
   as `NZ.5.3(e)(i)` words it. This is how the timekeeper reads the watch, so no
   seed datum carries it. `docs/rules/nz/source-docs/` is untouched
   (house-keeping rule 1). Reopen if NZMAA revises `NZ.5.3` or rules otherwise.
+- **NZ class P, airborne at round end, follows `NZ.7.5(k)`.** **Decided 2026-12-11:**
+  the wording of `NZ.7.7(e)(x)` cannot be meant, so the class P seed treats a model
+  still airborne when the round ends as `NZ.7.5(k)` does. Example: Sam is still flying
+  as the round ends, and that reading decides whether Sam keeps the landing points.
+  Reopen when NZMAA confirms what `NZ.7.7(e)(x)` means.
 
 ## GliderScore replay harness
 
