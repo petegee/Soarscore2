@@ -1,4 +1,4 @@
-// The any-order target pairing rule as property tests (failing first): in a
+// The any-order target pairing rule as property tests: in a
 // BestNFlights task with TargetAssignment.AnyOrder and Count equal to
 // TargetValues.Length — the shape every class uses — a selected flight whose
 // interpreted score is exactly 0 takes no target, the remaining selected

@@ -58,7 +58,16 @@ comments and the 60 m launch anchor on both worked criteria.
   recordedness absence), or one whose terms net to exactly 0 (a 0 s flight with
   no bonus or penalty). A flight that scores other than 0 keeps its target: a
   negative pre-target score is not zeroed, and neither is a 0 s flight whose
-  height bonus outweighs its penalty (Nats 2025's 0 s flight scores +0.5).
+  height bonus outweighs its penalty. Corrected at close (2026-12-11, owner
+  approved): the witness for that last arm is synthetic, not corpus — a
+  compliant 0 s flight 21 m below the 60 m reference on a task with a 0.5/m
+  launch bonus and a −10 pilot-area penalty nets +0.5 and keeps its target
+  (the shape `P_a_zero_second_flight_whose_bonus_outweighs_its_penalty_is_not_zero_scored`
+  and the BDD scenario use). The plan audit's second premise finding — the
+  inline `FlightSelector.cs` pairing comment and the two re-baselined tests'
+  scenario comments — was fixed in the work (red commit rewrote the test
+  comments; green removed the inline comment with its line) even though the
+  work items did not list them.
 - **Scope is `BestNFlights` with `TargetAssignment.AnyOrder` only.**
   `ExactlyNInOrder` keeps position pairing; `LadderFlights` still moves a target
   only when one is reached; Poker is untouched (owner, 2026-12-05).
@@ -100,16 +109,18 @@ rule 8):
   outside the Launch and Landing Area zero. F3K.11.8 assigns targets to the four
   longest flights and F3K.9.3 scores a late-landing flight zero — the one place
   the letter cuts against the rule, resolved by the owner's decision above.
-- The corpus witnesses no cell that moves, for a different reason than "no
-  zeroed flight". Nats 2025 round 1 (task A) has several 0 s flights: pilots
-  105 (flights 3 and 4) and 104 (flight 4) score 0, pilot 95's four flights all
-  score 0, and pilot 102's 0 s flight 4 scores 0.5 (39 m launch bonus +10.5,
-  pilot-area penalty −10), so it is not zeroed and keeps its target. Every 0 s
-  flight is a shortest flight — it already takes a smallest target — or sits in
-  an all-zero cell, so skipping its target cannot move the total. No any-order
-  round has a flight-gate-zeroed flight: the replay's out-of-field rows are all
-  in rounds 2 and 3 (tasks B and C), and the F3K task H capture drops zero slots
-  before the engine. The full corpus still runs (corpus-affecting).
+- **The corpus witnesses no cell that moves, for a different reason than "no
+  zeroed flight".** Corrected at close (2026-12-11, owner approved): the
+  corpus's one flight-gate-zeroed any-order flight is Nats 2025 round 1 (task
+  A) pilot 102 flight 4 — its LOT tick maps to `landedInLandingArea` false
+  under Class Q (NZ.7.8(l)(iv)), so our engine zeroes it at 0; the +0.5
+  GliderScore shows is that tool's own cell arithmetic (a triaged permanent
+  difference), not ours. It is the shortest flight, so the cell is 277 under
+  both pairings; the other 0 s rows (pilots 105, 104, 95) are unflown
+  placeholders that never reach the engine. Every other 0 s flight is a
+  shortest flight or sits in an all-zero cell, so skipping its target cannot
+  move the total, and the F3K task H capture drops zero slots before the
+  engine. The full corpus ran green — no cell moved.
 - Two existing tests pin the old pairing and must be re-baselined in the red
   phase, both in `FlightZeroingTaskGateTests`; their point — the clamp cannot
   un-zero the flight — stands, and the zeroed flight now takes no target:
@@ -211,22 +222,40 @@ rule 8):
 
 ## Acceptance criteria
 
-- [ ] Through the scorer's pipeline, F5K Task A with flights 250, 200 (landed
+- [x] Through the scorer's pipeline, F5K Task A with flights 250, 200 (landed
       outside the field), 170 and 110 s, each launched at the 60 m reference
       height, has a raw task result of 520: the zeroed flight is still present
       at 0 and the other three score 240, 170 and 110.
-- [ ] Through the scorer's pipeline, NZ Class Q Task D with flights 250 (landed
+- [x] Through the scorer's pipeline, NZ Class Q Task D with flights 250 (landed
       outside the Launch and Landing Area), 230 and 200 s, each launched at the
       60 m reference height, has a raw task result of 410, not 360.
-- [ ] F3K Task H with flights 240, 200 (late landing), 180 and 120 s has a raw
+- [x] F3K Task H with flights 240, 200 (late landing), 180 and 120 s has a raw
       task result of 540, and the rule book's zero-free worked example still
       scores 569.
-- [ ] An any-order task with no zeroed flight scores exactly as before, in both
+- [x] An any-order task with no zeroed flight scores exactly as before, in both
       the domain tests and the full GliderScore corpus.
-- [ ] An exactly-in-order (positional-target) task, a ladder task and a Poker
+- [x] An exactly-in-order (positional-target) task, a ladder task and a Poker
       task score exactly as before.
-- [ ] An any-order cell whose every selected flight is zeroed by the flight gate
+- [x] An any-order cell whose every selected flight is zeroed by the flight gate
       is `Valid` with raw 0.
-- [ ] The class diagram carries the one-sentence note; no glossary entry or
+- [x] The class diagram carries the one-sentence note; no glossary entry or
       other `docs/` file changes.
-- [ ] The full gate and both stores pass.
+- [ ] The full gate and both stores pass. (PostgreSQL leg pending — this
+      machine has no Docker; run `SOARSCORE_TEST_STORE=postgres` over the
+      solution and acceptance suites on the owner's machine or CI before
+      merging. Owner approved closing with it outstanding, 2026-12-11.)
+
+## Full gate
+
+Run 2026-12-11 at `1ea504c4` (green) on `story/any-order-targets-skip-zeroed-flights-qa`,
+plus the comment fix above: build 0 warnings/0 errors (NuGetAudit suppressed for
+the pre-existing NU1903 advisory — being fixed separately on
+`fix/bcl-cryptography-advisory`); Domain, Application, Architecture and
+Infrastructure suites green; full BDD on SQLite green (600 tests) including the
+full GliderScore corpus — no cell moved; `dotnet format --verify-no-changes`
+clean; inspection gate 0 findings; complexity and duplication ratchets pass
+(FlightSelector.cs at 14 cyclomatic / 408 non-blank lines, baseline lowered
+409 → 408); test lock held until close. The PostgreSQL leg is the pending item
+above. Gates: code-reviewer REVIEW: FINDINGS (2) — both fixed at close (the
+baseline committed; the "(failing first)" header phrase deleted with the
+owner's unlock) — ACCEPT: YES; QA verify QA: GAPS (1) — the PostgreSQL leg.

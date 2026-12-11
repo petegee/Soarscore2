@@ -734,7 +734,7 @@
     },
     "src/Soarscore.Domain/Scoring/FlightSelector.cs": {
       "cyclomatic": 14,
-      "lines": 409
+      "lines": 408
     },
     "src/Soarscore.Domain/Scoring/MeasurementDigest.cs": {
       "cyclomatic": 4,
