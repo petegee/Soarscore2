@@ -1,6 +1,7 @@
 # Story — Enforce written code rules as architecture tests
 
 **Raised:** 2026-12-11 (a `prose-to-test` sweep of the prose agents are fed)
+**Started:** 2026-12-11
 
 ## What
 Turn rules that agents are asked to remember into unit tests in
@@ -15,8 +16,9 @@ document's list of adoption checks says it is complete and lacks six.
 ## Before starting
 - Re-count every figure below; they were measured on `origin/master` at
   `b3291070` or on a working tree of the same day (kanban rule 8).
-- The comment rewrite touches about 600 files. Start it only when no other story
-  branch is open, or expect merge conflicts.
+- The comment rewrite (WI-2) touches about 600 files. Owner, 2026-12-11: start
+  the story now and **do WI-2 and WI-3 last**, after the other open story
+  branches have merged into `master` and this branch has taken them in.
 - **Owner:** should LADR-0003 say that Swagger UI is not an application UI? It
   currently lists "any hosted UI" as rejected. No `docs/` edit is planned until
   you say so.
