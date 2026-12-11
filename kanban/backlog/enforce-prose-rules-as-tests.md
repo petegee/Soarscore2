@@ -16,7 +16,9 @@ document's list of adoption checks says it is complete and lacks six.
 - Re-count every figure below; they were measured on `origin/master` at
   `b3291070` or on a working tree of the same day (kanban rule 8).
 - **Owner:** OK the `docs/high-level-architecture.md` edit in WI-1.
-- **Owner:** confirm the two defaults marked *proposed* under Decisions.
+- **Owner:** confirm the default marked *proposed* under Decisions.
+- The comment rewrite touches about 600 files. Start it only when no other story
+  branch is open, or expect merge conflicts.
 - **Owner:** should LADR-0003 say that Swagger UI is not an application UI? It
   currently lists "any hosted UI" as rejected. No `docs/` edit is planned until
   you say so.
@@ -27,11 +29,9 @@ document's list of adoption checks says it is complete and lacks six.
 **Track:** standard — tests, plus one behaviour-preserving type change in a query
 result. No domain behaviour changes. Not corpus-affecting.
 
-- **Comments are two lines at most.** Lines with no words (a bare `//`, a lone
-  XML tag) don't count.
-  - *Proposed:* existing long blocks go in a per-file baseline that may only
-    shrink (3003 blocks in 604 files, 974 of them in `src/`). Rewriting them all
-    here would break "don't sweep untouched files".
+- **Comments are two lines at most, and every long comment is rewritten.** No
+  baseline: 2999 blocks in 604 files, 974 of them in `src/`. Lines with no words
+  (a bare `//`, a lone XML tag) don't count.
 - **No `double` or `float`, anywhere.** The draw matrix statistics become
   `decimal`.
   - *Proposed:* one named exception,
@@ -48,9 +48,10 @@ look-alikes; asserts it saw files, types or routes; reports sorted output.
   1. **Adoption inventory** — every `class-definition.check-N` string literal in
      `src/` has an item `N.` in the "Validated at adoption" section of
      `high-level-architecture.md`.
-  2. **Comment length** — no file gains a block of more than two worded comment
-     lines. A block is comments on adjacent lines; a trailing comment starts a
-     new block. Covers `src/`, `tools/`, `tests/`.
+  2. **Comment length** — no comment block has more than two worded lines. A
+     block is comments separated by nothing or only blank lines, so a blank line
+     does not split one; a trailing comment starts a new block. Covers `src/`,
+     `tools/`, `tests/`, except generated `*.feature.cs`. No baseline.
   3. **Comment pointers** — no file gains a comment line naming `WI-n`, `TODO`,
      `docs/`, `kanban/`, `AGENTS.md`, `File.cs:12` or a hyphenated or
      underscored `.md` name (so the generated `index.md` is not flagged).
@@ -86,19 +87,28 @@ look-alikes; asserts it saw files, types or routes; reports sorted output.
 ## Work items
 - **WI-1** Invariant 1, and add checks 23, 24, 26, 28, 29 and 30 to the
   inventory, one line each in the file's form.
-- **WI-2** Invariants 2 and 3 with their baselines. A comment's rule citation
-  stays (LADR-0002 §6); it has to fit in two lines.
-- **WI-3** Invariants 4 and 5.
-- **WI-4** Invariants 6, 7, 8 and 12.
-- **WI-5** Invariant 11: `GetDrawMatrix` statistics to `decimal`, and the tests
+- **WI-2** Rewrite every long comment, then add invariant 2. Keep the *why*, a
+  constraint or an invariant, and drop history and restatement; what will not fit
+  is left to git history, not moved to `docs/`. A rewritten comment carries no
+  pointer (`AGENTS.md` "Code comments"). Every rule citation stays (LADR-0002
+  §6). Commit the rewrite on its own, apart from any code change.
+- **WI-3** Invariant 3, with a baseline of the pointer lines left after WI-2.
+- **WI-4** Invariants 4 and 5.
+- **WI-5** Invariants 6, 7, 8 and 12.
+- **WI-6** Invariant 11: `GetDrawMatrix` statistics to `decimal`, and the tests
   that use `double` or `float`. Attributes cannot take `decimal`, so theory data
   moves to strings, integers or member data.
-- **WI-6** Invariants 9, 10, 13 and 14.
+- **WI-7** Invariants 9, 10, 13 and 14.
 
 ## Acceptance criteria
 - Each of the 14 invariants has a test that fails when its violation is planted
   and passes on the finished tree.
-- Raising a comment-baseline count fails; so does leaving a count higher than
+- No comment block over two lines remains, and there is no length baseline.
+- The rewrite commit changes comments only: every `.cs` file has the same token
+  sequence before and after (a one-off check, not a committed test).
+- Every rule reference (such as `F5J 5.5.11.12 b`) found in a file's comments
+  before the rewrite is still in that file after it (same one-off check).
+- Raising a pointer-baseline count fails; so does leaving a count higher than
   the file now has.
 - The draw matrix query returns the same mean and mean absolute deviation, to
   within 1e-9, as numbers.
