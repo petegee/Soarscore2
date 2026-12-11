@@ -1,12 +1,5 @@
-// ScoreTaskRound — kanban/completed/scoring-steel-thread-plan.md WI-7, slice 1.
-//
-// Scores one task-round's groups: what gets read out at the field when a
-// group lands. GroupRef optional — unset scores every group in the task-round.
-//
-// CompetitionLoader.LoadAsync -> EntryCollector.CollectAsync ->
-// ScoringService.ScoreGroup per group -> map the engine's string refs
-// (finding 3) back to typed ids for the view, so no bare string crosses the
-// Api boundary where the rest of the API uses ids.
+// Scores one task-round's groups (every group when GroupRef is unset), mapping the engine's
+// string refs back to typed ids so no bare string crosses the Api boundary.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -20,23 +13,8 @@ using Soarscore.Domain.Scoring;
 
 namespace Soarscore.Application.Queries.Scoring;
 
-/// <summary>One competitor's result within a scored group. A competitor with two
-/// live entries in one group (the reflight shape) appears twice — once per
-/// Entry — distinguished by <see cref="Role"/>. Collapse to one score per
-/// task-round is the aggregate's job (ScoreCompetition), not this per-group
-/// view's (reflight-groups.md WI-7).</summary>
-/// <param name="RawScore">The post-normalisation score — unchanged semantics
-/// (pre-normalisation-score-view-field.md trap 5).</param>
-/// <param name="PreNormalisationScore">The engine's unnormalised (pre-normalisation)
-/// score for this row — the value <see cref="RawScore"/> held entering
-/// Normalise, preserved through the overwrite
-/// (kanban/completed/pre-normalisation-score-view-field.md#WI-2).</param>
-/// <param name="AwaitingCapture">The row's pending flights' awaited-metric
-/// diagnostics, carried on the engine's TaskResult and surfaced here rather
-/// than re-derived (kanban/completed/metric-absence-semantics.md#WI-3) — so
-/// the field readout distinguishes "awaiting capture" from a genuine
-/// no-result. Diagnostics are per TaskResult and rows are per Entry, so a
-/// competitor with two live entries sees each entry's on its own row.</param>
+/// <summary>One result per Entry, so after a reflight a competitor may appear twice, told apart by
+/// <see cref="Role"/>. RawScore is post-normalisation; PreNormalisationScore is its value before.</summary>
 public sealed record CompetitorTaskResultView(
     CompetitorId CompetitorRef,
     ReflightRole Role,
@@ -44,74 +22,33 @@ public sealed record CompetitorTaskResultView(
     decimal RawScore,
     decimal PreNormalisationScore,
     ImmutableArray<PendingFlightDiagnostic> AwaitingCapture,
-    // The selected flights' term breakdowns, verbatim from
-    // <c>TaskResult.Selection</c>: each flight carries its pre-normalisation
-    // terms and its post-normalisation terms. Empty (never null) for
-    // <c>NoResult</c> rows — absence, never zero.
+    /// <summary>Selected flights' term breakdowns. Empty (never null) for <c>NoResult</c> rows:
+    /// absence, never zero.</summary>
     ImmutableArray<FlightScoreView> Flights,
-    // The row's plausibility warnings, verbatim from the engine's
-    // per-entry warnings (kanban/completed/turn-around-window-score-validation.md#WI-2).
-    // Empty (never null) for clean rows; NoResult rows carry empty. Scores are
-    // never altered by warnings — warn-through only.
+    // Plausibility warnings from the engine; they never alter a score. Empty (never null) when clean.
     ImmutableArray<ScoreWarningView> Warnings,
     string? Label = null,
     bool ReferenceOnly = false);
 
-/// <summary>One score term's awarded contribution on one flight, projected
-/// verbatim from the engine's own <see cref="TermContribution"/>. Serves
-/// either term list: a <see cref="FlightScoreView.Terms"/> entry awards a raw
-/// <c>Score</c> term, a <see cref="FlightScoreView.NormalisedTerms"/> entry a
-/// post-normalisation <c>ScoreNormalised</c> term. Key by
-/// <see cref="MetricRef"/>, not position: term order is an engine detail
-/// (NdcScore law 3).</summary>
-/// <param name="TermIndex">Position in the term list this entry belongs to —
-/// <c>Score</c> or <c>ScoreNormalised</c> — the same index the engine keys
-/// contributions by.</param>
-/// <param name="MetricRef">The metric the term consumes, unwrapped through
-/// conditionals per <see cref="ScoreTermRefs.GetTermMetricRef"/> — null for
-/// <c>ConstantTerm</c>, which consumes none.</param>
-/// <param name="MetricConsumed">Verbatim contribution input (always the
-/// uncapped raw value).</param>
-/// <param name="Points">Verbatim contribution award — no rounding, no
-/// formatting, no normalisation math.</param>
+/// <summary>One term's contribution on one flight, verbatim from <see cref="TermContribution"/>.
+/// Key by <see cref="MetricRef"/> (null for a constant term), not position.</summary>
 public sealed record ScoreTermView(
     int TermIndex,
     string? MetricRef,
     decimal MetricConsumed,
     decimal Points);
 
-/// <summary>One selected flight's term breakdowns, in that entry's selection.
-/// <see cref="Terms"/> carries the pre-normalisation <c>Score</c> terms;
-/// <see cref="NormalisedTerms"/> carries the post-normalisation
-/// <c>ScoreNormalised</c> terms. Per-flight <see cref="ScoreTermView.Points"/>
-/// sum to the flight's score <b>before</b> PerTask-cap correction and
-/// <c>RawScore</c> rounding — the deltas stay server-side, so the column never
-/// re-derives <c>RawScore</c> by addition. The normalised points are added
-/// after normalising, then the total is re-rounded and floored at zero, so
-/// they need not sum to the delta in <c>RawScore</c>. Flight-gate-zeroed
-/// flights carry the interpreter's own zeroing (empty pre-normalisation
-/// terms); pending flights are omitted (their signal stays on
-/// <c>AwaitingCapture</c>).</summary>
-/// <param name="Sequence">The flight's 1-based sequence number (the
-/// <c>flight.sequence</c> intrinsic), not the selection rank.</param>
+/// <summary>One selected flight's terms; <see cref="Sequence"/> is 1-based flight order, not selection rank.
+/// Points need not sum to <c>RawScore</c>, which is capped, rounded and floored afterwards.</summary>
 public sealed record FlightScoreView(
     int Sequence,
     ImmutableArray<ScoreTermView> Terms,
-    // The flight's post-normalisation contributions, positionally aligned with
-    // the resolved task's <see cref="ResolvedTask.ScoreNormalised"/> list and
-    // surfaced beside the pre-normalisation terms. Empty when the engine
-    // evaluated none (never null). Not a sum: the row's RawScore is re-rounded
-    // and floored at zero after these are added.
+    // Aligned by position with ResolvedTask.ScoreNormalised; empty, never null, when none.
+    // Not a sum: RawScore is re-rounded and floored at zero after these are added.
     ImmutableArray<ScoreTermView> NormalisedTerms);
 
-/// <summary>One engine score warning, projected verbatim for the field readout
-/// (kanban/completed/turn-around-window-score-validation.md WI-2): NdcScore
-/// renders code + message as-is — no arithmetic, no thresholds client-side.
-/// </summary>
-/// <param name="Code">Stable warning code (<c>score.windowSumExceeded</c>,
-/// <c>score.turnaroundCapExceeded</c>).</param>
-/// <param name="Message">Human sentence naming group, competitor/entry, summed
-/// seconds, and thresholds at recorded precision.</param>
+/// <summary>One engine warning: a stable <see cref="Code"/> and a human sentence, rendered
+/// as-is with no client-side arithmetic or thresholds.</summary>
 public sealed record ScoreWarningView(string Code, string Message);
 
 /// <summary>One group's scored result — the GET /task-round-result response shape.</summary>
@@ -270,12 +207,8 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
         ImmutableArray<ScoreTerm> scoreTerms,
         ImmutableArray<ScoreTerm> normalisedTerms)
     {
-        // The engine's uninitialised AwaitingCapture (a default ImmutableArray —
-        // TaskResult's own doc) must cross the Api boundary as a real empty
-        // array, or response serialisation dies mid-stream on exactly those
-        // rows: on this runtime even IsEmpty throws on a default instance, so
-        // the guard is IsDefaultOrEmpty (found by the Gliderscore parity
-        // harness, metric-absence-semantics.md#WI-3).
+        // A default ImmutableArray must cross the Api boundary as a real empty one, or serialisation
+        // dies mid-stream. Test IsDefaultOrEmpty: IsEmpty throws on a default instance.
         static ImmutableArray<PendingFlightDiagnostic> BoundaryEmpty(
             ImmutableArray<PendingFlightDiagnostic> awaiting) =>
             awaiting.IsDefaultOrEmpty ? [] : awaiting;
@@ -317,15 +250,8 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
             AwaitingDummy: dummiesScored < group.Dummies.Length);
     }
 
-    /// <summary>
-    /// WI-2 (turn-around-window-score-validation.md): per-row warning projection
-    /// from the engine's <c>GroupResult.Warnings</c> (WI-1). Verbatim — no
-    /// formatting, no threshold math. A missing key yields empty (never
-    /// throws); a null map yields empty; a default array value is normalised
-    /// to a real empty so serialisation stays safe (the AwaitingCapture
-    /// precedent above). NoResult rows carry empty — the engine never warns
-    /// them, and absence here is never a warning.
-    /// </summary>
+    /// <summary>Per-row warnings, verbatim. A missing key, null map or default array yields a
+    /// real empty array so serialisation stays safe.</summary>
     internal static ImmutableArray<ScoreWarningView> ProjectWarnings(
         IReadOnlyDictionary<string, ImmutableArray<ScoreWarning>>? warningsByKey,
         string key)
@@ -335,14 +261,8 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
         return [.. warnings.Select(w => new ScoreWarningView(w.Code, w.Message))];
     }
 
-    /// <summary>
-    /// Project <c>TaskResult.Selection</c> through the resolved term lists.
-    /// Values cross verbatim (decimal as-is — no rounding, no formatting, no
-    /// normalisation math). NoResult (<c>Selection: null</c>) yields an empty
-    /// array, never null; pending flights never enter <c>Selection</c> so they
-    /// are omitted by construction. Flight-gate-zeroed flights carry the
-    /// interpreter's own zeroing (empty contributions → empty terms).
-    /// </summary>
+    /// <summary>Projects the selection through the resolved term lists, values verbatim.
+    /// A null selection (<c>NoResult</c>) yields an empty array, never null.</summary>
     private static ImmutableArray<FlightScoreView> ProjectFlights(
         SelectedFlights? selection,
         ImmutableArray<ScoreTerm> scoreTerms,
@@ -356,10 +276,8 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
         [
             .. selection.Flights.Select((flight, i) =>
             {
-                // A non-empty carrier holds exactly one entry per selected flight,
-                // so index directly and fail loudly on a divergence; only the
-                // whole-array-absent case (a task with no ScoreNormalised terms) is
-                // legitimately empty while flights exist.
+                // A non-empty carrier holds one entry per selected flight, so index directly and fail loudly;
+                // it is empty only for a task with no ScoreNormalised terms.
                 var normalised = rowNormalisedTerms.IsDefaultOrEmpty
                     ? ImmutableArray<TermContribution>.Empty
                     : rowNormalisedTerms[i];
@@ -390,14 +308,8 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
         return builder.ToImmutable();
     }
 
-    /// <summary>
-    /// Project one flight's post-normalisation contributions, positionally
-    /// aligned with the resolved <c>ScoreNormalised</c> list: index <c>i</c>
-    /// is the <c>ScoreNormalised[i]</c> term the engine evaluated, so the
-    /// surfaced <c>MetricRef</c> comes from that term and <c>TermIndex</c>
-    /// is <c>i</c>. Values cross verbatim. Empty when the engine evaluated
-    /// none.
-    /// </summary>
+    /// <summary>Post-normalisation contributions: index <c>i</c> is the <c>ScoreNormalised[i]</c>
+    /// term, which supplies <c>MetricRef</c> and <c>TermIndex</c>.</summary>
     private static ImmutableArray<ScoreTermView> ProjectNormalisedTerms(
         ImmutableArray<TermContribution> contributions,
         ImmutableArray<ScoreTerm> normalisedTerms)
@@ -417,12 +329,8 @@ public sealed partial class ScoreTaskRoundHandler(IEventStore eventStore, IEntry
         ];
     }
 
-    /// <summary>
-    /// The flight's 1-based sequence from its own <c>flight.sequence</c>
-    /// intrinsic — never the selection rank (BestNFlights re-ranks). Falls
-    /// back to position when the intrinsic is absent, which is unreachable
-    /// through the interpreter (it always injects it).
-    /// </summary>
+    /// <summary>The flight's <c>flight.sequence</c> intrinsic, never the selection rank; the
+    /// position fallback is unreachable because the interpreter always injects it.</summary>
     private static int ReadSequence(InterpretedFlight flight, int position)
     {
         if (flight.Metrics.TryGetValue("flight.sequence", out var seq)

@@ -6,14 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// WI-2 of kanban/completed/operational-tie-break-resolution.md: the ranking
-/// engine consumes recorded tie-break outcomes (D4). A halted group matching
-/// an outcome (directive kind + exact competitor set, last wins) is ordered by
-/// the recorded placing with dormant comparator rungs separating residual
-/// recorded ties, and surfaces no PendingTieBreak; non-matching outcomes are
-/// inert — today's behaviour verbatim.
-/// </summary>
+/// <summary>Recorded tie-break outcomes: a halted group matching one (kind and exact set, last wins) is
+/// ordered by it, dormant rungs splitting recorded ties; non-matching outcomes are inert.</summary>
 public class RankingEngineTieBreakOutcomeTests
 {
     private static FinalCompetitorScore Score(
@@ -54,9 +48,7 @@ public class RankingEngineTieBreakOutcomeTests
     [Fact]
     public void Recorded_ties_are_separated_by_the_dormant_comparator()
     {
-        // F3F.1.13's shape: classificationRounds first, bestDroppedScore
-        // dormant behind it. The outcome leaves A and B tied; the dormant
-        // rung orders them — A's higher dropped cell wins.
+        // F3F.1.13: the outcome leaves A and B tied; the dormant bestDroppedScore rung puts A first.
         var scores = new[]
         {
             Score("A", 1000m, 1050m, bestDropped: 100m),
@@ -77,9 +69,7 @@ public class RankingEngineTieBreakOutcomeTests
     [Fact]
     public void Recorded_ties_share_when_no_dormant_rungs_exist()
     {
-        // F3K's shape: tiebreakFlyoff last, nothing dormant behind it. A and
-        // B reach the fly-off tied on Score AND dropped cell; the outcome
-        // leaves them tied, so they share the skipped place.
+        // F3K: nothing dormant behind tiebreakFlyoff, so a recorded tie shares the skipped place.
         var scores = new[]
         {
             Score("A", 1000m, 1100m, bestDropped: 100m),
@@ -209,9 +199,7 @@ public class RankingEngineTieBreakOutcomeTests
     [Fact]
     public void Superset_outcome_is_inert()
     {
-        // I1: An outcome whose competitor-ref set is a STRICT SUPERSET of a
-        // halted group's refs does not match — the tie surfaces as pending.
-        // Trap 3 (union): outcome {A,B,C} against halted group {A,B}.
+        // I1: an outcome whose refs are a strict superset of the halted group does not match.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),
@@ -237,9 +225,7 @@ public class RankingEngineTieBreakOutcomeTests
     [Fact]
     public void Subset_outcome_is_inert()
     {
-        // I2: An outcome whose competitor-ref set is a STRICT SUBSET of a
-        // halted group's refs does not match — the tie surfaces as pending.
-        // Outcome {A} against halted group {A,B}.
+        // I2: an outcome whose refs are a strict subset of the halted group does not match.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),
@@ -264,10 +250,7 @@ public class RankingEngineTieBreakOutcomeTests
     [Fact]
     public void Dq_reshapes_group_outcome_inert()
     {
-        // I3: If a recorded outcome's group later loses a member via DQ, the
-        // recomputed pending group is smaller and the outcome stops matching;
-        // the tie re-surfaces as pending for the remaining members.
-        // Trap 4: outcome recorded for {A,B,C}, then DQ C — {A,B} re-surfaces.
+        // I3: after a DQ shrinks the group the outcome stops matching and the tie re-surfaces.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),
@@ -313,9 +296,7 @@ public class RankingEngineTieBreakOutcomeTests
     [Fact]
     public void Resolving_one_group_leaves_other_pending()
     {
-        // I4: Resolving one pending tie group does not clear or alter other
-        // groups' PendingTieBreak entries — each group is matched and resolved
-        // independently.
+        // I4: resolving one pending group leaves other groups' entries alone.
         var scores = new[]
         {
             Score("A", 1000m, 1100m),

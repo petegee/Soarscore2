@@ -1,34 +1,5 @@
-// kanban/completed/lane-assignment.md WI-8 — step definitions for
-// Features/AssigningSpots.feature: the Spot glossary sentence end to end —
-// the CD assigns (or re-assigns) one drawn group's complete field-spot
-// mapping, the capture-time recording view reads it back spot-ordered, a
-// rejected draw discards it, a withdrawn competitor cannot be named, and
-// score capture runs unchanged on a group with none (the NFR-4 guard).
-//
-// The Givens are NOT redefined here: they are AcceptingTheDrawSteps' shared
-// draw-acceptance steps, composed verbatim into the feature per the story's
-// finding 8, with the competition they create travelling across the two
-// Binding classes via DrawAcceptanceState (context injection — see that
-// file's header for why that bridge must exist). Reject, redraw and withdraw
-// likewise reuse AcceptingTheDrawSteps' own When steps.
-//
-// The capture steps below are worded apart from CapturingAScoreSteps'
-// bindings ("in the drawn group", "the entry's flight", "a flight time of")
-// for the same reason every Steps class rewords its neighbours: Reqnroll
-// binds step regexes assembly-wide, so a regex shared verbatim across two
-// Binding classes is an ambiguous match. Scenario 5 deliberately drives the
-// EXISTING capture path (open entry → open flight → capture-measurement)
-// against an unassigned group — no spot may gate or alter it (NFR-4).
-//
-// F5J (30-f5j) throughout, via the shared Givens: literal MinPerGroup 6 makes
-// the 6-pilot field draw to exactly one group, so "the group" is unambiguous —
-// round 1, task-round 1, group 1 — and every step re-resolves its GroupId
-// FRESH from GET /competition (never cached), which is what lets scenario 3's
-// redraw be seen as the fresh, unassigned group it is.
-//
-// One instance of this class per scenario (Reqnroll's default binding
-// lifetime); the fields below are scenario-scoped, DrawAcceptanceState is the
-// only cross-class state.
+// Steps for AssigningSpots.feature, reusing the draw Givens. Wording differs from other Steps
+// because Reqnroll matches assembly-wide; F5J MinPerGroup 6 gives exactly one group.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -64,10 +35,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
     // redraw must mint a new GroupId, not resurrect the assigned one.
     private GroupId? lastAssignedGroupId;
 
-    // ----------------------------------------------------------------- When
-
-    // Whole-replacement semantics (D3) — same command, second mapping wins.
-    // A separate wording keeps the feature's "Re-assigning" scenario readable.
+    // Whole replacement: the same command, and the second mapping wins.
     [When("^the contest director assigns the group's field spots ([0-9, ]+)$")]
     [When("^the contest director re-assigns the group's field spots ([0-9, ]+)$")]
     public async Task WhenTheContestDirectorAssignsTheGroupsFieldSpots(string csvSpots)
@@ -106,12 +74,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
             Client, "/capture-measurement",
             new CaptureMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of(seconds)));
 
-    // ----------------------------------------------------------------- Then
-
-    // The view states the assignment AS RECORDED, ordered by spot (WI-5): the
-    // command's order and the view's order deliberately differ in scenario 1,
-    // so this Then pins both halves — each spot names the right competitor,
-    // and the sequence is spot-ordered whatever order the command gave.
+    // The view orders by spot whatever order the command gave; both are asserted.
     [Then("^the recording view shows the group's field spots ([0-9, ]+) held by competitors ([0-9, ]+) in spot order$")]
     public async Task ThenTheRecordingViewShowsTheFieldSpotsInSpotOrder(string csvSpots, string csvCompetitors)
     {
@@ -136,9 +99,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
         group.Spots.Should().BeEmpty();
     }
 
-    // The discard made concrete: the redraw mints fresh GroupIds (D2/D3), so
-    // the group now standing where the assignment was is not the one the
-    // spots were assigned to — the old assignment died with the old phase.
+    // The redraw mints new GroupIds, so the old assignment died with the old phase.
     [Then("^the recording view shows a fresh, unassigned group where the assignment was$")]
     public async Task ThenTheRecordingViewShowsAFreshUnassignedGroupWhereTheAssignmentWas()
     {
@@ -168,9 +129,7 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
         entry.Flights[0].Measurements[0].Value.Should().Be(MeasuredValue.Of(seconds));
     }
 
-    // Second half: the recording view's own machinery still reads the group —
-    // the capture shows in the usual bucketing while Spots stays the empty
-    // unassigned fact (the paired Then in the feature asserts that).
+    // The capture shows in the usual bucketing while Spots stays empty.
     [Then(@"^the recording view shows competitor (\d+) as recorded$")]
     public async Task ThenTheRecordingViewShowsCompetitorAsRecorded(int competitorOrdinal)
     {
@@ -194,11 +153,8 @@ public sealed class AssigningSpotsSteps(DrawAcceptanceState state)
         this.lastAssignedGroupId = groupId;
     }
 
-    // One command assigns the COMPLETE mapping for the group (D4): the i-th
-    // spot number of the step's list goes to the i-th registered competitor,
-    // covering all six live members with distinct positive spots. The group
-    // id is resolved fresh so the command always names the group that stands
-    // NOW (scenario 3's redraw mints new ones).
+    // Assigns the complete mapping: the i-th spot to the i-th competitor. The group id is resolved
+    // fresh, since a redraw mints new ones.
     private async Task<(GroupId GroupId, IReadOnlyList<GroupSpot> Spots)> BuildAssignmentAsync(IReadOnlyList<int> spots)
     {
         var groupId = await ResolveGroupIdAsync();

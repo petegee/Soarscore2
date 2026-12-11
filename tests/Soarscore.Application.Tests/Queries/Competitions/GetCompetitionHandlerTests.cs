@@ -1,5 +1,4 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-3. Mirrors
-// People/PersonQueriesTests.cs's found/not-found style for GetPersonHandler.
+// GetCompetition: found and not found.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;

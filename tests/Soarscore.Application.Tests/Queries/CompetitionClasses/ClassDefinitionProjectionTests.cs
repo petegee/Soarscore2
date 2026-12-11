@@ -1,5 +1,4 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-3. Pure fold
-// tests, no store needed — mirrors PeopleProjectionTests.cs's shape.
+// Pure fold tests of ClassDefinitionProjection.
 
 using AwesomeAssertions;
 using Soarscore.Application.Common.CompetitionClasses;

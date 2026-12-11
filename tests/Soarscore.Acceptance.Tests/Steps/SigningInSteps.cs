@@ -1,15 +1,5 @@
-// authentication-and-authorisation.md WI-10 — SigningIn.feature's steps, all
-// through the mock-mode factory over real HTTP. The sign-in command carries
-// no body fields at all (WI-7: identity comes from the validated token, never
-// request JSON), so every When is the same POST differing only in token.
-//
-// The creation scenarios mint a per-scenario identity (never seeded, never
-// seen by an earlier scenario): xunit.v3 orders facts by method name, not
-// declaration order, so a fixed "newcomer" persona could already exist by the
-// time "a first sign-in creates the person" runs. Nova — the bootstrap-listed
-// persona — is the one shared identity here, and her scenario is
-// order-independent by construction: her sign-in re-grants the Organiser role
-// idempotently (D3), however many times a run revokes it elsewhere.
+// The sign-in command has no body, so every When differs only in token. Creation scenarios
+// mint fresh identities (order is by method name); bootstrap Nova is shared, re-granted.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -34,10 +24,7 @@ public sealed class SigningInSteps
     private string preRegisteredName = "Pre Registered";
     private HttpResponseMessage? response;
 
-    // ss_auth_test_coverage_gaps WI-6/WI-8 — the store-backed concurrency and
-    // provider-casing scenarios. Per-scenario identities again: fresh every
-    // scenario, so neither the race nor the case-variant subject collides
-    // with an identity any earlier scenario bound.
+    // Fresh identities each scenario, so neither the race nor the casing case collides.
     private readonly string concurrentSub = $"mock|concurrent-{Guid.NewGuid():N}";
     private readonly string concurrentEmail = $"concurrent-{Guid.NewGuid():N}@example.org";
     private readonly string caseSubject = $"case-rig-{Guid.NewGuid():N}";
@@ -82,12 +69,8 @@ public sealed class SigningInSteps
     [Given("^an organiser has pre-registered a person under Aroha's email$")]
     public async Task GivenAnOrganiserHasPreRegisteredAPersonUnderArohasEmail()
     {
-        // D5 arm 2's legitimate half: organiser pre-registration (RegisterPerson
-        // is organiser-only), the person holding no identity links — the shape
-        // the email-match arm still links on first sign-in.
-        // /register-person returns the bare PersonId — {"value": "<guid>"} on
-        // the wire (LinkSignInResult's nested shape is why its own view reads
-        // PersonId directly).
+        // Organiser pre-registration with no identity links is what the email match links on
+        // first sign-in. /register-person returns the bare PersonId.
         var registered = await AuthApi.PostCommandAsync<PersonIdView>(
             TestJwt.ForPerson(AuthActors.Organiser),
             "/register-person",
@@ -124,18 +107,14 @@ public sealed class SigningInSteps
     [When("^the same email signs in through google-oauth2$")]
     public async Task WhenTheSameEmailSignsInThroughASecondProvider()
     {
-        // Refused under secure-automatic-identity-linking.md: the person the
-        // email matches already holds Aroha's first sign-in — the Then asserts
-        // the 409, so no EnsureSuccessStatusCode here.
+        // The matched person already holds a sign-in, so the 409 is asserted by the Then.
         this.response = await SignInAsync(TestJwt.ForIdentity(this.secondProviderSub, this.newcomerEmail, "Aroha"));
     }
 
     [When("^a caller whose token email is not verified signs in$")]
     public async Task WhenAnUnverifiedEmailCallerSignsIn()
     {
-        // The per-scenario newcomer identity, minted with email_verified =
-        // false: no person exists under its email, so this is the create arm
-        // the verification gate refuses (security review 2026-09-16).
+        // email_verified = false with no person under the email: creation is refused.
         this.response = await SignInAsync(
             TestJwt.ForIdentityWithoutVerifiedEmail(this.newcomerSub, this.newcomerEmail, "Aroha"));
     }
@@ -143,19 +122,16 @@ public sealed class SigningInSteps
     [When("^Aroha sets their contact email to the bootstrap organiser's address$")]
     public async Task WhenArohaSetsTheirContactEmailToTheBootstrapOrganisersAddress()
     {
-        // The attack shape (secure-automatic-identity-linking.md): the
-        // contact email is D5's email-match key and D3's bootstrap key, so a
-        // self-edit claiming Nova's address is exactly what must refuse.
+        // The contact email is the email-match and bootstrap key, so claiming Nova's address
+        // must be refused.
         this.response = await AuthApi.PostAsync(
             TestJwt.ForIdentity(this.newcomerSub, this.newcomerEmail, "Aroha"),
             "/change-person-contact-details",
             new ChangePersonContactDetails(this.newcomerPersonId, new ContactDetails { Email = AuthActors.Bootstrap.Email }));
     }
 
-    // ss_auth_test_coverage_gaps WI-8 — the D5 arbiter end to end over real
-    // HTTP and the real store: two simultaneous first sign-ins for one
-    // identity, the (Provider, Subject) unique index deciding, the handler's
-    // bounded retry resolving the loser idempotently.
+    // Two simultaneous first sign-ins: the (Provider, Subject) unique index decides and the
+    // handler's bounded retry resolves the loser.
 
     [When("^two callers sign in at the same time through the same new identity$")]
     public async Task WhenTwoCallersSignInConcurrentlyThroughTheSameNewIdentity()
@@ -185,11 +161,8 @@ public sealed class SigningInSteps
             "the unique index arbitrates the race and the bounded retry resolves the loser — one person, no duplicate");
     }
 
-    // ss_auth_test_coverage_gaps WI-6 (I4) — the bind side of the casing
-    // rule. The first bind stores whatever casing arrives; the case-variant
-    // second bind for the same subject must be refused by the unique index
-    // (409 eventStore.uniqueConstraintViolation) — never a second identity
-    // row the sign-in path can never resolve.
+    // A case-variant second bind for one subject is refused by the unique index (409), never
+    // stored as an unresolvable second identity row.
 
     [When(@"^Pete binds the identity provider (\S+) to a new person$")]
     public async Task WhenPeteBindsTheIdentityProviderToANewPerson(string provider)
@@ -261,9 +234,7 @@ public sealed class SigningInSteps
         (await AuthApi.ProblemTitleAsync(this.response)).Should().Be("auth.signIn.explicitLinkRequired");
     }
 
-    // The response carries no created/linked distinction — an account-existence
-    // oracle removed by the security review 2026-09-16; the who-am-i and
-    // "returns the same person" steps carry the identity resolution coverage.
+    // The response does not distinguish created from linked (no account-existence oracle).
     [Then("^the sign-in returns the person$")]
     public async Task ThenTheSignInReturnsThePerson()
     {

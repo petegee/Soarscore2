@@ -1,10 +1,5 @@
-// kanban/completed/tape-points-landing-seeds.md WI-3. Covers
-// DeclareInstrumentsHandler and CorrectInstrumentDeclarationHandler directly
-// against a FakeEventStore — the BindParameterHandlerTests shape: seed a
-// competition on a real seed definition (F3J, which declares landingDistance
-// with its rulebook landing table), declare catalogue scales mapped through
-// TapeMapping (never re-transcribed), and assert the events, the fold and
-// that a refusal appends nothing.
+// Declare and correct instrument handlers on the F3J seed with catalogue scales from TapeMapping:
+// events, fold, and that a refusal appends nothing.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
@@ -114,9 +109,7 @@ public class DeclareInstrumentsHandlerTests
     [Fact]
     public async Task Declaring_a_straddled_pairing_is_refused_loudly_and_appends_nothing()
     {
-        // ALES M's metre tape (bounds 1..10, no off-scale reading) against
-        // F3J's table: boundary 0.2 sits inside band (0, 1], straddling 100
-        // vs 99 — that side of the tape cannot score this class.
+        // The metre tape against F3J's table: 0.2 sits inside band (0, 1], straddling 100 and 99.
         var (store, competitionId) = SeedCompetition();
         var handler = new DeclareInstrumentsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 

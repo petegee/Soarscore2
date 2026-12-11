@@ -1,39 +1,5 @@
-// The Marten-specific half of the IEventStore adapter —
-// kanban/completed/jasperfx-shared-store-contracts.md WI-4, originally
-// kanban/completed/command-side-steel-thread-plan.md WI-7, LADR-0001
-// §4.1/§4.4/§4.8. The portable body lives in JasperFxEventStore.cs; what is
-// left here is the four things the JasperFx shared contracts do not reach.
-// This is the only place a Marten or Npgsql exception is caught, and the only
-// file in the pair that names Marten or Npgsql at all.
-//
-// Two things here are not documented by the package and were confirmed
-// empirically against a running PostgreSQL before being relied on:
-//
-//  - StoreOptions.Events.AppendMode must be Rich (ServiceCollectionExtensions.cs).
-//    Marten 9's default Quick mode does not support the version-checked
-//    Append(streamId, expectedVersion, events) overload this adapter needs —
-//    it silently produces an unrelated exception instead of a clean
-//    concurrency failure. Rich mode's extra bookkeeping is immaterial at this
-//    project's scale (single-digit writes/minute, NFR).
-//  - Guid.Empty is not just "a stream that doesn't exist" to Marten: Append
-//    throws ArgumentOutOfRangeException for it, but FetchStreamAsync silently
-//    drops the stream-id filter entirely and returns every event across every
-//    stream in the log, unfiltered — confirmed empirically (WI-8 smoke test:
-//    GET /person?id=00000000-… returned another person's data, folded
-//    together with the Tombstone event from an unrelated stream). Both
-//    AppendAsync and ReadStreamAsync reject Guid.Empty before calling Marten
-//    at all, rather than leaning on that inconsistency — the guard is in the
-//    base, applied to every backend.
-//
-// (The third empirical finding, the meaning of `expectedVersion`, is a
-// property of the shared contract rather than of Marten, and is recorded on
-// JasperFxEventStore.cs.)
-//
-// Beware the type names: Marten.Events.IEventStoreOperations and
-// Marten.Events.IQueryEventStore derive from the JasperFx.Events interfaces of
-// exactly the same simple names, so both are written out in full below. The
-// JasperFx.Events.Documents namespace is deliberately not imported for the same
-// class of reason — its ToListAsync would collide with Marten's own.
+// Marten half of IEventStore; Marten/Npgsql exceptions are caught only here. AppendMode must be Rich,
+// and Guid.Empty must never reach Marten: FetchStreamAsync would return every stream's events.
 
 using Marten;
 using Marten.Exceptions;
@@ -46,41 +12,28 @@ namespace Soarscore.Infrastructure;
 public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(store)
 {
     /// <summary>
-    /// Marten's <c>IDocumentSession.Events</c>. The session handed back by the
-    /// shared <c>IDocumentSessionFactory.LightweightSession()</c> is a Marten
-    /// <see cref="IDocumentSession"/>; its <c>Events</c> property is a
-    /// <c>Marten.Events.IEventStoreOperations</c>, which derives from the
-    /// JasperFx contract the base is written against.
+    /// Marten's <c>IDocumentSession.Events</c>, which derives from the JasperFx contract.
     /// </summary>
     protected override JasperFx.Events.IEventStoreOperations EventOperationsOf(
         JasperFx.Events.Documents.IDocumentSessionOperations session) =>
         ((IDocumentSession)session).Events;
 
     /// <summary>
-    /// Marten's <c>IQuerySession.Events</c> — the read-only counterpart. A
-    /// Marten <see cref="IDocumentSession"/> is also an
-    /// <see cref="IQuerySession"/>, so this serves both the query session and
-    /// the write session.
+    /// The read-only <c>Events</c>; a Marten document session is also a query session.
     /// </summary>
     protected override JasperFx.Events.IQueryEventStore EventQueriesOf(
         JasperFx.Events.Documents.IDocumentReadOperations session) =>
         ((IQuerySession)session).Events;
 
     /// <summary>
-    /// Marten wants the version the stream will hold AFTER the append.
-    /// Confirmed empirically against a running PostgreSQL; see
-    /// JasperFxEventStore.cs's header for why this is a per-store answer and
-    /// what happens when it is wrong.
+    /// Marten wants the version the stream will hold after the append.
     /// </summary>
     protected override long AppendExpectedVersion(long currentVersion, int eventCount) =>
         currentVersion + eventCount;
 
     /// <summary>
-    /// The two Marten/Npgsql append failures with a domain meaning. The
-    /// collision check comes first deliberately: Marten wraps some failures, so
-    /// its own typed exception is the more precise signal and must be read
-    /// before the generic unique-violation walk gets a chance to match. The
-    /// shared concurrency failure is handled by the base, ahead of this.
+    /// The append failures with a domain meaning. Marten's typed collision is checked first, since
+    /// the generic unique-violation walk could otherwise claim a wrapped one.
     /// </summary>
     protected override Result<long>? TranslateAppendException(Exception exception, Guid streamId)
     {
@@ -113,10 +66,7 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
     }
 
     /// <summary>
-    /// Per-store by decision, not by oversight —
-    /// kanban/completed/jasperfx-shared-store-contracts.md WI-4 "Decision":
-    /// the portable query API has no sequence cursor, and ordered replay
-    /// (LADR-0001 §4.10) is the only reason this method exists.
+    /// Per-store: the portable query API has no sequence cursor, and ordered replay is its only use.
     /// </summary>
     public override async Task<Result<IReadOnlyList<RecordedEvent>>> ReadAllAsync(
         long fromPosition,
@@ -131,9 +81,7 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
             .Take(batchSize)
             .ToListAsync(cancellationToken);
 
-        // Marten interleaves its own Tombstone marker events into the global stream
-        // for the high-water-mark agent (LADR-0001 §1) — infrastructure bookkeeping,
-        // never a domain event, and must not reach the Application layer.
+        // Marten's Tombstone events are bookkeeping and must not reach the Application layer.
         IReadOnlyList<RecordedEvent> result = [.. events
             .Where(e => e.Data is IDomainEvent)
             .Select(e => RecordedOf(e))];
@@ -141,10 +89,7 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
     }
 
     /// <summary>
-    /// Walks the exception chain for a Postgres unique-violation (SqlState 23505). Marten
-    /// wraps the low-level Npgsql exception in its own type (e.g. DocumentAlreadyExistsException
-    /// for the `people` projection's email index), so the stable signal is the inner
-    /// PostgresException, not Marten's wrapper.
+    /// Finds the inner Postgres unique violation (SqlState 23505) that Marten wraps in its own type.
     /// </summary>
     private static PostgresException? FindUniqueViolation(Exception ex)
     {

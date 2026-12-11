@@ -8,15 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for draw protection — kanban/completed/teams-mvp.md
-/// WI-4, the four protection invariants the story names (protected separation,
-/// structural preservation, fairness priority, regression) plus the
-/// infeasibility behaviour (owner decision 5, least-bad). CsCheck, in
-/// PhaseDrawPropertyTests's style, driving the real <see cref="PhaseDraw"/>
-/// algorithm; the decide-level facts at the end drive
-/// <see cref="Competition.DrawPhase"/>'s pair derivation end to end.
-/// </summary>
+/// <summary>Draw protection properties on <see cref="PhaseDraw"/>: separation, structure,
+/// fairness priority, regression and the least-bad draw when separation is infeasible.</summary>
 public class DrawProtectionPropertyTests
 {
     private static ImmutableArray<CompetitorId> Field(int size) =>
@@ -25,10 +18,7 @@ public class DrawProtectionPropertyTests
     private static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);
 
     // ------------------------------------------------------ input generators
-
-    // Same shape as PhaseDrawPropertyTests's StructuralInput — the regression
-    // property reruns exactly that input distribution through the new overload
-    // with pairs = [].
+    // The regression property reruns this structural distribution with pairs = [].
     private static readonly Gen<(int Field, int MinPerGroup, int Rounds)> StructuralInput =
         from field in Gen.Int[4, 16]
         from minPerGroup in Gen.Int[2, Math.Max(2, field / 2)]
@@ -51,12 +41,8 @@ public class DrawProtectionPropertyTests
         from perm in Gen.Shuffle(Enumerable.Range(0, fieldSize).ToArray())
         select (fieldSize, minPerGroup, rounds, Math.Min(pairCount, fieldSize - 1), perm);
 
-    // Brute-force oracle scale, one notch smaller than PhaseDrawPropertyTests's
-    // FairnessInput (4..8 / 1..3): the joint search multiplies the partition
-    // count by the protection dimension, so this stays at field 4..6 / rounds
-    // 1..2 where the exhaustive comparison is still cheap (WI-2's precedent —
-    // the greedy is not claimed optimal at full contest scale, only held to
-    // the true optimum where "optimal" is checkable).
+    // Kept small (field 4..6, 1..2 rounds): the joint search multiplies partitions by the
+    // protection dimension, and the greedy is only held to optimum where that is checkable.
     private static readonly Gen<(int FieldSize, int MinPerGroup, int Rounds, int PairCount, int[] Perm)> FairnessInput =
         from fieldSize in Gen.Int[4, 6]
         from minPerGroup in Gen.Int[2, Math.Min(3, fieldSize / 2)]
@@ -99,11 +85,8 @@ public class DrawProtectionPropertyTests
             var field = Field(t.FieldSize);
             var groupCount = Math.Max(1, t.FieldSize / t.MinPerGroup);
 
-            // Two DISJOINT protection groups cut from the permutation — a pair,
-            // plus a trio only when the group count allows one. Every group
-            // sized within the group count makes a zero-violation partition
-            // provably exist (spread each protection group one member per
-            // drawn group), which is the precondition this property assumes.
+            // Two disjoint protection groups, each no larger than the group count,
+            // so a zero-violation partition provably exists.
             var first = t.Perm.Take(2).ToArray();
             var second = t.BigSecond && groupCount >= 3
                 ? t.Perm.Skip(2).Take(3).ToArray()
@@ -132,10 +115,8 @@ public class DrawProtectionPropertyTests
         {
             var field = Field(t.FieldSize);
 
-            // A CHAIN of pairs — (p0,p1), (p1,p2), … — deliberately arbitrary
-            // shape: members shared across pairs, so the input may be
-            // infeasible and the draw least-bad. Protection must never
-            // duplicate, lose, or add a competitor regardless.
+            // A chain of pairs sharing members may be infeasible; protection must still
+            // never duplicate, lose or add a competitor.
             var pairs = Enumerable.Range(0, t.PairCount)
                 .Select(i => new ProtectedPair(field[t.Perm[i]], field[t.Perm[i + 1]]))
                 .ToImmutableArray();
@@ -181,13 +162,10 @@ public class DrawProtectionPropertyTests
         {
             var field = Field(t.FieldSize);
             const int minPerGroup = 2;
-            var groupCount = t.FieldSize / minPerGroup; // ≥ 2 for fieldSize ≥ 4
+            var groupCount = t.FieldSize / minPerGroup;
 
-            // One protection group with one member more than there are drawn
-            // groups: zero violations is unreachable (pigeonhole — two of them
-            // must share a group), and the balanced spread achieves exactly
-            // one co-grouped pair, so the least-bad draw (owner decision 5)
-            // must return exactly one violation per round and terminate.
+            // One member more than the drawn groups (≥ 2 here) makes zero violations impossible:
+            // the least-bad draw must terminate with exactly one violation per round.
             var members = t.Perm.Take(groupCount + 1).ToArray();
             var pairs = ProtectionPairs(field, members);
             var protectedSet = PairSet(pairs);
@@ -226,9 +204,8 @@ public class DrawProtectionPropertyTests
     {
         var competition = F3JWith(12);
         var ids = competition.Competitors.Select(c => c.Id).ToArray();
-        // Two groups overlapping on one competitor, plus a third naming the
-        // SAME pair as the first in reverse — the derived pair set is the
-        // DEDUPED union {(a,b), (b,c)}, still perfectly separable in 2 groups.
+        // Two overlapping groups plus a reversed duplicate of the first: the pair set
+        // is the deduplicated union, still separable in two groups.
         competition = WithProtectionGroup(competition, "Helpers", ids[0], ids[1]);
         competition = WithProtectionGroup(competition, "Deputies", ids[1], ids[2]);
         competition = WithProtectionGroup(competition, "Again", ids[1], ids[0]);
@@ -254,9 +231,8 @@ public class DrawProtectionPropertyTests
 
         var result = competition.DrawPhase(2, [], At);
 
-        // 13 registered, one withdrawn → a live field of 12 in two groups, so
-        // the surviving pair (ids[0], ids[1]) is still separable; the
-        // withdrawn member drops out of the pair set with the draw field.
+        // 13 registered, one withdrawn: a field of 12 in two groups, and the
+        // withdrawn member drops out of the pair set.
         result.IsSuccess.Should().BeTrue(result.Code ?? "draw succeeded");
         AssertPairNeverCoGrouped(result.Value, ids[0], ids[1]);
         AssertDrawnExactlyOncePerRound(result.Value, 12);
@@ -267,10 +243,8 @@ public class DrawProtectionPropertyTests
     [Fact]
     public void DrawPhase_returns_the_least_bad_draw_when_a_pair_cannot_be_separated()
     {
-        // 11 live competitors at F3J's minPerGroup 6 → one group of 11: no
-        // partition can separate the pair, and owner decision 5 demands the
-        // least-bad draw — a successful minimum-violation draw, never a
-        // rejection-upfront.
+        // 11 competitors at F3J's minPerGroup 6 make one group: the pair cannot be
+        // separated, and the draw must still succeed rather than be rejected.
         var competition = F3JWith(11);
         var (a, b) = (competition.Competitors[0].Id, competition.Competitors[1].Id);
         competition = WithProtectionGroup(competition, "Helpers", a, b);
@@ -475,17 +449,8 @@ public class DrawProtectionPropertyTests
     }
 
     // ---------------------------------------------------- brute-force oracle
-
-    /// <summary>
-    /// Exhaustive lexicographic optimum over every valid partition-per-round
-    /// (same group-count/size formula PhaseDraw uses, so the oracle searches
-    /// the same-shaped partitions): minimum max-per-round protection
-    /// violations FIRST, then minimum max pairwise co-occurrence — the
-    /// fairness-priority ordering, extended with the protection dimension.
-    /// Branch-and-bound: <paramref name="incumbent"/> seeds the bound with
-    /// BuildGroups's own (already-valid) result, which prunes most of the
-    /// tree at this scale.
-    /// </summary>
+    /// <summary>Exhaustive optimum: fewest protection violations per round first, then lowest max
+    /// pairwise count. <paramref name="incumbent"/> seeds the bound with BuildGroups's result.</summary>
     private static (int MaxRoundViolations, int MaxPairwise) JointOptimum(
         ImmutableArray<CompetitorId> field,
         int minPerGroup,
@@ -548,9 +513,7 @@ public class DrawProtectionPropertyTests
 
             var nextViolations = Math.Max(currentViolations, roundViolations);
 
-            // Both metrics only ever grow across further rounds, so a partial
-            // already at or past the incumbent lexicographically can never
-            // produce a strictly better complete assignment — prune.
+            // Both metrics only grow, so a partial at or past the incumbent is pruned.
             if (BetterThan((nextViolations, roundMax), best))
             {
                 best = JointSearch(partitions, roundsRemaining - 1, protectedPairs, pairCount, nextViolations, roundMax, best);
@@ -592,12 +555,8 @@ public class DrawProtectionPropertyTests
         return builder.MoveToImmutable();
     }
 
-    /// <summary>
-    /// Every way to partition <paramref name="remaining"/> into ordered slots
-    /// of exactly <paramref name="sizes"/> (sizes non-increasing, as GroupSizes
-    /// produces), canonicalised against re-deriving the same unordered
-    /// partition once per permutation of equal-size slots.
-    /// </summary>
+    /// <summary>Every partition of <paramref name="remaining"/> into slots of exactly
+    /// <paramref name="sizes"/>, without re-deriving permutations of equal-size slots.</summary>
     private static IEnumerable<ImmutableArray<ImmutableArray<CompetitorId>>> AllPartitions(
         ImmutableArray<CompetitorId> remaining,
         ImmutableArray<int> sizes,

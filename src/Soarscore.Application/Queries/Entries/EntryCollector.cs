@@ -1,8 +1,5 @@
-// Assembles every Entry in a competition for the scoring queries: the
-// entry_index read model says which Entry streams exist, one batched read
-// fetches them all, and each is folded as EntryLoader folds a single entry.
-//
-// Scores are never projected, so every stream is read fresh on each call.
+// Every Entry of a competition for scoring: entry_index lists the streams, one batched read
+// fetches them. Scores are never projected, so each call reads fresh.
 
 using Soarscore.Application.Common.Entries;
 using Soarscore.Domain;

@@ -1,13 +1,5 @@
-// The Competition aggregate — docs/aggregate-roots.md §3, cross-checked
-// against docs/soaring-domain-class-diagram.md §1.
-//
-// The setup and shape of one event: its field, its rulebook copy, and its
-// phase/round/task-round/group schedule. Created up front and only lightly
-// mutated afterwards (register or withdraw a competitor, append a re-flight
-// group, annul a task-round). It holds no live flight data — Entry
-// (a separate aggregate, built elsewhere) references Group and Competitor by
-// id from outside, which is what keeps high-concurrency scorer writes off
-// this root.
+// The setup and shape of one event: field, rulebook copy and schedule. It holds no live flight
+// data; Entry references Group and Competitor by id, keeping scorer writes off this root.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -18,12 +10,8 @@ using Soarscore.Domain.Scoring;
 
 namespace Soarscore.Domain.Competitions;
 
-/// <summary>
-/// <see cref="IParsable{TSelf}"/> so ASP.NET's Minimal API parameter binding
-/// (<c>[AsParameters]</c> query records, e.g. GetCompetition) can bind this
-/// straight from a query-string value — no Api-layer converter needed.
-/// Mirrors People/Person.cs's PersonId.
-/// </summary>
+/// <summary><see cref="IParsable{TSelf}"/> lets Minimal API <c>[AsParameters]</c> records
+/// bind this straight from the query string.</summary>
 public readonly record struct CompetitionId(Guid Value) : IParsable<CompetitionId>
 {
     public static CompetitionId New() => new(Guid.CreateVersion7());
@@ -45,12 +33,8 @@ public readonly record struct CompetitionId(Guid Value) : IParsable<CompetitionI
     public override string ToString() => Value.ToString();
 }
 
-/// <summary>
-/// An entity inside this aggregate; referenced by id from the Entry aggregate.
-/// <see cref="IParsable{TSelf}"/> so ASP.NET's Minimal API parameter binding
-/// (<c>[AsParameters]</c> query records, e.g. FindEntries) can bind this
-/// straight from a query-string value — mirrors CompetitionId above.
-/// </summary>
+/// <summary>An entity inside this aggregate, referenced by id from Entry.
+/// <see cref="IParsable{TSelf}"/> lets query-string values bind to it.</summary>
 public readonly record struct CompetitorId(Guid Value) : IParsable<CompetitorId>
 {
     public static CompetitorId New() => new(Guid.CreateVersion7());
@@ -72,14 +56,8 @@ public readonly record struct CompetitorId(Guid Value) : IParsable<CompetitorId>
     public override string ToString() => Value.ToString();
 }
 
-/// <summary>
-/// An entity inside this aggregate; referenced by id from the Entry aggregate.
-/// Group membership is not stored on the Group itself — it is the set of
-/// Entries whose GroupRef points at it (aggregate-roots.md §3).
-/// <see cref="IParsable{TSelf}"/> so ASP.NET's Minimal API parameter binding
-/// (<c>[AsParameters]</c> query records, e.g. FindEntries) can bind this
-/// straight from a query-string value — mirrors CompetitionId above.
-/// </summary>
+/// <summary>An entity inside this aggregate. Membership is not stored on the Group: it is the
+/// set of Entries whose GroupRef points here.</summary>
 public readonly record struct GroupId(Guid Value) : IParsable<GroupId>
 {
     public static GroupId New() => new(Guid.CreateVersion7());
@@ -105,23 +83,14 @@ public enum FinalisationScope { Phase, Competition }
 
 public enum TaskRoundState { Drawn, InProgress, Complete, Annulled }
 
-/// <summary>
-/// A complete copy of the class definition, taken at creation, with the
-/// source class and version it came from and the evaluator version that
-/// interprets it. This is what scoring reads — never the library
-/// CompetitionClass — so editing or retiring a library class cannot disturb
-/// a running or finished event (soaring-domain-class-diagram.md, "The
-/// Competition owns its rulebook").
-/// </summary>
+/// <summary>The class definition copied at creation. Scoring reads this, never the library
+/// class, so editing or retiring a class cannot disturb an event.</summary>
 public sealed record AdoptedRules
 {
     public required ClassDefinition Definition { get; init; }
 
-    /// <summary>
-    /// The content hash identifying the library ClassDefinition this was
-    /// copied from (ADR-0002 §5) — a plain string, not a typed id, because
-    /// ClassDefinition has no minted identity to reference.
-    /// </summary>
+    /// <summary>Content hash of the library ClassDefinition copied from; a plain string, as
+    /// ClassDefinition has no minted identity.</summary>
     public required string SourceClassId { get; init; }
 
     public required string SourceVersion { get; init; }
@@ -129,11 +98,8 @@ public sealed record AdoptedRules
     public required DateTimeOffset AdoptedAt { get; init; }
 }
 
-/// <summary>
-/// Appends a corrected definition and applies to the whole competition
-/// retroactively — because results are derived, that costs nothing but a
-/// re-query (aggregate-roots.md §3).
-/// </summary>
+/// <summary>A corrected definition applying to the whole competition retroactively; results
+/// are derived, so it costs only a re-query.</summary>
 public sealed record RulesAmendment
 {
     public required ClassDefinition Definition { get; init; }
@@ -145,12 +111,8 @@ public sealed record RulesAmendment
     public required DateTimeOffset At { get; init; }
 }
 
-/// <summary>
-/// Records one choice the class left open, when it was made and by whom.
-/// Bindings are events rather than configuration precisely because
-/// re-scoring must reproduce the decisions as they were actually taken
-/// (aggregate-roots.md §3).
-/// </summary>
+/// <summary>One choice the class left open, with when and who. Recorded as an event so that
+/// re-scoring reproduces the decisions actually taken.</summary>
 public sealed record ParameterBinding
 {
     public required string ParameterName { get; init; }
@@ -161,30 +123,17 @@ public sealed record ParameterBinding
 
     public required DateTimeOffset At { get; init; }
 
-    /// <summary>
-    /// Both-or-neither with <see cref="RoundOrdinal"/>. Null means this binding is
-    /// unscoped — it applies wherever no round-scoped binding of the same
-    /// parameter wins (kanban/completed/catalogue-choice-draws-plan.md Appendix A's
-    /// resolution order). 0-based, matching <see cref="Phase.Ordinal"/>.
-    /// </summary>
+    /// <summary>0-based phase; both-or-neither with <see cref="RoundOrdinal"/>. Null is unscoped:
+    /// it applies wherever no round-scoped binding of the parameter wins.</summary>
     public int? PhaseOrdinal { get; init; }
 
-    /// <summary>
-    /// Both-or-neither with <see cref="PhaseOrdinal"/>. 1-based, matching
-    /// <see cref="Round.Ordinal"/> — NOT <see cref="TaskRound.Ordinal"/>, which
-    /// indexes the (currently always single) task within the round.
-    /// </summary>
+    /// <summary>1-based <see cref="Round.Ordinal"/>, not <see cref="TaskRound.Ordinal"/>;
+    /// both-or-neither with <see cref="PhaseOrdinal"/>.</summary>
     public int? RoundOrdinal { get; init; }
 }
 
-/// <summary>
-/// One instrument in use, binding a reading scale to the named metric it was
-/// read against — kanban/completed/tape-points-landing-seeds.md WI-3 (owner
-/// decision 3). A competition declares a SET of these (possibly empty);
-/// each measurement names one of them or none. The scale is a snapshot, the
-/// way AdoptedRules snapshots the class definition: an audit of a reading
-/// never depends on the competition's current declaration.
-/// </summary>
+/// <summary>Binds a reading scale to a named metric. The scale is a snapshot, so auditing a
+/// reading never depends on the current declaration.</summary>
 public sealed record DeclaredInstrument
 {
     /// <summary>Which instrument — the name a measurement cites, unique within the declaration.</summary>
@@ -197,14 +146,8 @@ public sealed record DeclaredInstrument
     public required ReadingScale Scale { get; init; }
 }
 
-/// <summary>
-/// The competition's declared set of instruments — the initial declaration,
-/// carried by <see cref="InstrumentsDeclared"/>. A correction is a
-/// <see cref="InstrumentDeclarationCorrection"/> instead (the capture/amendment
-/// split: a first value is declared, every change after is a correction with
-/// its reason). Empty is valid and is the default: a competition that declares
-/// nothing records distances only, exactly as before.
-/// </summary>
+/// <summary>The first declaration of instruments; later changes are
+/// <see cref="InstrumentDeclarationCorrection"/>s. Empty is the default: distances only.</summary>
 public sealed record InstrumentDeclaration
 {
     public ImmutableArray<DeclaredInstrument> Instruments { get; init; } = [];
@@ -214,11 +157,8 @@ public sealed record InstrumentDeclaration
     public required DateTimeOffset At { get; init; }
 }
 
-/// <summary>
-/// A corrected declaration, replacing the set whole — the RulesAmendment
-/// shape ("because results are derived, that costs nothing but a re-query"):
-/// retroactive by re-derivation, retaining reason, author and time.
-/// </summary>
+/// <summary>A corrected declaration replacing the whole set, retroactive by re-derivation,
+/// keeping reason, author and time.</summary>
 public sealed record InstrumentDeclarationCorrection
 {
     public ImmutableArray<DeclaredInstrument> Instruments { get; init; } = [];
@@ -230,11 +170,8 @@ public sealed record InstrumentDeclarationCorrection
     public required DateTimeOffset At { get; init; }
 }
 
-/// <summary>
-/// Freezes results for a phase (naming who was promoted) or the whole
-/// competition. Reopening after an error appends a further revision and
-/// keeps the earlier one — nothing is overwritten.
-/// </summary>
+/// <summary>Freezes results for a phase or the whole competition. Reopening appends a further
+/// revision; nothing is overwritten.</summary>
 public sealed record Finalisation
 {
     public required FinalisationScope Scope { get; init; }
@@ -248,26 +185,13 @@ public sealed record Finalisation
     /// <summary>1..*.</summary>
     public required ImmutableArray<DeclaredResult> DeclaredResults { get; init; }
 
-    /// <summary>
-    /// The team classification as the CD declared it at finalisation — teams-mvp.md
-    /// owner decision 4: the full declaration (total, place, counting contributors,
-    /// placing sum, best individual placing), never a re-derivation. Default empty;
-    /// only competition-scope finalisation carries team results — phase-scope
-    /// finalisations (who was promoted) never do in the MVP, and the only decide
-    /// producing a <see cref="Finalisation"/> today sets this solely from the
-    /// handler-derived parameter. Corrections after finalisation are later events,
-    /// not edits here: the divergence between this frozen declaration and the
-    /// re-derived standings is read, never reconciled away (the TaskRoundReopened
-    /// stance for individual results).
-    /// </summary>
+    /// <summary>Team results as declared at finalisation, never re-derived; empty except at competition
+    /// scope. Later corrections show as divergence, not edits here.</summary>
     public ImmutableArray<DeclaredTeamResult> DeclaredTeamResults { get; init; } = [];
 }
 
-/// <summary>
-/// Answers "what was declared", never "what is the score" — raw measurements
-/// plus the adopted rules remain the sole source of truth, so a declared
-/// result can always be re-derived and compared against what was published.
-/// </summary>
+/// <summary>Answers "what was declared", never "what is the score": results can always be
+/// re-derived from raw measurements and compared.</summary>
 public sealed record DeclaredResult
 {
     public required CompetitorId CompetitorRef { get; init; }
@@ -279,17 +203,8 @@ public sealed record DeclaredResult
     public required bool Promoted { get; init; }
 }
 
-/// <summary>
-/// One team's declared result at competition finalisation (teams-mvp.md WI-7) —
-/// the frozen half of the declared-vs-derived read (WI-6's
-/// <c>ScoreTeamStandings</c> carries both). Field names deliberately mirror
-/// <see cref="TeamStanding"/> one-for-one, so the handler's mapping is a
-/// literal projection and a consumer can diff the two sections structurally;
-/// <see cref="TeamStanding.Members"/> is the one deliberate drop — the
-/// declaration records what was counted, not every member's contribution
-/// state. Like <see cref="DeclaredResult"/>, this answers "what was declared"
-/// and never recomputes.
-/// </summary>
+/// <summary>One team's declared result. Field names mirror <see cref="TeamStanding"/> so the two
+/// can be diffed; members are deliberately dropped.</summary>
 public sealed record DeclaredTeamResult
 {
     public required ScoringTeamId TeamRef { get; init; }
@@ -322,14 +237,8 @@ public sealed record DeclaredTeamContributor
     public required int Placing { get; init; }
 }
 
-/// <summary>
-/// One person's registration into this event. Lives inside the Competition
-/// aggregate (rather than being pushed out like Entry) because the draw's
-/// fairness invariant needs the field as one consistent set, and
-/// registration writes are low-volume — the contention argument that pushes
-/// Entry out does not apply here. References the system-wide Person by id
-/// only (aggregate-roots.md's Law of Demeter / aggregate boundary rule).
-/// </summary>
+/// <summary>A person's registration, inside this aggregate because the draw needs the field as
+/// one consistent set. References Person by id only.</summary>
 public sealed record Competitor
 {
     public required CompetitorId Id { get; init; }
@@ -340,20 +249,15 @@ public sealed record Competitor
 
     public required DateTimeOffset RegisteredAt { get; init; }
 
-    /// <summary>Null while still fielded. Withdrawing leaves the draw intact — see aggregate-roots.md §3's field-freeze note.</summary>
+    /// <summary>Null while still fielded. Withdrawing leaves the draw intact.</summary>
     public DateTimeOffset? WithdrawnAt { get; init; }
 }
 
 /// <summary>How a group came to exist: at the draw, or appended as a reflight group.</summary>
 public enum GroupKind { Draw, Reflight }
 
-/// <summary>
-/// <see cref="CompetitorRefs"/> is the *drawn* allocation — who this draw put
-/// in the group, fixed at draw time (aggregate-roots.md §3 callout). It is
-/// not "who flew": after reflights, fillers and annulments, who a scoring
-/// pass actually counts for the group remains an Entry-derived query (Entries
-/// whose GroupRef points here), not duplicated on this list.
-/// </summary>
+/// <summary><see cref="CompetitorRefs"/> is the drawn allocation, not who flew: who counts
+/// after reflights and annulments is derived from Entries.</summary>
 public sealed record Group
 {
     public required GroupId Id { get; init; }
@@ -363,23 +267,13 @@ public sealed record Group
     // Defaults to Draw so a payload without a kind still reads; Apply(ReflightGroupAppended) stamps Reflight.
     public GroupKind Kind { get; init; } = GroupKind.Draw;
 
-    /// <summary>2..* — the drawn allocation. See the type doc comment.</summary>
-    // Group is never compared by value (no test, set or dictionary key relies on it);
-    // ImmutableArray equality is by array reference, which is fine for that use.
+    /// <summary>2..* — the drawn allocation.</summary>
+    // Array reference equality is fine: Group is never compared by value.
     // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global
     public required ImmutableArray<CompetitorId> CompetitorRefs { get; init; }
 
-    /// <summary>
-    /// Explicit field-spot assignments (<see cref="GroupSpot"/>). Empty means
-    /// *unassigned* — a fact, never a gap (the TaskRoundRecording philosophy:
-    /// presence proves, absence never disproves); there is no per-competition
-    /// default and no auto-generated identity mapping, because the domain
-    /// never infers a spot from sequence position (decision D2,
-    /// kanban/completed/lane-assignment.md). Assignments are explicit data,
-    /// replaced whole by each <see cref="GroupSpotsAssigned"/>, and a
-    /// withdrawal after assignment leaves the entry recorded, reading as
-    /// vacant on the read side (D4).
-    /// </summary>
+    /// <summary>Explicit field spots, replaced whole by <see cref="GroupSpotsAssigned"/>; empty means unassigned.</summary>
+    // Array reference equality is fine: Group is never compared by value.
     // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global
     public ImmutableArray<GroupSpot> Spots { get; init; } = [];
 
@@ -390,22 +284,11 @@ public sealed record Group
     public bool HasDummy(string label) => Dummies.Any(d => d.Label == label);
 }
 
-/// <summary>
-/// One competitor's designated physical field position within a group for a
-/// task-round — a lane, launch spot, landing spot or winch line as the venue
-/// arranges them. The label's meaning is the venue's; Soarscore stores only
-/// the explicit mapping (rules refs: F5J 5.5.11.7 d/f, NZ.2.4.6, re-flight
-/// priority 1 "additional launch spots" — scoring consequences of a
-/// designated spot, enforced by consuming systems). Never implied by
-/// sequence position — teams-feature-options.md design principle 10.
-/// </summary>
+/// <summary>A competitor's field position in a group, never implied by sequence. The venue gives
+/// the label meaning (F5J 5.5.11.7 d/f, NZ.2.4.6); consumers enforce scoring effects.</summary>
 public sealed record GroupSpot(CompetitorId CompetitorRef, int Spot);
 
-/// <summary>
-/// References the class's TaskDefinition by its Code, not by a typed id —
-/// TaskDefinition (nested inside AdoptedRules.Definition) has no synthetic
-/// id of its own, only a Code, so Code is the only stable handle to reference.
-/// </summary>
+/// <summary>References the class's TaskDefinition by Code, its only stable handle.</summary>
 public sealed record TaskRound
 {
     public required int Ordinal { get; init; }
@@ -425,33 +308,17 @@ public sealed record Round
     /// <summary>1..*.</summary>
     public required ImmutableArray<TaskRound> TaskRounds { get; init; }
 
-    /// <summary>
-    /// Derived, not stored: nothing left to fly here, because every TaskRound is
-    /// Complete or Annulled — so partial annulment is handled by filtering rather
-    /// than by mutating a completion flag (soaring-domain-class-diagram.md,
-    /// "Round completion is derived"). An annulled task-round is a resolution,
-    /// not a block. Answers "may the competition move on", *not* "did this round
-    /// produce a result" — see <see cref="IsFullyFlown"/>.
-    /// </summary>
+    /// <summary>Derived: every TaskRound is Complete or Annulled, so the competition may move on.
+    /// Says nothing about whether a result was produced; see <see cref="IsFullyFlown"/>.</summary>
     public bool IsCompleteOrAnnulled => TaskRounds.All(tr => tr.State is TaskRoundState.Complete or TaskRoundState.Annulled);
 
-    /// <summary>
-    /// Derived, not stored: every TaskRound was flown to a result, with none
-    /// annulled. The stricter of the pair, and the one a validity rule counts —
-    /// an annulled round resolved the competition's progress but produced no
-    /// result, so it cannot make a contest valid.
-    /// </summary>
+    /// <summary>Derived: every TaskRound was flown, none annulled. Validity counts this, since an
+    /// annulled round produced no result.</summary>
     public bool IsFullyFlown => TaskRounds.All(tr => tr.State is TaskRoundState.Complete);
 }
 
-/// <summary>
-/// The diagram types Status as a bare string rather than a lifecycle enum —
-/// kept that way deliberately. Vocabulary in folded state is
-/// <c>"drawn" | "accepted"</c>: a rejected draw's phase is REMOVED from Phases
-/// entirely (Phases holds only live phases — decision D2,
-/// kanban/completed/draw-acceptance-redraw.md), so no "rejected" value ever
-/// appears here.
-/// </summary>
+/// <summary>Status is a string, <c>"drawn"</c> or <c>"accepted"</c>. A rejected draw's phase
+/// is removed from Phases, so "rejected" never appears.</summary>
 public sealed record Draw
 {
     public required DateTimeOffset CreatedAt { get; init; }
@@ -470,21 +337,12 @@ public sealed record Phase
     /// <summary>1..*.</summary>
     public required ImmutableArray<Round> Rounds { get; init; }
 
-    /// <summary>
-    /// Audit-only SHOULD-minimum warnings recorded at draw time
-    /// (kanban/completed/should-level-minima-warn-dont-refuse.md WI-2) —
-    /// retained from <see cref="PhaseDrawn.Warnings"/>, so the existing
-    /// <c>GET /competition</c> query surfaces them with no new endpoint.
-    /// Empty on every shall-hard path and every pre-WI-2 draw.
-    /// </summary>
+    /// <summary>Audit-only SHOULD-minimum warnings recorded at draw time.</summary>
     public ImmutableArray<Advisory> Warnings { get; init; } = [];
 }
 
-/// <summary>
-/// Input to <see cref="Competition.PrescribeDraw"/>: one group's membership,
-/// listed in flying order (SeqNo for an imported realised draw) and stored
-/// exactly as given.
-/// </summary>
+/// <summary>One group's membership for <see cref="Competition.PrescribeDraw"/>, in flying
+/// order and stored exactly as given.</summary>
 public sealed record PrescribedGroup(IReadOnlyList<CompetitorId> Competitors, IReadOnlyList<DummySlot>? Dummies = null)
 {
     /// <summary>Real competitors plus dummies: the number of flights in the group.</summary>
@@ -536,30 +394,15 @@ public sealed record PrescribedGroup(IReadOnlyList<CompetitorId> Competitors, IR
         })];
 }
 
-/// <summary>
-/// Input to <see cref="Competition.PrescribeDraw"/> for one task-round of a
-/// multi-task round (<c>TasksPerRound &gt; 1</c>): its groups, whose
-/// ordinals are assigned by position. The task is never supplied — it is the
-/// phase definition's task at this position, in definition order.
-/// </summary>
+/// <summary>One task-round of a multi-task round: groups numbered by position, the task taken
+/// from the phase definition in definition order.</summary>
 public sealed record PrescribedTaskRound(IReadOnlyList<PrescribedGroup> Groups);
 
-/// <summary>
-/// Input to <see cref="Competition.PrescribeDraw"/>: one round's task choice —
-/// null only where the phase is FixedSequence and takes no choice — and its
-/// groups, whose ordinals are assigned by position, never supplied. A
-/// multi-task phase (<c>TasksPerRound &gt; 1</c>) supplies <c>TaskRounds</c>
-/// instead, one per task-round in definition order, and leaves
-/// <c>Groups</c> empty; a single-task phase never supplies it.
-/// </summary>
+/// <summary>One round's task choice (null for FixedSequence) and groups. A multi-task phase
+/// supplies <c>TaskRounds</c> instead and leaves <c>Groups</c> empty.</summary>
 public sealed record PrescribedRound(string? TaskRef, IReadOnlyList<PrescribedGroup> Groups, IReadOnlyList<PrescribedTaskRound>? TaskRounds = null);
 
-/// <summary>
-/// The aggregate root. Identity per LADR-0003 (`readonly record struct XId(Guid)`)
-/// even though the abbreviated §3 diagram omits it, the same abbreviation
-/// pattern ClassDefinition's diagram uses elsewhere — Person's diagram shows
-/// `+id id` explicitly, confirming every aggregate root carries one.
-/// </summary>
+/// <summary>The aggregate root.</summary>
 public sealed partial record Competition
 {
     public required CompetitionId Id { get; init; }
@@ -574,14 +417,11 @@ public sealed partial record Competition
 
     public required string EvaluatorVersion { get; init; }
 
-    /// <summary>
-    /// The creating organiser's person id, or null for competitions created
-    /// before the field existed (or by the system seeder, which is nobody's
-    /// identity link). Filter-only: no auth branches on it.
-    /// </summary>
+    /// <summary>The creating organiser, or null when none is recorded (such as the system seeder).
+    /// Filter-only: no auth branches on it.</summary>
     public PersonId? OrganiserRef { get; init; }
 
-    /// <summary>0..* — the field. See aggregate-roots.md §3's field-freeze note.</summary>
+    /// <summary>0..* — the field.</summary>
     public ImmutableArray<Competitor> Competitors { get; init; } = [];
 
     /// <summary>1..*.</summary>
@@ -593,14 +433,8 @@ public sealed partial record Competition
 
     public ImmutableArray<ParameterBinding> ParameterBindings { get; init; } = [];
 
-    /// <summary>
-    /// The set of instruments in use, or null when the competition declared
-    /// none — which behaves as the empty set: every measurement names no
-    /// instrument and takes the distance path. Replaced whole by each
-    /// <see cref="InstrumentsDeclared"/> / <see cref="InstrumentDeclarationCorrected"/>;
-    /// the log keeps every declaration, so a corrected declaration is visible
-    /// as a difference (owner decision 4).
-    /// </summary>
+    /// <summary>Null behaves as the empty set: every measurement takes the distance path.
+    /// Replaced whole; the log keeps every declaration.</summary>
     public InstrumentDeclaration? DeclaredInstruments { get; init; }
 
     public ImmutableArray<Finalisation> Finalisations { get; init; } = [];
@@ -608,27 +442,15 @@ public sealed partial record Competition
     /// <summary>TaskRound / Competition scope only — Flight / Entry scoped penalties live on the Entry aggregate.</summary>
     public ImmutableArray<Penalty> Penalties { get; init; } = [];
 
-    /// <summary>
-    /// The CD's recorded answers to the class rulebook's silences
-    /// (<see cref="ReflightSelection.UndefinedRequiresRuling"/>) — accumulate,
-    /// never replace: a superseding ruling is a new entry, and last-logged wins
-    /// at lookup time (RR3), exactly as ParameterBindings accumulates.
-    /// </summary>
+    /// <summary>The CD's rulings where the class rulebook is silent; they accumulate, and the
+    /// last logged wins.</summary>
     public ImmutableArray<ReflightRuling> Rulings { get; init; } = [];
 
-    /// <summary>
-    /// The CD's recorded tie-break resolutions — accumulate, never replace: a
-    /// superseding outcome is a new entry, and last-logged wins at lookup time
-    /// (operational-tie-break-resolution story D4), exactly as Rulings
-    /// accumulates.
-    /// </summary>
+    /// <summary>The CD's tie-break resolutions; they accumulate, and the last logged wins.</summary>
     public ImmutableArray<TieBreakOutcome> TieBreakOutcomes { get; init; } = [];
 
-    // Team state — teams-mvp.md WI-3. All inside the Competition aggregate:
-    // scoring teams and protection groups are competition-scoped, and the
-    // classification policy is competition-level configuration (owner
-    // decision 7). At most one ScoringTeamMembership per competitor; any
-    // number of ProtectionGroupMemberships per competitor.
+    // Team state: at most one ScoringTeamMembership per competitor, any number of
+    // ProtectionGroupMemberships.
     public ImmutableArray<ScoringTeam> ScoringTeams { get; init; } = [];
 
     public ImmutableArray<ProtectionGroup> ProtectionGroups { get; init; } = [];
@@ -640,23 +462,12 @@ public sealed partial record Competition
     /// <summary>Null until first configured; replaced whole by each TeamClassificationConfigured.</summary>
     public TeamClassificationConfiguration? TeamClassification { get; init; }
 
-    /// <summary>
-    /// Null until first configured; replaced whole by each
-    /// <see cref="CapturePolicyConfigured"/> — last-wins, the log is the audit
-    /// trail (TeamClassification's precedent). Null — never configured —
-    /// evaluates as OrganisersOnly, the safe default (D10); the default is the
-    /// evaluation's decision, not a value stored here.
-    /// </summary>
+    /// <summary>Replaced whole, last wins. Null (never configured) evaluates as OrganisersOnly,
+    /// the safe default, which evaluation decides rather than storing it here.</summary>
     public CapturePolicy? CapturePolicy { get; init; }
 
-    /// <summary>
-    /// Whether the generated draw may place a pilot in the last group of one
-    /// round and the first group of the next (back-to-back flying). False
-    /// until configured otherwise — the safe default is to prevent
-    /// back-to-backs; an organiser sets it true to allow them. Read by
-    /// <see cref="DrawPhase"/> and handed to the draw engine; a draw already
-    /// made is never reshaped by a later reconfiguration.
-    /// </summary>
+    /// <summary>Whether the draw may have a pilot fly back to back. False by default; a draw
+    /// already made is never reshaped by reconfiguration.</summary>
     public bool AllowBackToBacks { get; init; }
 
     /// <summary>The creation event. Every stream begins with exactly one of these.</summary>
@@ -692,10 +503,7 @@ public sealed partial record Competition
         };
     }
 
-    // One overload per non-creation event — both the domain's own fold-by-type
-    // API *and*, unchanged from today's Infrastructure shim, exactly what
-    // Marten's conventional-method discovery on SingleStreamProjection<TDoc,TId>
-    // matches on.
+    // One overload per non-creation event; Marten's conventional-method discovery matches on these.
     public Competition Apply(CompetitorRegistered @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
@@ -722,8 +530,7 @@ public sealed partial record Competition
             Ordinal = @event.PhaseOrdinal,
             Draw = @event.Draw,
             Rounds = @event.Rounds,
-            // A payload persisted before WI-2 carries no property and reads
-            // as null — normalised to empty here, never stored as null.
+            // Absent from a stored payload reads as null: normalise to empty, never store null.
             Warnings = @event.Warnings is null ? [] : [.. @event.Warnings],
         };
 
@@ -785,13 +592,8 @@ public sealed partial record Competition
         return this with { Phases = phases };
     }
 
-    // Removal, not a status write: Phases holds only live phases (decision D2,
-    // kanban/completed/draw-acceptance-redraw.md), which is what lets the
-    // draw decide functions (DrawPhase, PrescribeDraw) address the replacement
-    // draw correctly with no edit and what reopens registration and unscoped
-    // parameter binds automatically. Reason is audit-only — TaskRoundAnnulled's
-    // precedent; the log keeps every rejected draw even though this fold
-    // forgets them.
+    // Removal, not a status write: Phases holds only live phases, so a replacement draw,
+    // registration and unscoped binds all reopen. The log keeps the rejected draw.
     public Competition Apply(DrawRejected @event) =>
         this with { Phases = [.. Phases.Where(p => p.Ordinal != @event.PhaseOrdinal)] };
 
@@ -809,10 +611,7 @@ public sealed partial record Competition
         return this with { ParameterBindings = ParameterBindings.Add(@event.Binding) };
     }
 
-    // Whole-replacement semantics: the payload is the complete set and
-    // replaces whatever was there (TeamClassificationConfigured's precedent —
-    // the log is the audit trail). A correction is therefore visible as the
-    // difference between two declarations, never as an edit.
+    // The payload is the complete set and replaces what was there; the log is the audit trail.
     public Competition Apply(InstrumentsDeclared @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
@@ -866,11 +665,7 @@ public sealed partial record Competition
         return this with { TieBreakOutcomes = TieBreakOutcomes.Add(@event.Outcome) };
     }
 
-    // Whole-replacement semantics: the payload is the complete mapping and
-    // replaces whatever was there (decision D3,
-    // kanban/completed/lane-assignment.md) — a group not named by the event
-    // is untouched, and a rejection of the draw discards the whole phase with
-    // every assignment on it.
+    // The payload is the complete mapping for its groups; groups it does not name are untouched.
     public Competition Apply(GroupSpotsAssigned @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
@@ -883,14 +678,8 @@ public sealed partial record Competition
             });
     }
 
-    // Team folds — teams-mvp.md WI-3. ScoringTeamMembershipAssigned REPLACES
-    // any existing record for that competitor (at most one scoring-team
-    // membership per competitor; the decide function guarantees it names the
-    // same team); ScoringTeamMembershipCleared removes all records for the
-    // competitor; ProtectionGroupMemberAdded adds unconditionally (the decide
-    // function prevents duplicates); ProtectionGroupMemberRemoved filters the
-    // matching pair; TeamClassificationConfigured replaces last-wins — the log
-    // is the audit trail, the ParameterBindings precedent.
+    // At most one scoring-team membership per competitor, so assignment replaces; the decide
+    // functions guarantee the same team and prevent duplicate protection-group members.
 
     public Competition Apply(ScoringTeamDefined @event)
     {
@@ -946,10 +735,7 @@ public sealed partial record Competition
         return this with { TeamClassification = @event.Configuration };
     }
 
-    // Capture policy — authentication-and-authorisation.md WI-4. Latest-wins
-    // whole replacement (the TeamClassificationConfigured precedent above):
-    // reconfiguration is allowed at any time, including mid-contest (D10),
-    // and the log keeps every configuration.
+    // Latest wins; reconfiguration is allowed at any time, including mid-contest.
     public Competition Apply(CapturePolicyConfigured @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
@@ -957,10 +743,7 @@ public sealed partial record Competition
         return this with { CapturePolicy = @event.Policy };
     }
 
-    // Back-to-back policy — latest-wins whole replacement (the
-    // TeamClassificationConfigured precedent above): reconfiguration is
-    // allowed at any time before the draw, and the log keeps every
-    // configuration.
+    // Latest wins; the log keeps every configuration.
     public Competition Apply(BackToBackPolicyConfigured @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
@@ -968,13 +751,8 @@ public sealed partial record Competition
         return this with { AllowBackToBacks = @event.AllowBackToBacks };
     }
 
-    /// <summary>
-    /// Shared navigation for ReflightGroupAppended, TaskRoundCompleted,
-    /// TaskRoundAnnulled and TaskRoundReopened: find the Phase/Round/TaskRound
-    /// by ordinal — never by
-    /// array index — rebuild the three containing arrays with the mutated
-    /// TaskRound in place, and leave everything else untouched.
-    /// </summary>
+    /// <summary>Replaces one TaskRound, finding Phase, Round and TaskRound by ordinal, never by
+    /// array index.</summary>
     private Competition ReplaceTaskRound(
         int phaseOrdinal,
         int roundOrdinal,
@@ -1012,12 +790,7 @@ public sealed partial record Competition
         return this with { Phases = phases };
     }
 
-    /// <summary>
-    /// Generic replay entry point, folding a closed <see cref="CompetitionEvent"/>
-    /// union rather than requiring callers to hold the concrete event type. Not
-    /// what Marten calls (Marten calls the typed overloads above via its own
-    /// conventional-method discovery); this is for generic replay code and tests.
-    /// </summary>
+    /// <summary>Generic replay over the closed event union; Marten calls the typed overloads.</summary>
     public static Competition Apply(Competition? current, CompetitionEvent @event) =>
         @event switch
         {
@@ -1055,17 +828,8 @@ public sealed partial record Competition
     private static Competition Require(Competition? current, CompetitionEvent @event) =>
         current ?? throw new ArgumentException($"{@event.GetType().Name} folded with no current projection — a Competition must begin with CompetitionCreated.", nameof(@event));
 
-    // Decide functions — WI-2 (kanban/completed/create-competition-steel-thread-plan.md).
-    // Named Decide, not Create, because Create is already taken by the fold
-    // above. Unlike Person.Register, this does not mint its own id: WI-3's
-    // handler needs the id before calling Decide, in order to also construct
-    // AdoptedRules from a cross-aggregate read. AdoptedRules is deliberately
-    // not (re-)validated here — by the time this runs, the caller has already
-    // resolved it from an already-validated, immutable PublishedClassDefinition
-    // stream (LADR-0002 §5). A decide function takes already-resolved value
-    // objects as input, the same way Person.Register takes an
-    // already-constructed ContactDetails rather than reaching out to check
-    // anything about it itself.
+    // Named Decide because Create is the fold. The caller mints the id and passes AdoptedRules
+    // already resolved from a validated, immutable stream, so it is not re-validated.
     public static Result<CompetitionCreated> Decide(
         CompetitionId id,
         string name,
@@ -1099,14 +863,8 @@ public sealed partial record Competition
             ? new Defect("competition.dates.invalid", "$.startDate", "Start date must not be after end date.")
             : null;
 
-    // Instance decide functions — WI-1 (kanban/completed/register-competitor-steel-thread-plan.md).
-    // Instance, unlike Decide above: deciding whether a registration or
-    // withdrawal is valid needs the current field, and the aggregate is what
-    // already holds it. CompetitorId is minted by the caller (handler), not
-    // here — same reason Decide above does not mint CompetitionId: a decide
-    // function stays deterministic on already-resolved inputs, which is what
-    // lets WI-2's property tests compare an expected event against an actual
-    // one.
+    // Instance decides: they need the current field. The handler mints CompetitorId, keeping the
+    // decide deterministic.
 
     public Result<CompetitorRegistered> RegisterCompetitor(CompetitorId id, PersonId personRef, DateTimeOffset at)
     {
@@ -1116,9 +874,7 @@ public sealed partial record Competition
             return Result<CompetitorRegistered>.Failure(defect.Code, defect.Message);
         }
 
-        // max+1, not Count+1: they agree today only because withdrawal never
-        // removes a record. Numbers are never reused — a withdrawn
-        // competitor's number stays retired, already written on score sheets.
+        // max+1, not Count+1: numbers are never reused, as a withdrawn one is already on score sheets.
         var competitor = new Competitor
         {
             Id = id,
@@ -1133,38 +889,16 @@ public sealed partial record Competition
 
     public Result<CompetitorWithdrawn> WithdrawCompetitor(CompetitorId competitorRef, DateTimeOffset at)
     {
-        // Deliberately no field-freeze check: aggregate-roots.md:330-333 closes
-        // *registration* at the draw, not withdrawal — "a withdrawal is
-        // recorded but leaves the draw intact." Registration closes at the
-        // draw; withdrawal never closes. This looks like an asymmetric
-        // oversight; it is the rule.
+        // No field-freeze check: the draw closes registration, not withdrawal. A withdrawal is
+        // recorded and leaves the draw intact.
         var defect = ValidateCompetitorExists(competitorRef) ?? ValidateNotAlreadyWithdrawn(competitorRef);
         return defect is not null
             ? Result<CompetitorWithdrawn>.Failure(defect.Code, defect.Message)
             : Result<CompetitorWithdrawn>.Success(new CompetitorWithdrawn(competitorRef, at));
     }
 
-    // Draw-lifecycle instance decide functions — WI-2
-    // (kanban/completed/draw-acceptance-redraw.md). Defect-chain style, like
-    // RegisterCompetitor/WithdrawCompetitor above: no later check needs an
-    // earlier check's value beyond the live phase they all share. Both act on
-    // THE LIVE PHASE — the single element of Phases (the story's P1 proves
-    // there is at most one) — and the emitted event carries that phase's
-    // Ordinal.
-    //
-    // Accept requires status "drawn" (D4/D6/D7 all key off acceptance:
-    // entries open, the field freezes and CompetitionSetup parameters freeze
-    // only once the CD has stood behind the draw). Reject deliberately has no
-    // alreadyAccepted code: rejecting an accepted draw nobody has flown
-    // against is the ordinary correction path, and D2's phase removal is what
-    // reopens registration and unscoped binds — only entries block it (D5).
-    //
-    // Reason is validated here rather than in the handler because it is a
-    // substantive CD ruling record, not an audit breadcrumb — AnnulTaskRound's
-    // recorded reasoning (story decision F2). phaseHasEntries is an
-    // already-resolved fact supplied by the handler from IEntryQuery, with NO
-    // default: unlike BindParameter.roundHasEntries, a wrong default here
-    // would silently orphan entries.
+    // Both act on the single live phase. Rejecting an accepted draw is the ordinary correction
+    // path; only entries block it, and a wrong phaseHasEntries would orphan them, so no default.
     public Result<DrawAccepted> AcceptDraw(DateTimeOffset at)
     {
         var phase = LivePhase();
@@ -1196,21 +930,8 @@ public sealed partial record Competition
             : Result<DrawRejected>.Success(new DrawRejected(phase!.Ordinal, reason, at));
     }
 
-    // Instance decide function — WI-1 (kanban/completed/bind-parameter-steel-thread-plan.md),
-    // round scope added by kanban/completed/per-round-parameter-bindings-plan.md.
-    // Defect-chain style, like RegisterCompetitor/WithdrawCompetitor above —
-    // unlike DrawPhase below, no later check needs a value computed by an
-    // earlier one, so each validator re-resolves the named Parameter itself
-    // rather than threading it through. Re-binding before the draw is
-    // deliberately allowed and not deduped here: last-write-wins is resolved
-    // at the draw's call site (Competition.cs, DrawPhase), not here.
-    //
-    // roundHasEntries is an already-resolved fact the handler supplies from
-    // IEntryQuery — the aggregate boundary holds exactly as it does for
-    // AdoptedRules: Competition still holds no live flight data, it is simply
-    // told one bool about it (kanban/completed/task-round-lifecycle.md WI-9).
-    // Defaulted so unscoped binds, which cannot be round-frozen anyway, take
-    // no extra query.
+    // Re-binding before the draw is allowed; the draw resolves last-write-wins. roundHasEntries is
+    // supplied by the handler, defaulted because unscoped binds cannot be round-frozen.
     public Result<ParameterBound> BindParameter(
         string parameterName, MeasuredValue value, string by, DateTimeOffset at,
         int? phaseOrdinal = null, int? roundOrdinal = null, bool roundHasEntries = false)
@@ -1240,27 +961,8 @@ public sealed partial record Competition
             }));
     }
 
-    // Instance decide functions — kanban/completed/tape-points-landing-seeds.md
-    // WI-3 (owner decisions 3, 4, 8). The per-competition declaration of the
-    // SET of instruments in use, each binding a tape to a named metric — an
-    // event, like ParameterBinding, precisely because re-scoring must
-    // reproduce the instruments as they were actually declared. The
-    // capture/amendment split holds here too: a first declaration is declared,
-    // every change after is a correction carrying its reason (AmendMeasurement's
-    // precedent — a correction's justification is a substantive record, so
-    // Reason is validated here, while By is the handler's audit breadcrumb,
-    // BindParameter's precedent).
-    //
-    // Every pairing the declaration names is refused unless WI-1's composition
-    // can be built from it: the class table's boundaries must be a subset of
-    // the tape's (TapeComposition), else that side of the tape cannot score
-    // this class — and the declaration is where that is actionable. An empty
-    // set is valid and is the default (DeclaredInstruments null folds as
-    // empty): distances only, the existing path unchanged.
-    //
-    // Metrics and lookup tables resolve against AdoptedRules.Definition — the
-    // same definition TaskResolver hands capture — so a declaration capture
-    // cannot honour is never admitted.
+    // Refused unless the class table's boundaries are a subset of the tape's, as that side could
+    // not score. Resolves against the definition capture uses; an empty set means distances only.
     public Result<InstrumentsDeclared> DeclareInstruments(
         ImmutableArray<DeclaredInstrument> instruments, string by, DateTimeOffset at)
     {
@@ -1316,12 +1018,8 @@ public sealed partial record Competition
             }));
     }
 
-    // Instance decide function — WI-1 (kanban/completed/phase-drawn-steel-thread-plan.md).
-    // Not the Defect-chain style RegisterCompetitor/WithdrawCompetitor use:
-    // later checks need values (phaseDefinition, the eligible field,
-    // resolved MinPerGroup) computed by earlier ones, and the happy path
-    // needs them again to build the event, so this reads top-to-bottom with
-    // early returns instead.
+    // Later checks and the event need values computed by earlier ones, hence early returns
+    // rather than a defect chain.
     public Result<PhaseDrawn> DrawPhase(int rounds, ImmutableArray<string> taskRefs, DateTimeOffset at, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null, DummySetting dummySetting = DummySetting.Off)
     {
         if (targetGroupSize is < 2)
@@ -1338,21 +1036,14 @@ public sealed partial record Competition
 
         var (phaseDefinition, tasksPerRound, resolvedTaskRefs, field, minPerGroupByTaskRound, _, _, scheduleWarnings) = resolved.Value;
 
-        // One partition per task-round, flattened round-major (see ResolvedSchedule).
-        // The organiser's back-to-back policy rides along: false (the default)
-        // keeps pilots out of the last group of one task-round and the first
-        // of the next; true keeps the historical unconstrained behaviour.
+        // One partition per task-round, flattened round-major. Unless back-to-backs are allowed,
+        // pilots are kept out of the last group of one task-round and the first of the next.
         var drawnTaskRounds = PhaseDraw.BuildGroups(
             field, minPerGroupByTaskRound, DeriveProtectedPairs(field), dummySetting, AllowBackToBacks);
         var rows = BuildDrawnRounds(drawnTaskRounds.Length / tasksPerRound, tasksPerRound, resolvedTaskRefs, drawnTaskRounds);
 
-        // One warning entry per breached SHOULD gate (above) plus, when the
-        // organiser's policy says prevent, one per round boundary where
-        // back-to-back flying survived — prevention is best-effort (see
-        // PhaseDraw.BuildGroups), so the surviving boundaries ride here and,
-        // identically, on the synchronous advisories: the caller (and the UI)
-        // sees the warning without a second round-trip (WI-2). An allowed
-        // draw never warns: the organiser opted into back-to-backs.
+        // One warning per breached SHOULD gate and, unless back-to-backs are allowed, per boundary
+        // where one survived (prevention is best-effort). Also returned as advisories.
         var warnings = scheduleWarnings.ToBuilder();
         if (!AllowBackToBacks)
         {
@@ -1386,21 +1077,13 @@ public sealed partial record Competition
             Draw: new Draw { CreatedAt = at, Status = "drawn" },
             Rounds: rows,
             At: at,
-            // A SHOULD-minimum breach resolved warn-through above rides here
-            // (usually empty — the happy path is unchanged) and, identically,
-            // on the synchronous advisories: the caller sees the warning
-            // without a second round-trip (WI-2).
+            // Also returned on the synchronous advisories, so the caller sees warnings at once.
             Warnings: [.. warnings]);
 
         return Result<PhaseDrawn>.Success(@event, [.. warnings]);
     }
 
-    /// <summary>
-    /// Names one draw-order boundary between two consecutive flattened
-    /// task-rounds for a back-to-back warning — the ResolveSchedule label
-    /// shape (round only for single-task phases, round plus task-round and
-    /// task code for multi-task ones), joined by an arrow.
-    /// </summary>
+    /// <summary>Names the boundary between two consecutive task-rounds for a back-to-back warning.</summary>
     private static string DrawBoundaryLabel(int prevTaskRoundIndex, int nextTaskRoundIndex, int tasksPerRound, ImmutableArray<string> taskRefs)
     {
         if (tasksPerRound == 1)
@@ -1412,20 +1095,8 @@ public sealed partial record Competition
             + string.Create(CultureInfo.InvariantCulture, $" → Round {nextTaskRoundIndex / tasksPerRound + 1}, task-round {nextTaskRoundIndex % tasksPerRound + 1} ('{taskRefs[nextTaskRoundIndex]}')");
     }
 
-    /// <summary>
-    /// The protected-pair set <see cref="DrawPhase"/> hands the builder
-    /// (teams-mvp.md §Draw wiring): for each <see cref="ProtectionGroup"/>,
-    /// every unordered pair of its LIVE members — registered and not
-    /// withdrawn, which is exactly the eligible <paramref name="field"/>
-    /// ResolveSchedule resolved, so withdrawn members drop out because the
-    /// draw field excludes them — unioned across groups and deduped by
-    /// canonical key (<see cref="ProtectedPair"/>'s constructor canonicalises,
-    /// so plain set equality dedups whatever the group shapes overlap on).
-    /// The builder sees pairs only; nothing here or in PhaseDraw branches on
-    /// a class or a team. <see cref="PrescribeDraw"/> is deliberately not
-    /// wired to this: prescribed imports stay diagnostic-only, never a
-    /// rejection path (teams-mvp.md, owner decision 5).
-    /// </summary>
+    /// <summary>Every unordered pair of eligible members of each ProtectionGroup, deduplicated.
+    /// <see cref="PrescribeDraw"/> does not use it: prescribed draws are never refused on protection.</summary>
     private ImmutableArray<ProtectedPair> DeriveProtectedPairs(ImmutableArray<CompetitorId> field)
     {
         var eligible = new HashSet<CompetitorId>(field);
@@ -1439,22 +1110,8 @@ public sealed partial record Competition
         ];
     }
 
-    /// <summary>
-    /// Sets the live phase's schedule explicitly — the prescribed-draw path
-    /// beside <see cref="DrawPhase"/>
-    /// (kanban/completed/prescribed-draw-import.md WI-1). Emits the same
-    /// <see cref="PhaseDrawn"/> event, with provenance in
-    /// <see cref="PhaseDrawn.PrescribedBy"/>; group and round ordinals are
-    /// assigned by position and members are stored in the supplied flying
-    /// order, preserved as-is. Validation is exactly what generation
-    /// guarantees — the shared schedule checks, then each round partitions
-    /// the eligible field exactly once with groups of at least two and no
-    /// smaller than the round's resolved minimum (per task-round for a
-    /// multi-task phase, each supplied as a <see cref="PrescribedTaskRound"/>
-    /// in definition order) — and nothing stricter:
-    /// fairness, group counts and pairing minimisation are the generator's
-    /// business (D2), so a realised draw can be reproduced verbatim.
-    /// </summary>
+    /// <summary>Sets the schedule explicitly, in the supplied flying order. Validation is only what generation
+    /// guarantees (field partitioned once, minimum sizes), so a realised draw reproduces verbatim.</summary>
     public Result<PhaseDrawn> PrescribeDraw(IReadOnlyList<PrescribedRound> rounds, string by, DateTimeOffset at)
     {
         ArgumentNullException.ThrowIfNull(rounds);
@@ -1519,13 +1176,8 @@ public sealed partial record Competition
         return Result<PhaseDrawn>.Success(@event, [.. warnings]);
     }
 
-    // The partition checks one prescribed group set must pass: each eligible
-    // competitor placed exactly once, and every group of at least two and no
-    // smaller than the task-round's resolved minimum. label names the round
-    // (and, for a multi-task round, the task-round and task) so the same
-    // check serves a single-task round and each task-round of a multi-task
-    // one. Returns the first failure, or null; a SHOULD-minimum breach is
-    // appended to warnings and does not fail.
+    // Each eligible competitor placed once, groups of at least two and the minimum. Returns the
+    // first failure or null; a SHOULD-minimum breach only warns.
     private (string Code, string Message)? CheckPrescribedGroups(
         IReadOnlyList<PrescribedGroup> groups,
         string label,
@@ -1581,10 +1233,7 @@ public sealed partial record Competition
                     string.Create(CultureInfo.InvariantCulture, $"{label}, group {groupIndex + 1}: a group needs at least 2 members and at least 1 real competitor; got {group.Competitors.Count} real competitor(s) and {group.DummyCount} dummy(ies)."));
             }
 
-            // No GroupConstraint (NZ N/P) means the class does not
-            // group-score: groups are flight management only, so any
-            // size down to the sub-2 floor above is admissible and there
-            // is no class minimum to breach.
+            // No GroupConstraint (NZ N/P): groups are only flight management, with no minimum to breach.
             if (!hasGroup)
             {
                 continue;
@@ -1592,12 +1241,8 @@ public sealed partial record Competition
 
             if (size < minPerGroup)
             {
-                // WI-2 (kanban/completed/should-level-minima-warn-dont-refuse.md):
-                // a SHOULD-level minimum prescribes with a recorded
-                // warning; a shall minimum (the default — every existing
-                // path) refuses exactly as before. The sub-2 floor above
-                // stands on both hardnesses: a lone pilot cannot
-                // group-score, whatever the class says.
+                // A SHOULD minimum warns, SHALL refuses. The two-pilot floor above holds for both: a lone
+                // pilot cannot group-score.
                 if (enforcement == MinEnforcement.Should)
                 {
                     warnings.Add(new Advisory(
@@ -1615,9 +1260,7 @@ public sealed partial record Competition
         return null;
     }
 
-    // Per task-round, flattened round-major then definition order: index
-    // roundIndex * TasksPerRound + taskIndex. For single-task phases this is
-    // one entry per round.
+    // Per task-round, round-major: index roundIndex * TasksPerRound + taskIndex.
     internal sealed record ResolvedSchedule(
         PhaseDefinition Phase,
         int TasksPerRound,
@@ -1628,23 +1271,8 @@ public sealed partial record Competition
         ImmutableArray<bool> HasGroupByTaskRound,
         ImmutableArray<Advisory> Warnings);
 
-    // The schedule validation shared by DrawPhase and PrescribeDraw — guards,
-    // task resolution, eligible field, per-round minPerGroup resolution. The
-    // defect-code prefix is a parameter so each command keeps its own codes
-    // for identical conditions: a caller can tell which command rejected
-    // without reading the message (TaskRoundFound's rule). Every message is
-    // verbatim the one DrawPhase has always emitted.
-    // targetGroupSize is the organiser/CD's requested group size (DrawPhase
-    // only; PrescribeDraw leaves it null and names its own groups): it
-    // overrides the class minimum as the draw's shaping size, but never
-    // lowers the bar silently — below a SHALL minimum it refuses, below a
-    // SHOULD minimum it draws with a recorded warning. For tasks without a
-    // GroupConstraint (NZ N/P) there is no class minimum at all, so the
-    // request shapes operational flight groups (individually scored) with an
-    // informational warning, and is the only way such a phase splits.
-    // targetGroupSizes is the per-task-round form of the same knob (DrawPhase
-    // only; PrescribeDraw leaves it null): one entry per resolved task-round,
-    // round-major; a null entry falls back to that task-round's class minimum.
+    // Validation shared by DrawPhase and PrescribeDraw. A requested group size never silently
+    // lowers the bar; with no GroupConstraint it shapes flight groups, with a warning.
     internal Result<ResolvedSchedule> ResolveSchedule(int rounds, ImmutableArray<string> taskRefs, string codePrefix, int? targetGroupSize = null, ImmutableArray<int?>? targetGroupSizes = null)
     {
         // The scalar and the array are alternative arms — supplying both refuses
@@ -1656,9 +1284,7 @@ public sealed partial record Competition
                 "Supply either TargetGroupSize or TargetGroupSizes, not both.");
         }
 
-        // The guard is "no live phase", not "never drawn": rejecting a draw
-        // removes its phase, so a redraw or re-prescription after a rejection is
-        // legal and Phases.Length is again the preliminary's ordinal.
+        // "No live phase", not "never drawn": a rejected draw's phase is gone, so redraw is legal.
         if (!Phases.IsEmpty)
         {
             return Result<ResolvedSchedule>.Failure(
@@ -1699,9 +1325,7 @@ public sealed partial record Competition
 
         var resolvedTaskRefs = taskSelection.Value;
 
-        // The supplied per-task-round array names one entry per resolved
-        // task-round; anything else refuses the whole draw atomically. An empty
-        // supplied list is a supplied list.
+        // A supplied per-task-round array (even empty) must name every resolved task-round.
         if (targetGroupSizes is { } suppliedSizes && suppliedSizes.Length != resolvedTaskRefs.Length)
         {
             return Result<ResolvedSchedule>.Failure(
@@ -1730,40 +1354,8 @@ public sealed partial record Competition
         return result;
     }
 
-    // Instance decide function — WI-2 (kanban/completed/capture-a-score-steel-thread-plan.md).
-    // Returns an event for the ENTRY aggregate's stream, not this one — new to
-    // the repo and deliberate: the Competition is the sole authority on
-    // whether an Entry may exist and what working time it gets (does this
-    // coordinate exist, was this competitor drawn into this group, is the
-    // field still valid), and Entry itself has no state yet to check any of
-    // that against. DrawPhase's early-return style above, not
-    // RegisterCompetitor's Defect-chain style: later checks need values (the
-    // task-round, the group, the resolved working time) computed by earlier
-    // ones, and the happy path needs them again to build the event.
-    //
-    // Deliberately absent: an "already open" check (a read-model concern —
-    // see the plan's WI-8) and any PreparationTime handling (no domain
-    // representation for a preparation window exists yet — out of scope).
-    // The entry's ReflightRole is data, not a ruling this aggregate makes:
-    // whether a competitor is entitled or a filler is a witnessed CD ruling
-    // recorded as the role at open and as Reason on the reflight append
-    // (kanban/completed/reflight-groups.md WI-3) — Competition cannot
-    // adjudicate it, any more than it can hold Entry data.
-    //
-    // options.CountsForRoundOrdinal/Reason carry the make-up datum — the round
-    // whose ladder slot the score aggregates into, and its required
-    // entitlement basis. Their write-side
-    // rules live here, in the story's order: destinationOnOriginalRole (D6
-    // bullet 1 — an Original counts for its own round, always),
-    // destinationNotFound, destinationNotEarlier (an earlier round of the
-    // same phase), reasonRequired (D4, the AppendReflightGroup parity). The
-    // drawn-check is relaxed for reflight-role entries only (D5): the CD's
-    // allocation is the act, so a reflight-role entry may be opened into any
-    // group of the addressed task-round for a registered, non-withdrawn
-    // competitor, and Group.CompetitorRefs stays "the drawn allocation, not
-    // who flew" (reflight-groups finding 4). The event carries the datum
-    // verbatim; the scoring side's destination-aware law
-    // (ScoringService/ReflightSelector) is the belt.
+    // Emits an Entry-stream event: only the Competition knows whether an entry may exist and its
+    // working time. Entitlement to reflight or fill is a CD ruling, not adjudicated here.
     public Result<EntryOpened> OpenEntry(
         EntryId id,
         int phaseOrdinal,
@@ -1783,10 +1375,7 @@ public sealed partial record Competition
                 "openEntry.phaseNotDrawn", "No phase has been drawn with this ordinal.");
         }
 
-        // The competition begins at acceptance, not at the draw — gating on the
-        // REFERENCED phase's status (not "any accepted draw exists") is truthful
-        // per entry, and the ordering above means an undrawn competition still
-        // answers openEntry.phaseNotDrawn first.
+        // Gate on this phase's own draw being accepted; an undrawn one fails phaseNotDrawn first.
         if (phase.Draw.Status != "accepted")
         {
             return Result<EntryOpened>.Failure(
@@ -1826,9 +1415,7 @@ public sealed partial record Competition
             return Result<EntryOpened>.Failure(membership.Code, membership.Message);
         }
 
-        // Registration is checked explicitly, for every role: the relaxation
-        // above removed the drawn-check that implicitly guaranteed it for
-        // reflight-role opens.
+        // Checked for every role: reflight-role opens skip the drawn-check that would imply it.
         var competitor = Competitors.FirstOrDefault(c => c.Id == competitorRef);
         if (competitor is null)
         {
@@ -1869,10 +1456,8 @@ public sealed partial record Competition
             dummyLabel));
     }
 
-    // The drawn-check is enforced for Original-role opens only: a reflight-role
-    // entry may be opened into any group of the addressed task-round, the CD's
-    // allocation being the act. A dummy flight names one of the group's dummy
-    // slots, is flown by a pilot outside the group, and is never a re-flight.
+    // Only Original-role opens need the drawn-check. A dummy flight names a group dummy slot, is
+    // flown by a pilot outside the group and is never a re-flight.
     private static (string Code, string Message)? ValidateGroupMembership(
         Group group, CompetitorId competitor, ReflightRole role, string? dummyLabel)
     {
@@ -1896,17 +1481,8 @@ public sealed partial record Competition
         return role == ReflightRole.Original ? null : ("openEntry.dummyNotAReflight", "A dummy flight is not a re-flight.");
     }
 
-    // Task-round lifecycle decide functions — WI-1/WI-2/WI-2b
-    // (kanban/completed/task-round-lifecycle.md). Defect-chain style, like
-    // RegisterCompetitor/WithdrawCompetitor: no later check needs a value an
-    // earlier one computed, only the task-round they all share.
-    //
-    // Deliberately absent from all three: any "has every group flown" check
-    // (Competition holds no Entry data, and the CD is the authority on when a
-    // round's scores are in) and any ordering check across rounds — rounds are
-    // not required to complete in order, or at all (NFR-4). None of the three
-    // is ever emitted as a side effect of anything; only its own command
-    // produces it.
+    // No "every group has flown" or round-order check: the CD decides when scores are in, and
+    // rounds need not complete in order. Only its own command emits each event.
 
     public Result<TaskRoundCompleted> CompleteTaskRound(
         int phaseOrdinal, int roundOrdinal, int taskRoundOrdinal, DateTimeOffset at)
@@ -1934,13 +1510,8 @@ public sealed partial record Competition
                 new TaskRoundCompleted(phaseOrdinal, roundOrdinal, taskRoundOrdinal, at));
     }
 
-    /// <summary>
-    /// A Complete task-round MAY be annulled — the reverse of
-    /// <see cref="CompleteTaskRound"/>'s rule: a round read out and then found
-    /// faulty is the ordinary case. <paramref name="reason"/> is validated here
-    /// rather than in the handler (unlike BindParameter's <c>By</c>) because it
-    /// is a substantive record of a ruling, not an audit breadcrumb.
-    /// </summary>
+    /// <summary>A Complete task-round may be annulled: finding a fault after read-out is ordinary.
+    /// The reason is validated here because it records a ruling.</summary>
     public Result<TaskRoundAnnulled> AnnulTaskRound(
         int phaseOrdinal, int roundOrdinal, int taskRoundOrdinal, string reason, DateTimeOffset at)
     {
@@ -1958,18 +1529,8 @@ public sealed partial record Competition
                 new TaskRoundAnnulled(phaseOrdinal, roundOrdinal, taskRoundOrdinal, reason, at));
     }
 
-    /// <summary>
-    /// Complete → Drawn and Annulled → Drawn are BOTH permitted: an annulment
-    /// made in error is as correctable as a premature completion, and refusing
-    /// the second would reintroduce exactly the dead end this event exists to
-    /// remove.
-    /// <para>
-    /// Reopening does not touch any <see cref="Finalisation"/>. A competition
-    /// finalised and then reopened at the round level will have a declared
-    /// result that no longer matches the derived one — that divergence being
-    /// visible is the entire point of storing <see cref="DeclaredResult"/>s.
-    /// </para>
-    /// </summary>
+    /// <summary>Complete and Annulled may both reopen. Finalisations are untouched, so a declared
+    /// result visibly diverges from the derived one.</summary>
     public Result<TaskRoundReopened> ReopenTaskRound(
         int phaseOrdinal, int roundOrdinal, int taskRoundOrdinal, string reason, DateTimeOffset at)
     {
@@ -1987,18 +1548,8 @@ public sealed partial record Competition
                 new TaskRoundReopened(phaseOrdinal, roundOrdinal, taskRoundOrdinal, reason, at));
     }
 
-    // Instance decide function — WI-2 (kanban/completed/reflight-groups.md).
-    // Early-return style, like DrawPhase/OpenEntry: later checks need the rule
-    // and the resolved MinNewGroupSize that earlier ones computed, and the
-    // happy path needs the resolved rule again to build the event.
-    //
-    // Deliberately absent (mirroring the lifecycle functions' own omissions):
-    // any check that a member already flew this task-round, that an entitled
-    // member exists, or that a member already holds a reflight entry —
-    // Competition holds no Entry data (its own design note above, OpenEntry);
-    // entitlement and membership are CD rulings recorded as `Reason` and as
-    // Entry `Role`s, and the duplicate-reflight guard is WI-5's, on the Entry
-    // side, where the data lives.
+    // No check on who has flown or is entitled: that is a CD ruling recorded as Reason and entry
+    // Role, and Competition holds no Entry data.
     public Result<ReflightGroupAppended> AppendReflightGroup(
         int phaseOrdinal,
         int roundOrdinal,
@@ -2015,9 +1566,7 @@ public sealed partial record Competition
                 "No task-round at these phase/round/task-round ordinals.");
         }
 
-        // Annulled refuses; Complete/Drawn/InProgress all allow — the
-        // protest-driven reflight after a round is read out is the ordinary
-        // late case.
+        // Only Annulled refuses: a protest reflight after read-out is the ordinary late case.
         if (taskRound.State is TaskRoundState.Annulled)
         {
             return Result<ReflightGroupAppended>.Failure(
@@ -2056,36 +1605,8 @@ public sealed partial record Competition
             new ReflightGroupAppended(phaseOrdinal, roundOrdinal, taskRoundOrdinal, group, reason, at));
     }
 
-    // Instance decide function — WI-2 (kanban/completed/lane-assignment.md).
-    // Early-return style, like AppendReflightGroup beside it. Decisions D1–D4
-    // of that story: D1 — one generic spot label, a distinct positive integer
-    // per live member, not required contiguous (a broken lane skipped is the
-    // ordinary case); D2 — always explicit, per group: the command assigns or
-    // replaces the COMPLETE mapping, the domain never infers a spot from
-    // sequence position, and until assigned a group simply reads unassigned;
-    // D3 — live mutable, dies with the draw: no acceptance or task-round-state
-    // gate beyond annulment (spots are operational configuration, assignable
-    // from draw time onward, re-assignable while the round lives — last
-    // assignment wins, the audit trail is the stream), and a rejected draw
-    // removes the phase with every assignment on it; D4 — full coverage: one
-    // command assigns every live member of the group, and a competitor who
-    // withdraws after assignment leaves the entry recorded, reading as vacant
-    // on the read side.
-    //
-    // Live membership is re-derived here from the fold, never trusted from the
-    // caller: drawn ∧ exists in Competitors ∧ WithdrawnAt is null — the same
-    // definition RecordingCore uses for Expected (TaskRoundRecording.cs,
-    // ComputeGroupViews). Success emits the spots AS GIVEN — no reordering,
-    // no normalisation; the fold stores exactly what was commanded and the
-    // read view sorts.
-    //
-    // Rules check (fai-rules, 2026-08-31): no class rule varies the data
-    // shape of an assignment — F5J 5.5.11.7 d/f and NZ.2.4.6 make the
-    // designated spot a scoring consequence enforced by the consuming system;
-    // re-flight priority 1's "additional launch spots" makes appended
-    // reflight groups spot consumers too, which is why this works on any
-    // group of the task-round, drawn or appended. Nothing lands in the class
-    // definition (NFR-1/NFR-2 respected by absence).
+    // Replaces a group's complete spot mapping (distinct positive integers, not contiguous).
+    // Live membership is re-derived from the fold, never trusted from the caller.
     public Result<GroupSpotsAssigned> AssignGroupSpots(
         int phaseOrdinal, int roundOrdinal, int taskRoundOrdinal,
         GroupId groupRef,
@@ -2102,10 +1623,7 @@ public sealed partial record Competition
                 "No task-round at these phase/round/task-round ordinals.");
         }
 
-        // Annulled refuses; Complete/Drawn/InProgress all allow — the
-        // AppendReflightGroup precedent: an annulment is a resolution, not a
-        // way-station, but an annulled task-round has resolved the flying
-        // these spots would arrange.
+        // Only Annulled refuses: it has no flying left for spots to arrange.
         if (taskRound.State is TaskRoundState.Annulled)
         {
             return Result<GroupSpotsAssigned>.Failure(
@@ -2128,9 +1646,7 @@ public sealed partial record Competition
                 "A spot assignment must cover every live member of the group; the list is empty.");
         }
 
-        // D4's live-membership boundary, derived above from the fold — an
-        // unknown id and a withdrawn one are the same defect: neither is a
-        // live member the assignment may name.
+        // An unknown and a withdrawn competitor are the same defect: neither is a live member.
         var liveMembers = group.CompetitorRefs
             .Where(drawn => Competitors.FirstOrDefault(c => c.Id == drawn) is { WithdrawnAt: null })
             .ToImmutableArray();
@@ -2163,9 +1679,7 @@ public sealed partial record Competition
                 "A spot number must be a positive integer.");
         }
 
-        // Full coverage (D4): a live member with no assignment is an
-        // incomplete mapping, not a partially-applied one — the command
-        // replaces whole or not at all.
+        // Full coverage: the mapping is replaced whole or not at all.
         if (!liveMembers.All(member => spots.Any(s => s.CompetitorRef == member)))
         {
             return Result<GroupSpotsAssigned>.Failure(
@@ -2184,22 +1698,17 @@ public sealed partial record Competition
             ?.Rounds.FirstOrDefault(r => r.Ordinal == roundOrdinal)
             ?.TaskRounds.FirstOrDefault(tr => tr.Ordinal == taskRoundOrdinal);
 
-    // Both draw-lifecycle commands act on THE LIVE PHASE — the single element
-    // of Phases (kanban/completed/draw-acceptance-redraw.md, P1: at most one).
+    // Phases holds at most one element: the live phase.
     private Phase? LivePhase() =>
         Phases.IsEmpty ? null : Phases.Single();
 
-    // One code per command rather than one shared code, so a caller can tell
-    // which command rejected without reading the message — TaskRoundFound's
-    // rule.
+    // One code per command, so a caller can tell which command rejected.
     private static Defect? DrawnPhaseFound(Phase? phase, string command) =>
         phase is null
             ? new Defect($"{command}.noDrawnPhase", "$.competitionId", "No phase has been drawn for this competition.")
             : null;
 
-    // The task-scan + class-default fallback shared by AppendReflightGroup and
-    // RecordReflightRuling (reflight-scoring-rulings.md WI-2): the class-level
-    // ReflightRule, overridden per-task where the task declares one.
+    // The class-level ReflightRule, overridden per task where the task declares one.
     private ReflightRule ResolveReflightRule(string taskCode) =>
         AdoptedRules.Definition.GetTask(taskCode)
             .Reflight ?? AdoptedRules.Definition.Reflight;
@@ -2216,31 +1725,8 @@ public sealed partial record Competition
             ? new Defect($"{command}.reasonRequired", "$.reason", "A reason is required — it is the recorded ruling, not an audit breadcrumb.")
             : null;
 
-    // Instance decide function — WI-3 (kanban/completed/task-round-lifecycle.md).
-    // DrawPhase's early-return style, not the Defect chain above: the validity
-    // check needs the resolved MinRounds and the per-phase completed-round
-    // counts, and the happy path needs neither again but the checks build on
-    // each other.
-    //
-    // The gate is entirely data-driven off PhaseDefinition.Validity — the row
-    // that varies across classes (F3J 4, F3K 5, F5J 4, F5L 4, F3B "1 round +
-    // 1 task", F5K a CD parameter) is a field of the class model, never a
-    // branch here (AGENTS.md's core architectural law).
-    //
-    // DeclaredResults and declaredTeamResults arrive already computed: the
-    // handler scores the competition AND the team classification and maps
-    // both, exactly as this aggregate receives an already-resolved
-    // AdoptedRules rather than reaching out for one (teams-mvp.md WI-7).
-    //
-    // The two team checks beside noResults are the payload-shape pair of the
-    // same shape the individual results have: a finalisation of a competition
-    // whose team classification is enabled with teams defined MUST declare
-    // team results (the handler derives them for every defined team, so an
-    // empty set can only be caller error), and a competition without a
-    // running team classification MUST NOT carry any. An enabled
-    // classification with no teams defined permits empty — there is nothing
-    // to declare, a state rather than an error, matching the engine's own
-    // empty-standings stance.
+    // Validity is read from PhaseDefinition data. Results arrive already computed; team results
+    // are required with classification on and teams defined, and refused with it off.
     public Result<Finalised> Finalise(
         ImmutableArray<DeclaredResult> declaredResults,
         ImmutableArray<DeclaredTeamResult> declaredTeamResults,
@@ -2293,9 +1779,7 @@ public sealed partial record Competition
             }
         }
 
-        // An undrawn competition has flown nothing: the validity loop below never
-        // runs with no phases, so MinRounds would go unconsulted. Same defect
-        // code as the loop's, because it is the same fact — it has flown nothing.
+        // With no phases the validity loop never runs, yet nothing has flown: same defect code.
         if (Phases.IsEmpty)
         {
             return Result<Finalised>.Failure(
@@ -2311,9 +1795,7 @@ public sealed partial record Competition
         var finalisation = new Finalisation
         {
             Scope = FinalisationScope.Competition,
-            // Always 1 this thread — alreadyFinalised above rejects a second.
-            // Written generically so reopening (revision >= 2) needs no change
-            // here when it lands.
+            // Counted rather than fixed at 1, so reopening (revision >= 2) needs no change here.
             Revision = Finalisations.Count(f => f.Scope == FinalisationScope.Competition) + 1,
             By = by,
             At = at,
@@ -2324,9 +1806,7 @@ public sealed partial record Competition
         return Result<Finalised>.Success(new Finalised(finalisation));
     }
 
-    // Code-prefix parameter, not a hardcoded "recordPenalty.*": the coordinate
-    // navigation is shared with RecordReflightRuling
-    // (reflight-scoring-rulings.md WI-2), and each command keeps its own code.
+    // The command prefix lets each caller keep its own defect code.
     private Defect? ValidateTaskRoundCoordinate(TaskRoundCoordinate? coordinate, string command)
     {
         if (coordinate is null)
@@ -2364,23 +1844,8 @@ public sealed partial record Competition
                 "By, when supplied, must not be blank — an absent By is fine, a blank one is a typo.")
             : null;
 
-    // Instance decide function. Defect-chain style: no later check needs a value
-    // an earlier one computed beyond what FindTaskRound already returns. Validates
-    // the ruling against the adopted class's RESOLVED ReflightRule — data, never
-    // a branch on class (AGENTS.md's core architectural law).
-    //
-    // Deliberately absent (lifecycle-function style):
-    //   - No entry-existence or pair-shape check (planner's call 3, NFR-4): a
-    //     ruling may precede capture (the CD rules at the incident) or follow
-    //     it (scoring recomputes per query). A ruling whose pair of entries
-    //     never materialises simply never matches a candidate pair.
-    //   - No uniqueness check (decision 2): re-recording for the same
-    //     (task-round, competitor) supersedes — the most recently logged ruling
-    //     is the effective one, and the log keeps every decision.
-    //   - No per-role necessity check in mixed classes (planner's call 4): where
-    //     exactly one slot is silent (F3F), Competition holds no entry data, so
-    //     it cannot know the competitor's role; such a ruling may turn out inert,
-    //     and scoring ignores it by RR1.
+    // No entry or uniqueness check: a ruling may precede or follow capture, the last logged one
+    // wins, and one that matches nothing is inert.
     public Result<ReflightRulingRecorded> RecordReflightRuling(ReflightRuling ruling)
     {
         ArgumentNullException.ThrowIfNull(ruling);
@@ -2414,22 +1879,15 @@ public sealed partial record Competition
                 "This task-round is annulled; nothing scores there, so there is nothing to rule on.")
             : null;
 
-    // Typo protection only: a ruling keyed to nobody would silently never
-    // apply. Withdrawal is NOT checked — AppendReflightGroup refuses withdrawn
-    // members because it forms a group; a ruling does not, and a moot ruling
-    // for a withdrawn competitor is inert, not harmful (planner's call 2).
+    // Typo protection only. Withdrawal is not checked: a moot ruling is inert.
     private Defect? ValidateRulingCompetitorRegistered(CompetitorId competitorRef) =>
         Competitors.Any(c => c.Id == competitorRef)
             ? null
             : new Defect("recordReflightRuling.competitorNotFound", "$.competitorRef",
                 "No such competitor in this competition.");
 
-    // Decision 3: where BOTH resolved slots are concrete — Replacement,
-    // BetterOf or NotPermitted, e.g. F3K, F5J — the rulebook governs and there
-    // is nothing to fill. Accepting a ruling there would let a CD believe they
-    // settled something that had no effect. Classes with at least one silent
-    // slot stay acceptable; a ruling against the one speaking slot in a mixed
-    // class (F3F) is accepted here and ignored at scoring by RR1.
+    // Refused where both slots speak (e.g. F3K, F5J): the rulebook governs. In a mixed class
+    // (F3F) a ruling against the speaking slot is accepted and ignored at scoring.
     private Defect? ValidateClassRuleSilent(TaskRound? taskRound)
     {
         if (taskRound is null)
@@ -2446,19 +1904,8 @@ public sealed partial record Competition
                 "there is no silence for a ruling to fill.");
     }
 
-    // Instance decide function — operational-tie-break-resolution.md WI-1.
-    // Defect-chain style, like RecordReflightRuling beside it: no later check
-    // needs a value an earlier one computed. Validates the outcome's shape and
-    // rulebook context against the adopted class definition — data, never a
-    // branch on class (AGENTS.md's core architectural law).
-    //
-    // Deliberately absent (lifecycle-function style):
-    //   - No pending-ness check (D6, NFR-4): the outcome lands whenever the CD
-    //     records it — before, during or after the tie it resolves. An outcome
-    //     matching no halted group is inert, never refused.
-    //   - No uniqueness check (D4): re-recording for the same group
-    //     supersedes — the most recently logged outcome is the effective one,
-    //     and the log keeps every decision.
+    // No pending-tie or uniqueness check: the CD may record before or after the tie, the last
+    // logged outcome wins, and one matching no halted group is inert.
     public Result<TieBreakOutcomeRecorded> RecordTieBreakOutcome(TieBreakOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(outcome);
@@ -2476,9 +1923,7 @@ public sealed partial record Competition
             : Result<TieBreakOutcomeRecorded>.Success(new TieBreakOutcomeRecorded(outcome));
     }
 
-    // Drawn state, not merely authored — a pending tie cannot exist before the
-    // phase exists. Positional index (the PhaseDrawn convention), NOT
-    // PhaseDefinition.Ordinal — trap 7.
+    // A pending tie needs a drawn phase. Positional ordinal, not PhaseDefinition.Ordinal.
     private Defect? ValidateTieBreakPhaseDrawn(int phaseOrdinal) =>
         Phases.Any(p => p.Ordinal == phaseOrdinal)
             ? null
@@ -2492,10 +1937,8 @@ public sealed partial record Competition
                 $"A tie-break outcome must resolve an operational or UndefinedRequiresRuling rung. '{directive.GetType().Name}' " +
                 "never halts the ladder — a comparator never halts, and EqualPlaces settles itself — so there is nothing to record against it.");
 
-    // ValidateClassRuleSilent's analogue: accepting an outcome where the
-    // adopted rules state no operational/undefined rung would let a CD believe
-    // they settled something that had no effect. Kind-matched (the runtime
-    // type), not record-equal — the directive kind is what halts the ladder.
+    // Accepting an outcome no rule asks for would imply it had effect. Matched on runtime type,
+    // not record equality, as the directive kind is what halts the ladder.
     private Defect? ValidateDirectiveStated(int phaseOrdinal, TieBreakDirective directive)
     {
         var phaseDefinition = AdoptedRules.Definition.Phases.ElementAtOrDefault(phaseOrdinal);
@@ -2507,9 +1950,7 @@ public sealed partial record Competition
                 "there is no halted ladder for this outcome to resolve.");
     }
 
-    // Typo protection only: an outcome keyed to nobody would silently never
-    // apply. Withdrawal is NOT checked — the ruling precedent's planner's
-    // call 2: a moot outcome for a withdrawn competitor is inert, not harmful.
+    // Typo protection only. Withdrawal is not checked: a moot outcome is inert.
     private Defect? ValidateOutcomeCompetitorsRegistered(ImmutableArray<TieBreakOutcomePlacing> placings)
     {
         var unknown = placings.FirstOrDefault(p => !Competitors.Any(c => c.Id == p.CompetitorRef));
@@ -2519,9 +1960,7 @@ public sealed partial record Competition
                 "No such competitor in this competition.");
     }
 
-    // D1's shape: every member exactly once (refs distinct, ≥2, covering
-    // exactly the placing refs), dense skip-ahead numbering from 1 — place 1
-    // exists, and the place after a k-way tie at place p is p+k.
+    // Each member once, at least two; places dense from 1, a k-way tie at p is followed by p+k.
     private static Defect? ValidatePlacingsWellFormed(ImmutableArray<TieBreakOutcomePlacing> placings)
     {
         if (placings.Length < 2 || placings.Select(p => p.CompetitorRef).Distinct().Count() != placings.Length)
@@ -2557,14 +1996,8 @@ public sealed partial record Competition
             ? new Defect("competition.competitor.alreadyRegistered", "$.personRef", "This person is already registered in this competition.")
             : null;
 
-    // Frozen means the live draw is ACCEPTED, not merely drawn (D6,
-    // kanban/completed/draw-acceptance-redraw.md): a competitor who turns up
-    // after the draw can still be registered until the CD stands behind it.
-    // Withdrawal stays ungated forever (WithdrawCompetitor's note above;
-    // aggregate-roots.md §3's field-freeze note unchanged). Shares
-    // HasAnAcceptedDraw with ValidateParameterNotFrozen so the two cannot
-    // drift; they stay separate checks — they ask different questions (is the
-    // field closed, vs is this parameter settled) and keep separate codes.
+    // The field freezes at draw acceptance, not at the draw, so late arrivals can still register.
+    // Kept separate from the parameter freeze: a different question with its own code.
     private Defect? ValidateFieldNotFrozen() =>
         HasAnAcceptedDraw()
             ? new Defect("competition.field.frozen", "$.personRef", "The field is frozen: the draw has been accepted.")
@@ -2601,13 +2034,8 @@ public sealed partial record Competition
             : null;
     }
 
-    // See ValidateFieldNotFrozen above for the other consumer of
-    // HasAnAcceptedDraw — this asks whether THIS PARAMETER is settled, not
-    // whether the field is closed, and keeps its own code for it. Frozen at
-    // acceptance too (D7, kanban/completed/draw-acceptance-redraw.md):
-    // rebinding minPerGroup between reject and redraw may be precisely why
-    // the CD rejected. Scoped to CompetitionSetup only: a BeforeFlying
-    // parameter (e.g. F5K's nlh) is legitimately bound even after acceptance.
+    // CompetitionSetup parameters freeze at draw acceptance; a BeforeFlying one (e.g. F5K's nlh)
+    // may still be bound afterwards.
     private Defect? ValidateParameterNotFrozen(string parameterName)
     {
         var parameter = AdoptedRules.Definition.Parameters.FirstOrDefault(p => p.Name == parameterName);
@@ -2616,15 +2044,12 @@ public sealed partial record Competition
             : null;
     }
 
-    // One accepted-draw check shared by both freeze validators (D6/D7) so the
-    // two cannot drift — kanban/completed/draw-acceptance-redraw.md.
+    // Shared by both freeze validators so they cannot drift.
     private bool HasAnAcceptedDraw() =>
         Phases.Any(p => p.Draw.Status == "accepted");
 
-    // kanban/completed/per-round-parameter-bindings-plan.md. phaseOrdinal/roundOrdinal
-    // null-null means an unscoped bind — every parameter, PerRound or not, may
-    // still be bound unscoped (Appendix A's resolution order falls back to it).
-    // Only a genuinely round-scoped bind (both given) triggers the checks below.
+    // Both ordinals null is an unscoped bind, open to every parameter; only a round-scoped bind
+    // is checked below.
     private Defect? ValidateRoundScope(string parameterName, int? phaseOrdinal, int? roundOrdinal, bool roundHasEntries)
     {
         if (phaseOrdinal is null && roundOrdinal is null)
@@ -2655,10 +2080,7 @@ public sealed partial record Competition
                 string.Create(CultureInfo.InvariantCulture, $"No round {roundOrdinal} in phase {phaseOrdinal} has been drawn."));
         }
 
-        // Any-consumes: a round of N task-rounds (F3B: A, B, C) is in scope for
-        // a parameter when at least one of its tasks consumes it. Permissive by
-        // design — a future per-task PerRound parameter stays usable without a
-        // change here (kanban/completed/ss_multi-task-round-draws.md WI-2).
+        // In scope when any task-round's task consumes the parameter, so multi-task rounds work.
         var tasks = round.TaskRounds
             .Select(tr => AdoptedRules.Definition.GetTask(tr.TaskRef))
             .ToList();
@@ -2671,15 +2093,8 @@ public sealed partial record Competition
                 string.Create(CultureInfo.InvariantCulture, $"Round {roundOrdinal}'s task{(tasks.Count > 1 ? "s" : "")} ({taskCodes}) do{(tasks.Count > 1 ? "" : "es")} not consume '{parameterName}'."));
         }
 
-        // The freeze rule, in the two halves it was always meant to have:
-        // the round is closed (per-round-parameter-bindings-plan.md's original
-        // approximation), or flying has actually started in it. The second
-        // half closed that plan's recorded gap — a rebind after a flight had
-        // opened but before the round was marked complete used to be silently
-        // accepted (task-round-lifecycle.md WI-9). Two codes, not one: they
-        // are different situations and a CD can act on the difference.
-        // Any task-round leaving Drawn freezes the whole round: its parameters
-        // are settled for every task that flies in it.
+        // A round freezes once closed or once any task-round has left Drawn; two codes, as a CD can
+        // act on the difference.
         var frozenTaskRound = round.TaskRounds.FirstOrDefault(tr => tr.State != TaskRoundState.Drawn);
         if (frozenTaskRound is not null)
         {
@@ -2698,31 +2113,9 @@ public sealed partial record Competition
         return null;
     }
 
-    // Team decide functions — WI-3 (kanban/completed/teams-mvp.md).
-    // Defect-chain style, like WithdrawCompetitor/RecordPenalty: no later check
-    // needs a value an earlier one computed. Two standing rules, both settled
-    // with the owner (decision 6):
-    //   - Scoring-team commands have NO draw gate ever — the draw never sees
-    //     scoring teams — and no finalisation gate either: there is no
-    //     reopen/refinalise path today, so post-finalisation corrections are
-    //     explicit, auditable events whose divergence from the declared team
-    //     results is the declared-vs-derived read's business (WI-7), not a
-    //     mutation of the declaration.
-    //   - Protection-membership commands are refused while ANY live phase
-    //     exists — one gate covers drawn-not-accepted (the CD rejects — free
-    //     pre-acceptance — then edits, then redraws) and accepted (frozen with
-    //     acceptance). A rejected draw removes the phase (D2,
-    //     draw-acceptance-redraw.md) and reopens editing.
-    //
-    // Name uniqueness is enforced within a kind only: a scoring team and a
-    // protection group may share a name — they are unrelated vocabularies
-    // (the roster view keeps the two sections visibly structural, WI-6).
-
-    /// <summary>
-    /// Defines one scoring team. Re-define/rename are not modelled (no
-    /// team-removal or rename events — teams-mvp.md's standing exclusions); a
-    /// duplicate name is refused case-insensitively.
-    /// </summary>
+    // Scoring-team commands have no draw or finalisation gate; protection edits are refused while
+    // a live phase exists. Names are unique within a kind only.
+    /// <summary>Defines a scoring team; a duplicate name is refused case-insensitively.</summary>
     public Result<ScoringTeamDefined> DefineScoringTeam(ScoringTeamId id, string name, DateTimeOffset at)
     {
         var defect = NameNotBlank(name, "defineScoringTeam")
@@ -2750,13 +2143,8 @@ public sealed partial record Competition
                 new ProtectionGroupDefined(new ProtectionGroup { Id = id, Name = name }, at));
     }
 
-    /// <summary>
-    /// Assigns a competitor to a scoring team, or — naming the SAME team —
-    /// corrects their contribution eligibility (the flip of
-    /// <see cref="ScoringTeamMembership.Contributes"/>; the fold replaces the
-    /// record). An assignment naming a DIFFERENT team while a membership exists
-    /// is refused: clear the membership first.
-    /// </summary>
+    /// <summary>Assigns a competitor to a team, or re-assigns the same team to change eligibility.
+    /// Naming a different team is refused until the membership is cleared.</summary>
     public Result<ScoringTeamMembershipAssigned> AssignScoringTeamMembership(
         CompetitorId competitorRef, ScoringTeamId teamRef, bool contributes, DateTimeOffset at)
     {
@@ -2798,11 +2186,7 @@ public sealed partial record Competition
             : Result<ScoringTeamMembershipCleared>.Success(new ScoringTeamMembershipCleared(competitorRef, at));
     }
 
-    /// <summary>
-    /// Adds a competitor to a protection group. Multi-group membership is
-    /// allowed and expected (owner decision 3); a duplicate of THIS group is
-    /// the duplicateMembership defect.
-    /// </summary>
+    /// <summary>Adds a competitor to a protection group; membership of several groups is allowed.</summary>
     public Result<ProtectionGroupMemberAdded> AddProtectionGroupMember(
         CompetitorId competitorRef, ProtectionGroupId groupRef, DateTimeOffset at)
     {
@@ -2841,29 +2225,15 @@ public sealed partial record Competition
                 new ProtectionGroupMemberRemoved(competitorRef, groupRef, at));
     }
 
-    /// <summary>
-    /// Protects an existing scoring team's current live members in the draw —
-    /// kanban/completed/ui_protect-scoring-team.md. Finds the protection
-    /// group linked to <paramref name="teamRef"/> (D2), creating one with a
-    /// derived, auto-uniquified name on first press (D3), and emits one member
-    /// add for each live team member missing from it. Idempotent top-up: never
-    /// removes anyone (D1), emits nothing when nothing is missing, and reports
-    /// one advisory per withdrawn non-member so the client can explain them
-    /// (D4). The whole command is refused while any live phase exists (D5).
-    /// </summary>
-    /// <param name="teamRef">The scoring team whose live members are protected.</param>
-    /// <param name="newGroupId">Minted by the handler; used only when there is no linked group yet.</param>
-    /// <param name="at">When the command is applied; stamped on every emitted event.</param>
+    /// <summary>Tops up the team's linked protection group (creating it if absent) with missing live members.
+    /// Never removes anyone; refused while a live phase exists. newGroupId is used only on creation.</summary>
     public Result<ProtectScoringTeamDecision> ProtectScoringTeam(
         ScoringTeamId teamRef, ProtectionGroupId newGroupId, DateTimeOffset at)
     {
         var team = ScoringTeams.FirstOrDefault(t => t.Id == teamRef);
 
-        // The freeze gate is first, matching AddProtectionGroupMember: a
-        // frozen competition refuses the same way whatever the team state,
-        // including a would-be no-op (D5). The team-existence check is this
-        // decide's own — the ScoringTeamFound helper hardcodes
-        // assignTeamMembership.teamNotFound and would emit the wrong code.
+        // Freeze gate first, so even a no-op refuses. The team check is local to keep this
+        // command's own defect code.
         var defect = ProtectionNotFrozen("protectScoringTeam")
             ?? (team is null
                 ? new Defect(
@@ -2878,10 +2248,8 @@ public sealed partial record Competition
 
         var linked = ProtectionGroups.FirstOrDefault(g => g.ScoringTeamRef == teamRef);
 
-        // Join to Competitors so a corrupt stream (a membership naming an
-        // absent competitor) cannot make this decide throw: an unresolved
-        // membership is treated as not live and produces no advisory. Do not
-        // use CompetitorNotWithdrawn here — it assumes existence (Single).
+        // Join to Competitors so a membership naming an absent competitor reads as not live instead
+        // of throwing; CompetitorNotWithdrawn would assume it exists.
         var members = ScoringTeamMemberships
             .Where(m => m.TeamRef == teamRef)
             .Select(m => (Membership: m, Competitor: Competitors.FirstOrDefault(c => c.Id == m.CompetitorRef)))
@@ -2909,9 +2277,7 @@ public sealed partial record Competition
             .Where(x => !currentMemberIds.Contains(x.Membership.CompetitorRef))
             .ToArray();
 
-        // The advisory set describes the team's state, not this press's delta:
-        // a withdrawn non-member is reported on every press, including a no-op,
-        // so consecutive presses on an unchanged state answer identically.
+        // Advisories describe the team's state, not this press's change, so repeat presses match.
         var advisories = withdrawn
             .Where(x => !currentMemberIds.Contains(x.Membership.CompetitorRef))
             .Select(x => new Advisory(
@@ -2951,14 +2317,8 @@ public sealed partial record Competition
             advisories);
     }
 
-    /// <summary>
-    /// Declares (or re-declares — last-wins) the competition's team
-    /// classification policy. The MVP's closed vocabulary has exactly one
-    /// member (owner decision 7), so the decide emits it literally; an
-    /// unknown token reaching the classification engine later is
-    /// teamClassification.unknownMethod, the forward-compat guard. No gates:
-    /// classification-only metadata (paper design principle 3).
-    /// </summary>
+    /// <summary>Declares the team classification policy, last wins. No gates: it is
+    /// classification-only metadata.</summary>
     public static Result<TeamClassificationConfigured> ConfigureTeamClassification(bool enabled, string by, DateTimeOffset at)
     {
         var defect = ByNotBlank(by);
@@ -2971,24 +2331,13 @@ public sealed partial record Competition
                     at));
     }
 
-    // Static decide function — authentication-and-authorisation.md WI-4
-    // (D10). Competition-level configuration, never class data (AGENTS.md's
-    // core architectural law). Strict shape checks — the client says what it
-    // means: an AllowList names at least one capturer, and only an AllowList
-    // names capturers. Deliberately no gates (ConfigureTeamClassification's
-    // stance): reconfiguration is allowed at any time, including mid-contest —
-    // it changes who may enter, never what has been entered — and latest wins
-    // in the fold while the log keeps every configuration. Person existence is
-    // NOT checked here — Competition cannot read people; that is the handler's
-    // cross-aggregate read (WI-7, the CreateCompetition precedent).
+    // Competition config, changeable mid-contest (affects who may enter, never what was entered).
+    // Person existence is the handler's check.
     public static Result<CapturePolicyConfigured> ConfigureCapturePolicy(CapturePolicy policy, DateTimeOffset at)
     {
         ArgumentNullException.ThrowIfNull(policy);
 
-        // Null-tolerant on Capturers — nullable annotations are compile-time
-        // only, and a client that omits "capturers" from the request JSON
-        // binds one straight through to null (ValidateContact's reasoning):
-        // a null allow-list is an empty one.
+        // A request omitting "capturers" binds null despite the annotation: treat as empty.
         // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
         var capturers = policy.Capturers ?? [];
 
@@ -3011,12 +2360,8 @@ public sealed partial record Competition
             : Result<CapturePolicyConfigured>.Success(new CapturePolicyConfigured(policy, at));
     }
 
-    /// <summary>
-    /// Declares (or re-declares — last-wins) the competition's back-to-back
-    /// flying policy. No gates beyond the audit breadcrumb: it shapes the
-    /// next generated draw, never what has already been drawn — and a
-    /// prescribed draw reproduces its imported schedule verbatim either way.
-    /// </summary>
+    /// <summary>Declares the back-to-back policy, last wins. It shapes the next generated draw only,
+    /// never an existing or prescribed one.</summary>
     public static Result<BackToBackPolicyConfigured> ConfigureBackToBackPolicy(bool allowBackToBacks, string by, DateTimeOffset at)
     {
         if (string.IsNullOrWhiteSpace(by))
@@ -3028,9 +2373,7 @@ public sealed partial record Competition
         return Result<BackToBackPolicyConfigured>.Success(new BackToBackPolicyConfigured(allowBackToBacks, at));
     }
 
-    // One code per command rather than one shared code, so a caller can tell
-    // which command rejected without reading the message — TaskRoundFound's
-    // rule. The prefix parameters below exist for the same reason.
+    // One code per command, so a caller can tell which command rejected; the prefixes serve that.
 
     private static Defect? NameNotBlank(string name, string command) =>
         string.IsNullOrWhiteSpace(name)
@@ -3063,11 +2406,7 @@ public sealed partial record Competition
             ? new Defect($"{command}.competitorWithdrawn", "$.competitorRef", "This competitor has withdrawn.")
             : null;
 
-    // The protection-membership phase gate, shared by add and remove so the
-    // two cannot drift (HasAnAcceptedDraw's precedent for shared gates).
-    // Refusing on Phases.IsEmpty NOT holding — i.e. any live phase, drawn or
-    // accepted — is the owner-settled lifecycle rule: D2's phase removal is
-    // what reopens editing after a rejection.
+    // Shared by add and remove so they cannot drift: any live phase freezes protection membership.
     private Defect? ProtectionNotFrozen(string command) =>
         Phases.IsEmpty
             ? null
@@ -3075,16 +2414,8 @@ public sealed partial record Competition
                 $"{command}.drawExists", "$.competitionId",
                 "Protection membership is frozen once a phase has been drawn; reject the draw first.");
 
-    // The protect-scoring-team decide's own team check lives at the call
-    // site (kanban/completed/ui_protect-scoring-team.md WI-2): the shared
-    // ScoringTeamFound helper hardcodes assignTeamMembership.teamNotFound and
-    // would emit the wrong code.
-
-    // Cosmetic only (D3): the stored link is the join. The smallest free
-    // integer >= 2, re-derived from the base each time; case-insensitive
-    // against protection groups only, exactly like DefineProtectionGroup. The
-    // search terminates because ProtectionGroups is finite, so there is no cap
-    // and no nameTaken failure.
+    // Cosmetic only; the stored link is the join. Takes the smallest free suffix from 2, which
+    // terminates because the group list is finite.
     private string DeriveProtectionGroupName(string teamName)
     {
         var baseName = $"{teamName} (team)";

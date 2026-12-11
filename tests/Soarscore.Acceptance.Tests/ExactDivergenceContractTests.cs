@@ -1,18 +1,5 @@
-// gs_03_exact-divergence-contracts.md verification — the exact-divergence
-// contract for both harnesses. Pure unit tests: they drive
-// Comparator.BuildReport/LedgerWitnesses/CheckLedgerScope (parity) and
-// ParallelRunComparator.MatchDifferenceSets plus the ledger validation
-// (parallel) directly against synthetic difference sets, so no store, HTTP
-// or replay is involved. The real ledgers are pinned through the acceptance
-// scenarios beside these cases.
-//
-// Invariant under test: only the declared difference set satisfies the
-// contract — adding, removing, relocating or altering one difference fails.
-// Perturbations sweep identity, grain, field (value side) and value around
-// small valid sets (xunit theories over varied pilots/values, the
-// SnapshotResultParityTests precedent — no property library is referenced).
-// Exclusion and unsupported-comparison validation are tested separately
-// from numeric matching.
+// Only the declared difference set satisfies the exact-divergence contract: adding, removing,
+// moving or altering one difference fails, in both the parity and parallel harnesses.
 
 using System.Globalization;
 using System.Text.Json;
@@ -127,9 +114,7 @@ public sealed class ExactDivergenceContractTests
     [Fact]
     public void ResolvedDifference_FailsItsStaleExpectation_InEveryMode()
     {
-        // No computed mismatches at all: the remainder is empty, but the
-        // stale pins fail — BuildReport is the mode-independent path both
-        // ledger modes share, so this failure fires in strict AND ledgered.
+        // No computed mismatches, yet stale pins fail, in both ledger modes.
         var report = Build(TwoCellLedger(), []);
 
         report.AllGrainsExact.Should().BeTrue("nothing computed remains");
@@ -417,9 +402,7 @@ public sealed class ExactDivergenceContractTests
     [Fact]
     public void ParallelMembershipLines_PinNullSides()
     {
-        // A "=n" tie-group membership line carries null on the excluding
-        // side — the declared cell pins null exactly there, and a valued
-        // impostor at the same identity fails.
+        // A "=n" tie-group line is null on the excluding side, so a valued impostor must fail.
         var ledger = ParallelLedger(RankingPilot(7,
             new ParallelRunExpectedCell(0, 0, 7, 12, null)));
         var line = new GrainMismatch("ranking", 7, 0, 0, null, 12,
@@ -546,9 +529,7 @@ public sealed class ExactDivergenceContractTests
     [Fact]
     public void TeamsPlaceRow_IsNotCoveredByTheTotalEntry()
     {
-        // Field discrimination: the total and place rows share their
-        // coordinates and are distinguished by their pinned values — a place
-        // row never matches a total entry (and vice versa).
+        // Total and place rows share coordinates, so only their pinned values tell them apart.
         var computed = TeamsComputed();
         computed.RemoveAt(0);
 
@@ -608,9 +589,7 @@ public sealed class ExactDivergenceContractTests
     [Fact]
     public void TeamsPlacedOutsideItsGroup_SurfacesThroughItsPlaceRow()
     {
-        // Place-group membership needs no separate rows: a team placed
-        // outside its oracle '=n' group always surfaces through its own
-        // direct place row.
+        // A team placed outside its '=n' group surfaces through its own place row.
         var ledger = ParallelLedger(TeamsPlace(6, 2, 2));
         var computed = new List<GrainMismatch>
         {
@@ -626,9 +605,7 @@ public sealed class ExactDivergenceContractTests
     [Fact]
     public void TeamsEmptySet_MatchesEmptyLedger()
     {
-        // An unrun comparison is explicit, never counted as parity: no rows
-        // against no entries is clean, and the gate tests below pin when the
-        // grain runs at all.
+        // An unrun comparison is explicit and never counted as parity.
         var (untriaged, missing) = ParallelRunComparator.MatchDifferenceSets(
             [], ParallelLedger());
 

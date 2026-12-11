@@ -1,13 +1,5 @@
-// kanban/completed/draw-fairness-matrix.md WI-2. Covers GetDrawMatrixHandler
-// directly against a FakeEventStore, with the live phase built through the
-// Competition aggregate's own decide functions (the
-// GetDrawProtectionDiagnosticsHandlerTests seeding pattern: SeedCompetition,
-// fold-then-Append, ClassDefinitionFixtures.Minimal()).
-//
-// The hand-built 3-round x 2-group-of-3 fixture reuses
-// PairwiseCoOccurrenceTests' partitions and hand-computed counts: this WI
-// pins the projection/ordering/stats, which are example-shaped — no new
-// property test (the counting kernel is already covered).
+// GetDrawMatrixHandler on a draw built through the real decides: projection, ordering and stats
+// over hand-computed counts for 3 rounds of two groups of three.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
@@ -29,11 +21,7 @@ public class GetDrawMatrixHandlerTests
     {
         var store = new FakeEventStore();
         var id = CompetitionId.New();
-        // Minimal() declares no GroupConstraint, which folds as "no group
-        // scoring — one whole-field group per round" (minPerGroup == field).
-        // The 2-group-of-3 fixture needs a real minimum, so adopt Minimal's
-        // task with a group constraint of 3 (the PrescribeDrawDecideTests
-        // parity-task precedent).
+        // Minimal() has no group constraint (one whole-field group), so adopt one with a minimum of 3.
         var minimal = ClassDefinitionFixtures.Minimal();
         var definition = ClassDefinitionFixtures.WithSingleTask(
             minimal,
@@ -80,10 +68,8 @@ public class GetDrawMatrixHandlerTests
         return ids;
     }
 
-    /// <summary>The PairwiseCoOccurrenceTests partitions as a prescribed draw:
-    /// Round1 {A,B,C} {D,E,F}, Round2 {A,D,E} {B,C,F}, Round3 {A,F,B} {C,D,E}.
-    /// Round 3 group 1 is deliberately listed in unsorted drawn order [a,f,b]
-    /// so the order-preservation assertion has something to bite on.</summary>
+    /// <summary>Round1 {A,B,C} {D,E,F}, Round2 {A,D,E} {B,C,F}, Round3 {A,F,B} {C,D,E}. Round 3 group 1
+    /// is listed unsorted so order preservation is really tested.</summary>
     private static void PrescribeThreeRoundFixture(
         FakeEventStore store, CompetitionId competitionId, CompetitorId[] ids)
     {
@@ -138,10 +124,8 @@ public class GetDrawMatrixHandlerTests
             (0, 3, 1, 1), (0, 3, 1, 2));
         view.Groups.Select(g => g.GroupRef).Should().OnlyHaveUniqueItems();
 
-        // Hand-computed counts (PairwiseCoOccurrenceTests:44-64): AB=2, AC=AD=
-        // AE=AF=1, BC=2, BF=2, CD=CE=CF=1, DE=3, DF=EF=1; BD/BE never met.
-        // Entries are canonical (smaller number first) and ordered by
-        // (row number, col number) — the Pilots axis, not Guid order.
+        // AB=2, AC=AD=AE=AF=1, BC=2, BF=2, CD=CE=CF=1, DE=3, DF=EF=1; BD and BE never meet.
+        // Entries are canonical (smaller number first), ordered by row then column number.
         view.Entries.Select(row => (row.CompetitorA, row.CompetitorB, row.Count)).Should().Equal(
             (a, b, 2),
             (a, c, 1), (a, d, 1), (a, e, 1), (a, f, 1),
@@ -150,9 +134,7 @@ public class GetDrawMatrixHandlerTests
             (d, e, 3), (d, f, 1),
             (e, f, 1));
 
-        // Stats universe: all 15 unordered pairs incl. never-met zeros.
-        // Distribution gap-filled 0..3: 0->2 (BD,BE), 1->9, 2->3 (AB,BC,BF),
-        // 3->1 (DE). Min 0, Max 3, Mean 18/15 = 1.2,
+        // All 15 pairs including never-met: 0->2, 1->9, 2->3, 3->1. Mean 18/15 = 1.2,
         // MAD = (2.4 + 1.8 + 2.4 + 1.8)/15 = 0.56.
         view.Distribution.Select(entry => (entry.Meetings, entry.Count)).Should().Equal(
             (0, 2), (1, 9), (2, 3), (3, 1));
@@ -264,9 +246,7 @@ public class GetDrawMatrixHandlerTests
         Append(store, competitionId, competition => competition.DrawPhase(
             3, [], Now));
 
-        // Same row shape through the phase-scoped read: pilots on the number
-        // axis, groups in ordinal order with drawn order preserved, sparse
-        // canonical entries, gap-filled distribution over all 15 pairs.
+        // Phase-scoped read: same row shape, drawn order preserved, gap-filled distribution.
         var view = await QueryMatrix(store, competitionId, phaseOrdinal: 0);
 
         view.PhaseOrdinal.Should().Be(0);

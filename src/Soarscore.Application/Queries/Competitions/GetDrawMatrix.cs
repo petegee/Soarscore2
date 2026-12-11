@@ -1,25 +1,5 @@
-// kanban/completed/draw-fairness-matrix.md WI-1. Pure derivation over the folded
-// Competition stream (CompetitionLoader.LoadAsync): the draw view (who is in
-// which group) plus the who-meets-whom matrix and stats in one round trip, so
-// the organiser can judge draw fairness without pivoting WI-6a's flat pair
-// list by hand. No event, no projection change, no ICompetitionsQuery method.
-//
-// Four deliberate deviations from the GliderScore precedent, recorded so a
-// later reader does not "align" them away:
-//  1. Names are NOT resolved server-side — Competitor carries PersonRef only;
-//     non-organisers resolve them through GET /competition-roster (any
-//     authenticated caller; /people is organiser-only since the D4
-//     narrowing). Organiser tooling may still join via the people reads.
-//  2. Re-flight groups ARE included — the fold has no ReFlightNo marker;
-//     Group.CompetitorRefs is all this query sees (teams-mvp.md WI-6
-//     provenance-blind precedent: generated and prescribed draws read
-//     identically).
-//  3. No team/frequency clash suppression or overlays — that is
-//     GET /draw-diagnostics' job; this query reports raw meeting counts,
-//     never a pass/fail verdict.
-//  4. MAD is computed over the UNDIRECTED pair universe (N choose 2, matching
-//     PairwiseCoOccurrence semantics), not GliderScore's directed
-//     dtPilotMeetings rows.
+// Pure derivation of the draw and meeting matrix: raw counts, no verdict, no names, re-flight
+// groups included, deviation over undirected pairs.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -116,9 +96,7 @@ public sealed partial class GetDrawMatrixHandler(IEventStore eventStore)
                     && (!query.ToRound.HasValue || round.Ordinal <= query.ToRound.Value)))
             .ToImmutableArray();
 
-        // Pilot universe = the competition's full field, known pre-draw and
-        // returned even when no groups are in scope. Drawn pilots stay listed
-        // after withdrawal — the draw is intact on withdrawal.
+        // The full field, even before a draw; drawn pilots stay listed after withdrawal.
         var competitorsById = competition.Competitors.ToDictionary(c => c.Id);
         var pilots = competition.Competitors
             .OrderBy(c => c.CompetitorNumber)

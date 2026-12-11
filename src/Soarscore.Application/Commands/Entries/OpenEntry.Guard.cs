@@ -9,16 +9,8 @@ namespace Soarscore.Application.Commands.Entries;
 
 public sealed partial class OpenEntryHandler
 {
-    // The reflight-aware guard, destination-aware. Load the stream for every
-    // entry the index returns for this competitor+task-round (the index carries
-    // Role but live/annulled and counts-for need a stream load):
-    //   Original open: any live entry of ANY role blocks (alreadyOpen) — a
-    //     make-up must never be openable before the Original in the same
-    //     task-round.
-    //   Entitled/Filler open: a live reflight-role entry blocks only for the
-    //     SAME destination (each side resolved to the entry's own round when its
-    //     counts-for is null); a live Original does NOT block — that is the
-    //     reflight shape. Annulled entries of any role never block.
+    // Original: any live entry blocks. Entitled/Filler: only a live reflight entry for the same
+    // destination round blocks. Annulled entries never block.
     private async Task<Result<bool>> CheckExistingEntriesAsync(
         OpenEntry command, IReadOnlyList<EntrySummary> existing, CancellationToken cancellationToken)
     {
@@ -94,14 +86,8 @@ public sealed partial class OpenEntryHandler
         return Result<bool>.Success(true);
     }
 
-    // The D8 destination-conflict check: when the command carries a counts-for
-    // round, one extra index query for the competitor in that round; a LIVE entry
-    // of theirs in the destination round's matching task-round refuses the open —
-    // a make-up for a round the pilot also flew is the unwitnessed shape D3
-    // refuses. Streams are loaded for liveness, so annulled entries never block.
-    // The destination round's task-round with the same TaskRef as the addressed
-    // one is the match; a missing destination round or task-round skips the check
-    // (the decide and scoring side brace those shapes).
+    // With a counts-for round, a live entry in that round's task-round of the same TaskRef blocks:
+    // no make-up for a round the pilot also flew.
     private async Task<Result<bool>> CheckDestinationConflictAsync(
         OpenEntry command, Competition competition, int destinationRound, CancellationToken cancellationToken)
     {

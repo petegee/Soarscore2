@@ -1,20 +1,5 @@
-// kanban/completed/teams-mvp.md WI-3 — the store-backed proof of the seven
-// team events: registration (the alias table line is what makes each event
-// readable on EITHER backend — a missing line fails at runtime on both per
-// LADR-0001 §4.8) plus replay round-trip through the Competition fold.
-//
-// Written ONCE against IStoreFixture so the file runs unchanged against every
-// backend Soarscore supports — Marten/PostgreSQL and Fisher/SQLite — one
-// concrete subclass per backend at the foot of the file; only the Postgres
-// subclass keeps Trait("Category", "Storage") (EventStoreTests.cs's header
-// says why).
-//
-// Appends go straight through IEventStore — teams-mvp.md WI-6 owns the
-// command handlers, so no dispatcher is wired here yet; the events are
-// exactly the seven the decide functions emit, and the replay half folds the
-// read stream through the aggregate's generic Apply, asserting the fold
-// contract (replacement, clear, remove-filter, last-wins) survives the real
-// store's serialisation.
+// The seven team events round-trip through the Competition fold on both backends.
+// Appends go straight through IEventStore, exactly as decide emits them.
 
 using AwesomeAssertions;
 using Soarscore.Application;
@@ -106,9 +91,8 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
         stored.OfType<ProtectionGroupMemberRemoved>().Single().GroupRef.Should().Be(group.Id);
         stored.OfType<TeamClassificationConfigured>().Single().Configuration.Should().Be(configuration);
 
-        // Replay through the aggregate fold: the state that comes back from
-        // the store is the state the events describe — membership cleared,
-        // protection membership removed, configuration last-wins.
+        // Replayed state: membership cleared, protection membership removed,
+        // configuration last-wins.
         var replayed = Fold(stored);
         replayed.ScoringTeams.Should().ContainSingle().Which.Id.Should().Be(team.Id);
         replayed.ProtectionGroups.Should().ContainSingle().Which.Id.Should().Be(group.Id);
@@ -145,11 +129,8 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
         replayed.ScoringTeamMemberships[0].Contributes.Should().BeFalse();
     }
 
-    // ------------------------------------------------- team link (protect-scoring-team WI-4)
-    //
-    // The link rides the EXISTING protectionGroupDefined payload — no new
-    // event type, so no alias-table line to add — but a real store can still
-    // break the serialisation of the new nullable field.
+    // ------------------------------------------------- team link
+    // The nullable link rides protectionGroupDefined, and a real store can still break it.
 
     [Fact]
     public async Task A_team_linked_protection_group_survives_the_real_store_and_replays()
@@ -204,16 +185,8 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
         Fold(stored).ProtectionGroups.Single().ScoringTeamRef.Should().BeNull();
     }
 
-    // --------------------------------------------------- finalisation (teams-mvp.md WI-7)
-    //
-    // Finalisation.DeclaredTeamResults rides inside the existing Finalised
-    // event (already registered in SoarscoreEventTypes on both backends), so
-    // what a real store can break is the payload's serialisation — nested
-    // ImmutableArrays, the decimal-as-string convention (LADR-0001 §4.6),
-    // Guid-typed ids — and the fold that reads it back. Comparisons are
-    // field-by-field: DeclaredTeamResult nests an ImmutableArray, whose
-    // equality is reference-based, so record equality would be false even for
-    // identical content.
+    // --------------------------------------------------- finalisation
+    // Compare field by field: DeclaredTeamResult's nested ImmutableArray has reference equality.
 
     private static Finalisation SampleFinalisationWithTeamResults()
     {
@@ -292,11 +265,8 @@ public abstract class TeamsEventStoreTests<TFixture>(TFixture fixture) : IClassF
     [Fact]
     public async Task The_standings_query_surfaces_the_round_tripped_declared_section_from_the_real_store()
     {
-        // The declared section is read straight off the fold, so a store-level
-        // proof needs no scored competition: with the classification never
-        // configured the query answers Derived = null (a state) while still
-        // surfacing the frozen declaration — the exact shape WI-7's divergence
-        // read depends on after any correction.
+        // The declared section is read straight off the fold: unconfigured classification
+        // answers Derived = null but still surfaces the frozen declaration.
         var finalisation = SampleFinalisationWithTeamResults();
 
         var competitionId = CompetitionId.New();

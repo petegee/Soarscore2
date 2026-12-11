@@ -1,18 +1,5 @@
-// kanban/completed/gs-ledger-modes.md WI-5 — the run-level corpus report:
-// one artifact answering "where and how does SoarScore diverge from
-// GliderScore", green or red, strict or ledgered. Written after the test run
-// walks every active fixture's divergences.json and every parallel-run pair
-// ledger. Generated output under TestResults/ — never a docs file, never a
-// status document (board rule 7); the write is best-effort because report
-// generation must never fail the run it summarises.
-//
-// The header pins the run identity (store + ledger mode) and the corpus
-// snapshot (commit + registry active/skipped sets), and the tail names the
-// fixtures with no ledgered divergences and the skipped fixtures, so the
-// report distinguishes compared fixtures from never-compared ones. Compared-
-// cell totals are referenced (the generated index.md block), never copied.
-// Ledger visibility only: per-test outcomes live in the TRX, and a red run
-// claims no coverage from this file.
+// Best-effort run report of ledgered divergences from GliderScore; writing it must never
+// fail the run. It claims no coverage: test outcomes live in the TRX.
 
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -132,9 +119,7 @@ public static class CorpusDivergenceReport
                     lines.Add($"{e.TriageKind,4} | {e.Grain,-11} | r{e.Round?.ToString(invariant) ?? "*"}/g{e.Group?.ToString(invariant) ?? "*"} "
                         + $"p{e.PilotToken(),-3} | {(e.Cells?.Count ?? 0),5} | {e.Disposition ?? "(pending)",-11} | {e.Difference} | {e.Citation}");
 
-                    // gs_03 — the declared exact set beside the prose: every
-                    // declared cell with both pinned values, so the report
-                    // answers "which cells, which values" structurally.
+                    // Every declared cell with both pinned values.
                     foreach (var cell in (e.Cells ?? []).OrderBy(c => c.Round).ThenBy(c => c.Group).ThenBy(c => c.PilotNo))
                     {
                         lines.Add($"         |             |   r{cell.Round}/g{cell.Group} p{cell.PilotNo}: "
@@ -154,9 +139,8 @@ public static class CorpusDivergenceReport
             + (pairEntryTotal == 1 ? "y" : "ies") + ".");
         lines.Add("");
 
-        // Compared vs never-compared, explicitly: fixtures with an empty
-        // ledger compare exact on every grain when their tests pass (TRX),
-        // while skipped registry fixtures never replay at all.
+        // Fixtures with an empty ledger compare exact when their tests pass; skipped ones never
+        // replay.
         var exactSlugs = new List<string>();
 
         foreach (var slug in FixtureLoader.ActiveSlugs())
@@ -196,12 +180,8 @@ public static class CorpusDivergenceReport
         return path;
     }
 
-    /// <summary>The corpus snapshot identity: which commit and which
-    /// registry set this run's ledgers were read from. Compared-cell totals
-    /// are referenced (the generated index.md block), never copied, so this
-    /// line cannot drift from the summaries `corpus.py regen --check` gates.
-    /// Best-effort like the rest of the report: the hook swallows failures.
-    /// </summary>
+    /// <summary>The run's commit and registry set; best-effort, as the hook swallows
+    /// failures.</summary>
     private static string SnapshotIdentityLine()
     {
         var sha = Environment.GetEnvironmentVariable("GITHUB_SHA");
@@ -221,9 +201,8 @@ public static class CorpusDivergenceReport
             + "seed coverage: tests/GliderscoreFixtures/parallel-run-mapping.md.";
     }
 
-    /// <summary>gs_03 — the structured kind without throwing: the report is
-    /// best-effort visibility, so an unknown token prints instead of
-    /// breaking the run (the compare itself fails it loudly).</summary>
+    /// <summary>The structured kind without throwing: an unknown token prints, as the compare
+    /// itself fails it.</summary>
     private static string RenderKind(DivergenceEntry entry)
     {
         try
@@ -236,10 +215,8 @@ public static class CorpusDivergenceReport
         }
     }
 
-    /// <summary>gs_03 — the structured expectation one-liner beside the
-    /// prose: pinned ours-vs-expected values for numeric entries, the
-    /// documentary scope otherwise, with the evidence reference where one
-    /// is declared.</summary>
+    /// <summary>The structured expectation: pinned values for numeric entries, else the
+    /// documentary scope, plus any evidence.</summary>
     private static string RenderExpectation(DivergenceEntry entry)
     {
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
@@ -316,9 +293,8 @@ public sealed class CorpusDivergenceReportHook
     }
 }
 
-/// <summary>Writes the GS-vs-SS side-by-side comparison pages and the index that
-/// links them next to the parallel-run report, by running the same script CI runs.
-/// Skipped on CI, whose workflow runs it as its own step.</summary>
+/// <summary>Writes the comparison pages and index with the script CI runs; skipped on CI,
+/// which runs it itself.</summary>
 internal static class ComparisonPages
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(2);

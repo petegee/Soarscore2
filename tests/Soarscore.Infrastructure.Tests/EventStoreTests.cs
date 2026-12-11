@@ -1,26 +1,5 @@
-// WI-9 (kanban/completed/command-side-steel-thread-plan.md) — the store-backed
-// tests that carry real weight, run against a real store rather than the
-// FakeEventStore/FakePeopleQuery doubles WI-6's handler tests use.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, and they now run against every backend Soarscore supports. These
-// in particular are what the Fisher claim rests on: between them they cover
-// event-alias round-tripping and per-stream ordering (test 1), the
-// version-checked append and its stale-version rejection (test 2 — the one
-// Marten needs AppendMode.Rich for and Fisher needs nothing for), the unique
-// index enforced inside the append transaction with the whole thing rolled back
-// (test 3, LADR-0001 §2's entire premise), drop-and-replay of a read model
-// through the same Inline projection under the same registered name (test 4,
-// §4.10), the append-time actor staying out of the payload (test 5,
-// kanban/completed/event-actor-attribution.md WI-3, LADR-0001 §9), and — WI-4
-// of the same story — the actor reading back off both read paths for every
-// ActorKind (tests 6-7) and a headerless row reading back as no actor (test 8).
-// A backend that passes all of these unchanged has earned the support claim.
-//
-// The Postgres subclass keeps Trait("Category", "Storage") so it can be filtered
-// out of a fast local loop (`dotnet test --filter Category!=Storage`) — it needs
-// Docker. The SQLite subclass carries no trait: it is a temp file, and belongs
-// in the fast loop.
+// The event store's contract on every backend: aliases, ordering, versioned appends,
+// the unique index, read-model replay and actor headers. SQLite needs no Docker.
 
 using System.Text.Json;
 using AwesomeAssertions;
@@ -127,28 +106,18 @@ public abstract class EventStoreTests<TFixture>(TFixture fixture) : IClassFixtur
         var afterDrop = await fixture.PeopleQuery.FindByEmailAsync("katherine@replay.test", TestContext.Current.CancellationToken);
         afterDrop.Should().BeNull();
 
-        // Replay the whole log through the same Inline projection, on demand —
-        // never the continuously-running async daemon (LADR-0001 §2). The name is
-        // the one each store's composition root pins at registration, and the
-        // fact that ONE name works on both is part of what this test proves.
+        // Replay through the same Inline projection, on demand, never the async daemon;
+        // one registered name works on both stores.
         await fixture.RebuildProjectionAsync("PersonSummaryProjection", TestContext.Current.CancellationToken);
 
         var afterRebuild = await fixture.PeopleQuery.FindByEmailAsync("katherine@replay.test", TestContext.Current.CancellationToken);
-        // Deep content equality, not record Be: PersonSummary carries
-        // IReadOnlyList<PersonRole> Roles since authentication-and-authorisation.md
-        // WI-6, and record Equals degrades to reference equality on collection
-        // members — every store read materialises a fresh list, so two
-        // deserialised summaries can never be reference-equal on it. What this
-        // test has always proved is that the replay lands the same *document*.
+        // Deep equivalence: record equality is reference equality on the Roles list,
+        // and each read materialises a fresh one.
         afterRebuild.Should().BeEquivalentTo(before);
     }
 
-    // kanban/completed/event-actor-attribution.md WI-3 — the non-invasiveness
-    // half of the actor contract (LADR-0001 §9): the actor is store-level
-    // metadata, so it must never appear inside a domain event's payload. The
-    // header round-trip assertion (actor read back equals actor written) is
-    // WI-4's, below; this test only proves the write mechanism did not leak into
-    // the payload.
+    // The actor is store-level metadata, so it must never appear inside a domain
+    // event's payload.
     [Fact]
     public async Task Appended_actor_is_store_metadata_not_a_payload_field()
     {
@@ -165,18 +134,14 @@ public abstract class EventStoreTests<TFixture>(TFixture fixture) : IClassFixtur
         read.IsSuccess.Should().BeTrue();
         var @event = read.Value.Select(r => r.Event).Single();
 
-        // The exact path GetCompetitionEventLog.Payload uses: serialise the
-        // read-back event through its union base with the domain options. The
-        // actor rides a header on the stored row, so no `actor` key may appear.
+        // The path GetCompetitionEventLog.Payload uses: serialise through the union base
+        // with the domain options. No `actor` key may appear.
         var payload = JsonSerializer.SerializeToElement(@event, @event.GetType().BaseType!, SoarscoreEventJson.Options);
         payload.GetRawText().Should().NotContain("\"actor\"");
     }
 
-    // kanban/completed/event-actor-attribution.md WI-4 — the read-side half of
-    // the actor contract (LADR-0001 §9): the actor written at append time is
-    // read back off the stream for every ActorKind the story names. This is the
-    // round-trip WI-3 deferred (TestActor.cs), proven on each real store rather
-    // than assumed from the write side.
+    // The actor written at append time reads back off the stream for every ActorKind,
+    // on each real store.
     [Fact]
     public async Task Appended_actor_round_trips_on_a_stream_read_for_every_kind()
     {
@@ -205,17 +170,14 @@ public abstract class EventStoreTests<TFixture>(TFixture fixture) : IClassFixtur
             recorded.Actor.Should().Be(actor, "the actor written at append time must read back identically");
             recorded.Event.Should().Be(registered);
 
-            // Position now comes from the store's global sequence on the stream
-            // read too, and stays meaningful (LADR-0001 §9's inversion of the
-            // old "single-stream reads return bare events" rationale).
+            // Position comes from the store's global sequence on the stream read too.
             recorded.Version.Should().Be(1);
             recorded.Position.Should().BeGreaterThan(0);
         }
     }
 
-    // The cross-stream read path (LADR-0001 §4.10's replay) carries the actor
-    // through the same ActorOf helper — proven separately because the two
-    // stores implement ReadAllAsync in their own subclass.
+    // The cross-stream read carries the actor too, and each store implements
+    // ReadAllAsync in its own subclass.
     [Fact]
     public async Task Appended_actor_round_trips_on_a_global_read()
     {
@@ -236,10 +198,8 @@ public abstract class EventStoreTests<TFixture>(TFixture fixture) : IClassFixtur
         recorded.Event.Should().Be(registered);
     }
 
-    // Decision 5: pre-existing/headerless rows read back with no actor, rendered
-    // honestly as "unknown". The port always stamps (WI-3), so the headerless
-    // row is written through the store directly — a fixture operation, not port
-    // surface (IStoreFixture.AppendWithoutActorHeaderAsync).
+    // A headerless row reads back with no actor. The port always stamps, so the row
+    // is written through the store directly.
     [Fact]
     public async Task A_row_with_no_actor_header_reads_back_as_null()
     {

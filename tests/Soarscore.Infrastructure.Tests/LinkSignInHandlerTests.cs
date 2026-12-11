@@ -1,27 +1,5 @@
-// rem_auth-test-coverage-gaps.md WI-7/WI-8 — the D5 sign-in retry and the
-// concurrent sign-in race, driven through the real LinkSignInHandler against
-// the real event store (IStoreFixture, one subclass per backend). The handler
-// exists and its retry is proven with fakes elsewhere; what no test yet
-// proves is the store-backed shape:
-//
-//   I5 — the bounded retry. The pre-reads are best-effort and the
-//   (Provider, Subject) unique index is the arbiter (LADR-0001 §4.4's
-//   read-check-write ban untouched), so a violation means a concurrent
-//   sign-in won the race. The handler re-runs the resolution EXACTLY once
-//   and a second violation propagates. The race is staged deterministically
-//   by wrapping the real ports: the first FindIdentityAsync misses (the read
-//   model has not caught up — the race's loser's view) and the first append
-//   returns the adapter's uniqueConstraintViolation; every other call is the
-//   real store's, unchanged.
-//
-//   I6 — two concurrent first sign-ins for the same identity through the
-//   real handler and the real store: one creates, the loser's append
-//   violates the index, its retry resolves the winner — both return the
-//   same PersonId, no duplicate person, no 500.
-//
-// The wrappers wrap, never reimplement: only the staged call differs, so
-// what passes here is the handler's contract over the real store's
-// behaviour, not a fake's idea of it.
+// LinkSignInHandler's single retry and the concurrent first sign-in race against
+// the real store. The wrappers change only the staged call, never reimplement.
 
 using AwesomeAssertions;
 using Soarscore.Application;
@@ -51,11 +29,7 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
 
     private static IdentityLinked Linked(string subject) => new(SignInProvider, subject, DateTimeOffset.UtcNow);
 
-    /// <summary>
-    /// The sign-in principal: a validated identity token with a verified
-    /// email — the shape arms 2 and 3 need (the verification gate refuses an
-    /// unverified email before any append).
-    /// </summary>
+    /// <summary>A validated identity token with a verified email; an unverified one is refused.</summary>
     private sealed record SignInUser(string Provider, string Subject, string Email, string? Name = "Rig") : ICurrentUser
     {
         public bool IsAuthenticated => true;
@@ -72,10 +46,8 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
     }
 
     /// <summary>
-    /// Wraps the real store: the first <paramref name="failures"/> AppendAsync
-    /// calls return the adapter's uniqueConstraintViolation (the race loser's
-    /// view of the index); everything else — including every later append and
-    /// both reads — is the real store's behaviour unchanged.
+    /// The real store, except the first <paramref name="failures"/> appends return
+    /// uniqueConstraintViolation, as a race loser sees the index.
     /// </summary>
     private sealed class FirstAppendsViolateStore(IEventStore inner, int failures) : IEventStore
     {
@@ -110,10 +82,8 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
     }
 
     /// <summary>
-    /// Wraps the real people query: the first <paramref name="misses"/> reads
-    /// of one (provider, subject) miss — the read model lagging the winner's
-    /// commit, the exact shape a race loser observes. Every other member,
-    /// and every later read of the key, is the real query's.
+    /// The real people query, except the first <paramref name="misses"/> reads of one
+    /// (provider, subject) miss, as for a race loser's lagging read model.
     /// </summary>
     private sealed class LaggingPeopleQuery(IPeopleQuery inner, string keyProvider, string keySubject, int misses) : IPeopleQuery
     {
@@ -153,10 +123,8 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
     [Fact]
     public async Task A_unique_violation_re_resolves_and_returns_the_winning_person()
     {
-        // The race's winner already committed: person B holds the identity
-        // link. The loser's view (first read) misses it; the loser's append
-        // violates the index; the retry's re-resolution finds B — no second
-        // person, no duplicate link.
+        // The winner (person B) already holds the link; the loser misses it, its append
+        // violates the index, and the retry finds B: no second person or link.
         const string subject = "sub-retry-resolves";
         var winnerId = PersonId.New();
         var seed = await fixture.EventStore.AppendAsync(
@@ -178,10 +146,8 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
     [Fact]
     public async Task A_unique_violation_on_the_create_arm_retries_the_append()
     {
-        // Nobody holds the identity and nobody matches the email: the first
-        // pass's create append is refused by the index (the race loser's
-        // view), the retry re-runs the whole resolution and creates fresh —
-        // a new stream, a new NoStream append, one person.
+        // Nobody holds the identity or email: the first create is refused by the index,
+        // and the retry creates one person.
         const string subject = "sub-retry-creates";
         var user = new SignInUser(SignInProvider, subject, FreshEmail("creator"));
         var store = new FirstAppendsViolateStore(fixture.EventStore, failures: 1);
@@ -198,9 +164,7 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
     [Fact]
     public async Task A_second_unique_violation_propagates()
     {
-        // The bound the D5 decision names: the retry is resolution, not
-        // enforcement. Two violations in a row propagate — the handler does
-        // not loop.
+        // The retry is resolution, not enforcement: a second violation propagates.
         const string subject = "sub-retry-propagates";
         var user = new SignInUser(SignInProvider, subject, FreshEmail("bounded"));
         var store = new FirstAppendsViolateStore(fixture.EventStore, failures: 2);
@@ -215,10 +179,8 @@ public abstract class LinkSignInHandlerTests<TFixture>(TFixture fixture) : IClas
     [Fact]
     public async Task A_sign_in_that_misses_its_own_identity_resolves_to_the_person_the_racing_caller_linked()
     {
-        // The race's winner committed the person, the identity link and the
-        // email in one place. The loser's first read misses the link, so arm 2
-        // finds that same person by email: it already holds this identity, so
-        // the sign-in is the same identity resolving, not a second link.
+        // The loser misses the winner's link but finds that person by email, who already
+        // holds the identity, so no second link is made.
         const string subject = "sub-own-identity";
         var email = FreshEmail("own-identity");
         var winnerId = PersonId.New();

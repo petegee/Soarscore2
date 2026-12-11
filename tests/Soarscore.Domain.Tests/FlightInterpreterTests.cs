@@ -7,11 +7,8 @@ using Predicate = Soarscore.Domain.PublishedClassDefinition.Predicate;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Black-box sociable tests for FlightInterpreter (WI-3) and PredicateEvaluator.
-/// Uses real seed-data TaskDefinitions resolved through ParameterResolver.
-/// Tests focus on the worked examples from the test strategy.
-/// </summary>
+/// <summary>Worked examples for FlightInterpreter and PredicateEvaluator
+/// on real seed task definitions.</summary>
 public class FlightInterpreterTests
 {
     // ------------------------------------------------------ F3B Task A
@@ -36,9 +33,8 @@ public class FlightInterpreterTests
         var result = FlightInterpreter.Interpret(task, 1, metrics);
 
         result.Result.State.Should().Be(FlightResultState.Valid);
-        // 601s: piecewise 600×1 + 1×(−1) = 599. Landing bonus: 601 ≤ 630, so
-        // landing bonus applies: 100 points. Total: 699. This confirms the
-        // piecewise bands are cumulative (600 not 601 for the first band).
+        // 601s: piecewise 600×1 + 1×(−1) = 599 (bands are cumulative), plus the
+        // 100 landing bonus since 601 ≤ 630: total 699.
         result.Score.Should().Be(699m);
     }
 
@@ -174,9 +170,8 @@ public class FlightInterpreterTests
     [Fact]
     public void F5K_TaskA_launch_at_NLH_plus_15_scores_minus_25()
     {
-        // launchAltitude at NLH+15 with bands any..0 @ -0.5, 0..10 @ -1, 10..any @ -3
-        // origin=60m (nlh) → adjusted=15 → portions:
-        // 0..10 @ -1 (10 * -1 = -10), 10..15 @ -3 (5 * -3 = -15) → total -25
+        // NLH+15 with bands any..0 @ -0.5, 0..10 @ -1, 10..any @ -3, origin 60m:
+        // 10 × -1 and 5 × -3 give -25.
         var task = ResolveF5KTaskA();
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -199,11 +194,8 @@ public class FlightInterpreterTests
     [Fact]
     public void F5K_TaskA_launch_10m_below_NLH_scores_plus_5_bonus()
     {
-        // 5.5.10.4: "For each meter under the NLH: 0.5 points per meter bonus."
-        // launchAltitude at NLH−10 with bands any..0 @ -0.5, 0..10 @ -1, 10..any @ -3
-        // origin=60m (nlh) → adjusted=−10 → the signed walk from 0 to −10
-        // traverses any..0 @ -0.5 backwards: −1 direction flips the negative
-        // rate into the bonus → −(10 * -0.5) = +5.
+        // 5.5.10.4: 0.5 points per metre bonus under the NLH. At NLH−10 the signed walk runs the
+        // any..0 @ -0.5 band backwards, giving +5.
         var task = ResolveF5KTaskA();
 
         var metrics = new Dictionary<string, MeasuredValue>
@@ -456,16 +448,13 @@ public class FlightInterpreterTests
             .Should().Throw<ArgumentException>();
     }
 
-    // ----------------- IsRecorded (kanban/completed/add-recorded-predicate.md WI-5)
+    // ----------------- IsRecorded
 
     [Fact]
     public void PredicateEvaluator_IsRecorded_present_returns_true_whatever_the_input_form()
     {
-        // Presence by metric name (metric-absence-semantics.md owner decision
-        // 9): a Number reading and a Flag both fulfil the recordedness fact —
-        // the arm is a plain dictionary lookup with no recordedness plumbing,
-        // sound because check 24 keeps the assumption loop from ever inserting
-        // a value for one of these metrics.
+        // A Number reading and a Flag both count as recorded. No assumed value is
+        // ever inserted for these metrics, so a plain lookup is sound.
         var gate = new IsRecorded { MetricRef = "startHeight" };
 
         PredicateEvaluator.Evaluate(gate, new Dictionary<string, MeasuredValue>
@@ -482,9 +471,8 @@ public class FlightInterpreterTests
     [Fact]
     public void PredicateEvaluator_IsRecorded_absent_returns_false()
     {
-        // Absence is the predicate's false — an evaluable fact, never the
-        // throw a Comparison treats absence as (5.5.11.7 e "the AMRT does not
-        // record any Start Height data").
+        // Absence is the predicate's false, not a throw as for Comparison (5.5.11.7 e: "the AMRT
+        // does not record any Start Height data").
         var gate = new IsRecorded { MetricRef = "startHeight" };
 
         PredicateEvaluator.Evaluate(gate, new Dictionary<string, MeasuredValue>()).Should().BeFalse();
@@ -493,9 +481,8 @@ public class FlightInterpreterTests
     [Fact]
     public void FlightInterpreter_IsRecorded_gate_absent_height_zeroes_the_flight()
     {
-        // 5.5.11.7 e via FlightValidWhen: with no start height recorded the
-        // gate is false — the flight is cancelled and recorded as a zero
-        // score: State Valid (still flown), score 0, no term contributions.
+        // 5.5.11.7 e via FlightValidWhen: no start height means the flight is
+        // zeroed: State Valid (still flown), score 0, no term contributions.
         var task = RecordednessGateTask();
 
         var result = FlightInterpreter.Interpret(task, 1, new Dictionary<string, MeasuredValue>
@@ -598,9 +585,7 @@ public class FlightInterpreterTests
         }, []);
     }
 
-    // The recordedness-gate tasks: the FlightZeroingTaskGateTests
-    // MakeTwoGateTask discipline — a synthetic ResolvedTask whose flight gate
-    // is class data the engine reads generically.
+    // A synthetic ResolvedTask whose flight gate is class data the engine reads generically.
 
     private static ResolvedTask RecordednessGateTask() =>
         MakeRecordednessGateTask(new IsRecorded { MetricRef = "startHeight" });

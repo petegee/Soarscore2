@@ -1,9 +1,5 @@
-// kanban/completed/pilot-groups.md WI-6. Round-trips for all five
-// pilot-group events through SoarscoreEventJson: the $kind discriminators
-// (registry tag == discriminator, SoarscoreEventTypes.cs's discipline), the
-// Members list and Owner serialising as nested {"value":"…"} PersonIds —
-// assert the shape, consistent with CompetitorRegistered's precedent (no
-// flattening converter, a log-wide decision if ever).
+// All five pilot-group events round-trip: $kind discriminators, Members and Owner as nested
+// {"value":"…"} PersonIds.
 
 using System.Text.Json;
 using AwesomeAssertions;

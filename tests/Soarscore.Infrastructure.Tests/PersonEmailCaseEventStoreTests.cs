@@ -1,11 +1,5 @@
-// An email is one value whatever its letter case: registering, changing to,
-// signing in with and looking up an address all treat Tama.Smith@Gmail.com and
-// tama.smith@gmail.com as the same address. Run against the real unique index
-// and read model on every backend.
-//
-// The generators vary the casing of every ASCII letter in a tagged address; the
-// tag keeps each sample's people apart in the store the whole class shares.
-// A re-casing of E is E with any subset of its letters case-flipped.
+// An email is one value whatever its letter case, checked against the real index and
+// read model. The generators flip ASCII letter case; a tag isolates each sample.
 
 using System.Globalization;
 using AwesomeAssertions;

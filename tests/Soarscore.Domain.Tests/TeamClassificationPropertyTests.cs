@@ -8,29 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Property tests for TeamClassificationEngine — the WI-5 invariants named in
-/// teams-mvp.md §Property invariants (1, 5, 6, 7), checked across generated
-/// inputs rather than examples:</para>
-/// <para>5. Contributor selection — a team's contributors are exactly its three
-///    highest-scoring eligible members with a competition placing under the
-///    declared source classification, whichever order the inputs arrive in.
-/// 6. Classification determinism — permuting teams, members, or the
-///    individual-result input cannot change contributors, tie-break values, or
-///    team order.
-/// 7. Partial-result monotonic availability — adding a newly available
-///    individual result recomputes the affected standing, and absence never
-///    prevents a standing being returned.
-/// 1. Individual-score independence — the engine is a pure read of the
-///    individual result: arbitrary team/membership/config metadata changes
-///    leave every individual score and placing unchanged.</para>
-/// <para>Competitors are Guid-based CompetitorIds whose stringified value is the
-/// scoring CompetitorRef, exactly as production wiring does
-/// (entry.CompetitorRef.ToString()); the individual input is ranked by
-/// RankingEngine itself — the engine's real upstream — so placings always
-/// carry the shared-place convention. Expected contributors are computed by an
-/// independent oracle, never by the engine.</para>
-/// </summary>
+/// <summary>TeamClassificationEngine invariants: top three eligible contributors, order-independence, standings
+/// despite missing results, and individual scores untouched. Expected values come from an independent oracle.</summary>
 public class TeamClassificationPropertyTests
 {
     private static CompetitorId Comp(int n) => new(new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte)(n + 1)));
@@ -213,16 +192,12 @@ public class TeamClassificationPropertyTests
             var (teams, memberships) = MembershipsOf(testCase);
             var present = testCase.Present;
 
-            // Absence never prevents a standing: a standing exists for every
-            // defined team however few results exist yet (NFR-4), contributors
-            // name only scored competitors, and not-yet-scored members are
-            // visible with the no-score-yet state rather than missing.
+            // Every defined team has a standing however few results exist (NFR-4); unscored members
+            // are shown with the no-score-yet state.
             var partial = TeamClassificationEngine.Classify(
                 Rank(present), teams, memberships, Config);
             partial.IsSuccess.Should().BeTrue();
-            // A standing for every defined team, whatever has been scored
-            // (NFR-4); ordering follows the rungs, with tied standings
-            // name-ordered (pinned by the unit tests).
+            // A standing for every defined team (NFR-4), tied standings name-ordered.
             partial.Value.Standings.Select(s => s.TeamRef).Should()
                 .BeEquivalentTo(teams.Select(t => t.Id));
 
@@ -245,9 +220,7 @@ public class TeamClassificationPropertyTests
                 }
             }
 
-            // Adding the remaining results recomputes: contributors and
-            // evidence match the independent expectation over the full field,
-            // and no scored member is left in the no-score-yet state.
+            // Adding the remaining results recomputes, leaving no scored member as no-score-yet.
             var fullIndividual = Rank(testCase.Field);
             var full = TeamClassificationEngine.Classify(
                 fullIndividual, teams, memberships, Config);
@@ -282,10 +255,8 @@ public class TeamClassificationPropertyTests
             var beforeScores = individual.Scores.ToDictionary(p => p.Key, p => p.Value);
             var beforePlacings = individual.Placings.ToDictionary(p => p.Key, p => p.Value);
 
-            // Metadata-only variations: renamed teams, every contribution flag
-            // flipped, shuffled memberships, disabled config, null config, and
-            // the unknown-method failure path. None may touch the individual
-            // classification, and only team-owned fields may move in output.
+            // Metadata-only variations must leave the individual classification alone and move
+            // only team-owned output fields.
             var rnd = new Random(testCase.Seed);
             var renamedTeams = teams
                 .Select(t => t with { Name = $"Renamed {t.Name}" })

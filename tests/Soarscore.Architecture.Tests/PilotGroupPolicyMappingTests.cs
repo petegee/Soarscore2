@@ -1,7 +1,5 @@
-// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-7. Property test
-// for named invariant 6 (PolicyMapping): the seven pilot-group messages map
-// exactly — five commands → OrganiserPolicy, two queries → AuthenticatedPolicy,
-// and no other mapping (nothing maps to None, nothing un-mapped).
+// The seven pilot-group messages map exactly: five commands to OrganiserPolicy
+// and two queries to AuthenticatedPolicy, nothing to None and none unmapped.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -14,9 +12,7 @@ namespace Soarscore.Architecture.Tests;
 
 public class PilotGroupPolicyMappingTests
 {
-    // The real table is one literal entry per message (CommandPolicyTable's own
-    // comment) — the theory pins exactly those seven rows: five commands →
-    // OrganiserPolicy, two queries → AuthenticatedPolicy.
+    // The real table is one literal entry per message; the theory pins exactly these seven rows.
     [Theory]
     [InlineData(typeof(CreatePilotGroup), typeof(OrganiserPolicy))]
     [InlineData(typeof(RenamePilotGroup), typeof(OrganiserPolicy))]

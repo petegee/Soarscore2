@@ -1,136 +1,5 @@
-// kanban/completed/gliderscore-replay-and-compare-harness.md WI-1 — the
-// replay half of the steel thread. Drives one fixture through the PUBLIC
-// command surface only (every write goes over AcceptanceFixture.Client via
-// ApiClient, same JSON options as the Api): publish class definition, create
-// competition, register pilots, prescribe the realised draw (D5), accept,
-// open an Entry for every scores-raw slot (D4), capture decoded measurements,
-// complete each task-round, finalise. The only non-HTTP scoring surface in
-// the whole harness is Comparator's Q1 grain, not this file.
-//
-// Decisions implemented here, cited by their story numbers:
-//   D4 — every scores-raw row gets an Entry, including all-zero placeholder
-//        rows; a flight-less entry yields NoResult ⇒ cell 0, which is what puts
-//        GS's placeholder zeros into the drop-candidate pool. Only non-zero
-//        inputs are captured: packed-mmss times decoded Fix-style ("500.0" =
-//        300 s, arithmetic story Handoff §3), Landing > 0 as landingDistance
-//        metres. Laps is ignored for duration-family fixtures (trap 6).
-//   D5 — draw derivation: drop re-flight rows, dedupe phantom repeats keeping
-//        the highest oracle NormalisedScore per (pilot, original round), then
-//        fail loudly on any partition violation. Rounds ascending RoundNo,
-//        groups ascending GroupNo, members in SeqNo order (prescribe-story
-//        decision 4 — list order IS the flying order).
-//   Trap 5 — a fixture with two timekeepers is refused loudly rather than
-//        mis-modelled as a single-timekeeper decode.
-//
-// WI-3 widens two places, both cited where they happen below:
-//   - round-scoped parameter bindings (f3j-international's round-1 target time,
-//     oracle-reconciled knowledge that competition.json does not carry);
-//   - the duration-family capture map: the two columns f3j-international's
-//     score terms read are captured for every FLOWN slot including zeros,
-//     because a score term over an uncaptured metric throws — while placeholder
-//     rows stay flight-less exactly as D4 requires.
-//
-// WI-4 widens three places for f3k-sample-comp, cited where they happen:
-//   - per-round task prescription: F3KTaskByRound names a GS task per round, so
-//     the phase is authored ChooseFromCatalogue and every prescribed round
-//     carries its TaskRef;
-//   - the F3K capture map, PER GS TASK CODE (trap 6): ScrArr(0..6) = Laps,
-//     Time1Mins, Time1Secs, Time2Mins, Time2Secs, Landing,
-//     FlightScoreDeduction — each non-zero packed-mmss slot becomes ONE flight
-//     carrying flightTime; slot order is preserved because task D pairs
-//     flights positionally with descending ladder targets (ExactlyNInOrder).
-//     The map and the per-task arithmetic it feeds were PROVEN against
-//     expected-scores.json before this harness trusted them (90/90 raw cells);
-//   - Scores.Penalty rows each name their own task-round. A declared row replays
-//     competition-scoped via /record-competition-penalty — post-sum per-pilot deductions (provenance),
-//     which our pipeline applies after aggregation before ranking
-//     (the aggregate penalty stage), the same placement as GS. A seed
-//     class that does not declare the infraction takes each row through
-//     /record-discretionary-penalty as a DeductPoints.
-//
-// reflight-aggregate-destination.md WI-4 widens three more places, cited
-// where they happen below:
-//   - destination-bearing make-up rows (OriginalRoundNo ≠ RoundNo): D5 step 1
-//     still keeps them out of the DRAW derivation (the prescription half stays
-//     deferred), but now COLLECTS them and opens each one's entry in a
-//     per-round SECOND pass — role Entitled, countsForRoundOrdinal =
-//     OriginalRoundNo, reason recorded — then flies + captures it exactly as
-//     any row. The two-pass order is trap 2's: the handler's Original branch
-//     refuses any open once a live entry exists, so every make-up must come
-//     after its competitor's Original in the same task-round; pass 1 opens
-//     every regular slot, pass 2 the make-ups in SeqNo order.
-//   - SyntheticSlots splits per trap 3: the two make-up fixtures' slots become
-//     DRAW-PRESCRIPTION-ONLY (prescribeDraw.competitorMissing stays satisfied,
-//     but NO entry is opened — the destination cell fills the slot), while
-//     f3k-southern-fling's retired-pilot slots stay flight-less entries.
-//   - OracleNormalisedScore keys by RoundNo, per the fixture's keyFormat
-//     {"TaskNo"}/{"RoundNo"}/{"GroupNo"}/{"ReFlightNo"}/{"PilotNo"} (trap 1:
-//     the old OriginalRoundNo key was harmless while every row had
-//     OriginalRoundNo == RoundNo and fatal once make-ups replay).
-//
-// Deliberately NOT widened here: /record-entry-penalty calls for deductions (the
-// one exception is the F5J motor-restart infraction). The WI-3 brief
-// expected Scores.FlightScoreDeduction to replay as an entry-scoped DeductPoints
-// penalty definition, but GS subtracts FltPenalty INSIDE RawScore
-// pre-normalisation, which the raw stage now reproduces faithfully —
-// ApplyRawPenalties acts on every declared effect of an entry-scoped record
-// (Zero* → NoResult, DeductPoints → subtract, Disqualify → flag), and
-// aggregate-scoped Zero* records route into the same raw path
-// (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md,
-// D-A1). The deduction stays part of the fixture's class definition (a −1 rate
-// term over a captured deduction column) and reaches the engine through the
-// ordinary score pipeline. See Comparator.cs grain-1 notes.
-//
-// teams-mvp.md WI-9 widens one place, cited where it happens below: the
-// decision-8 team mapping — a GS comp's team fields (CompPilots.Team,
-// OmitFromTeamScore; the triage block's UseTeams / UseTeamProtection /
-// NbrForTeamScore) replay as scoring-team memberships, protection-group
-// memberships and the classification configuration. The mapping is a
-// COMPATIBILITY BOUNDARY ONLY (owner decision 8): GS's single team number is
-// split into the two independent concepts Soarscore models, and whatever the
-// MVP cannot represent is ledgered as a semantic divergence, never emulated
-// (R1 discipline) — see MapGliderscoreTeamsAsync.
-//
-// f5k-fixture-from-server-db.md WI-3 widens four places for f5k-ni-round-2,
-// cited where they happen below:
-//   - the per-round task schedule: F5KTaskandRefHeightByRound names a GS task
-//     AND that round's NLH per round, so TaskByRound resolves F5K rounds too
-//     and guards every RefHeight against the definition's nlh default;
-//   - the F5K capture map, PER GS TASK CODE (trap 6): the row's Flight1..4
-//     structured strings decode — case-insensitively over the server's three
-//     coexisting key layouts (UPPER FNO/FTM/…, lowercase fno/…, one legacy
-//     FltNbr/FltTim/… row) — into multi-flight captures of flightTime (packed
-//     mmss) + launchAltitude (peak metres) + three flags, the first Flag-kind
-//     captures in the corpus; task B pads its known launch count (NOF) with
-//     score-neutral zero flights so the counted LAST flight carries its true
-//     flight.sequence for the task's launch-cost lookup;
-//   - ScoresRow gains the Flight1..4 strings (FixtureModels.cs);
-//   - pilot 88's R6–R10 slots are PRESCRIPTION-ONLY (see the table below) —
-//     GS deleted his rows when he stopped entering, so his group is
-//     unknowable; prescribing an unopened slot keeps the draw complete, the
-//     oracle (which omits him from R6 on) honest, and the ledger empty.
-//
-// gs_01_f5k-snapshot-result-parity.md adds the SNAPSHOT WINDOW, cited where
-// it happens below: when the fixture's expected-result.json declares a scored
-// window, rounds outside it are prescribed (the draw stays complete, exactly
-// as the archived stub rows describe it) but never entered, never
-// flown/captured and never completed — prescribed-but-unentered slots are
-// absent from the result, not scored as zeros (NFR-4; ScoreCompetition
-// finding 5), so no phantom zero enters the drop pool and the drop lands on
-// the worst real score exactly as GS's TaskLastRound-gated pool does. No
-// completion is invented to satisfy the API: /finalise-competition gates on
-// flown rounds >= minRounds, which the scored window satisfies on its own.
-//
-// seed-definition-parallel-run.md WI-1 adds the PARALLEL-RUN MODE, cited
-// where it happens below: ReplayAsync(fixture, new ParallelRunMode(seed))
-// publishes the SEED class from tools/Soarscore.SeedData/json
-// (SeedDefinitionLoader) instead of the fixture's GS-mirrored definition,
-// binds the seed's no-default parameters from the comp's actual config
-// before /prescribe-draw (DeriveParallelRunBindings records each value's
-// derivation), gates capture on the PUBLISHED definition's metrics, and
-// refuses a GS penalty row under an unauthored seed infraction mapping
-// loudly. Entries, realised draw and flights are unchanged — the parity
-// path (no ParallelRunMode) behaves exactly as before.
+// Replays one fixture through the public command surface only, from class publication to finalise.
+// Draw, capture and penalties come from GliderScore's rows; parallel-run mode swaps in a seed class.
 
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Http.Json;
@@ -148,11 +17,8 @@ using Soarscore.SeedData;
 
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
-/// <summary>
-/// One replayed group, addressed by the oracle's own key coordinates: GliderScore
-/// TaskNo, RoundNo, GroupNo and ReFlightNo (a same-round re-flight group is the
-/// original group's coordinates with ReFlightNo above 0).
-/// </summary>
+/// <summary>One replayed group, keyed by GliderScore TaskNo, RoundNo, GroupNo and ReFlightNo
+/// (above 0 for a same-round re-flight group).</summary>
 public readonly record struct ReplayGroupKey(int TaskNo, int RoundNo, int GroupNo, int ReFlightNo);
 
 /// <summary>
@@ -167,15 +33,8 @@ public readonly record struct ReplaySlotKey(int TaskNo, int RoundNo, int GroupNo
 /// </summary>
 public sealed record ReplayTaskRound(int TaskNo, int RoundNo, string TaskCode, int RoundOrdinal, int TaskRoundOrdinal);
 
-/// <summary>
-/// Everything the comparator needs to find its way around the replay.
-/// </summary>
-/// <param name="TaskRounds">Every replayed task-round, ascending by round then
-/// task.</param>
-/// <param name="CommandsIssued">WI-5 self-check: how many command POSTs this
-/// replay made — a pure function of the fixture data, so two replays of one
-/// fixture in one run must agree exactly (a difference means state bled across
-/// replays through the shared store).</param>
+/// <summary>Everything the comparator needs. CommandsIssued is a pure function of the fixture,
+/// so two replays must agree or state bled through the shared store.</summary>
 public sealed record ReplayOutcome(
     CompetitionId CompetitionId,
     int PhaseOrdinal,
@@ -184,15 +43,9 @@ public sealed record ReplayOutcome(
     IReadOnlyDictionary<ReplaySlotKey, EntryId> EntryIdBySlot,
     IReadOnlyDictionary<long, CompetitorId> CompetitorByPilotNo,
     int CommandsIssued,
-    // seed-definition-parallel-run.md WI-1 — what /publish-class-definition
-    // returned (adoption's content hash: the proof the published definition
-    // was accepted). Set in BOTH modes; parity behaviour is untouched.
+    // The published definition's content hash, proving adoption accepted it.
     string? DefinitionContentHash = null,
-    // The seed class's parameters bound from the comp's actual config in
-    // parallel-run mode (name → value), in bind order. Null in parity mode.
-    // Recorded on the outcome so the WI-2 ledger's provenance block can name
-    // exactly what was bound and why — the provenance the parallel-run claim
-    // is stated *given*.
+    // Parameters bound from the comp's config in parallel-run mode (name to value); null in parity mode.
     IReadOnlyDictionary<string, decimal>? ParallelRunBindings = null)
 {
     /// <summary>Round ordinal by fixture RoundNo (a round holds one ordinal whatever its tasks).</summary>
@@ -200,25 +53,12 @@ public sealed record ReplayOutcome(
         TaskRounds.GroupBy(t => t.RoundNo).ToDictionary(g => g.Key, g => g.First().RoundOrdinal);
 }
 
-/// <summary>
-/// seed-definition-parallel-run.md WI-1 item 2 — the parallel-run mode switch:
-/// pass the seed class the fixture must run under and ReplayAsync publishes it
-/// instead of the fixture's GS-mirrored definition, binds the seed's
-/// parameters from the comp's actual config before the draw, and gates
-/// capture on the published definition's metrics. Omit it and the replay is
-/// the parity path, byte-identical in behaviour.
-/// </summary>
-/// <param name="SeedDefinition">The seed class, loaded from
-/// tools/Soarscore.SeedData/json by SeedDefinitionLoader — the single source
-/// of truth, never a copy.</param>
+/// <summary>Replays the fixture under a seed class (as loaded, never a copy), binding parameters
+/// from the comp's config and gating capture on its metrics. Omit for the parity replay.</summary>
 public sealed record ParallelRunMode(ClassDefinition SeedDefinition);
 
-/// <summary>
-/// The registry's per-fixture replay declarations: synthetic slots (a task is
-/// required where the fixture flies several per round) and same-round
-/// re-flight groups with their declared entitlement. A fixture with no
-/// registry entry — an in-memory self-test fixture — supplies its own.
-/// </summary>
+/// <summary>The registry's per-fixture replay declarations; an in-memory self-test fixture
+/// with no registry entry supplies its own.</summary>
 public sealed record ReplayScope(
     IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)> PrescriptionOnly,
     IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)> FlightLess,
@@ -234,150 +74,36 @@ public sealed class ReplayDriver(HttpClient client)
 {
     private const string CdName = "Gliderscore replay harness";
 
-    // WI-5 self-check 1 — the command counter behind ReplayOutcome.CommandsIssued.
-    // One POST = one count, in ReplayAsync order; reads (GETs) are not commands.
+    // One command POST is one count, behind ReplayOutcome.CommandsIssued; GETs are not counted.
     private int commandsIssued;
 
-    // Round-scoped parameter bindings, keyed by fixture slug. The data lives
-    // in corpus-registry.json (replay.roundParameterBinds, each with a
-    // basisRef); the mechanism stays generic (POST /bind-parameter per entry,
-    // phase 0 = the prescribed first phase).
-    //
-    // f3j-international: GS scored its round 1 against a 540 s target — every
-    // one of the round's 22 over-target decay witnesses implies T = (t + TS)/2
-    // = 540 exactly, while rounds 2-16 never decay and hold durTargetTime =
-    // 600. The export carries no DurTargetTimeByRound rows at all (the table
-    // is empty in the source .mdb), so this value exists nowhere in the
-    // fixture's input files: it is oracle-reconciled knowledge, authored here
-    // beside the capture maps rather than parsed (trap 6 precedent). The class
-    // definition declares `targetTime` PerRound with default 600; this binding
-    // pins round 1 to 540 before any entry opens (a round-scoped bind freezes
-    // once flights exist).
+    // Round-scoped parameter binds by fixture slug, from corpus-registry.json: oracle-reconciled values
+    // the fixture's input files do not carry. Each binds before any entry opens.
     private static IReadOnlyDictionary<string, IReadOnlyList<(string Parameter, int RoundNo, decimal Value)>>
         RoundParameterBindings => CorpusReplayRegistry.RoundParameterBinds();
 
-    // Slots a fixture needs prescribed although no scores-raw row backs them.
-    // The data lives in corpus-registry.json (replay.syntheticSlots, each with
-    // a basisRef). Both kinds are prescribed because prescribeDraw.competitorMissing
-    // demands every registered competitor appear in every round; only the
-    // flight-less kind gets an entry opened.
-    //
-    // SyntheticPrescriptionOnlySlots — make-up fixtures (jerilderie-2010 pilot
-    // 29 R12; f5j-hawkes-bay-trials pilot 128 R1–R4; f5k-ni-round-2 pilot 88
-    // R6–R10 — the first non-make-up use: rows deleted, group unknowable) plus
-    // SyntheticFlightLessSlots — flight-less-entry slots (f3k-southern-fling
-    // pilot 89 retired R9–R15: NoResult ⇒ cell 0, GS placeholder zeros in the
-    // drop-candidate pool). See the registry basisRefs for the full per-slot
-    // derivations.
-    // Parallel-run-only per-pair widenings. The data lives in
-    // corpus-registry.json (replay.parallelRun, each with a basisRef); both
-    // maps are consulted only when parallelRun is not null.
-    //
-    // ParallelRunScoredWindowRounds — the rollup window GS actually scored
-    // (rounds 1–11: the last round GS flagged Updated); R12–18 wholly-unflown
-    // placeholders. ParallelRunLandingTapes — the NZ landing tape declared for
-    // landingDistance (instrument + TapeCorpus stem, scale snapshotted via
-    // TapeMapping.ToReadingScale). See the registry basisRefs.
+    // Per-fixture slots to prescribe with no scores-raw row (every competitor must appear every round),
+    // parallel-run scored windows and landing tapes, all from corpus-registry.json with a basisRef.
     private static IReadOnlyDictionary<string, int> ParallelRunScoredWindowRounds =>
         CorpusReplayRegistry.ScoredWindowRounds();
 
     private static IReadOnlyDictionary<string, (string Instrument, string TapeFileName)> ParallelRunLandingTapes =>
         CorpusReplayRegistry.LandingTapes();
 
-    // Parallel-run pairs whose parity round-scoped binds are deliberately
-    // neither refused nor applied. The data lives in corpus-registry.json
-    // (replay.parallelRun.skipParityRoundBinds with a basisRef). For
-    // f3j-international the seed declares no targetTime parameter at all and
-    // the R1 540 knowledge is triaged kind 1, never applied under the seed.
+    // Parallel-run pairs that neither refuse nor apply the parity round binds, per corpus-registry.json.
     private static IReadOnlySet<string> ParallelRunSkipParityRoundBinds =>
         CorpusReplayRegistry.SkipParityRoundBinds();
 
-    // ------------------------------------------- WI-1 item 2 parameter binds
-
-    /// <summary>
-    /// <para>
-    /// seed-definition-parallel-run.md WI-1 item 2 — the seed class's
-    /// parameters bound from the comp's ACTUAL config, before /prescribe-draw.
-    /// Every value is derived from the fixture's data or recorded as an
-    /// explicitly unexercised choice — never tuned to make GS's numbers come
-    /// out (the story's anti-goal); this record is the provenance WI-2's
-    /// ledger block cites.
-    /// </para>
-    /// <para>
-    /// Binding rules, per seed parameter:
-    ///   no default      ⇒ MUST be bound — the engine cannot resolve an
-    ///                     unbound parameter (prescription resolves
-    ///                     minPerGroup; finalisation resolves MinRounds), and
-    ///                     a no-default CompetitionSetup parameter freezes
-    ///                     once the draw is accepted. The value is derived
-    ///                     from the comp's actual data by parameter name; a
-    ///                     name this mapping does not know is a per-pair
-    ///                     mapping gap and fails loudly here.
-    ///   targetTime      ⇒ the comp's actual announced target time — GS's
-    ///                     durTargetTime, the value the club actually ran
-    ///                     (ales: 600, which happens to equal the seed's
-    ///                     declared default). Bound explicitly per the story,
-    ///                     competition-wide (unscoped): round-scoped binds
-    ///                     are refused for a non-PerRound parameter.
-    ///   anything else   ⇒ the declared default governs; the harness binds
-    ///                     nothing (a defaulted parameter is the class
-    ///                     author's rulebook-faithful choice).
-    /// </para>
-    /// <para>
-    /// Derivations for the ales pair (ales-sample-comp ↔ 80-nz-m-ales200):
-    ///   groupSize  = the smallest ACTUAL group size in the realised draw
-    ///              (ales-sample-comp draws one group of ten per round, so 10).
-    ///   minRounds  = 3  — the rounds actually flown (the fixture's three
-    ///              distinct RoundNos), matching the phase validity the seed
-    ///              resolves at finalisation. Each ales fixture binds its own
-    ///              flown-round count (ales-nz-nats-2020 flies four).
-    ///   minNewGroup = 1 — the fixture has NO re-flights (every row carries
-    ///              OriginalRoundNo == RoundNo and ReFlightNo == 0), so no
-    ///              data determines the value and it is never exercised.
-    ///              NZ.3.12.5 l states NO minimum for a re-flight group
-    ///              — the seed parameter exists precisely because the CD
-    ///              decides at setup — so 1 is the least-constraining
-    ///              rulebook-consistent choice (the engine's own
-    ///              members-empty refusal is the real floor), not an
-    ///              assertion about this club's practice.
-    ///   targetTime = 600 — the comp's actual durTargetTime (the announced
-    ///              10-minute target the fixture ran under).
-    /// </para>
-    /// <para>
-    /// Derivation for the class P pair (ales-radian-nz-nats-2022 ↔
-    /// 85-nz-p-radian.json):
-    ///   roundDuration = 3600 s — the CD's choice (NZ.7.7(e)(xi)), the data
-    ///              holds none; any value above the longest flight (422 s)
-    ///              is harmless because it is never scored.
-    /// </para>
-    /// <para>
-    /// Derivations for the f5k pairs (f5k-ni-round-2 and f5k-nz-nats-2025 ↔
-    /// 85f-nz-q-f5k.json):
-    ///   minPerGroup = the smallest group that will actually fly in the scored
-    ///              window (prescription-only slots excluded), so prescription
-    ///              validates and the flown reality never drops below it.
-    ///   flyoffSize, flyoffMinRounds = 1 — NZ.7.8(ff) fixes neither, so 1 is the
-    ///              least-constraining choice; never exercised (no fly-off drawn).
-    ///   The Nominal Launch Height is a Class Q rule constant, so nothing binds it.
-    /// </para>
-    /// </summary>
+    /// <summary>Binds the seed's parameters from the comp's actual config, never tuned to GS's numbers.
+    /// A no-default parameter must be bound; targetTime takes durTargetTime; others keep defaults.</summary>
     private static List<(string Parameter, decimal Value)> DeriveParallelRunBindings(
         GliderscoreFixture fixture,
         ClassDefinition seed,
         IReadOnlyList<ScoresRow> drawnRows,
         HashSet<(int TaskNo, int RoundNo, int GroupNo, long PilotNo)> prescriptionOnly)
     {
-        // The comp's actual shape, over the rows the realised draw keeps —
-        // the same rows prescription will validate the seed's minPerGroup
-        // against.
-        //
-        // gs_07 — the snapshot window scopes the "actually flown" measures:
-        // a snapshot fixture (f5k-ni-round-2: oracle scoredWindow R1–R6 of 10
-        // drawn) prescribes rounds it never enters, so the rounds actually
-        // flown are the in-window distinct RoundNos and the smallest group
-        // that will actually fly excludes prescription-only (never-entered)
-        // slots. Full-window fixtures are unaffected (their window spans the
-        // whole drawn range, so both measures reduce to the pre-gs_07 values).
+        // The realised draw's shape, measured on entered rounds only: a snapshot window prescribes rounds
+        // it never enters, and prescription-only slots never fly.
         var window = fixture.ExpectedResult.ScoredWindow;
         var inWindow = window is null
             ? drawnRows
@@ -399,14 +125,8 @@ public sealed class ReplayDriver(HttpClient client)
         {
             if (parameter.DefaultValue is null)
             {
-                // kanban/completed/f3j-international-parallel-run-retriage.md
-                // decision 6 — KNOWN-UNEXERCISED SKIP, checked before the
-                // unknown-parameter throw below: "carryPenalties" binds
-                // NOTHING. Flag kind; the decimal-typed bind pipeline would
-                // need widening for a parameter that is never read — the
-                // fly-off phase never draws, so promotion's CarryPenalties
-                // never resolves; F3J states nothing. Disclosed in
-                // ledger provenance, not bound.
+                // carryPenalties binds nothing: it is a Flag the decimal bind cannot carry, and no fly-off
+                // ever draws, so it is never read.
                 if (parameter.Name == "carryPenalties")
                 {
                     continue;
@@ -416,30 +136,16 @@ public sealed class ReplayDriver(HttpClient client)
                 {
                     "groupSize" => smallestDrawnGroup,
                     "minRounds" => roundsFlown,
-                    // gs_07 — minPerGroup: the smallest group that will
-                    // actually fly in the scored window (f5k-ni-round-2: R6 G2
-                    // flies two — provenance raggedness.groupSizes; pilot 88's
-                    // prescription-only slot restores the prescribed group to
-                    // three, so prescription validates). Matches the parity
-                    // definition's literal pin; safe under every reading —
-                    // prescription carries >= this many everywhere and the
-                    // flown reality never drops below it.
+                    // The smallest group that will actually fly in the scored window, so prescription validates
+                    // and flown groups never fall below it.
                     "minPerGroup" => smallestEnteredGroup,
-                    // flyoffSize = 1: the rules fix no fly-off size, so it is a
-                    // parameter; 1 is the least-constraining choice and never
-                    // resolves, as the fly-off never draws on a single-phase
-                    // prescription.
+                    // NZ.7.8(ff) fixes no fly-off size; 1 is least constraining and no fly-off draws.
                     "flyoffSize" => 1m,
+                    // NZ.3.12.5 l states no minimum re-flight group; no fixture here exercises it.
                     "minNewGroup" => 1m,
-                    // flyoffMinRounds = 1 — F3J.11 states no fly-off minimum
-                    // (silence is a parameter); 1 is the
-                    // least-constraining rulebook-consistent choice (the ales
-                    // minNewGroup=1 precedent); never exercised — the fly-off
-                    // phase never draws.
+                    // F3J.11 states no fly-off minimum; 1 is least constraining and the fly-off never draws.
                     "flyoffMinRounds" => 1m,
-                    // roundDuration = 3600 — NZ.7.7(e)(xi) leaves the working
-                    // time to the CD ("for example, 1 hour"); the data holds
-                    // none, and it only governs contest flow, never a score.
+                    // NZ.7.7(e)(xi) leaves the working time to the CD; it never affects a score.
                     "roundDuration" => 3600m,
                     _ => throw new NotSupportedException(
                         $"Seed class '{seed.Name}' declares no-default parameter '{parameter.Name}', which this "
@@ -471,34 +177,13 @@ public sealed class ReplayDriver(HttpClient client)
         scope ??= ReplayScope.FromRegistry(fixture.Slug);
 
         // ------------------------------------------------------------ publish
-        // Fails loudly here if the authored definition does not pass adoption
-        // validation — which is how WI-1 proves it does.
-        //
-        // WI-1 item 2 — in parallel-run mode the SEED definition is published
-        // instead of the fixture's GS-mirrored twin, through the same endpoint.
-        // A seed class that fails adoption is an authoring-gap defect (story
-        // anti-goal): it surfaces as this POST's failure and is REPORTED, never
-        // worked around in the harness.
+        // Parallel-run publishes the seed definition; a seed failing adoption is reported, never worked round.
         var definition = parallelRun?.SeedDefinition ?? fixture.Definition;
         var contentHash = await PostAsync<string>(
             "/publish-class-definition", new PublishClassDefinition(definition));
 
-        // ------------------------------------------------------------- create
-        // Name/emails carry a run slug so scenarios sharing one store never
-        // collide (the CapturingAScoreSteps discipline). CompDate gives the dates.
-        //
-        // nz-fixture-replay-scenarios.md D5 item 1 — CompDate is empty or null
-        // in ALL FIVE NZ fixtures' competition.json (story Verified ground
-        // truth), so the unconditional parse below threw on every one of them.
-        // The replay date is scoring-irrelevant (it feeds only
-        // CreateCompetition's display dates, never a score), so a fixed
-        // 2000-01-01 stands in for a missing one. Fixtures with real dates —
-        // the seven originals — parse exactly as before.
-        //
-        // WI-1 naming — a parallel-run competition carries the seed class's OWN
-        // name/version ("ALES 200 (Altitude Limited Electric Soaring) — NZMAA
-        // Section 5 Soaring, March 2024"), never the fixture's, so parallel-run
-        // artifacts are self-describing against the fixture's GS-mirrored twin.
+        // A run slug keeps names unique in a shared store. A missing CompDate becomes 2000-01-01 (it only
+        // feeds display dates). Parallel runs carry the seed class's own name and version.
         var slug = Guid.NewGuid().ToString("N");
         var compName = parallelRun is null
             ? $"{fixture.Competition.Identity.CompName} ({slug})"
@@ -517,15 +202,8 @@ public sealed class ReplayDriver(HttpClient client)
                 compDate,
                 contentHash));
 
-        // f5j-christchurch-parallel-run-witness.md WI-2 item 4 — parallel-run
-        // only, and only for a fixture naming its tape in
-        // ParallelRunLandingTapes: declare the NZ landing tape the fixture was
-        // read on for landingDistance through the parent's landed contract
-        // (WI-0: POST /declare-instruments, scale snapshotted via
-        // TapeCorpus…ToReadingScale(), harness-chosen instrument name). Right
-        // after creation, so the declaration precedes every capture. Parity
-        // and unmapped parallel-run pairs declare nothing: distances only,
-        // exactly as before.
+        // Parallel-run only: declare the fixture's NZ landing tape right after creation,
+        // so the declaration precedes every capture.
         string? landingInstrument = null;
 
         if (parallelRun is not null && ParallelRunLandingTapes.TryGetValue(fixture.Slug, out var tapeUse))
@@ -548,9 +226,7 @@ public sealed class ReplayDriver(HttpClient client)
         }
 
         // ----------------------------------------------------------- register
-        // D-trap 9: compPilots row order; names joined from the pilots table by
-        // PilotNo; emails slug-unique per run (Person.IsPlausibleEmail forbids
-        // whitespace). GS StartNo numbering is irrelevant — keys are internal ids.
+        // compPilots row order. Emails are slug-unique per run and may not hold whitespace.
         var pilotNames = fixture.Entries.Pilots.Rows.ToDictionary(p => p.PilotNo, p => $"{p.FirstName} {p.LastName}");
         var competitorByPilotNo = new Dictionary<long, CompetitorId>();
 
@@ -566,19 +242,12 @@ public sealed class ReplayDriver(HttpClient client)
                 "/register-competitor", new RegisterCompetitor(competitionId, personId));
         }
 
-        // ------------------------------------------------- WI-9 team mapping
-        // Decision 8's mapping runs here — after registration (memberships
-        // need competitors) and BEFORE the draw (AddProtectionGroupMember is
-        // refused once any live phase exists, owner decision 6; GS itself
-        // assigns teams at registration, and protection is a draw input).
-        // Scoring-team commands carry no draw gate, but the protection ones
-        // do, so the whole block precedes /prescribe-draw.
+        // ------------------------------------------------- team mapping
+        // Runs before the draw: protection-group members are refused once a live phase exists.
         await MapGliderscoreTeamsAsync(fixture, competitionId, competitorByPilotNo);
 
         // -------------------------------------------------------------- draw
-        // GliderScore TaskNo values map to the definition's task positions by
-        // ascending order; the fixture must fly exactly as many tasks per
-        // round as the published phase declares.
+        // GS TaskNo values map to the definition's task positions in ascending order.
         var taskNosAscending = fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().Order().ToList();
         var phaseDefinition = definition.Phases[0];
         var tasksPerRound = phaseDefinition.Rounds.TasksPerRound;
@@ -592,27 +261,14 @@ public sealed class ReplayDriver(HttpClient client)
 
         var (keptRows, makeUpRows, reflightRows, dummyRows) = DeriveDrawRows(fixture);
 
-        // f5j-christchurch-parallel-run-witness.md WI-2 item 1 — the scored
-        // window, parallel-run mode only (the ales pair's shape is untouched).
-        // Applies to keptRows before prescription/entry-opening; the loud
-        // assertion inside proves the declared window still describes the
-        // fixture's own scored rollup.
+        // Parallel-run only: drop rows outside the declared scored window, asserting it still matches.
         if (parallelRun is not null && ParallelRunScoredWindowRounds.TryGetValue(fixture.Slug, out var scoredWindow))
         {
             ApplyParallelRunScoredWindow(fixture, keptRows, scoredWindow);
         }
 
-        // WI-6 — append the fixture's synthetic slots (see the two tables) as
-        // all-zero rows: zero time keeps CaptureDurationInputs flight-less
-        // (NoResult ⇒ cell 0) for the flight-less kind, a SeqNo past every
-        // real row puts the slot last in its group's flying order, and
-        // OriginalRoundNo = RoundNo keeps any accidental re-derivation honest.
-        // Appended AFTER derivation so D5's partition assertion judges the
-        // real rows alone. BOTH kinds join keptRows — the prescription
-        // structure (rounds, groups, drawn membership) needs every slot —
-        // but the prescription-only kind is filtered out of the entry-opening
-        // walk below (trap 3: no entry where a make-up's destination cell
-        // fills the slot).
+        // Synthetic slots join as all-zero rows, last in flying order, after derivation so the partition
+        // check judges real rows only. Prescription-only slots open no entry below.
         var prescriptionOnlySlots = SyntheticSlotsOf(
             scope.PrescriptionOnly, fixture, taskNosAscending, "prescriptionOnly");
         var flightLessSlots = SyntheticSlotsOf(scope.FlightLess, fixture, taskNosAscending, "flightLess");
@@ -648,25 +304,8 @@ public sealed class ReplayDriver(HttpClient client)
         var sameRoundGroups = RequireSameRoundReflightDeclarations(
             fixture, definition, taskNosAscending, reflightRows, scope.SameRoundReflights);
 
-        // gs_01 — the snapshot window, read from the oracle contract (null for
-        // every fixture without one: the whole draw replays exactly as
-        // before). Rounds outside the window stay prescribed — the draw above
-        // covers all ten rounds — but the entry/completion walk below skips
-        // them entirely: no entries opened, nothing flown or captured, no
-        // /complete-task-round.
-        //
-        // gs_02 — every active fixture now declares a window, in two honest
-        // flavours. A SNAPSHOT window (f5k: 1–6 of 10 drawn) excludes rounds
-        // from entry/completion/comparison, so the loud assertion below
-        // proves it still describes the fixture's own scored rollup (the
-        // parallel-run window's discipline) — a window that no longer does
-        // is a re-triage, never a silent shrink. A FULL window spans the
-        // whole drawn range (unflown placeholder rounds ARE entered as
-        // flight-less zeros and compared as zero cells — the comparator's
-        // universe trim and outside-window guard are vacuous there), so
-        // there is nothing to shrink and the assertion does not run; the
-        // window still records the included scoring window and row
-        // population the gs_02 contract requires.
+        // Rounds outside the scored window stay prescribed but are never entered or completed. A window
+        // narrower than the draw is asserted against the fixture's own scored rollup.
         var snapshotWindow = fixture.ExpectedResult.ScoredWindow;
 
         var unscoredRounds = snapshotWindow is null
@@ -680,9 +319,7 @@ public sealed class ReplayDriver(HttpClient client)
             AssertSnapshotWindow(fixture, snapshotWindow);
         }
 
-        // WI-4 — the fixture's per-round GS task schedule (empty for the
-        // duration-family fixtures, whose FixedSequence phases prescribe a null
-        // TaskRef and repeat their single task).
+        // Empty for duration-family fixtures, whose FixedSequence phases prescribe a null TaskRef.
         var taskByRoundNo = TaskByRound(fixture);
 
         List<PrescribedGroup> PrescribedGroupsOf(int taskNo, int roundNo) =>
@@ -698,9 +335,7 @@ public sealed class ReplayDriver(HttpClient client)
             dummyRows.Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo && r.GroupNo == groupNo)
                 .OrderBy(r => r.SeqNo).ThenBy(r => r.PilotNo);
 
-        // A multi-task phase prescribes one task-round per task in definition
-        // order and no task choice; a single-task phase prescribes the round's
-        // groups (and its catalogue task, where the class has one).
+        // A multi-task phase prescribes one task-round per task in definition order, with no task choice.
         var prescribedRounds = keptRows
             .Select(r => r.RoundNo)
             .Distinct()
@@ -715,17 +350,8 @@ public sealed class ReplayDriver(HttpClient client)
                     Groups: PrescribedGroupsOf(taskNosAscending[0], roundNo)))
             .ToList();
 
-        // ------------------------------------------------- WI-1 item 2 binds
-        // Parallel-run mode: the seed's parameters are bound from the comp's
-        // ACTUAL config BEFORE /prescribe-draw — the no-default
-        // CompetitionSetup parameters must be bound (the engine cannot resolve
-        // an unbound one at prescription time, and CompetitionSetup freezes
-        // once the draw is accepted), and BeforeFlying parameters are bound
-        // competition-wide before any flight. Unscoped binds (no phase/round
-        // named): round-scoped binds are refused for non-PerRound parameters,
-        // and the seed's targetTime is BeforeFlying, not PerRound.
-        // DeriveParallelRunBindings documents each value's derivation — they
-        // are the WI-2 ledger provenance's binding record.
+        // Bound before /prescribe-draw, which resolves no-default parameters. Unscoped, because
+        // round-scoped binds are refused for non-PerRound parameters.
         IReadOnlyDictionary<string, decimal>? parallelRunBindings = null;
 
         if (parallelRun is not null)
@@ -746,26 +372,14 @@ public sealed class ReplayDriver(HttpClient client)
         await PostAsync<CompetitionId>("/prescribe-draw", new PrescribeDraw(competitionId, prescribedRounds, CdName));
         await PostAsync<CompetitionId>("/accept-draw", new AcceptDraw(competitionId));
 
-        // Fixture ordinals are pure position math over the kept rows: rounds
-        // ascending RoundNo, 1-based. Needed here already — a round-scoped
-        // parameter bind names the round by this ordinal.
+        // Round ordinal = 1-based position in ascending RoundNo; round-scoped binds need it.
         var roundNosAscending = keptRows.Select(r => r.RoundNo).Distinct().Order().ToList();
         var roundOrdinalByRoundNo = roundNosAscending
             .Select((roundNo, index) => (roundNo, ordinal: index + 1))
             .ToDictionary(pair => pair.roundNo, pair => pair.ordinal);
 
-        // WI-3 — apply the fixture's round-scoped parameter binds while every
-        // task-round is still Drawn and no entry exists (the decide function
-        // refuses a bind into a round that has started flying). Phase 0 is the
-        // prescribed first phase (Phase.Ordinal is Phases.Length at draw time).
-        //
-        // WI-1 — never under parallel-run: these binds are ORACLE-RECONCILED
-        // GS knowledge authored for the fixture's GS-mirrored definition (and
-        // round-scoped, which a non-PerRound seed parameter refuses anyway).
-        // Applying them under a seed class would tune the seed run to GS —
-        // the story's stated anti-goal — so the pair is refused loudly and
-        // must author its own mapping (the same discipline as
-        // DeriveParallelRunBindings' unknown-parameter arm).
+        // Bind while no entry exists: a bind into a flying round is refused. Never in parallel-run mode,
+        // where applying GS-reconciled values would tune the seed run to GS.
         var skipParityRoundBinds = parallelRun is not null
             && ParallelRunSkipParityRoundBinds.Contains(fixture.Slug);
 
@@ -789,13 +403,8 @@ public sealed class ReplayDriver(HttpClient client)
             }
         }
 
-        // --------------------------------------------- read back drawn structure
-        // Ordinals are assigned by position at prescription time (Competition.
-        // PrescribeDraw): Phase.Ordinal is Phases.Length at draw time — 0 for a
-        // first phase — while Round/TaskRound/Group ordinals are 1-based. Read
-        // them back rather than assume, and key everything the comparator needs
-        // by FIXTURE coordinates (TaskNo/RoundNo/GroupNo/ReFlightNo/PilotNo),
-        // not engine ordinals.
+        // Ordinals are read back, not assumed (Phase is 0-based, the rest 1-based). The comparator
+        // is keyed by fixture coordinates, not engine ordinals.
         var view = await ApiClient.GetAsync<CompetitionView>(client, new Uri($"/competition?id={competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
         var roundsAscending = phase.Rounds.OrderBy(r => r.Ordinal).ToList();
@@ -825,34 +434,18 @@ public sealed class ReplayDriver(HttpClient client)
             }
         }
 
-        // --------------------------------------------------- D4 cell universe
-        // Outer walk is per ROUND then TASK-ROUND, inner per group: a
-        // task-round's groups share ONE task-round, and completing it closes it
-        // to new entries (openEntry.taskRoundClosed), so every group's entries
-        // open before the task-round completes.
+        // --------------------------------------------------- cell universe
+        // Completing a task-round closes it to new entries, so every group's entries open first.
         var entryIdBySlot = new Dictionary<ReplaySlotKey, EntryId>();
 
-        // The flight + capture half every pass shares: every opened entry —
-        // regular, flight-less, re-flight or make-up — is flown and captured
-        // identically.
-        //
-        // WI-1 item 3 — the capture GATE (which metrics a decoded row may be
-        // captured under) reads the PUBLISHED definition: the seed class in
-        // parallel-run mode, the fixture's own definition on the parity path.
-        // The harness still captures only what the fixture data records — the
-        // seed's never-recorded flags resolve through their declared
-        // whenNotRecorded values in the engine, never through harness-fabricated
-        // measurements.
+        // Gate captures on the published definition's metrics. Only recorded data is captured; the engine
+        // resolves never-recorded flags through whenNotRecorded.
         var captureGateDefinition = parallelRun?.SeedDefinition ?? fixture.Definition;
 
         async Task FlyAndCaptureAsync(EntryId entryId, ScoresRow row)
         {
-            // Placeholder rows stay flight-less ⇒ NoResult ⇒ cell 0 (D4).
-            // A FLOWN slot opens ONE FLIGHT PER NON-ZERO SLOT VALUE —
-            // exactly one for the duration family (WI-3), up to seven
-            // for F3K's packed columns (WI-4); captures carry the
-            // flight sequence they belong to. Deliberate zeros inside a
-            // flown slot — see CaptureInputs (WI-3 widening).
+            // A placeholder row stays flight-less (NoResult, cell 0); a flown slot opens one flight per
+            // non-zero slot value, and captures carry the flight sequence.
             var captures = CaptureInputs(fixture, captureGateDefinition, row, landingInstrument);
 
             if (captures is not null)
@@ -895,11 +488,7 @@ public sealed class ReplayDriver(HttpClient client)
             var roundNo = taskRound.RoundNo;
             var taskNo = taskRound.TaskNo;
 
-            // gs_01 — rounds outside the snapshot window are prescribed but
-            // never entered and never completed: no entries opened (every pass
-            // skipped), no /complete-task-round. Their task-rounds
-            // stay Drawn with no entries anywhere, so the engine omits them as
-            // absent-not-zero (finding 5) — nothing invented, nothing zeroed.
+            // Unscored rounds open no entries and are never completed, so they are absent, not zero.
             if (unscoredRounds.Contains(roundNo))
             {
                 continue;
@@ -909,10 +498,7 @@ public sealed class ReplayDriver(HttpClient client)
                 .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo)
                 .Select(r => r.GroupNo).Distinct().Order();
 
-            // Pass 1 (trap 2) — every regular slot, group-ascending then
-            // SeqNo: the prescription-only synthetic slots are NOT opened
-            // (trap 3 — the destination cell fills them via the make-up's
-            // counts-for).
+            // Pass 1: every regular slot, by group then SeqNo. Prescription-only slots are not opened.
             foreach (var groupNo in groupNosAscending)
             {
                 var groupId = groupIdByGroup[new ReplayGroupKey(taskNo, roundNo, groupNo, 0)];
@@ -933,12 +519,8 @@ public sealed class ReplayDriver(HttpClient client)
                 }
             }
 
-            // Pass 2 — the task-round's same-round re-flight groups: each
-            // whole-group re-flight is appended as ONE new group holding the
-            // ReFlightNo = 1 pilots in SeqNo order, and each member's entry
-            // opens under the registry-declared role (Entitled for the named
-            // pilots, Filler for the rest) with no counts-for round — a live
-            // Original does not block a reflight-role open.
+            // Pass 2: each same-round re-flight is one new group; members open as Entitled or Filler with no
+            // counts-for round, since a live Original does not block a reflight-role open.
             foreach (var group in sameRoundGroups.Where(g => g.TaskNo == taskNo && g.RoundNo == roundNo))
             {
                 var groupId = await PostAsync<GroupId>(
@@ -964,16 +546,8 @@ public sealed class ReplayDriver(HttpClient client)
                 }
             }
 
-            // Pass 3 — the task-round's make-up rows, SeqNo order
-            // within the pass. Every competitor's Original in this task-round
-            // is open by now, which the handler's Original-branch law requires
-            // (any live entry blocks an Original open, so a make-up must never
-            // precede its competitor's Original in the same task-round) — GS's
-            // own flying order satisfies it. Role Entitled, destination
-            // OriginalRoundNo, reason recorded; the destination is the
-            // same task's task-round of that round. Fixture rounds are
-            // contiguous from 1 in every corpus fixture (verified: jerilderie
-            // 1–14, comp 135 1–16), so the GS RoundNo IS the round ordinal.
+            // Pass 3: make-up rows, SeqNo order. A live entry blocks an Original open, so make-ups come last.
+            // Fixture rounds are contiguous from 1, so GS RoundNo is the round ordinal.
             foreach (var row in makeUpRows
                 .Where(r => r.TaskNo == taskNo && r.RoundNo == roundNo)
                 .OrderBy(r => r.SeqNo).ThenBy(r => r.GroupNo))
@@ -1012,17 +586,8 @@ public sealed class ReplayDriver(HttpClient client)
                 new CompleteTaskRound(competitionId, phase.Ordinal, taskRound.RoundOrdinal, taskRound.TaskRoundOrdinal));
         }
 
-        // Scores.Penalty rows are post-sum per-pilot competition penalties: GS
-        // subtracts each pilot's penalty total from the summed kept cells
-        // afterwards. One POST per occurrence row, because PerOccurrence
-        // accrual multiplies the points per row. Each names its row's own
-        // task-round. Recorded before finalise.
-        //
-        // The infraction comes from the pair's registry map
-        // (replay.parallelRun.penaltyInfractions, by GliderScore task number),
-        // else the GS-mirrored 'competitionPenalty'. A seed class that does not
-        // declare that infraction takes the row as a discretionary points
-        // deduction of the row's points instead.
+        // Post-sum penalties, one POST per occurrence row. The infraction is the pair's mapped one or
+        // 'competitionPenalty'; a class not declaring it takes a discretionary points deduction.
         var penaltyMap = parallelRun is null
             ? new Dictionary<int, string>()
             : CorpusReplayRegistry.PenaltyInfractions().GetValueOrDefault(fixture.Slug)
@@ -1069,47 +634,8 @@ public sealed class ReplayDriver(HttpClient client)
             ParallelRunBindings: parallelRunBindings);
     }
 
-    // ------------------------------------------------- WI-9 decision-8 mapping
-
-    /// <summary>
-    /// <para>
-    /// teams-mvp.md WI-9 — decision 8's GliderScore adapter mapping,
-    /// compatibility boundary only. GS's one integer Team field is split into
-    /// the two independent concepts Soarscore models, exactly as the owner
-    /// settled it:
-    /// </para>
-    /// <para>
-    ///   UseTeams=true  ⇒ each competitor's team number n maps to a
-    ///                    scoring-team membership in a team named "Team {n}"
-    ///                    with Contributes = !OmitFromTeamScore;
-    ///   UseTeamProtection=true ⇒ the SAME number also maps to a protection
-    ///                    group "Protection {n}" with that competitor as
-    ///                    member — so an OmitFromTeamScore member is
-    ///                    protection-only (no contribution) and
-    ///                    UseTeamProtection=false leaves it scoring-only;
-    ///   UseTeams=false ⇒ NEITHER membership (the switch is the master: a
-    ///                    populated Team column alone maps to nothing).
-    /// </para>
-    /// <para>
-    /// Team 0 is GS's own unassigned sentinel and maps to nothing. The team-
-    /// classification configuration is only switched on when the fixture's
-    /// declared method IS the MVP's — NbrForTeamScore == 3 — because
-    /// NbrForTeamScore ≠ 3 is a different classification method, and a
-    /// different method is NEVER emulated by configuring the MVP's fixed
-    /// three-contributor policy as if it were the fixture's (R1 discipline):
-    /// such fixtures keep memberships but leave the classification
-    /// unconfigured, and the incomparability is pinned by a T1 ledger entry in
-    /// the fixture's divergences.json. A NbrForTeamScore under UseTeams=false
-    /// is an inert knob — GS computes no team scores at all — so it is not a
-    /// divergence (f3j-international-flyoff witnesses exactly that shape).
-    /// </para>
-    /// <para>
-    /// All names are minted fresh per replay ("Team {n}"), GS's numbering is
-    /// preserved in the name so the rosters stay readable against the fixture,
-    /// and every command is a pure function of the fixture data — the WI-5
-    /// determinism check (identical command counts across replays) holds.
-    /// </para>
-    /// </summary>
+    /// <summary>Maps GS's one Team number to a scoring team (UseTeams) and a protection group
+    /// (UseTeamProtection); team 0 maps to nothing. Classification only when NbrForTeamScore is 3.</summary>
     private async Task MapGliderscoreTeamsAsync(
         GliderscoreFixture fixture,
         CompetitionId competitionId,
@@ -1123,9 +649,7 @@ public sealed class ReplayDriver(HttpClient client)
             return;
         }
 
-        // Decision 8: UseTeamProtection=true ⇒ the same number ALSO maps to a
-        // protection group; with UseTeams=false there is no "same number" to
-        // map, so protection can never fire alone.
+        // With UseTeams false there is no team number to map, so protection never fires alone.
         var useProtection = triage.UseTeamProtection == true;
 
         var teamBearing = fixture.Entries.CompPilots.Rows
@@ -1167,9 +691,7 @@ public sealed class ReplayDriver(HttpClient client)
             }
         }
 
-        // Only the MVP's own method may be configured as the fixture's policy
-        // (see the doc comment): NbrForTeamScore == 3 IS bestThreeScoreSum,
-        // anything else stays unconfigured and T1-ledgered.
+        // Only NbrForTeamScore == 3 is configured; any other method is ledgered, never emulated.
         if (teamIds.Count > 0 && triage.NbrForTeamScore == 3)
         {
             await PostAsync<CompetitionId>(
@@ -1178,15 +700,8 @@ public sealed class ReplayDriver(HttpClient client)
         }
     }
 
-    // ------------------------------------------------------------- D5 draw
-
-    /// <summary>
-    /// f5j-christchurch-parallel-run-witness.md WI-2 item 1 — restrict the
-    /// realised draw to the fixture's scored rollup window. Fails loudly
-    /// unless the fixture's own MAX(RoundNo where Updated=='True') equals the
-    /// declared window: a window that no longer describes the fixture is a
-    /// re-triage, never a silent shrink.
-    /// </summary>
+    /// <summary>Restricts the draw to the scored window; throws unless it equals the fixture's own
+    /// last Updated round, so it can never shrink silently.</summary>
     private static void ApplyParallelRunScoredWindow(
         GliderscoreFixture fixture, List<ScoresRow> keptRows, int scoredWindow)
     {
@@ -1206,15 +721,8 @@ public sealed class ReplayDriver(HttpClient client)
         keptRows.RemoveAll(r => r.RoundNo > scoredWindow);
     }
 
-    /// <summary>
-    /// gs_01_f5k-snapshot-result-parity.md — prove the oracle-declared
-    /// snapshot window still describes the fixture's scored rollup. Fails
-    /// loudly unless the fixture's own MAX(RoundNo where Updated=='True')
-    /// equals the declared last round: a window that no longer describes the
-    /// fixture is a re-triage, never a silent shrink (the parallel-run
-    /// scored-window discipline, applied to the parity path from the oracle
-    /// contract rather than a hardcoded map).
-    /// </summary>
+    /// <summary>Throws unless the declared snapshot window ends at the fixture's own last Updated
+    /// round, so it can never shrink silently.</summary>
     private static void AssertSnapshotWindow(GliderscoreFixture fixture, ExpectedScoredWindow window)
     {
         var maxScored = fixture.ScoresRaw.Rows
@@ -1231,16 +739,8 @@ public sealed class ReplayDriver(HttpClient client)
         }
     }
 
-    /// <summary>
-    /// The scores-raw rows that form the realised draw, after D5's filters —
-    /// split from the two kinds of re-flight row step 1 removes. Make-ups
-    /// (OriginalRoundNo ≠ RoundNo, ReFlightNo = 0) are destination-bearing;
-    /// they stay out of the draw but are COLLECTED so the replay can open each
-    /// one's entry after the originals. Same-round
-    /// re-flight rows (ReFlightNo = 1, OriginalRoundNo = RoundNo) replay as one
-    /// appended group per original group. Any other re-flight shape fails
-    /// loudly: it is never defaulted.
-    /// </summary>
+    /// <summary>The rows forming the realised draw. Make-ups and same-round re-flights are returned
+    /// apart for later entry opening; any other re-flight shape fails loudly.</summary>
     private static (List<ScoresRow> Kept, List<ScoresRow> MakeUpRows, List<ScoresRow> SameRoundReflightRows, List<ScoresRow> DummyRows)
         DeriveDrawRows(GliderscoreFixture fixture)
     {
@@ -1280,18 +780,14 @@ public sealed class ReplayDriver(HttpClient client)
             }
         }
 
-        // A make-up whose pilot also has a regular row for that original round and
-        // task is a dummy flight: GliderScore has no dummy concept and stored the
-        // flyer's flight as a second row against the flyer.
+        // A make-up whose pilot also has a regular row for that original round and task is a dummy
+        // flight: GliderScore has no dummy concept and stores it against the flyer.
         dummyRows.AddRange(makeUpRows.Where(makeUp => rows.Exists(r =>
             r.PilotNo == makeUp.PilotNo && r.TaskNo == makeUp.TaskNo && r.RoundNo == makeUp.OriginalRoundNo)));
         makeUpRows.RemoveAll(dummyRows.Contains);
 
-        // Step 2 — phantom repeats (GS phantom groups, f3j-international R1/G5):
-        // a pilot twice in one task-round keeps the row whose oracle
-        // NormalisedScore is highest for that (pilot, original round) — GS's
-        // best-per-original-round aggregation, which is what makes the phantom
-        // neutral.
+        // Phantom repeats: a pilot twice in a task-round keeps the row with the highest oracle
+        // NormalisedScore, matching GS's best-per-original-round aggregation.
         var kept = new List<ScoresRow>();
 
         foreach (var group in rows.GroupBy(r => (r.TaskNo, r.RoundNo, r.PilotNo)))
@@ -1330,12 +826,8 @@ public sealed class ReplayDriver(HttpClient client)
     private static ReplaySlotKey SlotOf(ScoresRow row) =>
         new(row.TaskNo, row.RoundNo, row.GroupNo, row.ReFlightNo, row.PilotNo);
 
-    /// <summary>
-    /// A registry synthetic-slot kind for one fixture with its task resolved: a
-    /// slot without a task is the sole task of a single-task fixture and fails
-    /// loudly in a multi-task one, where it could not say which task-round it
-    /// belongs to.
-    /// </summary>
+    /// <summary>A fixture's synthetic slots with tasks resolved. A slot without a task fails loudly
+    /// in a multi-task fixture.</summary>
     internal static List<(int TaskNo, int RoundNo, int GroupNo, long PilotNo)> SyntheticSlotsOf(
         IReadOnlyList<(int? TaskNo, int RoundNo, int GroupNo, long PilotNo)> slots,
         GliderscoreFixture fixture,
@@ -1359,14 +851,8 @@ public sealed class ReplayDriver(HttpClient client)
             return (taskNosAscending[0], slot.RoundNo, slot.GroupNo, slot.PilotNo);
         })];
 
-    /// <summary>
-    /// Pairs every same-round re-flight group in the rows with its registry
-    /// declaration (replay.sameRoundReflights): entitlement is never inferred,
-    /// because GliderScore's rows say who re-flew, not who was entitled. A
-    /// missing declaration, a declared pilot outside the group, a declaration
-    /// naming no re-flight rows, or a task whose class rule is silent on the
-    /// role in use (UndefinedRequiresRuling) fails loudly naming the group.
-    /// </summary>
+    /// <summary>Pairs each same-round re-flight group with its registry declaration; entitlement is
+    /// never inferred, and any mismatch or unruled role fails loudly naming the group.</summary>
     private static List<SameRoundReflightGroup> RequireSameRoundReflightDeclarations(
         GliderscoreFixture fixture,
         ClassDefinition definition,
@@ -1435,15 +921,8 @@ public sealed class ReplayDriver(HttpClient client)
         return groups;
     }
 
-    /// <summary>
-    /// Oracle lookup for D5 step 2, keyed exactly as expected-scores.json's
-    /// keyFormat states: {"TaskNo"}/{"RoundNo"}/{"GroupNo"}/{"ReFlightNo"}/{"PilotNo"}
-    /// — RoundNo, NOT OriginalRoundNo (reflight-aggregate-destination.md WI-4,
-    /// trap 1: the oracle is RoundNo-keyed; the old OriginalRoundNo key was
-    /// harmless while the rows seen here all had OriginalRoundNo == RoundNo,
-    /// and fatal once make-up rows replay). A missing oracle cell ranks lowest
-    /// rather than throwing — deduplication needs an ordering, not a verdict.
-    /// </summary>
+    /// <summary>Oracle score keyed by RoundNo, not OriginalRoundNo; a missing cell ranks lowest,
+    /// since deduplication only needs an ordering.</summary>
     private static decimal OracleNormalisedScore(GliderscoreFixture fixture, ScoresRow row) =>
         fixture.ExpectedScores.Scores.TryGetValue(
                 $"{row.TaskNo}/{row.RoundNo}/{row.GroupNo}/{row.ReFlightNo}/{row.PilotNo}",
@@ -1451,11 +930,7 @@ public sealed class ReplayDriver(HttpClient client)
             ? cell.NormalisedScore
             : 0m;
 
-    // ---------------------------------------------------------- D4 capture
-
-    // WI-4 — the infraction type f3k-sample-comp's class definition declares
-    // for its Scores.Penalty column (post-sum per-pilot competition penalty).
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps can record penalties.
+    // The infraction type for the Scores.Penalty column, shared with the literal-record steps.
     internal const string CompetitionPenaltyInfractionType = "competitionPenalty";
 
     /// <summary>The infraction a penalty row on <paramref name="taskNo"/> records: the pair's mapped one, else the harness's GS-mirrored type.</summary>
@@ -1471,22 +946,8 @@ public sealed class ReplayDriver(HttpClient client)
         IReadOnlySet<string> declaredInfractions) =>
         declaredInfractions.Contains(PenaltyInfractionFor(mapByTask, penaltyRow.TaskNo));
 
-    /// <summary>
-    /// One decoded slot value: the metric it is captured under, its value in
-    /// seconds, and WHICH flight of the entry carries it (1-based, slot order).
-    /// The duration family yields only flight 1; F3K's packed columns become
-    /// flights 1..n in ScrArr order; F5K's Flight1..4 strings become one
-    /// capture per declared metric per flight.
-    /// FlagValue — f5k-fixture-from-server-db.md WI-3: the corpus's first
-    /// Flag-kind captures (F5K's landedInPilotArea / landedOnField /
-    /// overflewLandingWindow). Null for the number captures every earlier map
-    /// emits; Entry.CaptureMeasurement refuses a Number value on a Flag metric
-    /// and vice versa, so the two shapes cannot be confused.
-    /// Instrument — f5j-christchurch-parallel-run-witness.md WI-2: the
-    /// declared tape a reading was read on, carried through to
-    /// CaptureMeasurement's optional Instrument parameter. Null is the
-    /// distance path, exactly as before (parity and unmapped pairs).
-    /// </summary>
+    /// <summary>One decoded slot value under a metric, on a 1-based flight. FlagValue is set for Flag
+    /// metrics; Instrument names the declared tape of a reading, else null.</summary>
     internal sealed record SlotCapture(string Metric, decimal Value, int Flight, bool? FlagValue = null, string? Instrument = null)
     {
         /// <summary>A Flag-metric capture; Value is unused and 0.</summary>
@@ -1494,14 +955,8 @@ public sealed class ReplayDriver(HttpClient client)
             new(metric, 0m, flight, value);
     }
 
-    /// <summary>The (metric, value, flight) triples this row contributes, or null.
-    /// <paramref name="captureGateDefinition"/> is the PUBLISHED definition whose
-    /// declared metrics gate the captures (WI-1 item 3: the seed class in
-    /// parallel-run mode, the fixture's own definition on the parity path).
-    /// <paramref name="landingInstrument"/> names the declared tape a
-    /// landingDistance reading was read on (f5j-christchurch-parallel-run-
-    /// witness.md WI-2, parallel-run only for the mapped fixture); null keeps
-    /// the distance path.</summary>
+    /// <summary>The captures this row contributes, or null, gated on the published definition's
+    /// metrics. <paramref name="landingInstrument"/> names a declared tape; null means distance.</summary>
     internal static List<SlotCapture>? CaptureInputs(
         GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument = null)
     {
@@ -1520,51 +975,13 @@ public sealed class ReplayDriver(HttpClient client)
             : CaptureDurationInputs(fixture, captureGateDefinition, row, landingInstrument);
     }
 
-    /// <summary>
-    /// The F5K family — GsCompClass "F5K" plus the server-path CompType spellings
-    /// ("F5K2024"): everything the class family shares is the Flight1..4 capture
-    /// shape, and no existing class name starts with F5K except this family.
-    /// </summary>
+    /// <summary>GsCompClass "F5K" and server-path spellings such as "F5K2024", which share the
+    /// Flight1..4 capture shape.</summary>
     private static bool IsF5KFamily(GliderscoreFixture fixture) =>
         fixture.Competition.Identity.GsCompClass.StartsWith("F5K", StringComparison.Ordinal);
 
-    /// <summary>
-    /// <para>
-    /// Duration family (WI-3 capture map). A row counts as flown iff it
-    /// carries a packed-mmss flight time — verified for every duration fixture
-    /// so far that non-flown rows are all-zero across every Scores column.
-    /// For a flown slot the two columns f3j-international's score terms READ
-    /// are captured even when zero: FlightInterpreter throws on a score-term
-    /// metric that was never measured, and a zero landing / zero deduction is
-    /// an observed fact of the flight, not missing data. D4's "only non-zero
-    /// inputs" letter gives way here; its intent (placeholders stay
-    /// flight-less, nothing is manufactured) does not.
-    /// </para>
-    /// <para>
-    ///   flightTime           — Time1Mins decoded Fix-style ("500.0" = 300 s,
-    ///                          Handoff §3); captured when non-zero.
-    ///   landingDistance      — metres; ALWAYS captured for a flown slot. The
-    ///                          class lookup scores a zero as zero (GS's
-    ///                          exact-match miss on the empty distance).
-    ///   lateLandingDeduction — Scores.FlightScoreDeduction payload points;
-    ///                          ALWAYS captured for a flown slot. durFlightPenalty=1
-    ///                          selects GS's late-landing scheme, under which
-    ///                          the payload is subtracted from RawScore
-    ///                          pre-normalisation — expressed in the class
-    ///                          definition as a −1 rate term over this metric.
-    /// Laps is ignored (trap 6); Time2* would mean two timekeepers (trap 5).
-    /// </para>
-    /// <para>
-    /// WI-1 item 3 — the declared-metrics gate reads the PUBLISHED definition
-    /// (the seed class in parallel-run mode): a metric the seed does not
-    /// declare is not captured, even when the fixture's own definition would
-    /// have (the engine refuses a capture of an undeclared metric); a metric
-    /// the seed declares that the fixture data never records is NOT captured
-    /// either — its absence resolves through the seed's declared
-    /// whenNotRecorded values at scoring time, never through a
-    /// harness-fabricated measurement.
-    /// </para>
-    /// </summary>
+    /// <summary>Duration capture map: flown iff a packed flight time exists. A flown slot captures
+    /// landing and deduction even at zero; only published-definition metrics are captured.</summary>
     private static List<SlotCapture>? CaptureDurationInputs(
         GliderscoreFixture fixture,
         ClassDefinition captureGateDefinition,
@@ -1588,9 +1005,7 @@ public sealed class ReplayDriver(HttpClient client)
             return null;
         }
 
-        // Only metrics the PUBLISHED definition declares may be captured —
-        // the earlier fixtures declare no deduction column, so their flown
-        // slots keep the two-capture shape.
+        // Only metrics the published definition declares may be captured.
         var declared = captureGateDefinition.Phases
             .SelectMany(p => p.Tasks)
             .SelectMany(t => t.Metrics)
@@ -1606,12 +1021,8 @@ public sealed class ReplayDriver(HttpClient client)
 
         if (declared.Contains("landingDistance"))
         {
-            // f5j-christchurch-parallel-run-witness.md WI-2 item 4 — where
-            // landingInstrument is set (parallel-run only for the mapped
-            // fixture) row.Landing is submitted AS RECORDED naming that tape,
-            // including 0 for the off-the-tape reading: no decoding, mapping,
-            // interpolation, fallback, fabricated metres or second conversion.
-            // Null keeps the distance path, exactly as before.
+            // With a landing tape, row.Landing is submitted as recorded naming it, including 0 for
+            // off the tape: no decoding or conversion.
             captures.Add(new SlotCapture("landingDistance", row.Landing, Flight: 1, Instrument: landingInstrument));
         }
 
@@ -1620,28 +1031,15 @@ public sealed class ReplayDriver(HttpClient client)
             captures.Add(new SlotCapture("lateLandingDeduction", row.FlightScoreDeduction, Flight: 1));
         }
 
-        // nz-fixture-replay-scenarios.md D5 item 5 — F5J's height term. For an
-        // F5J fixture Scores.FlightScoreDeduction carries the launch HEIGHT in
-        // metres (story trap 5: idx=3, NOT a deduction payload), and the F5J
-        // class definitions (D3) declare it as the `launchHeight` metric their
-        // piecewise score term reads. The mutual exclusion with the
-        // lateLandingDeduction arm above is by DEFINITION CONTENT, not by
-        // driver branching: the F5J definitions declare launchHeight, the f3j
-        // fixtures declare lateLandingDeduction — never both (trap 5: never
-        // author lateLandingDeduction for an F5J fixture). Same Flight: 1 arm
-        // shape as its siblings.
+        // For F5J, FlightScoreDeduction holds launch height in metres. The definitions declare either
+        // launchHeight or lateLandingDeduction, never both, so no driver branching is needed.
         if (declared.Contains("launchHeight"))
         {
             captures.Add(new SlotCapture("launchHeight", row.FlightScoreDeduction, Flight: 1));
         }
 
-        // On an F5J fixture GS's FlightScoreDeduction column holds the start
-        // height. A flown row with a positive height captures startHeight, which
-        // satisfies the recordedness gate (5.5.11.7 e: a flight without a recorded
-        // start height is cancelled and scores zero). A zero height captures
-        // nothing, so the flight stays flown but is cancelled. The seed declares
-        // startHeight and the GS-mirrored definition declares launchHeight, never
-        // both, so the two arms never fire together.
+        // F5J 5.5.11.7 e: a flight without a recorded start height is cancelled and scores zero.
+        // So a zero height captures nothing; startHeight and launchHeight are never both declared.
         if (declared.Contains("startHeight") && row.FlightScoreDeduction > 0m)
         {
             captures.Add(new SlotCapture("startHeight", row.FlightScoreDeduction, Flight: 1));
@@ -1650,30 +1048,8 @@ public sealed class ReplayDriver(HttpClient client)
         return captures;
     }
 
-    // -------------------------------------------------------- F3B capture map
-
-    /// <summary>
-    /// <para>
-    /// The F3B capture map, PER GS TASK CODE (TaskNo 1 Duration, 2 Distance,
-    /// 3 Speed). A FLOWN row — Updated = True — captures its zero as a flown
-    /// zero, because GliderScore scores a zero-leg Distance attempt or a
-    /// zero-time Duration flight as a valid result of 0, and a flight-less
-    /// entry would leave the group short of its valid results; a row not flown
-    /// stays flight-less.
-    /// </para>
-    /// <para>
-    ///   Duration — the duration family's packed time plus landing metres.
-    ///   Distance — Laps captured as legs.
-    ///   Speed    — courseTime, taken from GliderScore's own stored raw in
-    ///              expected-scores.json: the one place the answer key is read
-    ///              as input. Two timekeepers is GliderScore's own option and
-    ///              its stored raw is its averaged result, so the Speed raw
-    ///              column compares GliderScore with itself and the comparison
-    ///              tests scoring, not timekeeping. A Speed row with no
-    ///              positive time stays flight-less: the class rejects a
-    ///              captured 0.
-    /// </para>
-    /// </summary>
+    /// <summary>F3B capture map by TaskNo (1 Duration, 2 Distance, 3 Speed); Updated rows capture
+    /// zeros. Speed courseTime is GS's stored raw, so that column does not test timekeeping.</summary>
     private static List<SlotCapture>? CaptureF3BInputs(
         GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row, string? landingInstrument)
     {
@@ -1741,26 +1117,8 @@ public sealed class ReplayDriver(HttpClient client)
         }
     }
 
-    // ------------------------------------------------------- F3K capture map
-
-    /// <summary>
-    /// <para>
-    /// The per-round GS task schedule (WI-4; f5k-fixture-from-server-db.md WI-3
-    /// widens it to the F5K family): F3KTaskByRound's / F5KTaskandRefHeightByRound's
-    /// round → task code. Empty for every non-catalogue fixture — their phases
-    /// are FixedSequence over one task and prescribe a null TaskRef.
-    /// </para>
-    /// <para>
-    /// The F5K arm also guards the per-round NLH (RefHeight): every row must
-    /// equal the class definition's nlh parameter default. All ten rows are 60
-    /// in f5k-ni-round-2 = the default, so no per-round binding is needed (the
-    /// authored definition carries nlh=60 and provenance records that); a
-    /// fixture whose NLH varies per round is a loud widening gate here, not a
-    /// silent mis-score — the NLH is the origin of every launch band in the
-    /// class, so a divergent round would re-price every flight in it.
-    /// </para>
-    /// </summary>
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record Given prescribes the same schedule.
+    /// <summary>Round to GS task code, empty for non-catalogue fixtures. For F5K every RefHeight
+    /// must equal the nlh default, since the NLH prices every launch band.</summary>
     internal static IReadOnlyDictionary<int, string> TaskByRound(GliderscoreFixture fixture)
     {
         if (IsF5KFamily(fixture))
@@ -1793,59 +1151,8 @@ public sealed class ReplayDriver(HttpClient client)
             ?? [];
     }
 
-    /// <summary>
-    /// <para>
-    /// The F3K slot-column capture map, PER GS TASK CODE (trap 6). GS packs up
-    /// to seven inputs into one Scores row — ScrArr(0..6) = Laps, Time1Mins,
-    /// Time1Secs, Time2Mins, Time2Secs, Landing, FlightScoreDeduction
-    /// (arithmetic story, F3K section) — and CalcRawScoreF3K reads a
-    /// task-specific PREFIX as flight times, each mmss-decoded. The map below
-    /// was derived from that Select Case and PROVEN against expected-scores.json
-    /// before this harness trusted it: replaying decode → per-task cap /
-    /// ladder-clamp → sum reproduces all 90 oracle RawScore cells exactly.
-    /// </para>
-    /// <para>
-    ///   G    'Best5 2:00max' — five time slots, each clamped at 120 s;
-    ///   A(1) 'L1 5max in 10m' — the Laps slot alone (packed), clamped at 300 s;
-    ///   F    'Best3 3:00max' — three time slots, each clamped at 180 s;
-    ///   D    'Ladder (Not FAI)' — ALL SEVEN slots positionally clamped at the
-    ///        ladder targets 30/45/60/75/90/105/120 s (the landing-distance and
-    ///        deduction slots count as flight times here — provenance; pilot
-    ///        13 R4: Landing 145→105, Deduction 200→120);
-    ///   C(3) 'AllUp 3:00*5' — five time slots, each clamped at 180 s;
-    ///   X    'NoTaskSet' — placeholder rounds 6–9, nothing ever captured.
-    /// </para>
-    /// <para>
-    /// nz-fixture-replay-scenarios.md D5 item 2 widens the map to the full
-    /// 16-code catalogue the NZ fixtures' schedules name (story Verified
-    /// ground truth, "F3K task catalogue" — proven cell-exact, 417/417 across
-    /// comps 17 and 54; the VB source is not available on this machine, so the
-    /// committed oracles are the proof of record and new-code task names are
-    /// neutral descriptions, not GS's unverified strings):
-    ///   A(2) — one flight from the Laps slot (packed), capped at 300 s;
-    ///   B(1), B(2), D(1) — two slots (Laps, Time1Mins), UNCAPPED sum
-    ///        (witnessed above would-be caps: B(1) 182, D(1) 300 — trap 4);
-    ///   C(1) — three slots, each clamped at 180 s (the cap never bites this
-    ///        data; AllUp-family convention, noted per trap 4);
-    ///   E(1), I, J, M — three slots, uncapped sums (witnessed: E(1) 277.5,
-    ///        I 200, M 309.8 — trap 4);
-    ///   E    — five slots, uncapped sum (old E, no 2024 window reduction);
-    ///   K    — five slots POSITIONALLY clamped at 60/90/120/150/180 (comp 17
-    ///        P81 R1 slots [47,49,43,0,180] → 319); zero slots KEEP their seat
-    ///        (D5 item 4 — see the capture policy below);
-    ///   H    — four slots sorted DESCENDING, then positionally clamped at
-    ///        240/180/120/60 (comp 17 R5 P76 slots [221,60,120,166] → sorted
-    ///        [221,166,120,60] → 567; D5 item 3 — see the capture policy);
-    ///   L    — one flight from the Laps slot (packed), uncapped.
-    /// </para>
-    /// <para>
-    /// GS's working-window reduction (1 s per flown flight, D5) and its
-    /// violation-zeroing are NOT expressible in our timing model — but they
-    /// never bite this fixture's recorded data: every recorded slot set fits
-    /// inside its reduced window with margin, so no cell needs ledgering.
-    /// </para>
-    /// </summary>
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-1 — widened private → internal so the literal-record steps resolve the same slot columns.
+    /// <summary>F3K slot columns per GS task code; each is a flight time, even the Landing and
+    /// deduction slots where a task reads them. Task D clamps positionally.</summary>
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> F3KSlotMap =
         new Dictionary<string, IReadOnlyList<string>>
         {
@@ -1887,29 +1194,8 @@ public sealed class ReplayDriver(HttpClient client)
                 + "the F3K slot-column capture map — widen F3KSlotMap with its CalcRawScoreF3K semantics first.");
         }
 
-        // nz-fixture-replay-scenarios.md D5 items 3 and 4 — two codes carry a
-        // proven slot discipline beyond the plain skip-zeros walk, each SPIKE-
-        // PROVEN against the engine before adoption:
-        //   K (D5 item 4) — capture ALL FIVE slots, zeros included. K pairs
-        //     targets to SLOT positions (exactlyN 5, InOrder 60/90/120/150/180),
-        //     and comp 17 witnesses one interior gap (R1 P89, slots
-        //     [47,49,43,0,180] → GS raw 319): a skipped zero would shift every
-        //     later flight onto the wrong rung. Spike: the engine accepts a
-        //     zero flightTime flight and exactlyN selection scores it
-        //     min(0, target) = 0 with positional alignment intact. An all-zero
-        //     K row stays flight-less (D4 cell 0). Scoped to K ONLY — D keeps
-        //     its prefix-shaped discipline (trap 7).
-        //   H (D5 item 3) — decode the four slots, keep the non-zero values,
-        //     sort them DESCENDING, then assign flights. GS sorts then clamps
-        //     positionally against the descending targets 240/180/120/60
-        //     (44/44; comp 17 R5 P76 slots [221,60,120,166] → sorted
-        //     [221,166,120,60] → 567). Spike: exactlyN selection with FEWER
-        //     flights than its count pairs in order against the leading
-        //     targets without throwing, so H rows whose zero slots drop out
-        //     replay cleanly.
-        // Every other code keeps the plain walk below: zeros contribute
-        // nothing under `all`/`last` selection, and the only exactlyN code it
-        // serves is D, whose recorded rows are all prefix-shaped.
+        // K pairs targets to slot positions, so all five slots are captured, zeros included.
+        // H sorts non-zero slots descending, as GS does, before clamping against its descending targets.
         return taskCode switch
         {
             "K" => CaptureKSlotsInSlotOrder(row, F3KSlotMap[taskCode]),
@@ -1943,8 +1229,7 @@ public sealed class ReplayDriver(HttpClient client)
             })];
     }
 
-    /// <summary>Task K (nz-fixture-replay-scenarios.md D5 item 4): all five
-    /// slots as flights, zeros included, in slot order — targets pair to SLOT
+    /// <summary>Task K: all five slots as flights, zeros included, because targets pair to slot
     /// positions. All-zero rows stay flight-less.</summary>
     private static List<SlotCapture>? CaptureKSlotsInSlotOrder(ScoresRow row, IReadOnlyList<string> slots)
     {
@@ -1955,9 +1240,7 @@ public sealed class ReplayDriver(HttpClient client)
             : [.. decoded.Select((value, index) => new SlotCapture("flightTime", value, Flight: index + 1))];
     }
 
-    /// <summary>Task H (nz-fixture-replay-scenarios.md D5 item 3): the non-zero
-    /// slot values sorted descending become flights 1..n — GS sorts then clamps
-    /// positionally against its descending target ladder.</summary>
+    /// <summary>Task H: non-zero slot values sorted descending become flights 1..n.</summary>
     private static List<SlotCapture>? CaptureHSlotsSortedDescending(ScoresRow row, IReadOnlyList<string> slots)
     {
         var decoded = slots
@@ -1984,11 +1267,8 @@ public sealed class ReplayDriver(HttpClient client)
 
             if (decoded == 0m)
             {
-                // Task D pairs flights POSITIONALLY with descending ladder
-                // targets (ExactlyNInOrder + targetValues): a skipped slot
-                // BETWEEN flown ones would shift every later flight onto the
-                // wrong rung. Fail loudly rather than mis-score — every
-                // recorded row in this fixture is prefix-shaped.
+                // Task D pairs flights to ladder targets by position, so a gap between flown slots would shift
+                // later flights onto the wrong rung: fail loudly.
                 if (taskCode == "D" && seenNonZero)
                 {
                     gapAfterNonZero = true;
@@ -2011,10 +1291,7 @@ public sealed class ReplayDriver(HttpClient client)
         return captures.Count == 0 ? null : captures;
     }
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — widened
-    // private → internal so the literal-record self-check reads the same slot
-    // columns as the driver's capture maps (the DecodePackedMinutesSeconds
-    // precedent): one name → ScoresRow column mapping, never a second copy.
+    // The one slot-name to ScoresRow column mapping, shared with the literal-record self-check.
     internal static decimal ColumnValue(ScoresRow row, string column) => column switch
     {
         "Laps" => row.Laps,
@@ -2027,12 +1304,8 @@ public sealed class ReplayDriver(HttpClient client)
         _ => throw new ArgumentOutOfRangeException(nameof(column), column, "Unknown F3K slot column."),
     };
 
-    /// <summary>
-    /// GS packed mmss.s decode with Fix-truncation toward zero
-    /// (Scoring_MOD.vb GetTimeInSeconds via arithmetic story Handoff §3):
-    /// seconds = Fix(v/100)·60 + (v − 100·Fix(v/100)). "500.0" → 300 s.
-    /// </summary>
-    // kanban/completed/literal-record-replay-scenarios.md WI-1 — widened private → internal so the literal-record steps share the one decode.
+    /// <summary>GS packed mmss.s with Fix truncation toward zero: Fix(v/100)·60 + remainder,
+    /// so "500.0" is 300 s.</summary>
     internal static decimal DecodePackedMinutesSeconds(decimal packed)
     {
         var minutes = Math.Truncate(packed / 100m);
@@ -2040,52 +1313,8 @@ public sealed class ReplayDriver(HttpClient client)
         return minutes * 60m + (packed - 100m * minutes);
     }
 
-    // -------------------------------------------------------- F5K capture map
-
-    /// <summary>
-    /// <para>
-    /// The F5K slot capture map, PER GS TASK CODE (f5k-fixture-from-server-db.md
-    /// WI-3; trap 6 precedent). GS packs each launch of an F5K round into one
-    /// structured Flight1..4 string on the Scores row, in THREE coexisting
-    /// serialisations of the same shape across the 80 flight strings
-    /// (provenance, derivation.flightStrings): 67 uppercase-keyed rows
-    /// (FNO/FTM/TPT/HVA/HPT/NOF/NFP/LOT/LOP/LLN/LLP/OOF/MOS/HPN/SFY/SFP/FPT),
-    /// 12 lowercase (fno/…), 1 legacy long-key row (FltNbr/MdlID/FltTim/MinSec/
-    /// TimPts/HgtVal/HgtPts/NbrFlts/NbrFltsPlty/LdgOut/LdgOutPlty/LateLdg/
-    /// LateLdgPlty/OutOfFld/MotorReStart/HitPerson/Sfty/SftyPlty/FltPts).
-    /// DecodeF5KFlightString parses case-insensitively over both key layouts.
-    /// </para>
-    /// <para>
-    /// What each capture feeds (the authored class definition's metrics):
-    ///   flightTime            — FTM/FltTim, packed mmss (400 = 240 s, 47 = 47 s).
-    ///                           Never pre-clamped: tasks A/D clamp to the
-    ///                           assigned target themselves (bestN AnyOrder,
-    ///                           rank-by-flightTime) and B/C carry per-flight
-    ///                           caps — the engine owns the clamp, and grain 1
-    ///                           composes POST-clamp scores.
-    ///   launchAltitude        — HVA/HgtVal, peak metres; the piecewise launch
-    ///                           bands integrate (hva − nlh), the below-NLH bonus
-    ///                           guarded by flightTime ≥ 30 (5.5.10.4).
-    ///   landedInPilotArea     — !(LOT/LdgOut): the witnessed landed-out row
-    ///                           scores its −10 through the class's conditional.
-    ///   landedOnField         — !(OOF/OutOfFld): the flight-zeroing flag
-    ///                           (5.5.10.12 flight penalty b).
-    ///   landedInLandingArea   — !(LOT || OOF): a class with a single Launch and
-    ///                           Landing Area zeroes the flight on either tick.
-    ///                           Each landing flag is captured only when the gate
-    ///                           definition declares it.
-    ///   overflewLandingWindow — LLN/LateLdg, the late-landing flag; never true
-    ///                           here (its LLP payload is 0 on every row).
-    /// </para>
-    /// <para>
-    /// NOF/NbrFlts is NOT a capture: it is task B's launch COUNT, handled by
-    /// padding (CaptureF5BLastFlight). NFP/LOP/LLP/SFP are GS's own point
-    /// payloads — the class definition recomputes each from the captured
-    /// metrics, so reading them would bypass the engine this harness exists to
-    /// exercise (the curation-time verification proved GS's own payloads
-    /// identical to that recompute on all 80 flight strings / 30 scored cells).
-    /// </para>
-    /// </summary>
+    /// <summary>F5K capture map from Flight1..4: times are not pre-clamped, GS point payloads not read.
+    /// The engine applies 5.5.10.4 (bonus needs 30 s) and 5.5.10.12 flight penalty b (off field).</summary>
     private static List<SlotCapture>? CaptureF5KInputs(
         GliderscoreFixture fixture, ClassDefinition captureGateDefinition, ScoresRow row)
     {
@@ -2121,16 +1350,8 @@ public sealed class ReplayDriver(HttpClient client)
         };
     }
 
-    /// <summary>
-    /// Task B stores only the COUNTED last flight; NOF/NbrFlts names how many
-    /// launches were made (1/2/3 → the cumulative launch cost 0/−10/−20 the
-    /// class definition reads off that flight's flight.sequence — see SeedF5K).
-    /// The unknown earlier launches are padded as zero flights so the
-    /// counted flight carries its true sequence number; they are never selected
-    /// (last-flight task), so their zero metrics cannot score — the K-task
-    /// spike (nz-fixture-replay-scenarios.md D5 item 4) proved the engine
-    /// accepts zero-time flights.
-    /// </summary>
+    /// <summary>Task B stores only the counted last flight, so earlier launches are padded as zero
+    /// flights to give it its true flight.sequence, which sets the launch cost.</summary>
     private static List<SlotCapture> CaptureF5BLastFlight(
         GliderscoreFixture fixture,
         ScoresRow row,
@@ -2165,12 +1386,8 @@ public sealed class ReplayDriver(HttpClient client)
         return captures;
     }
 
-    /// <summary>
-    /// A known-but-unrecorded launch: task B's NOF says it happened, GS stored
-    /// nothing about it. Zero metrics; never selected under the last-flight
-    /// selection, so nothing can read them — they exist to hold the sequence
-    /// numbers below the counted flight.
-    /// </summary>
+    /// <summary>A launch NOF counts but GS never stored: zero metrics, never selected, holding the
+    /// sequence numbers below the counted flight.</summary>
     private static IEnumerable<SlotCapture> F5KPlaceholderFlightCaptures(int sequence, IReadOnlySet<string> declared)
     {
         yield return new SlotCapture("flightTime", 0m, sequence);
@@ -2198,11 +1415,8 @@ public sealed class ReplayDriver(HttpClient client)
         }
     }
 
-    /// <summary>
-    /// The landing flags the gate definition declares: the FAI shape keeps GS's
-    /// two ticks apart (pilot area, field); a class with one Launch and Landing
-    /// Area takes either tick as landing outside it.
-    /// </summary>
+    /// <summary>The gate definition's landing flags: FAI keeps pilot area and field apart; a single
+    /// Launch and Landing Area class takes either tick as landing outside it.</summary>
     private static IEnumerable<SlotCapture> F5KLandingFlags(
         IReadOnlySet<string> declared, bool outsidePilotArea, bool outOfField, int sequence)
     {
@@ -2230,12 +1444,8 @@ public sealed class ReplayDriver(HttpClient client)
         || F5KFlag(flight, "lot", "ldgout")
         || F5KFlag(flight, "oof", "outoffld");
 
-    /// <summary>
-    /// One Flight1..4 string → case-insensitive key → raw value. The server's
-    /// two key layouts collapse onto their lowercase form (FNO/fno and
-    /// FltNbr → fno); empty values ("NOF=", "MID=") are dropped so the
-    /// readers' defaults apply; GS's trailing separator is tolerated.
-    /// </summary>
+    /// <summary>A Flight1..4 string as lowercase key to value, merging the server's key layouts
+    /// (FltNbr becomes fno); empty values are dropped so readers' defaults apply.</summary>
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
         Justification = "Format decoding: lowercases each F5K flight-string key so the server's two key layouts (FNO/fno, FltNbr→fno) collapse onto one case-insensitive token that this decode's own lowercase reader keys match; the tokens come from GliderScore's exported flight strings, the comparison is invariant by construction, and no security or casing-sensitive decision consumes the decoded keys.")]
     private static Dictionary<string, string> DecodeF5KFlightString(string flight)
@@ -2288,14 +1498,7 @@ public sealed class ReplayDriver(HttpClient client)
     }
 
     // ---------------------------------------------------------------- misc
-
-    // should-level-minima-warn-dont-refuse.md WI-4 — every prescribe caller
-    // must handle the WI-2 {value, warnings} envelope: a SHOULD-level minimum
-    // prescribed through returns 200 carrying the value beside the warnings,
-    // while empty advisories return the value bare. Unwrap the envelope here;
-    // warnings on /prescribe-draw are retained in PrescribeWarnings (the
-    // folded phase retains them too — the provenance the witness ledger
-    // cites — but the harness keeps its own copy beside the command count).
+    // Prescribe returns {value, warnings} when a SHOULD minimum is breached; the warnings are kept here.
     internal IReadOnlyList<Advisory> PrescribeWarnings => this.prescribeWarnings;
     private readonly List<Advisory> prescribeWarnings = [];
 

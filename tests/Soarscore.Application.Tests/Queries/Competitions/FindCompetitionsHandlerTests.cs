@@ -1,6 +1,4 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-3. FindCompetitions
-// takes no criteria requirement (unlike FindPeople) — both filters are
-// optional and "no filters" is a valid, meaningful call (list everything).
+// Both FindCompetitions filters are optional; no filters lists everything.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;

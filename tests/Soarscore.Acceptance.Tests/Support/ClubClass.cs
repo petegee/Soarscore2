@@ -1,7 +1,5 @@
-// A one-task club class for scenarios about the duration flag: best three
-// flights inside a ten-minute window, with the time metric named by the caller.
-// Derived from the F3K seed so the group, normalisation, phase and tie-break
-// settings are ones the draw and scoring already accept.
+// A one-task club class (best three flights in ten minutes, time metric named by the
+// caller), derived from F3K so the draw and scoring accept it.
 
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;

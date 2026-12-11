@@ -1,13 +1,5 @@
-// The window and turn-around checks find a task's flown time through the
-// metric the class flags as its duration, whatever the class calls it — never
-// through a metric's name.
-//
-// Cards are scored through ScoringService.ScoreGroup against a synthetic
-// class. The expected warning is recomputed here from the card's own sum, the
-// working time and the flight count. Generated: duration metric names
-// (flightTime, time, glideTime, courseTime, tt), shapes with and without a
-// per-flight cap and with 2, 3 or 4 flights, and sums straddling both
-// thresholds (clean, turn-around only, window).
+// Window and turn-around checks find flown time through the metric the class flags as duration,
+// never by name. The expected warning is recomputed from the card's own sum.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

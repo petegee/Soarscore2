@@ -1,28 +1,5 @@
-// Soarscore:Auth — authentication-and-authorisation.md WI-9, steps 1–2. The
-// mode selection is validated HERE, once, at Composition.Build time, because
-// D8's promise is a loud crash at boot rather than a silently open (or
-// mock-keyed) API:
-//
-//   - Production refuses every mode but "oidc" (none/unset/mock throw,
-//     naming Soarscore:Auth:Mode).
-//   - "mock" demands Soarscore:Auth:Mock:SigningKey (base64, ≥ 32 bytes —
-//     HS256's 256-bit floor) and Soarscore:Auth:Mock:Audience.
-//   - "oidc" demands Soarscore:Auth:Domain and Soarscore:Auth:Audience. The
-//     Mock block's static SigningKey is honoured under "oidc" TOO (step 1):
-//     when present, TokenValidationParameters are pinned to issuer + audience
-//     + key instead of Authority metadata retrieval — the same mechanism
-//     mock uses, which is what makes mock and WI-10's acceptance suite one
-//     thing rather than two. Production is the exception (security review
-//     2026-09-16): that key's material ships in this repo
-//     (appsettings.Development.json), so validating Production tokens against
-//     it would let anyone who has read the repo mint valid "Auth0" tokens for
-//     arbitrary identities — Production refuses the combination (D8).
-//   - An unknown mode value is a config typo, thrown at boot.
-//   - Development + "none" (the default) validates to nothing — the
-//     byte-identical composition every existing test runs under.
-//
-// Api-internal: only Composition consumes this; the story's guard tests
-// exercise it through Build's args.
+// Auth mode is validated once at build, so a bad or unsafe setup crashes at boot instead of
+// running a silently open or mock-keyed API.
 
 using System.Diagnostics;
 using Soarscore.Domain.People;
@@ -40,9 +17,7 @@ internal sealed record AuthSettings
 {
     public required AuthMode Mode { get; init; }
 
-    // D3: the config-listed emails whose holders become Organiser at
-    // sign-in/link time. Bound in every mode (LinkSignIn's handler is
-    // registered in every mode); empty by default.
+    // Config-listed emails whose holders become Organiser at sign-in or link time; empty by default.
     public required IReadOnlyList<string> BootstrapOrganisers { get; init; }
 
     public string? Domain { get; init; }
@@ -75,12 +50,8 @@ internal sealed record AuthSettings
                 + "a release deployment that wanted to dodge auth gets this loud crash, not a silently open or mock-keyed API.");
         }
 
-        // Security review 2026-09-16 (H2): under "oidc" the Mock block's static
-        // SigningKey is a test/dev pinning mechanism whose material ships in
-        // this repo — validating Production tokens against it means anyone
-        // with the repo can mint arbitrary identities. Production refuses the
-        // combination; the pinned path stays legal in every other environment
-        // (the acceptance suite's).
+        // The static key's material ships in this repo, so Production refuses it under "oidc":
+        // anyone with the repo could mint tokens for arbitrary identities.
         if (isProduction && mode == AuthMode.Oidc
             && !string.IsNullOrWhiteSpace(configuration["Soarscore:Auth:Mock:SigningKey"]))
         {
@@ -133,9 +104,8 @@ internal sealed record AuthSettings
             "Soarscore:Auth:Audience is missing — under mode \"oidc\" the API validates the token's "
             + "audience claim against it (authentication-and-authorisation.md D8).");
 
-        // The Mock block's key is honoured under "oidc" too: present, the
-        // validation parameters are pinned (no metadata retrieval); absent, the
-        // JwtBearer handler performs normal Authority discovery.
+        // A static key under "oidc" pins the validation parameters (no metadata retrieval);
+        // without one JwtBearer does normal Authority discovery.
         var rawStaticKey = configuration["Soarscore:Auth:Mock:SigningKey"];
         var staticKey = string.IsNullOrWhiteSpace(rawStaticKey)
             ? null
@@ -174,10 +144,8 @@ internal sealed record AuthSettings
                 $"{failure}: the decoded key is {key.Length} bytes — HS256 needs at least 32 (256 bits).");
     }
 
-    // D11's persona block. Every persona is validated here (name, email, known
-    // roles, unique slug) so a config typo fails at boot rather than mid-seed.
-    // CA1859: the concrete List avoids interface dispatch; the only caller
-    // feeds it straight into MockAuthOptions (IReadOnlyList target).
+    // Every persona is validated here (name, email, known roles, unique slug) so a config typo
+    // fails at boot rather than mid-seed.
     private static List<MockPersona> ParsePersonas(IConfiguration configuration)
     {
         var section = configuration.GetSection("Soarscore:Auth:Mock:Personas");

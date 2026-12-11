@@ -1,17 +1,5 @@
-// GetTaskRoundEntries — kanban/completed/ui_task-round-entries-read.md WI-2.
-//
-// Every Entry of one task-round in GET /entry's EntryView shape, in one read:
-// the Score area's task-round page polls this instead of /entries plus one
-// /entry per Entry. Folds each matched stream per call (D1: no new read
-// model, LADR-0001 §3) and builds each view with EntryViewBuilder, the same
-// function GetEntryHandler uses.
-//
-// A filter that matches nothing is an empty list, never a not-found (D4) —
-// so the Competition is loaded only once the index has returned an Entry.
-// The result is in a total, stable order (D5): group Ordinal, competitor
-// number, ReflightRole, EntryId. An Entry whose stream, Competition,
-// task-round, group or competitor cannot be resolved is a data defect:
-// taskRoundEntries.inconsistent, never a guessed order.
+// Every Entry of one task-round in one read, ordered stably. No match is an empty list; an
+// unresolvable Entry is taskRoundEntries.inconsistent, never a guessed order.
 
 using System.Globalization;
 using Soarscore.Application.Common.Competitions;
@@ -77,9 +65,7 @@ public sealed class GetTaskRoundEntriesHandler(IEventStore eventStore, IEntryQue
                     return Result<IReadOnlyList<EntryView>>.Failure(loaded.Code!, loaded.Message!, loaded.Defects);
                 }
 
-                // An index row with no stream is the same index/stream defect
-                // as a missing Competition — never entry.notFound's 404 on a
-                // filter route.
+                // An index row with no stream is a data defect, never a 404 on a filter route.
                 defects.Add(Defect(summaryId, "its stream is empty"));
                 continue;
             }

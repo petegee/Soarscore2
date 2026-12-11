@@ -1,27 +1,5 @@
-// kanban/completed/reflight-scoring-rulings.md WI-6 ("Store-backed") — the
-// store-backed test for RecordReflightRuling, mirroring
-// ReflightGroupEventStoreTests.cs exactly: real handlers, read-back through
-// GetCompetitionHandler so the fold is fresh (that file's header, lines 5-17,
-// states why).
-//
-// This is the suite that fails at runtime if WI-5's registration line is
-// missing: appending ReflightRulingRecorded without its line in
-// SoarscoreEventTypes.All fails at runtime on BOTH backends per LADR-0001
-// §4.8, and nothing below can pass without a real append-and-re-fold through
-// a real store.
-//
-// Written once against IStoreFixture, with one concrete subclass per backend
-// at the foot of the file, same as ReflightGroupEventStoreTests.cs /
-// BindParameterEventStoreTests.cs. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// NZ Class M ALES 200 (80-nz-m-ales200), not F5J: its class-level Reflight
-// rule has BOTH slots = UndefinedRequiresRuling, so a CD ruling is accepted
-// there (F5J's rulebook speaks and would refuse classRuleSpeaks). Its
-// MinPerGroup is the parameter "groupSize" with no default, which must be
-// bound before DrawPhase or the draw fails drawPhase.parameterUnbound —
-// bound here to 2, so a two-pilot field draws to exactly one round with one
-// task-round and one group of two.
+// RecordReflightRuling against a real store. NZ Class M ALES 200 accepts a CD
+// ruling (both slots require one); groupSize is bound to 2 before the draw.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -161,9 +139,8 @@ public abstract class ReflightRulingEventStoreTests<TFixture>(TFixture fixture) 
                 "the contest director"), Ct);
         first.IsSuccess.Should().BeTrue($"{first.Code}: {first.Message}");
 
-        // No uniqueness check by design (decision 2): re-recording for the
-        // same (task-round, competitor) supersedes, and the log keeps every
-        // decision — last logged wins at resolution time.
+        // No uniqueness check by design: re-recording supersedes and the log keeps every
+        // decision, last logged winning.
         var second = await recordHandler.HandleAsync(
             new RecordReflightRuling(
                 competitionId, 0, 1, 1, competitors[0],

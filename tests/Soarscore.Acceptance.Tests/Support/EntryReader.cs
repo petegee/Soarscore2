@@ -1,11 +1,5 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-13. No GetEntry query
-// exists yet (EntrySummary.cs: "a future work item, mirroring GetCompetition"),
-// so a Then step asserting an Entry's full folded state — a flight, a
-// measurement, a flight — has no HTTP surface to read it from.
-// Reads the raw stream directly and folds it with the public
-// Entry.Apply, exactly EntryCaptureEventStoreTests.cs's own LoadEntryAsync
-// (WI-12) — the same internal-EntryLoader shape, inlined here because
-// EntryLoader is `internal` to Soarscore.Application.
+// No GetEntry query exists, so Thens read the raw stream and fold it with Entry.Apply.
+// EntryLoader is internal to Application, hence the inline copy.
 
 using Soarscore.Application;
 using Soarscore.Domain.Entries;

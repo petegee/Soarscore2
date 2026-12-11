@@ -1,19 +1,5 @@
-// WI-5 of kanban/completed/tape-points-landing-seeds.md — BDD proof for the
-// landing tape as a declared reading scale, on the unchanged canonical F3J
-// (50-f3j) and F5J (30-f5j) classes. Step phrasing is unique to this feature
-// (the per-feature self-contained Steps discipline
-// ScoringACompetitionSteps.cs's header records); the scale snapshot is mapped
-// from the WI-2 catalogue in-test (finding F-MAP-1 in
-// TapeLandingScaleProofTests.cs).
-//
-// Scenario (i) proves the base case is the existing behaviour: no instrument
-// declared, distances only, nothing changed. Scenario (ii) is the field's
-// not-enough-tapes shape — one group mixing readings on the declared NZ
-// F3J-side tape with tape-measure distances — through declaration, capture,
-// refusal, amendment, declaration correction, eligibility correction, audit
-// and completeness. Where WI-4 (composition at resolution) is absent, the
-// steps pin the current raw-number scoring as F-WI4-1 gap pins, exactly like
-// the Domain proof's WI4Gap_ tests.
+// The landing tape as a declared reading scale, on the unchanged F3J and F5J classes:
+// distances only, then tape readings mixed with tape-measure distances.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -163,9 +149,7 @@ public sealed class LandingTapeDeclaredScaleSteps
             await CaptureAsync(entryId, "startHeight", MeasuredValue.Of(0m));
             await CaptureAsync(entryId, "overflySeconds", MeasuredValue.Of(0m));
             await CaptureAsync(entryId, "touchedByCompetitor", MeasuredValue.Of(false));
-            // f5j-christchurch-parallel-run-witness.md WI-1: canonical F5J
-            // declares the 75 m gate (5.5.11.7 d), so a complete flight
-            // records it.
+            // F5J 5.5.11.7 d declares the 75 m gate, so a complete flight records it.
             await CaptureAsync(entryId, "landedWithin75m", MeasuredValue.Of(true));
             await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(landing), instrument);
         }
@@ -174,9 +158,8 @@ public sealed class LandingTapeDeclaredScaleSteps
     [When("^the sixth pilot's entry is opened with a flight but no landing$")]
     public async Task WhenTheSixthPilotsEntryIsOpenedWithAFlightButNoLanding()
     {
-        // Kept as pilot 6's entry: the refusal Then lands here, and the
-        // tape-measure When captures its real landing onto the same flight
-        // (a refused capture appends no event, so it stays landing-free).
+        // Pilot 6's entry takes both the refused capture, which appends no event,
+        // and the later tape-measure landing.
         var group = await ResolveGroupAsync();
         this.entryByPilot[6] = await OpenFlightAsync(group.Id, group.CompetitorRefs[5]);
     }
@@ -190,8 +173,7 @@ public sealed class LandingTapeDeclaredScaleSteps
         await CaptureAsync(entryId, "startHeight", MeasuredValue.Of(0m));
         await CaptureAsync(entryId, "overflySeconds", MeasuredValue.Of(0m));
         await CaptureAsync(entryId, "touchedByCompetitor", MeasuredValue.Of(false));
-        // f5j-christchurch-parallel-run-witness.md WI-1: see above — the 75 m
-        // gate is a declared canonical-F5J metric.
+        // The 75 m gate is a declared F5J metric.
         await CaptureAsync(entryId, "landedWithin75m", MeasuredValue.Of(true));
         await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(12.0m));
     }
@@ -199,9 +181,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     [When("^the scorer amends a reading and a measurement's instrument$")]
     public async Task WhenTheScorerAmendsAReadingAndAMeasurementsInstrument()
     {
-        // Pilot 1's reading 98 -> 90: the instrument is retained (the handler
-        // restates the effective instrument when no change is named), and the
-        // composed award moves bands (50 -> 40).
+        // 98 -> 90 keeps the effective instrument, and the composed award moves band (50 -> 40).
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/amend-measurement",
             new AmendMeasurement(this.entryByPilot[1], 1, "landingDistance", MeasuredValue.Of(90m),
@@ -237,10 +217,8 @@ public sealed class LandingTapeDeclaredScaleSteps
     [When("^the CD corrects the declaration record$")]
     public async Task WhenTheCdCorrectsTheDeclarationRecord()
     {
-        // Same set, corrected record (a tape swapped for its identical spare):
-        // the correction replaces the declaration whole and re-scores
-        // retroactively by re-derivation. Correcting to a set that strands the
-        // captured readings would fail loudly at resolution instead.
+        // A spare tape swapped in: the correction replaces the declaration whole and re-scores.
+        // A set stranding captured readings would fail at resolution.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/correct-instrument-declaration",
             new CorrectInstrumentDeclaration(this.competitionId, DeclaredSet(), "tape swapped for identical spare", "cd2"));
@@ -257,10 +235,8 @@ public sealed class LandingTapeDeclaredScaleSteps
     [Then("^the group's pre-normalisation scores are flight time plus the rulebook landing award$")]
     public async Task ThenTheGroupsPreNormalisationScoresAreFlightTimePlusTheRulebookLandingAward()
     {
-        // F3J.10.5 through the real pipeline: 0.0->0 (the paper convention —
-        // landing-zero-and-flyaway-encoding — not the top award), 0.5->98,
-        // 2.5->90, 5.5->75, 12.5->40, 100->0, each over the fixed 500 s
-        // flight time. Pilot 2's 598 is the group's best raw.
+        // F3J.10.5: 0.0->0 (not the top award), 0.5->98, 2.5->90, 5.5->75, 12.5->40, 100->0,
+        // each over 500 s of flight. Pilot 2's 598 is the best raw.
         var expected = new Dictionary<int, decimal>
         {
             [1] = 500m,
@@ -361,10 +337,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     [Then("^each reading is held with its instrument for re-scoring$")]
     public async Task ThenEachReadingIsHeldWithItsInstrumentForReScoring()
     {
-        // Composition live (owner decision 5): 91 -> (1.8, 2.0] -> 45,
-        // 98 -> (0.4, 0.6] -> 50, off-scale 0 -> (15, inf) -> 0, each over the
-        // fixed 400 s flight time. The record is self-describing: the reading
-        // and its instrument are what re-scoring composes.
+        // Readings 91 -> 45, 98 -> 50 and off-scale 0 -> 0, each over 400 s of flight.
         var expectedPre = new Dictionary<int, decimal> { [1] = 450m, [2] = 445m, [3] = 400m };
         var expectedReading = new Dictionary<int, decimal> { [1] = 98m, [2] = 91m, [3] = 0m };
         var view = await FetchGroupViewAsync();
@@ -385,9 +358,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     [Then("^a reading and a tape-measure of the same landing agree$")]
     public async Task ThenAReadingAndATapeMeasureOfTheSameLandingAgree()
     {
-        // Property (c) at the BDD grain: pilot 1's reading 98 denotes the
-        // (0.4, 0.6] band and pilot 4 tape-measured 0.5 m inside it — the same
-        // landing scores identically in both forms.
+        // Pilot 1's reading 98 and pilot 4's measured 0.5 m are the same band, so score the same.
         var view = await FetchGroupViewAsync();
         var reading = view.Results.Single(r => r.CompetitorRef == this.competitors[0]);
         var measured = view.Results.Single(r => r.CompetitorRef == this.competitors[3]);
@@ -398,10 +369,8 @@ public sealed class LandingTapeDeclaredScaleSteps
     [Then("^the re-score is visible and the audit history is retained$")]
     public async Task ThenTheReScoreIsVisibleAndTheAuditHistoryIsRetained()
     {
-        // Every correction re-derived through the pipeline: pilot 1's reading
-        // is 90 (440), pilot 4's distance is now reading 98 on the tape
-        // (450), pilot 5's touch stands corrected (440) — and pilot 4, the
-        // sole 450, is the group's winner on 1000.
+        // After the corrections pilot 1 is 440, pilot 4 is 450 on a reading of 98, pilot 5 is
+        // 440; pilot 4 wins the group on 1000.
         var view = await FetchGroupViewAsync();
         view.Results.Should().HaveCount(6);
         view.Results.Single(r => r.CompetitorRef == this.competitors[0]).PreNormalisationScore.Should().Be(440m);
@@ -436,9 +405,7 @@ public sealed class LandingTapeDeclaredScaleSteps
     [Then("^no landing contributes twice$")]
     public async Task ThenNoLandingContributesTwice()
     {
-        // One flight, one landingDistance measurement per entry, and the
-        // pre-normalisation score is exactly flight time plus the single
-        // award it decides — no form contributes twice, including amended ones.
+        // Raw is flight time plus one landing award, so neither form counts twice, even amended.
         foreach (var (pilot, entryId) in this.entryByPilot)
         {
             var entry = await EntryReader.LoadAsync(AcceptanceFixture.EventStore, entryId,

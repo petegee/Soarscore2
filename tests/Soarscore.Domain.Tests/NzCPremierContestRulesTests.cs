@@ -10,12 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The NZ Class C (Premier Thermal Duration) rules that act on a whole round or
-/// contest: the three-round minimum, the penalties that take a pilot out of a
-/// round, re-flights, and disqualification. Every model lands far from the spot,
-/// so a raw score is the flight time in seconds.
-/// </summary>
+/// <summary>NZ Class C rules acting on a round or contest: three-round minimum, round penalties,
+/// re-flights and disqualification. Landings are far out, so raw score is seconds.</summary>
 public class NzCPremierContestRulesTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 6, 9, 0, 0, TimeSpan.Zero);
@@ -53,10 +49,8 @@ public class NzCPremierContestRulesTests
         }
     }
 
-    // NZ.5.3(k)(iii): a model controlled by another disqualifies the competitor
-    // from the round. (k)(vi), (vii): a winch pulley coming loose or a winch part
-    // ejected cancels the flight with no further attempt. The group's winner
-    // still scores 1000 (j)(i), so it is the best of the pilots left.
+    // NZ.5.3(k)(iii): a model controlled by another disqualifies from the round. (k)(vi), (vii):
+    // a loose pulley or ejected winch part cancels the flight; the winner still scores 1000 (j)(i).
     [Theory]
     [InlineData("modelControlledByAnother")]
     [InlineData("winchPulleyCameLoose")]

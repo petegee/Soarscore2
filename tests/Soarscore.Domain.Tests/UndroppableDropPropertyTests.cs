@@ -8,16 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// PhaseAggregator's drop-worst when cells carry the Undroppable marker (the
-/// opt-in that keeps a zero from a listed infraction in the total). An
-/// independent oracle re-derives the dropped cells from the cell list: marked
-/// cells are not candidates, the rest sort by score then the policy's tie-break.
-/// The generator is built to reach: marked cells that are the lowest in their
-/// group, ties at the drop boundary, fewer eligible cells than DropCount, a
-/// marked cell sharing a multi-task round with unmarked ones, and the 16-round
-/// ceiling. Coverage is asserted, not just hoped for.
-/// </summary>
+/// <summary>PhaseAggregator drop-worst with Undroppable cells, against an independent oracle. The generator
+/// reaches marked lowest cells, boundary ties, too few eligible cells and 16 rounds, with coverage asserted.</summary>
 public class UndroppableDropPropertyTests
 {
     private const string Listed = "propellerTurningAfterRun";

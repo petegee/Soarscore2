@@ -1,12 +1,5 @@
-// kanban/completed/competition-event-log-endpoint.md WI-1/WI-2/WI-4.
-// Mirrors GetCompetitionHandlerTests.cs's fake-driven style: fake event store,
-// entry_index and people query, no store, no HTTP. (The repo's doubles are
-// namespace-local by precedent, so the aliases below disambiguate them.)
-//
-// The property test pins the story's named invariant — log round-trip
-// completeness and order: for any generated competition log, the view holds
-// every appended event exactly once, in stream version order within each
-// stream, with the competition stream first and entries in contest order.
+// The event log read against fakes. Property: every appended event appears exactly once, in
+// stream version order, competition stream first and entries in contest order.
 
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
@@ -27,9 +20,7 @@ using PeopleDoubles = Soarscore.Application.Tests.Common.People;
 
 namespace Soarscore.Application.Tests.Queries.Competitions;
 
-// A stand-in for an event kind a newer binary appended — named by its own
-// union declaration (the same reflection path every real event takes) but
-// unknown to the summariser, proving the graceful-degradation rule.
+// Stands in for an event kind from a newer binary, unknown to the summariser.
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
 [JsonDerivedType(typeof(FutureEvent), "futureEvent")]
 internal abstract record FutureEventBase : IDomainEvent
@@ -79,8 +70,7 @@ public class GetCompetitionEventLogHandlerTests
         competition.Events[2].Summary.Should().Be("Task-round 0.1.1 completed");
     }
 
-    // kanban/completed/event-log-recorded-at.md WI-4: the store's append time
-    // passes through to every event view, with and without payloads.
+    // The store's append time passes through to every event view.
     [Fact]
     public async Task The_recorded_time_appears_on_every_event_in_compact_and_full_modes()
     {
@@ -122,8 +112,7 @@ public class GetCompetitionEventLogHandlerTests
         var competitorRef = CompetitorId.New();
         var personRef = PersonId.New();
         var store = new EntryDoubles.FakeEventStore();
-        // A pre-existing row (or an absent header): written without the actor
-        // the port would stamp (WI-5; the fake's AppendWithoutActorAsync).
+        // Written without the actor header the port would stamp.
         await store.AppendWithoutActorAsync(id.Value, ExpectedVersion.NoStream,
         [
             new CompetitionCreated(
@@ -212,10 +201,7 @@ public class GetCompetitionEventLogHandlerTests
             id, "Nationals", "Taupo", new DateOnly(2026, 9, 12), new DateOnly(2026, 9, 13), "1",
             BuildAdoptedRules(), Now)], TestContext.Current.CancellationToken);
 
-        // The realistic shape of a future event: appended by a newer binary on
-        // an entry stream, which this reader loads raw. (The competition fold
-        // casts to CompetitionEvent exactly as CompetitionLoader does — a
-        // foreign event there is out of this story's scope.)
+        // A future event on an entry stream, which is read raw; the competition fold casts its events.
         var entryId = new EntryId(Guid.CreateVersion7());
         var summary = new EntrySummary(
             entryId, id, 0, 1, 1, GroupId.New(), CompetitorId.New(), ReflightRole.Original);
@@ -236,11 +222,8 @@ public class GetCompetitionEventLogHandlerTests
         future.Summary.Should().BeNull();
     }
 
-    // WI-1's named invariant, as a property: log round-trip completeness and
-    // order. Any generated log — arbitrary competition events, arbitrary
-    // entry streams at arbitrary contest coordinates — comes back complete,
-    // exactly once per event, in stream version order, competition first,
-    // entries in the handler's contest order.
+    // Property: any generated log comes back complete, once per event, in stream version order,
+    // competition first and entries in contest order.
     [Fact]
     public void Property_every_generated_event_appears_exactly_once_in_stream_order()
     {
@@ -290,9 +273,7 @@ public class GetCompetitionEventLogHandlerTests
                 }
             }
 
-            // The handler's contest order — phase, round, task-round, then the
-            // competitor number where the fold knows it (none of these are in
-            // the fold, so it never bites here), then the entry id.
+            // Contest order: phase, round, task-round, competitor number where known, then entry id.
             var ordered = generated.entryStreams
                 .OrderBy(e => e.Summary.PhaseOrdinal)
                 .ThenBy(e => e.Summary.RoundOrdinal)

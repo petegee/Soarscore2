@@ -1,6 +1,4 @@
-// Step definitions for Features/NzLostPart.feature, beside the publishing,
-// registration and draw steps in CapturingAScoreSteps.cs. Real HTTP against the
-// real Soarscore.Api.
+// Publishing, registration and draw steps live in CapturingAScoreSteps.
 
 using AwesomeAssertions;
 using Reqnroll;

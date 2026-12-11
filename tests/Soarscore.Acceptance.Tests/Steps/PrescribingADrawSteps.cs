@@ -1,13 +1,5 @@
-// kanban/completed/prescribed-draw-import.md WI-6 — step definitions for
-// Features/PrescribingADraw.feature: the prescribed-draw path end to end over
-// real HTTP (prescribe → read back → reject → re-prescribe → accept), the
-// competitorMissing defect surfaced as a problem detail, and the TaskRef-
-// carrying payload shape a catalogue phase requires. Mirrors
-// AcceptingTheDrawSteps.cs file-by-file; step texts are deliberately worded
-// apart from every other binding class — Reqnroll bindings are global, and a
-// step regex shared verbatim across two Binding classes is ambiguous (that
-// file's own header note). The prescribe steps take optional round/task
-// columns so one table shape covers FixedSequence and catalogue phases alike.
+// The prescribed-draw path over real HTTP. Step text is distinct, since a regex shared by
+// two bindings is ambiguous; optional round/task columns cover both phase shapes.
 
 using System.Net;
 using AwesomeAssertions;
@@ -28,9 +20,8 @@ public sealed class PrescribingADrawSteps
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
-    // The trust model has no auth — By is a self-declared CD name, required
-    // non-empty by the handler because an absent PrescribedBy would make the
-    // log unable to tell a prescribed draw from a generated one.
+    // PrescribedBy is a self-declared CD name, required so the log can tell a prescribed
+    // draw from a generated one.
     private const string CdName = "Test CD";
 
     private string? classContentHash;
@@ -178,12 +169,8 @@ public sealed class PrescribingADrawSteps
     public async Task WhenTheContestDirectorAcceptsThePrescribedDraw() =>
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
-    // ----------------------------------------------------------------- Then
-
-    // SeqNo preservation is the story's decision 4: members are stored in the
-    // flying order sent, so the read surface must show exactly that sequence —
-    // not sorted, not regrouped. Ordinals are assigned by position (never
-    // supplied), which is also what this asserts.
+    // Members are stored in the flying order sent, so the read shows that sequence unsorted;
+    // ordinals are assigned by position.
     [Then("^the competition reads these groups in these flying orders$")]
     public async Task ThenTheCompetitionReadsTheseGroupsInTheseFlyingOrders(Table table)
     {
@@ -210,17 +197,14 @@ public sealed class PrescribingADrawSteps
     [Then(@"^the prescription is refused because pilot (\d+) is left unplaced$")]
     public async Task ThenThePrescriptionIsRefusedBecausePilotIsLeftUnplaced(int unplacedOrdinal)
     {
-        // The domain's competitorMissing message does not name the pilot (it
-        // says an eligible competitor appears in no group), so like
-        // DrawingACatalogueChoiceSteps this asserts the stable failure code;
-        // the ordinal stays in the step text where a reader can see it.
+        // The competitorMissing message does not name the pilot, so only the failure code is
+        // asserted; the ordinal stays in the step text for readers.
         this.rawResponse!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("prescribeDraw.competitorMissing");
     }
 
-    // should-level-minima-warn-dont-refuse.md WI-4 — the R5 shape: a 5-group
-    // under F5J's SHOULD-level minimum 6 prescribes (200) with the advisory in
-    // the {value, warnings} envelope, naming the group and both sizes.
+    // A 5-group under F5J's should-level minimum 6 prescribes (200), with a warning
+    // naming the group and both sizes.
     [Then(@"^the prescription succeeds with a warning naming group (\d+)$")]
     public async Task ThenThePrescriptionSucceedsWithAWarningNamingGroup(int groupOrdinal)
     {
@@ -237,11 +221,8 @@ public sealed class PrescribingADrawSteps
         warning.Message.Should().Contain("5 member(s)");
         warning.Message.Should().Contain("(6)");
 
-        // kanban/completed/ui_protect-scoring-team.md WI-1/WI-6: the API
-        // path does not apply the event path's WhenWritingNull, so a draw
-        // advisory in a RESPONSE carries "subjects": null — the asymmetry the
-        // UI's regenerated types must expect. The event payload itself omits
-        // the property entirely (CompetitionEventJsonTests).
+        // The API path does not omit nulls as the event path does, so a response warning
+        // carries "subjects": null.
         var rawWarning = document.RootElement.GetProperty("warnings")[0];
         rawWarning.TryGetProperty("subjects", out var subjects).Should().BeTrue(
             "the advisory carries the optional subject list on the API path");
@@ -273,8 +254,7 @@ public sealed class PrescribingADrawSteps
         warning.Message.Should().Contain($"group {groupOrdinal}:");
     }
 
-    // WI-4 — the same warning is retained on the folded phase, visible via the
-    // existing GET /competition read surface (no new endpoint).
+    // The same warning is retained on the folded phase, visible via GET /competition.
     [Then(@"^the drawn phase retains the warning naming group (\d+)$")]
     public async Task ThenTheDrawnPhaseRetainsTheWarningNamingGroup(int groupOrdinal)
     {
@@ -285,9 +265,7 @@ public sealed class PrescribingADrawSteps
         warning.Message.Should().Contain("5 member(s)");
     }
 
-    // WI-4 triage — a shall-class minimum (F3K's must, 5) still refuses with
-    // the stable code; the phase stays undrawn (asserted by the following
-    // "nothing drawn" step).
+    // A must-level minimum (F3K, 5) still refuses with the stable code, leaving the phase undrawn.
     [Then("^the prescription is refused as below the class minimum$")]
     public async Task ThenThePrescriptionIsRefusedAsBelowTheClassMinimum()
     {
@@ -340,10 +318,7 @@ public sealed class PrescribingADrawSteps
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/prescribe-draw", new PrescribeDraw(this.competitionId, BuildRounds(table), CdName));
 
-    // One row per group; the round, task and group columns are all optional so
-    // a FixedSequence round needs none of task/group (a single unnamed group,
-    // TaskRef null) while a catalogue phase names its task per round. Rows
-    // carry no ordinals into the payload — group and round ordinals are
+    // One row per group; round, task and group columns are optional, and ordinals are
     // assigned by position.
     private List<PrescribedRound> BuildRounds(Table table)
     {
@@ -367,9 +342,7 @@ public sealed class PrescribingADrawSteps
     private List<CompetitorId> ParseFlyingOrder(string csv) =>
         [.. FlyingOrderOrdinals(csv).Select(ordinal => this.competitors[ordinal - 1])];
 
-    // Competitors appear in the feature tables by their registration ordinal
-    // ("pilot 6"), the same convention every other feature uses; the comma
-    // list IS the flying order sent.
+    // Pilots appear by registration ordinal, and the comma list is the flying order sent.
     private static IEnumerable<int> FlyingOrderOrdinals(string csv) =>
         csv.Split(',').Select(s => int.Parse(s.Trim(), System.Globalization.CultureInfo.InvariantCulture));
 

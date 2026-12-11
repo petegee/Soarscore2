@@ -1,6 +1,5 @@
-// The optional duration flag must not move any published identity: a
-// definition that declares no duration hashes as though the flag were not part
-// of the class model. Each recorded hash is of a seed with its flags cleared.
+// The optional duration flag must not move published identity: each recorded hash is of a seed
+// with its flags cleared.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

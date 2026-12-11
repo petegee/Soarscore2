@@ -1,8 +1,5 @@
-// PhaseAggregator — kanban/completed/scoring-service-plan.md WI-7.
-//
-// Aggregates task-round results into round scores, then phase scores, applying
-// drop policies in order. Handles both ByRound and ByTask drop dimensions.
-// The Drops list is ordered — first matching policy wins.
+// Aggregates task-round results into round then phase scores. Drop policies apply in listed order,
+// and the first matching one wins.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -12,8 +9,6 @@ namespace Soarscore.Domain.Scoring;
 /// <summary>
 /// Round-level data passed by the orchestrator.
 /// </summary>
-/// <param name="RoundOrdinal">1-based round number.</param>
-/// <param name="TaskRounds">The task-rounds within this round.</param>
 public sealed record RoundData(
     int RoundOrdinal,
     ImmutableArray<TaskRoundData> TaskRounds
@@ -22,9 +17,6 @@ public sealed record RoundData(
 /// <summary>
 /// One task-round within a round.
 /// </summary>
-/// <param name="TaskOrdinal">1-based ordinal of this task within the round.</param>
-/// <param name="TaskCode">The task code (e.g. "A", "B", "C").</param>
-/// <param name="State">Whether this task-round completed or was annulled.</param>
 public sealed record TaskRoundData(
     int TaskOrdinal,
     string TaskCode,
@@ -39,16 +31,8 @@ public enum TaskRoundState { Complete, Annulled }
 public static class PhaseAggregator
 {
     /// <summary>
-    /// Aggregate all task-round results for one competitor across a phase,
-    /// applying drops.
+    /// Aggregate one competitor's task-round results across a phase, applying drops.
     /// </summary>
-    /// <param name="competitorRef">The competitor's identifier.</param>
-    /// <param name="phase">The phase definition.</param>
-    /// <param name="rounds">Ordered by round ordinal.</param>
-    /// <param name="allScores">
-    /// All task-round scores for this competitor in this phase.
-    /// Key: "TaskCode|RoundOrdinal|TaskOrdinal" or just iterate to find matches.
-    /// </param>
     public static PhaseScores Aggregate(
         string competitorRef,
         PhaseDefinition phase,
@@ -93,12 +77,8 @@ public static class PhaseAggregator
             }
         }
 
-        // 2. Determine completed rounds for gate evaluation. A round is complete
-        // only when every declared task-round is Complete (F3B.2.8 "complete
-        // rounds"; matches Finalise's IsFullyFlown). The declared count guards
-        // against a partly-flown round: entry-absent task-rounds are omitted
-        // from RoundData, so `All` over the present ones alone would call a
-        // 1-of-3 round complete.
+        // A round is complete only when every declared task-round is (F3B.2.8 "complete rounds"). The
+        // declared count matters because task-rounds without an entry are absent from RoundData.
         var declaredTaskRounds = Math.Max(1, phase.Rounds.TasksPerRound);
         var completedRounds = rounds.Count(r =>
             r.TaskRounds.Length == declaredTaskRounds
@@ -164,10 +144,7 @@ public static class PhaseAggregator
             }
             else // ByTask
             {
-                // The results gate is checked PER TASK CODE: the drop applies
-                // per task code (some may apply, some may not), so we check per
-                // task code and drop only from those that meet the gate. The
-                // rounds gate is phase-level (already checked).
+                // The results gate is checked per task code, because the drop applies per task code.
                 if (policy.ApplyWhenResultsAtLeast.HasValue)
                 {
                     return ApplyByTaskDrop(scores, policy.DropCount,
@@ -189,8 +166,7 @@ public static class PhaseAggregator
     private static (decimal aggregate, ImmutableArray<TaskRoundScore> dropped)
         ApplyByRoundDrop(List<TaskRoundScore> scores, int dropCount, DropTieBreak tieBreak)
     {
-        // Compute per-round totals, sort ascending, drop lowest N. Equally-bad
-        // rounds break per the policy's tie-break (literal-record-f3k-sample-comp.md WI-4b).
+        // Drop the lowest N round totals; equal totals break per the policy's tie-break.
         var roundTotals = scores
             .GroupBy(s => s.RoundOrdinal)
             .Where(g => !g.Any(s => s.Undroppable))
@@ -229,8 +205,7 @@ public static class PhaseAggregator
 
         foreach (var group in byTask)
         {
-            // Value ASC, then latest-round-first for Latest — GliderScore parity
-            // (literal-record-f3k-sample-comp.md WI-4b).
+            // Value ascending, then latest round first for Latest, as GliderScore does.
             var taskScores = group
                 .OrderBy(s => s.Score)
                 .ThenBy(s => tieBreak == DropTieBreak.Latest ? -s.RoundOrdinal : s.RoundOrdinal)

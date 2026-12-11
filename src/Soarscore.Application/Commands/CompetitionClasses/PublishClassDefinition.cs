@@ -1,23 +1,5 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-4. Deviates
-// from the WI-6 handler template (command-side-steel-thread-plan.md: read
-// stream -> fold -> decide -> append Exact(version)) because there is no
-// prior stream to read and no decide function to call: creation only, and
-// creation is idempotent by design (ClassDefinitionEvents.cs: "republishing
-// identical content targets the same stream and is a safe no-op").
-//
-// Pipeline, in order (LADR-0002 §4, ADR-0002 §5):
-//   1. ClassDefinitionIngestion.CheckLimits — bounds how much work Validate
-//      itself does on adversarial input (WI-1).
-//   2. ClassDefinitionValidation.Validate — the sixteen adoption checks (WI-2).
-//   3. ClassDefinitionHashing.ComputeContentHash — identity is the content
-//      hash, not a minted id (PublishedClassDefinition.cs: "there is no
-//      ClassDefinitionId to mint").
-//   4. ClassDefinitionStreamId.From(hash) — the deterministic Marten stream key.
-//   5. Append ClassDefinitionPublished with ExpectedVersion.NoStream.
-//   6. An append failure with code "eventStore.streamAlreadyExists" succeeds
-//      anyway with the same hash: identical content already published is a
-//      safe no-op at the domain level. Any OTHER append failure still
-//      propagates as Result.Failure.
+// Creation only: limits, validate, hash (the identity), then append with NoStream. Identical
+// content already published (eventStore.streamAlreadyExists) succeeds as a no-op.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.CompetitionClasses;

@@ -1,14 +1,5 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-13 — step definitions
-// for Features/CapturingAScore.feature. Every Given/When step that mutates
-// state goes through AcceptanceFixture.Client, real HTTP against the real
-// Soarscore.Api (Microsoft.AspNetCore.Mvc.Testing) over a real Testcontainers
-// PostgreSQL. Then steps that need an Entry's full folded state fall back to
-// EntryReader's direct stream read — see EntryReader.cs's header for why (no
-// GetEntry query exists yet).
-//
-// One instance of this class per scenario (Reqnroll's default binding
-// lifetime), so the private fields below are safely scenario-scoped even
-// though AcceptanceFixture's HttpClient/IEventStore are shared run-wide.
+// Steps drive real HTTP against the API; one instance per scenario, so private fields are
+// scenario-scoped. Then steps needing an Entry's full state read its stream.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -43,17 +34,13 @@ public sealed partial class CapturingAScoreSteps
     private readonly Dictionary<(int Round, int Group), GroupId> groupIds = [];
     private EntryId entryId;
 
-    // Populated by the amend scenario's full-flight When step, keyed by
-    // competitor ordinal — the correction must be assertable back against the
-    // specific entry it was made on, not the last entry opened.
+    // Keyed by competitor ordinal, so a correction is asserted against the entry it was made on.
     private readonly Dictionary<int, EntryId> entryIds = [];
 
     // Populated by the refused-penalty scenario's When step, read by its Then.
     private HttpResponseMessage? rawResponse;
 
-    // ui_task-round-entries-read.md: what the "every competitor drawn" step
-    // recorded, keyed by EntryId — the round, group and flight time each
-    // Entry must read back with — and the task-round read under test.
+    // What each drawn competitor's Entry must read back with, and the task-round read under test.
     private readonly Dictionary<EntryId, (int Round, GroupId Group, CompetitorId Competitor, int FlightTime)> recorded = [];
     private HttpResponseMessage? taskRoundRead;
 
@@ -70,10 +57,7 @@ public sealed partial class CapturingAScoreSteps
     [Given(@"^a competition adopting it with (\d+) registered competitors$")]
     public async Task GivenACompetitionAdoptingItWithRegisteredCompetitors(int count)
     {
-        // Person.IsPlausibleEmail (Person.cs) rejects any whitespace, so the
-        // per-scenario uniqueness slug used in pilot emails must be
-        // whitespace-free even though the competition's own Name field has no
-        // such restriction.
+        // Pilot emails reject any whitespace (the competition name does not), so the slug has none.
         var slug = Guid.NewGuid().ToString("N");
         var competitionName = $"Acceptance {slug}";
         this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
@@ -109,10 +93,8 @@ public sealed partial class CapturingAScoreSteps
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
     }
 
-    // For a ChooseFromCatalogue phase (F3K): the table names the task the CD
-    // picked for each round, in round order — DrawPhase's taskRefs. Round
-    // ordinals in the table are expected 1..N with no gaps; only the order
-    // of the rows is read, not the "round" column's values themselves.
+    // The table names each round's catalogue task in round order. Only row order is read;
+    // the "round" column values are not.
     [Given("^a drawn preliminary phase with these tasks$")]
     public async Task GivenADrawnPreliminaryPhaseWithTheseTasks(Table table)
     {
@@ -131,10 +113,8 @@ public sealed partial class CapturingAScoreSteps
         var groupId = await ResolveGroupIdAsync(roundOrdinal, groupOrdinal);
         var competitorId = this.competitors[competitorOrdinal - 1];
 
-        // Phase.Ordinal is Phases.Length AT DRAW TIME (Competition.DrawPhase),
-        // so the first (and, in this feature, only) phase ever drawn is
-        // Ordinal 0 — unlike Round/TaskRound/Group, which are 1-based. Same
-        // nuance EntryCaptureEventStoreTests.cs documents (WI-12).
+        // Phase.Ordinal counts the phases already drawn, so the first is 0, whereas Round,
+        // TaskRound and Group are 1-based.
         this.entryId = await ApiClient.PostCommandAsync<EntryId>(
             Client, "/open-entry", new OpenEntry(this.competitionId, 0, roundOrdinal, 1, groupId, competitorId));
     }
@@ -142,21 +122,15 @@ public sealed partial class CapturingAScoreSteps
     [When("^the scorer opens a flight$")]
     public async Task WhenTheScorerOpensAFlight()
     {
-        // Opening a flight carries no caller-supplied fact at all since
-        // kanban/completed/remove-flight-launchat.md — no launch instant, and
-        // the sequence is derived from the Entry's own state.
+        // Opening a flight carries no caller-supplied fact: the sequence comes from the Entry's state.
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(this.entryId));
     }
 
     [When("^the scorer records that the launch was outside the working time$")]
     public async Task WhenTheScorerRecordsThatTheLaunchWasOutsideTheWorkingTime()
     {
-        // The F3K.7 regression, driven over real HTTP. A launch before the
-        // working time began scores zero — it is not refused — and the fact
-        // travels as a captured observation the class declares
-        // (`launchedInWorkingTime`, SeedF3K.cs:22), never as a window check in
-        // the core system. This step is what stops that rule migrating out of
-        // the class model.
+        // F3K.7: a launch before the working time scores zero, not a refusal. The class declares
+        // it as an observation, so the core system never checks the window.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/capture-measurement",
             new CaptureMeasurement(this.entryId, 1, "launchedInWorkingTime", MeasuredValue.Of(false)));
@@ -169,21 +143,15 @@ public sealed partial class CapturingAScoreSteps
             Client, "/capture-measurement", new CaptureMeasurement(this.entryId, 1, "flightTime", MeasuredValue.Of(seconds)));
     }
 
-    // WI-6 (kanban/completed/out-of-order-flight-entry.md, decision 4): the
-    // explicit launch label. Sequence is "which launch this was", not when it
-    // was typed — posting 2 before 1 must be accepted, which is that story's
-    // whole point.
+    // Sequence is "which launch this was", not typing order: posting 2 before 1 is accepted.
     [When(@"^the scorer opens flight (\d+)$")]
     public async Task WhenTheScorerOpensFlight(int sequence)
     {
         await ApiClient.PostCommandAsync<EntryId>(Client, "/open-flight", new OpenFlight(this.entryId, sequence));
     }
 
-    // WI-6. "Valid" carries every fact the task's FlightValidWhen demands
-    // (SeedF3K.cs: launchedInWorkingTime per F3K.7, landedWithinWindow per
-    // F3K.9.3). A flight missing either is silently zeroed at scoring while
-    // still counting as Valid — so without these flags the out-of-order
-    // scenarios below could pass on all-zero cards.
+    // A valid flight needs launchedInWorkingTime (F3K.7) and landedWithinWindow (F3K.9.3);
+    // missing either scores zero while still Valid, so all-zero cards could pass.
     [When(@"^the scorer records a valid (\d+) second flight on flight (\d+)$")]
     public async Task WhenTheScorerRecordsAValidSecondFlightOnFlight(int seconds, int sequence)
     {
@@ -199,8 +167,7 @@ public sealed partial class CapturingAScoreSteps
             new CaptureMeasurement(this.entryId, sequence, "flightTime", MeasuredValue.Of(seconds)));
     }
 
-    // WI-6, the duplicate refusal: raw response held for its Then to inspect,
-    // mirroring the undeclared-penalty pair at the bottom of this file.
+    // The raw response is held for the Then to inspect.
     [When(@"^the scorer opens flight (\d+) again$")]
     public async Task WhenTheScorerOpensFlightAgain(int sequence)
     {
@@ -209,12 +176,8 @@ public sealed partial class CapturingAScoreSteps
     }
 
     /// <summary>
-    /// The amend scenario's composite When: opens competitor's entry and its
-    /// one flight, captures a flight time, then captures the rest of F5J's
-    /// declared metrics (each contributing zero to the raw score, so raw ==
-    /// flightTime — the same convention ScoringACompetitionSteps.cs's header
-    /// records). Keeping the corresponding EntryId by competitor ordinal lets
-    /// the Then steps read the exact entry the correction was made on.
+    /// Opens the competitor's entry and flight and captures every F5J metric, all but
+    /// flightTime contributing zero, so raw == flightTime.
     /// </summary>
     [When(@"^the scorer records a full F5J flight for competitor (\d+) with a flight time of (\d+) seconds$")]
     public async Task WhenTheScorerRecordsAFullF5JFlightForCompetitor(int competitorOrdinal, int seconds)
@@ -277,20 +240,12 @@ public sealed partial class CapturingAScoreSteps
     [Then("^the task leaves the working time open-ended$")]
     public async Task ThenTheTaskLeavesTheWorkingTimeOpenEnded()
     {
-        // Absence is the truthful encoding under UntilAllFlightsComplete: the
-        // round ends when the last flight does, so there is no stored
-        // clock-stamped window to check (removed by
-        // kanban/completed/remove-stored-working-time.md — it was manufactured
-        // from whoever-opened-the-entry's wall clock, never a fact anyone
-        // observed). The truth now lives where the rule does — the adopted
-        // class definition: the timing kind leaves the working time open, and
-        // the model encodes that as genuine absence, a null, not a default.
+        // Under UntilAllFlightsComplete the round ends with the last flight, so the working
+        // time is genuinely absent (null), not a default or a stored window.
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var competition = view.Competition;
 
-        // The same ordinals the When step opened the entry against — phase 0,
-        // round 1, task-round 1 (Competition.Phase is 0-based at draw time;
-        // Round and TaskRound are 1-based; see WhenTheScorerOpensAnEntry...).
+        // Phase is 0-based at draw time; Round and TaskRound are 1-based.
         var phase = competition.Phases.Single(p => p.Ordinal == 0);
         var round = phase.Rounds.Single(r => r.Ordinal == 1);
         var taskRound = round.TaskRounds.Single(tr => tr.Ordinal == 1);
@@ -310,9 +265,8 @@ public sealed partial class CapturingAScoreSteps
         entry.Flights.Should().ContainSingle();
         var measurements = entry.Flights[0].Measurements;
 
-        // Both facts are present: the infraction did not suppress the flight
-        // time. F3K.7 zeroes this flight at scoring time, via the class's own
-        // FlightValidWhen — the raw record still says what was flown.
+        // The infraction does not suppress the flight time: F3K.7 zeroes the flight at scoring,
+        // and the raw record still says what was flown.
         measurements.Should().ContainSingle(m => m.Metric == "launchedInWorkingTime")
             .Which.Value.Flag.Should().BeFalse();
         measurements.Should().ContainSingle(m => m.Metric == "flightTime")
@@ -333,9 +287,8 @@ public sealed partial class CapturingAScoreSteps
         var view = (await TaskRoundResultAsync()).Single();
         var result = view.Results.Single(r => r.CompetitorRef == this.competitors[0]);
 
-        // The score is built from the corrected 412, not the mistyped 4120: if
-        // the correction had not landed, the (capped) 600 would have won the
-        // group instead. 1000 * 412 / 400 == 1030.
+        // Built from the corrected 412: the mistyped 4120 would cap at 600 and win the group.
+        // 1000 * 412 / 400 == 1030.
         result.State.Should().Be(TaskResultState.Valid);
         result.RawScore.Should().Be(expectedScore);
     }
@@ -405,10 +358,8 @@ public sealed partial class CapturingAScoreSteps
         (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("recordPenalty.infractionTypeNotDeclared");
     }
 
-    // WI-6. Identical captured values under F3K's winner-scores-1000
-    // normalisation must land on exactly 1000 apiece: Task D sums both
-    // launches, so any order-dependence in how either card's flights were
-    // read or accepted would break the tie apart.
+    // Identical values must both land on 1000: any order-dependence in reading the cards
+    // would break the tie.
     [Then("^both competitors score identically in the group result$")]
     public async Task ThenBothCompetitorsScoreIdenticallyInTheGroupResult()
     {
@@ -422,10 +373,8 @@ public sealed partial class CapturingAScoreSteps
         first.RawScore.Should().Be(1000m);
     }
 
-    // WI-6, the positional-selection regression (the story's finding 2, killed
-    // by decision 3's sequence-sorted fold): 500 == 1000 * 120 / 240 only falls
-    // out if LAUNCH 2's time was scored. Had selection followed typing recency,
-    // both cards would read 120 and this row would sit at 1000 beside its rival.
+    // 500 == 1000 * 120 / 240 only if launch 2's time is scored; selecting by typing
+    // recency would put this row at 1000.
     [Then(@"^competitor (\d+) scores (\d+) against that last-launch flight$")]
     public async Task ThenCompetitorScoresAgainstThatLastLaunchFlight(int competitorOrdinal, int expectedScore)
     {
@@ -443,11 +392,8 @@ public sealed partial class CapturingAScoreSteps
         (await ReadProblemTitleAsync(this.rawResponse)).Should().Be("openFlight.duplicateSequence");
     }
 
-    // ------------------------------------- the task-round read (one call)
-    //
-    // kanban/completed/ui_task-round-entries-read.md. Every read goes over
-    // real HTTP to GET /task-round-entries and is compared with what the
-    // scorer captured and with GET /entry for the same Entry.
+    // The task-round read: GET /task-round-entries, compared with what was captured
+    // and with GET /entry for the same Entry.
 
     [When(@"^the scorer records a flight time for every competitor drawn in round (\d+)$")]
     public async Task WhenTheScorerRecordsAFlightTimeForEveryCompetitorDrawnInRound(int roundOrdinal)
@@ -636,12 +582,9 @@ public sealed partial class CapturingAScoreSteps
         document.RootElement.GetArrayLength().Should().Be(0);
     }
 
-    // --------------------------------------------------------------- helpers
-
     /// <summary>
-    /// Captures the rest of F5J's declared metrics on the current entry's
-    /// flight, each fixed to a value contributing zero to the raw score (so raw
-    /// == flightTime) — the same convention ScoringACompetitionSteps.cs uses.
+    /// Captures F5J's other metrics on the current flight, each contributing zero,
+    /// so raw == flightTime.
     /// </summary>
     private async Task CaptureTheOtherF5JMetricsAsync()
     {

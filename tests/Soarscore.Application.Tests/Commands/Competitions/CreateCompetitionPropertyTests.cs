@@ -1,9 +1,5 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-3. The fake-store
-// analogue of WI-6's real-Postgres round-trip proof: for any corpus
-// definition published into the fake store, and any valid name/location/date
-// input, CreateCompetitionHandler always succeeds and the AdoptedRules it
-// copies into the new stream always hashes back to the exact class-definition
-// hash used to look it up.
+// For any published corpus definition and valid input, creation succeeds and the adopted rules
+// hash back to the definition's hash.
 
 using CsCheck;
 using Soarscore.Application.Auth;

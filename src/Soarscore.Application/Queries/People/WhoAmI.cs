@@ -1,19 +1,5 @@
-// authentication-and-authorisation.md WI-7 (D9). The one read that cannot be
-// reconstructed from the JWT alone: the SPA/BFF cannot derive the Soarscore
-// PersonId from the token (D2), and needs it — plus the roles that never live
-// in tokens — to decide what to render. The handler does its own identity
-// lookup rather than trusting user.PersonId/user.Roles, so the view is right
-// whatever the WI-9 middleware populated (and under none-mode, where it
-// populates nothing).
-//
-// Shapes (WI-7's test contract):
-//   unauthenticated            → (false, null, [], null) — no token, no name.
-//   authenticated + linked     → (true, personId, person's roles, person's
-//                                name from the read model — the token's name
-//                                claim as the fallback if the summary has not
-//                                landed yet).
-//   authenticated + unlinked   → (true, null, [], token name) — nobody yet,
-//                                but the token still says who is asking.
+// The CurrentUser view: PersonId and roles cannot be derived from the token. The handler does
+// its own identity lookup, so the view is right whatever the middleware populated.
 
 using Soarscore.Application.Auth;
 using Soarscore.Domain;
@@ -51,9 +37,7 @@ public sealed class WhoAmIHandler(ICurrentUser currentUser, IPeopleQuery peopleQ
             }
         }
 
-        // Authenticated at the IdP but linked to no person: an unlinked
-        // identity is nobody, so no PersonId and no roles — only the token's
-        // own name claim.
+        // An unlinked identity is nobody: no PersonId or roles, only the token's name.
         return Result<CurrentUserView>.Success(new CurrentUserView(true, null, [], currentUser.Name));
     }
 }

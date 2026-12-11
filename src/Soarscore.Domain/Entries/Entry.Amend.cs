@@ -46,10 +46,7 @@ public sealed partial record Entry
         return Result<MeasurementAmended>.Success(new MeasurementAmended(flightSequence, metric, readAmendment));
     }
 
-    // The plain corrected value: rounded per the metric's declared precision,
-    // identical to CaptureMeasurement's stored-value rule — the stored value IS
-    // the raw observation, so a correction carries no precision a capture
-    // cannot.
+    // Rounded to the metric's precision, as capture stores it.
     private static Result<MeasurementAmended> AmendWithoutInstrument(
         int flightSequence,
         string metric,

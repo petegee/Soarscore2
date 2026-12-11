@@ -1,6 +1,4 @@
-// kanban/completed/command-side-steel-thread-plan.md WI-6. The handler template
-// every later mutation copies: read stream → fold to current state → call
-// decide → append with ExpectedVersion.Exact(version).
+// The handler template: read, fold, decide, append at ExpectedVersion.Exact.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.People;
@@ -9,10 +7,7 @@ using Soarscore.Domain.People;
 
 namespace Soarscore.Application.Commands.People;
 
-// ISelfPersonCommand (authentication-and-authorisation.md §Per-command policy
-// table): the marker's vocabulary is the policy's (PersonRef); the record's
-// own coordinate is Id — the one-line explicit implementation bridges without
-// renaming, and SelfOrOrganiserPolicy's self-half reads exactly this.
+// ISelfPersonCommand's PersonRef is this record's Id, bridged explicitly.
 public sealed record RenamePerson(PersonId Id, string Name) : ICommand<PersonId>, ISelfPersonCommand
 {
     PersonId ISelfPersonCommand.PersonRef => Id;

@@ -28,9 +28,7 @@ public class ClassDefinitionEventJsonTests
     [Fact]
     public void Decimals_serialise_as_JSON_strings_not_numbers()
     {
-        // LADR-0001 §4.6, isolated from any one field in the corpus: a bare
-        // decimal, serialised through the shared event options, must be a JSON
-        // string token — never a JSON number a JS client could parse as `double`.
+        // A decimal must serialise as a JSON string, never a number a JS client could read as double.
         var json = JsonSerializer.Serialize(599.9999999m, SoarscoreEventJson.Options);
 
         json.Should().Be("\"599.9999999\"");
@@ -50,10 +48,8 @@ public class ClassDefinitionEventJsonTests
         json.Should().Contain("\"$kind\":\"classDefinitionPublished\"");
     }
 
-    // add-recorded-predicate.md WI-5: the third Predicate subtype rides the
-    // same event-JSON contract — $kind: "isRecorded", metricRef carried —
-    // through the real NDC F5J definition (85c-nz-f5j-ndc), whose flight gate
-    // carries recorded("startHeight") (5.5.11.7 e, carried by NZ.0.3 c).
+    // IsRecorded rides the same event JSON contract, shown through the NDC F5J seed class whose
+    // flight gate carries recorded("startHeight") (5.5.11.7 e, carried by NZ.0.3 c).
 
     [Fact]
     public void IsRecorded_predicate_round_trips_with_its_kind_discriminator_and_metricRef()

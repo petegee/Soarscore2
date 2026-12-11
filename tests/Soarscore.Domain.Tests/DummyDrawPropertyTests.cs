@@ -7,11 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property tests for the draw's dummies: <see cref="PhaseDraw.BuildGroups(ImmutableArray{CompetitorId}, ImmutableArray{int}, ImmutableArray{ProtectedPair}, DummySetting, bool)"/>
-/// with the setting Off, Drawn or Open. Task-rounds are the draw's sequence; the
-/// requested group size is each task-round's entry in <c>minPerGroupByRound</c>.
-/// </summary>
+/// <summary>Draw dummies with the setting Off, Drawn or Open:
+/// <see cref="PhaseDraw.BuildGroups(ImmutableArray{CompetitorId}, ImmutableArray{int}, ImmutableArray{ProtectedPair}, DummySetting, bool)"/>.</summary>
 public class DummyDrawPropertyTests
 {
     private sealed class Coverage
@@ -28,12 +25,8 @@ public class DummyDrawPropertyTests
 
     private sealed record Input(int FieldSize, ImmutableArray<int> Sizes, DummySetting Setting);
 
-    // Built to produce: sizes dividing the field (no short group) and not dividing it (one or
-    // several dummies); a lone pilot beside size - 1 dummies; one to six task-rounds with sizes
-    // that differ per task-round; earlier task-rounds' dummies shifting the counts, so the field-order tie-break and
-    // the fewest-first rule are both exercised; all three settings. A second tier reaches fields of up to 40 in groups of two
-    // or three over one task-round: the pairing algorithm behind the draw takes minutes on
-    // larger fields or bigger groups, so the 65-pilot ceiling is out of reach of a property loop.
+    // Covers dividing and short sizes, a lone pilot, differing sizes per task-round and all settings.
+    // The pairing algorithm takes minutes on larger fields, so 65 pilots is out of reach here.
     private static readonly Gen<(int FieldSize, ImmutableArray<int> Sizes)> Shapes = Gen.Frequency(
         (3, from fieldSize in Gen.Int[2, 13]
             from rounds in Gen.Int[1, 6]

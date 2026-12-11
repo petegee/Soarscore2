@@ -1,12 +1,5 @@
-// kanban/completed/command-side-steel-thread-plan.md WI-6. Mints the PersonId
-// (Guid.CreateVersion7() — PersonId.New(), LADR-0001 §4.9) and appends with
-// ExpectedVersion.NoStream, the shape of every aggregate's first append.
-//
-// Duplicate email is deliberately not pre-checked: the unique index in the
-// Inline `people` projection (WI-7) is the sole arbiter, and the Marten
-// adapter translates the PostgreSQL violation back into a Result failure.
-// Pre-checking here would be read-check-write, which LADR-0001 §4.4 forbids
-// and which is racy under MVCC regardless.
+// Duplicate email is not pre-checked: the `people` projection's unique index arbitrates, as
+// read-check-write is forbidden (LADR-0001 §4.4).
 
 using Soarscore.Application.Auth;
 using Soarscore.Domain;

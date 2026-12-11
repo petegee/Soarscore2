@@ -1,12 +1,5 @@
-// ss_tape-catalogue-on-the-wire.md WI-5. The catalogue's own tests: it loads
-// the shipped tapes, fails fast naming defective files, refuses null
-// UpTo, answers unknown keys with not-found (no guess, no fallback), and
-// transcribes every tape field-for-field against the shipped JSON — including
-// the ALES M null off-scale reading and the dropped display name.
-//
-// The drift guard pins the WI-0 ported ExpectedTapeCount against the served
-// count (never the tools TapeCorpus.ExpectedCount) and asserts the class
-// corpus shows no delta.
+// The catalogue fails fast on defective files, answers unknown keys with not-found, and serves
+// every shipped tape field for field. The drift guard pins the served tape count.
 
 using System.Text.Json;
 using AwesomeAssertions;

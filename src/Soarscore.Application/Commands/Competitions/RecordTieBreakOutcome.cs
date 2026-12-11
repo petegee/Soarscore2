@@ -1,11 +1,5 @@
-// operational-tie-break-resolution.md WI-3. The command that gives a recorded
-// tie-break outcome somewhere to land — the plainest load-decide-append in the
-// codebase (RecordReflightRuling's handler is the template; FinaliseCompetition
-// for the loader shape).
-//
-// The handler does NOT check that the group is currently pending (D6/NFR-4):
-// the outcome lands whenever the CD records it, and an outcome matching no
-// halted group is inert, never refused.
+// Does not check that the group is pending (it may land any time, NFR-4); an outcome matching
+// no halted group is inert.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Auth;
@@ -17,12 +11,8 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.Application.Commands.Competitions;
 
 /// <summary>
-/// Records the CD's resolution of one tie group whose ladder halted on an
-/// operational or UndefinedRequiresRuling rung: the group's resolved ordering
-/// (per-competitor placing within the group, ties explicit) plus the directive
-/// it resolves. Validated for shape and rulebook context only — never for
-/// pending-ness (D6). Re-recording supersedes: the log keeps every decision,
-/// last-logged wins at lookup (D4).
+/// The CD's ordering for a tie group whose ladder halted. Validated for shape and rules, not
+/// pending-ness; re-recording supersedes, last logged wins.
 /// </summary>
 public sealed record RecordTieBreakOutcome(
     CompetitionId CompetitionRef,

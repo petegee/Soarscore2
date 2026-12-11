@@ -1,11 +1,5 @@
-// The correcting counterpart to CaptureMeasurementHandler: loads the Entry for
-// its state and the Competition (via the Entry's own coordinate) for the
-// task's declared Metrics, via TaskResolver — the same two-load shape as
-// CaptureMeasurement. At comes from TimeProvider, never the caller — the same rule
-// capture holds, and the reason MeasurementDigest's latest-by-At ordering can
-// be trusted. Reason and By are the corrector's substantive record of the
-// change:
-// recorded, enforced on nobody's role.
+// At comes from TimeProvider, never the caller, so latest-by-At ordering can be trusted.
+// Reason and By are recorded, enforced on no role.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -16,7 +10,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Application.Commands.Entries;
 
-// IEntryScopedCommand — same implicit marker as OpenFlight.cs (WI-5).
+// IEntryScopedCommand is satisfied implicitly by EntryRef.
 public sealed record AmendMeasurement(
     EntryId EntryRef,
     int FlightSequence,
@@ -55,12 +49,8 @@ public sealed class AmendMeasurementHandler(IEventStore eventStore, TimeProvider
             return Result<EntryId>.Failure(resolvedTask.Code!, resolvedTask.Message!, resolvedTask.Defects);
         }
 
-        // The command names an instrument change or omits it: omitted retains
-        // the measurement's current instrument (the ordinary correction), named
-        // restates the effective instrument after this amendment — including
-        // null, which clears back to a distance naming none. The decide
-        // function itself stays total on the effective value: null there
-        // always means none, never "unchanged".
+        // An omitted instrument keeps the current one; a named one, including null, replaces it.
+        // The decide takes the effective value, where null means none.
         var measurement = entry.Flights
             .FirstOrDefault(f => f.Sequence == command.FlightSequence)?.Measurements
             .FirstOrDefault(m => m.Metric == command.Metric);

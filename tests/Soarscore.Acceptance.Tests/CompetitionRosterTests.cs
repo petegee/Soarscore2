@@ -1,14 +1,5 @@
-// ui_competition-roster-read.md acceptance: a Competitor-role caller who is
-// not an organiser gets every competitor's display name for a competition in
-// one read, with no contact details exposed. Driven over real HTTP against
-// the mock-mode factory (AuthApi), so the AuthenticatedPolicy row, the DI
-// registration and the route all prove themselves together — the story's
-// single acceptance criterion, plus the anonymous-denied pin. Runs on
-// whichever store SOARSCORE_TEST_STORE selects; names and emails are unique
-// per fact (the suite's unique-name discipline against the shared fixture).
-//
-// The no-contact-details assertion reads the raw body: the view type
-// structurally cannot carry them, so this pins the wire, not the type.
+// A non-organiser Competitor reads every competitor's display name with no contact details.
+// Names and emails are unique per fact against the shared fixture; the raw body pins the wire.
 
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support;

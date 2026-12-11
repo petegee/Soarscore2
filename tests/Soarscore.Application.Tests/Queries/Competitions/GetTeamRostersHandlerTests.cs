@@ -1,10 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. Covers GetTeamRostersHandler directly
-// against a FakeEventStore, driven through the real team command handlers so
-// the views are built from exactly the events the API writes. The two
-// assertions the story names: the scoring/protection separation is visibly
-// structural in the view (a competitor's scoring membership and their
-// protection memberships are independent sections), and assignment / clear /
-// correction sequences replay to accurate views.
+// Views are built from the events the real team command handlers write. Scoring membership
+// and protection memberships stay independent, and assign / clear sequences replay accurately.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;
@@ -210,8 +205,7 @@ public class GetTeamRostersHandlerTests
     [Fact]
     public async Task A_team_linked_protection_group_carries_its_scoring_team_and_its_live_members()
     {
-        // kanban/completed/ui_protect-scoring-team.md WI-3 — the link is
-        // readable on the roster, and a manually defined group has none.
+        // The scoring-team link is readable on the roster; a manually defined group has none.
         var wired = SeedWired();
         var competitorA = SeedRegisteredCompetitor(wired.Store, wired.CompetitionId);
         var competitorB = SeedRegisteredCompetitor(wired.Store, wired.CompetitionId);

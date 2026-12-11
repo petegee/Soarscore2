@@ -1,6 +1,4 @@
-// kanban/completed/ui_protect-scoring-team.md WI-2 — the ProtectScoringTeam
-// decide. Fixtures are shared with TeamsDecideTests (promoted to internal for
-// this file) so both suites drive the same real F3J corpus and decide path.
+// ProtectScoringTeam decide tests, sharing TeamsDecideTests' F3J fixtures.
 
 using AwesomeAssertions;
 using Soarscore.Domain.Competitions;

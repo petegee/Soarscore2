@@ -10,12 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// NZ.3.7(a)(ii): a flight is annulled if the model loses any part during launch
-/// or flight. A pilot with a granted re-flight holds two entries in one
-/// task-round; where the record is made decides how far it reaches. Covers the
-/// NZ classes that leave a re-flight to a Contest Director's ruling.
-/// </summary>
+/// <summary>NZ.3.7(a)(ii): losing a part annuls a flight; with a granted re-flight, where the record is
+/// made decides how far it reaches. Covers NZ classes leaving a re-flight to a CD ruling.</summary>
 public class NzLostPartReflightTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);

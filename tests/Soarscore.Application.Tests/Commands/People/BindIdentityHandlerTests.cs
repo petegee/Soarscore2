@@ -1,10 +1,5 @@
-// authentication-and-authorisation.md WI-7 (D12). Covers BindIdentityHandler
-// directly against the People fakes: the organiser's provisioning path binds
-// any external identity — an interactive provider account or a
-// client-credentials client id — to an existing person. Blank provider or
-// subject is the domain decide's refusal (person.identity.blank), surfaced
-// verbatim: the handler does not pre-check, the decide is the single
-// validator.
+// BindIdentityHandler binds any external identity to a person; a blank provider or subject is
+// refused by the decide alone (person.identity.blank).
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.People;

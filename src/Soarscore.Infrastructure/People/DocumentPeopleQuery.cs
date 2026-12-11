@@ -1,14 +1,5 @@
-// The document-store adapter for IPeopleQuery — kanban/completed/command-side-steel-thread-plan.md
-// WI-5/WI-7. Reads the `people` read model only; never the event log. No
-// get-by-id here by design — see IPeopleQuery.cs.
-//
-// Written against JasperFx's store-agnostic document contracts rather than
-// Marten's own types — kanban/completed/jasperfx-shared-store-contracts.md
-// WI-2. This class names no store at all, and there are now two underneath it.
-//
-// kanban/completed/multi-backend-deployment.md WI-5 — the name search is the
-// one query on this port whose meaning was an accident of the store rather than
-// a decision. See SearchByNameAsync.
+// IPeopleQuery over the `people` read model, never the event log, using JasperFx's store-agnostic
+// document contracts. There is no get-by-id by design.
 
 using JasperFx.Events.Documents;
 using Soarscore.Application.Queries.People;
@@ -27,19 +18,9 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
     }
 
     /// <summary>
-    /// Case-insensitive substring match on the pilot's name — a decision, and
-    /// tested as one (NameSearchTests, which runs against every backend).
+    /// Case-insensitive substring match, said out loud (OrdinalIgnoreCase) so that it is our behaviour
+    /// rather than each store's default.
     /// </summary>
-    /// <remarks>
-    /// kanban/completed/multi-backend-deployment.md WI-5. Plain
-    /// <c>Contains(name)</c> compiles on every backend and means something
-    /// slightly different on each: Postgres <c>LIKE</c> and SQLite <c>instr</c>
-    /// are both case- and accent-sensitive, but neither store promises that and
-    /// neither is what a secretary typing "lovelace" into a search box means.
-    /// Saying <c>OrdinalIgnoreCase</c> out loud makes the behaviour ours rather
-    /// than each store's default — Marten compiles it to <c>ILIKE</c> and Fisher
-    /// to a lowered <c>instr</c>, and the test asserts they agree.
-    /// </remarks>
     public async Task<IReadOnlyList<PersonSummary>> SearchByNameAsync(string name, CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();
@@ -49,11 +30,7 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
     }
 
     /// <summary>
-    /// In-memory filter, same finding as DocumentEntryQuery's three id-typed
-    /// filters: strong-typed ids are stored as nested JSON objects, so a
-    /// server-side <c>Where</c> on <see cref="PersonSummary.Id"/> would hit
-    /// Marten's bare-scalar duck-typing. The people read model is the whole
-    /// club's population — a few dozen rows at this project's scale.
+    /// Filtered in memory: ids are stored as nested JSON objects that a server-side Where mishandles.
     /// </summary>
     public async Task<IReadOnlyList<PersonSummary>> FindByIdsAsync(IReadOnlyList<PersonId> ids, CancellationToken cancellationToken = default)
     {
@@ -68,24 +45,8 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
         return [.. all.Where(p => ids.Contains(p.Id))];
     }
 
-    // authentication-and-authorisation.md WI-8 — the D2 identity resolution
-    // read. Two document reads, exactly as WI-6's PersonIdentityMatch comment
-    // anticipated:
-    //
-    //   1. the identity row by (Provider, Subject) — a server-side predicate on
-    //      two plain strings, the FindByEmailAsync shape above; the store's
-    //      compound unique index on those two columns (the D5 arbiter) makes
-    //      the match total, so FirstOrDefault is not papering over ambiguity;
-    //   2. that person's summary for its roles — an in-memory filter, the
-    //      strong-typed-id finding applied to PersonSummary.Id exactly as
-    //      FindByIdsAsync below applies it (the read model is the whole
-    //      club's population — a few dozen rows at this project's scale).
-    //
-    // A link whose summary is not (yet) in the read model still resolves — the
-    // LINK exists and is the identity; the roles are the join's other half and
-    // ride along as empty rather than failing the lookup. Both documents are
-    // inline projections of the same append transaction, so the window is
-    // closed in practice; the empty-roles fallback keeps the read total.
+    // The identity row (unique per Provider and Subject), then that person's roles. A link without a
+    // summary still resolves, with empty roles.
     public async Task<PersonIdentityMatch?> FindIdentityAsync(string provider, string subject, CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();
@@ -104,13 +65,8 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
     }
 
     /// <summary>
-    /// WI-7's RevokeRole last-organiser guard reads this. Roles fold onto
-    /// <see cref="PersonSummary.Roles"/> (WI-6) as a JSON array, so counting
-    /// them store-side would ask each backend to translate containment over a
-    /// JSON collection — precisely the per-store divergence the in-memory
-    /// pattern exists to avoid (the header note on DocumentEntryQuery). The
-    /// people read model is the club's population; the count is a
-    /// race-tolerant UX guard (WI-7), not a hot path.
+    /// Counted in memory, as containment over a JSON array differs per store; this guard for the last
+    /// organiser is not a hot path.
     /// </summary>
     public async Task<int> CountByRoleAsync(PersonRole role, CancellationToken cancellationToken = default)
     {
@@ -120,15 +76,8 @@ public sealed class DocumentPeopleQuery(IDocumentSessionFactory sessions) : IPeo
     }
 
     /// <summary>
-    /// One organiser's pilot groups (pilot-groups.md WI-4, Gate G0′ Option A).
-    /// A server-side predicate on the storage-owned document's plain-scalar
-    /// OwnerId — the FindByEmailAsync shape, not the in-memory id-filter
-    /// shape: PilotGroupSummaryDocument carries the owner as a bare Guid
-    /// precisely so this filter is a scalar compare on both backends (the
-    /// WI-6 header note: indexing or filtering the Application row's nested
-    /// PersonId does not survive Marten). The deleted row is absent by WI-6's
-    /// explicit document delete, so no deleted-filter is needed — the comment
-    /// is the whole deleted-handling.
+    /// One organiser's pilot groups. OwnerId is a bare Guid so the filter is a scalar compare on both
+    /// stores; deleted groups are removed outright, so need no filter.
     /// </summary>
     public async Task<IReadOnlyList<PilotGroupSummary>> FindPilotGroupsByOwnerAsync(PersonId owner, CancellationToken cancellationToken = default)
     {

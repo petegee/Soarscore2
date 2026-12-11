@@ -1,15 +1,5 @@
-// rem_scoring-test-coverage-gaps.md WI-5. The speed tasks' courseTime > 0
-// validity gate is pinned by example: a captured courseTime = 0 with
-// courseCompleted = true must refuse as NoResult — the mis-capture guard, not
-// a rulebook clause. The seeds already carry the rationale
-// (SeedF3B.cs:146, SeedF3F.cs:64: "a captured 0 is a mis-capture, not a
-// course flown in zero time — courseCompleted=true alone does not rule that
-// out, and a raw 0 would otherwise be crowned the group's winner").
-//
-// F3B Task C and F3F Task S are both inverted tasks (LowerIsBetter), so a raw
-// zero would be the FASTEST time in the group: the gate exists exactly to
-// stop that. A control flight with a genuine course time scores Valid —
-// proving the refusal is the zero's, not the task's.
+// A captured courseTime = 0 is a mis-capture, not a rulebook clause: on the inverted speed tasks
+// (F3B C, F3F S) it would be the fastest time, so it must be NoResult.
 
 using AwesomeAssertions;
 using Soarscore.Domain.PublishedClassDefinition;

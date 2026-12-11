@@ -1,40 +1,5 @@
-// kanban/completed/teams-mvp.md WI-8 — step definitions for
-// Features/ScoringTeams.feature: the one Given/When/Then scenario that walks a
-// team-classified competition end to end — teams and memberships (one
-// non-contributing member, the defending-champion shape), protection, draw
-// acceptance, scores captured out of order across rounds, and finalisation —
-// asserting at every step that the team standings stay readable and correct
-// from whatever scores are present (NFR-4: results derive from what is
-// present, nothing gates on anything else).
-//
-// Every step drives real HTTP against the real Soarscore.Api
-// (AcceptanceFixture.Client), the discipline CapturingAScoreSteps.cs
-// established; a self-contained [Binding] class with its own step phrasings,
-// because Reqnroll binds regexes assembly-wide and a shared regex across two
-// classes is an ambiguous match.
-//
-// F5J (30-f5j) throughout, for the same reasons the sibling steps classes
-// choose it: literal MinPerGroup 6, so the 6-competitor field draws to exactly
-// one group per round; Validity.MinRounds 4, so 4 flown rounds make the
-// contest finalisable; the drop needs 5 completed rounds, so no scenario here
-// trips one and the final aggregates are plain sums. Raw score == flightTime
-// (every other captured metric contributes zero — the file-header convention
-// of ScoringACompetitionSteps.cs), and competitor 1's 500 s wins every
-// completed round, so a completed round normalises to exactly
-// 2 x flightTime and the finished aggregate is exactly 8 x it — the literal
-// table the finished-standings Then pins.
-//
-// Mid-contest, a partial group normalises against whoever is present, so
-// individual scores move as later scores arrive. The standings verification
-// deliberately does NOT re-derive that arithmetic: it reads the individual
-// leaderboard (/competition-result — the same scoring path the standings
-// handler runs, and the layer the classification is downstream of by design
-// principle 2) and recomputes the classification from it, mirroring
-// TeamClassificationEngine's rules. That keeps the oracle independent of
-// normalisation arithmetic while still checking every field of the derived
-// section: contributors (with scores and placings), total, placing,
-// placing sum, best individual placing, and every member's contribution
-// state — after every single capture, not just at the checkpoints.
+// F5J teams walked end to end, standings checked after every capture (NFR-4). Pilot 1's
+// 500 s wins; the check recomputes the classification from the individual leaderboard.
 
 using System.Globalization;
 using AwesomeAssertions;
@@ -62,25 +27,12 @@ public sealed class ScoringTeamsSteps
 
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
 
-    // The fixture's flight times by competitor ordinal — competitor 1 the
-    // fastest (500, the group winner-anchor every completed round), each
-    // later competitor 50 s slower. Raw == flightTime (this file's header), so
-    // a completed round normalises to exactly 2 x flightTime and the finished
-    // aggregate to exactly 8 x it — the literal table the finished-standings
-    // Then pins. Mid-contest partials are whatever the leaderboard says; the
-    // verification reads it rather than recomputing normalisation.
+    // Pilot 1 flies 500 and each later one 50 s less: a completed round is 2 x flightTime
+    // and the final aggregate 8 x it.
     private static readonly decimal[] FlightTimes = [500m, 450m, 400m, 350m, 300m, 250m];
 
-    // The trickle order, scripted once and shared by all three When steps —
-    // NFR-4's chaotic field with nothing imposed on it: round 2's scores
-    // arrive before any of round 1's, all four rounds are interleaved from
-    // the first capture, and the rounds COMPLETE in a scrambled order too
-    // (2, then 1, then 3, then 4). The batch boundaries make the two
-    // mid-contest checkpoints meaningful partial states: after the first six,
-    // Harrier competitor 2 and Falcon competitor 5 hold no score at all and
-    // every Falcon contributor flies; after fifteen, round 2 is complete
-    // while round 1 has flown five of six — its winner (competitor 1's 500)
-    // arriving last and re-normalising the five scores already on the board.
+    // Scripted trickle order: round 2 arrives before round 1 and rounds complete 2, 1, 3, 4.
+    // The batches make partial states, the winner of round 1 arriving last.
     private static readonly (int Round, int Competitor)[] FirstSix =
         [(2, 1), (2, 4), (4, 3), (2, 6), (1, 4), (2, 3)];
 
@@ -96,9 +48,7 @@ public sealed class ScoringTeamsSteps
     private readonly List<CompetitorId> competitors = [];
     private readonly Dictionary<CompetitorId, int> ordinals = [];
 
-    // The classification input the verification oracle re-derives from: teams
-    // in definition order, each member with their contribution eligibility —
-    // exactly what the table Given posts and what the engine reads.
+    // Teams in definition order with each member's eligibility, as posted and as the engine reads.
     private readonly List<(string Name, List<(CompetitorId Ref, bool Contributes)> Members)> teams = [];
     private readonly Dictionary<string, ScoringTeamId> teamRefs = [];
 
@@ -106,9 +56,7 @@ public sealed class ScoringTeamsSteps
 
     private readonly Dictionary<(int Round, int Group), GroupId> groupIds = [];
 
-    // One standings-plus-leaderboard read per capture, recorded by the When
-    // steps and verified by the Then steps — "available and correct after each
-    // capture" as a fact about every capture, not a sampling.
+    // One standings-plus-leaderboard read per capture, verified by the Thens.
     private sealed record StandingsSnapshot(
         int CaptureIndex,
         int RoundOrdinal,
@@ -130,9 +78,7 @@ public sealed class ScoringTeamsSteps
         var contentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
 
-        // Person.IsPlausibleEmail rejects whitespace (Person.cs) — the same
-        // hyphen-free per-scenario slug the other Steps classes use to keep
-        // scenarios sharing one database from colliding.
+        // Pilot emails reject whitespace, so a hyphen-free per-scenario slug is used.
         var slug = Guid.NewGuid().ToString("N");
         this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
@@ -151,11 +97,8 @@ public sealed class ScoringTeamsSteps
         }
     }
 
-    // One row per membership: the team is defined on first appearance
-    // (DefineScoringTeam), then every row assigns one competitor to it with
-    // their contribution eligibility. The defending-champion row — competitor
-    // 1, contributes no — is the story's shape: they fly alongside the
-    // Harriers, fastest of anyone, and never count toward the Harriers' total.
+    // A team is defined on first appearance, then each row assigns a competitor with
+    // eligibility. Competitor 1, contributes no, is the defending-champion row.
     [Given("^the scoring teams are defined with these memberships$")]
     public async Task GivenTheScoringTeamsAreDefinedWithTheseMemberships(Table table)
     {
@@ -185,22 +128,15 @@ public sealed class ScoringTeamsSteps
     [Given("^team classification is enabled with the bestThreeScoreSum method$")]
     public async Task GivenTeamClassificationIsEnabledWithTheBestThreeScoreSumMethod()
     {
-        // The command carries enabled + by only: the MVP's closed method
-        // vocabulary has exactly one member, which the decide emits literally
-        // (Competition.ConfigureTeamClassification) — "with the
-        // bestThreeScoreSum method" names the policy the configuration
-        // declares, and the standings verification asserts it on every read.
+        // The command carries enabled + by only: the one method is emitted by the decide, so the
+        // standings assert it on every read.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/configure-team-classification",
             new ConfigureTeamClassification(this.competitionId, Enabled: true, By: "the contest director"));
     }
 
-    // Membership edits are refused once a phase exists (the
-    // addProtectionMember.drawExists gate), so protection is set up before the
-    // draw — "protection setup as needed for a draw". The pair is drawn from
-    // two different teams on purpose: protection and scoring teams are
-    // unrelated vocabularies (a competitor holds one scoring-team membership
-    // and any number of protection-group memberships).
+    // Membership edits are refused once a phase exists, so protect before drawing. The pair
+    // spans two scoring teams, as the two vocabularies are unrelated.
     [Given(@"^a protection group pairs competitors (\d+) and (\d+)$")]
     public async Task GivenAProtectionGroupPairsCompetitors(int aOrdinal, int bOrdinal)
     {
@@ -240,9 +176,7 @@ public sealed class ScoringTeamsSteps
     [When("^the contest director closes the flown rounds and finalises the competition$")]
     public async Task WhenTheContestDirectorClosesTheFlownRoundsAndFinalisesTheCompetition()
     {
-        // F5J's validity gate counts rounds "flown to a result" — a round is
-        // one only when its task-round is complete, so the CD closes each
-        // before finalising (the ClosingACompetitionSteps precedent).
+        // Only a complete task-round counts as flown, so the CD closes each before finalising.
         foreach (var roundOrdinal in Enumerable.Range(1, this.rounds - 1 + 1))
         {
             await ApiClient.PostCommandAsync<CompetitionId>(
@@ -254,12 +188,7 @@ public sealed class ScoringTeamsSteps
     }
 
     // ----------------------------------------------------------------- Then
-
-    // F5J's literal MinPerGroup 6 draws the whole 6-competitor field as ONE
-    // group per round, so no partition can separate the pair: the least-bad
-    // draw co-groups it in every round (owner decision 5), and the read side
-    // names the violations instead of refusing the draw. The CD reads this
-    // and accepts anyway — the diagnostics exist for exactly that decision.
+    // Six pilots draw one group, so the pair cannot be separated; the read names it every round.
     [Then(@"^the protection diagnostics name the paired competitors in all (\d+) rounds$")]
     public async Task ThenTheProtectionDiagnosticsNameThePairedCompetitorsInAllRounds(int roundCount)
     {
@@ -279,9 +208,7 @@ public sealed class ScoringTeamsSteps
         }
     }
 
-    // The NFR-4 checkpoint: standings exist and are exactly the
-    // classification of whatever the leaderboard holds right now — partial
-    // rounds, partial teams, members still scoreless, nothing gated.
+    // Standings classify whatever the leaderboard holds, partial rounds and teams included.
     [Then("^the team standings derive correctly from those partial scores$")]
     public async Task ThenTheTeamStandingsDeriveCorrectlyFromThosePartialScores()
     {
@@ -319,11 +246,8 @@ public sealed class ScoringTeamsSteps
         }
     }
 
-    // The finished contest, pinned literally: the individual ladder (each
-    // completed round normalised to exactly 2 x flightTime against
-    // competitor 1's 500 — this file's header) and the full classification
-    // evidence on top of it. The independent re-derivation runs here too, so
-    // the literal pins and the oracle hold each other honest.
+    // The finished contest pinned literally (completed rounds are 2 x flightTime), with the
+    // independent re-derivation run alongside.
     [Then("^the finished standings carry the full evidence, contributors and tie-breaks included$")]
     public async Task ThenTheFinishedStandingsCarryTheFullEvidence()
     {
@@ -332,9 +256,7 @@ public sealed class ScoringTeamsSteps
         standings.Derived.Should().NotBeNull();
         var derived = standings.Derived!;
 
-        // The individual ladder the classification is downstream of: 4 rounds,
-        // each 2 x flightTime (competitor 1's 500 wins every completed round),
-        // no drop (F5J's drop needs 5 completed rounds) — aggregate 8 x time.
+        // 4 rounds of 2 x flightTime and no drop (F5J's needs 5), so the aggregate is 8 x time.
         leaderboard.Scores.Should().HaveCount(this.competitors.Count);
         foreach (var score in leaderboard.Scores)
         {
@@ -352,9 +274,7 @@ public sealed class ScoringTeamsSteps
         var falcons = derived.Standings[0];
         var harriers = derived.Standings[1];
 
-        // Order and totals: the Falcons' three contributors (competitors
-        // 3, 4, 5) outrank the Harriers' two counting members — the champion's
-        // 4000 is the field's best individual score and is in NO total.
+        // The champion's 4000 is the best individual score and is in no team total.
         falcons.Name.Should().Be("Falcons");
         falcons.Placing.Should().Be(1);
         falcons.Total.Should().Be(8400m);
@@ -390,10 +310,8 @@ public sealed class ScoringTeamsSteps
         VerifyDerived(derived, leaderboard, "the finished standings");
     }
 
-    // The frozen half, read from the ONLY surface declared team results have
-    // (the standings query's declared section — no general finalisation read
-    // surface exists): field-for-field equal to the derived standings at that
-    // moment, and the derivation itself undisturbed by the declaration.
+    // Declared team results, read from the standings query's declared section, equal the
+    // derived standings field for field.
     [Then("^the declared team results equal the derived standings at that moment$")]
     public async Task ThenTheDeclaredTeamResultsEqualTheDerivedStandingsAtThatMoment()
     {
@@ -428,10 +346,8 @@ public sealed class ScoringTeamsSteps
             }
         }
 
-        // Invariant B for teams: the declaration froze what the standings said
-        // and the re-derivation still lands on it — the declared-vs-derived
-        // read shows a divergence only when a correction lands after the fact,
-        // and none has here.
+        // The declaration froze the standings and re-derivation still matches; divergence needs a
+        // later correction.
         standings.Derived.Should().BeEquivalentTo(this.finishedStandings, o => o.WithStrictOrdering());
     }
 
@@ -456,9 +372,7 @@ public sealed class ScoringTeamsSteps
             await CaptureAsync(entryId, "touchedByCompetitor", MeasuredValue.Of(false));
             await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(100m)); // beyond the last row -> Rest(0)
 
-            // The NFR-4 read, right after the capture: whatever the standings
-            // say now must be the classification of whatever the leaderboard
-            // says now. Both are recorded; the Then steps verify every one.
+            // NFR-4: right after each capture, standings must classify exactly the current leaderboard.
             this.snapshots.Add(new StandingsSnapshot(
                 this.snapshots.Count + 1,
                 roundOrdinal,
@@ -489,10 +403,7 @@ public sealed class ScoringTeamsSteps
         var round = phase.Rounds.Single(r => r.Ordinal == roundOrdinal);
         var group = round.TaskRounds.Single().Groups.Single();
 
-        // F5J's literal MinPerGroup 6 draws the 6-competitor field as one
-        // group per round — asserted rather than assumed, because every
-        // expected value (normalisation per group, the inseparable protected
-        // pair, the literal final table) relies on this shape.
+        // One group per round is asserted, as every expected value relies on it.
         group.CompetitorRefs.Should().HaveCount(this.competitors.Count);
 
         this.groupIds[key] = group.Id;
@@ -500,12 +411,8 @@ public sealed class ScoringTeamsSteps
     }
 
     /// <summary>
-    /// The oracle: the team classification the given leaderboard implies,
-    /// computed here from the classification rules the story settled — never
-    /// from the engine's own code. The leaderboard is the individual
-    /// classification the standings derive from (design principle 2), so
-    /// "the standings are correct" means exactly: equal to this, field for
-    /// field, at every moment, from whatever has arrived (NFR-4).
+    /// The oracle: the classification the leaderboard implies, computed here rather than by
+    /// the engine, so correct standings equal it field for field.
     /// </summary>
     private void VerifyDerived(TeamClassificationResult derived, CompetitionScoreView leaderboard, string because)
     {
@@ -524,12 +431,8 @@ public sealed class ScoringTeamsSteps
 
         foreach (var (name, members) in this.teams)
         {
-            // A member counts only when the leaderboard carries their score
-            // (an aggregate — absent until their first captured coordinate),
-            // they are unflagged and hold a placing (on this view, exactly
-            // "not disqualified" — a null Placing has no other source), and
-            // their eligibility says they contribute. The defending champion
-            // filters out here, whatever they scored.
+            // A member counts only with a leaderboard score, a placing (not disqualified) and
+            // eligibility to contribute.
             var candidates = new List<(CompetitorId Ref, decimal Score, int Placing)>();
             foreach (var (competitorRef, contributes) in members)
             {
@@ -551,9 +454,7 @@ public sealed class ScoringTeamsSteps
                 candidates.Add((competitorRef, row.Score, placing));
             }
 
-            // The three highest scores, equal scores refined by the better
-            // placing then the competitor id — the engine's deterministic
-            // ladder, so no input order can decide.
+            // The three highest scores, ties broken by better placing then competitor id.
             candidates.Sort((a, b) =>
             {
                 var c = b.Score.CompareTo(a.Score);
@@ -598,9 +499,8 @@ public sealed class ScoringTeamsSteps
             });
         }
 
-        // Team order: Total DESC -> PlacingSum ASC -> BestIndividualPlacing
-        // ASC (nulls last) -> name, then the team id as the total-order
-        // formality — the engine's own ladder, mirrored.
+        // Team order: Total desc, PlacingSum asc, BestIndividualPlacing asc (nulls last),
+        // then name and id.
         standings.Sort((a, b) =>
         {
             var c = b.Total.CompareTo(a.Total);

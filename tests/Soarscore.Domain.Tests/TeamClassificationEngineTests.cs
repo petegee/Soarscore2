@@ -6,16 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Black-box unit tests for TeamClassificationEngine (teams-mvp.md WI-5):
-/// eligibility and omission (the defending-champion case), partial teams,
-/// teams with no scored members, zero and negative scores, disqualified
-/// members, team-order tie-breaks (placing sum, best individual placing,
-/// shared places), the disabled/null configuration states and the
-/// teamClassification.unknownMethod forward-compat guard.
-/// The individual input is produced by RankingEngine itself — the engine's
-/// real upstream, so placings always carry the shared-place convention.
-/// </summary>
+/// <summary>Black-box tests for TeamClassificationEngine: eligibility, partial teams, zero and negative scores,
+/// DQ, tie-breaks, disabled and unknown configuration. Individual input comes from RankingEngine.</summary>
 public class TeamClassificationEngineTests
 {
     private static ScoringTeamId TeamId(int n) => new(new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte)n));
@@ -107,7 +99,7 @@ public class TeamClassificationEngineTests
         result.Code.Should().Be("teamClassification.unknownMethod");
     }
 
-    // ------------------------------------------- Eligibility and omission (WI-5)
+    // ------------------------------------------- Eligibility and omission
 
     [Fact]
     public void Defending_champion_with_contributes_false_is_omitted_from_the_total()
@@ -359,10 +351,8 @@ public class TeamClassificationEngineTests
     [Fact]
     public void Fully_equal_teams_share_a_place_and_the_next_place_skips()
     {
-        // All four 900s tie at placing 2, so Alpha and Bravo are equal on every
-        // rung: shared place 1, name-ordered. Totals 1800 put the pair ahead of
-        // Charlie's single 1000, whose place skips 2 — shared-place convention,
-        // identical to RankingEngine.
+        // Alpha and Bravo tie on every rung at 1800: shared place 1, name-ordered,
+        // so Charlie's 1000 skips to place 3.
         var individual = Individual(
             (Comp(1), 900m, null, false),
             (Comp(2), 900m, null, false),

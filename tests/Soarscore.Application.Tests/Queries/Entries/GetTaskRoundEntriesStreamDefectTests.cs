@@ -1,8 +1,5 @@
-// kanban/completed/ui_task-round-entries-read.md — finish-story review: an
-// entry_index row whose stream is empty is the same index/stream defect as a
-// missing Competition, so it fails as taskRoundEntries.inconsistent, never
-// entry.notFound (a 404 on a filter route that otherwise answers 200 [] or a
-// data-defect 500).
+// An index row with an empty stream is a data defect, so it fails as
+// taskRoundEntries.inconsistent, never as entry.notFound (a 404).
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Entries;

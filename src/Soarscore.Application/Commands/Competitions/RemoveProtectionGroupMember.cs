@@ -1,7 +1,4 @@
-// kanban/completed/teams-mvp.md WI-6. The AddProtectionGroupMember template —
-// the decide's phase gate (removeProtectionMember.drawExists) is the same
-// "reject the draw first" rule, and the membership-must-exist check sits there
-// too.
+// The decide refuses while a live phase exists and requires the membership to exist.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

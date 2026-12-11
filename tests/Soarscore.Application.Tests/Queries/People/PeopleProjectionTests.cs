@@ -130,10 +130,8 @@ public class PeopleProjectionTests
         final.ClubName.Should().BeNull();
     }
 
-    // Roles — authentication-and-authorisation.md WI-6. The fold mirrors
-    // Person.Apply's set semantics (ImmutableHashSet.Add/Remove): idempotent
-    // under replay in both directions, with the decides refusing what the
-    // fold tolerates (person.roleAlreadyHeld / person.roleNotHeld).
+    // Roles fold with set semantics: idempotent under replay, with the decides
+    // refusing what the fold tolerates (roleAlreadyHeld, roleNotHeld).
 
     [Fact]
     public void RoleGranted_adds_the_role_and_leaves_everything_else_untouched()

@@ -1,10 +1,5 @@
-// kanban/completed/should-level-minima-warn-dont-refuse.md WI-2.
-//
-// Example tests for the SHOULD-vs-shall recalibration: a SHOULD-level minimum
-// prescribes (or draws) with a recorded warning, a shall minimum refuses
-// exactly as before, and no group under 2 ever prescribes. Synthetic class
-// definitions carry the hardness — no seed sets it yet (WI-3 owns seeds), and
-// every seed is still default-hard, so the corpus behaviour is unchanged.
+// A SHOULD minimum prescribes (or draws) with a warning, a shall minimum refuses,
+// and no group under 2 prescribes; synthetic classes carry the hardness.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -127,7 +122,7 @@ public class ShouldMinimaWarnTests
     [Fact]
     public void R5_shape_against_a_shall_minimum_refuses_with_the_stable_code()
     {
-        // Absent hardness is Shall (WI-1): today's hard refusal, byte-identical.
+        // Absent hardness is Shall: a hard refusal.
         var competition = CompetitionAdopting(DefinitionWith(null), 18);
         var field = EligibleField(competition);
 

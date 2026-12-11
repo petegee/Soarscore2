@@ -1,22 +1,5 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-2's own
-// "Verify" section proposes this: "generate a valid definition (a corpus
-// definition plus one random mutation drawn from a table mapping 'this
-// mutation' -> 'should trip check N'), assert the *only* defect raised is
-// check N." ClassDefinitionValidationTests.cs's nineteen fixed examples prove
-// each check CAN fire; they cannot prove a check fires ONLY on its own
-// trigger and never masks or duplicates an adjacent one — the checks share
-// traversal helpers (AllTasks, AllTermsOf, WalkPredicate), so a bug in a
-// shared helper is exactly the kind of thing fixed examples can't surface but
-// randomising each mutation's concrete values (not just its shape) can.
-//
-// Checks 4, 5 and 6 have no case below, for the same reason
-// ClassDefinitionValidation.cs's own header gives them no real check method:
-// check 4 is unrepresentable by construction, and 5/6 are retired.
-//
-// The second property fuzzes Validate() directly: structural mutations
-// unrelated to any specific check, composed in random combinations on top of
-// a random corpus definition, checking the "total and non-throwing" claim
-// ClassDefinitionValidation.cs's header comment makes.
+// A corpus definition plus one random mutation raises only that check's defect, so checks neither
+// mask nor duplicate each other. Validate also never throws on random combined mutations.
 
 using System.Collections.Immutable;
 using CsCheck;
@@ -80,12 +63,7 @@ public class ClassDefinitionValidationPropertyTests
         Gen.Int[1, 999_999].Select(n =>
         {
             var (a, b) = ($"a{n}", $"b{n}");
-            // Unit "s" matches Minimal()'s "flightTime" metric so check 7 (parameter
-            // unit agreement) does not also fire on these bands' from/to slots —
-            // isolates the mutation to check 8 alone, unlike the un-unitted
-            // parameters ClassDefinitionValidationTests.cs's Check8 example uses
-            // (masked there only because that test asserts ContainSingle(predicate),
-            // not that check-8 is the sole defect).
+            // Unit "s" matches flightTime so check 7 does not also fire, isolating check 8.
             var definition = Minimal() with { Parameters = [new Parameter { Name = a, Unit = "s" }, new Parameter { Name = b, Unit = "s" }] };
             var task = definition.Phases[0].Tasks[0] with
             {

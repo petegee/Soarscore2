@@ -10,53 +10,19 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>WI-5 invariant 7 (kanban/completed/scoring-steel-thread-plan.md): every DRAWABLE
-/// seed class scores end to end, without throwing, and every competitor with
-/// at least one Entry receives a placing. This is the test that would catch a
-/// class-specific assumption leaking into the pipeline (AGENTS.md's core
-/// architectural law).</para>
-/// <para>"Drawable" is every corpus class the draw accepts (kanban/completed/
-/// multi-task-round-draws, WI-0..WI-1): single-task ChooseFromCatalogue
-/// phases (F3K, F5K) with a per-round task selection, and FixedSequence
-/// phases whose Tasks.Length == Rounds.TasksPerRound with an empty selection
-/// (F3B's three task-rounds per round, flown in definition order). The set is
-/// DERIVED from each class's own Rounds — not a hard-coded file list — so a
-/// corpus change is picked up automatically; the same "scan, don't hard-code"
-/// discipline BindParameterPropertyTests property 5 and
-/// CatalogueDrawPropertyTests property 6 already apply. That is every one of the
-/// corpus classes.</para>
-/// <para>Drives the Domain decide functions directly — Soarscore.Domain.Tests
-/// cannot reference Soarscore.Application, so there is no handler/dispatcher
-/// to call — mirroring OpenEntryDecideTests's and BindParameterPropertyTests's
-/// style in this project, and DrawPhasePropertyTests's in
-/// Soarscore.Application.Tests: Competition.Create -> RegisterCompetitor
-/// (repeated) -> [BindParameter where a class needs it] -> DrawPhase ->
-/// OpenEntry per drawn competitor -> Entry.Create/OpenFlight/CaptureMeasurement
-/// per flight, folding each aggregate by hand. No event store, no handlers.</para>
-/// </summary>
+/// <summary>Every drawable seed class (set derived from Corpus.All) scores end to end through the Domain
+/// decides, and every competitor with an Entry gets a placing: guards against class-specific assumptions.</summary>
 public class ScoringCorpusPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
 
-    // At or above every literal MinPerGroup in the drawable set (F3F's 10 is
-    // the highest). Rounds is an upper bound, not a requirement: a class whose
-    // MaxRounds is lower (Aggregate's 1 is the lowest) is drawn at its own
-    // ceiling, via Math.Min in ScoreEndToEnd.
+    // At or above every literal MinPerGroup (F3F's 10 is highest); rounds are capped at the
+    // class's MaxRounds in ScoreEndToEnd.
     private const int FieldSize = 10;
     private const int Rounds = 2;
 
-    /// <summary>
-    /// FileName -> the parameter bindings that class's first phase/tasks need
-    /// resolved before it can be drawn/opened. Only F5L, NZ-M-ALES200, F5K,
-    /// NZ-F5K-NDC and NZ Class Q parameterise Group.MinPerGroup
-    /// (BindParameterPropertyTests' property 5 discovers the same five); only NZ-N-ALES123 and NZ-P-Radian
-    /// parameterise a Fixed task's WorkingTime with no declared default
-    /// (OpenEntryDecideTests.OpenEntry_against_an_unbound_undefaulted_parameterised_WorkingTime_fails_with_a_stable_code
-    /// is the same NZ-N shape). F3K needs nothing — its MinPerGroup is the
-    /// literal 5 (F3K.9.1). Every other class in the set resolves its phase-0
-    /// tasks from literals alone.
-    /// </summary>
+    /// <summary>Class file name to the parameters it needs bound before drawing or opening
+    /// (parameterised MinPerGroup or WorkingTime); other classes resolve from literals, F3K's 5 (F3K.9.1) included.</summary>
     private static readonly ImmutableDictionary<string, ImmutableArray<(string Name, MeasuredValue Value)>> RequiredBindings =
         new Dictionary<string, ImmutableArray<(string, MeasuredValue)>>
         {
@@ -73,17 +39,11 @@ public class ScoringCorpusPropertyTests
     [Fact]
     public void Every_drawable_corpus_class_scores_without_throwing_and_every_flown_competitor_is_placed()
     {
-        // Derived, not a hard-coded file list. The rule mirrors
-        // Competition.ResolveSchedule's refusals: a ChooseFromCatalogue phase is
-        // drawable only single-task (catalogue choice is per-round by
-        // construction); a FixedSequence phase is drawable when it declares one
-        // task per task-round (Tasks.Length == Rounds.TasksPerRound, so
-        // single-task classes and F3B's three-task rounds both qualify).
+        // Derived from each class: ChooseFromCatalogue phases are drawable only single-task,
+        // FixedSequence ones when Tasks.Length == Rounds.TasksPerRound.
         var drawable = Corpus.All.Where(c => IsDrawable(c.Definition.Phases[0])).ToImmutableArray();
 
-        // Guards the premise: every corpus class. A corpus change that alters
-        // this set should fail here loudly, rather than silently under- or
-        // over-testing.
+        // Guards the premise: a corpus change to this set should fail loudly.
         drawable.Length.Should().Be(23);
 
         foreach (var seedClass in drawable)
@@ -149,16 +109,10 @@ public class ScoringCorpusPropertyTests
 
         foreach (var round in competition.Phases[0].Rounds)
         {
-            // Every task-round of the round, not just the first: a multi-task
-            // round (F3B: A, B, C) flies each task with its own metric set, and
-            // a single-task round has exactly one task-round, so the loop is
-            // the same shape for both.
+            // Every task-round of the round: a multi-task round (F3B) flies each task with its own metrics.
             foreach (var taskRound in round.TaskRounds)
             {
-                // Resolved per task-round, not once from Tasks[0]: a
-                // ChooseFromCatalogue phase (F3K, F5K) can put a different task
-                // on every round, and each task-round's captured metrics must
-                // match the task actually assigned to it (TaskRound.TaskRef).
+                // Per task-round, since a ChooseFromCatalogue phase can put a different task on every round.
                 var task = phaseDefinition.Tasks.First(t => t.Code == taskRound.TaskRef);
 
                 foreach (var group in taskRound.Groups)
@@ -175,12 +129,8 @@ public class ScoringCorpusPropertyTests
                         flightOpened.IsSuccess.Should().BeTrue($"{seedClass.FileName}: {flightOpened.Code}");
                         entry = entry.Apply(flightOpened.Value);
 
-                        // Capture SOMETHING for every declared metric — not
-                        // realistic flight physics, just presence with the right
-                        // Kind, which is what keeps FlightInterpreter /
-                        // PredicateEvaluator from throwing on a missing key. See
-                        // TaskDefinition.Metrics and this class's Score /
-                        // ValidWhen for what a real capture would need to name.
+                        // Capture something of the right Kind for every declared metric, so FlightInterpreter and
+                        // PredicateEvaluator do not throw on a missing key.
                         foreach (var metric in task.Metrics)
                         {
                             var value = metric.Kind == MeasuredKind.Number

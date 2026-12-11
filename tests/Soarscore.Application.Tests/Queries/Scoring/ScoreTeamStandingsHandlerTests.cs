@@ -1,21 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6/WI-7. Covers ScoreTeamStandingsHandler
-// directly against a FakeEventStore + FakeEntryQuery. The handler runs the
-// REAL pipeline — CompetitionLoader -> EntryCollector -> ScoringService
-// .ScoreCompetition -> TeamClassificationEngine.Classify — never a stubbed
-// scorer: the competition is built through its decide functions (the
-// ScoreTaskRoundHandlerTests seeding precedent) and the emitted events
-// appended, so the fold sees exactly what a real run would. The state
-// assertions the story names: derived = null when classification is disabled
-// or never configured, derived = populated (with the engine's standings) when
-// enabled.
-//
-// WI-7 adds the declared half: the latest competition-scope finalisation's
-// DeclaredTeamResults, read straight off the fold. Finalisation here is driven
-// through the real FinaliseCompetitionHandler (which derives the declaration
-// itself), and the divergence scenario — a scoring-team correction AFTER
-// finalisation leaves the declared section frozen while derived recomputes —
-// is the team-shaped twin of the TaskRoundReopened stance for individual
-// results (Competition.ReopenTaskRound's doc comment).
+// ScoreTeamStandings over the real pipeline. Derived is null unless classification is enabled;
+// Declared is what finalisation froze and does not move when teams are corrected afterwards.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -67,13 +51,8 @@ public class ScoreTeamStandingsHandlerTests
         };
     }
 
-    /// <summary>Builds a one-team scored competition through its decide
-    /// functions and appends the emitted events: every competitor joins the one
-    /// scoring team with the matching contribution flag, classification is
-    /// configured enabled, the whole-field phase is drawn and accepted, and each
-    /// competitor flies one flight (the Minimal pass-through task, so the
-    /// aggregate score is the flight time itself). Returns what the query
-    /// needs.</summary>
+    /// <summary>Builds a scored one-team competition with classification enabled; each competitor
+    /// flies once on the pass-through task, so the aggregate score is the flight time.</summary>
     private static (
         FakeEventStore Store,
         FakeEntryQuery EntryQuery,
@@ -140,9 +119,8 @@ public class ScoreTeamStandingsHandlerTests
 
         foreach (var i in Enumerable.Range(0, flightTimes.Length))
         {
-            // Indexed by the competitors array, not the drawn group order: the
-            // whole-field group holds everyone, and this pairing is what fixes
-            // which competitor flew which time.
+            // Indexed by the competitors array, not drawn group order: this pairing
+            // fixes which competitor flew which time.
             var opened = competition.OpenEntry(
                 EntryId.New(), PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,
                 group.Id, competitors[i], ReflightRole.Original, Now);
@@ -182,11 +160,8 @@ public class ScoreTeamStandingsHandlerTests
             new ScoreTeamStandings(competitionId), TestContext.Current.CancellationToken);
     }
 
-    /// <summary>
-    /// Closes the one task-round the seeding drew — the CD's assertion that the
-    /// scores are in, which is what lets the validity gate (Minimal's MinRounds
-    /// 1) pass and finalisation become possible.
-    /// </summary>
+    /// <summary>Closes the seeded task-round, asserting the scores are in, so the
+    /// validity gate (MinRounds 1) passes and finalisation becomes possible.</summary>
     private static void CompleteTheSingleRound(FakeEventStore store, CompetitionId competitionId)
     {
         var version = store.Streams[competitionId.Value].Count;
@@ -204,13 +179,8 @@ public class ScoreTeamStandingsHandlerTests
         result.IsSuccess.Should().BeTrue($"{result.Code}: {result.Message}");
     }
 
-    /// <summary>
-    /// The declared team result the seeding's finalisation must have frozen:
-    /// Hawks' three contributors (600 + 500 + 400), the fourth member
-    /// ineligible — the exact shape the engine derives from the captured
-    /// flights. Field-by-field, not record equality: DeclaredTeamResult nests
-    /// an ImmutableArray, whose equality is reference-based.
-    /// </summary>
+    /// <summary>The frozen Hawks result: three contributors (600 + 500 + 400), the fourth
+    /// ineligible. Compared field by field, as the ImmutableArray makes == reference-based.</summary>
     private static void AssertIsTheSeededHawksStanding(DeclaredTeamResult declaredTeam, ScoringTeamId teamId, ImmutableArray<CompetitorId> competitors)
     {
         declaredTeam.TeamRef.Should().Be(teamId);
@@ -316,7 +286,7 @@ public class ScoreTeamStandingsHandlerTests
         result.Code.Should().Be("competition.notFound");
     }
 
-    // ----------------------------------------------------- declared (teams-mvp.md WI-7)
+    // ----------------------------------------------------- declared
 
     [Fact]
     public async Task A_competition_with_no_competition_scope_finalisation_returns_declared_null()
@@ -345,9 +315,8 @@ public class ScoreTeamStandingsHandlerTests
         result.Value.Derived.Should().NotBeNull();
         result.Value.Declared.Should().NotBeNull();
 
-        // Nothing has changed since finalisation, so the frozen declaration is
-        // exactly what the engine re-derives now — the comparison the paper
-        // asks the declared-vs-derived read to make.
+        // Nothing has changed since finalisation, so the frozen declaration
+        // is exactly what the engine re-derives now.
         var declared = result.Value.Declared!.Value.Should().ContainSingle().Subject;
         AssertIsTheSeededHawksStanding(declared, teamId, competitors);
 
@@ -364,13 +333,8 @@ public class ScoreTeamStandingsHandlerTests
     [Fact]
     public async Task Declared_stays_frozen_while_derived_recomputes_after_a_post_finalisation_scoring_team_correction()
     {
-        // The teams-mvp.md consequence note: scoring-team corrections after
-        // finalisation are allowed (explicit, auditable events, no gate), and
-        // the declaration is NOT retroactively mutated — the divergence becomes
-        // visible right here. Clearing the top contributor's membership drops
-        // the derived total from 1500 (600+500+400) to 900 (500+400: the fourth
-        // member is ineligible), while the declared section still shows what
-        // was declared — the team-shaped twin of the TaskRoundReopened stance.
+        // Team corrections after finalisation are allowed and do not mutate the declaration.
+        // Clearing the top contributor drops derived from 1500 to 900; declared still shows 1500.
         var (store, entryQuery, competitionId, teamId, competitors) =
             SeedScoredTeamCompetition([600m, 500m, 400m, 300m], [true, true, true, false]);
         CompleteTheSingleRound(store, competitionId);
@@ -400,11 +364,8 @@ public class ScoreTeamStandingsHandlerTests
     [Fact]
     public async Task A_finalisation_is_surfaced_even_when_the_classification_has_since_been_disabled()
     {
-        // The declared section is read off the fold before the enabled check,
-        // so reconfiguring the classification after finalisation hides the
-        // derived standings (a state, not an error) without ever hiding what
-        // was declared — frozen data does not depend on what derived work is
-        // possible today.
+        // Declared is read before the enabled check: disabling classification afterwards hides
+        // the derived standings (a state, not an error) but never what was declared.
         var (store, entryQuery, competitionId, teamId, competitors) =
             SeedScoredTeamCompetition([600m, 500m, 400m, 300m], [true, true, true, false]);
         CompleteTheSingleRound(store, competitionId);

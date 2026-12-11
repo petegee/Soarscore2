@@ -1,10 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. The WithdrawCompetitor template. The
-// By check is the decide's (configureTeamClassification.byBlank), not the
-// handler's: unlike BindParameter/PrescribeDraw, whose By checks are
-// load-bearing before the decide runs, here By is purely the audit breadcrumb
-// of who declared the policy, and the decide already owns the only check on
-// it. Reconfiguration is allowed — last-wins, the log is the audit trail
-// (ParameterBindings precedent).
+// By is only an audit breadcrumb here, so the decide owns its check. Reconfiguration is
+// allowed, last wins.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

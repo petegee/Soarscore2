@@ -8,18 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for invariant 1 from
-/// kanban/completed/register-competitor-steel-thread-plan.md ("one registration per
-/// PersonId per competition"), driving the real
-/// <see cref="Competition.RegisterCompetitor"/> / <see cref="Competition.WithdrawCompetitor"/>
-/// decide functions themselves — unlike CompetitionModelBasedFoldTests, which
-/// drives Apply and so never exercises the checks inside RegisterCompetitor.
-/// The PersonId pool is deliberately small (1..8) relative to the attempt
-/// sequence (0..30) and drawn from *with replacement*: a small pool over a
-/// long sequence makes duplicate registration attempts frequent rather than a
-/// rare edge case the generator might never hit.
-/// </summary>
+/// <summary>One registration per PersonId per competition, through the real Register and Withdraw
+/// decides. A pool of 1..8 drawn with replacement makes duplicate attempts frequent.</summary>
 public class CompetitionFieldPropertyTests
 {
     private static readonly ClassDefinition SampleDefinition = Corpus.All[0].Definition;
@@ -68,10 +58,8 @@ public class CompetitionFieldPropertyTests
                 }
                 else
                 {
-                    // The only way RegisterCompetitor can fail here: Phases is
-                    // always empty (no PhaseDrawn in this test), so
-                    // field.frozen is unreachable, leaving alreadyRegistered
-                    // as the sole possible code.
+                    // Phases is always empty here, so field.frozen is unreachable
+                    // and alreadyRegistered is the only possible code.
                     result.Code.Should().Be("competition.competitor.alreadyRegistered");
                     alreadyPresent.Should().BeTrue();
                 }

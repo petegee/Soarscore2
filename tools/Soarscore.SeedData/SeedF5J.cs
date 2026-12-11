@@ -1,17 +1,5 @@
-// F5J — RC Electric Powered Thermal Duration Gliders
-// Rule refs: FAI Sporting Code Volume F5 Electric 2026 ed.2 (5.5.11.x)
-//
-// The class that shows why a
-// PhaseDefinition owns its tasks: the fly-off is the same task with a different
-// working time and a different points cap.
-//
-// The 75 m landing-spot gate (5.5.11.7 d, docs/rules/f5j.md:37) is encoded as
-// the landedWithin75m Flag plus a flightValidWhen gate on the shared task, so
-// both phases carry it (WI-1 kanban/in-progress/
-// f5j-christchurch-parallel-run-witness.md).
-//
-// The f5j-nz-south-island witness pairing re-runs against this definition;
-// parity holds (kanban/completed/add-recorded-predicate.md, settled decision 4).
+// F5J, RC electric thermal duration (FAI Sporting Code F5, 5.5.11.x). Both phases
+// share the 5.5.11.7 d 75 m landing gate; the fly-off differs in time and cap.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -24,39 +12,22 @@ internal static class SeedF5J
 
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
-        // flightTime, startHeight and landingDistance are demanded observations
-        // (5.5.11.12 b/d/i) — no assumption. startHeight stays a demanded Number
-        // with NO assumption: with the flight gate reading its recordedness
-        // (Predicate.IsRecorded) it can no longer pend — its only absence path is
-        // the gate, which zeroes the flight per 5.5.11.7 e ("the AMRT does not
-        // record any Start Height data"). Blank ⇒ zero, typed ⇒ valid: ONE input.
-        // The rejected second-input encoding — a startHeightRecorded demanded Flag
-        // the organiser had to tick alongside the height — is gone
-        // (kanban/completed/add-recorded-predicate.md). overflySeconds
-        // and touchedByCompetitor are the rulebook's recorded EXCEPTIONS, so their
-        // absence is informative and resolves to compliance.
+        // 5.5.11.12 b/d/i values are demanded. A blank startHeight zeroes the flight (5.5.11.7 e),
+        // so it never pends; the other flags are exceptions, absent meaning compliance.
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),                 // 5.5.11.12 b truncated to the nearest second
         Metric.Number("startHeight", "m", RoundingMode.Truncate, 1),                // 5.5.11.12 d truncated to the nearest metre
-        Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.11.12 h — the rules state no capture precision, and a
-                                                                                //   MetricDefinition precision is not coverable by a Parameter
-                                                                                //   — chosen, not cited.
+        Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.11.12 h — no capture precision is
+                                                                                //   stated; 0.1 m is chosen, not cited.
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1,
             whenNotRecorded: 0),                                               // 5.5.11.12 g, k — seconds past working time are what the
                                                                                 //   timekeeper records; a flight landing within time has none
         Metric.Flag("touchedByCompetitor", whenNotRecorded: false),                 // 5.5.11.12 j — the touch forfeits the bonus; absence ⇒ no touch
         Metric.Flag("landedWithin75m", whenNotRecorded: true),                      // 5.5.11.7 d "nose not at rest within 75 m of the designated
-                                                                                 //   landing spot" — the outside-75m zero is what is recorded,
-                                                                                 //   absence ⇒ within (WI-1 kanban/in-progress/
-                                                                                 //   f5j-christchurch-parallel-run-witness.md; cf. SeedF5jNdc.cs:57)
+                                                                                 //   landing spot": the zero is recorded, so absence means within
     ];
 
-    // The two scoring tables of 5.5.11.12, declared once and used by both phases.
-    // One rulebook clause, one table: the fly-off scores against
-    // the same start-height bands and the same landing table as the preliminary,
-    // and only the working time and the flight-points cap differ. Written out in
-    // each phase they were a hand-maintained duplicate — the drifting-copy failure
-    // shape, where a drifted row still adopts, still runs and still produces a
-    // plausible number.
+    // The 5.5.11.12 scoring tables are declared once for both phases, so the fly-off
+    // cannot drift from the preliminary.
 
     private static ImmutableArray<Band> StartHeightBands =>                    // 5.5.11.12 e
         Bands.From(0)
@@ -99,32 +70,21 @@ internal static class SeedF5J
             Direction = NormalisationDirection.HigherIsBetter,
             WinnerScore = 1000,                                                // 5.5.11.12 m states no rounding precision, so none is applied
         },
-        // Both conditions zero THE FLIGHT, not one term. Written as term
-        // wrappers they had to be repeated on all three, and the start-height
-        // deduction below is negative — so a long overfly scored 0 flight points,
-        // 0 landing bonus and a NEGATIVE height deduction, where 5.5.11.12 g says
-        // "a zero score will be recorded".
+        // Voids, not term wrappers: the negative height term would otherwise survive a
+        // long overfly, where 5.5.11.12 g says "a zero score will be recorded".
         FlightValidWhen = Predicate.All(
             Predicate.LessThanOrEqual("overflySeconds", 60),                                        // 5.5.11.12 g "zero score … for overflying by more than one (1) minute"
             Predicate.IsRecorded("startHeight"),   // 5.5.11.7 e
-            Predicate.Is("landedWithin75m", true)),                                    // 5.5.11.7 d (WI-1 kanban/in-progress/
-                                                                                       //   f5j-christchurch-parallel-run-witness.md; cf. SeedF5jNdc.cs:107)
+            Predicate.Is("landedWithin75m", true)),                                    // 5.5.11.7 d
 
-        // 5.5.11.12 f: "Where the score is negative (below zero), a zero score
-        //   will be recorded. Note that any penalty points applied in the round
-        //   will remain effective." The floor acts at the task-round grain,
-        //   BEFORE the group-score sentences l/m consume the raw — so
-        //   normalisation consumes the floored value and an all-negative group
-        //   cannot invert through the ratio (owner decision 2026-09-27,
-        //   kanban/completed/minimum-score-floor.md WI-3).
+        // 5.5.11.12 f: floor a negative raw at zero before normalising; penalties remain.
         FloorAtZero = true,
 
         Score =
         [
-            ScoreTerm.Rate("flightTime", 1, cap: 599),                                 // 5.5.11.12 c 1 pt per full second, cap at 9:59: a 600 reading is a flyaway, never out-scores a landed 9:59
+            ScoreTerm.Rate("flightTime", 1, cap: 599),                                 // 5.5.11.12 c 1 pt per full second, cap at 9:59: a 600 reading is a flyaway
 
-            // Start-height deduction. Cumulative bands: 0.5/m for the first 200 m
-            // and 3/m thereafter, so 220 m deducts 100 + 60 = 160, not 660.
+            // Cumulative start-height bands: 220 m deducts 100 + 60 = 160.
             ScoreTerm.Piecewise("startHeight", StartHeightBands),
 
             // Landing bonus — the coarser 50->0 table, forfeited two ways.
@@ -135,12 +95,8 @@ internal static class SeedF5J
         ],
     };
 
-    // Same task; two numbers change — the working time and the flight-points cap.
-    // The metrics, `flights`, `group`, `normalise` and `flightValidWhen` all come
-    // with `like`. The whole `score` block is restated only because one term in it
-    // moved: a restated block replaces the parent's entire block. What the
-    // restatement no longer re-transcribes is the two scoring tables — both are
-    // declared once above, so the fly-off cannot drift from the preliminary.
+    // Only working time and flight-points cap differ; the restated score block shares
+    // the tables declared above.
     private static TaskDefinition FlyoffTaskD => TaskD with
     {
         Name = "Duration (fly-off)",
@@ -177,18 +133,7 @@ internal static class SeedF5J
                 label: "Fly-off max group",
                 description: "Maximum fly-off group size — 14; the CD may set a lower maximum (5.5.11.8)."),                     // 5.5.11.8 max 14; the CD may set a lower maximum
 
-            // Cited, not chosen. 5.5.11.13 d states the number: "A minimum of three (3)
-            // or maximum of four (4) fly-off rounds should be flown. Exceptionally
-            // the CD may reduce to two (2) in the case of bad weather or poor
-            // visibility." So the default is 3 and the CD's exceptional reduction
-            // is the reason this stays a parameter rather than becoming a literal
-            // — but `allowed` now stops it being set to 1, which the rule forbids
-            // and which a no-default parameter accepted.
-            //
-            // The "maximum of four (4)" half has no home: ValidityRule carries
-            // MinRounds and MinTasks only, and RoundComposition.MaxRounds bounds
-            // what may be SCHEDULED rather than what is valid. Recorded as a model
-            // gap, not transcribed.
+            // 5.5.11.13 d: 3 to 4 fly-off rounds (2 in bad weather); the maximum has no model home.
             Params.Number("flyoffMinRounds", @default: 3, allowed: [2, 3],
                 label: "Fly-off minimum rounds",
                 description: "Minimum fly-off rounds — 3 normally, 2 in bad weather or poor visibility (5.5.11.13 d)."),    // 5.5.11.13 d
@@ -201,13 +146,8 @@ internal static class SeedF5J
             MinNewGroupSize = 6,                                                // 5.5.11.6 — 6, not the 4 used by F3J/F3K/F5K
         },
 
-        // 5.5.11.4 a: all safety penalties are deducted from the final score and
-        // listed on the round's score sheet; 5.5.11.12 n makes them cumulative and
-        // deducted at the end of the preliminary rounds. Both are `deduct`, and a
-        // deduction lands at the final aggregate by definition — F5J is where that
-        // is most explicitly stated. The counter-cases are 5.5.11.10 d and
-        // 5.5.11.7 g, which annul an ATTEMPT and so can only act at the raw score,
-        // where a flight is still a distinguishable thing to zero.
+        // 5.5.11.4 a and 5.5.11.12 n deduct from the final score. 5.5.11.10 d and
+        // 5.5.11.7 g instead annul an attempt, so act at the raw score.
         Penalties =
         [
             Deduct("wrongLaunchDirection", 100),                                // 5.5.11.10 b
@@ -218,11 +158,7 @@ internal static class SeedF5J
             new()
             {
                 InfractionType = "launchOutsideCorridor",
-                // ZeroFlight, not ZeroRound: 5.5.11.10 d says "An ATTEMPT is
-                // annulled and recorded as zero", and an attempt is a flight. In
-                // F5J the two coincide numerically — one task, one scoring flight
-                // per round — but they are not the same statement, and the
-                // difference would bite the moment a round held two tasks.
+                // ZeroFlight, not ZeroRound: 5.5.11.10 d annuls "an ATTEMPT", which is a flight.
                 Effects = [new(PenaltyEffect.ZeroFlight)],                      // 5.5.11.10 d — a zero score, NOT a 100-point deduction
             },
             new()
@@ -235,13 +171,8 @@ internal static class SeedF5J
             Deduct("contactInAccessCorridor", 1000),                            // 5.5.11.4 e
         ],
 
-        // Competition-total floor, class-level: 5.5.11.12 n ("In case the total
-        //   score after deduction of the penalties is negative, a zero (0) score
-        //   will be recorded") plus the common §6 (docs/rules/00-general-rules.md
-        //   sec 6: "A score that would go negative is recorded as zero (penalties
-        //   still stand)"). Owner decision 2026-09-30: the floor applies to all
-        //   classes and floors uniformly with the class total — preliminary and
-        //   fly-off alike (supersedes the preliminary-scoped reading).
+        // 5.5.11.12 n and the general rule record a negative total as zero. Owner
+        // decision: the floor applies to preliminary and fly-off alike.
         FloorTotalAtZero = true,
 
         Phases =
@@ -279,12 +210,8 @@ internal static class SeedF5J
                     CarryPenalties = false,                                     // 5.5.11.12 n — F5J is the one class that STATES it
                 },
                 Validity = new() { MinRounds = NumberOrParam.Param("flyoffMinRounds") },  // not stated for F5J
-                // no drop: 5.5.11.13's discard applies to the qualifying aggregate
-                // Tie-breaks: 5.5.11.13 h — the competitor's position in the
-                //   ranking of the qualifying rounds. SourcePhaseOrdinal 1 is the
-                //   preliminary's PhaseDefinition.Ordinal (check 17).
+                // No drop (5.5.11.13). Tie-break 5.5.11.13 h: qualifying ranking, phase ordinal 1.
                 TieBreaks = [new QualifyingPosition { SourcePhaseOrdinal = 1 }],  // 5.5.11.13 h
-                                                                                  //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = [FlyoffTaskD],
             },
         ],

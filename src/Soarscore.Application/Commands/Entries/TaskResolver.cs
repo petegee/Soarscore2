@@ -1,13 +1,5 @@
-// Shared by the Entry command handlers — the phase -> round -> task-round ->
-// task walk they need to reach the resolved MaxLaunches / Metrics for the
-// task-round an Entry was opened against.
-//
-// Every failure here is, by construction, unreachable in normal operation:
-// the Entry's coordinate was validated once by Competition.OpenEntry, and
-// Competition never removes a Phase, Round or TaskRound once drawn. A single
-// shared code covers the whole walk rather than one per step, because the
-// only way any of these fires is the same class of defect — the coordinate
-// no longer resolves against this Competition.
+// Every failure here should be unreachable (the coordinate was validated at OpenEntry and
+// drawn rounds are never removed), so the whole walk shares one code.
 
 using System.Globalization;
 using Soarscore.Domain;
@@ -50,8 +42,7 @@ internal static class TaskResolver
                 $"Task-round references task '{taskRound.TaskRef}', which is not declared by the adopted class definition.");
         }
 
-        // Round-scoped binding for this round wins over an unscoped one, per
-        // kanban/completed/per-round-parameter-bindings-plan.md.
+        // A binding scoped to this round wins over an unscoped one.
         var bindings = ScoringService.FlattenParameterBindings(competition.ParameterBindings, phaseOrdinal, roundOrdinal);
 
         try

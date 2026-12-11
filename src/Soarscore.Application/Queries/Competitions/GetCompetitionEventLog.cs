@@ -1,25 +1,5 @@
-// kanban/completed/competition-event-log-endpoint.md WI-2. The trust model's
-// audit view: the immutable event log, read as JSON. Not a fold into an
-// aggregate — deliberately the *log*, every event in order, so questions
-// GET /competition cannot answer (e.g. why a draw was rejected — DrawRejected
-// events are invisible to that fold) are answerable here.
-//
-// Scope (owner decisions, 2026-09-11): the competition stream plus every entry
-// stream. People and class-definition streams stay out of *this* query — they
-// are read by the sibling GetPersonEventLog / GetClassDefinitionEventLog
-// (kanban/completed/widen-audit-endpoint-to-person-and-class-streams.md);
-// person names are resolved through IPeopleQuery only to label events. ReadAllAsync is
-// deliberately not used — the log is assembled per stream, ordered by stream
-// version within each, competition stream first. Every event carries its
-// store append time (RecordedAt), so a cross-stream timeline is
-// reconstructible, but this response deliberately keeps the per-stream
-// grouping rather than offering a global order.
-//
-// Ids: query-by-id must fold the stream (high-level-architecture.md) — the
-// competition stream is folded here for existence and the competitor map, and
-// every other stream is read raw. No read model is consulted for anything but
-// the cross-stream lookups a single stream cannot answer (LADR-0001 §3): which
-// entry streams exist (IEntryQuery) and person names (IPeopleQuery).
+// The audit log of the competition and its entry streams, grouped per stream, not interleaved.
+// Read models are used only to find entry streams and person names (LADR-0001 §3).
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -40,11 +20,8 @@ public sealed record CompetitionEventLogView(
     ImmutableArray<EventLogStreamView> Streams);
 
 /// <summary>
-/// One stream's events. <see cref="Kind"/> is <c>competition</c>,
-/// <c>entry</c>, <c>person</c> or <c>classDefinition</c>; <see cref="Label"/> names the entry stream (competitor and
-/// task-round) and is null for the competition stream. Events are in stream
-/// version order; each carries its own <c>RecordedAt</c>, but the response does
-/// not interleave the streams into one timeline.
+/// One stream's events in version order. <see cref="Kind"/> is competition, entry, person or
+/// classDefinition; <see cref="Label"/> names an entry stream.
 /// </summary>
 public sealed record EventLogStreamView(
     Guid StreamId,
@@ -53,16 +30,8 @@ public sealed record EventLogStreamView(
     ImmutableArray<EventLogEventView> Events);
 
 /// <summary>
-/// One event. <see cref="Version"/> is its position in its own stream
-/// (1-based). <see cref="Summary"/> is null where a summary adds nothing —
-/// including for event kinds this reader predates, which degrade to name-only.
-/// <see cref="Payload"/> is the event's full JSON, present only when the query
-/// asked for it. <see cref="Actor"/> is the append-time provenance (the raw
-/// identifiers, no display-name resolution — a client resolves
-/// <c>PersonId</c> itself); it is null for events with no actor header, such as
-/// pre-existing rows appended before attribution existed. <see cref="RecordedAt"/>
-/// is the UTC time the store appended the event — the same meaning for every
-/// event, unlike the domain times some payloads carry.
+/// One event; <see cref="Version"/> is 1-based in its stream, <see cref="Summary"/> and
+/// <see cref="Actor"/> may be null, <see cref="RecordedAt"/> is store append time (UTC).
 /// </summary>
 public sealed record EventLogEventView(
     long Version,
@@ -72,9 +41,7 @@ public sealed record EventLogEventView(
     Actor? Actor,
     DateTimeOffset RecordedAt);
 
-/// <summary>Reads the merged event log of one competition and its entries.</summary>
-/// <param name="Id">The competition whose log is read.</param>
-/// <param name="IncludePayload">Opt-in — compact (name + summary) by default; true adds the full event payload.</param>
+/// <summary>Reads one competition's merged log; IncludePayload adds each full event.</summary>
 public readonly record struct GetCompetitionEventLog(CompetitionId Id, bool IncludePayload = false) : IQuery<CompetitionEventLogView>;
 
 public sealed class GetCompetitionEventLogHandler(
@@ -105,9 +72,8 @@ public sealed class GetCompetitionEventLogHandler(
         var numbersByCompetitor = competition.Competitors.ToDictionary(c => c.Id, c => c.CompetitorNumber);
         var names = await EventLogNames.LoadAsync(competition, peopleQuery, cancellationToken);
 
-        // Entry streams, in contest order — the entry_index is the one place
-        // "which entry streams exist" is answerable (LADR-0001 §3); the
-        // competition fold supplies the competitor numbers FindAsync cannot.
+        // Only entry_index knows which entry streams exist (LADR-0001 §3); competitor numbers come
+        // from the competition fold.
         var entries = await entryQuery.FindAsync(query.Id, null, null, null, null, null, cancellationToken: cancellationToken);
         var orderedEntries = entries
             .OrderBy(e => e.PhaseOrdinal)
@@ -158,9 +124,7 @@ public sealed class GetCompetitionEventLogHandler(
 
     private static JsonElement Payload(IDomainEvent @event)
     {
-        // Serialised through the event's union base — the declared type is what
-        // carries the [JsonPolymorphic] discriminator, so this is the path that
-        // emits "$kind", matching how the Domain's own JSON round-trips events.
+        // Serialised as the union base type, which carries the discriminator, so "$kind" is emitted.
         return JsonSerializer.SerializeToElement(@event, @event.GetType().BaseType!, SoarscoreEventJson.Options);
     }
 
