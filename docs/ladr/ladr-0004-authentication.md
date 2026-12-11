@@ -113,15 +113,19 @@ stored on the Competition aggregate and projected into the competitions read
 model.
 
 ```
-enum CapturePolicyMode { OrganisersOnly, AnyRegisteredPerson, AllowList }
+enum CapturePolicyMode { OrganisersOnly, CompetitorsOnly, OwnEntryOnly, AllowList }
 record CapturePolicy(CapturePolicyMode Mode, IReadOnlyList<PersonId> Capturers)
 ```
 
 Evaluation for a capture command, in order, first match wins: not
 authenticated → 401; Organiser role → allow; mode `OrganisersOnly` → deny; no
 linked `PersonId` (authenticated at the IdP but not a known person) → deny —
-an unlinked identity is nobody; mode `AnyRegisteredPerson` → allow; mode
-`AllowList` → allow iff the acting `PersonId` is in `Capturers`. The policy
+an unlinked identity is nobody; mode `AllowList` → allow iff the acting
+`PersonId` is in `Capturers`; modes `CompetitorsOnly` and `OwnEntryOnly` →
+allow iff the acting person holds a live (non-withdrawn) competitor in the
+competition, `OwnEntryOnly` additionally binding every capture to entries of
+their own competitor (`auth.capturePolicy.notOwnEntry` otherwise); any other
+mode → deny. The policy
 reads **only** competition configuration and the principal — never task-round
 state, never what has been captured (NFR-4). A competition with no configured
 policy evaluates as `OrganisersOnly`, today's single-operator behaviour.

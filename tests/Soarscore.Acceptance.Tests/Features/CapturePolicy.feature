@@ -71,6 +71,29 @@ Feature: Capture policy
     And Tama captures flightTime of 380 seconds on their own entry
     Then the capture is accepted
 
+  # The removed open mode: at the boundary it must behave exactly like a mode
+  # that never existed — the refusal happens at JSON binding, before any
+  # command runs, so nothing is configured and the default policy still
+  # refuses Tama. And a configuration a store already holds must read
+  # fail-closed: the competition stays readable and evaluates as
+  # organisers-only, never as the open mode it names. The stored write is
+  # placed directly into the stream, the way a store predating the removal
+  # holds it.
+
+  Scenario: Configuring the removed mode is refused like an unknown mode
+    When Pete configures a capture-policy mode "ModeThatNeverExisted"
+    And Pete configures a capture-policy mode "AnyRegisteredPerson"
+    Then both configurations are refused before the command runs
+    When Tama captures flightTime of 412 seconds on the entry
+    Then the response is 403 refusing with auth.capturePolicy.denied
+
+  Scenario: A stored configuration naming the removed mode reads as organisers-only
+    When Pete stores a capture-policy configuration naming the removed mode
+    And the competition is read back
+    Then the stored competition reads successfully
+    When Tama captures flightTime of 412 seconds on the entry
+    Then the response is 403 refusing with auth.capturePolicy.denied
+
   # ss_auth_test_coverage_gaps WI-4 — the workflow half of NFR-4: captures
   # arrive when the round they belong to is no longer the one being flown,
   # and nothing in the pipeline or the domain cares. The Background draws two

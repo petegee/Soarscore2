@@ -1,5 +1,5 @@
 // authentication-and-authorisation.md WI-5 — CapturePolicyPolicy's truth
-// table: D10's six steps in order (first match wins), the two deliberate
+// table: D10's seven steps in order (first match wins), the two deliberate
 // non-denials (entry-not-found allow-through; no-configured-policy ⇒
 // OrganisersOnly) and the fail-closed branches. Real C-mapped commands
 // throughout: OpenEntry for the competition-scoped shape, CaptureMeasurement
@@ -189,7 +189,7 @@ public class CapturePolicyPolicyTests
     public async Task An_authenticated_unlinked_identity_is_denied_even_when_the_policy_is_open()
     {
         var outcome = await Policy.AuthorizeAsync(
-            OpenEntryCommand(), Unlinked, ServicesWith(WithPolicy(new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []))), TestContext.Current.CancellationToken);
+            OpenEntryCommand(), Unlinked, ServicesWith(WithPolicy(new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []))), TestContext.Current.CancellationToken);
 
         outcome.Allowed.Should().BeFalse();
         outcome.Code.Should().Be("auth.capturePolicy.denied");
@@ -205,18 +205,7 @@ public class CapturePolicyPolicyTests
         outcome.Code.Should().Be("auth.capturePolicy.denied");
     }
 
-    // ---- D10 step 5: AnyRegisteredPerson ------------------------------------
-
-    [Fact]
-    public async Task AnyRegisteredPerson_allows_a_linked_competitor()
-    {
-        var outcome = await Policy.AuthorizeAsync(
-            OpenEntryCommand(), Competitor, ServicesWith(WithPolicy(new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []))), TestContext.Current.CancellationToken);
-
-        outcome.Allowed.Should().BeTrue();
-    }
-
-    // ---- D10 step 6: the allow-list ------------------------------------------
+    // ---- D10 step 5: the allow-list ------------------------------------------
 
     [Fact]
     public async Task An_allow_list_containing_the_person_allows_them()
@@ -317,7 +306,7 @@ public class CapturePolicyPolicyTests
         outcome.Code.Should().Be("auth.policyMissing");
     }
 
-    // ---- D10 step 7: CompetitorsOnly -----------------------------------------
+    // ---- D10 step 6: CompetitorsOnly -----------------------------------------
     // Any live competitor may enter scores for anyone; missing or withdrawn
     // denies with auth.capturePolicy.denied.
 
@@ -404,7 +393,7 @@ public class CapturePolicyPolicyTests
         outcome.Allowed.Should().BeTrue();
     }
 
-    // ---- D10 step 8: OwnEntryOnly --------------------------------------------
+    // ---- D10 step 7: OwnEntryOnly --------------------------------------------
     // The competitor gate first (same code), then entry binding: OpenEntry's
     // body CompetitorRef, or the index row's, must be the caller's own
     // competitor — whatever the entry's role — else
