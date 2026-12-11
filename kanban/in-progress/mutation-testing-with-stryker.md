@@ -1,6 +1,7 @@
 # Story — Ratchet Domain and Application tests with Stryker.NET mutation testing
 
 **Raised:** 2026-12-11 (owner request)
+**Started:** 2026-12-11
 
 ## What
 Run Stryker.NET over `Soarscore.Domain` and `Soarscore.Application`. It plants
