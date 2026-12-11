@@ -114,15 +114,16 @@ Not corpus-affecting.
     and replacement) from Stryker's JSON report, and print the HTML report path.
 - **WI-4 — Make it part of done.** Add the gate to the full gate in the
   `/finish-story` skill, to the static analysis list in `AGENTS.md` and to the
-  `build/` line of its repository map. Add the LADR-0003 row (Stryker.NET, MTP
-  runner in preview, pinned in the tool manifest, Domain and Application only).
-  `enforce-prose-rules-as-tests` also edits `AGENTS.md`: redo this edit on top
-  if that merges first. It runs
-  for any story that changes Domain, Application or their tests. A new survivor
-  is handled in this order: kill it with a test; if it cannot change behaviour,
-  disable that one mutant with a reason; otherwise accept it with
-  `--accept-regression`, list the file, mutant and reason in the story, and add
-  a `kanban/tech-debt.md` item if it is worth killing later.
+  `build/` line of its repository map. It runs for any story that changes
+  Domain, Application or their tests. A new survivor is handled in this order:
+  kill it with a test; if it cannot change behaviour, disable that one mutant
+  with a reason; otherwise accept it with `--accept-regression`, list the file,
+  mutant and reason in the story, and add a `kanban/tech-debt.md` item if it is
+  worth killing later.
+  - Add the LADR-0003 row: Stryker.NET, MTP runner in preview, pinned in the
+    tool manifest, Domain and Application only.
+  - `enforce-prose-rules-as-tests` also edits `AGENTS.md`: redo this edit on top
+    if that merges first.
 - **WI-5 — Triage the baseline.** Group the survivors by area and raise one
   backlog stub per area worth hardening, scoring and draw first. Fixing them is
   not part of this story.
