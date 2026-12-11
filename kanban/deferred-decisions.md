@@ -711,8 +711,8 @@ WI-11).
   competition's capture mode is `AnyRegisteredPerson`. The decision is to restrict who can sign in at
   the identity provider — close sign-ups or allow-list the club's emails in the
   Auth0 tenant — so the people who reach the API are the people the organisers
-  have named. No code changes: the API keeps trusting any validated token, and
-  `AnyRegisteredPerson` keeps meaning "any person the IdP lets in". Until the
+  have named. No code changes: the API keeps trusting any validated token.
+  Until the
   tenant is configured, the open-sign-up exposure stands; that is an
   operational step for the owner, not something the repository enforces.
   Reopen if the club ever wants the API itself to refuse unlisted people.
@@ -722,6 +722,17 @@ WI-11).
 ## Decisions that have since been taken up
 
 Kept briefly, because the reasoning still binds the code that resulted.
+
+- **`AnyRegisteredPerson` keeps meaning "any person the IdP lets in" — no code
+  change needed beyond closing the tenant.** **Decided 2026-12-07**
+  (`kanban/completed/repo-audit-hardening.md` WI-2, alongside the tenant
+  decision above); **taken up 2026-12-11** by
+  `kanban/completed/remove-any-registered-person-capture-mode.md` — the mode
+  is removed outright, so configuring it is refused like any unknown mode and a
+  stored configuration naming it reads fail-closed as organisers-only. The
+  Auth0 tenant allow-list decision itself stands: closing sign-ups (or
+  allow-listing the club's emails) at the identity provider remains the
+  owner's operational step, independent of the mode's removal.
 
 - **The ranking ladder stopped at rung 2 (Score DESC, PreDropScore DESC); the
   dropped-score rescue chain and the F3J/F5J qualifying-position rung stayed

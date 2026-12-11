@@ -30,21 +30,14 @@
 //    though the discriminator is present, just not first — a store-backed test
 //    is what caught this; the seed tool's own round-trip test never touches
 //    Postgres and so never exercised jsonb's reordering.
-//  - CapturePolicyMode reads fail-closed (CapturePolicyModeConverter): a mode
-//    string the model does not recognise evaluates as organisers-only, so an
-//    unknown mode can neither make a competition stream unreadable nor read
-//    as an open capture mode. Registered ahead of the shared enum converter,
-//    which would reject such a string outright.
 //
 // Event-type name <-> CLR-type mapping (Marten's MapEventType, LADR-0001 §4.8)
 // is an Infrastructure/Marten concern and is not here: the $kind strings on
-// each event union already ARE the logical names, declared once beside the
-// contracts they name.
+// each event union already ARE the logical names, declared once beside the contracts they name.
 
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Soarscore.Domain.Competitions;
 using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Application;
@@ -82,28 +75,5 @@ public sealed class DecimalAsStringConverter : JsonConverter<decimal>
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToString(CultureInfo.InvariantCulture));
-    }
-}
-
-/// <summary>
-/// Reads <see cref="CapturePolicyMode"/> mode-agnostically and fail-closed: a
-/// mode string the model does not recognise evaluates as the organisers-only
-/// default, so an unknown mode can neither make a competition stream unreadable
-/// nor read as an open capture mode. Registered ahead of the shared enum
-/// converter, which would reject an unrecognised string outright; every mode
-/// name the model knows reads and writes exactly as that converter would.
-/// </summary>
-public sealed class CapturePolicyModeConverter : JsonConverter<CapturePolicyMode>
-{
-    public override CapturePolicyMode Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        reader.TokenType == JsonTokenType.String
-            && Enum.TryParse(reader.GetString(), ignoreCase: true, out CapturePolicyMode mode)
-                ? mode
-                : throw new NotSupportedException();
-
-    public override void Write(Utf8JsonWriter writer, CapturePolicyMode value, JsonSerializerOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        writer.WriteStringValue(value.ToString());
     }
 }

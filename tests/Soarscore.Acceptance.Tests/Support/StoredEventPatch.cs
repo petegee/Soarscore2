@@ -21,11 +21,15 @@ public static class StoredEventPatch
     /// raw bytes — its event row and its read-model summary — in one
     /// transaction.
     /// </summary>
+    /// <param name="connectionString">The store's own connection string.</param>
+    /// <param name="store">Which backend's row shape and table names to patch.</param>
     /// <param name="streamId">The stream whose capture-policy configuration is patched.</param>
     /// <param name="storedMode">The member name the typed append wrote, and the only replace target.</param>
     /// <param name="storedAs">The name the store holds instead — one that no longer binds.</param>
+    /// <param name="cancellationToken">The test run's cancellation token.</param>
     public static async Task OverwriteCapturePolicyModeAsync(
-        string connectionString, SoarscoreStore store, Guid streamId, string storedMode, string storedAs)
+        string connectionString, SoarscoreStore store, Guid streamId, string storedMode, string storedAs,
+        CancellationToken cancellationToken)
     {
         switch (store)
         {
@@ -43,13 +47,13 @@ public static class StoredEventPatch
                         WHERE data LIKE '%' || @streamId || '%'
                         """;
                     await using var connection = new SqliteConnection(connectionString);
-                    await connection.OpenAsync();
-                    await using var transaction = await connection.BeginTransactionAsync();
+                    await connection.OpenAsync(cancellationToken);
+                    await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
                     var eventCount = await ExecuteAsync(
-                        connection, transaction, eventRows, streamId.ToString(), storedMode, storedAs);
+                        connection, transaction, eventRows, streamId.ToString(), storedMode, storedAs, cancellationToken);
                     var summaryCount = await ExecuteAsync(
-                        connection, transaction, summaryRows, streamId.ToString(), storedMode, storedAs);
-                    await transaction.CommitAsync();
+                        connection, transaction, summaryRows, streamId.ToString(), storedMode, storedAs, cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
                     RequireOneRowEach(eventCount, summaryCount);
                     break;
                 }
@@ -67,13 +71,13 @@ public static class StoredEventPatch
                         WHERE data::text LIKE '%' || @streamId::text || '%'
                         """;
                     await using var connection = new NpgsqlConnection(connectionString);
-                    await connection.OpenAsync();
-                    await using var transaction = await connection.BeginTransactionAsync();
+                    await connection.OpenAsync(cancellationToken);
+                    await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
                     var eventCount = await ExecuteAsync(
-                        connection, transaction, eventRows, streamId, storedMode, storedAs);
+                        connection, transaction, eventRows, streamId, storedMode, storedAs, cancellationToken);
                     var summaryCount = await ExecuteAsync(
-                        connection, transaction, summaryRows, streamId, storedMode, storedAs);
-                    await transaction.CommitAsync();
+                        connection, transaction, summaryRows, streamId, storedMode, storedAs, cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
                     RequireOneRowEach(eventCount, summaryCount);
                     break;
                 }
@@ -99,7 +103,8 @@ public static class StoredEventPatch
         System.Data.Common.DbConnection connection,
         System.Data.Common.DbTransaction transaction,
         string commandText,
-        object streamId, string storedMode, string storedAs)
+        object streamId, string storedMode, string storedAs,
+        CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
@@ -107,7 +112,7 @@ public static class StoredEventPatch
         Bind(command, "@streamId", streamId);
         Bind(command, "@storedMode", storedMode);
         Bind(command, "@storedAs", storedAs);
-        return await command.ExecuteNonQueryAsync();
+        return await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     private static void Bind(System.Data.Common.DbCommand command, string name, object value)

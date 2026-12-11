@@ -2,6 +2,8 @@
 
 **Started:** 2026-12-11
 
+**Red commit:** d83da62d
+
 **Raised:** 2026-12-07 (baseline `/security-review`, `kanban/completed/security-checks-in-the-process.md` WI-4; owner decision to remove it)
 
 ## What

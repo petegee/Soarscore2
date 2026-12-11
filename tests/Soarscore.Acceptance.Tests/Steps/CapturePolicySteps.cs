@@ -20,7 +20,6 @@ using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Commands.People;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -332,7 +331,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             await AuthApi.PostRawJsonAsync(Pete, "/configure-capture-policy", body.ToJsonString()));
     }
 
-    [Then(@"^both configurations are refused before the command runs$")]
+    [Then("^both configurations are refused before the command runs$")]
     public void ThenBothConfigurationsAreRefusedBeforeTheCommandRuns()
     {
         this.state.ConfigurationAttempts.Should().HaveCount(2);
@@ -343,7 +342,7 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
         statuses[0].Should().Be(400, "the refusal is JSON binding's, before any command runs");
     }
 
-    [When(@"^Pete stores a capture-policy configuration naming the removed mode$")]
+    [When("^Pete stores a capture-policy configuration naming the removed mode$")]
     public async Task WhenPeteStoresACapturePolicyConfigurationNamingTheRemovedMode()
     {
         var stream = await AuthAcceptanceFixture.EventStore.ReadStreamAsync(
@@ -368,14 +367,15 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
         var (connectionString, store) = await AuthAcceptanceFixture.StoreConnectionAsync();
         await StoredEventPatch.OverwriteCapturePolicyModeAsync(
             connectionString, store, this.state.CompetitionId.Value,
-            storedMode: "OrganisersOnly", storedAs: "AnyRegisteredPerson");
+            storedMode: "OrganisersOnly", storedAs: "AnyRegisteredPerson",
+            TestContext.Current.CancellationToken);
     }
 
-    [When(@"^the competition is read back$")]
+    [When("^the competition is read back$")]
     public async Task WhenTheCompetitionIsReadBack() =>
         this.state.LastResponse = await AuthApi.GetAsync(Pete, new Uri($"/competition?id={this.state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
 
-    [Then(@"^the stored competition reads successfully$")]
+    [Then("^the stored competition reads successfully$")]
     public void ThenTheStoredCompetitionReadsSuccessfully() =>
         this.state.LastResponse!.IsSuccessStatusCode.Should().BeTrue(
             "a configuration naming a mode the model does not bind must never make the stream unreadable — got {0}",

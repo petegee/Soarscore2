@@ -28,7 +28,6 @@ using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Queries.Entries;
 using Soarscore.Application.Tests.Common.Competitions;
 using Soarscore.Application.Tests.Common.Entries;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
@@ -253,7 +252,7 @@ public class CapturePolicyPolicyPropertyTests
 
         public void Hit(CapturePolicyMode mode, string arm) => this.labels.TryAdd($"{mode}:{arm}", 0);
 
-        public void RequireReached(params string[] expected) =>
+        private void RequireReached(params string[] expected) =>
             expected.Where(label => !this.labels.ContainsKey(label)).Should().BeEmpty(
                 "branches [{0}] were never reached; hit: [{1}]",
                 string.Join(", ", expected), string.Join(", ", this.labels.Keys));

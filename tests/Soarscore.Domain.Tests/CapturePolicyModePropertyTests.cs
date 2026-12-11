@@ -5,7 +5,6 @@
 // the specification the assertion checks against: the property holds exactly
 // when no member outside the surviving four can be configured and folded.
 
-using System.Globalization;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Competitions;
@@ -63,7 +62,7 @@ public class CapturePolicyModePropertyTests
                 folded.CapturePolicy!.Mode.Should().BeOneOf(
                     SurvivingModes,
                     "a competition holds only configurations whose mode is one of the four surviving modes");
-                coverage.Hit(string.Create(CultureInfo.InvariantCulture, $"accepted:{t.mode}"));
+                coverage.Hit($"accepted:{t.mode}");
             }
             else
             {

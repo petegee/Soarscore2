@@ -5,22 +5,20 @@
 // stored bytes are built by writing a real CapturePolicyConfigured payload and
 // overwriting its mode string, so the read side sees stored JSON exactly as a
 // pre-existing store holds it. The generated mode names are strings — the
-// removed open mode's name in two casings — never enum members, so the
-// property reads what the store holds and not what the type can express.
+// removed open mode's name in two casings, and a name that never existed —
+// never enum members, so the property reads what the store holds and not what
+// the type can express, and no name is special-cased: whatever the bytes say,
+// if the model does not recognise it the read lands on the safe default.
 
-using System.Globalization;
 using System.Text.Json;
 using AwesomeAssertions;
 using CsCheck;
-using Soarscore.Application;
 using Soarscore.Application.Auth;
 using Soarscore.Application.Auth.Policies;
 using Soarscore.Application.Commands.Entries;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Application.Tests.Common.Competitions;
-using Soarscore.Domain;
 using Soarscore.Domain.Competitions;
-using Soarscore.Domain.Entries;
 using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
@@ -50,22 +48,28 @@ public class CapturePolicyModeJsonPropertyTests
     {
         var coverage = new Coverage();
 
-        (from modeName in Gen.OneOf(Gen.Const("AnyRegisteredPerson"), Gen.Const("anyRegisteredPerson"))
+        (from modeName in Gen.OneOf(
+            Gen.Const("AnyRegisteredPerson"), Gen.Const("anyRegisteredPerson"), Gen.Const("ModeThatNeverExisted"))
          from capturerCount in Gen.Int[0, 2]
          select (modeName, capturerCount))
-        .Sample(t => AssertFailClosedRead(t.modeName, Capturers(t.capturerCount), coverage), iter: 60);
+        .Sample(t => AssertFailClosedRead(t.modeName, Capturers(t.capturerCount), coverage), iter: 90);
 
-        coverage.RequireReached("caseExact", "caseInsensitive", "capturersEmpty", "capturersNamed");
+        coverage.RequireReached("caseExact", "caseInsensitive", "unknownToken", "capturersEmpty", "capturersNamed");
     }
 
     private static void AssertFailClosedRead(string modeName, PersonId[] capturers, Coverage coverage)
     {
-        coverage.Hit(modeName == "AnyRegisteredPerson" ? "caseExact" : "caseInsensitive");
+        coverage.Hit(modeName switch
+        {
+            "AnyRegisteredPerson" => "caseExact",
+            "anyRegisteredPerson" => "caseInsensitive",
+            _ => "unknownToken",
+        });
         coverage.Hit(capturers.Length == 0 ? "capturersEmpty" : "capturersNamed");
 
-        var stored = JsonSerializer.SerializeToNode(
-            (CompetitionEvent)new CapturePolicyConfigured(new CapturePolicy(CapturePolicyMode.OrganisersOnly, capturers), At),
-            SoarscoreEventJson.Options)!;
+        CompetitionEvent @event = new CapturePolicyConfigured(
+            new CapturePolicy(CapturePolicyMode.OrganisersOnly, capturers), At);
+        var stored = JsonSerializer.SerializeToNode(@event, SoarscoreEventJson.Options)!;
         stored["policy"]!["mode"] = modeName;
 
         var reread = JsonSerializer.Deserialize<CompetitionEvent>(stored.ToJsonString(), SoarscoreEventJson.Options);
@@ -95,7 +99,7 @@ public class CapturePolicyModeJsonPropertyTests
     }
 
     private static PersonId[] Capturers(int count) =>
-        Enumerable.Range(0, count).Select(_ => PersonId.New()).ToArray();
+        [.. Enumerable.Range(0, count).Select(_ => PersonId.New())];
 
     private static Competition SampleCompetition() =>
         Competition.Create(new CompetitionCreated(
