@@ -110,8 +110,10 @@ Not corpus-affecting.
     script uses; self-tests show the other two gates are unchanged.
   - In changed-files mode the baseline is narrowed to the mutated files before
     checking, and `--update-baseline` merges into it, never dropping the rest.
-  - For each failing file, list the surviving mutants (line, mutator, original
-    and replacement) from Stryker's JSON report, and print the HTML report path.
+  - For each failing file, list the new surviving and uncovered mutants (line,
+    mutator, original, replacement and status) from Stryker's JSON report, and
+    print the HTML report path. The report has no original text: read it from
+    the source at the mutant's location.
 - **WI-4 — Make it part of done.** Add the gate to the full gate in the
   `/finish-story` skill, to the static analysis list in `AGENTS.md` and to the
   `build/` line of its repository map. It runs for any story that changes
@@ -134,7 +136,7 @@ Not corpus-affecting.
 - The hand-planted faults of WI-1 are listed in this story with Stryker's
   verdict for each, all matching.
 - Removing an assertion that is a mutant's only killer makes the gate fail and
-  name the file and the surviving mutant.
+  name the file and the new surviving or uncovered mutant.
 - A run writes an HTML report whose path the script prints.
 - The measured full-run time is recorded in this story, and the scope
   `/finish-story` uses follows decision 4.
