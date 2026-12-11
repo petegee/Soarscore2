@@ -56,6 +56,11 @@ Premises, checked 2026-12-11; re-verify (kanban rule 8):
    a changed-files run misses a weakened test whose code did not change, so a
    full run is then done by hand from time to time.
 
+5. **LADR-0003 gets a Stryker.NET row** (owner approved the `docs/` change).
+
+*2026-12-11, plan audit: invariants, WI-1 to WI-4 and one acceptance criterion
+tightened (owner approved).*
+
 **Track:** standard — tooling and scripts; no `src/` behaviour changes.
 
 ## Test plan
@@ -63,13 +68,17 @@ Not corpus-affecting.
 
 - **Invariants:**
   - A fault that a fast test catches when planted by hand is reported as killed.
-  - Two runs on an unchanged tree give the same gate result.
+  - Two runs on an unchanged tree give identical surviving-plus-uncovered counts
+    for every file.
   - A file with more surviving or uncovered mutants than its baseline fails the
     gate.
   - A file with no baseline entry and any surviving or uncovered mutant fails
     the gate. (`build/ratchet.py` lets unlisted files pass today.)
   - A run that produces no result for a baselined file that still exists fails
     the gate.
+  - A changed-files run compares and updates only the files it mutated; other
+    baseline entries are left as they are.
+  - The complexity and duplication gates behave exactly as before.
   - A run that cannot complete (build error, no tests found, no mutants
     generated) fails the gate.
 - **Scenarios:** none; no user-facing behaviour. The gate's own logic is proven
@@ -77,9 +86,11 @@ Not corpus-affecting.
 
 ## Work items
 - **WI-1 — Prove Stryker tells the truth here.** Pin `dotnet-stryker` in a local
-  tool manifest and configure the MTP runner for the two projects and their test
-  projects. Plant a handful of faults by hand in each project (a comparison, a
-  removed block, a static initialiser, one that only a property catches) and
+  tool manifest and configure the MTP runner. Each of the two projects is
+  mutated against both `Soarscore.Domain.Tests` and
+  `Soarscore.Application.Tests`, because each suite exercises both. Plant a handful of faults by hand in each project (a comparison, a
+  removed block, a static initialiser, one that only a property catches, one
+  that only the other project's tests catch) and
   confirm Stryker's verdict matches the test run's for each.
 - **WI-2 — Measure repeatability and cost.** Run twice on an unchanged tree and
   compare per file, with parallel and single-threaded execution. Record the run
@@ -95,8 +106,18 @@ Not corpus-affecting.
   `build/mutation-baseline.json`, reusing `build/ratchet.py` with the same
   `--update-baseline`, `--accept-regression` and `--self-test` options as the
   other gates. The metric is surviving plus uncovered mutants per file.
+  - Failing on an unlisted file is an opt-in `ratchet.py` flag that only this
+    script uses; self-tests show the other two gates are unchanged.
+  - In changed-files mode the baseline is narrowed to the mutated files before
+    checking, and `--update-baseline` merges into it, never dropping the rest.
+  - For each failing file, list the surviving mutants (line, mutator, original
+    and replacement) from Stryker's JSON report, and print the HTML report path.
 - **WI-4 — Make it part of done.** Add the gate to the full gate in the
-  `/finish-story` skill and to the static analysis list in `AGENTS.md`. It runs
+  `/finish-story` skill, to the static analysis list in `AGENTS.md` and to the
+  `build/` line of its repository map. Add the LADR-0003 row (Stryker.NET, MTP
+  runner in preview, pinned in the tool manifest, Domain and Application only).
+  `enforce-prose-rules-as-tests` also edits `AGENTS.md`: redo this edit on top
+  if that merges first. It runs
   for any story that changes Domain, Application or their tests. A new survivor
   is handled in this order: kill it with a test; if it cannot change behaviour,
   disable that one mutant with a reason; otherwise accept it with
