@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using AwesomeAssertions;
 using CsCheck;
 using Soarscore.Domain.Entries;
@@ -251,18 +252,18 @@ public class LandingZeroAndFlyawayTests
     }
 
     [Theory]
-    [InlineData("85c-nz-f5j-ndc", 1, 50)]
-    [InlineData("81-nz-m-ndc", 1, 50)]
-    [InlineData("30-f5j", 1, 50)]
-    [InlineData("50-f3j", 0.2, 100)]
-    [InlineData("20-f3b", 1, 100)]
-    [InlineData("60-f5l", 0.2, 100)]
-    [InlineData("83-nz-n-ales123", 1, 50)]
-    [InlineData("85-nz-p-radian", 1, 50)]
-    [InlineData("86-nz-x5j", 1, 50)]
-    [InlineData("87-nz-h-thermal-2m", 1, 50)]
+    [InlineData("85c-nz-f5j-ndc", "1", 50)]
+    [InlineData("81-nz-m-ndc", "1", 50)]
+    [InlineData("30-f5j", "1", 50)]
+    [InlineData("50-f3j", "0.2", 100)]
+    [InlineData("20-f3b", "1", 100)]
+    [InlineData("60-f5l", "0.2", 100)]
+    [InlineData("83-nz-n-ales123", "1", 50)]
+    [InlineData("85-nz-p-radian", "1", 50)]
+    [InlineData("86-nz-x5j", "1", 50)]
+    [InlineData("87-nz-h-thermal-2m", "1", 50)]
     public void Entered_zero_on_landing_scores_zero_while_the_top_award_is_unchanged(
-        string fileName, double topDistance, decimal topAward)
+        string fileName, string topDistance, decimal topAward)
     {
         // The exact-0 reading is physically impossible, so the paper
         // beyond-the-tape convention reserves it: distance 0 earns exactly 0
@@ -272,7 +273,7 @@ public class LandingZeroAndFlyawayTests
 
         LandingPoints(task, metrics(0m)).Should().Be(0m,
             $"{fileName}: an entered 0 is beyond the tape, not a spot landing");
-        LandingPoints(task, metrics((decimal)topDistance)).Should().Be(topAward,
+        LandingPoints(task, metrics(decimal.Parse(topDistance, CultureInfo.InvariantCulture))).Should().Be(topAward,
             $"{fileName}: the first band above zero keeps its legacy award");
     }
 

@@ -244,16 +244,25 @@ the combinations absence makes incoherent.
     own kind — `Flag`/`Flag`, `Number`/`Number` — diagram §3. An assumption
     on a metric no term reads is harmless; kind is the only adoption
     restriction on it.
+23. An `IsRecorded` predicate occurs only inside a task's `flightValidWhen`
+    gate.
+24. A metric referenced by an `IsRecorded` predicate declares no
+    `whenNotRecorded`.
 25. A task scoring a single flight states the one-attempt rule twice, once
     per stage that reads it: `SingleFlight` accompanies `MaxLaunches = 1`,
     and `LastFlight` beside a literal `MaxLaunches = 1` is rejected —
     diagram §3. Where one flight can ever exist, "the last of
     many" misstates the rule. A parameterised launch limit passes: the
     binding is a Competition-time fact.
+26. A populated `PenaltyDefinition.maxDeduction` is strictly positive.
 27. A `LadderFlights` selection has a positive `startTarget`, `step` and
     `count`, and its task has a metric-based score term for the targets to
     clamp — diagram §3. A non-positive operand never advances or ends the
     ladder, and without a metric there is nothing for a rung to measure.
+28. Every code in a `DropPolicy.undroppableInfractions` names a declared
+    penalty with a `ZeroFlight` effect.
+29. A task marks at most one metric as its duration.
+30. A duration metric is a `Number` metric in seconds.
 
 One candidate is deliberately **not** here: `zeroFlight` and `zeroRound` are
 unusable in a `LowerIsBetter` task, because a raw zero is the fastest time in

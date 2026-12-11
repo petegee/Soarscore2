@@ -1,3 +1,4 @@
+using System.Globalization;
 using AwesomeAssertions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
@@ -114,17 +115,17 @@ public class NzClassHSeedArithmeticTests
     }
 
     [Theory]
-    [InlineData(14.9, 50)]  // Ceiling/1 m capture: 14.9 reads 15 — inside
-    [InlineData(15, 50)]    // exactly on the circle
-    [InlineData(15.1, 0)]   // 15.1 reads 16 — outside; the bonus is zero, the flight stands
-    public void ClassH_landing_boundary_follows_the_ceiling_capture_rounding(double landing, decimal landingPoints)
+    [InlineData("14.9", 50)]  // Ceiling/1 m capture: 14.9 reads 15 — inside
+    [InlineData("15", 50)]  // exactly on the circle
+    [InlineData("15.1", 0)] // 15.1 reads 16 — outside; the bonus is zero, the flight stands
+    public void ClassH_landing_boundary_follows_the_ceiling_capture_rounding(string landing, decimal landingPoints)
     {
         // Chosen, not cited (no capture precision stated): Ceiling/1 m chosen
         // (the NZ.4.13 "next full metre" convention) — never awards a bonus
         // to a genuinely-outside reading.
         var task = ResolveClassHTask(3);
 
-        var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(60, (decimal)landing));
+        var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(60, decimal.Parse(landing, CultureInfo.InvariantCulture)));
 
         result.Score.Should().Be(60 + landingPoints);
     }

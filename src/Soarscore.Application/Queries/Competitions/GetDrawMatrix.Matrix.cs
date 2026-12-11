@@ -93,7 +93,7 @@ public sealed partial class GetDrawMatrixHandler
 
         var sum = counts.Values.Sum(count => (long)count);
 
-        var mean = (double)sum / totalPairs;
+        var mean = (decimal)sum / totalPairs;
 
         var deviation = buckets.Index().Sum(bucket => Math.Abs(mean - bucket.Index) * bucket.Item);
 

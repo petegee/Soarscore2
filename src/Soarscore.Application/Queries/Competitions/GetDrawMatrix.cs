@@ -67,8 +67,8 @@ public sealed record DrawMatrixView(
     ImmutableArray<DrawMatrixDistributionEntry> Distribution,
     int MinMeetings,
     int MaxMeetings,
-    double MeanMeetings,
-    double MeanAbsoluteDeviation);
+    decimal MeanMeetings,
+    decimal MeanAbsoluteDeviation);
 
 public readonly record struct GetDrawMatrix(
     CompetitionId CompetitionRef,
@@ -168,6 +168,6 @@ public sealed partial class GetDrawMatrixHandler(IEventStore eventStore)
         ImmutableArray<DrawMatrixDistributionEntry> Distribution,
         int MinMeetings,
         int MaxMeetings,
-        double Mean,
-        double MeanAbsoluteDeviation);
+        decimal Mean,
+        decimal MeanAbsoluteDeviation);
 }

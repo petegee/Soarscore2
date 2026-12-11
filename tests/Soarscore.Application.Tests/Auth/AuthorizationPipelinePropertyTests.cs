@@ -441,16 +441,6 @@ internal static class Dummy
             return 1m;
         }
 
-        if (type == typeof(double))
-        {
-            return 1d;
-        }
-
-        if (type == typeof(float))
-        {
-            return 1f;
-        }
-
         if (type == typeof(DateTimeOffset))
         {
             return Now;

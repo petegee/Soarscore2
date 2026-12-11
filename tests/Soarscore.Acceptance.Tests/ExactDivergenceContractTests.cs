@@ -14,6 +14,7 @@
 // Exclusion and unsupported-comparison validation are tested separately
 // from numeric matching.
 
+using System.Globalization;
 using System.Text.Json;
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
@@ -68,12 +69,12 @@ public sealed class ExactDivergenceContractTests
     }
 
     [Theory]
-    [InlineData(505.1)]
-    [InlineData(500.0)]
-    public void AlteredOursValue_Fails_AtTheSameKey(double otherOurs)
+    [InlineData("505.1")]
+    [InlineData("500.0")]
+    public void AlteredOursValue_Fails_AtTheSameKey(string otherOurs)
     {
         var computed = TwoCellComputed();
-        computed[0] = computed[0] with { Ours = (decimal)otherOurs };
+        computed[0] = computed[0] with { Ours = decimal.Parse(otherOurs, CultureInfo.InvariantCulture) };
 
         var report = Build(TwoCellLedger(), computed);
 
@@ -83,12 +84,12 @@ public sealed class ExactDivergenceContractTests
     }
 
     [Theory]
-    [InlineData(495.1)]
-    [InlineData(490.0)]
-    public void AlteredExpectedDelta_Fails_AtTheSameKey(double otherExpected)
+    [InlineData("495.1")]
+    [InlineData("490.0")]
+    public void AlteredExpectedDelta_Fails_AtTheSameKey(string otherExpected)
     {
         var computed = TwoCellComputed();
-        computed[0] = computed[0] with { Expected = (decimal)otherExpected };
+        computed[0] = computed[0] with { Expected = decimal.Parse(otherExpected, CultureInfo.InvariantCulture) };
 
         var report = Build(TwoCellLedger(), computed);
 

@@ -158,8 +158,8 @@ public class GetDrawMatrixHandlerTests
             (0, 2), (1, 9), (2, 3), (3, 1));
         view.MinMeetings.Should().Be(0);
         view.MaxMeetings.Should().Be(3);
-        view.MeanMeetings.Should().BeApproximately(1.2, 1e-9);
-        view.MeanAbsoluteDeviation.Should().BeApproximately(0.56, 1e-9);
+        view.MeanMeetings.Should().BeApproximately(1.2m, 0.000000001m);
+        view.MeanAbsoluteDeviation.Should().BeApproximately(0.56m, 0.000000001m);
     }
 
     [Fact]
@@ -188,8 +188,8 @@ public class GetDrawMatrixHandlerTests
             (0, 9), (1, 6));
         view.MinMeetings.Should().Be(0);
         view.MaxMeetings.Should().Be(1);
-        view.MeanMeetings.Should().BeApproximately(0.4, 1e-9);
-        view.MeanAbsoluteDeviation.Should().BeApproximately(0.48, 1e-9);
+        view.MeanMeetings.Should().BeApproximately(0.4m, 0.000000001m);
+        view.MeanAbsoluteDeviation.Should().BeApproximately(0.48m, 0.000000001m);
     }
 
     [Fact]
