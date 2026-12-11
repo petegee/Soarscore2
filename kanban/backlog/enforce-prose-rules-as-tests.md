@@ -32,6 +32,8 @@ result. No domain behaviour changes. Not corpus-affecting.
 - **Comments are two lines at most, and every long comment is rewritten.** No
   baseline: 2999 blocks in 604 files, 974 of them in `src/`. Lines with no words
   (a bare `//`, a lone XML tag) don't count.
+- **No comment points elsewhere, and every offending line is cleared.** No
+  baseline: 1866 lines in 501 files, many of them inside the long blocks above.
 - **No `double` or `float`, anywhere.** The draw matrix statistics become
   `decimal`.
   - *Proposed:* one named exception,
@@ -52,10 +54,9 @@ look-alikes; asserts it saw files, types or routes; reports sorted output.
      block is comments separated by nothing or only blank lines, so a blank line
      does not split one; a trailing comment starts a new block. Covers `src/`,
      `tools/`, `tests/`, except generated `*.feature.cs`. No baseline.
-  3. **Comment pointers** — no file gains a comment line naming `WI-n`, `TODO`,
-     `docs/`, `kanban/`, `AGENTS.md`, `File.cs:12` or a hyphenated or
-     underscored `.md` name (so the generated `index.md` is not flagged).
-     Per-file baseline, shrink only (1866 lines in 501 files).
+  3. **Comment pointers** — no comment line names `WI-n`, `TODO`, `docs/`,
+     `kanban/`, `AGENTS.md`, `File.cs:12` or a hyphenated or underscored `.md`
+     name (so the generated `index.md` is not flagged). No baseline.
   4. **Layer placement** (csproj) — Domain references nothing; Application only
      Domain; Marten, Fisher, Npgsql and Sqlite only in Infrastructure and its
      tests and the acceptance tests; Domain and Application tests reference no
@@ -87,12 +88,13 @@ look-alikes; asserts it saw files, types or routes; reports sorted output.
 ## Work items
 - **WI-1** Invariant 1, and add checks 23, 24, 26, 28, 29 and 30 to the
   inventory, one line each in the file's form.
-- **WI-2** Rewrite every long comment, then add invariant 2. Keep the *why*, a
-  constraint or an invariant, and drop history and restatement; what will not fit
-  is left to git history, not moved to `docs/`. A rewritten comment carries no
-  pointer (`AGENTS.md` "Code comments"). Every rule citation stays (LADR-0002
-  §6). Commit the rewrite on its own, apart from any code change.
-- **WI-3** Invariant 3, with a baseline of the pointer lines left after WI-2.
+- **WI-2** Rewrite every long comment and every comment with a pointer. Keep the
+  *why*, a constraint or an invariant, stated so it stands alone; drop history and
+  restatement. What will not fit is left to git history, not moved to `docs/`.
+  Every rule citation stays (LADR-0002 §6): where it was written as a path into
+  `docs/rules/`, keep the rule ref and say the rule in words. Commit the rewrite
+  on its own, apart from any code change.
+- **WI-3** Invariants 2 and 3.
 - **WI-4** Invariants 4 and 5.
 - **WI-5** Invariants 6, 7, 8 and 12.
 - **WI-6** Invariant 11: `GetDrawMatrix` statistics to `decimal`, and the tests
@@ -103,13 +105,12 @@ look-alikes; asserts it saw files, types or routes; reports sorted output.
 ## Acceptance criteria
 - Each of the 14 invariants has a test that fails when its violation is planted
   and passes on the finished tree.
-- No comment block over two lines remains, and there is no length baseline.
+- No comment block over two lines and no pointer line remains, and neither
+  comment rule has a baseline.
 - The rewrite commit changes comments only: every `.cs` file has the same token
   sequence before and after (a one-off check, not a committed test).
 - Every rule reference (such as `F5J 5.5.11.12 b`) found in a file's comments
   before the rewrite is still in that file after it (same one-off check).
-- Raising a pointer-baseline count fails; so does leaving a count higher than
-  the file now has.
 - The draw matrix query returns the same mean and mean absolute deviation, to
   within 1e-9, as numbers.
 - The full `/finish-story` gate passes.
