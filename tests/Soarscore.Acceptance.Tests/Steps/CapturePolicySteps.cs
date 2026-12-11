@@ -350,17 +350,25 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
             this.state.CompetitionId.Value, 0, TestContext.Current.CancellationToken);
         stream.IsSuccess.Should().BeTrue();
 
-        // The mode is written by its ordinal value, not a member name: the
-        // removed mode's name has no member to type, and an ordinal the enum
-        // does not define must read fail-closed just the same.
+        // The typed append can only ever write a member name — the store's
+        // converters write what the enum defines — so the configuration lands
+        // the way a store predating the removal holds it: appended as
+        // OrganisersOnly, its stored mode bytes then overwritten with the
+        // removed mode's name, in the event row and in the read-model summary
+        // the capture path reads.
         var appended = await AuthAcceptanceFixture.EventStore.AppendAsync(
             this.state.CompetitionId.Value,
             ExpectedVersion.Exact(stream.Value.Count),
             Actor.System,
-            [new CapturePolicyConfigured(new CapturePolicy((CapturePolicyMode)1, []), DateTimeOffset.UtcNow)],
+            [new CapturePolicyConfigured(new CapturePolicy(CapturePolicyMode.OrganisersOnly, []), DateTimeOffset.UtcNow)],
             TestContext.Current.CancellationToken);
         appended.IsSuccess.Should().BeTrue(
             "storing the configuration must land: {0} {1}", appended.Code, appended.Message);
+
+        var (connectionString, store) = await AuthAcceptanceFixture.StoreConnectionAsync();
+        await StoredEventPatch.OverwriteCapturePolicyModeAsync(
+            connectionString, store, this.state.CompetitionId.Value,
+            storedMode: "OrganisersOnly", storedAs: "AnyRegisteredPerson");
     }
 
     [When(@"^the competition is read back$")]

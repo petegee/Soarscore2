@@ -84,7 +84,7 @@ Feature: Capture policy
     When Pete configures a capture-policy mode "ModeThatNeverExisted"
     And Pete configures a capture-policy mode "AnyRegisteredPerson"
     Then both configurations are refused before the command runs
-    And Tama captures flightTime of 412 seconds on the entry
+    When Tama captures flightTime of 412 seconds on the entry
     Then the response is 403 refusing with auth.capturePolicy.denied
 
   Scenario: A stored configuration naming the removed mode reads as organisers-only

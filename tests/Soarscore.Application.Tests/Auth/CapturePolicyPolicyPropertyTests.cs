@@ -98,7 +98,10 @@ public class CapturePolicyPolicyPropertyTests
             CapturePolicyMode.OrganisersOnly, CapturePolicyMode.CompetitorsOnly,
             CapturePolicyMode.OwnEntryOnly, CapturePolicyMode.AllowList,
         ]);
-        coverage.RequireReached("denied");
+        coverage.RequireReachedDenied([
+            CapturePolicyMode.OrganisersOnly, CapturePolicyMode.CompetitorsOnly,
+            CapturePolicyMode.OwnEntryOnly, CapturePolicyMode.AllowList,
+        ]);
     }
 
     [Fact]
@@ -257,6 +260,9 @@ public class CapturePolicyPolicyPropertyTests
 
         public void RequireReachedAllowed(IReadOnlyList<CapturePolicyMode> modes) =>
             RequireReached([.. modes.Select(mode => $"{mode}:allowed")]);
+
+        public void RequireReachedDenied(IReadOnlyList<CapturePolicyMode> modes) =>
+            RequireReached([.. modes.Select(mode => $"{mode}:denied")]);
 
         public void RequireReachedForNobody(IReadOnlyList<CapturePolicyMode> modes) =>
             RequireReached([

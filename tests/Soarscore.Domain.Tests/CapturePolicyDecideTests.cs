@@ -54,22 +54,6 @@ public class CapturePolicyDecideTests
     }
 
     [Fact]
-    public void ConfigureCapturePolicy_any_registered_person_folds_the_policy()
-    {
-        var competition = SampleCompetition();
-
-        var result = Competition.ConfigureCapturePolicy(
-            new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []), At);
-
-        result.IsSuccess.Should().BeTrue(result.Code ?? "configuration succeeded");
-
-        var updated = competition.Apply(result.Value);
-        updated.CapturePolicy.Should().NotBeNull();
-        updated.CapturePolicy!.Mode.Should().Be(CapturePolicyMode.AnyRegisteredPerson);
-        updated.CapturePolicy.Capturers.Should().BeEmpty();
-    }
-
-    [Fact]
     public void ConfigureCapturePolicy_allow_list_emits_the_capturers_verbatim_and_folds_them()
     {
         var competition = SampleCompetition();
@@ -115,7 +99,6 @@ public class CapturePolicyDecideTests
 
     [Theory]
     [InlineData(CapturePolicyMode.OrganisersOnly)]
-    [InlineData(CapturePolicyMode.AnyRegisteredPerson)]
     [InlineData(CapturePolicyMode.CompetitorsOnly)]
     [InlineData(CapturePolicyMode.OwnEntryOnly)]
     public void ConfigureCapturePolicy_non_allow_list_mode_with_a_list_fails_with_a_stable_code(CapturePolicyMode mode)

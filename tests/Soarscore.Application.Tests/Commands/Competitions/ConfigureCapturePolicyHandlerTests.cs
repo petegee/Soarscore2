@@ -101,7 +101,6 @@ public class ConfigureCapturePolicyHandlerTests
 
     [Theory]
     [InlineData(CapturePolicyMode.OrganisersOnly)]
-    [InlineData(CapturePolicyMode.AnyRegisteredPerson)]
     [InlineData(CapturePolicyMode.CompetitorsOnly)]
     [InlineData(CapturePolicyMode.OwnEntryOnly)]
     public async Task A_non_AllowList_mode_with_capturers_surfaces_the_decides_capturersIgnored(CapturePolicyMode mode)
