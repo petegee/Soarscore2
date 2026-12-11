@@ -1,5 +1,7 @@
 # Story — Remove the AnyRegisteredPerson capture-policy mode
 
+**Started:** 2026-12-11
+
 **Raised:** 2026-12-07 (baseline `/security-review`, `kanban/completed/security-checks-in-the-process.md` WI-4; owner decision to remove it)
 
 ## What
