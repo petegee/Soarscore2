@@ -7,7 +7,8 @@ Run Stryker.NET over `Soarscore.Domain` and `Soarscore.Application`. It plants
 small faults in the code (for example `>=` becomes `>` in a drop-worst
 threshold) and reports each one that no test notices. Record the current
 unnoticed faults per file as a baseline, with a local script that fails when a
-change adds to them.
+change adds to them. `/finish-story` runs it, so a story cannot be completed
+until every new unnoticed fault is killed or recorded.
 
 ## Why it matters
 The Organiser, Contest Director, Scorer and Pilot all rely on scores, draws,
@@ -39,7 +40,9 @@ Premises, checked 2026-12-11; re-verify (kanban rule 8):
 ## Decisions (owner, 2026-12-11)
 1. **Scope:** Domain and Application only. `Soarscore.Api`,
    `Soarscore.Infrastructure` and `tools/` are a later story.
-2. **Enforcement:** a ratchet gate, run by hand. Running it in CI is deferred
+2. **Enforcement:** a ratchet gate that `/finish-story` must run. A story is not
+   completed until the gate passes, or each new surviving or uncovered mutant is
+   recorded with its reason. Running it in CI is deferred
    (`kanban/backlog/mutation-gate-in-ci.md`).
 3. **Trust before gating:** the gate is recorded only if WI-1 and WI-2 show that
    its results are true and repeatable. If they are not, stop and put the
@@ -72,16 +75,24 @@ Not corpus-affecting.
   confirm Stryker's verdict matches the test run's for each.
 - **WI-2 — Measure repeatability and cost.** Run twice on an unchanged tree and
   compare per file, with parallel and single-threaded execution. Record the run
-  time. Settle concurrency, per-test coverage, CsCheck
+  time. It is paid at every `/finish-story`, so if a full run is too slow,
+  measure mutating only changed files; Stryker's own `--since` selects nothing
+  in a linked git worktree on 5.2.0
+  ([stryker-net#4081](https://github.com/stryker-mutator/stryker-net/issues/4081)).
+  Settle concurrency, per-test coverage, CsCheck
   iterations and any excluded mutator from these numbers. Report to the owner
   before WI-3 (decision 3).
 - **WI-3 — Gate script.** `build/check-mutation.sh` and
   `build/mutation-baseline.json`, reusing `build/ratchet.py` with the same
   `--update-baseline`, `--accept-regression` and `--self-test` options as the
   other gates. The metric is surviving plus uncovered mutants per file.
-- **WI-4 — Record how to use it.** Add the script to `AGENTS.md` as an optional
-  check, not part of the done gate. State how to handle a survivor: kill it with
-  a test; if it cannot change behaviour, disable that one mutant with a reason.
+- **WI-4 — Make it part of done.** Add the gate to the full gate in the
+  `/finish-story` skill and to the static analysis list in `AGENTS.md`. It runs
+  for any story that changes Domain, Application or their tests. A new survivor
+  is handled in this order: kill it with a test; if it cannot change behaviour,
+  disable that one mutant with a reason; otherwise accept it with
+  `--accept-regression`, list the file, mutant and reason in the story, and add
+  a `kanban/tech-debt.md` item if it is worth killing later.
 - **WI-5 — Triage the baseline.** Group the survivors by area and raise one
   backlog stub per area worth hardening, scoring and draw first. Fixing them is
   not part of this story.
@@ -94,6 +105,8 @@ Not corpus-affecting.
 - Removing an assertion that is a mutant's only killer makes the gate fail and
   name the file and the surviving mutant.
 - A run writes an HTML report whose path the script prints.
+- The `/finish-story` skill names the gate, and does not allow completion while
+  it fails or while an accepted survivor has no recorded reason.
 - `build/check-mutation.sh --self-test` passes.
 - Follow-up stubs exist for the areas worth hardening.
 - No file under `src/` changes behaviour.
