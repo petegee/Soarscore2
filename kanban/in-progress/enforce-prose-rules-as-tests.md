@@ -135,7 +135,8 @@ Every scan of C# source reads `*.cs` under `src/`, `tools/` and `tests/`
 - Every rule reference (such as `F5J 5.5.11.12 b`) found in a file's comments
   before the rewrite is still in that file after it (same one-off check). A
   rule reference is a match of `F[35][BFJKL](\.\d+)+( [a-z]\b)?`,
-  `NZ\.\d+(\.\d+)*(\([a-z]+\))*` or `\b5\.5(\.\d+)+( [a-z]\b)?`.
+  `NZ\.\d+(\.\d+)*(\([a-z]+\))*( [a-z]\b)?`, `\b5\.5(\.\d+)+( [a-z]\b)?` or
+  `\b[A-C]\.\d+(\.\d+)+( [a-z]\b)?` (general rules).
 - The draw matrix query returns the same mean and mean absolute deviation, to
   within 1e-9, as numbers.
 - The full `/finish-story` gate passes.
