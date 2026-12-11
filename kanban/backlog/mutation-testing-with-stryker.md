@@ -48,6 +48,13 @@ Premises, checked 2026-12-11; re-verify (kanban rule 8):
    its results are true and repeatable. If they are not, stop and put the
    options to the owner. Do not ship a flaky gate.
 
+4. **Run time limit: 15 minutes.** If a full run on the owner's machine takes
+   15 minutes or less, `/finish-story` mutates all of Domain and Application. If
+   it takes longer, `/finish-story` mutates only the files the story changed
+   since `master` (whole files, checked against their baselines). Accepted gap:
+   a changed-files run misses a weakened test whose code did not change, so a
+   full run is then done by hand from time to time.
+
 **Track:** standard — tooling and scripts; no `src/` behaviour changes.
 
 ## Test plan
@@ -75,9 +82,10 @@ Not corpus-affecting.
   confirm Stryker's verdict matches the test run's for each.
 - **WI-2 — Measure repeatability and cost.** Run twice on an unchanged tree and
   compare per file, with parallel and single-threaded execution. Record the run
-  time. It is paid at every `/finish-story`, so if a full run is too slow,
-  measure mutating only changed files; Stryker's own `--since` selects nothing
-  in a linked git worktree on 5.2.0
+  time. Apply decision 4 to the full-run time. If it
+  exceeds 15 minutes, make the script able to mutate changed files only, and
+  check it in the checkout stories run in: Stryker's own `--since` selects
+  nothing in a linked git worktree on 5.2.0
   ([stryker-net#4081](https://github.com/stryker-mutator/stryker-net/issues/4081)).
   Settle concurrency, per-test coverage, CsCheck
   iterations and any excluded mutator from these numbers. Report to the owner
@@ -105,6 +113,8 @@ Not corpus-affecting.
 - Removing an assertion that is a mutant's only killer makes the gate fail and
   name the file and the surviving mutant.
 - A run writes an HTML report whose path the script prints.
+- The measured full-run time is recorded in this story, and the scope
+  `/finish-story` uses follows decision 4.
 - The `/finish-story` skill names the gate, and does not allow completion while
   it fails or while an accepted survivor has no recorded reason.
 - `build/check-mutation.sh --self-test` passes.
