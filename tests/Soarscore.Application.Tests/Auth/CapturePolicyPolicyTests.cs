@@ -1,10 +1,5 @@
-// authentication-and-authorisation.md WI-5 — CapturePolicyPolicy's truth
-// table: D10's seven steps in order (first match wins), the two deliberate
-// non-denials (entry-not-found allow-through; no-configured-policy ⇒
-// OrganisersOnly) and the fail-closed branches. Real C-mapped commands
-// throughout: OpenEntry for the competition-scoped shape, CaptureMeasurement
-// for the entry-scoped one whose competition the policy resolves through the
-// entry index.
+// CapturePolicyPolicy's truth table: the seven steps in order (first match wins), the two deliberate non-denials and the
+// fail-closed branches, using real C-mapped commands (OpenEntry competition-scoped, CaptureMeasurement entry-scoped).
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -21,9 +16,7 @@ using Soarscore.Domain.People;
 using Soarscore.Domain.PublishedClassDefinition;
 using Xunit;
 
-// The two Shared folders each carry their own internal FakeServiceProvider —
-// same shape, duplicate by design (their headers record why) — so this file
-// names one explicitly.
+// The two Shared folders each carry their own internal FakeServiceProvider (duplicate by design), so this file names one explicitly.
 using FakeServiceProvider = Soarscore.Application.Tests.Common.Competitions.FakeServiceProvider;
 
 namespace Soarscore.Application.Tests.Auth;
@@ -50,10 +43,8 @@ public class CapturePolicyPolicyTests
         Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
         GroupRef: GroupId.New(), CompetitorRef: CompetitorId.New());
 
-    // ss_capture-policy-modes.md WI-4 — the competitor modes bind on the
-    // body's CompetitorRef (OpenEntry) or the index row's (entry-scoped), so
-    // these tests name the competitor explicitly instead of minting a fresh
-    // one per command.
+    // The competitor modes bind on the body's CompetitorRef (OpenEntry) or the index row's (entry-scoped),
+    // so these tests name the competitor explicitly instead of minting one per command.
     private static OpenEntry OpenEntryFor(CompetitorId competitorRef, ReflightRole role = ReflightRole.Original) => new(
         Competition, PhaseOrdinal: 0, RoundOrdinal: 1, TaskRoundOrdinal: 1,
         GroupRef: GroupId.New(), CompetitorRef: competitorRef, Role: role);
@@ -99,8 +90,7 @@ public class CapturePolicyPolicyTests
         return competitions;
     }
 
-    // ss_capture-policy-modes.md WI-4 — a competitor-mode policy with the
-    // caller's standing seeded (null standing = holds no competitor here).
+    // A competitor-mode policy with the caller's standing seeded (null standing = holds no competitor here).
     private static FakeCompetitionsQuery CompetitorModes(CapturePolicyMode mode, CompetitorLookup? standing)
     {
         var competitions = WithPolicy(new CapturePolicy(mode, []));
@@ -118,9 +108,8 @@ public class CapturePolicyPolicyTests
             GroupId.New(), competitorRef, role));
 
     /// <summary>
-    /// The ordering proof for D10 step 4 under the competitor modes: the
-    /// unlinked deny precedes the competitor lookup, so any lookup attempt
-    /// fails the test outright instead of reading as "holds no competitor".
+    /// The unlinked deny precedes the competitor lookup under the competitor modes, so any lookup attempt fails the test
+    /// outright instead of reading as "holds no competitor".
     /// </summary>
     private sealed class ThrowOnCompetitorLookup(CapturePolicy policy) : ICompetitionsQuery
     {
@@ -153,9 +142,7 @@ public class CapturePolicyPolicyTests
     [Fact]
     public async Task An_organiser_passes_whatever_the_competitions_policy_says()
     {
-        // No policy seeded — the organiser never reads the competitions index
-        // (or the entry index), which is also why the bare service provider
-        // below is legitimate for this case.
+        // No policy seeded: the organiser never reads the competitions or entry index, so the bare service provider is legitimate.
         var outcome = await Policy.AuthorizeAsync(OpenEntryCommand(), Organiser, ServicesWith(), TestContext.Current.CancellationToken);
 
         outcome.Allowed.Should().BeTrue();
@@ -307,8 +294,7 @@ public class CapturePolicyPolicyTests
     }
 
     // ---- D10 step 6: CompetitorsOnly -----------------------------------------
-    // Any live competitor may enter scores for anyone; missing or withdrawn
-    // denies with auth.capturePolicy.denied.
+    // Any live competitor may enter scores for anyone; missing or withdrawn denies with auth.capturePolicy.denied.
 
     [Fact]
     public async Task CompetitorsOnly_allows_a_live_competitor_to_open_any_entry()
@@ -394,10 +380,7 @@ public class CapturePolicyPolicyTests
     }
 
     // ---- D10 step 7: OwnEntryOnly --------------------------------------------
-    // The competitor gate first (same code), then entry binding: OpenEntry's
-    // body CompetitorRef, or the index row's, must be the caller's own
-    // competitor — whatever the entry's role — else
-    // auth.capturePolicy.notOwnEntry.
+    // The competitor gate first, then the body's or index row's CompetitorRef must be the caller's own, else auth.capturePolicy.notOwnEntry.
 
     [Fact]
     public async Task OwnEntryOnly_allows_opening_the_callers_own_entry()
@@ -518,12 +501,7 @@ public class CapturePolicyPolicyTests
     }
 
     // ---- Round-state blindness: the target's round never gates ---------------
-
-    // ss_auth_test_coverage_gaps WI-3 (invariant I2's unit twin): the decision
-    // reads configuration and the principal, never round state. The target
-    // sits in round 5 while the only other index row sits in round 1 — a
-    // mutant that denies a capture because `target.RoundOrdinal > 1` (or
-    // because any other entry sits in a later round) fails here.
+    // Round state is never read: a mutant denying because `target.RoundOrdinal > 1` or another entry is in a later round fails here.
     [Fact]
     public async Task A_capture_on_an_entry_in_a_later_round_than_the_noise_is_allowed()
     {
