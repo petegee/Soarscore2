@@ -201,9 +201,10 @@ moving, citing or completing a story. A story is worked through:
 - "What's the actual rule / number" → the `fai-rules` skill; never from memory.
 - "What's the current API" for Marten, JasperFx, xunit.v3, CsCheck, ArchUnitNET,
   AwesomeAssertions, Reqnroll → the `context7` MCP server, not training memory.
-- Codebase structure → `graphify query "<question>"` (also `graphify path "A"
-  "B"`, `graphify explain "X"`) before grepping; `graphify-out/GRAPH_REPORT.md`
-  only for broad architecture review. Dirty `graphify-out/` files are normal.
-  The pre-commit hook refreshes the graph; without it, run `graphify update .`
-  after code changes.
+- Codebase structure → grep or Rider search for a named symbol or an exhaustive
+  list; `graphify query "<question>"` (also `graphify path "A" "B"`, `graphify
+  explain "X"`) only for orientation or to find the model's own vocabulary. Its
+  matches are loose and can miss the obvious file, so confirm with grep before
+  relying on it. `graphify-out/` is a local, untracked cache; run `graphify
+  update .` to refresh it.
 - One-time setup per clone: `git config core.hooksPath build/git-hooks`.

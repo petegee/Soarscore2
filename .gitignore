@@ -32,3 +32,6 @@ src/Soarscore.Api/*.db-*
 
 # Red-phase test lock (build/test-lock.sh) — per working copy, never committed
 .test-lock
+
+# graphify knowledge-graph cache — local, regenerate with `graphify update .`
+graphify-out/
