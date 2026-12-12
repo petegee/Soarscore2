@@ -10,8 +10,8 @@ identical runs, counted timeouts as kills, and could not finish a full Domain
 run in under 27 minutes (see Progress). Owner parked it on 2026-12-12; the
 reasons are in `kanban/deferred-decisions.md` ("Mutation testing"). It resumes
 when the runner is stable and a full Domain run finishes within 15 minutes.
-The tool entry, `stryker-config.json`, the ratchet options and
-`build/mutation-result.py` on this branch are the starting point, but the
+On the unmerged branch `story/mutation-testing-with-stryker`, the tool entry,
+`stryker-config.json`, the ratchet options and `build/mutation-result.py` are the starting point, but the
 config, timings and plan must be re-verified (kanban rule 8).
 
 ## What
