@@ -5,8 +5,8 @@
 #   build/full-gate.sh --serial     # same steps one at a time (for timing comparisons)
 # Phase 1: build, complexity, duplication, test-lock (none needs the others).
 # Phase 2, once the build passes: PostgreSQL tests, SQLite BDD, format.
-# Phase 3: inspections, alone. They run one analyser process per project and need
-# the whole machine; beside the tests they took 40 to 100 minutes instead of 3.
+# Phase 3: inspections, alone. They run one analyser process per project and use
+# every core, so overlapping them with the tests only makes both compete.
 # Baseline updates are not part of it: run `--update-baseline` after a pass.
 # The test steps poll for file changes instead of using inotify: two concurrent test
 # hosts plus the inspection processes would exhaust the per-user inotify limit.
