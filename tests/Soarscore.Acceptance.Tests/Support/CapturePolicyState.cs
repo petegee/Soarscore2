@@ -48,4 +48,10 @@ public sealed class CapturePolicyState
     /// CapturePolicySteps are the same scenario's state.
     /// </summary>
     public HttpResponseMessage? LastResponse { get; set; }
+
+    /// <summary>
+    /// Every configure-capture-policy attempt a scenario has posted raw — the
+    /// never-existent mode and the removed mode, whose refusals are compared.
+    /// </summary>
+    public IList<HttpResponseMessage> ConfigurationAttempts { get; } = [];
 }

@@ -10,9 +10,12 @@
 // context injection (the DrawAcceptanceState pattern), which is why its own
 // steps class defines no competition of its own.
 
+using System.Text.Json;
 using AwesomeAssertions;
 using Reqnroll;
 using Soarscore.Acceptance.Tests.Support;
+using Soarscore.Application;
+using Soarscore.Application.Auth;
 using Soarscore.Application.Commands.CompetitionClasses;
 using Soarscore.Application.Commands.Competitions;
 using Soarscore.Application.Commands.Entries;
@@ -309,6 +312,74 @@ public sealed class CapturePolicySteps(CapturePolicyState state)
         (await AuthApi.PostAsync(Pete, "/reopen-task-round",
             new ReopenTaskRound(this.state.CompetitionId, 0, roundOrdinal, 1, "A late score arrived from the timing sheet")))
             .EnsureSuccessStatusCode();
+
+    // ---- The removed open mode. The mode travels as the raw string a client
+    // sends, and the stored write is placed into the stream by value, so
+    // neither step names a member the enum may not define.
+
+    [When(@"^Pete configures a capture-policy mode ""([^""]*)""$")]
+    public async Task WhenPeteConfiguresACapturePolicyMode(string mode)
+    {
+        // The body shape is the typed command's, with the mode overwritten by
+        // the string the client sent — binding, not the test, decides whether
+        // that string names a mode.
+        var body = JsonSerializer.SerializeToNode(
+            new ConfigureCapturePolicy(this.state.CompetitionId, new CapturePolicy(CapturePolicyMode.OrganisersOnly, [])),
+            ApiClient.Options)!;
+        body["policy"]!["mode"] = mode;
+        this.state.ConfigurationAttempts.Add(
+            await AuthApi.PostRawJsonAsync(Pete, "/configure-capture-policy", body.ToJsonString()));
+    }
+
+    [Then("^both configurations are refused before the command runs$")]
+    public void ThenBothConfigurationsAreRefusedBeforeTheCommandRuns()
+    {
+        this.state.ConfigurationAttempts.Should().HaveCount(2);
+        var statuses = this.state.ConfigurationAttempts.Select(response => (int)response.StatusCode).ToList();
+        statuses.Should().OnlyContain(
+            code => code == statuses[0],
+            "a mode that no longer binds must be refused exactly like one that never existed — got {0}", statuses);
+        statuses[0].Should().Be(400, "the refusal is JSON binding's, before any command runs");
+    }
+
+    [When("^Pete stores a capture-policy configuration naming the removed mode$")]
+    public async Task WhenPeteStoresACapturePolicyConfigurationNamingTheRemovedMode()
+    {
+        var stream = await AuthAcceptanceFixture.EventStore.ReadStreamAsync(
+            this.state.CompetitionId.Value, 0, TestContext.Current.CancellationToken);
+        stream.IsSuccess.Should().BeTrue();
+
+        // The typed append can only ever write a member name — the store's
+        // converters write what the enum defines — so the configuration lands
+        // the way a store predating the removal holds it: appended as
+        // OrganisersOnly, its stored mode bytes then overwritten with the
+        // removed mode's name, in the event row and in the read-model summary
+        // the capture path reads.
+        var appended = await AuthAcceptanceFixture.EventStore.AppendAsync(
+            this.state.CompetitionId.Value,
+            ExpectedVersion.Exact(stream.Value.Count),
+            Actor.System,
+            [new CapturePolicyConfigured(new CapturePolicy(CapturePolicyMode.OrganisersOnly, []), DateTimeOffset.UtcNow)],
+            TestContext.Current.CancellationToken);
+        appended.IsSuccess.Should().BeTrue(
+            "storing the configuration must land: {0} {1}", appended.Code, appended.Message);
+
+        var (connectionString, store) = await AuthAcceptanceFixture.StoreConnectionAsync();
+        await StoredEventPatch.OverwriteCapturePolicyModeAsync(
+            connectionString, store, this.state.CompetitionId.Value,
+            storedMode: "OrganisersOnly", storedAs: "AnyRegisteredPerson",
+            TestContext.Current.CancellationToken);
+    }
+
+    [When("^the competition is read back$")]
+    public async Task WhenTheCompetitionIsReadBack() =>
+        this.state.LastResponse = await AuthApi.GetAsync(Pete, new Uri($"/competition?id={this.state.CompetitionId.Value}", UriKind.RelativeOrAbsolute));
+
+    [Then("^the stored competition reads successfully$")]
+    public void ThenTheStoredCompetitionReadsSuccessfully() =>
+        this.state.LastResponse!.IsSuccessStatusCode.Should().BeTrue(
+            "a configuration naming a mode the model does not bind must never make the stream unreadable — got {0}",
+            this.state.LastResponse.StatusCode);
 
     internal sealed record LinkSignInView(PersonId PersonId);
 }

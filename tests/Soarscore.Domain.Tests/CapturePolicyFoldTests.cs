@@ -53,10 +53,10 @@ public class CapturePolicyFoldTests
         competition = competition.Apply(new CapturePolicyConfigured(
             new CapturePolicy(CapturePolicyMode.OrganisersOnly, []), At));
         competition = competition.Apply(new CapturePolicyConfigured(
-            new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []), At.AddMinutes(1)));
+            new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []), At.AddMinutes(1)));
 
         competition.CapturePolicy.Should().NotBeNull();
-        competition.CapturePolicy!.Mode.Should().Be(CapturePolicyMode.AnyRegisteredPerson);
+        competition.CapturePolicy!.Mode.Should().Be(CapturePolicyMode.CompetitorsOnly);
     }
 
     [Fact]

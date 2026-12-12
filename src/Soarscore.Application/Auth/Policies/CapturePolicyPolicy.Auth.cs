@@ -55,7 +55,7 @@ public sealed partial class CapturePolicyPolicy
             null);
     }
 
-    // D10 steps 7–8 — the competitor modes. Both start from the same competitor
+    // D10 steps 6–7 — the competitor modes. Both start from the same competitor
     // gate: the caller's standing in this competition (read-model-only). Missing
     // or withdrawn denies. CompetitorsOnly then allows anyone; OwnEntryOnly binds
     // the entry to the caller's own competitor.

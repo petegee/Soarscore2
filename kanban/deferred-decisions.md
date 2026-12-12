@@ -23,6 +23,7 @@ Drained from `gap.md` (deleted 2026-08-16); decisions dated where the record has
 - Score capture and corrections
 - Annulments and penalties
 - Authentication and authorisation
+- Mutation testing
 - Decisions that have since been taken up
 
 ## Event store
@@ -716,17 +717,48 @@ WI-11).
   competition's capture mode is `AnyRegisteredPerson`. The decision is to restrict who can sign in at
   the identity provider — close sign-ups or allow-list the club's emails in the
   Auth0 tenant — so the people who reach the API are the people the organisers
-  have named. No code changes: the API keeps trusting any validated token, and
-  `AnyRegisteredPerson` keeps meaning "any person the IdP lets in". Until the
+  have named. No code changes: the API keeps trusting any validated token.
+  Until the
   tenant is configured, the open-sign-up exposure stands; that is an
   operational step for the owner, not something the repository enforces.
   Reopen if the club ever wants the API itself to refuse unlisted people.
 
 ---
 
+## Mutation testing
+
+- **No mutation-testing gate until the runner is repeatable.** **Decided 2026-12-12**
+  (`kanban/blocked/mutation-testing-with-stryker.md`). Stryker.NET 5.2.0 with its
+  preview Microsoft.Testing.Platform runner is the only one that works with
+  xunit.v3, and on this repo it cannot be gated. Same tree, same settings, the
+  same 22 planted bugs in `Teams.cs` and `UnorderedPairs.cs` gave 9, 4, 6 and 6
+  unnoticed (truth: 6), and a timeout counts as a kill. Removing
+  `ArgumentNullException.ThrowIfNull(items)` from `UnorderedPairs.PairsOf`
+  breaks no test, yet one run reported it caught because the tests timed out, so
+  a gate would have passed a change that weakened the tests. A full Domain run
+  had not finished after about 27 minutes (limit: 15), mostly from the heavy
+  CsCheck properties running against every planted bug. Until then, test
+  hardening checks hand-plant faults, as `kanban/completed/rem_scoring-test-coverage-gaps.md`
+  did. Reopen when the MTP runner leaves preview and the kill and timeout
+  results repeat (the nearest open report is stryker-net#3832), then pick up the
+  parked story.
+
+---
+
 ## Decisions that have since been taken up
 
 Kept briefly, because the reasoning still binds the code that resulted.
+
+- **`AnyRegisteredPerson` keeps meaning "any person the IdP lets in" — no code
+  change needed beyond closing the tenant.** **Decided 2026-12-07**
+  (`kanban/completed/repo-audit-hardening.md` WI-2, alongside the tenant
+  decision above); **taken up 2026-12-11** by
+  `kanban/completed/remove-any-registered-person-capture-mode.md` — the mode
+  is removed outright, so configuring it is refused like any unknown mode and a
+  stored configuration naming it reads fail-closed as organisers-only. The
+  Auth0 tenant allow-list decision itself stands: closing sign-ups (or
+  allow-listing the club's emails) at the identity provider remains the
+  owner's operational step, independent of the mode's removal.
 
 - **The ranking ladder stopped at rung 2 (Score DESC, PreDropScore DESC); the
   dropped-score rescue chain and the F3J/F5J qualifying-position rung stayed

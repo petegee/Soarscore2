@@ -33,8 +33,7 @@
 //
 // Event-type name <-> CLR-type mapping (Marten's MapEventType, LADR-0001 §4.8)
 // is an Infrastructure/Marten concern and is not here: the $kind strings on
-// each event union already ARE the logical names, declared once beside the
-// contracts they name.
+// each event union already ARE the logical names, declared once beside the contracts they name.
 
 using System.Globalization;
 using System.Text.Json;
@@ -55,6 +54,7 @@ public static class SoarscoreEventJson
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             AllowOutOfOrderMetadataProperties = true,
         };
+        options.Converters.Add(new CapturePolicyModeConverter());
         options.Converters.Add(new JsonStringEnumConverter());
         options.Converters.Add(new DecimalAsStringConverter());
         options.Converters.Add(new NumberOrParamConverter());

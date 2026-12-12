@@ -357,12 +357,12 @@ public class AuthorizationPipelinePropertyTests
         FakeEntryQuery entries)
     {
         // The policy each state should meet: meaningful for Unlinked (denied
-        // at step 4), Competitor (denied at step 6) and AllowListed (allowed
-        // at step 6); the organiser and system principals pass before any
+        // at step 4), Competitor (denied at step 5) and AllowListed (allowed
+        // at step 5); the organiser and system principals pass before any
         // read; anonymous is denied before any read.
         var policy = state switch
         {
-            Unlinked => new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []),
+            Unlinked => new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []),
             AllowListed or Competitor => new CapturePolicy(CapturePolicyMode.AllowList, [ListOwner]),
             _ => new CapturePolicy(CapturePolicyMode.OrganisersOnly, []),
         };

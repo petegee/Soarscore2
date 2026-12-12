@@ -1,6 +1,6 @@
 // authentication-and-authorisation.md WI-5 — the capture path's policy (the
 // §Per-command policy table's C kind): OpenEntry and the three entry-scoped
-// capture commands. The evaluation is D10's eight steps, IN ORDER (first match
+// capture commands. The evaluation is D10's seven steps, IN ORDER (first match
 // wins) — the order is load-bearing: the organiser pass precedes every
 // read-model read, so an organiser never pays for one; the unlinked deny
 // precedes the competitor lookup, so a nobody never pays for one either.
@@ -95,13 +95,7 @@ public sealed partial class CapturePolicyPolicy : ICommandPolicy
                 "Score entry for this competition is limited to known people — this signed-in identity is not linked to a person yet.");
         }
 
-        // D10 step 5 — any registered person.
-        if (policy.Mode == CapturePolicyMode.AnyRegisteredPerson)
-        {
-            return AuthzOutcome.Allow();
-        }
-
-        // D10 step 6 — the allow-list: allow iff the acting PersonId is on it.
+        // D10 step 5 — the allow-list: allow iff the acting PersonId is on it.
         if (policy.Mode == CapturePolicyMode.AllowList)
         {
             return policy.Capturers.Contains(personId)
@@ -109,7 +103,7 @@ public sealed partial class CapturePolicyPolicy : ICommandPolicy
                 : AuthzOutcome.Deny("auth.capturePolicy.denied", "This competition's capture policy does not allow-list this person to enter scores.");
         }
 
-        // D10 steps 7–8 — the competitor modes.
+        // D10 steps 6–7 — the competitor modes.
         if (policy.Mode is CapturePolicyMode.CompetitorsOnly or CapturePolicyMode.OwnEntryOnly)
         {
             return await EvaluateCompetitorModeAsync(

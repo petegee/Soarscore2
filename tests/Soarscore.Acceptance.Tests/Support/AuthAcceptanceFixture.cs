@@ -56,6 +56,22 @@ public static class AuthAcceptanceFixture
 
     public static IEventStore EventStore { get; private set; } = null!;
 
+    /// <summary>
+    /// The store's own connection, chosen at initialisation — for the one
+    /// acceptance write the typed event append cannot make
+    /// (<see cref="StoredEventPatch"/>: bytes a store predating the removal
+    /// holds). Awaiting the fixture's normal lazy initialisation first.
+    /// </summary>
+    public static async Task<(string ConnectionString, SoarscoreStore Store)> StoreConnectionAsync()
+    {
+        await EnsureInitializedAsync();
+        return (StoreConnectionString, StoreKind);
+    }
+
+    private static string StoreConnectionString { get; set; } = string.Empty;
+
+    private static SoarscoreStore StoreKind { get; set; }
+
     /// <summary>The server-wide request-body limit the host configures on Kestrel.</summary>
     public static long? ServerBodyLimit() =>
         (Factory ?? throw new InvalidOperationException("The acceptance fixture is not initialised."))
@@ -134,6 +150,9 @@ public static class AuthAcceptanceFixture
             SqlitePath = Path.Combine(Path.GetTempPath(), $"soarscore-acceptance-auth-{Guid.NewGuid():N}.db");
             connectionString = $"Data Source={SqlitePath}";
         }
+
+        StoreConnectionString = connectionString;
+        StoreKind = store;
 
         var touched = CaptureEnvironment(
         [
@@ -244,6 +263,9 @@ public static class AuthAcceptanceFixture
         }
 
         EventStore = null!;
+
+        StoreConnectionString = string.Empty;
+        StoreKind = default;
 
         if (Container is not null)
         {

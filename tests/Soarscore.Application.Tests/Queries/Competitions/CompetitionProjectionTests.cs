@@ -120,7 +120,7 @@ public class CompetitionProjectionTests
         // fold replaces the policy whole — the log keeps the history.
         var summary = CompetitionProjection.Apply(null, SampleCreatedEvent())!;
         var first = new CapturePolicy(CapturePolicyMode.OrganisersOnly, []);
-        var second = new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []);
+        var second = new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []);
 
         var afterFirst = CompetitionProjection.Apply(summary, new CapturePolicyConfigured(first, DateTimeOffset.UtcNow))!;
         var afterSecond = CompetitionProjection.Apply(afterFirst, new CapturePolicyConfigured(second, DateTimeOffset.UtcNow))!;

@@ -105,8 +105,8 @@
       "lines": 101
     },
     "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.cs": {
-      "cyclomatic": 13,
-      "lines": 110
+      "cyclomatic": 12,
+      "lines": 105
     },
     "src/Soarscore.Application/Auth/Policies/ContactDetailsPolicy.cs": {
       "cyclomatic": 14,
@@ -123,6 +123,10 @@
     "src/Soarscore.Application/Auth/UserInfo.cs": {
       "cyclomatic": 1,
       "lines": 51
+    },
+    "src/Soarscore.Application/CapturePolicyModeJson.cs": {
+      "cyclomatic": 3,
+      "lines": 26
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionHashing.cs": {
       "cyclomatic": 1,

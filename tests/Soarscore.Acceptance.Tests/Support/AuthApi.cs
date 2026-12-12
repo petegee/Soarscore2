@@ -6,6 +6,7 @@
 // server uses, so ids/enums round-trip identically.
 
 using System.Net.Http.Json;
+using System.Text;
 using Soarscore.Application.Queries.Competitions;
 using Soarscore.Domain.Competitions;
 
@@ -20,6 +21,20 @@ public static class AuthApi
         var json = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(command, command.GetType(), ApiClient.Options);
         using var request = new HttpRequestMessage(HttpMethod.Post, path);
         request.Content = new ByteArrayContent(json) { Headers = { ContentType = new("application/json") } };
+        request.Headers.Authorization = new("Bearer", bearer);
+        return await AuthAcceptanceFixture.Client.SendAsync(request, Xunit.TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// POST a body the test built verbatim — for a request whose shape the
+    /// typed command record cannot carry (a mode string the model does not
+    /// bind). Same client, token and content-type handling as PostAsync.
+    /// </summary>
+    public static async Task<HttpResponseMessage> PostRawJsonAsync(string bearer, string path, string json)
+    {
+        await AuthAcceptanceFixture.EnsureInitializedAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Post, path);
+        request.Content = new StringContent(json, Encoding.UTF8, "application/json");
         request.Headers.Authorization = new("Bearer", bearer);
         return await AuthAcceptanceFixture.Client.SendAsync(request, Xunit.TestContext.Current.CancellationToken);
     }

@@ -288,14 +288,14 @@ public abstract class AuthenticationEventStoreTests<TFixture>(TFixture fixture) 
         // (D10) — it changes who may enter, never what has been entered (NFR-4).
         var reconfigure = await fixture.EventStore.AppendAsync(
             created.Value.Value, ExpectedVersion.Exact(2), TestActor.Value,
-            [new CapturePolicyConfigured(new CapturePolicy(CapturePolicyMode.AnyRegisteredPerson, []), At.AddMinutes(1))],
+            [new CapturePolicyConfigured(new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []), At.AddMinutes(1))],
             TestContext.Current.CancellationToken);
         reconfigure.IsSuccess.Should().BeTrue();
 
-        var widened = await fixture.CompetitionsQuery.FindCapturePolicyAsync(created.Value, TestContext.Current.CancellationToken);
-        widened.Should().NotBeNull();
-        widened.Mode.Should().Be(CapturePolicyMode.AnyRegisteredPerson);
-        widened.Capturers.Should().BeEmpty();
+        var reconfigured = await fixture.CompetitionsQuery.FindCapturePolicyAsync(created.Value, TestContext.Current.CancellationToken);
+        reconfigured.Should().NotBeNull();
+        reconfigured.Mode.Should().Be(CapturePolicyMode.CompetitorsOnly);
+        reconfigured.Capturers.Should().BeEmpty();
     }
 
     // ---- 7. The entryRef filter — the capture-policy policy's one lookup ----
