@@ -35,7 +35,6 @@
 // JasperFx.Events.Documents namespace is deliberately not imported for the same
 // class of reason — its ToListAsync would collide with Marten's own.
 
-using JasperFx.Events;
 using Marten;
 using Marten.Exceptions;
 using Npgsql;
@@ -85,7 +84,7 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
     /// </summary>
     protected override Result<long>? TranslateAppendException(Exception exception, Guid streamId)
     {
-        if (exception is ExistingStreamIdCollisionException)
+        if (exception is JasperFx.Events.ExistingStreamIdCollisionException)
         {
             return Result<long>.Failure(
                 "eventStore.streamAlreadyExists",
