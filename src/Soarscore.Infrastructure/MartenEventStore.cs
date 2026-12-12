@@ -2,7 +2,6 @@
 // and Guid.Empty must never reach Marten: FetchStreamAsync would return every stream's events.
 
 using Marten;
-using Marten.Exceptions;
 using Npgsql;
 using Soarscore.Application;
 using Soarscore.Domain;
@@ -37,7 +36,7 @@ public sealed class MartenEventStore(IDocumentStore store) : JasperFxEventStore(
     /// </summary>
     protected override Result<long>? TranslateAppendException(Exception exception, Guid streamId)
     {
-        if (exception is ExistingStreamIdCollisionException)
+        if (exception is JasperFx.Events.ExistingStreamIdCollisionException)
         {
             return Result<long>.Failure(
                 "eventStore.streamAlreadyExists",

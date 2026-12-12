@@ -29,7 +29,7 @@
          IDocumentReadOperations/IDocumentWriteOperations, IJasperFxProjection<T>)
          live. The adapters in Soarscore.Infrastructure are written against those,
          not Marten's own session types. -->
-    <PackageVersion Include="Marten" Version="9.64.0" />
+    <PackageVersion Include="Marten" Version="10.0.0" />
     <!-- Pinned to the AspNetCore.App runtime installed alongside the 10.0.110 SDK
          (LADR-0003 "API documentation": in-box, spec emitted as a build artefact). -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
@@ -65,7 +65,7 @@
     <PackageVersion Include="Microsoft.OpenApi" Version="2.13.0" />
     <!-- Transitive via Marten -> Weasel.Postgresql, pinned to match rather than
          float independently (LADR-0003 "all versions pinned"). -->
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
     <!-- Transitive via Testcontainers.PostgreSql -> Testcontainers (SSH tunnelling
          to remote Docker hosts). 2025.1.0 and earlier carry GHSA-q939-rpr3-3284
          (ScpClient recursive-download path traversal); patched at 2026.0.0.
