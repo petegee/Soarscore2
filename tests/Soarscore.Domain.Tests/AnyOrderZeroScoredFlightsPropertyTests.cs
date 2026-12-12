@@ -193,7 +193,7 @@ public class AnyOrderZeroScoredFlightsPropertyTests
 
     /// <summary>
     /// A negative pre-target score is not zeroed and keeps its target: a 1-9 s flight with the -10 pilot-area deduction
-    /// takes its rank's target, and a rule over-extended to score <= 0 would move the flights around it up.
+    /// takes its rank's target, and a rule over-extended to score &lt;= 0 would move the flights around it up.
     /// </summary>
     [Fact]
     public void P_a_negative_pre_target_score_is_not_zeroed_and_keeps_its_target()

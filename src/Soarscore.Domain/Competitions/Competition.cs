@@ -337,7 +337,7 @@ public sealed record Phase
     /// <summary>1..*.</summary>
     public required ImmutableArray<Round> Rounds { get; init; }
 
-    /// <summary>Audit-only SHOULD-minimum warnings recorded at draw time.</summary>
+    /// <summary>Audit-only warnings recorded at draw time: SHOULD minima breached and back-to-backs that could not be avoided.</summary>
     public ImmutableArray<Advisory> Warnings { get; init; } = [];
 }
 

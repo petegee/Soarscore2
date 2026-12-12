@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/ScoringVocabulary.cs": {
-    "mtime": 1796971106.6544514,
-    "seen": 1796978996.498344,
-    "ast_hash": "fb80256fcb0290f7d5a5b4a378250202",
+    "mtime": 1797037636.8307672,
+    "seen": 1797037994.4554846,
+    "ast_hash": "541971394556525603a09e94db558e66",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/PublishedClassDefinition/TieBreakPolicy.cs": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/FlightSelector.cs": {
-    "mtime": 1796971106.6551461,
-    "seen": 1796978996.4983518,
-    "ast_hash": "887ddb752f462f90968688c965de5d04",
+    "mtime": 1797037830.6999414,
+    "seen": 1797037994.4557292,
+    "ast_hash": "40708e53548c4390f42ba9cece8ffb8b",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Scoring/MeasurementDigest.cs": {
@@ -3768,9 +3768,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/FlightZeroingTaskGateTests.cs": {
-    "mtime": 1796971106.7167394,
-    "seen": 1796978996.5002203,
-    "ast_hash": "dcdd126966cb73596e42543f13b048c9",
+    "mtime": 1797037672.058231,
+    "seen": 1797037994.5001004,
+    "ast_hash": "2b1e19b46fa7c96a7743d882243c7c31",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/GroupConstraintHardnessTests.cs": {
@@ -5238,9 +5238,9 @@
     "semantic_hash": ""
   },
   "docs/soaring-domain-class-diagram.md": {
-    "mtime": 1797035524.9613123,
-    "seen": 1797035869.6350403,
-    "ast_hash": "ce1d11f0dd7bca22666a56a5a5eff59e",
+    "mtime": 1797037590.2997763,
+    "seen": 1797037994.513298,
+    "ast_hash": "ccdaa48cf8088d31804a831739cc5b01",
     "semantic_hash": ""
   },
   "docs/soaring-domain-glossary.md": {
@@ -9587,12 +9587,6 @@
     "ast_hash": "a04e7adc10fed061ddbe4d3a9924a2f2",
     "semantic_hash": ""
   },
-  "kanban/backlog/any-order-targets-skip-zeroed-flights.md": {
-    "mtime": 1796971106.6263676,
-    "seen": 1796978996.5007513,
-    "ast_hash": "f6aa993dfa35e2ff4bce040518746c07",
-    "semantic_hash": ""
-  },
   "kanban/backlog/api-null-handling-convention.md": {
     "mtime": 1796971106.6263676,
     "seen": 1796978996.500753,
@@ -9732,9 +9726,9 @@
     "semantic_hash": ""
   },
   "kanban/completed/nz-class-q-f5k-seed-and-parallel-runs.md": {
-    "mtime": 1796971106.6347365,
-    "seen": 1796978996.5009882,
-    "ast_hash": "dd9acb566e02c10034c85c80acbeb0ad",
+    "mtime": 1797037590.2997763,
+    "seen": 1797037994.5190692,
+    "ast_hash": "dd254cc8f5324ab0502bc4c42e90957d",
     "semantic_hash": ""
   },
   "kanban/completed/nz-class-r-eres-2m-seed.md": {
@@ -9915,6 +9909,30 @@
     "mtime": 1797035524.9623122,
     "seen": 1797035869.6439438,
     "ast_hash": "dcfb9441974e081834b32d034067dd67",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Acceptance.Tests/Steps/ScoringAnAnyOrderTargetTaskSteps.cs": {
+    "mtime": 1797037672.058423,
+    "seen": 1797037994.4894803,
+    "ast_hash": "2236d364b25d50900b1fab28edf0fcb5",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Architecture.Tests/CommentRuleTests.cs": {
+    "mtime": 1797037615.4646366,
+    "seen": 1797037994.4976406,
+    "ast_hash": "ed3ff327c1875fd07ee688dd4d6ce497",
+    "semantic_hash": ""
+  },
+  "tests/Soarscore.Domain.Tests/AnyOrderZeroScoredFlightsPropertyTests.cs": {
+    "mtime": 1797037704.149067,
+    "seen": 1797037994.49838,
+    "ast_hash": "6d58f00c219267966b397aad86ea17cf",
+    "semantic_hash": ""
+  },
+  "kanban/completed/any-order-targets-skip-zeroed-flights.md": {
+    "mtime": 1797037590.2997763,
+    "seen": 1797037994.5157998,
+    "ast_hash": "6a2d9f81e26b5777dd3a8bd56b384873",
     "semantic_hash": ""
   }
 }

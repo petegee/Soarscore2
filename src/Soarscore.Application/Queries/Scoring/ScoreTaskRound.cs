@@ -22,8 +22,7 @@ public sealed record CompetitorTaskResultView(
     decimal RawScore,
     decimal PreNormalisationScore,
     ImmutableArray<PendingFlightDiagnostic> AwaitingCapture,
-    /// <summary>Selected flights' term breakdowns. Empty (never null) for <c>NoResult</c> rows:
-    /// absence, never zero.</summary>
+    // Selected flights' term breakdowns. Empty (never null) for NoResult rows: absence, never zero.
     ImmutableArray<FlightScoreView> Flights,
     // Plausibility warnings from the engine; they never alter a score. Empty (never null) when clean.
     ImmutableArray<ScoreWarningView> Warnings,

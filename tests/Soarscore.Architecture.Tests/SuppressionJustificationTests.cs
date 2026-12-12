@@ -44,21 +44,21 @@ public sealed class SuppressionJustificationTests
         }
 
         var attributes = root.DescendantNodes().OfType<AttributeSyntax>()
-            .Where(a => a.Name.ToString().Split('.')[^1] is "SuppressMessage" or "SuppressMessageAttribute")
-            .Where(a => !(a.ArgumentList?.Arguments.Any(x => x.NameEquals?.Name.Identifier.Text == "Justification"
-                && x.Expression.ToString().Trim('"', '$', '@').Trim().Length > 0) ?? false))
+            .Where(a => a.Name.ToString().Split('.')[^1] is "SuppressMessage" or "SuppressMessageAttribute"
+                && !(a.ArgumentList?.Arguments.Any(x => x.NameEquals?.Name.Identifier.Text == "Justification"
+                    && x.Expression.ToString().Trim('"', '$', '@').Trim().Length > 0) ?? false))
             .Select(a => $"{RepoScan.Line(a.GetLocation())} SuppressMessage");
 
         var trivia = root.DescendantTrivia(descendIntoTrivia: true).ToList();
 
         var pragmas = trivia.Select(t => t.GetStructure()).OfType<PragmaWarningDirectiveTriviaSyntax>()
-            .Where(p => p.DisableOrRestoreKeyword.IsKind(SyntaxKind.DisableKeyword))
-            .Where(p => !p.ToFullString().Contains("//", StringComparison.Ordinal) && !CommentAbove(p.GetLocation()))
+            .Where(p => p.DisableOrRestoreKeyword.IsKind(SyntaxKind.DisableKeyword)
+                && !p.ToFullString().Contains("//", StringComparison.Ordinal) && !CommentAbove(p.GetLocation()))
             .Select(p => $"{RepoScan.Line(p.GetLocation())} pragma");
 
-        var resharper = trivia.Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia))
-            .Where(t => t.ToString().TrimStart('/', ' ').StartsWith("ReSharper disable", StringComparison.Ordinal))
-            .Where(t => !t.ToString().Contains(" -- ", StringComparison.Ordinal) && !CommentAbove(t.GetLocation()))
+        var resharper = trivia.Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                && t.ToString().TrimStart('/', ' ').StartsWith("ReSharper disable", StringComparison.Ordinal)
+                && !t.ToString().Contains(" -- ", StringComparison.Ordinal) && !CommentAbove(t.GetLocation()))
             .Select(t => $"{RepoScan.Line(t.GetLocation())} ReSharper");
 
         return [.. attributes, .. pragmas, .. resharper];

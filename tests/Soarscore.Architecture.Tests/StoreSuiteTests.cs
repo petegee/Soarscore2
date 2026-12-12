@@ -58,7 +58,7 @@ public sealed class StoreSuiteTests
             .Select(type => $"{type.Identifier.Text} needs PostgreSQL but is not tagged Category=Storage");
 
         var unpaired = classes.Where(IsSuite).SelectMany(suite => Backends
-            .Where(fixture => !classes.Any(type => type.BaseList?.Types.Any(b =>
+            .Where(fixture => !classes.Exists(type => type.BaseList?.Types.Any(b =>
                 b.ToString().StartsWith($"{suite.Identifier.Text}<{fixture}>", StringComparison.Ordinal)) ?? false))
             .Select(fixture => $"{suite.Identifier.Text} is not run with {fixture}"));
 

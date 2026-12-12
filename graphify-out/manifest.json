@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": {
-    "mtime": 1796979291.4574516,
-    "seen": 1796980819.6680076,
-    "ast_hash": "6583a057c204aee0037974708e968e63",
+    "mtime": 1797042410.2270198,
+    "seen": 1797044282.650771,
+    "ast_hash": "3330c4ded7e8fc2a439c9daa482390de",
     "semantic_hash": ""
   },
   "src/Soarscore.Application/Queries/Scoring/ScoreTeamStandings.cs": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/Competition.cs": {
-    "mtime": 1796979291.4605472,
-    "seen": 1796980819.6682491,
-    "ast_hash": "c520bd6355e1c72477acd633e3e18e48",
+    "mtime": 1797044108.3471437,
+    "seen": 1797044282.651546,
+    "ast_hash": "62d7552dbcfb6e51900a75b22414ab84",
     "semantic_hash": ""
   },
   "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
@@ -5016,9 +5016,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796971187.2627513,
-    "seen": 1796978996.5006678,
-    "ast_hash": "4267511fd91b9e5dd41a366ed0c107be",
+    "mtime": 1797044108.348108,
+    "seen": 1797044282.711815,
+    "ast_hash": "895993e7767122c79373c435ac95955a",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -6060,9 +6060,9 @@
     "semantic_hash": ""
   },
   "kanban/deferred-decisions.md": {
-    "mtime": 1797035524.9623122,
-    "seen": 1797035869.645557,
-    "ast_hash": "e38d74c4ffd2c1a2004a9f23a1dce412",
+    "mtime": 1797044108.348445,
+    "seen": 1797044282.723013,
+    "ast_hash": "74cf39827a946fe592a3c0c362116c29",
     "semantic_hash": ""
   },
   "kanban/tech-debt.md": {
@@ -9348,9 +9348,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/DomainImmutabilityTests.cs": {
-    "mtime": 1796972385.1995513,
-    "seen": 1796978996.5001237,
-    "ast_hash": "79c6c10845d74455870a2d9452986111",
+    "mtime": 1797039727.7411456,
+    "seen": 1797044282.697002,
+    "ast_hash": "9c7dd60b664197c7debd24987c3eb5fb",
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/ForLoopTests.cs": {
@@ -9360,9 +9360,9 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/ForbiddenSyntaxTests.cs": {
-    "mtime": 1796972487.9422338,
-    "seen": 1796978996.5001261,
-    "ast_hash": "3e328e51aa6467bca61cacc3cf1a2807",
+    "mtime": 1797044090.570283,
+    "seen": 1797044282.6970522,
+    "ast_hash": "18fa8121fd2bfaab031b89987132e4bf",
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/RepoScan.cs": {
@@ -9372,15 +9372,15 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/StoreSuiteTests.cs": {
-    "mtime": 1796972385.2005496,
-    "seen": 1796978996.5001402,
-    "ast_hash": "fb2c21d05a1f4f220ac6c42c061b31f4",
+    "mtime": 1797039727.7412817,
+    "seen": 1797044282.6974275,
+    "ast_hash": "b1c04444b5835a759ff9f3fc86e17bf2",
     "semantic_hash": ""
   },
   "tests/Soarscore.Architecture.Tests/SuppressionJustificationTests.cs": {
-    "mtime": 1796972418.8031788,
-    "seen": 1796978996.5001423,
-    "ast_hash": "7d00824c804d4bd14178a30722f01c86",
+    "mtime": 1797039727.741431,
+    "seen": 1797044282.6974292,
+    "ast_hash": "61c8c64398cdffba5e5bb517c4e332e5",
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/DurationMetricPropertyTests.cs": {
@@ -9761,12 +9761,6 @@
     "ast_hash": "31215fc22a5725240ba6bab3e0e3814a",
     "semantic_hash": ""
   },
-  "kanban/in-progress/enforce-prose-rules-as-tests.md": {
-    "mtime": 1796972221.6688125,
-    "seen": 1796978996.5011108,
-    "ast_hash": "5f4f93584a2721e8f018bc370d52f54d",
-    "semantic_hash": ""
-  },
   "tests/Soarscore.Architecture.Tests/for-loop-allowlist.txt": {
     "mtime": 1796971106.7151356,
     "seen": 1796978996.501129,
@@ -9924,15 +9918,21 @@
     "semantic_hash": ""
   },
   "tests/Soarscore.Domain.Tests/AnyOrderZeroScoredFlightsPropertyTests.cs": {
-    "mtime": 1797037704.149067,
-    "seen": 1797037994.49838,
-    "ast_hash": "6d58f00c219267966b397aad86ea17cf",
+    "mtime": 1797039727.7408683,
+    "seen": 1797044282.6975732,
+    "ast_hash": "d90ccf945fe477777fe265b1672179ec",
     "semantic_hash": ""
   },
   "kanban/completed/any-order-targets-skip-zeroed-flights.md": {
     "mtime": 1797037590.2997763,
     "seen": 1797037994.5157998,
     "ast_hash": "6a2d9f81e26b5777dd3a8bd56b384873",
+    "semantic_hash": ""
+  },
+  "kanban/completed/enforce-prose-rules-as-tests.md": {
+    "mtime": 1796972221.6688125,
+    "seen": 1797044282.7172506,
+    "ast_hash": "5f4f93584a2721e8f018bc370d52f54d",
     "semantic_hash": ""
   }
 }

@@ -74,11 +74,18 @@ public sealed partial class ForbiddenSyntaxTests
     [InlineData("class A { object M(int a) => (float)a; }")]
     [InlineData("class A { object M() => 1.5; }")]
     [InlineData("class A { object M() => 1e3; }")]
+    [InlineData("using System; class A { Double x; }")]
+    [InlineData("using System; class A { object M() => Single.Parse(\"1\"); }")]
     public void Floating_catches(string source) => Floating(RepoScan.Parse(source)).Should().ContainSingle();
 
     [Fact]
     public void Floating_ignores() =>
         Floating(RepoScan.Parse("""class A { decimal x = 1.5m; int Double(int a) => a * 2; string s = "double 1.5"; /* float */ }"""))
+            .Should().BeEmpty();
+
+    [Fact]
+    public void Floating_ignores_the_linq_member_named_Single() =>
+        Floating(RepoScan.Parse("class A { object M(int[] a) => a.Single() + System.Linq.Enumerable.Single(a); }"))
             .Should().BeEmpty();
 
     [Theory]
@@ -138,9 +145,18 @@ public sealed partial class ForbiddenSyntaxTests
             PredefinedTypeSyntax type => type.Keyword.IsKind(SyntaxKind.DoubleKeyword) || type.Keyword.IsKind(SyntaxKind.FloatKeyword),
             QualifiedNameSyntax or MemberAccessExpressionSyntax =>
                 node.ToString().Replace("global::", "", StringComparison.Ordinal) is "System.Double" or "System.Single",
+            IdentifierNameSyntax { Identifier.Text: "Double" or "Single" } name => !IsMemberName(name),
             LiteralExpressionSyntax literal => Convert.GetTypeCode(literal.Token.Value) is TypeCode.Double or TypeCode.Single,
             _ => false,
         });
+
+    // "x.Single()" names a member; a bare "Single" or "Double" names the type.
+    private static bool IsMemberName(IdentifierNameSyntax name) => name.Parent switch
+    {
+        MemberAccessExpressionSyntax access => access.Name == name,
+        QualifiedNameSyntax qualified => qualified.Right == name,
+        _ => false,
+    };
 
     private static IEnumerable<SyntaxNode> Skipped(SyntaxNode root) =>
         root.DescendantNodes().Where(node => node switch

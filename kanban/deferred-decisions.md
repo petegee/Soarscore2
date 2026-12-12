@@ -386,8 +386,9 @@ Deferred by `kanban/completed/task-round-lifecycle.md` (2026-08-18).
 - **NZ class P, airborne at round end, follows `NZ.7.5(k)`.** **Decided 2026-12-11:**
   the wording of `NZ.7.7(e)(x)` cannot be meant, so the class P seed treats a model
   still airborne when the round ends as `NZ.7.5(k)` does. Example: Sam is still flying
-  as the round ends, and that reading decides whether Sam keeps the landing points.
-  Reopen when NZMAA confirms what `NZ.7.7(e)(x)` means.
+  when the 60-minute round ends, so his flight time stops at 60:00 and he scores no
+  landing points; read literally, `NZ.7.7(e)(x)` says a model must still be flying
+  for its landing to count. Reopen when NZMAA confirms what it means.
 
 ## GliderScore replay harness
 

@@ -104,8 +104,8 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
 Let names and types speak. Comment only where it adds clarity the code cannot —
 the *why*, a non-obvious constraint, an invariant. Every comment is:
 
-- **Short** — two lines at most (blank comment lines and lone XML tags don't
-  count). Anything longer belongs in the story or `docs/`.
+- **Short** — two lines at most (blank comment lines, lone XML tags and lone
+  ReSharper directives don't count). Anything longer belongs in the story or `docs/`.
 - **Self-contained** — states its reason itself. No pointers to stories, `WI-n`,
   `docs/` files, `file:line` or counts. One exception: a rule-derived value
   carries its rule ref *and* says the rule in words

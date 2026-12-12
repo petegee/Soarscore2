@@ -33,17 +33,17 @@ public sealed class DomainImmutabilityTests
 
     private static IEnumerable<string> Mutable(Type type)
     {
-        const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly;
+        const BindingFlags declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly;
 
-        var setters = type.GetProperties(Declared)
+        var setters = type.GetProperties(declared)
             .Where(property => property.SetMethod is { IsPublic: true } set
-                && !set.ReturnParameter.GetRequiredCustomModifiers().Any(modifier => modifier.Name == "IsExternalInit"))
+                && set.ReturnParameter.GetRequiredCustomModifiers().All(modifier => modifier.Name != "IsExternalInit"))
             .Select(property => $"{type.FullName}.{property.Name} has a setter");
 
         // An enum's backing field is reported as writable but cannot be assigned from C#.
         var fields = type.IsEnum
             ? []
-            : type.GetFields(Declared)
+            : type.GetFields(declared)
                 .Where(field => !field.IsInitOnly && !field.IsLiteral)
                 .Select(field => $"{type.FullName}.{field.Name} is writable");
 
