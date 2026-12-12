@@ -134,12 +134,12 @@ public sealed record BestNFlights : FlightSelection
     /// selected flight's metric is clamped to its assigned target.
     /// <para>
     /// Under <see cref="TargetAssignment.AnyOrder"/> the pairing is by RANK, not
-    /// by index: the longest flight takes the LARGEST target and so down.
-    /// The list is written ascending while the ranking descends,
+    /// by index: the longest SCORING flight takes the LARGEST target — a flight
+    /// scoring exactly 0 takes none, so a smaller target is left unfilled. The
+    /// list is written ascending while the ranking descends,
     /// so pairing rank <c>i</c> with <c>TargetValues[i]</c> — which is what
     /// <see cref="ExactlyNInOrder"/> does, and the natural reading of an
-    /// index-aligned array — scores F3K Task H's worked example at 333 where
-    /// `F3K.11.8` states 569.
+    /// index-aligned array — scores F3K Task H's worked example at 333 where `F3K.11.8` states 569.
     /// </para>
     /// </summary>
     public ImmutableArray<decimal> TargetValues { get; init; } = [];
