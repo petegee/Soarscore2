@@ -9,10 +9,8 @@ namespace Soarscore.Domain.Competitions;
 
 public sealed partial record Competition
 {
-    // The groups of each task-round, flattened in the same order as
-    // resolvedTaskRefs (round-major, definition-order minor). A single-task round
-    // is its own one task-round; a multi-task round supplies one per task-round
-    // through the TaskRounds arm, never Groups.
+    // Groups per task-round, flattened in resolvedTaskRefs order (round-major, definition-minor);
+    // a multi-task round supplies them through TaskRounds, never Groups.
     private static Result<List<IReadOnlyList<PrescribedGroup>>> FlattenPrescribedGroups(
         IReadOnlyList<PrescribedRound> rounds, ImmutableArray<string> resolvedTaskRefs, int tasksPerRound)
     {
@@ -95,10 +93,8 @@ public sealed partial record Competition
                 })],
             })];
 
-    // The task references for every resolved task-round: definition order for a
-    // fixed sequence, the named per-round tasks for a catalogue. Either arm
-    // refuses with the codePrefix's own codes, so each command keeps its own
-    // failure identity for identical conditions.
+    // Definition order for a fixed sequence, the named per-round tasks for a catalogue. Failures
+    // carry the codePrefix so each command keeps its own codes.
     private static Result<ImmutableArray<string>> ResolveTaskSelection(
         PhaseDefinition phaseDefinition, int rounds, int tasksPerRound, ImmutableArray<string> taskRefs, string codePrefix)
     {
@@ -160,10 +156,8 @@ public sealed partial record Competition
         return Result<ImmutableArray<string>>.Success(taskRefs);
     }
 
-    // Resolve every task-round's minimum group size and enforcement up front (not
-    // lazily inside the builder): the draw is atomic, so an unbound parameter or
-    // an out-of-range size on round 5 fails the whole draw rather than emitting a
-    // partial schedule.
+    // Resolve every task-round's minimum up front: the draw is atomic, so a bad one in round 5
+    // fails the whole draw rather than emitting a partial schedule.
     private Result<ResolvedSchedule> ResolveTaskRoundMinimums(
         int tasksPerRound,
         PhaseDefinition phaseDefinition,
@@ -195,9 +189,7 @@ public sealed partial record Competition
                     string.Create(CultureInfo.InvariantCulture, $"{label}: the requested group size ({targetGroupSizes.Value[k]}) must be at least 2."));
             }
 
-            // Effective shaping size for this task-round: the array entry when
-            // the array is supplied (null = class minimum), else the scalar
-            // apply-to-all shorthand.
+            // The array entry when supplied (null = class minimum), else the scalar for all.
             var wantedForTaskRound = targetGroupSizes is { } sizes ? sizes[k] : targetGroupSize;
 
             var resolved = ResolveTaskRoundMinimum(
@@ -225,10 +217,8 @@ public sealed partial record Competition
             scheduleWarnings.ToImmutable()));
     }
 
-    // One task-round's minimum group size and enforcement, plus any shaping
-    // warning. A class with no GroupConstraint (NZ N/P) scores individually —
-    // one whole-field group by default, reshaped by an organiser's requested
-    // size into operational flight groups recorded as an informational warning.
+    // A class with no GroupConstraint (NZ N/P) scores individually: one whole-field group, which a
+    // requested size reshapes into flight groups with an informational warning.
     private Result<bool> ResolveTaskRoundMinimum(
         string label,
         PhaseDefinition phaseDefinition,
@@ -243,9 +233,7 @@ public sealed partial record Competition
     {
         var task = phaseDefinition.Tasks.First(t => t.Code == taskCode);
 
-        // No round context: a round-scoped binding can only name a round that
-        // already exists, and the rounds this draw is about to create do not
-        // exist yet — only unscoped bindings can apply.
+        // No round context: the rounds being drawn do not exist yet, so only unscoped bindings apply.
         var bindings = ScoringService.FlattenParameterBindings(ParameterBindings);
 
         var hasGroup = task.Group is not null;
@@ -307,11 +295,8 @@ public sealed partial record Competition
         return Result<bool>.Success(true);
     }
 
-    // Apply the organiser's requested group size to a task-round's class minimum.
-    // A requested size may raise the bar freely, but lowering it below the class
-    // minimum follows the minimum's own hardness — SHALL refuses, SHOULD draws
-    // with a recorded warning — and a requested size above the field follows the
-    // same rule. Returns the effective minimum group size.
+    // A requested size may raise the class minimum; lowering it, or exceeding the field, follows
+    // the minimum's hardness: SHALL refuses, SHOULD warns. Returns the effective minimum.
     private static Result<int> ResolveShapingSize(
         string label,
         int? wanted,

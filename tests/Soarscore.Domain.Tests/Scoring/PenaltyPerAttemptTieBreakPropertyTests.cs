@@ -7,20 +7,14 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests.Scoring;
 
-/// <summary>
-/// The per-attempt arm of the declaration-order tie-break: within one flight
-/// attempt, definitions tied at an exclusion group's largest contribution
-/// deduct that contribution once — never the sum — and each flight attempt
-/// resolves its own ties, so two attempts never collapse into one scope.
-/// </summary>
+/// <summary>Per attempt, definitions tied at a group's largest contribution deduct it once, never the
+/// sum, and each flight attempt resolves its own ties.</summary>
 public class PenaltyPerAttemptTieBreakPropertyTests
 {
     private static readonly ImmutableArray<PenaltyDefinition> Definitions =
         PenaltyEnginePropertyTests.TieFixDefinitions;
 
-    /// <summary>One recorded fact over the shared tie vocabulary: pB/pB2/pB3 tie
-    /// in tieGroup, pC/oB tie in overlapGroup, pA/oC are ungrouped baselines and
-    /// uX is an unmatched type.</summary>
+    /// <summary>pB/pB2/pB3 tie in tieGroup, pC/oB in overlapGroup, pA/oC are ungrouped, uX unmatched.</summary>
     private static readonly Gen<(string Type, int Count)> TieFact =
         from type in Gen.OneOf("pA", "pB", "pB2", "pB3", "pC", "oB", "oC", "uX")
         from count in Gen.Int[0, 3]
@@ -44,15 +38,8 @@ public class PenaltyPerAttemptTieBreakPropertyTests
             .Concat(secondFacts.Select(f => new RecordedPenalty(f.Type, second, f.Count)))
             .ToImmutableArray();
 
-    /// <summary>
-    /// Independent re-derivation of the exclusion semantics over the shared tie
-    /// vocabulary: accrue each (definition, flight sequence) pair, then, per
-    /// flight sequence, charge a definition only if it holds the largest
-    /// contribution in every exclusion group it belongs to, ties going to the
-    /// earlier-declared definition. Also reports the sum of all accrued
-    /// contributions and how many group ties were seen, so a test can assert
-    /// that a tie deducts less than the sum and that the generators reach ties.
-    /// </summary>
+    /// <summary>Independent oracle: per flight sequence, charge a definition only if largest in all its groups
+    /// (ties to the earlier declared). Also reports total accrued and the group ties seen.</summary>
     private static (decimal Deduction, decimal TotalAccrued, int Ties) Oracle(
         ImmutableArray<RecordedPenalty> penalties)
     {
@@ -120,12 +107,8 @@ public class PenaltyPerAttemptTieBreakPropertyTests
         return (deduction, accrued.Values.Sum(), ties);
     }
 
-    /// <summary>
-    /// EX-6 pinned shape: pB and pB2 both accrue 100 in tieGroup on flight 1.
-    /// pB is declared first and alone survives, so the tie deducts 100, never
-    /// 200, while the ungrouped pA still deducts its full 100. The same holds
-    /// when a PerOccurrence and a OncePerAttempt member tie (pB vs pB3).
-    /// </summary>
+    /// <summary>EX-6: pB and pB2 tie at 100 on flight 1, so 100 is deducted, plus pA's 100;
+    /// likewise pB tying pB3.</summary>
     [Fact]
     public void EX6_SameAttemptTie_deducts_the_tied_contribution_once()
     {
@@ -149,12 +132,8 @@ public class PenaltyPerAttemptTieBreakPropertyTests
             .Deduction.Should().Be(100m);
     }
 
-    /// <summary>
-    /// EX-6: on one flight attempt the engine's deduction equals the per-attempt
-    /// oracle on every sampled set, and a set containing a group tie deducts
-    /// strictly less than the sum of its accrued contributions — the tied loser
-    /// is suppressed, never added.
-    /// </summary>
+    /// <summary>EX-6: the engine matches the per-attempt oracle, and a set with a group tie
+    /// deducts strictly less than its accrued sum.</summary>
     [Fact]
     public void EX6_SameAttemptTie_property_engine_matches_the_per_attempt_oracle()
     {
@@ -175,11 +154,8 @@ public class PenaltyPerAttemptTieBreakPropertyTests
         });
     }
 
-    /// <summary>
-    /// EX-7 pinned shape: the same tie pair on flights 1 and 2 deducts 100 per
-    /// attempt — 250 with pA's 50, never 150 (attempts collapsed into one scope)
-    /// and never 350 (the tie left unbroken).
-    /// </summary>
+    /// <summary>EX-7: the same tie on flights 1 and 2 deducts 100 per attempt (250 with pA's 50),
+    /// not 150 (scopes collapsed) or 350 (tie unbroken).</summary>
     [Fact]
     public void EX7_TieBreakIsPerAttempt_same_tie_pair_on_two_flights_deducts_once_each()
     {
@@ -196,12 +172,8 @@ public class PenaltyPerAttemptTieBreakPropertyTests
             .Deduction.Should().Be(250m);
     }
 
-    /// <summary>
-    /// EX-7: across two flight attempts the engine's deduction equals the
-    /// per-attempt oracle on every sampled set, so each attempt resolves its own
-    /// ties and a definition suppressed on one attempt still deducts on the
-    /// other.
-    /// </summary>
+    /// <summary>EX-7: each attempt resolves its own ties, so a definition suppressed on one
+    /// attempt still deducts on the other.</summary>
     [Fact]
     public void EX7_TieBreakIsPerAttempt_property_engine_matches_the_per_attempt_oracle()
     {
@@ -214,12 +186,8 @@ public class PenaltyPerAttemptTieBreakPropertyTests
         });
     }
 
-    /// <summary>
-    /// Generator coverage: both per-attempt generators must actually produce
-    /// ties, and every record they produce must sit on a non-null flight
-    /// sequence — so a passing EX-6/EX-7 is a tie-break assertion, not an empty
-    /// sweep.
-    /// </summary>
+    /// <summary>Generator coverage: ties occur and every record has a flight sequence,
+    /// so a passing EX-6/EX-7 is not an empty sweep.</summary>
     [Fact]
     public void EX6b_Classify_per_attempt_generators_produce_ties_on_non_null_sequences()
     {

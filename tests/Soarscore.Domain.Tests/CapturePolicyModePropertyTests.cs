@@ -1,9 +1,5 @@
-// Property test — the capture-policy mode set: every capture policy a
-// competition can hold names one of the four surviving modes (OrganisersOnly,
-// CompetitorsOnly, OwnEntryOnly, AllowList). The generator ranges over every
-// CapturePolicyMode member the type can express, so the enum's member set is
-// the specification the assertion checks against: the property holds exactly
-// when no member outside the surviving four can be configured and folded.
+// Property: every capture policy a competition can hold names one of the four surviving modes. The generator ranges over
+// every CapturePolicyMode member, so the property holds exactly when no other member can be configured and folded.
 
 using AwesomeAssertions;
 using CsCheck;
@@ -80,9 +76,8 @@ public class CapturePolicyModePropertyTests
     }
 
     /// <summary>
-    /// CsCheck 4.9.1 has no Classify: a per-run branch counter, Hit() during
-    /// Sample and RequireReached() after it — the generator's arms must have
-    /// been exercised, not just possible.
+    /// CsCheck 4.9.1 has no Classify: a per-run branch counter (Hit() during Sample, RequireReached() after)
+    /// proves the generator's arms were exercised, not just possible.
     /// </summary>
     private sealed class Coverage
     {

@@ -1,8 +1,4 @@
-// Shared by GetClassDefinition: read the stream, fold it, hand back the
-// PublishedClassDefinition aggregate. Not a port — a private helper over the
-// IEventStore port, so it stays internal to this project. Mirrors
-// People/PersonLoader.cs; no next-append version is needed here since
-// RetireClassDefinition (the only mutation) is out of scope this thread.
+// Read and fold a published class definition; no version, as nothing here appends.
 
 using Soarscore.Application.Common.CompetitionClasses;
 using Soarscore.Domain;

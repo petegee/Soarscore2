@@ -7,14 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.DrawPhase"/> —
-/// kanban/completed/phase-drawn-steel-thread-plan.md WI-1. Mirrors
-/// CompetitionDecideTests's style; drives real seed-corpus ClassDefinitions
-/// (Soarscore.SeedData) rather than hand-built fixtures wherever the corpus
-/// already has the shape a case needs — see the plan's "checked, not assumed"
-/// rules note for why F3J/F3K/F5J/F3F, not F5K, run the happy path today.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.DrawPhase"/>, driven on real seed-corpus
+/// ClassDefinitions wherever the corpus has the shape.</summary>
 public class PhaseDrawnDecideTests
 {
     private static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount)
@@ -457,9 +451,7 @@ public class PhaseDrawnDecideTests
     [Fact]
     public void DrawPhase_with_targetGroupSize_on_a_task_with_no_GroupConstraint_splits_into_operational_groups_with_a_recorded_warning()
     {
-        // NZ N (ALES 123) scores individually — the CD still flies 2-3 groups
-        // of 3-4 on small fields for logistics; the split manages flying
-        // order only.
+        // NZ N (ALES 123) scores individually; the group split only manages flying order.
         var competition = CompetitionAdopting(SeedNzNAles123.Definition, 9);
 
         var result = competition.DrawPhase(1, [], DateTimeOffset.UtcNow, targetGroupSize: 4);

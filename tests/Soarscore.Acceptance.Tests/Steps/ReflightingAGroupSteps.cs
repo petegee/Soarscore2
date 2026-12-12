@@ -1,29 +1,5 @@
-// kanban/completed/reflight-groups.md WI-10 ("Acceptance") — step definitions
-// for Features/ReflightingAGroup.feature. Every step drives real HTTP against
-// the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
-// ClosingACompetitionSteps.cs established.
-//
-// A self-contained [Binding] class with its own Given/When/Then phrasing:
-// Reqnroll binds step regexes assembly-wide, so a regex shared verbatim across
-// two Binding classes is an ambiguous match (ClosingACompetitionSteps.cs's own
-// header, lines 7-11). Nothing here reuses another Steps class's phrasing.
-//
-// F3K (10-f3k) throughout. The class is drawn as a catalogue-choice phase
-// naming its tasks via a Gherkin table, exactly like
-// Features/DrawingACatalogueChoicePhase.feature's own pattern. F3K.9.6 is the
-// reflight rule under test (Replacement for the entitled, BetterOf for fillers,
-// a new group of at least 4). Task A's metrics are flightTime (truncated to
-// 0.1 s, raw == flightTime below its 300 s cap), landedWithinWindow and
-// launchedInWorkingTime (flags that must be true), and its normalisation is
-// WinnerScore 1000, HalfUp to 0.1 (F3K.9.1) — so the flight times below are
-// chosen to make every normalised expectation exact decimal math, never a
-// repeating fraction.
-//
-// The original group is scored with a winner at 300 s, and every competitor's
-// flight time divides 300 exactly (300, 270, 240, 210, 180, 150), so each
-// normalised score is 1000 * raw / 300 — all whole numbers. The reflight group
-// flies to a 240 s winner, and its times (150, 240, 210, 180) likewise divide
-// 240 exactly (625, 1000, 875, 750).
+// F3K.9.6: Replacement for the entitled, BetterOf for fillers, new group of 4+.
+// F3K.9.1: winner 1000, HalfUp to 0.1; times divide the 300 s and 240 s winners exactly.
 
 using System.Net;
 using System.Net.Http.Json;
@@ -108,9 +84,7 @@ public sealed class ReflightingAGroupSteps
     {
         var group = await ResolveOriginalGroupAsync();
 
-        // Winner at 300 s; every time divides 300 exactly, so every normalised
-        // score is the whole number 1000 * raw / 300. F3K's cap is 300, so raw
-        // == flightTime throughout (this file's header).
+        // Every time divides the 300 s winner exactly, and the 300 s cap keeps raw == flightTime.
         var times = new[] { 300m, 270m, 240m, 210m, 180m, 150m };
 
         foreach (var i in Enumerable.Range(0, group.CompetitorRefs.Length))
@@ -140,10 +114,8 @@ public sealed class ReflightingAGroupSteps
     [Given("^the entitled competitor's re-flight is worse than their original, and the fillers fly again$")]
     public async Task GivenTheEntitledCompetitorsReflightIsWorseAndTheFillersFlyAgain()
     {
-        // The reflight group flies to a 240 s winner; every time divides 240
-        // exactly, so every normalised score is the exact 1000 * raw / 240. The
-        // entitled competitor's 150 s re-flight is worse than their 300 s
-        // original — the governing principle is that it still counts.
+        // Every time divides the 240 s reflight winner exactly. The entitled's 150 s is worse
+        // than their 300 s original and still counts.
         var times = new[] { 150m, 240m, 210m, 180m };
         foreach (var i in Enumerable.Range(0, this.reflightMembers.Count))
         {
@@ -163,10 +135,8 @@ public sealed class ReflightingAGroupSteps
     [When("^the entitled competitor opens an entitled re-flight into the original group, flying worse$")]
     public async Task WhenTheEntitledCompetitorOpensAnEntitledReflightIntoTheOriginalGroupFlyingWorse()
     {
-        // Priority (c): the entitled competitor re-flies with their ORIGINAL
-        // group. Their Entitled entry is opened against the same GroupId; at
-        // 150 s it is worse than their 300 s original but, under F3K.9.6's
-        // Replacement rule, is the official score.
+        // The entitled re-flies within the original group at 150 s: worse, but official under
+        // F3K.9.6 Replacement.
         var group = await ResolveOriginalGroupAsync();
         var entitled = group.CompetitorRefs.OrderByDescending(c => this.originalTimeByCompetitor[c]).First();
 
@@ -216,9 +186,7 @@ public sealed class ReflightingAGroupSteps
         var score = view.Scores.Single(s => s.CompetitorRef == entitled);
         score.Disqualified.Should().BeFalse();
 
-        // EntitledScores is Replacement (F3K.9.6): the re-flight's normalised
-        // score of 625 (1000 * 150 / 240) is official even though the original
-        // scored a better 1000 (1000 * 300 / 300).
+        // F3K.9.6 Replacement: the re-flight's 625 (1000 * 150 / 240) stands over the better 1000.
         score.Score.Should().Be(625m);
         score.Score.Should().NotBe(1000m);
     }
@@ -242,9 +210,7 @@ public sealed class ReflightingAGroupSteps
     {
         var view = await LeaderboardAsync();
 
-        // A competitor not in the reflight group (R3): their score is exactly
-        // the original group's single normalisation of their flight time
-        // (winner 300 → 1000 * raw / 300).
+        // A competitor outside the reflight group keeps the original group's normalisation.
         var untouched = this.competitors.First(c => !this.reflightMembers.Contains(c));
         var expected = 1000m * this.originalTimeByCompetitor[untouched] / 300m;
 
@@ -262,9 +228,7 @@ public sealed class ReflightingAGroupSteps
         var score = view.Scores.Single(s => s.CompetitorRef == entitled);
         score.Disqualified.Should().BeFalse();
 
-        // Priority (c): both entries in the original group (winner 300). The
-        // Entitled re-flight normalises to 1000 * 150 / 300 = 500, and that is
-        // what Replacement keeps.
+        // Both entries in the original group (winner 300): Replacement keeps 1000 * 150 / 300 = 500.
         score.Score.Should().Be(500m);
     }
 
@@ -283,8 +247,7 @@ public sealed class ReflightingAGroupSteps
     [Then("^the competition shows the appended reflight group$")]
     public async Task ThenTheCompetitionShowsTheAppendedReflightGroup()
     {
-        // The protest shape is now real (entry-completeness-indicator.md's fourth
-        // reason): a task-round the CD has closed can still gain a reflight group.
+        // A task-round the CD has closed can still gain a reflight group.
         var view = await ApiClient.GetAsync<CompetitionView>(Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var taskRound = view.Competition.Phases.Single().Rounds.Single(r => r.Ordinal == 1).TaskRounds.Single();
 

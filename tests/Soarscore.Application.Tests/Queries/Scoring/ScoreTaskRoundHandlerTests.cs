@@ -1,13 +1,5 @@
-// kanban/completed/pre-normalisation-score-view-field.md WI-2. Covers
-// ScoreTaskRoundHandler directly against a FakeEventStore + FakeEntryQuery,
-// same style as Queries/Entries/FindEntriesHandlerTests.cs. The handler runs
-// the REAL pipeline — CompetitionLoader -> EntryCollector -> ScoringService
-// .ScoreGroup -> MapGroupResult — never a stubbed ScoringService: the
-// competition is built through its decide functions (FinaliseCompetition
-// PropertyTests's seeding precedent) and the emitted events appended, so the
-// fold sees exactly what a real run would. The assertion is that each row's
-// PreNormalisationScore is the engine-input raw while RawScore stays the
-// post-normalisation value (trap 5 — the two coexisting is the point).
+// ScoreTaskRoundHandler over the real scoring pipeline. PreNormalisationScore is the
+// engine-input raw while RawScore stays post-normalisation: the two coexist on purpose.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -45,9 +37,8 @@ public class ScoreTaskRoundHandlerTests
     private const int RoundOrdinal = 1;
     private const int TaskRoundOrdinal = 1;
 
-    /// <summary>The Minimal fixture's task "A" with a HigherIsBetter normalisation
-    /// to 1000, rounded to whole points — so the engine's post-normalisation
-    /// values are exact integers (1000 and 833 for raws 600/500).</summary>
+    /// <summary>Minimal's task "A", HigherIsBetter normalised to 1000 in whole points,
+    /// so raws 600 and 500 score exactly 1000 and 833.</summary>
     private static ClassDefinition NormalisedDefinition() => ClassDefinitionFixtures.WithSingleTask(
         ClassDefinitionFixtures.Minimal(),
         new TaskDefinition
@@ -66,11 +57,8 @@ public class ScoreTaskRoundHandlerTests
             },
         });
 
-    /// <summary>Builds a one-phase/one-round/one-task-round/one-group competition
-    /// through its decide functions, appends the emitted events (CompetitionCreated
-    /// → CompetitorRegistered… → PhaseDrawn → DrawAccepted on the competition
-    /// stream), and hands back the folded aggregate plus what the query needs.
-    /// The per-competitor Entry/Flight work is the callers'.</summary>
+    /// <summary>Builds a one-group competition through its decide functions, appends the events
+    /// and returns the folded aggregate. Entries and flights are the caller's job.</summary>
     private static (
         Competition Competition,
         CompetitionId CompetitionId,
@@ -129,9 +117,8 @@ public class ScoreTaskRoundHandlerTests
         return (competition, competitionId, group, competitors.MoveToImmutable());
     }
 
-    /// <summary>Opens one flown Entry (its first flight, sequence 1) for the
-    /// competitor and captures exactly the given (metric, value) pairs,
-    /// appending the entry stream and seeding the entry read model.</summary>
+    /// <summary>Opens an Entry with one flight for the competitor, captures the given
+    /// (metric, value) pairs, appends the stream and seeds the entry read model.</summary>
     private static void OpenFlownEntry(
         FakeEventStore store,
         FakeEntryQuery entryQuery,
@@ -174,8 +161,7 @@ public class ScoreTaskRoundHandlerTests
     }
 
     /// <summary>The one-competition seeding plus one flown Entry per competitor,
-    /// each capturing flightTime at the correspondingly positioned element of
-    /// flightTimes.</summary>
+    /// capturing the flightTime at the matching position of flightTimes.</summary>
     private static (
         CompetitionId CompetitionId,
         GroupId GroupRef,
@@ -192,9 +178,7 @@ public class ScoreTaskRoundHandlerTests
     }
 
     /// <summary>The one-competition seeding plus one flown Entry per competitor,
-    /// each capturing exactly its own (metric, value) pairs — the absence shapes
-    /// need per-competitor capture plans
-    /// (kanban/completed/metric-absence-semantics.md WI-3).</summary>
+    /// each capturing its own (metric, value) pairs.</summary>
     private static (
         CompetitionId CompetitionId,
         GroupId GroupRef,
@@ -292,11 +276,8 @@ public class ScoreTaskRoundHandlerTests
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
 
-        // Competitor 0 flies the clean-flight shape — the time recorded only,
-        // landedOut's absence resolving to its assumed value (tier 1), so
-        // nothing is awaited. Competitor 1 records the exception only —
-        // flightTime is declared without an assumption, so the flight pends
-        // naming it (tier 2) and the row says so.
+        // Competitor 0 records the time only; landedOut resolves to its assumed value, nothing awaited.
+        // Competitor 1 records landedOut only; flightTime has no assumption, so the flight pends.
         var (competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, ClassDefinitionFixtures.AbsenceSemantics(),
             [
@@ -324,11 +305,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task An_entry_without_flights_renders_an_empty_awaitingCapture_that_serialises()
     {
-        // The engine's no-flight NoResult path leaves AwaitingCapture a default
-        // ImmutableArray (TaskResult's own doc: "IsEmpty is true") — but a
-        // default array cannot be enumerated, so a row carrying one killed
-        // response serialisation mid-stream (Gliderscore parity harness). The
-        // view hands the boundary a real empty array instead.
+        // The no-flight NoResult path leaves AwaitingCapture a default ImmutableArray, which cannot
+        // be enumerated and would break serialisation: the view must hand out a real empty array.
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var (competition, competitionId, group, competitors) =
@@ -359,10 +337,8 @@ public class ScoreTaskRoundHandlerTests
             .Should().Contain("\"awaitingCapture\":[]");
     }
 
-    // ------------------------------------------------- per-term breakdown
-    // (kanban/completed/per-term-score-breakdown.md WI-4): the view carries
-    // the engine's own per-term awards per flight, verbatim — the client
-    // renders String(value), never a reading→points lookup of its own.
+    // Per-term breakdown: the view carries the engine's own per-term awards per flight,
+    // verbatim, so the client never does its own reading-to-points lookup.
 
     private static ClassDefinition RatePlusLandingDefinition() => ClassDefinitionFixtures.WithSingleTask(
         ClassDefinitionFixtures.Minimal(),
@@ -405,9 +381,8 @@ public class ScoreTaskRoundHandlerTests
             Score =
             [
                 new RateTerm { MetricRef = "flightTime", Rate = 1 },
-                // F3J.10.9's shape in miniature: the landing lookup is awarded
-                // only when nothing overflew; otherwise the term is absent
-                // (no Else — a closed gate contributes 0).
+                // F3J.10.9 in miniature: the landing lookup is awarded only when nothing overflew;
+                // otherwise there is no Else and the closed gate contributes 0.
                 new ConditionalTerm
                 {
                     When = new Comparison
@@ -425,9 +400,8 @@ public class ScoreTaskRoundHandlerTests
             ],
         });
 
-    /// <summary>Opens one Entry with the given per-flight capture plans —
-    /// the multi-flight companion to <see cref="OpenFlownEntry"/> (one
-    /// inner list per flight sequence, 1-based in order).</summary>
+    /// <summary>Opens one Entry with a capture plan per flight, the multi-flight companion to
+    /// <see cref="OpenFlownEntry"/> (flight sequences are 1-based, in list order).</summary>
     private static void OpenMultiFlightEntry(
         FakeEventStore store,
         FakeEntryQuery entryQuery,
@@ -476,9 +450,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task Per_term_breakdown_surfaces_each_terms_verbatim_award_per_flight()
     {
-        // WI-4(a): the single-flight landing shape — the landing term's Points
-        // is the engine's own lookup award, keyed by metricRef, beside the
-        // flight's sequence (not a selection rank).
+        // Single-flight landing: the term's Points is the engine's lookup award, keyed by
+        // metricRef, beside the flight's sequence (not a selection rank).
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var (competitionId, _, competitors) = SeedGroupWithCaptures(
@@ -515,10 +488,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task Per_term_breakdown_carries_the_tape_composed_award_verbatim()
     {
-        // WI-4(a), second half: a mark-mode landing's breakdown value is the
-        // composed award, not a distance fallback, with zero extra work —
-        // reading 22 on the test tape denotes (5, 10] which the class table
-        // awards 25; as a distance 22m would fall through to 0.
+        // A mark-mode landing's value is the composed award: reading 22 on the test tape denotes
+        // (5, 10], which the class table awards 25. As a distance, 22m would score 0.
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var definition = RatePlusLandingDefinition();
@@ -588,9 +559,8 @@ public class ScoreTaskRoundHandlerTests
         var landing = row.Flights.Should().ContainSingle().Subject
             .Terms.Single(t => t.TermIndex == 1);
         landing.MetricRef.Should().Be("landingDistance");
-        // The contribution consumes the READING (decision 4), and the award
-        // is the class table's for the denoted band — never a distance
-        // fallback (22m as a distance would score 0).
+        // The contribution consumes the READING, and the award is the class table's
+        // for the denoted band, never a distance fallback.
         landing.MetricConsumed.Should().Be(22m);
         landing.Points.Should().Be(25m);
     }
@@ -598,9 +568,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task Per_term_breakdown_unwraps_a_conditional_landing_gate()
     {
-        // WI-4(c): the F3J-style touch/overfly gate. Open gate awards the
-        // lookup; closed gate contributes its else-branch value (0, no Else)
-        // while the term keeps the branch metric's identity.
+        // F3J-style touch/overfly gate: open awards the lookup; closed contributes
+        // 0 (no Else) while the term keeps the branch metric's identity.
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var (competitionId, _, competitors) = SeedGroupWithCaptures(
@@ -634,9 +603,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task Per_term_breakdown_reports_one_entry_per_flight_for_multi_flight_rows()
     {
-        // WI-4(b): the multi-flight `all` shape (F3K/F5K) — one breakdown per
-        // flight with its own sequence; aggregation stays server-side
-        // (RawScore is the sum, the view never asks the client to add).
+        // Multi-flight "all" shape (F3K/F5K): one breakdown per flight with its sequence.
+        // RawScore is the server-side sum; the client never adds.
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var definition = ClassDefinitionFixtures.WithSingleTask(
@@ -674,10 +642,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task Per_term_breakdown_carries_absence_never_zero()
     {
-        // WI-4(d) + WI-3: NoResult rows carry an empty breakdown (never a
-        // zero); pending flights are omitted with the diagnostics unchanged;
-        // flight-gate-zeroed flights carry the interpreter's own zeroing
-        // (present flight, empty terms).
+        // NoResult rows carry an empty breakdown, never a zero; pending flights are omitted;
+        // gate-zeroed flights are present with empty terms.
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var definition = ClassDefinitionFixtures.AbsenceSemantics();
@@ -727,10 +693,8 @@ public class ScoreTaskRoundHandlerTests
             .Should().Contain("\"flights\":[]");
     }
 
-    // ------------------------------------------------- turn-around / window warnings
-    // (kanban/completed/turn-around-window-score-validation.md WI-2): the view
-    // carries the engine's per-entry warnings (WI-1) verbatim — code + message
-    // as-is, scores untouched.
+    // Turn-around and window warnings: the view carries the engine's per-entry warnings
+    // (code and message) verbatim, scores untouched.
 
     private static ClassDefinition TaskDShapeDefinition() => ClassDefinitionFixtures.WithSingleTask(
         ClassDefinitionFixtures.Minimal(),
@@ -747,11 +711,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task A_task_D_shaped_group_flags_the_expected_rows_with_scores_unchanged()
     {
-        // One group, three entries straddling both thresholds (the story's
-        // worked example, W = 600, n = 2): clean 300+298 = 598 (exactly at
-        // cap), cap-only 299.5+299 = 598.5, window 300+300 = 600. Pass-through
-        // (no Normalisation) so RawScore == PreNormalisationScore == the sums —
-        // warnings annotate, never alter.
+        // W = 600, n = 2: clean 300+298 = 598 (at cap), cap-only 598.5, window 600.
+        // With no Normalisation RawScore equals the sums: warnings annotate, never alter.
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var definition = TaskDShapeDefinition();
@@ -786,9 +747,8 @@ public class ScoreTaskRoundHandlerTests
         window.RawScore.Should().Be(600m);
         window.PreNormalisationScore.Should().Be(600m);
 
-        // The story's row contract: clean carries none, cap-only carries the
-        // turn-around flag, window carries the window flag — each exactly one,
-        // rendered verbatim (code asserted; the message is WI-1's format).
+        // Clean carries no warning; cap-only carries turn-around and window carries
+        // the window flag, exactly one each.
         clean.Warnings.Should().BeEmpty();
 
         var capWarning = capOnly.Warnings.Should().ContainSingle().Subject;
@@ -856,9 +816,7 @@ public class ScoreTaskRoundHandlerTests
         var json = System.Text.Json.JsonSerializer.Serialize(row, options);
         json.Should().Contain("\"warnings\":[{");
 
-        // Record == on ImmutableArray fields is reference-based, so assert
-        // field-wise (.Equal is sequence-equality — the AwaitingCapture
-        // precedent above).
+        // Record == on ImmutableArray fields compares references, so assert field by field.
         var roundTripped = System.Text.Json.JsonSerializer.Deserialize<CompetitorTaskResultView>(json, options);
         roundTripped.Should().NotBeNull();
         roundTripped.CompetitorRef.Should().Be(row.CompetitorRef);
@@ -885,13 +843,8 @@ public class ScoreTaskRoundHandlerTests
         oldRow.PreNormalisationScore.Should().Be(600m);
     }
 
-    // ------------------------------------------- normalised-term breakdown
-    // The view carries the engine's own per-term awards for ScoreNormalised
-    // terms, per flight, beside the pre-normalisation terms. The real pipeline
-    // runs — ScoringService.ScoreGroup, never a stubbed ScoringService.
-
-    // ALES 200's landing table (NZ.4.13): 1 m awards 50, added after
-    // normalising (NZ.7.4(b)(v)).
+    // Normalised-term breakdown through the real ScoringService.ScoreGroup. ALES 200 landing
+    // table (NZ.4.13): 1 m awards 50, added after normalising (NZ.7.4(b)(v)).
     private static readonly ImmutableArray<LookupRow> AlesLandingRows =
     [
         new(0, 0),
@@ -908,9 +861,8 @@ public class ScoreTaskRoundHandlerTests
         new(null, 0),
     ];
 
-    /// <summary>ALES-shaped task D in miniature: raw is a rate on flightTime;
-    /// the landing lookup is added AFTER normalising, gated on no damage and no
-    /// touch (NZ.7.4(c)(iv)–(v)).</summary>
+    /// <summary>ALES-shaped task D: raw is a rate on flightTime; the landing lookup is added
+    /// AFTER normalising, gated on no damage and no touch (NZ.7.4(c)(iv)–(v)).</summary>
     private static ClassDefinition NormalisedLandingDefinition() => ClassDefinitionFixtures.WithSingleTask(
         ClassDefinitionFixtures.Minimal(),
         new TaskDefinition
@@ -1001,9 +953,8 @@ public class ScoreTaskRoundHandlerTests
         var (competitionId, _, competitors) = SeedGroupWithCaptures(
             store, entryQuery, NormalisedLandingDefinition(),
             [
-                // Competitor 0 records the landing only: flightTime is a demanded
-                // metric with no assumption, so the flight pends and the row is
-                // NoResult — absence, never a synthesised zero.
+                // Competitor 0 records the landing only: flightTime has no assumption, so the flight
+                // pends and the row is NoResult, never a synthesised zero.
                 [("landingDistance", MeasuredValue.Of(1m))],
                 [
                     ("flightTime", MeasuredValue.Of(300m)),
@@ -1050,10 +1001,8 @@ public class ScoreTaskRoundHandlerTests
         json.Should().Contain("\"points\":50");
     }
 
-    /// <summary>One normalised term of each shape, in list order: 0 Rate, 1
-    /// Lookup, 2 Piecewise, 3 Constant, 4 Conditional with Then's metric, 5
-    /// Conditional whose Then names none (Else fallback), 6 Conditional whose
-    /// neither branch names a metric.</summary>
+    /// <summary>Normalised terms in order: Rate, Lookup, Piecewise, Constant, Conditional naming
+    /// Then's metric, Conditional falling back to Else, Conditional naming no metric.</summary>
     private static ClassDefinition NormalisedShapeDefinition() => ClassDefinitionFixtures.WithSingleTask(
         ClassDefinitionFixtures.Minimal(),
         new TaskDefinition
@@ -1119,9 +1068,8 @@ public class ScoreTaskRoundHandlerTests
             ],
         });
 
-    // Invariant 4 NormalisedMetricRefIsTheSurfacedShape: the surfaced MetricRef
-    // is a function of the term definition alone (GetTermMetricRef), never a
-    // class- or landing-specific value.
+    // The surfaced MetricRef is a function of the term definition alone
+    // (GetTermMetricRef), never a class- or landing-specific value.
     [Fact]
     public async Task NormalisedMetricRefIsTheSurfacedShape()
     {
@@ -1154,17 +1102,8 @@ public class ScoreTaskRoundHandlerTests
             .Equal(definition.Phases[0].Tasks[0].ScoreNormalised.Select(ScoreTermRefs.GetTermMetricRef));
     }
 
-    // -------------------------------------------------------------- refusals
-    // rem_scoring-test-coverage-gaps.md WI-1. A query naming a coordinate the
-    // drawn schedule does not hold refuses instead of silently returning an
-    // empty result set — an empty list would read to the Scorer as "no one
-    // flew", which is exactly the mistake the refusal prevents.
-    //
-    // taskNotDeclared is defence-in-depth (owner decision 2): the draw refuses
-    // a task code outside the phase catalogue and the adopted definition never
-    // changes, so no decide function can emit a task-round whose TaskRef the
-    // definition does not declare. The branch is reachable only by folding a
-    // fabricated PhaseDrawn, and it is deliberately not asserted at API level.
+    // A query naming a coordinate the drawn schedule lacks refuses: an empty list would read as
+    // "no one flew". taskNotDeclared is only reachable through a fabricated PhaseDrawn.
 
     [Fact]
     public async Task A_phase_ordinal_outside_the_drawn_schedule_refuses_taskRoundNotFound()
@@ -1232,10 +1171,8 @@ public class ScoreTaskRoundHandlerTests
     [Fact]
     public async Task A_task_round_referencing_an_undeclared_task_refuses_taskNotDeclared()
     {
-        // Defence-in-depth: a fabricated PhaseDrawn is the only way to reach
-        // the branch, because the draw itself refuses undeclared task codes.
-        // Pinned anyway so a future refactor cannot turn the guard into a
-        // silent success (a success would read as "no one flew").
+        // Only a fabricated PhaseDrawn reaches this branch, as the draw refuses undeclared codes.
+        // Pinned so the guard cannot become a silent success that reads as "no one flew".
         var store = new FakeEventStore();
         var entryQuery = new FakeEntryQuery();
         var competitionId = SeedUndeclaredTaskRound(store);
@@ -1249,10 +1186,8 @@ public class ScoreTaskRoundHandlerTests
         result.Message.Should().Contain("'D'");
     }
 
-    /// <summary>Folds a CompetitionCreated followed by a hand-built PhaseDrawn
-    /// whose task-round references task "D" — undeclared by the adopted
-    /// definition (task "A" only). Every other field is exactly the shape the
-    /// real DrawPhase decide emits, so the fold records it like any draw.</summary>
+    /// <summary>Folds a CompetitionCreated and a hand-built PhaseDrawn whose task-round
+    /// references task "D", which the adopted definition does not declare.</summary>
     private static CompetitionId SeedUndeclaredTaskRound(FakeEventStore store)
     {
         var definition = NormalisedDefinition();

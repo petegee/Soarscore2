@@ -10,16 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.PrescribeDraw"/> —
-/// kanban/completed/prescribed-draw-import.md WI-2. Mirrors
-/// DrawAcceptanceDecideTests / PhaseDrawnDecideTests's style: real
-/// seed-corpus ClassDefinitions (Soarscore.SeedData) rather than hand-built
-/// fixtures, one case per defect code in WI-1's table, plus the reject →
-/// re-prescribe lifecycle and the score-parity happy path that gives the
-/// story its reason for existing. The fold half of the happy-path event is
-/// asserted too, by applying the emitted event directly.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.PrescribeDraw"/> on seed definitions: each defect code,
+/// reject then re-prescribe, and score parity with the generated draw.</summary>
 public class PrescribeDrawDecideTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 26, 9, 0, 0, TimeSpan.Zero);
@@ -385,9 +377,7 @@ public class PrescribeDrawDecideTests
         var field = EligibleField(competition);
         var halves = Partition(field, 5).ToArray();
 
-        // Five rounds requested but only three tasks named — the mismatch is
-        // caught by the shared task resolution, which counts NAMED tasks
-        // against the round count.
+        // Five rounds but only three named tasks: task resolution refuses the mismatch.
         var result = competition.PrescribeDraw(
         [
             MakeRound("A", halves[0], halves[1]),
@@ -455,10 +445,7 @@ public class PrescribeDrawDecideTests
     [Fact]
     public void PrescribeDraw_with_a_field_smaller_than_minPerGroup_fails_with_a_stable_code()
     {
-        // F3K.9.1's minimum is 5 and mandatory (shall) — F3J's 6 is SHOULD
-        // (should-level-minima story) and now warns through instead. The
-        // shared resolution refuses before any prescription-specific
-        // partition check runs.
+        // F3K.9.1's minimum of 5 is mandatory (shall), refused before any partition check.
         var competition = CompetitionAdopting(SeedF3K.Definition, 4);
         var field = EligibleField(competition);
 
@@ -563,9 +550,7 @@ public class PrescribeDrawDecideTests
     [Fact]
     public void PrescribeDraw_with_a_group_below_the_class_minimum_fails_with_a_stable_code()
     {
-        // Both groups clear the 2-member floor; the four-member one is below
-        // F3K.9.1's mandatory (shall) five — F3J's 6 is SHOULD
-        // (should-level-minima story) and now warns through instead.
+        // Both groups clear the 2-member floor; the four-member one is below F3K.9.1's mandatory five.
         var competition = CompetitionAdopting(SeedF3K.Definition, 10);
         var field = EligibleField(competition);
 
@@ -580,9 +565,7 @@ public class PrescribeDrawDecideTests
     [Fact]
     public void PrescribeDraw_against_a_task_with_no_GroupConstraint_accepts_operational_flight_groups()
     {
-        // NZ N (ALES 123) scores individually: 2 x 4 + 1 x 3 for an 11-pilot
-        // field is flight management, so no class-minimum gate applies — only
-        // the 2-member floor.
+        // NZ N (ALES 123) scores individually, so only the 2-member floor applies.
         var competition = CompetitionAdopting(SeedNzNAles123.Definition, 11);
         var field = EligibleField(competition);
 
@@ -724,10 +707,8 @@ public class PrescribeDrawDecideTests
     [Fact]
     public void A_generated_comp_and_a_prescribed_comp_handed_identical_groups_score_identically()
     {
-        // Normalisation scales by GROUP WINNER, so identical scores require
-        // identical group membership — which is why prescription exists at all
-        // (the story's Why it matters). Both comps share the competitor ids and
-        // the prescription feeds the generated groups back verbatim.
+        // Normalisation is by group winner, so equal scores need equal membership: both
+        // competitions share competitor ids and the generated groups are fed back verbatim.
         var definition = MakeParityClassDefinition(MakeParityTask());
         var sharedField = Enumerable.Range(0, 6).Select(_ => CompetitorId.New()).ToArray();
 

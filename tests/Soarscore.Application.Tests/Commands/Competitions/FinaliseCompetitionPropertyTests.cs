@@ -1,27 +1,5 @@
-// kanban/completed/task-round-lifecycle.md WI-10, invariant B, stated there
-// verbatim as:
-//
-//   **Invariant B — a declared result is always re-derivable.** For any
-//   competition and entry set that finalises successfully, the `DeclaredResult`
-//   set in the emitted `Finalised` equals, competitor for competitor, what
-//   `ScoringService.ScoreCompetition` returns for the same inputs — score,
-//   placing and disqualification. This is `DeclaredResult`'s own documented
-//   contract (`Competition.cs`: "Answers 'what was declared', never 'what is
-//   the score' … can always be re-derived and compared against what was
-//   published"), turned into an executable claim.
-//
-// This lives in Application.Tests, not Domain.Tests, because the mapping the
-// invariant is about — CompetitionResult -> DeclaredResult — is
-// FinaliseCompetitionHandler's, not the aggregate's: Competition.Finalise
-// receives DeclaredResults already computed. Domain.Tests can therefore not
-// express it at all. The handler is driven for real against the hand-written
-// fakes (LADR-0003 "Doubles"), and the re-derivation is then done
-// independently by calling ScoringService.ScoreCompetition on the same folded
-// inputs — so the two paths are compared, not one path with itself.
-//
-// A small synthetic class, following Domain.Tests's ScoringServicePropertyTests:
-// the invariant is about the mapping, not about any class's rules, and a
-// literal MinRounds of 1 keeps every generated shape finalisable.
+// Invariant: a declared result equals what ScoringService.ScoreCompetition returns for the same
+// inputs. Here because the handler, not the aggregate, maps results to DeclaredResult.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -72,9 +50,7 @@ public class FinaliseCompetitionPropertyTests
             var finalised = store.Streams[competitionId.Value][^1].Should().BeOfType<Finalised>().Subject;
             var declared = finalised.Finalisation.DeclaredResults;
 
-            // Non-vacuity: every generated shape has at least one competitor,
-            // so an empty declared set would mean the comparison below checked
-            // nothing at all.
+            // Non-vacuity: every shape has a competitor, so the declared set cannot be empty.
             declared.Should().NotBeEmpty();
 
             // The independent re-derivation: same Competition, same Entries,
@@ -92,10 +68,7 @@ public class FinaliseCompetitionPropertyTests
 
                 declaredResult.Aggregate.Should().Be(score.Score);
 
-                // Disqualification: RankingEngine excludes a disqualified
-                // competitor from Placings altogether, and DeclaredResult.Placing
-                // is not nullable, so a declared placing of 0 means exactly
-                // "no placing was derived for this competitor".
+                // A disqualified competitor has no placing, so a declared placing of 0 means none was derived.
                 if (rederived.Value.Placings.TryGetValue(key, out var placing))
                 {
                     declaredResult.Placing.Should().Be(placing);
@@ -145,12 +118,8 @@ public class FinaliseCompetitionPropertyTests
         ],
     };
 
-    /// <summary>
-    /// Builds the whole competition and its entries through the real decide
-    /// functions, appends every resulting event into the fake store (so the
-    /// handler folds exactly what a real run would), and hands back the folded
-    /// aggregates for the independent re-derivation.
-    /// </summary>
+    /// <summary>Builds the competition and entries through the real decide functions and a fake store,
+    /// returning the folded aggregates for independent re-derivation.</summary>
     private static (CompetitionId Id, Competition Competition, Dictionary<EntryId, Entry> Entries) Seed(
         FakeEventStore store, FakeEntryQuery entryQuery, int fieldSize, int rounds)
     {

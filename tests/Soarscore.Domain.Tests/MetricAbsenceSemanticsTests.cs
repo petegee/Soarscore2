@@ -12,48 +12,13 @@ using ScoreTerm = Soarscore.SeedData.ScoreTerm;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Example-based tests for the metric absence semantics —
-/// kanban/completed/metric-absence-semantics.md WI-5. Home to the
-/// per-pipeline-stage half of invariant 3 (Pending-then-filled): (a) resolution
-/// pends the flight naming what it awaits, (b) selection excludes pending
-/// flights and yields NoResult-with-AwaitingCapture when nothing else is left,
-/// (c) normalisation gives a pending entry the identical arithmetic to a
-/// NoResult while the group normalises over what is present, and (d) the
-/// awaited capture arriving and rescoring fills the flight in, diagnostics
-/// gone. Also home to WI-5 item 4's tolerance-boundary unit tests: missing
-/// MEASUREMENTS are tolerated, missing PARAMETER bindings and undeclared
-/// referenced metrics (tier 3) are not.</para>
-/// <para>WI-5 of kanban/completed/add-recorded-predicate.md adds the recordedness
-/// half: the IsRecorded-referenced carve-out (a blank gate metric is the
-/// gate's false — the flight zeroes per 5.5.11.7 e, it never pends), pinned
-/// here at the orchestrator (the pending-vs-zeroed distinction only exists
-/// where FlightMetricResolution.InterpretAllFlights applies the tier table)
-/// over the F5J-NDC-shaped RecordednessFixtures. Its three named CsCheck
-/// invariants live in IsRecordedPredicatePropertyTests.cs.</para>
-/// <para>The three named CsCheck invariants (Transparency, Explicit-wins, and the
-/// Pending-then-filled sweep) live in MetricAbsenceSemanticsPropertyTests.cs.</para>
-/// <para>WI-2's adoption kind-mismatch refusals are already
-/// ClassDefinitionValidationTests's Check22 cases
-/// (tests/Soarscore.Application.Tests) and WI-1's store round-trips are
-/// ClassDefinitionEventStoreTests's whenNotRecorded case
-/// (tests/Soarscore.Infrastructure.Tests) — verified, deliberately not
-/// duplicated here.</para>
-/// </summary>
+/// <summary>Examples for absence semantics: pending through resolution, selection,
+/// normalisation and fill-in, plus recordedness (5.5.11.7 e) and the tolerance boundary.</summary>
 public class MetricAbsenceSemanticsTests
 {
     // ============================ invariant 3, stage (a): resolution
-
-    /// <summary>
-    /// Pending-then-filled, stage (a) — resolution
-    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 3):
-    /// a flight missing an unassumed declared referenced metric interprets
-    /// <see cref="FlightResultState.Pending"/> — never an error — with a
-    /// <see cref="PendingFlightDiagnostic"/> naming the flight sequence and the
-    /// FIRST absent metric in declared order, while the same pass inserts the
-    /// flight's assumed-declared metrics so reporting sees exactly what the
-    /// flight carries. A pending flight scores 0 with no term contributions.
-    /// </summary>
+    /// <summary>A flight missing an unassumed metric is <see cref="FlightResultState.Pending"/>,
+    /// naming the first absent one in declared order, with assumed metrics still inserted.</summary>
     [Fact]
     public void Resolution_a_flight_missing_an_unassumed_referenced_metric_interprets_pending_naming_the_first_absent_metric()
     {
@@ -94,15 +59,8 @@ public class MetricAbsenceSemanticsTests
     }
 
     // ============================ invariant 3, stage (b): selection
-
-    /// <summary>
-    /// Pending-then-filled, stage (b) — selection: pending flights are not
-    /// selectable. An entry whose every flight is pending yields
-    /// <see cref="TaskResultState.NoResult"/> carrying
-    /// <see cref="TaskResult.AwaitingCapture"/> — arithmetically the
-    /// flight-less precedent, distinguishable by its diagnostics from a genuine
-    /// no-result, which carries none.
-    /// </summary>
+    /// <summary>All flights pending gives <see cref="TaskResultState.NoResult"/> carrying
+    /// <see cref="TaskResult.AwaitingCapture"/>, unlike a genuine no-result.</summary>
     [Fact]
     public void Selection_an_entry_whose_every_flight_is_pending_yields_no_result_awaiting_capture()
     {
@@ -128,12 +86,8 @@ public class MetricAbsenceSemanticsTests
         flightlessRow.AwaitingCapture.IsDefaultOrEmpty.Should().BeTrue();
     }
 
-    /// <summary>
-    /// Pending-then-filled, stage (b) — selection, the partial case: a
-    /// partially-pending entry scores from its complete flights ("score what it
-    /// can") with the pending flights' awaited-metric diagnostics carried on
-    /// the otherwise-Valid result.
-    /// </summary>
+    /// <summary>A partially pending entry scores from its complete flights and carries
+    /// the awaited diagnostics on the Valid result.</summary>
     [Fact]
     public void Selection_a_partially_pending_entry_scores_from_its_complete_flights_with_diagnostics_on_the_result()
     {
@@ -157,13 +111,8 @@ public class MetricAbsenceSemanticsTests
     }
 
     // ============================ invariant 3, stage (c): normalisation
-
-    /// <summary>
-    /// Pending-then-filled, stage (c) — normalisation: a pending entry
-    /// contributes nothing — the identical arithmetic path to a genuine
-    /// NoResult (raw 0 in, zeroed by normalisation, excluded from
-    /// winner-finding) — and the group normalises over what is present.
-    /// </summary>
+    /// <summary>A pending entry is arithmetically a NoResult (raw 0, never the winner)
+    /// and the group normalises over what is present.</summary>
     [Fact]
     public void Normalisation_a_pending_entry_contributes_nothing_and_the_group_normalises_over_what_is_present()
     {
@@ -195,9 +144,8 @@ public class MetricAbsenceSemanticsTests
         completeRow.State.Should().Be(TaskResultState.Valid);
         completeRow.RawScore.Should().Be(1000m);
 
-        // The pending row is the NoResult arithmetic, exactly: raw 0 entering
-        // normalisation, 0 out, never the winner — the ONLY difference from the
-        // genuine no-result is the awaited-capture diagnostics.
+        // The pending row is the NoResult arithmetic exactly; only the
+        // awaited-capture diagnostics differ.
         pendingRow.State.Should().Be(TaskResultState.NoResult);
         pendingRow.RawScore.Should().Be(0m);
         pendingRow.AwaitingCapture.Should().Equal(new PendingFlightDiagnostic(1, "flightTime"));
@@ -212,15 +160,8 @@ public class MetricAbsenceSemanticsTests
     }
 
     // ============================ invariant 3, stage (d): fill-in
-
-    /// <summary>
-    /// Pending-then-filled, stage (d) — the awaited metric arriving (captured
-    /// via the Entry aggregate's decide function, the capture-a-score
-    /// steel-thread path) and rescoring yields the full result with the
-    /// diagnostics gone. The filled score also shows tier-1 acting on the
-    /// still-absent overflySeconds: its declared assumption (10 s) applies, so
-    /// the derived −30 overfly penalty lands — 120 + 50 − 30 = 140.
-    /// </summary>
+    /// <summary>The awaited metric arriving gives the full result. The still-absent overflySeconds
+    /// takes its assumed 10 s: 120 + 50 − 30 = 140.</summary>
     [Fact]
     public void Rescoring_the_arriving_capture_fills_the_pending_flight_and_clears_the_diagnostics()
     {
@@ -246,18 +187,9 @@ public class MetricAbsenceSemanticsTests
         row.AwaitingCapture.IsDefaultOrEmpty.Should().BeTrue();
     }
 
-    // ============================================ WI-5 item 4: tolerance boundary
-
-    /// <summary>
-    /// The tolerance boundary (kanban/completed/metric-absence-semantics.md
-    /// WI-5 item 4, the owner's general rule): missing MEASUREMENTS are
-    /// tolerated — the flight pends and scoring succeeds — while missing
-    /// PARAMETER bindings are not. An unbound no-default parameter is still
-    /// refused loudly at scoring time through the pre-existing refusal shape
-    /// (<see cref="UnresolvedParameterException"/>, unchanged), even with every
-    /// measurement present: parameters are class configuration, not
-    /// observations.
-    /// </summary>
+    // ============================================ tolerance boundary
+    /// <summary>Missing measurements are tolerated; an unbound no-default parameter still throws
+    /// <see cref="UnresolvedParameterException"/>: parameters are configuration.</summary>
     [Fact]
     public void Missing_measurements_are_tolerated_while_missing_parameter_bindings_stay_critical()
     {
@@ -272,9 +204,8 @@ public class MetricAbsenceSemanticsTests
         pendingRow.State.Should().Be(TaskResultState.NoResult);
         pendingRow.AwaitingCapture.Should().ContainSingle().Which.AwaitedMetric.Should().Be("flightTime");
 
-        // Parameter half: the identical pipeline, but the rate term's cap is an
-        // unbound no-default parameter — refused loudly, even with a fully
-        // captured entry.
+        // The same pipeline with an unbound parameter as the rate cap is refused,
+        // even with a fully captured entry.
         var parameterised = MetricAbsenceFixtures.SyntheticTask with
         {
             Score =
@@ -295,18 +226,8 @@ public class MetricAbsenceSemanticsTests
             .Which.ParameterName.Should().Be("cap");
     }
 
-    /// <summary>
-    /// The tier-3 boundary (kanban/completed/metric-absence-semantics.md WI-5
-    /// item 4): a referenced-but-UNDECLARED metric still throws loudly at
-    /// resolution — the <see cref="FlightMetricResolution"/> ArgumentException
-    /// path. Adoption check 1 (ClassDefinitionValidation.CheckMetricReferencesResolve)
-    /// refuses this shape for every adopted definition, so the guard is
-    /// unreachable through the write path; it exists so definition integrity can
-    /// never degrade into a silently-wrong score. Absence is the trigger: the
-    /// same undeclared metric PRESENT in a flight's measurements — an event
-    /// already in a log, since the capture write path refuses new ones — is
-    /// scored, not thrown.
-    /// </summary>
+    /// <summary>An undeclared referenced metric that is absent throws from
+    /// <see cref="FlightMetricResolution"/>, never a wrong score; if present it is scored.</summary>
     [Fact]
     public void A_referenced_but_undeclared_metric_still_throws_loudly_at_resolution()
     {
@@ -327,22 +248,14 @@ public class MetricAbsenceSemanticsTests
         group.Results[MetricAbsenceFixtures.RowKey(0)].RawScore.Should().Be(50m);
     }
 
-    // ============ WI-5 of kanban/completed/add-recorded-predicate.md: the recordedness carve-out ============
-    // The pending-vs-zeroed distinction only exists at the orchestrator
-    // (FlightMetricResolution.InterpretAllFlights applies the tier table);
-    // FlightInterpreter alone cannot tell a capture gap from a gate. Shapes
-    // live in RecordednessFixtures (IsRecordedPredicatePropertyTests.cs); the
-    // three named CsCheck invariants are in IsRecordedPredicatePropertyTests.cs.
+    // ============ the recordedness carve-out ============
+    // Only the orchestrator (FlightMetricResolution) can tell a capture gap from a gate.
 
     [Fact]
     public void Recordedness_an_absent_IsRecorded_referenced_metric_zeroes_the_flight_and_never_pends()
     {
-        // 5.5.11.7 e (carried by NZ.0.3 c): with everything but the start
-        // height recorded, the height's absence is the gate's false — the
-        // flight is cancelled and recorded as a zero: State Valid, score 0, no
-        // term contributions, NO awaited diagnostic. The read-side distinction
-        // follows: a Valid-at-zero row with nothing to await — blank ⇒ zero,
-        // typed ⇒ valid, one input.
+        // 5.5.11.7 e (NZ.0.3 c): an absent start height is the gate's false, so the flight is
+        // zeroed: Valid, score 0, nothing awaited.
         var task = RecordednessFixtures.Task;
         var entry = RecordednessCapturedFlight();
 
@@ -364,9 +277,7 @@ public class MetricAbsenceSemanticsTests
     [Fact]
     public void Recordedness_an_absent_ordinary_referenced_metric_still_pends_with_its_awaited_diagnostic()
     {
-        // The carve-out is carved OUT of tier 2, not over it: a blank
-        // flightTime — an ordinary referenced metric — still pends with its
-        // awaited diagnostic, height recorded or not.
+        // The carve-out is out of tier 2, not over it: a blank flightTime still pends.
         var entry = RecordednessCapturedFlight(withFlightTime: false, withStartHeight: true);
 
         var flight = FlightMetricResolution.InterpretAllFlights(entry, RecordednessFixtures.Resolved()).Single();
@@ -378,13 +289,8 @@ public class MetricAbsenceSemanticsTests
     [Fact]
     public void Recordedness_both_missing_pends_on_the_first_declared_order_ordinary_metric_then_zeroes_on_its_arrival()
     {
-        // Blank start height AND blank flight time (5.5.11.7 e's shape and
-        // settled decision 6 together): pend first on the ordinary metric —
-        // flightTime, first in declared order (flightTime, startHeight,
-        // landingDistance, …) among absent ORDINARY referenced metrics, the
-        // gate being already determinately false — and when that capture
-        // arrives, exactly the zeroed state: Valid, 0, no contributions, no
-        // awaited diagnostic.
+        // Blank height and time (5.5.11.7 e): pend on flightTime first, then once it
+        // arrives reach exactly the zeroed state.
         var pendingEntry = RecordednessCapturedFlight(withFlightTime: false);
 
         var pending = FlightMetricResolution.InterpretAllFlights(pendingEntry, RecordednessFixtures.Resolved()).Single();
@@ -405,11 +311,8 @@ public class MetricAbsenceSemanticsTests
     [Fact]
     public void Recordedness_the_awaited_walk_skips_the_absent_recordedness_metric()
     {
-        // flightTime recorded; startHeight AND landingDistance blank. The
-        // tier-2 walk passes OVER the absent startHeight (declared before
-        // landingDistance) — its absence is the gate's false, not a gap — and
-        // pends on landingDistance. Without the carve-out it would pend on
-        // startHeight.
+        // startHeight and landingDistance blank: the walk passes over startHeight,
+        // the gate's false, and pends on landingDistance.
         var entry = RecordednessCapturedFlight(withLandingDistance: false);
 
         var flight = FlightMetricResolution.InterpretAllFlights(entry, RecordednessFixtures.Resolved()).Single();
@@ -421,9 +324,8 @@ public class MetricAbsenceSemanticsTests
     [Fact]
     public void Recordedness_the_gate_s_other_clauses_still_combine_a_present_height_with_a_false_75m_flag_zeroes_through_that_arm()
     {
-        // The recordedness arm is one conjunct among the gate's value clauses:
-        // with the height recorded and landedWithin75m false, the flight
-        // zeroes through THAT arm — the same zeroed state, different conjunct.
+        // With height recorded and landedWithin75m false, the flight zeroes
+        // through that arm of the same gate.
         var entry = RecordednessCapturedFlight(withStartHeight: true, within75M: false);
 
         var flight = FlightMetricResolution.InterpretAllFlights(entry, RecordednessFixtures.Resolved()).Single();
@@ -434,15 +336,8 @@ public class MetricAbsenceSemanticsTests
     }
 
     // ------------------------------------------- recordedness fixture helpers
-
-    /// <summary>
-    /// One flight of the recordedness shape: the demands are captured at
-    /// compliant values (flightTime 120, startHeight 200, landingDistance 1)
-    /// unless the corresponding flag turns them off — a blank being exactly
-    /// the absence the tier table acts on — and the three exception metrics
-    /// are always captured at their compliant values so the only gate arm in
-    /// play is the recordedness one unless a test states otherwise.
-    /// </summary>
+    /// <summary>One flight with demands at compliant values unless a flag blanks them;
+    /// exception metrics are always compliant.</summary>
     private static Entry RecordednessCapturedFlight(
         bool withFlightTime = true,
         bool withStartHeight = false,
@@ -468,21 +363,8 @@ public class MetricAbsenceSemanticsTests
     }
 }
 
-/// <summary>
-/// <para>Shared fixture for the metric absence semantics tests — one construction for
-/// both the example-based tests above and the property tests in
-/// MetricAbsenceSemanticsPropertyTests.cs (the ClassDefinitionFixtures.cs
-/// discipline; the WI-3 <c>AbsenceSemantics()</c> fixture lives in
-/// Soarscore.Application.Tests, which this project cannot reference).</para>
-/// <para>The synthetic task declares two unassumed demanded observations
-/// (flightTime, landingDistance), one Flag assumption (landedOut ⇒ false), one
-/// Number assumption (overflySeconds ⇒ 10 — deliberately NOT zero, so an
-/// engine that defaulted absence to 0 instead of the declared assumption is
-/// caught), a flight-void gate reading both assumptions, and a raw score of
-/// rate + landing lookup + conditional derived penalty. It is written with the
-/// seed authoring helpers (M/P/T/Rows) — the same smart constructors the
-/// corpus classes use.</para>
-/// </summary>
+/// <summary>Shared synthetic fixture: two unassumed metrics, a Flag assumption and a Number
+/// assumption of 10, so defaulting absence to 0 would be caught.</summary>
 internal static class MetricAbsenceFixtures
 {
     public static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);

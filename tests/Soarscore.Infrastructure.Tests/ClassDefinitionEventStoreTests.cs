@@ -1,15 +1,5 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-7 — the three
-// store-backed tests that carry real weight, against a real PostgreSQL via
-// Testcontainers rather than the FakeEventStore double the Application-layer
-// handler tests use. Calls the real handlers directly against
-// fixture.EventStore/fixture.ClassLibraryQuery — same style as
-// EventStoreTests.cs, no dispatcher needed for a store-level test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
+// Class-definition adoption against a real store, on both backends, calling the
+// handlers directly.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -24,10 +14,8 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // F5K: the richest payload the event log holds for this thread — every
-    // ScoreTerm subtype (Rate/Lookup/Piecewise/Constant/Conditional), a
-    // ParameterRef in a PiecewiseTerm.origin slot (the announced NLH), and
-    // cumulative Bands.
+    // F5K: the richest event payload — every ScoreTerm subtype, a ParameterRef in a
+    // piecewise origin, and cumulative bands.
     private static readonly ClassDefinition RichestDefinition = Corpus.All.Single(c => c.FileName == "40-f5k").Definition;
 
     [Fact]
@@ -42,17 +30,13 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
 
         fetched.IsSuccess.Should().BeTrue();
 
-        // Compares by content hash rather than record equality: ImmutableArray<T>.Equals
-        // is reference-based (LADR-0003), so round-trip correctness is a canonical-JSON
-        // question, not a `.Should().Be()` one.
+        // Compare by content hash: ImmutableArray equality is reference-based, so a
+        // round trip is a canonical-JSON question.
         ClassDefinitionHashing.ComputeContentHash(fetched.Value).Should().Be(published.Value);
     }
 
-    // kanban/completed/metric-absence-semantics.md WI-1: the richest payload
-    // with a whenNotRecorded assumption added to the first metric of every
-    // task — a Flag metric assumed true, a Number metric assumed 0. Round-trips through both stores: the event
-    // JSON carries it as the same MeasuredValue shape the predicates'
-    // rightValue uses.
+    // The richest payload plus a whenNotRecorded assumption on each task's first
+    // metric: a Flag assumed true, a Number assumed 0.
     private static readonly ClassDefinition WhenNotRecordedDefinition = WithWhenNotRecorded(RichestDefinition);
 
     private static ClassDefinition WithWhenNotRecorded(ClassDefinition definition) => definition with
@@ -122,11 +106,8 @@ public abstract class ClassDefinitionEventStoreTests<TFixture>(TFixture fixture)
         stream.Value.Should().ContainSingle();
     }
 
-    // add-recorded-predicate.md WI-5: the third Predicate subtype through the
-    // same store round-trip — the NDC F5J definition (85c-nz-f5j-ndc) carries
-    // recorded("startHeight") at its flight gate (5.5.11.7 e, carried by
-    // NZ.0.3 c), as `{"$kind": "isRecorded", "metricRef": "startHeight"}` in
-    // the event JSON.
+    // The recorded("startHeight") predicate (5.5.11.7 e, carried by NZ.0.3 c),
+    // round-tripped via the NDC F5J definition.
 
     private static readonly ClassDefinition RecordednessDefinition =
         Corpus.All.Single(c => c.FileName == "85c-nz-f5j-ndc").Definition;

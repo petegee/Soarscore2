@@ -1,33 +1,5 @@
-// The any-order target pairing rule as property tests: in a
-// BestNFlights task with TargetAssignment.AnyOrder and Count equal to
-// TargetValues.Length — the shape every class uses — a selected flight whose
-// interpreted score is exactly 0 takes no target, the remaining selected
-// flights take the largest targets in rank order (LINQ OrderByDescending is
-// stable, so ties keep capture order), the smallest targets are left
-// unfilled, and a zeroed flight still consumes its selection slot.
-//
-// Scope: the invariants hold only for this AnyOrder shape. The in-order and
-// ladder shapes keep their own pairing — pinned unchanged by their own
-// property below.
-//
-// All tests go through the real pipeline — FlightInterpreter.Interpret →
-// FlightSelector.SelectAndScore, no mocks between stages — and assert on the
-// resulting flight scores, never on target assignments.
-//
-// Zeroing arms the generators produce:
-//   gate zero  — landedOnField=false, the F5K 5.5.10.12 flight-penalty b
-//                zero: interpreted 0 with no term contributions;
-//   exact zero — a compliant 0 s flight whose terms net exactly 0;
-//   negative   — a 1–9 s flight with the −10 pilot-area deduction
-//                (F5K 5.5.10.6 h): below zero, NOT zero-scored, keeps its
-//                target;
-//   bonus      — a 0 s flight 21–30 m below the 60 m reference launch
-//                height: +10.5 … +15 of launch bonus, −10 when it lands
-//                outside the pilot area, so 0.5 … 15 — NOT zero-scored,
-//                keeps its target.
-//
-// CsCheck 4.9.1 has no Classify: Generator_reaches_the_hard_cases counts the
-// branches the main generator reaches and asserts each one.
+// AnyOrder pairing in BestNFlights with Count == TargetValues.Length: a flight scoring exactly 0 takes no target but keeps its
+// slot; the rest take the largest targets in rank order. Arms: gate zero (F5K 5.5.10.12 b), exact zero, negative (F5K 5.5.10.6 h), bonus.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -51,12 +23,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     // ------------------------------------------------------------- invariants
 
     /// <summary>
-    /// A zero-scored flight takes no target: every selected flight scoring
-    /// exactly 0 stays at 0, and each remaining selected flight, in rank
-    /// order, pairs with the next-largest target — a smaller target is left
-    /// unfilled. The generator arms are the gate zero, the exact 0 and clean
-    /// flights, over 2–6 flights with random times that include ties and
-    /// exact-target values.
+    /// A zero-scored flight takes no target: selected flights scoring exactly 0 stay at 0 and each other selected flight, in rank
+    /// order, pairs with the next-largest target, leaving a smaller one unfilled.
     /// </summary>
     [Fact]
     public void P_a_zero_scored_flight_takes_no_target_and_the_others_pair_with_the_largest_targets()
@@ -67,10 +35,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// The zeroed flight still consumes its selection slot: the selected
-    /// count is min(count, flights available) whatever the zero pattern, the
-    /// selected flights are exactly the rank order's top min(count, n) and no
-    /// further flight is promoted into the selection.
+    /// The zeroed flight still consumes its selection slot: the selected count is min(count, flights available) and
+    /// the selected flights are exactly the rank order's top, with none promoted.
     /// </summary>
     [Fact]
     public void P_the_zeroed_flight_still_consumes_its_selection_slot_and_nothing_is_promoted()
@@ -90,10 +56,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// A gate-zeroed flight adds nothing and subtracts nothing: the raw score
-    /// of a selection holding one equals the raw score of the same selection
-    /// without it, under the same per-task caps. Scoped to 2–4 flights so the
-    /// twin scores exactly the same selection minus the removed flight.
+    /// A gate-zeroed flight adds and subtracts nothing: the raw score equals that of the same selection without it.
+    /// Scoped to 2-4 flights so the twin scores exactly the same selection minus the removed flight.
     /// </summary>
     [Fact]
     public void P_a_gate_zeroed_flight_adds_nothing_and_subtracts_nothing_from_the_raw_score()
@@ -115,19 +79,15 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// The zeroed flight does not demote the others: no selected flight takes
-    /// a smaller target than it would with the zeroed flight absent — its
-    /// per-flight score is the same in both scorings. Same 2–4-flight scope
-    /// as the raw twin above.
+    /// The zeroed flight does not demote the others: each other selected flight scores the same with it present or absent.
+    /// Same 2-4-flight scope as the raw twin above.
     /// </summary>
     [Fact]
     public void P_the_zeroed_flight_does_not_demote_the_other_selected_flights()
     {
         var task = ResolveF5KTaskA();
 
-        // Times above the smallest target: a demotion to the 60 s target is
-        // then always visible in the score, so the property cannot pass by
-        // landing only on invisible demotions.
+        // Times above the smallest target make a demotion to the 60 s target always visible in the score.
         (from n in Gen.Int[2, 4]
          from times in Gen.Int[61, 239].Array[n]
          from arms in Gen.Int[0, 2].Array[n]
@@ -151,9 +111,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// No zero, no change: with no selected flight scoring 0, the pairing is
-    /// exactly the rank pairing — best flight to the largest target. Runs
-    /// green before and after the rule: it is the regression pin.
+    /// No zero, no change: with no selected flight scoring 0 the pairing is the plain rank pairing, best flight to the
+    /// largest target.
     /// </summary>
     [Fact]
     public void P_no_zero_no_change_best_flight_to_largest_target()
@@ -167,11 +126,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// In-order and ladder shapes are unchanged by a zeroed flight: in
-    /// ExactlyNInOrder the zeroed flight still takes its position's target
-    /// (its slot, clamped to 0) and the other positions keep theirs; in
-    /// LadderFlights a zeroed flight is a miss — the target moves only when a
-    /// flight reaches it, and the zeroed flight is never selected.
+    /// In-order and ladder shapes are unchanged by a zeroed flight: ExactlyNInOrder keeps its position's target (clamped to 0);
+    /// in LadderFlights a zeroed flight is a miss, so the target does not move and it is never selected.
     /// </summary>
     [Fact]
     public void P_in_order_and_ladder_shapes_are_unaffected_by_zeroed_flights()
@@ -195,9 +151,7 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// A fully zeroed task is a valid zero: a cell whose every selected
-    /// flight is zeroed by the flight gate is Valid with raw 0 and every
-    /// selected flight at 0.
+    /// A cell whose every selected flight is zeroed by the flight gate is Valid with raw 0 and every selected flight at 0.
     /// </summary>
     [Fact]
     public void P_a_fully_zeroed_task_is_a_valid_zero()
@@ -220,10 +174,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// Ties keep capture order: two flights tied on the ranking metric pair
-    /// in flight-sequence order — the earlier sequence takes the larger
-    /// target. The tied time is drawn above 180 s so consecutive targets
-    /// clamp differently and a tie-break inversion is visible in the scores.
+    /// Flights tied on the ranking metric pair in sequence order: the earlier takes the larger target. The tied time is above
+    /// 180 s so consecutive targets clamp differently and a tie-break inversion shows in the scores.
     /// </summary>
     [Fact]
     public void P_ties_keep_capture_order()
@@ -240,11 +192,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// A negative pre-target score is not zeroed and keeps its target: a
-    /// 1–9 s flight with the −10 pilot-area deduction nets below zero, takes
-    /// the target its rank dictates, and the flights around it pair exactly
-    /// as the rank model says — a rule over-extended to score ≤ 0 would move
-    /// them up and fail here.
+    /// A negative pre-target score is not zeroed and keeps its target: a 1-9 s flight with the -10 pilot-area deduction
+    /// takes its rank's target, and a rule over-extended to score &lt;= 0 would move the flights around it up.
     /// </summary>
     [Fact]
     public void P_a_negative_pre_target_score_is_not_zeroed_and_keeps_its_target()
@@ -285,13 +234,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// A 0 s flight whose bonus outweighs its penalty is not zero-scored and
-    /// keeps its target: on a task whose launch term credits 0.5 points per
-    /// metre below the 60 m reference with no minimum flight time, a
-    /// compliant 0 s flight nets 0.5 … 15 — never 0 — so it takes the target
-    /// its rank dictates while the gate-zeroed flights around it take none.
-    /// A mutation that zeroes it, or skips it by flight time, moves the raw
-    /// score.
+    /// A 0 s flight whose launch bonus (0.5 points per metre below the 60 m reference) outweighs its penalty nets 0.5 to 15,
+    /// never 0, so it keeps its rank's target while gate-zeroed flights take none.
     /// </summary>
     [Fact]
     public void P_a_zero_second_flight_whose_bonus_outweighs_its_penalty_is_not_zero_scored()
@@ -368,11 +312,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     // ------------------------------------------------------------- coverage
 
     /// <summary>
-    /// The main generator's coverage, asserted: gate-zeroed and exact-0
-    /// flights selected, a zeroed flight ranking above a scoring one, a
-    /// fully zeroed selection, ties among the selected times, times exactly
-    /// at and above their targets, the smallest target left unfilled, and
-    /// the selection trimmed by BestN.
+    /// The main generator's coverage, asserted: gate-zeroed and exact-0 flights selected, a zeroed flight outranking a scoring
+    /// one, a fully zeroed selection, ties, times at and above targets, the smallest target unfilled and BestN trimming.
     /// </summary>
     [Fact]
     public void Generator_reaches_the_hard_cases()
@@ -421,13 +362,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     // ------------------------------------------------- exact-value examples
 
     /// <summary>
-    /// F5K Task A through the scorer's pipeline (F5K 5.5.10.2 targets
-    /// 60/120/180/240 s in any order; 5.5.10.12 flight penalty b zeroes "that
-    /// flight only"): flights 250, 200 (landed outside the field), 170 and
-    /// 110 s, each launched at the 60 m reference height. The zeroed 200 s
-    /// flight takes no target; the 250, 170 and 110 s flights take the 240,
-    /// 180 and 120 s targets — 240 + 170 + 110 = 520, the 60 s target
-    /// unfilled.
+    /// F5K Task A (5.5.10.2 targets 60/120/180/240 s in any order; 5.5.10.12 flight penalty b zeroes "that flight only"):
+    /// flights 250, 200 (landed outside the field), 170, 110 s; the zeroed one takes no target, so 240 + 170 + 110 = 520.
     /// </summary>
     [Fact]
     public void F5K_TaskA_off_field_flight_takes_no_target_and_the_rest_move_up_to_520()
@@ -453,13 +389,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// NZ Class Q Task D through the scorer's pipeline (NZ.7.8(l)(iv): a
-    /// flight landed outside the Launch and Landing Area scores zero;
-    /// NZ.7.8(ll)(iv): three flights of 3, 3 and 4 minutes in any order):
-    /// flights 250 (landed outside), 230 and 200 s at the 60 m reference
-    /// height. The zeroed flight takes no target; the 230 and 200 s flights
-    /// take the 240 and 180 s targets — 230 + 180 = 410, one 180 s target
-    /// unfilled.
+    /// NZ Class Q Task D (NZ.7.8(l)(iv): landing outside the Launch and Landing Area scores zero; NZ.7.8(ll)(iv): three flights
+    /// of 3, 3 and 4 minutes in any order): flights 250 (outside), 230, 200 s; the zeroed one takes no target, so 230 + 180 = 410.
     /// </summary>
     [Fact]
     public void NZ_ClassQ_TaskD_flight_landed_outside_the_LLA_takes_no_target_raw_410()
@@ -483,12 +414,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// F3K Task H through the scorer's pipeline (F3K.11.8 assigns the
-    /// 60/120/180/240 s targets to the four scoring flights; F3K.9.3 zeroes a
-    /// flight that lands after the 30 s window): flights 240, 200 (late
-    /// landing), 180 and 120 s. The zeroed 200 s flight takes no target; the
-    /// 240, 180 and 120 s flights take the 240, 180 and 120 s targets — 540,
-    /// the 60 s target unfilled.
+    /// F3K Task H (F3K.11.8 assigns the 60/120/180/240 s targets to the four scoring flights; F3K.9.3 zeroes a late landing):
+    /// flights 240, 200 (late), 180, 120 s; the zeroed one takes no target, so 240 + 180 + 120 = 540.
     /// </summary>
     [Fact]
     public void F3K_TaskH_late_landing_flight_takes_no_target_raw_540()
@@ -514,10 +441,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     }
 
     /// <summary>
-    /// F3K.11.8's zero-free worked example still scores 569: flights 63, 239,
-    /// 182 and 90 s against the 60, 120, 180 and 240 s targets — 60 + 239 +
-    /// 180 + 90 = 569. No flight scores zero, so the pairing is exactly the
-    /// rank pairing.
+    /// F3K.11.8's zero-free worked example still scores 569: flights 63, 239, 182 and 90 s against the 60, 120, 180 and 240 s
+    /// targets give 60 + 239 + 180 + 90.
     /// </summary>
     [Fact]
     public void F3K_11_8_worked_example_without_zeroes_still_scores_569()
@@ -544,9 +469,9 @@ public class AnyOrderZeroScoredFlightsPropertyTests
 
     // ------------------------------------------------------------- helpers
 
-    /// <summary>CsCheck 4.9.1 has no Classify: a per-run branch counter, Hit()
-    /// during Sample and RequireReached() after it, both records the
-    /// generator's coverage and asserts every branch was reached.</summary>
+    /// <summary>
+    /// A per-run branch counter: Hit() during Sample and RequireReached() after it assert every generator branch was reached.
+    /// </summary>
     private sealed class Coverage
     {
         // Sample runs its iterations in parallel: a plain HashSet corrupts
@@ -561,9 +486,9 @@ public class AnyOrderZeroScoredFlightsPropertyTests
                 string.Join(", ", expected), string.Join(", ", this.labels.Keys));
     }
 
-    /// <summary>The generated card: a flight time and a zeroing arm per
-    /// launch. Arm 0 is clean, 1 the flight-gate zero, 2 the exact 0 (its
-    /// time is forced to 0 s).</summary>
+    /// <summary>
+    /// A flight time and a zeroing arm per launch. Arm 0 is clean, 1 the flight-gate zero, 2 the exact 0 (time forced to 0 s).
+    /// </summary>
     private sealed record Config(int[] Times, int[] Arms)
     {
         public int Length => Times.Length;
@@ -599,11 +524,8 @@ public class AnyOrderZeroScoredFlightsPropertyTests
         select new Config([.. times], [.. arms.Select((a, i) => i == gateAt ? 1 : a)]);
 
     /// <summary>
-    /// The rule as a model: rank the flights by flightTime (ties keep capture
-    /// order — OrderByDescending is stable), select the top
-    /// min(count, available), walk the ranks and hand the next-largest target
-    /// to each flight that does not score exactly 0. A zero-scored flight
-    /// takes none.
+    /// The rule as a model: rank by flightTime (ties keep capture order), select the top min(count, available), and hand the
+    /// next-largest target to each flight not scoring exactly 0.
     /// </summary>
     private static (ImmutableArray<int> SelectedRanks, Dictionary<int, decimal> Scores, Dictionary<int, decimal> Targets, decimal Raw)
         PairingModel(Config c)
@@ -660,9 +582,7 @@ public class AnyOrderZeroScoredFlightsPropertyTests
 
     private static void AssertExactlyNInOrderUnchanged(int[] times, bool[] gates)
     {
-        // The in-order shape pairs launch k with the k-th target whatever the
-        // zero pattern: the zeroed flight keeps its position's target
-        // (clamped to 0) and the other positions keep theirs.
+        // The in-order shape pairs launch k with the k-th target whatever the zero pattern; a zeroed flight keeps its position's target.
         var task = ResolveSeedTask(SeedF3K.Definition, "K", new Dictionary<string, MeasuredValue>()) with
         {
             Flights = new ExactlyNInOrder
@@ -690,9 +610,7 @@ public class AnyOrderZeroScoredFlightsPropertyTests
 
     private static void AssertLadderUnchanged(int[] times, bool[] gates)
     {
-        // The ladder walks the flights in order against a target that rises
-        // only when a flight reaches it; a zeroed flight is a miss — never
-        // selected, target unmoved.
+        // The ladder walks flights in order against a target that rises only when reached; a zeroed flight is a miss and never selected.
         var task = new ResolvedTask(
             Code: "L",
             Name: "Ladder",
@@ -747,9 +665,10 @@ public class AnyOrderZeroScoredFlightsPropertyTests
     private static string Describe(Config c) =>
         $"times=[{string.Join(", ", c.Times)}], arms=[{string.Join(", ", c.Arms)}]";
 
-    /// <summary>A F5K Task A-shaped task with an unconditional launch bonus
-    /// of 0.5 points per metre below the 60 m reference and the −10
-    /// pilot-area penalty, so a compliant 0 s flight nets above 0.</summary>
+    /// <summary>
+    /// A F5K Task A-shaped task with an unconditional launch bonus of 0.5 points per metre below the 60 m reference and the
+    /// -10 pilot-area penalty, so a compliant 0 s flight nets above 0.
+    /// </summary>
     private static readonly ResolvedTask BonusTask = new(
         Code: "B",
         Name: "Bonus synthetic",

@@ -1,14 +1,5 @@
-// Composition root for Soarscore.Infrastructure —
-// kanban/completed/command-side-steel-thread-plan.md WI-7, extended to a second
-// backend by kanban/completed/multi-backend-deployment.md WI-4.
-//
-// Two roots, one per store, and a selector between them. The selector is
-// configuration; the roots are not. AddMarten/Marten.StoreOptions and
-// AddFisher/Fisher.StoreOptions are different APIs by JasperFx's own design, and
-// MartenConfig.cs / FisherConfig.cs stay separate files that each say plainly
-// which store they configure. What IS shared is everything below the store: the
-// same IEventStore port, the same four query adapters, the same four projection
-// folds, the same event-type aliases and JSON conventions.
+// Composition root: one configuration root per store and a selector between them. Everything above
+// the store (ports, query adapters, projection folds, aliases, JSON conventions) is shared.
 
 using JasperFx.Events.Documents;
 using Microsoft.Extensions.Configuration;
@@ -41,12 +32,8 @@ public enum SoarscoreStore
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Wires whichever store <c>Soarscore:Store</c> selects — <c>postgres</c>
-    /// (the default, so nothing about an existing deployment changes) or
-    /// <c>sqlite</c>. Both read their connection string from the same
-    /// <c>ConnectionStrings:Soarscore</c> / <c>SOARSCORE_CONNECTION_STRING</c>
-    /// pair; for SQLite that is an ordinary Microsoft.Data.Sqlite connection
-    /// string, e.g. <c>Data Source=/home/secretary/soarscore.db</c>.
+    /// Wires the store <c>Soarscore:Store</c> selects, <c>postgres</c> (default) or <c>sqlite</c>, from
+    /// <c>ConnectionStrings:Soarscore</c> or <c>SOARSCORE_CONNECTION_STRING</c>.
     /// </summary>
     public static IServiceCollection AddSoarscoreInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -65,10 +52,7 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// The same wiring with the store chosen in code rather than read from
-    /// configuration — what the store-backed test fixtures use, so that one test
-    /// run can exercise both backends without one global setting deciding for
-    /// the whole process.
+    /// The same wiring with the store chosen in code, so one test run can exercise both backends.
     /// </summary>
     public static IServiceCollection AddSoarscoreInfrastructure(
         this IServiceCollection services, IConfiguration configuration, SoarscoreStore store)
@@ -79,14 +63,8 @@ public static class ServiceCollectionExtensions
             ?? throw new InvalidOperationException(
                 "No Soarscore connection string configured (ConnectionStrings:Soarscore or SOARSCORE_CONNECTION_STRING).");
 
-        // The one store-specific pair of lines in this method. Each concrete
-        // store registers itself twice: once under its own type, for the few
-        // places that legitimately need it (a read-model rebuild has no port),
-        // and once under JasperFx's store-agnostic IDocumentSessionFactory,
-        // which is what every adapter below is actually written against. Not a
-        // wrapper and not a second store — the same singleton instance under two
-        // contracts. Choosing which concrete store fills that slot is exactly
-        // the per-backend decision a composition root exists to make.
+        // Each store registers under its own type (for rebuilds) and as IDocumentSessionFactory, which the
+        // adapters are written against: one singleton under two contracts.
         switch (store)
         {
             case SoarscoreStore.Postgres:
@@ -107,9 +85,7 @@ public static class ServiceCollectionExtensions
                 throw new ArgumentOutOfRangeException(nameof(store), store, "Unknown store.");
         }
 
-        // Everything below here is store-agnostic and registered identically for
-        // every backend — the four query adapters read the JasperFx contracts
-        // only (kanban/completed/jasperfx-shared-store-contracts.md WI-2).
+        // Everything below is store-agnostic and registered identically for every backend.
         services.AddSingleton<IPeopleQuery, DocumentPeopleQuery>();
         services.AddSingleton<IClassLibraryQuery, DocumentClassLibraryQuery>();
         services.AddSingleton<ICompetitionsQuery, DocumentCompetitionsQuery>();

@@ -8,12 +8,8 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Decide-function tests for <see cref="Competition.ConfigureCapturePolicy"/> —
-/// authentication-and-authorisation.md WI-4, mirroring TeamsDecideTests's
-/// style: one fact per defect code (both, asserted by stable code) plus the
-/// happy paths, the strictness rule (the client says what it means), and the
-/// no-gates stance (reconfiguration is always allowed; latest wins in the
-/// fold).
+/// Decide-function tests for <see cref="Competition.ConfigureCapturePolicy"/>: one fact per defect code, the happy paths,
+/// the strictness rule (the client says what it means) and no gates (reconfiguration is always allowed; latest wins).
 /// </summary>
 public class CapturePolicyDecideTests
 {

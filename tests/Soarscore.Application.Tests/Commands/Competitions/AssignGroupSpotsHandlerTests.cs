@@ -1,11 +1,5 @@
-// kanban/completed/lane-assignment.md WI-6 (Stage 2). Covers
-// AssignGroupSpotsHandler directly against a FakeEventStore — same style as
-// DrawPhaseHandlerTests.cs: no cross-aggregate read (finding 9 — the decide
-// function re-derives the group's live membership from the fold itself, so
-// the handler needs no port beyond IEventStore/TimeProvider), the adopted class
-// definition is already sitting in AdoptedRules. The draw is produced by the
-// real DrawPhaseHandler, and the drawn group's id and members are read back
-// from the fold.
+// AssignGroupSpotsHandler against a FakeEventStore: the draw comes from the real DrawPhaseHandler
+// and group membership is read back from the fold, so no other port is needed.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -33,11 +27,8 @@ public class AssignGroupSpotsHandlerTests
             AdoptedAt = Now,
         };
 
-    /// <summary>
-    /// F3K, 8 competitors registered, one round (task A) drawn through the
-    /// real DrawPhaseHandler — field ≤ 9 with F3K's MinPerGroup 5 means one
-    /// group, whose id and members come back from the fold.
-    /// </summary>
+    /// <summary>F3K, 8 competitors, one round (task A): with MinPerGroup 5 the field makes one
+    /// group.</summary>
     private static async Task<(FakeEventStore Store, CompetitionId CompetitionId, GroupId GroupRef, ImmutableArray<CompetitorId> Members)>
         SeedDrawnCompetitionAsync()
     {
@@ -82,9 +73,7 @@ public class AssignGroupSpotsHandlerTests
         var (store, competitionId, groupRef, members) = await SeedDrawnCompetitionAsync();
         var handler = new AssignGroupSpotsHandler(store, new FakeClock(Now), TestActor.CurrentUser);
 
-        // Deliberately non-contiguous spots in an as-given scramble (D1: a
-        // broken lane skipped is the ordinary case) — the fold stores exactly
-        // what was commanded; the read view sorts.
+        // Non-contiguous, unsorted spots: the fold stores them as commanded and the read view sorts.
         var commanded = new List<GroupSpot>
         {
             new(members[0], 3),

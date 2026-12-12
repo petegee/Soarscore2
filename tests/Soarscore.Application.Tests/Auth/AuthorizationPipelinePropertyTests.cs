@@ -1,29 +1,5 @@
-// authentication-and-authorisation.md WI-10 — the two named property
-// invariants, over the real AuthorizationPipeline and the real
-// CommandPolicyTable:
-//
-//   **Enforcement totality.** For every message type in CommandPolicyTable
-//   and every generated principal state (anonymous, authenticated-unlinked,
-//   competitor, organiser, allow-listed, system), AuthorizeAsync is total —
-//   it never throws and never returns an outcome that is neither Allow (no
-//   code, no message) nor Deny (both present) — and an anonymous principal is
-//   denied for every message type. The anonymous arm is the
-//   auditability-critical half: no unauthenticated caller can ever reach a
-//   handler while the pipeline is registered.
-//
-//   **Capture-policy temporal blindness (NFR-4).** The capture decision for a
-//   (principal, competition) pair is invariant under any insertion, removal
-//   or reordering of score-capture events in the competition's other streams:
-//   the policy reads configuration and the principal, never what has been
-//   captured. Operationalised as: with the configured policy and the target
-//   entry's existence pinned, arbitrary captured-data states (other entry
-//   rows in the index, any field values on the target row) leave the outcome
-//   identical. No capture command gains a precondition on round state.
-//
-// Message instances are built by reflection (Dummy.For) so a newly mapped
-// command is swept into the property automatically — the same totality spirit
-// as the architecture test that pins the table against the routes. A message
-// type the builder cannot construct fails loudly rather than being skipped.
+// Enforcement totality: AuthorizeAsync never throws or returns a malformed outcome for any message type and principal state, and denies anonymous.
+// Capture-policy temporal blindness (NFR-4): the capture decision is invariant under insertion, removal or reordering of captured data.
 
 using System.Globalization;
 using AwesomeAssertions;
@@ -48,9 +24,8 @@ public class AuthorizationPipelinePropertyTests
     private static readonly CompetitionId Competition = CompetitionId.New();
     private static readonly PersonId ListOwner = PersonId.New();
 
-    // The generated principal states, in the story's order. Allow-listed seeds
-    // the competition's policy with the principal's own id, so the state
-    // exercises the allow path, not just the label.
+    // The generated principal states. Allow-listed seeds the competition's policy with the principal's own id,
+    // so that state exercises the allow path.
     private const int Anonymous = 0;
     private const int Unlinked = 1;
     private const int Competitor = 2;
@@ -102,11 +77,8 @@ public class AuthorizationPipelinePropertyTests
                     outcome.Message.Should().NotBeNullOrEmpty($"{type.Name} × {StateNames[state]}: Deny carries a message");
                 }
 
-                // ss_auth_test_coverage_gaps WI-1/I1: the exact verdict per
-                // (MessageType, principal state) cell — the §Per-command policy
-                // table is the oracle, so flipping any row from OrganiserPolicy
-                // to AuthenticatedPolicy (or the reverse) fails here, not just
-                // the companion unit test.
+                // The exact verdict per (MessageType, principal state) cell, with the documented table as oracle,
+                // so flipping a row between OrganiserPolicy and AuthenticatedPolicy fails here.
                 outcome.Allowed.Should().Be(
                     ExpectedVerdictFor(state, type),
                     $"{type.Name} × {StateNames[state]}: the documented policy table is the oracle");
@@ -115,33 +87,24 @@ public class AuthorizationPipelinePropertyTests
     }
 
     /// <summary>
-    /// The documented §Per-command policy table (DocumentedPolicyTable — the
-    /// same oracle the mapping test reads), translated into the verdict each
-    /// principal state must see. The property reads the DOCUMENTED kind,
-    /// never the runtime table, so a flipped row fails the property and the
-    /// unit test from opposite sides (WI-1/I1).
+    /// The documented policy table (the oracle the mapping test also reads) translated into the verdict each principal
+    /// state must see. It reads the documented kind, never the runtime table, so a flipped row fails from both sides.
     /// </summary>
     private static bool ExpectedVerdictFor(int state, Type message)
     {
         return DocumentedPolicyTable.Expected[message] switch
         {
-            // O rows pass only for organiser (or system actor) — a flip to
-            // AuthenticatedPolicy would allow any signed-in caller, which is
-            // the privilege escalation the property exists to catch.
+            // O rows pass only for organiser (or system actor); AuthenticatedPolicy would allow any signed-in caller,
+            // the privilege escalation this property exists to catch.
             "O" => state == Organiser || state == SystemActor,
             // A rows pass for any authenticated principal.
             "A" => state != Anonymous,
-            // S rows pass for organiser (or system actor); the dummy's person
-            // id is random, so the self-arm never matches the generated
-            // principal's id.
+            // S rows pass for organiser (or system actor); the dummy's person id is random, so the self-arm never matches.
             "S" => state == Organiser || state == SystemActor,
-            // K rows (contact details) pass for organiser (or system actor);
-            // the seeded policy's mode drives the rest.
+            // K rows (contact details) pass for organiser (or system actor); the seeded policy's mode drives the rest.
             "K" => state == Organiser || state == SystemActor,
-            // C rows resolve through the seeded capture policy: organiser /
-            // system pass OrganisersOnly; the allow-listed principal is named
-            // in the seeded AllowList; the unlinked and competitor states are
-            // denied (the competitor is not on the list).
+            // C rows resolve through the seeded capture policy: organiser and system pass OrganisersOnly, the allow-listed
+            // principal is on the AllowList, and the unlinked and competitor states are denied.
             "C" => state == Organiser || state == SystemActor || state == AllowListed,
             _ => false,
         };
@@ -153,17 +116,12 @@ public class AuthorizationPipelinePropertyTests
         var knownEntry = EntryId.New();
         var capture = new CaptureMeasurement(knownEntry, FlightSequence: 1, Metric: "flightTime", MeasuredValue.Of(99m));
 
-        // One principal that must be allowed (the list names them) and one
-        // that must be denied (a competitor the list does not name): both
-        // decisions are pinned, so the invariance cannot pass vacuously.
+        // One principal that must be allowed and one that must be denied, so the invariance cannot pass vacuously.
         var allowed = new FakeCurrentUser(IsAuthenticated: true, PersonId: ListOwner, Provider: "mock", Subject: "allow");
         var denied = new FakeCurrentUser(IsAuthenticated: true, PersonId: PersonId.New(), HeldRoles: [PersonRole.Competitor]);
 
-        // ss_auth_test_coverage_gaps WI-3/I2: the noise rows' coordinates are
-        // generated independently of the target's, so a mutant that denies a
-        // capture because another entry sits in a later round cannot survive —
-        // the previous generator pinned every noise row to (phase 0, round 1,
-        // task round 1) and the target's coordinates alone moved.
+        // Noise rows' coordinates are generated independently of the target's, so a mutant that denies a capture because
+        // another entry sits in a later round cannot survive.
         var noiseRow =
             from phase in Gen.Int[0, 2]
             from round in Gen.Int[1, 5]
@@ -188,9 +146,7 @@ public class AuthorizationPipelinePropertyTests
                     GroupId.New(), CompetitorId.New(), ReflightRole.Original))
                 .ToArray();
 
-            // The three operations the invariant names: insertion (baseline
-            // plus the whole generated set), removal (the noise stripped back
-            // out) and reordering (the noise reversed).
+            // The three operations the invariant names: insertion (baseline plus noise), removal (noise stripped) and reordering.
             var baseline = new[] { target };
             var inserted = baseline.Concat(noiseRows).ToArray();
             var removed = baseline;
@@ -199,8 +155,7 @@ public class AuthorizationPipelinePropertyTests
             var baselineOutcome = Decide(capture, allowed, baseline);
             var deniedBaselineOutcome = Decide(capture, denied, baseline);
 
-            // The pair is pinned: the allowed principal is allowed and the
-            // denied one denied — on an empty-other-streams index.
+            // The pair is pinned: the allowed principal is allowed and the denied one denied, on an empty other-streams index.
             baselineOutcome.Allowed.Should().BeTrue("the allow-list names this principal");
             deniedBaselineOutcome.Allowed.Should().BeFalse("the list does not name this principal");
 
@@ -231,14 +186,8 @@ public class AuthorizationPipelinePropertyTests
     [Fact]
     public void The_competitor_mode_decisions_are_invariant_under_arbitrary_captured_data_states()
     {
-        // ss_capture-policy-modes.md WI-4 — the WI-10 property extended to the
-        // two competitor modes: the decision reads configuration (the policy,
-        // the caller's competitor standing) plus the target row's coordinate
-        // (its CompetitorRef — reused from competition resolution, never
-        // re-read), never what has been captured. So insertion, removal and
-        // reordering of other streams' capture rows must not move either
-        // decision — and the target row's own role must not either (Decision
-        // 3: any own entry, not Original-only).
+        // The same property for the two competitor modes: the decision reads configuration plus the target row's CompetitorRef,
+        // never captured data, and the target row's role must not move it (any own entry, not Original-only).
         var knownEntry = EntryId.New();
         var capture = new CaptureMeasurement(knownEntry, FlightSequence: 1, Metric: "flightTime", MeasuredValue.Of(99m));
 
@@ -247,10 +196,7 @@ public class AuthorizationPipelinePropertyTests
         var allowed = new FakeCurrentUser(IsAuthenticated: true, PersonId: owner, Provider: "mock", Subject: "owner");
         var denied = new FakeCurrentUser(IsAuthenticated: true, PersonId: PersonId.New(), HeldRoles: [PersonRole.Competitor]);
 
-        // ss_auth_test_coverage_gaps WI-3/I3: the competitor-mode property's
-        // noise rows get independently generated coordinates too — the pinned
-        // (0, 1, 1) noise never exercised the later-round path this invariant
-        // is about.
+        // The noise rows get independently generated coordinates too, so the later-round path is exercised.
         var noiseRow =
             from phase in Gen.Int[0, 2]
             from round in Gen.Int[1, 5]
@@ -346,9 +292,8 @@ public class AuthorizationPipelinePropertyTests
         }));
 
     /// <summary>
-    /// Seeds the read-model fakes from each message's own scope markers, so
-    /// the C-mapped messages reach a real policy and the allow-listed state
-    /// really is on every allow-list the property consults.
+    /// Seeds the read-model fakes from each message's scope markers, so C-mapped messages reach a real policy
+    /// and the allow-listed state is on every allow-list consulted.
     /// </summary>
     private static void SeedPortsFor(
         int state,
@@ -356,10 +301,8 @@ public class AuthorizationPipelinePropertyTests
         FakeCompetitionsQuery competitions,
         FakeEntryQuery entries)
     {
-        // The policy each state should meet: meaningful for Unlinked (denied
-        // at step 4), Competitor (denied at step 5) and AllowListed (allowed
-        // at step 5); the organiser and system principals pass before any
-        // read; anonymous is denied before any read.
+        // The policy each state should meet: Unlinked is denied at step 4, Competitor at step 5, AllowListed allowed at step 5;
+        // organiser and system pass, and anonymous is denied, before any read.
         var policy = state switch
         {
             Unlinked => new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []),
@@ -387,10 +330,8 @@ public class AuthorizationPipelinePropertyTests
 }
 
 /// <summary>
-/// Reflection constructor for the property's message instances: every public
-/// constructor is satisfiable from primitives, the strongly-typed ids' static
-/// factories (New/Of/Create/From), enums, and empty lists. Cycles are broken
-/// per build.
+/// Reflection constructor for the property's message instances: every public constructor is satisfiable from primitives,
+/// the strongly-typed ids' static factories (New/Of/Create/From), enums and empty lists. Cycles are broken per build.
 /// </summary>
 internal static class Dummy
 {
@@ -441,16 +382,6 @@ internal static class Dummy
             return 1m;
         }
 
-        if (type == typeof(double))
-        {
-            return 1d;
-        }
-
-        if (type == typeof(float))
-        {
-            return 1f;
-        }
-
         if (type == typeof(DateTimeOffset))
         {
             return Now;
@@ -487,9 +418,7 @@ internal static class Dummy
             }
         }
 
-        // Immutable collections (System.Collections.Immutable exposes Empty
-        // as a static field on ImmutableArray<T>, a static property on the
-        // others — and no public constructor anywhere).
+        // Immutable collections expose Empty as a static field (ImmutableArray<T>) or property, with no public constructor.
         if (type.IsGenericType && type.Name is "ImmutableArray`1" or "ImmutableHashSet`1" or "ImmutableDictionary`2")
         {
             const System.Reflection.BindingFlags staticPublic = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
@@ -511,8 +440,7 @@ internal static class Dummy
             throw new Xunit.Sdk.XunitException($"Cannot build a dummy {type.Name}: no static factory and no concrete type.");
         }
 
-        // Abstract records (e.g. TieBreakDirective) are closed sets of sealed
-        // derived records — build a public one, deterministically by name.
+        // Abstract records are closed sets of sealed derived records: build a public one, deterministically by name.
         if (type.IsAbstract)
         {
             var derived = type.Assembly.GetTypes()
@@ -528,11 +456,8 @@ internal static class Dummy
             .OrderBy(c => c.GetParameters().Length)
             .FirstOrDefault();
 
-        // ss_tape-catalogue-on-the-wire.md: FindTapes is the first parameterless
-        // message — a value type's implicit default constructor is invisible to
-        // GetConstructors, so build the default rather than failing the whole
-        // table. Content is irrelevant here: the property denies anonymous
-        // callers before any handler touches it.
+        // A parameterless message's value-type default constructor is invisible to GetConstructors, so build the default.
+        // Content is irrelevant: the property denies anonymous callers before any handler touches it.
         if (constructor is null)
         {
             if (type.IsValueType)

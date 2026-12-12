@@ -1,20 +1,5 @@
-// Serialisation for NumberOrParam / FlagOrParam — ADR-0002 §1, LADR-0003.
-//
-// Relocated here (from tools/Soarscore.SeedData/Json.cs) once a second
-// consumer needed it: Application's event contracts embed a full
-// ClassDefinition (AdoptedRules, ClassDefinitionPublished), so the converters
-// are shared by every project that serialises one, not just the seed-authoring
-// tool. ADR-0002 §1 already makes this the model's call — "the wire shape is a
-// property of the model, not of an adapter over it" — and System.Text.Json is
-// in-box, not a NuGet package, so this does not touch "the Domain has ZERO
-// PackageReference" (LADR-0003, project layout).
-//
-// ParameterReference.cs's own note explains why these exist at all: neither
-// union can carry [JsonPolymorphic], because System.Text.Json throws at
-// configuration time the moment a type declares polymorphism metadata AND has
-// a JsonConverter<T> registered for it. A hand-written converter is the only
-// way either type serialises, not a presentation choice over one that would
-// otherwise work.
+// Converters live in Domain because every project serialising a ClassDefinition needs them.
+// Hand-written, as System.Text.Json rejects [JsonPolymorphic] alongside a converter.
 
 using System.Text.Json;
 using System.Text.Json.Serialization;

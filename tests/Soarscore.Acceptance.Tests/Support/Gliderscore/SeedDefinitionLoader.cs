@@ -1,16 +1,5 @@
-// kanban/completed/seed-definition-parallel-run.md WI-1 item 1 — loads the
-// seed competition classes out of tools/Soarscore.SeedData/json/ for the
-// replay harness's parallel-run mode. The seed JSON is the single source of
-// truth — nothing is copied into the test project — and the deserialisation
-// goes through the SAME ClassDefinitionIngestion.Options a human POST to
-// /publish-class-definition binds through (FixtureLoader's precedent for the
-// fixture-authored definitions), so what reaches the Api is byte-faithful to
-// the canonical JSON the seed tool emits.
-//
-// The directory is resolved by the same walk-up arithmetic
-// FixtureLoader.ResolveCorpusDirectory uses for tests/GliderscoreFixtures —
-// the repository root's shape, not a hardcoded number of ups — with the
-// different relative tail this corpus lives at.
+// Loads seed classes from the seed tool's JSON, the single source of truth, through the same
+// ingestion options as a POST to /publish-class-definition.
 
 using System.Text.Json;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -36,19 +25,12 @@ public static class SeedDefinitionLoader
             ?? throw new InvalidOperationException($"Seed definition '{path}' deserialised to null.");
     }
 
-    /// <summary>
-    /// Walks up from AppContext.BaseDirectory until a tools/Soarscore.SeedData/json
-    /// directory hangs off the current level — the same arithmetic
-    /// FixtureLoader.ResolveCorpusDirectory applies to tests/GliderscoreFixtures,
-    /// different relative tail (the seed corpus lives under tools/, not tests/).
-    /// </summary>
+    /// <summary>Walks up from the base directory to the one holding tools/Soarscore.SeedData/json.</summary>
     public static string ResolveSeedDirectory()
     {
         var current = new DirectoryInfo(AppContext.BaseDirectory);
 
-        // `var` infers a non-null DirectoryInfo, but the walk assigns
-        // DirectoryInfo.Parent (null at the filesystem root), so the loop
-        // condition is a real check.
+        // The walk assigns DirectoryInfo.Parent, which is null at the root.
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         while (current is not null)
         {

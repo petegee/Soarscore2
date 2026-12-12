@@ -1,11 +1,5 @@
-// Load-time tape integrity — ss_tape-catalogue-on-the-wire.md WI-0.
-//
-// Port of the seed tool's TapeIntegrity.Check (tools/Soarscore.SeedData/
-// TapeDefinition.cs:126-155): the adoption-gate half for the read-only path.
-// Every defect names the file; a null UpTo is refused (ScaleMark.UpTo is
-// non-nullable decimal — a null mark bound cannot transcribe, so it fails fast
-// here rather than guessing). No shipped tape trips this — every shipped file carries
-// every mark bounded.
+// Load-time integrity gate for tapes; every defect names the file. A mark with a null UpTo
+// bound cannot be transcribed, so it is refused rather than guessed.
 
 using System.Globalization;
 

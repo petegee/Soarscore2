@@ -1,14 +1,5 @@
-// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
-// RecordEntryPenaltyHandler directly against a FakeEventStore — the two-load
-// shape from AmendMeasurementHandlerTests.cs (Entry for its state, Competition
-// for the adopted class's declared penalties). The adopted F5K definition
-// declares motorRestartInFlight (ZeroFlight, Flight scope). Covers the
-// payload round-trip, the domain codes surfaced unchanged, and the concurrency
-// append.
-//
-// WI-1 (kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md):
-// a Flight-scoped penalty must name an opened flight, so the seed opens flight 1
-// and every command carries FlightSequence 1.
+// RecordEntryPenaltyHandler on F5K's motorRestartInFlight (ZeroFlight, Flight scope). A
+// Flight-scoped penalty must name an opened flight, so the seed opens flight 1.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -74,9 +65,7 @@ public class RecordEntryPenaltyHandlerTests
         var opened = competition.OpenEntry(EntryId.New(), 0, 1, 1, groupRef, competitor.Id, ReflightRole.Original, Now).Value;
         store.AppendAsync(opened.Id.Value, ExpectedVersion.NoStream, TestActor.Value, [opened], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
-        // WI-1 (rem_penalty-exclusion-is-per-entry-not-per-attempt.md): a
-        // Flight-scoped penalty must name an opened flight, so the seed opens
-        // flight 1 — every command in this file points at it.
+        // Flight 1 is opened because a Flight-scoped penalty must name an opened flight.
         store.AppendAsync(opened.Id.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new FlightOpened(1, Now)], TestContext.Current.CancellationToken).GetAwaiter().GetResult();
 
@@ -140,10 +129,8 @@ public class RecordEntryPenaltyHandlerTests
     {
         var (store, entryId) = SeedEntryUnderF5K();
 
-        // Another scorer opened flight 2 for real between this handler's read
-        // and its append. The stale read still sees EntryOpened + FlightOpened(1),
-        // so the decide succeeds — the conflict is the append's Exact(2) against
-        // the stream's real version 3.
+        // Flight 2 is opened between read and append: decide succeeds, and the append's Exact(2)
+        // conflicts with the real version 3.
         await store.AppendAsync(
             entryId.Value, ExpectedVersion.Exact(2), TestActor.Value, [new FlightOpened(2, Now)], TestContext.Current.CancellationToken);
 

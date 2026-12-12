@@ -1,13 +1,5 @@
-// kanban/completed/ui_task-round-entries-read.md — the Test plan's unit
-// test (D5, corrected 2026-10-26): an Entry the Competition cannot place is a
-// data defect. The read fails with taskRoundEntries.inconsistent, carrying a
-// Defect that names the EntryId and the missing ref — never a partial list,
-// never a guessed order. Each case keeps one well-formed Entry beside the
-// defective one, so a handler that silently drops the bad Entry fails too.
-//
-// The Competition is seeded as events (CompetitionCreated, CompetitorRegistered,
-// PhaseDrawn, DrawAccepted) and each Entry as its own stream plus an index row,
-// over the same FakeEventStore/FakeEntryQuery the property tests use.
+// An Entry the Competition cannot place is a data defect: the read fails, naming the entry and
+// missing ref. A good Entry sits beside each bad one, so silently dropping it fails too.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -39,11 +31,8 @@ public class GetTaskRoundEntriesHandlerTests
         GroupId Round2Group,
         ImmutableArray<CompetitorId> Competitors);
 
-    /// <summary>
-    /// A competition with two registered competitors, drawn into one group of
-    /// round 1's task-round and one group of round 2's — so a group that
-    /// exists elsewhere in the Competition is still foreign to round 1.
-    /// </summary>
+    /// <summary>Two competitors drawn into one group in each of rounds 1 and 2, so a group
+    /// that exists elsewhere in the Competition is still foreign to round 1.</summary>
     private static Seeded SeedCompetition(bool appendCompetitionStream = true)
     {
         var store = new FakeEventStore();

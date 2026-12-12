@@ -1,15 +1,5 @@
-// kanban/completed/competition-event-log-endpoint.md WI-4 — the merged-log
-// read against a real store, through the real Inline projections and the real
-// Document* adapters (fixture.EventStore/PeopleQuery/EntryQuery), generic over
-// the fixture so it runs unchanged on every backend — Marten/PostgreSQL and
-// Fisher/SQLite — one concrete subclass per backend at the foot of the file
-// (CompetitionEventStoreTests.cs's header explains the Storage-trait split).
-//
-// Events are appended directly rather than driven through commands: this test
-// pins the reader's merge/order/labelling behaviour, not the command paths the
-// command-side and capture suites already prove. The appended layout is a
-// faithful miniature of the real stream graph — one competition stream, one
-// person stream per competitor, one stream per entry.
+// The merged competition log read against a real store, on both backends.
+// Events are appended directly: this pins the reader's merge, order and labels.
 
 using AwesomeAssertions;
 using Soarscore.Application;
@@ -27,9 +17,7 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // 10-f3k — the same retirement-candidate choice CompetitionEventStoreTests
-    // makes: shared container, so a definition no other test in the suite
-    // expects to stay unretired.
+    // 10-f3k: a definition no other test on the shared container expects to stay unretired.
     private static readonly AdoptedRules Adopted = BuildAdoptedRules();
 
     [Fact]
@@ -69,9 +57,7 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         events.TrueForAll(e => e.Payload!.Value.GetProperty("$kind").GetString() == e.Name).Should().BeTrue();
     }
 
-    // WI-5: the append-time actor surfaces per event on the endpoint view, on
-    // every backend — the read path the merged-log handler walks, not just the
-    // raw RecordedEvent round-trip EventStoreTests already proves.
+    // The append-time actor surfaces per event on the endpoint view.
     [Fact]
     public async Task The_endpoint_view_surfaces_the_actor_recorded_at_append_time()
     {
@@ -84,9 +70,8 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
         view.Value.Streams.SelectMany(s => s.Events).Should().OnlyContain(e => e.Actor == TestActor.Value);
     }
 
-    // kanban/completed/event-log-recorded-at.md WI-4: the store's append time
-    // surfaces on every event of every stream, in UTC, and is the same value the
-    // raw stream read reports — on every backend.
+    // The store's append time surfaces on every event of every stream, in UTC, equal
+    // to what the raw stream read reports.
     [Fact]
     public async Task The_endpoint_view_surfaces_the_store_append_time_in_utc()
     {
@@ -124,8 +109,7 @@ public abstract class CompetitionEventLogEventStoreTests<TFixture>(TFixture fixt
     }
 
     // One competition, two competitors, a drawn and accepted phase with two
-    // task-rounds, one entry each, one captured measurement. Returns the ids
-    // the assertions address.
+    // task-rounds, one entry each and one captured measurement.
     private async Task<(CompetitionId CompetitionId, CompetitorId Alice, CompetitorId Bob, EntryId EntryOne, EntryId EntryTwo)>
         AppendScenarioAsync()
     {

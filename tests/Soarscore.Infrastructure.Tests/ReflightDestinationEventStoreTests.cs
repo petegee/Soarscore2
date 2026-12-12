@@ -1,21 +1,5 @@
-// kanban/completed/reflight-aggregate-destination.md WI-2 — the store-backed
-// round-trip for the make-up datum: CountsForRoundOrdinal and Reason survive
-// write→read through a real store on BOTH backends, mirroring
-// ReflightGroupEventStoreTests.cs (real handlers, read back through a fresh
-// fold — never anything a handler held in memory).
-//
-// Written once against IStoreFixture with one concrete subclass per backend at
-// the foot of the file; only the Postgres subclass keeps
-// Trait("Category", "Storage") (EventStoreTests.cs's header says why).
-//
-// No GetEntry query exists yet (EntrySummary.cs's doc comment) — the folded
-// Entry state is read from the raw stream via fixture.EventStore.ReadStreamAsync
-// and folded with the public Entry.Apply, the same shape
-// EntryCaptureEventStoreTests.cs uses (that type's header, lines 15-20).
-//
-// F5J (30-f5j): literal MinPerGroup 6 — a 6-pilot field draws to exactly one
-// group per round, and DrawPhase(rounds: 2) gives the two rounds the make-up
-// shape needs (a counts-for round must be an earlier round of the same phase).
+// The make-up datum (CountsForRoundOrdinal and Reason) round-trips through a real
+// store on both backends. F5J: 6 pilots draw one group per round.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -127,9 +111,8 @@ public abstract class ReflightDestinationEventStoreTests<TFixture>(TFixture fixt
             new OpenEntry(competitionId, 0, 2, 1, round2GroupRef, competitorRef), Ct);
         original.IsSuccess.Should().BeTrue($"{original.Code}: {original.Message}");
 
-        // The make-up: counts for round 1, which the competitor holds no live
-        // entry in — the D8 destination-conflict check finds nothing and the
-        // decide accepts.
+        // The make-up counts for round 1, where the competitor holds no live entry, so
+        // there is no destination conflict.
         var makeup = await openEntryHandler.HandleAsync(
             new OpenEntry(competitionId, 0, 2, 1, round2GroupRef, competitorRef,
                 ReflightRole.Entitled, CountsForRoundOrdinal: 1, Reason: "Missed round 1 — car trouble"),

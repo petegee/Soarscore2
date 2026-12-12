@@ -1,21 +1,5 @@
-// Command/query dispatch — kanban/completed/command-side-steel-thread-plan.md WI-3,
-// LADR-0003 "Command/query dispatch".
-//
-// Hand-rolled over IServiceProvider rather than MediatR (commercial licence
-// v12+) or Wolverine (outbox/messaging infrastructure this scale doesn't
-// need). No behaviour pipeline, no decorators — every handler call in this
-// file is a plain reflective invoke, which is the whole point: it is
-// inspectable by reading this file, not by reading a library's source.
-//
-// The one behaviour step (added by authentication-and-authorisation.md WI-5,
-// owner decision 2026-09-14 — D1): before resolving a handler the Dispatcher
-// consults IAuthorizationPipeline when one is registered. Under none-mode no
-// pipeline is registered and this file behaves exactly as it always did; when
-// one is present, a denial maps straight to Result<T>.Failure without
-// resolving the handler. The original "no behaviour pipeline" claim is
-// amended rather than withdrawn: this is the single behaviour step, it is the
-// owner-decided enforcement point, and it is inspectable by reading the
-// pipeline class (AuthorizationPipeline.cs), not a library's source.
+// Hand-rolled over IServiceProvider so it is inspectable here. Its one behaviour step is the
+// optional authorization pipeline, consulted before any handler is resolved.
 
 using System.Diagnostics.CodeAnalysis;
 using Soarscore.Application.Auth;
@@ -70,10 +54,8 @@ public sealed class Dispatcher(IServiceProvider services) : IDispatcher
 
     private async Task<Result<TResult>> Invoke<TResult>(Type openHandlerType, object message, CancellationToken cancellationToken)
     {
-        // D1: enforcement is opt-in per composition. Absent pipeline (none-mode,
-        // every bare-Dispatcher test) ⇒ exactly the pre-auth path; present ⇒ a
-        // denial returns before the handler is ever resolved, so an unauthorised
-        // caller cannot reach — let alone run — a handler.
+        // Without a pipeline (none-mode) nothing is enforced; with one, a denial returns before the
+        // handler is resolved.
         if (services.GetService(typeof(IAuthorizationPipeline)) is IAuthorizationPipeline pipeline)
         {
             var outcome = await pipeline.AuthorizeAsync(message, cancellationToken);

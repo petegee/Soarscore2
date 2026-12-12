@@ -1,12 +1,5 @@
-// The shipped seed classes declare their elapsed-time metric as the task's
-// duration, and doing so changes no warning and no score: every seed task
-// warns and scores exactly as it would with only the metrics named flightTime
-// flagged. glideTime and courseTime sit in single-flight selections, so
-// flagging them must stay silent.
-//
-// The comparison is exhaustive over the corpus, not sampled: every task of
-// every seed, flown with 1 to 4 flights at times chosen to land clean,
-// inside the turn-around margin and over the window.
+// Flagging every seed duration metric changes no warning and no score compared with
+// flagging only flightTime. Exhaustive over every seed task with 1 to 4 flights.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

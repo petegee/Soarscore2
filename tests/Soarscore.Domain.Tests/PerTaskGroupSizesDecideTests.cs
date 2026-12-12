@@ -1,7 +1,5 @@
-// kanban/completed/per-task-group-sizes.md WI-2 — decide-function tests for
-// the TargetGroupSizes arm. Drives the real F3B seed (SeedF3B.Definition:
-// A min 5, B min 3, C min 8, all SHOULD) over a 12-pilot field, so the blank
-// oracle is A [6,6], B [3,3,3,3], C [12] throughout.
+// TargetGroupSizes decide tests on the real F3B seed (A min 5, B min 3, C min 8, all SHOULD):
+// over 12 pilots the blank draw is A [6,6], B [3,3,3,3], C [12].
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -134,9 +132,8 @@ public class PerTaskGroupSizesDecideTests
     [Fact]
     public void Should_breach_on_one_task_round_warns_through_with_unchanged_codes()
     {
-        // B's minimum restated SHOULD-level at 6: asking for 4 draws with a
-        // recorded warning naming only that task-round; A and C stay silent
-        // at their class minima (the F3B seed's SHOULD 5 and 8).
+        // B's SHOULD minimum restated at 6: asking for 4 draws with a warning naming only that
+        // task-round.
         var definition = WithTaskGroup(SeedF3B.Definition, "B", new GroupConstraint { MinPerGroup = 6, MinEnforcement = MinEnforcement.Should });
         var competition = CompetitionAdopting(definition, 12);
 
@@ -147,10 +144,7 @@ public class PerTaskGroupSizesDecideTests
         GroupSizesOf(taskRounds[0]).Should().Equal(6, 6);
         GroupSizesOf(taskRounds[1]).Should().Equal(4, 4, 4);
         GroupSizesOf(taskRounds[2]).Should().Equal(12);
-        // The SHOULD-minimum breach keeps its code and message; the draw may
-        // additionally carry back-to-back warnings (C flies one whole-field
-        // group, so its inbound boundary always overlaps) — those are a
-        // separate kind, asserted by BackToBackWarnTests.
+        // The draw may also carry back-to-back warnings: C's one group always overlaps.
         result.Advisories.Where(w => w.Code == "drawPhase.groupBelowClassMinimum").Should().ContainSingle()
             .Which.Code.Should().Be("drawPhase.groupBelowClassMinimum");
         result.Advisories.Single(w => w.Code == "drawPhase.groupBelowClassMinimum").Message.Should().StartWith("Round 1, task-round 2 ('B'):");
@@ -162,9 +156,7 @@ public class PerTaskGroupSizesDecideTests
     [Fact]
     public void Scalar_shorthand_still_applies_to_all_on_a_multi_task_phase()
     {
-        // 8 is C's minimum and above A/B's: every task-round draws one
-        // whole-field group — the blank oracle (A [6,6], B [3,3,3,3]) would
-        // differ on A and B if the scalar did not reach them.
+        // 8 draws one whole-field group in every task-round; blank A and B would differ.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
 
         var result = competition.DrawPhase(1, [], Now, targetGroupSize: 8);
@@ -174,9 +166,7 @@ public class PerTaskGroupSizesDecideTests
         {
             GroupSizesOf(taskRound).Should().Equal(12);
         }
-        // No minimum breached, so no minimum warnings — but every task-round
-        // is one whole-field group, so both boundaries overlap fully and each
-        // carries an unavoidable back-to-back warning.
+        // One whole-field group per task-round makes back-to-back warnings unavoidable.
         result.Advisories.Should().OnlyContain(w => w.Code == "drawPhase.backToBackUnavoidable");
         result.Advisories.Should().HaveCount(2);
     }
@@ -184,9 +174,7 @@ public class PerTaskGroupSizesDecideTests
     [Fact]
     public void Single_task_array_of_rounds_length_matches_the_scalar_shape()
     {
-        // F3J (single task, min 6): a length-rounds array travels the same
-        // uniform path — [null, null] falls back to the class minimum per
-        // round exactly as the omitted list does.
+        // [null, null] falls back to the class minimum per round, as an omitted list does.
         var nulls = CompetitionAdopting(SeedF3J.Definition, 12)
             .DrawPhase(2, [], Now, targetGroupSizes: [null, null]);
         var scalar = CompetitionAdopting(SeedF3J.Definition, 12)
@@ -208,11 +196,8 @@ public class PerTaskGroupSizesDecideTests
     [Fact]
     public void Round_major_R2_example_pins_task_index_ordering()
     {
-        // Round 1 (A blank, B 3, C blank) vs round 2 (A blank, B 4, C blank):
-        // a definition-order (by-task broadcast) misread would apply index 1's
-        // entry (3) to round 2's B task-round and yield [3,3,3,3], failing the
-        // [4,4,4] shape; an off-by-one neighbour read at index 4 lands on null
-        // (class minimum 3) and fails the same way.
+        // Rounds differ only in B (3 then 4), so applying sizes by task or off by one
+        // index fails the [4,4,4] shape.
         var competition = CompetitionAdopting(SeedF3B.Definition, 12);
 
         var result = competition.DrawPhase(2, [], Now, targetGroupSizes: [null, 3, null, null, 4, null]);
@@ -231,13 +216,10 @@ public class PerTaskGroupSizesDecideTests
 
     // ------------------------------------------- property: the size vector's plumbing
 
-    // F3B's class minima per task (A 5, B 3, C 8 — all SHALL): the null-entry
-    // fallback for each position.
+    // F3B's SHALL minima per task (A 5, B 3, C 8): the null-entry fallbacks.
     private static readonly ImmutableArray<int> ClassMinima = [5, 3, 8];
 
-    // One generated entry per task: 0 maps to null (class-minimum fallback),
-    // otherwise the literal range [minimum, field size] — every generated
-    // vector is drawable, so the property asserts shapes, never refusals.
+    // 0 maps to null (class minimum), otherwise within [minimum, field], so every vector draws.
     private static readonly Gen<(int Field, int Rounds, int A, int B, int C)> DrawShape =
         from field in Gen.Int[8, 20]
         from rounds in Gen.Int[1, 2]
@@ -256,10 +238,7 @@ public class PerTaskGroupSizesDecideTests
             int? c = t.C == 0 ? null : 8 + t.C - 1;
             var perRound = new[] { a, b, c };
 
-            // The generator must vary S across k: positions 0 and 1 are
-            // pinned to two distinct non-null entries, so a neighbour-index
-            // read is visible as a failure rather than masked by a uniform
-            // vector.
+            // Positions 0 and 1 are distinct and non-null, so a neighbour-index read shows.
             var sizes = Enumerable.Range(0, t.Rounds).SelectMany(_ => perRound).ToArray();
             sizes[0] = 5;
             sizes[1] = 4;

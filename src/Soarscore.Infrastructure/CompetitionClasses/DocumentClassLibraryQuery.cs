@@ -1,10 +1,5 @@
-// The document-store adapter for IClassLibraryQuery — kanban/completed/class-definition-adoption-steel-thread-plan.md
-// WI-3/WI-5. Reads the `class_library` read model only; never the event log.
-// Mirrors People/DocumentPeopleQuery.cs.
-//
-// Written against JasperFx's store-agnostic document contracts rather than
-// Marten's own types — kanban/completed/jasperfx-shared-store-contracts.md
-// WI-2. The store underneath is still Marten; this class no longer names it.
+// IClassLibraryQuery over the `class_library` read model, never the event log, using JasperFx's
+// store-agnostic document contracts.
 
 using JasperFx.Events.Documents;
 using Soarscore.Application.Queries.CompetitionClasses;
@@ -26,11 +21,7 @@ public sealed class DocumentClassLibraryQuery(IDocumentSessionFactory sessions) 
 
         if (!string.IsNullOrWhiteSpace(name))
         {
-            // Case-insensitive by the same decision, and for the same reason, as
-            // People/DocumentPeopleQuery.cs's SearchByNameAsync — see the note
-            // there (multi-backend-deployment.md WI-5). The two name searches on
-            // this system's query ports must not disagree about what a search
-            // means.
+            // Case-insensitive, to match the other name searches on the query ports.
             query = query.Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
         }
 

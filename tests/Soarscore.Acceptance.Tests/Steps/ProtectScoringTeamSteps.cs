@@ -1,15 +1,5 @@
-// kanban/completed/ui_protect-scoring-team.md WI-6 — the end-to-end proof
-// that protecting a scoring team keeps its live members apart in the draw and
-// tops up as the team grows.
-//
-// A self-contained [Binding] class with its own step phrasings, because
-// Reqnroll binds regexes assembly-wide and a shared regex across two classes
-// is an ambiguous match (the ScoringTeamsSteps header says so). Every step
-// drives real HTTP against the real Soarscore.Api.
-//
-// F5J (30-f5j) with 19 registered competitors: one withdraws, so 18 are live
-// and MinPerGroup 6 draws them to exactly three groups of six — enough groups
-// to keep the three mutually protected team members apart.
+// Protecting a scoring team keeps its live members apart as it grows. F5J, 19 registered,
+// one withdraws: 18 live draw three groups of six.
 
 using System.Text.Json;
 using AwesomeAssertions;

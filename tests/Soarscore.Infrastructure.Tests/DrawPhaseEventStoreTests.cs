@@ -1,14 +1,5 @@
-// kanban/completed/phase-drawn-steel-thread-plan.md WI-7 — the store-backed tests
-// for DrawPhase, against real PostgreSQL via Testcontainers rather than the
-// FakeEventStore double the Application-layer handler tests use. Same style
-// as CompetitorEventStoreTests.cs: calls the real handlers directly against
-// fixture.EventStore, no dispatcher needed for a store-level test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
+// DrawPhase against a real store, on both backends, calling the handlers
+// directly.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -27,13 +18,8 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // Distinct FileName per test, the same reason CompetitorEventStoreTests
-    // gives: nothing here inspects AdoptedRules content, only avoids
-    // ClassDefinition content-hash collisions across the shared fixture.
-    // F3J and F5J both carry a literal (non-parameterised) MinPerGroup, and a
-    // single FixedSequence/TasksPerRound==1 task per phase — the shape
-    // Competition.DrawPhase requires. F3F is used for the replay scenario,
-    // which never calls DrawPhase, so its shape does not matter there.
+    // Distinct definitions per test avoid content-hash collisions. F3J and F5J have
+    // the shape DrawPhase requires; F3F is for the replay test, which never draws.
     private static readonly ClassDefinition F3JDefinition = Corpus.All.Single(c => c.FileName == "50-f3j").Definition;
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
     private static readonly ClassDefinition F3FDefinition = Corpus.All.Single(c => c.FileName == "70-f3f").Definition;
@@ -125,10 +111,8 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         var first = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
 
-        // The point of this test: "only the first, unconditional draw" is a
-        // decide-function check over the folded stream, not a unique index —
-        // this proves it survives a real append/reload round trip, not just
-        // FakeEventStore holding events in memory.
+        // "Only the first, unconditional draw" is a decide check over the folded stream,
+        // not a unique index; this proves it survives a real reload.
         var second = await drawHandler.HandleAsync(new DrawPhase(competitionId, 2), TestContext.Current.CancellationToken);
         second.IsFailure.Should().BeTrue();
         second.Code.Should().Be("drawPhase.alreadyDrawn");
@@ -149,9 +133,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         var drawn = await drawHandler.HandleAsync(new DrawPhase(competitionId, 1), TestContext.Current.CancellationToken);
         drawn.IsSuccess.Should().BeTrue();
 
-        // Between draw and acceptance the field is still open — the freeze
-        // moved from "any phase drawn" onto acceptance (D6,
-        // kanban/completed/draw-acceptance-redraw.md).
+        // Between draw and acceptance the field is still open.
         var betweenDrawPerson = await RegisterPersonAsync(fixture, "pilot-freeze-between@example.com");
         var registerHandler = new RegisterCompetitorHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
         var betweenDrawRegistration = await registerHandler.HandleAsync(
@@ -162,9 +144,7 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         var accepted = await acceptHandler.HandleAsync(new AcceptDraw(competitionId), TestContext.Current.CancellationToken);
         accepted.IsSuccess.Should().BeTrue();
 
-        // The first real exercise of RegisterCompetitor's re-pointed
-        // ValidateFieldNotFrozen check — reachable only once a draw is
-        // ACCEPTED, here against a real store round trip.
+        // RegisterCompetitor's frozen-field check, reachable only once a draw is accepted.
         var latePerson = await RegisterPersonAsync(fixture, "pilot-freeze-late@example.com");
         var lateRegistration = await registerHandler.HandleAsync(
             new RegisterCompetitor(competitionId, latePerson), TestContext.Current.CancellationToken);
@@ -198,11 +178,8 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         before.IsSuccess.Should().BeTrue();
         before.Value.Competition.Phases.Single().Rounds.Should().HaveCount(2);
 
-        // Also capture the CompetitionSummary row: CompetitionProjection's
-        // pass-through default arm is what this test really targets —
-        // PhaseDrawn must fold through the Inline projection without being
-        // recognised, leaving the summary's own fields unchanged either side
-        // of the drop/rebuild.
+        // PhaseDrawn must fold through the Inline projection unrecognised, leaving the
+        // summary unchanged by a drop and rebuild.
         var summaryBefore = await fixture.CompetitionsQuery.SearchAsync(null, null, TestContext.Current.CancellationToken);
         var rowBefore = summaryBefore.Single(c => c.Id == competitionId);
 
@@ -221,11 +198,8 @@ public abstract class DrawPhaseEventStoreTests<TFixture>(TFixture fixture) : ICl
         var rowAfter = summaryAfter.Single(c => c.Id == competitionId);
         rowAfter.Should().BeEquivalentTo(rowBefore);
 
-        // The drawn field itself survives replay because it lives in the
-        // event log, re-folded fresh by GetCompetitionHandler; unaffected by
-        // the read-model drop, but asserted here to show PhaseDrawn
-        // round-trips through a real replay once a real instance of it
-        // exists in the log.
+        // The drawn field survives replay because GetCompetitionHandler re-folds it from
+        // the event log.
         var after = await getHandler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);
         after.IsSuccess.Should().BeTrue();
         after.Value.Should().BeEquivalentTo(before.Value);

@@ -1,10 +1,4 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-8. Covers
-// OpenFlightHandler directly against a FakeEventStore — same style as
-// RegisterCompetitorHandlerTests.cs. The fixture opens a real Entry by
-// running Competition.OpenEntry's own decide function against a hand-built
-// drawn Competition (mirrors OpenEntryDecideTests.BuildDrawnCompetition),
-// then appends the resulting EntryOpened as the Entry stream's first event —
-// exactly what OpenEntryHandler itself does, one layer up.
+// OpenFlightHandler against a FakeEventStore, on an Entry opened through the real decide.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -125,9 +119,7 @@ public class OpenFlightHandlerTests
         third.Code.Should().Be("openFlight.maxLaunchesExceeded");
     }
 
-    // out-of-order-flight-entry.md WI-3 / decision 4: an explicit sequence is
-    // the caller's launch label, used verbatim — opening launch 2 first is
-    // legal and leaves launch 1 as a gap.
+    // An explicit sequence is the caller's launch label, so opening 2 first leaves 1 as a gap.
     [Fact]
     public async Task An_explicit_sequence_is_recorded_verbatim_so_launch_2_can_be_typed_first()
     {
@@ -141,9 +133,7 @@ public class OpenFlightHandlerTests
         flightOpened.Sequence.Should().Be(2);
     }
 
-    // Decision 4 again: once gaps exist, the omitted-sequence derivation must
-    // be max-plus-one, not length-plus-one — for flights {2}, Length+1 would
-    // mint the collision 2 while Max+1 correctly continues at 3.
+    // With gaps, the default sequence is max plus one: for {2}, length plus one would collide.
     [Fact]
     public async Task Omitting_sequence_derives_max_plus_one_when_a_gap_exists()
     {
@@ -194,14 +184,8 @@ public class OpenFlightHandlerTests
         second.Flights.Select(f => f.Sequence).Should().Equal(first.Flights.Select(f => f.Sequence));
     }
 
-    /// <summary>
-    /// Wraps a real FakeEventStore but truncates one stream's ReadStreamAsync
-    /// result — standing in for a read that happened before a concurrent
-    /// append landed, so the handler under test computes an
-    /// ExpectedVersion.Exact that is already stale by the time it appends.
-    /// Mirrors Competitions/RegisterCompetitorHandlerTests's double of the
-    /// same name.
-    /// </summary>
+    /// <summary>Truncates one stream's reads, standing in for a read made before a concurrent append,
+    /// so the handler's ExpectedVersion is already stale.</summary>
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(

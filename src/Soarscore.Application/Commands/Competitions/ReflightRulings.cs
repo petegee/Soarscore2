@@ -1,17 +1,5 @@
-// kanban/completed/reflight-scoring-rulings.md WI-5. The command that gives
-// a CD ruling somewhere to live where the class rulebook is silent — the plain
-// BindParameter/RecordCompetitionPenalty template:
-// CompetitionLoader.LoadAsync -> decide -> AppendAsync at ExpectedVersion.Exact.
-//
-// The command/handler return convention mirrors RecordCompetitionPenalty
-// exactly (planner's call 6): ICommand<CompetitionId> and Result<CompetitionId>
-// — a ruling names an act on an existing competition; unlike AppendReflightGroup
-// it mints nothing the caller needs back.
-//
-// `Reason` and `Selection` are NOT validated here — they are substantive parts
-// of the ruling, so the decide function owns them
-// (Competition.RecordReflightRuling's doc comment). At comes from TimeProvider, per
-// the ReflightGroups precedent.
+// A CD ruling where the class rulebook is silent. Reason and Selection are part of the
+// ruling, so the decide validates them.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -22,11 +10,8 @@ using Soarscore.Domain.PublishedClassDefinition;
 namespace Soarscore.Application.Commands.Competitions;
 
 /// <summary>
-/// Records one CD ruling of which score counts for a re-flight: which of
-/// <see cref="CompetitorRef"/>'s two attempts for the named task-round stands,
-/// Replacement or BetterOf. Accepted only where the adopted class's resolved
-/// rulebook is silent (UndefinedRequiresRuling); superseding rulings for the
-/// same key accumulate — last logged wins.
+/// Which re-flight attempt stands, Replacement or BetterOf. Only where the rulebook is silent
+/// (UndefinedRequiresRuling); last logged wins.
 /// </summary>
 public sealed record RecordReflightRuling(
     CompetitionId CompetitionRef,

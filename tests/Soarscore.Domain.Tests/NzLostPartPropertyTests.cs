@@ -11,12 +11,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// NZ.3.7(a)(ii): a flight is annulled, with no repeat attempt, if the model
-/// loses any part during launch or flight. Driven through the public draw,
-/// penalty and scoring surface of NZ Classes H, M, M (NDC), N, P and X5J, each
-/// of which scores one flight a round, so an annulled flight is a round of 0.
-/// </summary>
+/// <summary>NZ.3.7(a)(ii): a flight whose model loses any part in launch or flight is annulled, no repeat.
+/// Driven on NZ H, M, M (NDC), N, P and X5J, one flight a round, so annulled means a round of 0.</summary>
 public class NzLostPartPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
@@ -52,17 +48,8 @@ public class NzLostPartPropertyTests
         ["minNewGroup"] = MeasuredValue.Of(4m),
     };
 
-    // ------------------------------------------------------------ generators
-    //
-    // Flights reach 0 s, every class's target and the seconds either side (with
-    // fractions that truncate), and well over it; landings reach exactly 0, the
-    // spot edges of every class and far outside them. Half are strong flights
-    // with a top landing, so an annulled flight usually had points to lose.
-    // The other recorded exceptions (damage, touch, motor restart and its run
-    // time, airborne at round end, beyond 75 m) are mixed in where the class
-    // declares them. Class H entries carry one or two attempts (a repeat).
-    // Fields run from 2 to the 65-pilot ceiling in groups from pairs to the
-    // whole field; rounds run to each class's maximum, 16 for Class M.
+    // Flights straddle each target and landings each spot edge; half are strong, so an annulment costs points.
+    // Other declared exceptions are mixed in; fields 2-65, rounds to each class's maximum (16 for M).
 
     private sealed record Attempt(decimal Time, decimal Distance, ImmutableArray<bool> Exceptions, decimal RestartRun);
 

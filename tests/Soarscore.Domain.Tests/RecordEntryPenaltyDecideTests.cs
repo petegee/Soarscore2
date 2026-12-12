@@ -8,15 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Decide-function tests for <see cref="Entry.RecordPenalty"/> —
-/// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-3. One
-/// example per defect code, the happy path asserting the payload round-trips
-/// into the event, and a fold fact. Mirrors AmendMeasurementDecideTests.cs's
-/// defect-per-fact shape; the entry is its own subject, so a competitor or
-/// task-round coordinate is a defect rather than data.</para>
-/// <para>Home to the penalty append-only invariant P3 (Entry half).</para>
-/// </summary>
+/// <summary>Decide tests for <see cref="Entry.RecordPenalty"/>: each defect code, payload round-trip and fold,
+/// plus the Entry half of the penalty append-only invariant P3.</summary>
 public class RecordEntryPenaltyDecideTests
 {
     private static readonly EntryId SampleId = EntryId.New();
@@ -30,8 +23,7 @@ public class RecordEntryPenaltyDecideTests
         new() { InfractionType = "hitPersonOtherThanTimer", Effects = [new(PenaltyEffect.ZeroRound)] },
     ];
 
-    // WI-1 (kanban/completed/permitted-scopes-on-penalty-definitions.md#wi-1):
-    // one definition restricting the scopes its records may carry.
+    // One definition restricting the scopes its records may carry.
     private static readonly ImmutableArray<PenaltyDefinition> FlightOnlyPermittedDefinitions =
     [
         new()
@@ -155,11 +147,8 @@ public class RecordEntryPenaltyDecideTests
         folded.Penalties[0].Should().Be(FlightPenalty());
     }
 
-    // =============================================== WI-1 scope gate (permitted-scopes-on-penalty-definitions.md#wi-1)
-    // A definition may declare PermittedScopes; a record outside them is refused
-    // with recordPenalty.scopeNotAllowed. The aggregate-pairing checks
-    // (annulled, wrongScope, subjectNotAllowed) stay first (D-2): a
-    // Competition-scoped record against an Entry still reports wrongScope.
+    // Scope gate: outside PermittedScopes is refused (scopeNotAllowed); annulled, wrongScope and
+    // subjectNotAllowed are checked first.
 
     [Fact]
     public void RecordPenalty_at_a_permitted_scope_succeeds()
@@ -192,12 +181,8 @@ public class RecordEntryPenaltyDecideTests
         result.Code.Should().Be("recordPenalty.wrongScope");
     }
 
-    // P-ScopeGate (Entry half): over scopes {Flight, Entry} × permitted sets
-    // {null, [Flight], [Entry], [Flight, Entry]}, a record succeeds IFF the
-    // definition's PermittedScopes is null or contains the recorded scope.
-    // Each record carries a well-formed FlightSequence payload for its scope
-    // (WI-1: kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md)
-    // so the scope gate — not the FlightSequence validation — decides.
+    // P-ScopeGate (Entry half): succeeds iff PermittedScopes is null or contains the scope.
+    // FlightSequence is well-formed for its scope, so the scope gate decides.
     [Fact]
     public void P_ScopeGate_success_iff_permitted_scopes_is_null_or_contains_the_recorded_scope()
     {
@@ -243,11 +228,8 @@ public class RecordEntryPenaltyDecideTests
         });
     }
 
-    // ==================================== WI-2 FlightSequence validation (this story)
-    // Invariants 5 and 6 (Test plan):
-    //   FlightSequenceRequiredForFlightScope — a Flight-scoped penalty without a
-    //   valid FlightSequence is refused; an Entry-scoped penalty with one is refused.
-    //   FlightSequenceMustExist — the FlightSequence must match an opened flight.
+    // ==================================== FlightSequence validation
+    // A Flight-scoped penalty needs a valid FlightSequence naming an opened flight; Entry-scoped refuses one.
 
     [Fact]
     public void A_flight_scoped_penalty_without_a_flight_sequence_is_refused()
@@ -291,9 +273,7 @@ public class RecordEntryPenaltyDecideTests
     }
 
     // ======================================================================= PROPERTY TESTS — P3
-    // Penalties are append-only: for any sequence of n successful RecordPenalty
-    // calls, the folded Penalties.Length == n and every payload is present in
-    // order. Holds the fold and the decide function in agreement.
+    // Penalties are append-only: n successful records fold to n penalties, every payload in order.
 
     private static readonly Gen<Penalty> EntryPenaltyGen =
         from byValue in Gen.OneOf(null, "the scorer", "the CD")
@@ -301,7 +281,7 @@ public class RecordEntryPenaltyDecideTests
         {
             InfractionType = "motorRestartInFlight",
             Scope = PenaltyScope.Flight,
-            FlightSequence = 1, // SampleEntry has flight 1 opened (WI-1, this story)
+            FlightSequence = 1, // SampleEntry has flight 1 opened
             By = byValue,
         };
 

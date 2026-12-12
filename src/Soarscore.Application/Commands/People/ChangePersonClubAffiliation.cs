@@ -1,5 +1,4 @@
-// kanban/completed/command-side-steel-thread-plan.md WI-6. Same handler template as
-// RenamePerson.cs — see that file for the rationale.
+// Same load, fold, decide, append shape as RenamePerson.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.People;

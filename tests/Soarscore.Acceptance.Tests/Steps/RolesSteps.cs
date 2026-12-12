@@ -1,9 +1,5 @@
-// authentication-and-authorisation.md WI-10 — Roles.feature's steps. Every
-// acting principal is a persona token; every target is a PersonId resolved by
-// a sign-in (D2: roles and personhood come from the read model, and this
-// feature proves a revoke bites on the next call, with the same token).
-// The roster check is the security review of 2026-09-16's D4 deviation —
-// /people is organiser-only.
+// Every actor is a persona token and every target a PersonId from a sign-in, so a revoke
+// bites on the next call with the same token. /people is organiser-only.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -129,10 +125,8 @@ public sealed class RolesSteps(CapturePolicyState capturePolicyState)
     public async Task WhenTamaReadsPeople() =>
         this.response = await AuthApi.GetAsync(TestJwt.ForPerson(AuthActors.Competitor), new Uri("/people", UriKind.RelativeOrAbsolute));
 
-    // ss_auth_test_coverage_gaps WI-2 — the negative arms for the remaining
-    // organiser-only rows. Each sends the real command shape with Tama's
-    // competitor token: the pipeline denies before any handler runs, so the
-    // request bodies only need to be well-formed enough to bind.
+    // Negative arms for the organiser-only rows: the pipeline denies Tama before any handler,
+    // so bodies need only bind.
 
     [When("^Tama attempts to bind an identity to FieldRig$")]
     public async Task WhenTamaAttemptsToBindAnIdentityToFieldRig()
@@ -155,9 +149,8 @@ public sealed class RolesSteps(CapturePolicyState capturePolicyState)
     [When("^Tama attempts to configure capture policy$")]
     public async Task WhenTamaAttemptsToConfigureCapturePolicy()
     {
-        // The F5J Background (CapturePolicySteps' Given) seeds the state the
-        // organiser-only ConfigureCapturePolicy row guards; the refusal is the
-        // pipeline's, before the handler sees the body.
+        // The F5J Background seeds the state ConfigureCapturePolicy guards; the pipeline refuses
+        // before the handler sees the body.
         this.response = await AuthApi.PostAsync(
             TestJwt.ForPerson(AuthActors.Competitor), "/configure-capture-policy",
             new ConfigureCapturePolicy(

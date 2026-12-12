@@ -1,8 +1,5 @@
-// Event contracts for the PilotGroup aggregate — kanban/completed/pilot-groups.md WI-1.
-//
-// Creation carries the initial members so one call builds a usable working
-// set (the stub's "creation-time aid"); change events carry no Id
-// (stream-scoped, RoleGranted's precedent).
+// Creation carries the initial members so one call builds a usable group; change events are
+// stream-scoped and carry no Id.
 
 using System.Text.Json.Serialization;
 using Soarscore.Domain.People;

@@ -9,9 +9,8 @@ namespace Soarscore.Domain.Scoring;
 public static partial class ScoringService
 {
     /// <summary>
-    /// Score one entry through the raw stage: interpret its flights, select and
-    /// score, then apply entry- and task-round-scoped raw penalties, any
-    /// discretionary zero, and the task's floor-at-zero.
+    /// Raw stage for one entry: interpret, select and score, then apply raw penalties, any
+    /// discretionary zero and the task's floor.
     /// </summary>
     private static TaskResult ScoreEntry(
         Entry entry,
@@ -29,10 +28,8 @@ public static partial class ScoringService
         var taskResult = FlightSelector.SelectAndScore(
             entry, resolvedTask, interpretedFlights, declaredInstruments);
 
-        // 2c. Apply this entry's raw Flight/Entry-scoped penalties plus any
-        //     aggregate-scoped Zero* routed to this task-round. Each half of a
-        //     mixed-effect record acts once, in its own stage; the DeductPoints
-        //     half still acts at the aggregate stage.
+        // The entry's raw penalties plus aggregate-scoped Zero* routed here; a mixed record's
+        // DeductPoints half still acts at the aggregate.
         var entryPenalties = GetEntryPenalties(entry);
         var applied = PenaltyEngine.ApplyRawPenalties(
             taskResult, entryPenalties.AddRange(routedTaskRoundZeros), classDef.Penalties);
@@ -48,10 +45,8 @@ public static partial class ScoringService
             taskResult = PenaltyEngine.ZeroTaskRound(taskResult);
         }
 
-        // 2d. Floor the task-round score where the task states it, after the raw
-        //     penalties so a penalty that reached the floor stays embodied in the
-        //     recorded zero. F5J 5.5.11.12 f: where the score is negative, a zero
-        //     score is recorded. A task without FloorAtZero keeps its negative raws.
+        // Floored after penalties (F5J 5.5.11.12 f: where the score is negative, a zero is recorded).
+        // A task without FloorAtZero keeps its negative raws.
         if (resolvedTask.FloorAtZero == true
             && taskResult.State == TaskResultState.Valid
             && taskResult.RawScore <= 0m)
@@ -96,9 +91,7 @@ public static partial class ScoringService
         ImmutableArray<DeclaredInstrument> declaredInstruments,
         RunningTotals running)
     {
-        // Positional index into the class's ordered phase list, not a
-        // PhaseDefinition.Ordinal lookup — the same convention DrawPhase uses to
-        // mint Phase.Ordinal in the first place.
+        // Positional index into the phase list, not a PhaseDefinition.Ordinal lookup, as DrawPhase mints it.
         var phaseDefinition = classDef.Phases[phase.Ordinal];
 
         var walk = new PhaseWalk
@@ -128,9 +121,7 @@ public static partial class ScoringService
 
         var rounds = roundData.ToImmutable();
 
-        // Score-time reflight-destination validation: a make-up's destination must
-        // resolve to a walked slot, or scoring refuses rather than silently
-        // dropping the cell inside PhaseAggregator's Aggregate.
+        // A make-up's destination must resolve to a walked slot, or the cell would be silently dropped.
         var validated = ValidateEmittedCells(phase, walk);
         if (validated.IsFailure)
         {
@@ -177,10 +168,7 @@ public static partial class ScoringService
     }
 
     /// <summary>
-    /// Walk one task-round: check the reflight shape, route this task-round's
-    /// Zero* penalties, score every group into candidates, collapse the
-    /// candidates to one score per (competitor, destination), and return the
-    /// task-round's data (null when no entry was flown).
+    /// One task-round: shape check, zero routing, scoring and collapse; null when no entry was flown.
     /// </summary>
     private static Result<TaskRoundData?> WalkTaskRound(
         PhaseWalk walk,
@@ -195,9 +183,7 @@ public static partial class ScoringService
                      && e.TaskRoundOrdinal == taskRound.Ordinal)
             .ToList();
 
-        // Finding 5: no Entry anywhere in this task-round means it has not been
-        // flown yet. Omit it rather than lying that it is Complete, which would
-        // hand a drop-worst policy a zero to spend on a round nobody has flown.
+        // Not yet flown: omit it, since calling it Complete would hand a drop-worst policy a zero.
         if (taskRoundEntries.Count == 0)
         {
             return Result<TaskRoundData?>.Success(null);
@@ -221,9 +207,7 @@ public static partial class ScoringService
 
         walk.WalkedSlots.Add((round.Ordinal, taskRound.Ordinal, taskRound.TaskRef));
 
-        // Route this task-round's share of aggregate-scoped Zero* penalties into
-        // the raw stage. Only task-rounds the walk reaches anchor zeros — a
-        // skipped (entries-absent) task-round never gets here.
+        // Only task-rounds the walk reaches anchor zeros.
         var coordinate = new TaskRoundCoordinate(walk.Phase.Ordinal, round.Ordinal, taskRound.Ordinal);
 
         var taskRoundZeroPenalties = GetTaskRoundZeroPenalties(walk.Competition.Penalties, walk.ClassDef, coordinate);
@@ -236,9 +220,7 @@ public static partial class ScoringService
 
         var reflightRule = taskDefinition.Reflight ?? walk.ClassDef.Reflight;
 
-        // One candidate per LIVE entry, collected per competitor across every
-        // group; the collapse to one score per (competitor, destination) happens
-        // after the group loop.
+        // One candidate per live entry; collapsed per (competitor, destination) after the group loop.
         var candidatesByCompetitor = new Dictionary<string, List<(ReflightRole Role, int Destination, decimal Score, bool Disqualified, bool Undroppable)>>();
 
         CollectCandidates(
@@ -255,9 +237,7 @@ public static partial class ScoringService
             taskRound.Ordinal, taskRound.TaskRef, MapTaskRoundState(taskRound.State)));
     }
 
-    // Score every group of the task-round into one candidate per LIVE entry,
-    // collected per competitor across groups; the collapse to one score per
-    // (competitor, destination) happens after this loop.
+    // One candidate per live entry, collected per competitor across groups.
     private static void CollectCandidates(
         PhaseWalk walk,
         Round round,
@@ -272,11 +252,8 @@ public static partial class ScoringService
     {
         foreach (var groupId in taskRound.Groups.Select(group => group.Id))
         {
-            // Annulled entries are excluded from group scoring — an annulled
-            // attempt alongside its live replacement is the shape the replacement
-            // is meant to score. Keyed BY ENTRY: the competitor-string key
-            // collides when a competitor holds two live entries in one group,
-            // which is the legal reflight shape.
+            // Annulled entries are excluded. Keyed by entry, since a competitor may legally hold two live
+            // entries in one group on a re-flight.
             var groupEntries = taskRoundEntries
                 .Where(e => e.GroupRef == groupId && e.Annulment is null)
                 .ToImmutableDictionary(e => ReflightSelector.EntryKey(e), e => e);
@@ -324,13 +301,8 @@ public static partial class ScoringService
         }
     }
 
-    // Collapse the per-competitor candidates to ONE TaskRoundScore per (competitor,
-    // destination) so the aggregate's keying cannot see a duplicate. Each
-    // destination's candidates collapse per the class's ReflightRule exactly as
-    // the two-role law always did; a single-candidate destination passes Select
-    // unchanged. TaskCode/TaskOrdinal stay the HOSTING task-round's while
-    // RoundOrdinal is the destination, which keys the cell into the destination
-    // round's ladder slot.
+    // One score per (competitor, destination) by the class's ReflightRule. TaskCode and ordinal stay the
+    // hosting task-round's, while RoundOrdinal is the destination round that the cell belongs to.
     private static Result<bool> CollapseCandidates(
         PhaseWalk walk,
         Round round,
@@ -339,9 +311,7 @@ public static partial class ScoringService
         ReflightRule reflightRule,
         RunningTotals running)
     {
-        // The CD rulings for this task-round, keyed by competitor. GroupBy
-        // preserves within-group order, so Last() is the most recently logged
-        // ruling (last ruling wins); a competitor with no ruling is absent.
+        // Last logged ruling wins per competitor (GroupBy keeps order within a group).
         var rulingByCompetitor = walk.Competition.Rulings
             .Where(r => r.TaskRound.PhaseOrdinal == walk.Phase.Ordinal
                      && r.TaskRound.RoundOrdinal == round.Ordinal
@@ -351,9 +321,7 @@ public static partial class ScoringService
 
         foreach (var (competitorRef, candidates) in candidatesByCompetitor)
         {
-            // Absent ruling → null → the selector behaves exactly as with no
-            // ruling at all; the null check is on the ruling itself, since
-            // ReflightSelection's default member would silently rule for everyone.
+            // Check the ruling itself for null: ReflightSelection's default member would rule for everyone.
             var ruled = rulingByCompetitor.GetValueOrDefault(competitorRef)?.Selection;
 
             foreach (var destinationGroup in candidates.GroupBy(c => c.Destination))
@@ -365,9 +333,7 @@ public static partial class ScoringService
                     return Result<bool>.Failure(selected.Code!, selected.Message!, selected.Defects);
                 }
 
-                // The flag ORs across ALL this destination's candidates — the
-                // collapse carries it outside the selection rule, which is
-                // untouched.
+                // The flag ORs across all this destination's candidates, whichever one is selected.
                 if (destinationGroup.Any(c => c.Disqualified))
                 {
                     running.RawDisqualified.Add(competitorRef);
@@ -379,9 +345,7 @@ public static partial class ScoringService
                     walk.ScoresByCompetitor[competitorRef] = list;
                 }
 
-                // The marker follows the entry the collapse selected; a re-flight
-                // that replaces the original leaves the original's penalties
-                // behind.
+                // The marker follows the selected entry, leaving a replaced original's penalties behind.
                 var selectedCandidate = destinationGroup.FirstOrDefault(
                         c => c.Role != ReflightRole.Original && c.Score == selected.Value);
                 if (selectedCandidate == default)
@@ -405,10 +369,8 @@ public static partial class ScoringService
         return Result<bool>.Success(true);
     }
 
-    // Each competitor's LIVE entries must satisfy the destination-aware law:
-    // per (competitor, task-round, destination), one entry of any role, or
-    // exactly one Original plus exactly one reflight-role entry, with every
-    // explicit counts-for naming an earlier round of the phase.
+    // Per (competitor, task-round, destination): one entry, or one Original plus one reflight-role
+    // entry; an explicit counts-for names an earlier round.
     private static Result<bool> ValidateReflightShape(
         PhaseWalk walk, Round round, TaskRound taskRound, List<Entry> taskRoundEntries)
     {
@@ -437,10 +399,7 @@ public static partial class ScoringService
         return Result<bool>.Success(true);
     }
 
-    // After the walk, a make-up's destination must resolve to a walked slot or
-    // scoring refuses — an unmatched allScores entry vanishes inside
-    // PhaseAggregator's Aggregate today, which is exactly the silence these
-    // checks make unrepresentable.
+    // An unmatched destination would vanish silently inside phase aggregation, so refuse it.
     private static Result<bool> ValidateEmittedCells(Phase phase, PhaseWalk walk)
     {
         var walkedRounds = walk.WalkedSlots.Select(s => s.RoundOrdinal).ToHashSet();
@@ -495,10 +454,7 @@ public static partial class ScoringService
         return Result<bool>.Success(true);
     }
 
-    // Aggregate one phase's per-competitor scores into the running totals:
-    // totals, pre-drop totals, best dropped cell, and the per-round running
-    // totals (each carrying every earlier phase in full plus this phase's rounds
-    // up to that round).
+    // Adds a phase to the running totals, pre-drop totals, best dropped score and per-round totals.
     private static void AggregatePhaseScores(
         Phase phase,
         PhaseDefinition phaseDefinition,
@@ -514,9 +470,7 @@ public static partial class ScoringService
 
             var aggregated = Aggregate(competitorRef, phaseDefinition, rounds, allScores);
 
-            // Every phase walked before this one, so a round's running total
-            // carries them in full while this phase's own rounds are counted only
-            // up to that round.
+            // Earlier phases count in full; this phase's rounds only up to the round in question.
             var priorPhases = running.TotalsByCompetitor.GetValueOrDefault(competitorRef);
 
             if (!running.RoundTotalsByCompetitor.TryGetValue(competitorRef, out var roundTotals))
@@ -557,21 +511,15 @@ public static partial class ScoringService
             var discretionary = GetDiscretionaryAggregate(competition.Penalties, competitorRef);
             var deduction = penaltyResult.Deduction + discretionary.Deduction;
 
-            // Competition-grain floor (FAI F5J 5.5.11.12 n: where the total score
-            // after deduction of the penalties is negative, a zero is recorded).
-            // Score and PreDropScore floor together, both being the same total at
-            // different drop stages; unfloored classes keep the subtract-once
-            // behaviour. `<= 0m` with a literal 0m preserves the clamp's -0.0
-            // lesson.
+            // Competition-level floor (F5J 5.5.11.12 n: a negative total after penalties is recorded as zero).
+            // Use `<= 0m` with a literal 0m so that -0.0 cannot survive the clamp.
             var net = totalScore - deduction;
             var floorAtZero = classDef.FloorTotalAtZero == true;
             var finalScore = floorAtZero && net <= 0m ? 0m : net;
             var preNet = running.PreDropTotals.GetValueOrDefault(competitorRef) - deduction;
             var finalPreDropScore = floorAtZero && preNet <= 0m ? 0m : preNet;
 
-            // Each round's running total carries the same aggregate deduction as
-            // the final score, floored alike, so the last drawn round equals the
-            // final score exactly.
+            // The same deduction and floor as the final score, so the last round equals it exactly.
             roundTotalsBuilder[competitorRef] =
                 [.. running.RoundTotalsByCompetitor.GetValueOrDefault(competitorRef, []).Select(total =>
                 {
@@ -593,14 +541,10 @@ public static partial class ScoringService
                     || running.RawDisqualified.Contains(competitorRef)));
         }
 
-        // PromotionRule appears only on a phase after the first — the same
-        // Phases[1] read ScoreCompetition always used, kept for when a second
-        // phase exists.
+        // A PromotionRule appears only on a phase after the first.
         var promotion = classDef.Phases.Length > 1 ? classDef.Phases[1].Promotion : null;
 
-        // The tie-break policy of the ranking phase — Phases[0]'s, the only
-        // reachable ranking today. An empty qualifying-positions map, since no
-        // second phase can be drawn to supply prior placings.
+        // Only Phases[0] is ranked, so there are no qualifying positions to supply.
         var resolvedOutcomes = competition.TieBreakOutcomes
             .Where(o => o.PhaseOrdinal == 0)
             .Select(o => new ResolvedTieBreakOutcome(
@@ -616,9 +560,8 @@ public static partial class ScoringService
             ranked with { RoundTotals = roundTotalsBuilder.ToImmutable() });
     }
 
-    // Total over the write-side states, with no `else` fallback: every state is
-    // mapped explicitly, and Drawn/InProgress score as Complete for the
-    // provisional leaderboard. Entries-absent task-rounds never reach here.
+    // No `else` fallback: every state is mapped. Drawn and InProgress score as Complete for the
+    // provisional leaderboard.
     private static TaskRoundState MapTaskRoundState(Competitions.TaskRoundState state) =>
         state switch
         {

@@ -1,5 +1,4 @@
-// FlightSelector — selects flights, applies target clamping, checks
-// validWhen, assembles the raw score, applies PerTask caps, and rounds.
+// Selects flights, clamps to targets, checks validWhen, assembles the raw score, applies PerTask caps and rounds.
 // AnyOrder: the largest target goes to the highest-ranked flight that scores.
 
 using System.Collections.Immutable;
@@ -16,24 +15,9 @@ namespace Soarscore.Domain.Scoring;
 public static class FlightSelector
 {
     /// <summary>
-    /// Select flights from an Entry, assemble raw score, apply caps, round.
-    /// Returns NoResult if validWhen fails, the Entry is annulled, or no
-    /// flights are available.
+    /// Selects, scores and rounds an Entry's flights (a null entry is annulled); NoResult if validWhen fails or none exist.
+    /// Interpreted flights arrive in sequence order; declaredInstruments let a clamped re-score compose as interpretation did.
     /// </summary>
-    /// <param name="entry">The entry (pass null if annulled).</param>
-    /// <param name="task">The resolved task definition.</param>
-    /// <param name="interpretedFlights">
-    /// Pre-interpreted flights for this entry, ordered by flight sequence.
-    /// The orchestrator resolves amendments and calls FlightInterpreter before
-    /// passing results here.
-    /// </param>
-    /// <param name="declaredInstruments">
-    /// The competition's declared set (tape-points-landing-seeds.md WI-3),
-    /// for the target-clamp re-score below (WI-4): a clamped re-evaluation
-    /// reads the same instruments the interpretation did, so a reading still
-    /// composes rather than falling back to metres. Default (empty) is the
-    /// competition that declared nothing.
-    /// </param>
     public static TaskResult SelectAndScore(
         Entry? entry,
         ResolvedTask task,
@@ -50,12 +34,8 @@ public static class FlightSelector
         if (interpretedFlights.IsDefaultOrEmpty)
             return new TaskResult(TaskResultState.NoResult, null, 0m);
 
-        // 1b. Pending flights are not selectable
-        //     (kanban/completed/metric-absence-semantics.md WI-1): selection,
-        //     validWhen, targets and caps all operate on complete flights only
-        //     — score what it can. If nothing complete remains, the flight-less
-        //     precedent NoResult carries the diagnostics so reporting
-        //     distinguishes "awaiting capture" from a genuine no-result.
+        // 1b. Pending flights are not selectable: selection, validWhen, targets and caps use complete flights only.
+        //     With none complete, NoResult carries the diagnostics so reporting can tell "awaiting capture" from no result.
         var pending = interpretedFlights
             .Where(f => f.Result.State == FlightResultState.Pending)
             .ToImmutableArray();
@@ -75,22 +55,16 @@ public static class FlightSelector
         // 2. Select flights based on FlightSelection kind.
         var selected = SelectFlights(complete, task);
 
-        // A ladder over complete flights that never reached its start target is
-        // a Valid zero (aggregate penalties still apply); every other kind with
-        // nothing selected has no result.
+        // A ladder over complete flights that never reached its start target is a Valid zero
+        // (aggregate penalties still apply); every other kind with nothing selected has no result.
         if (selected.IsEmpty && task.Flights is not LadderFlights)
             return new TaskResult(TaskResultState.NoResult, null, 0m, AwaitingCapture: awaiting);
 
         // 3. If targets are assigned, clamp and re-score (before validWhen check).
         var withTargets = ApplyTargets(selected, task.Flights, task.Score, task.FlightValidWhen, declaredInstruments, UnitsOf(task));
 
-        // 4. Evaluate validWhen against the countable selected flights
-        //    (flight-zeroing-vs-task-gate.md WI-1/WI-3): a flight zeroed by
-        //    flightValidWhen has already scored its 0 and stays selected — it
-        //    does not participate in the task gate. Countable = a selected
-        //    flight that passed the flight gate; if every selected flight is
-        //    zeroed, the gate passes vacuously. F3B-C/F3F set no flight gate,
-        //    so countable == selected and this is their existing semantics.
+        // 4. Evaluate validWhen against countable flights: a flight zeroed by flightValidWhen stays selected
+        //    but is skipped by the task gate, which passes vacuously if all are zeroed. F3B-C/F3F set no flight gate.
         if (task.ValidWhen is not null)
         {
             var allPass = true;
@@ -163,12 +137,8 @@ public static class FlightSelector
     private static ImmutableArray<InterpretedFlight> SelectSingle(
         ImmutableArray<InterpretedFlight> flights)
     {
-        // One flight per round, period: capture (MaxLaunches = 1, adoption
-        // check 25) guarantees a single complete flight, so well-formed data
-        // selects it either way. A surplus flight — legacy data captured
-        // before the limit, never a re-flight (those are separate Entries) —
-        // keeps the last, exactly as LastFlight would, so the migration from
-        // `last` changes the statement without moving a score.
+        // Capture limits launches to one, so well-formed data selects that flight either way;
+        // a surplus legacy flight keeps the last, exactly as LastFlight would.
         return [flights[^1]];
     }
 
@@ -323,10 +293,7 @@ public static class FlightSelector
 
     private static string? GetTermMetricRef(ScoreTerm term) => ScoreTermRefs.GetTermMetricRef(term);
 
-    /// <summary>
-    /// The declared unit per metric, for WI-1's unit-match check wherever a
-    /// re-score re-evaluates terms (tape-points-landing-seeds.md WI-4).
-    /// </summary>
+    /// <summary>The declared unit per metric, for the unit-match check wherever a re-score re-evaluates terms.</summary>
     private static Dictionary<string, string?> UnitsOf(ResolvedTask task)
     {
         var units = new Dictionary<string, string?>(task.Metrics.Length, StringComparer.Ordinal);
@@ -336,13 +303,8 @@ public static class FlightSelector
     }
 
     /// <summary>
-    /// True when the flight failed the task's flightValidWhen gate: the
-    /// interpreter zeroed it (score 0, still selected — 5.5.10.12 flight
-    /// penalty b) and, per the WI-1 combination rule
-    /// (flight-zeroing-vs-task-gate.md), it takes no further part in gate
-    /// decisions. Reads the flight's original metrics — clamping rewrites
-    /// scores, never metrics — so this re-evaluation is exactly the
-    /// interpreter's own gate decision, whatever the flight's score is now.
+    /// True when the flight failed the task's flightValidWhen gate: the interpreter zeroed it (score 0, still selected,
+    /// 5.5.10.12 flight penalty b). Reads the original metrics, since clamping rewrites scores, never metrics.
     /// </summary>
     private static bool IsZeroedByFlightGate(
         Predicate? flightValidWhen, InterpretedFlight flight) =>
@@ -362,9 +324,8 @@ public static class FlightSelector
         ImmutableArray<DeclaredInstrument> declaredInstruments,
         IReadOnlyDictionary<string, string?> metricUnits)
     {
-        // Re-apply the flight gate (same logic the interpreter ran): a
-        // clamped re-score must not un-zero a flight-gate-zeroed flight —
-        // its 0 stands whatever the clamped metrics would have scored.
+        // A clamped re-score must not un-zero a flight the flight gate zeroed:
+        // its 0 stands whatever the clamped metrics would score.
         if (IsZeroedByFlightGate(flightValidWhen, flight))
             return flight;
 
@@ -389,9 +350,8 @@ public static class FlightSelector
             [targetMetric] = MeasuredValue.Of(clamped),
         };
 
-        // Re-score all terms — through the same composed evaluation the
-        // interpretation used: the clamp replaces one metric's number, never
-        // its instrument, so a reading on any other metric still composes.
+        // Re-score through the same composed evaluation the interpretation used: the clamp replaces one
+        // metric's number, never its instrument.
         var contributions = scoreTerms.Index().ToDictionary(
             term => term.Index,
             term => FlightInterpreter.EvaluateTerm(
@@ -465,10 +425,8 @@ public static class FlightSelector
 
     private static Dictionary<int, decimal?> BuildTargetAssignments()
     {
-        // For now, return an empty mapping — target assignments are recorded
-        // on the flights themselves via their clamped measurements.
-        // The target values can be inferred from the difference between the
-        // original and clamped metric values.
+        // Target assignments are recorded on the flights through their clamped measurements,
+        // so they can be inferred from the original and clamped values.
         return [];
     }
 }

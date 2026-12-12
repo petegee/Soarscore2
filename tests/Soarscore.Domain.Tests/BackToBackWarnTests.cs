@@ -1,8 +1,5 @@
-// Back-to-back flying policy: the organiser's allow/prevent option and the
-// draw's unavoidable-boundary warning. Mirrors ShouldMinimaWarnTests's style —
-// a synthetic SHOULD-minimum definition forces the single-group shape where
-// prevention is geometrically impossible, so the warn-through path is
-// deterministic rather than seed-dependent.
+// Back-to-back flying: the allow/prevent option and the unavoidable-boundary warning. A synthetic
+// SHOULD minimum forces one group, so the warn-through path does not depend on the seed.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -153,9 +150,8 @@ public class BackToBackWarnTests
     [Fact]
     public void DrawPhase_where_back_to_backs_survive_warns_one_entry_per_boundary()
     {
-        // Five pilots against a SHOULD-level minimum of six: one whole-field
-        // group per round, so every boundary overlaps fully and prevention is
-        // geometrically impossible — the warn-through path, deterministically.
+        // Five pilots against a SHOULD minimum of six: one whole-field group per round,
+        // so every boundary overlaps and prevention is impossible.
         var competition = CompetitionAdopting(SingleTaskShouldDefinition(), 5);
 
         var result = competition.DrawPhase(3, [], Now);

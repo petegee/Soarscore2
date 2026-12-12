@@ -1,14 +1,5 @@
-// The corpus registry reader. corpus-registry.json (schema v3) is the one
-// fixture list: identity, status, modes with their pinned ledger sizes and
-// parallel-run expectations, comparison grains, and the fixture-specific
-// replay declarations (round parameter binds, synthetic slots, parallel-run
-// scored-window/tape/skip flags). Generic mechanisms (DeriveParallelRunBindings,
-// F3KSlotMap, capture maps, TaskByRound, team decision-8 mapping) stay in
-// ReplayDriver; entries are data keyed by slug and unknown slugs read as empty.
-// A missing or malformed registry throws.
-//
-// Class arithmetic stays in class-definition.json; expected values stay in
-// expected-*.json — the registry holds references and replay scope only.
+// Reads corpus-registry.json, keyed by slug (unknown reads as empty); missing or
+// malformed throws. Arithmetic and expected values live elsewhere.
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
@@ -16,9 +7,8 @@ using System.Text.Json;
 namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 
 /// <summary>
-/// One registry manifest row: fixture identity, lifecycle status, the
-/// comparison grains it claims and the executable modes. Data only; never
-/// branched on by class.
+/// One registry row: identity, status, claimed grains and modes. Data only,
+/// never branched on by class.
 /// </summary>
 public sealed record CorpusManifestEntry(
     string Slug,
@@ -27,10 +17,8 @@ public sealed record CorpusManifestEntry(
     IReadOnlyList<CorpusManifestMode> Modes);
 
 /// <summary>
-/// One executable mode: "parity", or "parallel-run" with its seed-class slug.
-/// LedgerSize pins the mode's ledger; Expect holds a parallel-run's per-grain
-/// expectations (grain to "exact" | "split" | "triaged"). WarningCount, when
-/// set, pins the number of PhaseDrawn warnings the run's event log holds.
+/// One executable mode (parity or parallel-run), with its pinned ledger size,
+/// per-grain expectations and optional PhaseDrawn warning count.
 /// </summary>
 public sealed record CorpusManifestMode(
     string Mode,
@@ -51,9 +39,7 @@ public static class CorpusReplayRegistry
     };
 
     // ---------------------------------------------------------------- shapes
-    // CA1812 (each shape below): these records are constructed only by
-    // System.Text.Json's reflection-based deserialisation of
-    // corpus-registry.json, a path the never-instantiated check cannot see.
+    // CA1812 on each: only System.Text.Json reflection constructs these records.
 
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes",
         Justification = "Deserialisation target: System.Text.Json constructs this record via reflection when this class deserialises corpus-registry.json, a construction path the never-instantiated check cannot see; the record is pure deserialised data, so making it static or removing it is not an option.")]

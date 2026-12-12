@@ -49,9 +49,8 @@ public sealed partial class GetDrawMatrixHandler
                             group.Id,
                             group.CompetitorRefs))))) ];
 
-    // The who-meets-whom matrix and its stats over ALL unordered pairs incl.
-    // never-met. The pair universe is undirected (N choose 2); MAD is the GliderScore
-    // CalcMeanAbsoluteDeviation port over the gap-filled 0..Max distribution.
+    // Who meets whom over all unordered pairs, never-met included; the mean absolute deviation
+    // is over the gap-filled 0..Max distribution.
     private static DrawMatrixStats ComputeMatrix(
         ImmutableDictionary<(CompetitorId, CompetitorId), int> counts,
         Dictionary<CompetitorId, Competitor> competitorsById,
@@ -93,7 +92,7 @@ public sealed partial class GetDrawMatrixHandler
 
         var sum = counts.Values.Sum(count => (long)count);
 
-        var mean = (double)sum / totalPairs;
+        var mean = (decimal)sum / totalPairs;
 
         var deviation = buckets.Index().Sum(bucket => Math.Abs(mean - bucket.Index) * bucket.Item);
 

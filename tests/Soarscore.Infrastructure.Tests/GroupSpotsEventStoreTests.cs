@@ -1,28 +1,5 @@
-// kanban/completed/lane-assignment.md WI-7 — the store-backed proof of the
-// field-spot lifecycle end to end: create -> register -> draw -> assign (->
-// accept) -> re-assign / reject -> redraw -> withdraw. Full cycles through the
-// DISPATCHER, never hand-appended events, against the fixture's real store —
-// the same discipline as DrawAcceptanceEventStoreTests.cs, written once against
-// IStoreFixture so the file runs unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// F5J (30-f5j) throughout, for the same reason the other drawing store tests
-// give: literal MinPerGroup 6 makes a six-pilot field draw to exactly one group
-// per round (and a twelve-pilot field to exactly two), which pins the group
-// coordinates (0/1/1) without hunting the fold.
-//
-// Cycle 3 is LADR-0001 §4.8's net for lane-assignment.md WI-4: the
-// "groupSpotsAdded" alias registered in SoarscoreEventTypes is the only thing
-// that makes GroupSpotsAssigned readable on EITHER backend, so assign -> reject
-// -> redraw -> re-assign through the real store fails loudly on both if that
-// registration line goes missing.
-//
-// Reads stay on the handlers directly (GetCompetitionHandler — the GET
-// /competition read path; GetTaskRoundRecordingHandler — the GET
-// /task-round-recording read path), as in every other store-level test file;
-// only the write cycles go through the dispatcher.
+// The field-spot lifecycle through a real Dispatcher against the store, on both
+// backends. A missing "groupSpotsAdded" alias makes the re-assign cycle fail.
 
 using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
@@ -49,12 +26,8 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // ------------------------------------------------------------- dispatcher
-
-    // The handlers the four cycles dispatch to, registered against the
-    // fixture's real store exactly as Composition.cs registers them — the
-    // Dispatcher resolves each command's handler reflectively, so what runs is
-    // production's dispatch path, not a hand-wired handler call.
+    // Handlers registered against the real store, so commands run the production
+    // Dispatcher's reflective dispatch path.
     private static Dispatcher CreateDispatcher(IStoreFixture fixture)
     {
         var clock = TimeProvider.System;
@@ -167,9 +140,8 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
 
         var group = await SingleGroupOfRound1Async(fixture, competitionId);
 
-        // As given, deliberately NOT the drawn order and NOT spot == sequence
-        // position (design principle 10): the fold stores exactly what was
-        // commanded — no reordering, no normalisation; the read view sorts.
+        // Deliberately neither drawn order nor spot == sequence: the fold stores exactly
+        // what was commanded and the read view sorts.
         var spots = group.CompetitorRefs.Select((c, i) => new GroupSpot(c, group.CompetitorRefs.Length - i)).ToList();
         await AssignAsync(dispatcher, competitionId, group.Id, spots);
 
@@ -178,9 +150,8 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         stored.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs); // as given
         stored.Spots.Select(s => s.Spot).Should().Equal(6, 5, 4, 3, 2, 1);
 
-        // The capture-time read (GET /task-round-recording, WI-5) states the
-        // same assignment, spot-ordered: spot 1 first — the drawn order,
-        // reversed by the as-given mapping above.
+        // The capture-time read states the same assignment, spot 1 first, so the drawn
+        // order is reversed.
         var view = await AskRecordingAsync(fixture, competitionId);
         var g = view.Groups.Should().ContainSingle().Subject;
         g.GroupRef.Should().Be(group.Id);
@@ -205,9 +176,8 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         var first = group.CompetitorRefs.Select((c, i) => new GroupSpot(c, i + 1)).ToList();
         await AssignAsync(dispatcher, competitionId, group.Id, first);
 
-        // Broken winch, shift lanes — ordinary field operations (D3). The
-        // second mapping is complete and non-contiguous (distinct positive
-        // integers, not required contiguous — D1), in a different order again.
+        // Shift lanes: a complete mapping of distinct positive integers, which need not
+        // be contiguous.
         var second = group.CompetitorRefs.Select((c, i) => new GroupSpot(c, 60 - i * 10)).ToList();
         await AssignAsync(dispatcher, competitionId, group.Id, second);
 
@@ -233,9 +203,7 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
 
         await DrawAsync(dispatcher, competitionId);
 
-        // Assignment needs no acceptance (D3 — assignable from draw time
-        // onward): both groups of the round get spots while the draw is merely
-        // drawn.
+        // Spots are assignable from draw time on: no acceptance is needed.
         var drawn = (await LoadCompetitionAsync(fixture, competitionId))
             .Phases.Should().ContainSingle().Subject
             .Rounds.Single().TaskRounds.Single().Groups;
@@ -287,11 +255,8 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
             group.Spots.Select(s => s.Spot).Should().Equal(10, 20, 30, 40, 50, 60);
         }
 
-        // The audit trail is the stream (D2's stated consequence): the fold
-        // forgot the first draw, but the log holds both draws, the rejection
-        // and all four assignments — first draw's two, then the redraw's two.
-        // This read is the WI-4 net itself: the "groupSpotsAdded" alias is
-        // what makes these events deserialise on this backend.
+        // The fold forgot the first draw, but the log holds both draws, the rejection
+        // and all four assignments, which the "groupSpotsAdded" alias deserialises.
         var stream = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         stream.IsSuccess.Should().BeTrue();
 
@@ -338,9 +303,8 @@ public abstract class GroupSpotsEventStoreTests<TFixture>(TFixture fixture) : IC
         stored.Spots.Select(s => s.CompetitorRef).Should().Equal(group.CompetitorRefs);
         stored.Spots.Select(s => s.Spot).Should().Equal(1, 2, 3, 4, 5, 6);
 
-        // The capture-time read states both facts: the recorded assignment
-        // untouched (spot 4 now derivably vacant), and Expected — drawn minus
-        // withdrawn — without them.
+        // The recorded assignment is untouched (spot 4 now vacant) and Expected, drawn
+        // minus withdrawn, omits the withdrawn pilot.
         var g = (await AskRecordingAsync(fixture, competitionId)).Groups.Should().ContainSingle().Subject;
         g.Spots.Should().HaveCount(6);
         g.Spots.Select(s => s.Spot).Should().Equal(1, 2, 3, 4, 5, 6);

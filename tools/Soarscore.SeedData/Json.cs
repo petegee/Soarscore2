@@ -1,24 +1,5 @@
-// The canonical serialisation — ADR-0002 §1, §4 and LADR-0003.
-//
-// Three settings are not defaults and each one is a spike finding:
-//
-//  1. TypeDiscriminatorPropertyName = "$kind", declared on the model itself. A
-//     discriminator that shadows a real property emits BOTH keys, silently.
-//  2. AllowOutOfOrderMetadataProperties on the READ path. A document carrying
-//     the discriminator anywhere but first is otherwise rejected, with a message
-//     naming a property the document already has — a rejection a class author
-//     POSTing a definition cannot act on.
-//  3. MaxDepth well inside 64. The corpus's deepest path is 11 (F5K Task E), so
-//     ADR-0002 §4's input limit sits at 24 with room for a class nobody has
-//     written yet.
-//
-// The two hand-written converters (NumberOrParamConverter, FlagOrParamConverter,
-// now in Soarscore.Domain.CompetitionClasses — moved once Application's event
-// contracts needed them too) are NOT required for correctness — the tagged
-// form round-trips identically. They collapse thirteen slots' worth of
-// {"kind":"literal","value":599} to 599, which is 9-19% of the artefact and
-// rather more of its readability. A presentation decision about the reviewable
-// seed corpus, and reversible.
+// Canonical serialisation: "$kind" must not shadow a property, the discriminator is
+// accepted in any position, and MaxDepth 24 caps input. Converters are readability only.
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -67,12 +48,8 @@ internal static class SoarscoreJson
     }
 }
 
-// Source generation composes with the polymorphic hierarchies ONLY under
-// GenerationMode = Metadata and with every derived type given its own
-// [JsonSerializable]: JsonSourceGenerationMode.Serialization emits a fast path
-// that cannot write a discriminator, and the generator does not walk
-// [JsonDerivedType], so an omission fails at RUN time, not at build. Program.cs
-// compares its output against reflection byte for byte on all twelve classes.
+// Polymorphic source generation needs Metadata mode and each derived type declared
+// [JsonSerializable]; an omission fails at run time, not build time.
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(ClassDefinition))]
 [JsonSerializable(typeof(TapeDefinition))]

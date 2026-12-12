@@ -1,10 +1,5 @@
-// kanban/completed/ss_capture-policy-modes.md WI-1's own "Verify": feed
-// CompetitorRegistered / CompetitorWithdrawn through
-// CompetitionCompetitorProjection.Apply and check the minted/updated row,
-// then feed an out-of-scope event type and assert pass-through rather than a
-// throw — CompetitionProjection.cs's tolerance, which these rows share
-// because a real competition stream carries dozens of event types they do
-// not fold.
+// CompetitionCompetitorProjection mints and updates rows from register and withdraw events, and
+// passes other event types through rather than throwing.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;

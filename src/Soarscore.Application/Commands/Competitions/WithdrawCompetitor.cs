@@ -1,7 +1,4 @@
-// kanban/completed/register-competitor-steel-thread-plan.md WI-3. The plain
-// RenamePerson read→fold→decide→append template — no cross-aggregate read,
-// unlike RegisterCompetitor.cs: withdrawal addresses a CompetitorId that, by
-// construction, is already in the field.
+// No cross-aggregate read: the CompetitorId withdrawn is already in the field.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

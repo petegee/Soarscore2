@@ -11,16 +11,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The NZ Class R (E-RES 2M) seed definitions, Class R and its National
-/// Decentralised Competition format, driven through the public scoring and
-/// draw surface. Every expected value comes from <see cref="Oracle"/>, which
-/// states NZ.7.9 in words of its own: one point a second to 300 s and one off
-/// per second over (NZ.7.9(f)(ii)); landing 50 within 1 m and 5 less per
-/// further metre to 10 m, the distance rounded up (NZ.7.9(h)(ii), NZ.4.13(a));
-/// no landing points at 330 s or on contact with a person (NZ.7.9(h)(iv),
-/// NZ.4.10(d)).
-/// </summary>
+/// <summary>NZ.7.9 Class R (E-RES 2M) and its NDC format against <see cref="Oracle"/>: NZ.7.9(f)(ii) 1 point/s to 300 s,
+/// -1/s over; NZ.7.9(h)(ii)/NZ.4.13(a) landing 50 less 5/m rounded up; NZ.7.9(h)(iv)/NZ.4.10(d) none at 330 s or on a person.</summary>
 public class NzClassRSeedPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
@@ -76,13 +68,8 @@ public class NzClassRSeedPropertyTests
             Zeroed(own) || best <= 0m ? 0m : 1000m * Raw(own) / best;
     }
 
-    // ------------------------------------------------------------ generators
-    //
-    // Flight times reach 0, the 300 s target and its neighbours, the 330 s
-    // forfeit and its neighbours (with fractions that truncate down to 329),
-    // 600 s (flight points 0) and beyond (negative before the floor).
-    // Distances reach exactly 0, every metre edge and a centimetre past it,
-    // the 10 m end of the table and far outside it.
+    // Flight times reach 0, the 300 s target, the 330 s forfeit (fractions truncate to 329), 600 s
+    // and beyond; distances reach 0, every metre edge and a cm past it, the 10 m table end and far out.
 
     private static readonly Gen<decimal> WholeSeconds = Gen.OneOf(
         Gen.Int[0, 1200].Select(i => (decimal)i),
@@ -455,9 +442,8 @@ public class NzClassRSeedPropertyTests
     {
         var definition = DefinitionOf(variant);
 
-        // Four pilots, two rounds: pilot 0's first flight is annulled by one
-        // cause, recorded at entry, flight or task-round scope; every other
-        // flight, pilot 0's second included, scores as flown.
+        // Pilot 0's first flight is annulled by one cause at entry, flight or task-round scope;
+        // every other flight scores as flown.
         (from annulment in Gen.OneOf(
              Annulment.OutsideField, Annulment.LaunchedLate, Annulment.LostPart, Annulment.BeyondSeventyFiveMetres)
          from scope in AnyScope
@@ -601,9 +587,8 @@ public class NzClassRSeedPropertyTests
         var definition = DefinitionOf(variant);
         var rounds = variant == ClassR ? Gen.Int[4, 8] : Gen.Const(4);
 
-        // Few distinct scores force equal totals, including Class R pairs level
-        // after the drop but not before it. Deductions of 100 and 100000 take
-        // some totals to and past zero.
+        // Few distinct scores force equal totals, including pairs level only after the drop;
+        // deductions of 100 and 100000 take some totals to and past zero.
         (from contest in ContestOf(rounds, TyingFlight)
          from deducted in Gen.Int[0, 11].Array[0, 4]
          from points in Gen.OneOf(100m, 100_000m)
@@ -650,9 +635,8 @@ public class NzClassRSeedPropertyTests
         (ClassDefinition Definition, bool HasMinimum)[] variants =
             [(SeedNzREres2M.Definition, true), (SeedNzRNdc.Definition, false)];
 
-        // Group sizes 2 to 8 (so short, exact and large groups mix), up to 64
-        // pilots and 16 rounds, the short groups moving position between
-        // rounds; optionally one group of a single pilot anywhere.
+        // Group sizes 2-8 (short, exact and large mix), up to 64 pilots and 16 rounds, short groups
+        // moving position between rounds; optionally one group of a single pilot anywhere.
         (from sizes in Gen.Int[2, 8].Array[1, 8]
          from rounds in Gen.OneOf(Gen.Int[1, 4], Gen.Const(16))
          from singleton in Gen.Bool

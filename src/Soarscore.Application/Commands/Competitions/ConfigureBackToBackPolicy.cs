@@ -1,7 +1,5 @@
-// The WithdrawCompetitor template (ConfigureTeamClassification's precedent).
-// By is the audit breadcrumb of who declared the policy, checked by the
-// decide (configureBackToBackPolicy.byBlank). Reconfiguration is allowed —
-// last-wins, the log is the audit trail.
+// By records who declared the policy and is checked by the decide. Reconfiguration is
+// allowed, last wins.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

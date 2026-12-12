@@ -1,23 +1,5 @@
-// kanban/completed/ss_capture-policy-modes.md WI-1. The Inline projection for
-// the competitor rows of the `competitions` read model — Application's
-// CompetitionCompetitorProjection.Apply is the portable fold, this file is
-// the jasperfx-shared-store-contracts.md WI-3 split around it: a
-// store-agnostic IJasperFxProjection<TOperations> plus the two per-store
-// registration shims at the foot (the only things here that name a store).
-// Mirrors People/PersonIdentityProjection.cs, with one difference that
-// matters: identity rows are mint-only, while withdrawals UPDATE a row, so
-// this shim loads where that one never does.
-//
-// The per-stream local cache is the whole correctness story for that load.
-// Withdrawals routinely land in a later batch than their registration
-// (separate appends), so the row must load from the store — but a
-// registration and its withdrawal can also share one batch (a test appending
-// both before the projection runs Inline sees them together), and a load
-// mid-batch cannot be assumed to see this batch's own stores. Every stored
-// row is cached, and the cache is consulted before the store, so both orders
-// fold identically with one load per affected competitor per batch at most —
-// a legitimate trade at field scale (≤65 pilots per competition,
-// AGENTS.md's Key constraints).
+// Competitor rows of `competitions`. Withdrawals update a row, possibly in the same batch as its
+// registration, so a per-stream cache is consulted before the store; a mid-batch load may miss writes.
 
 using JasperFx.Events;
 using JasperFx.Events.Documents;
@@ -71,37 +53,24 @@ internal class CompetitionCompetitorRowProjection<TOperations> : IJasperFxProjec
         }
     }
 
-    // The strong-typed-id seam — CompetitionCompetitorRow.Id is a
-    // CompetitorId, not a bare Guid. People/PersonSummaryProjection.cs's
-    // LoadCurrentAsync writes the finding down once (kanban/completed/
-    // jasperfx-shared-store-contracts.md WI-6: the shared contract's
-    // Guid-only identity overloads cannot express this); the two shims below
-    // override it per store exactly as the four summary projections do. The
-    // default passes the competitor's inner Guid to the shared overload and is
-    // never taken by a real store — both override — mirroring the summaries'
-    // base, which is likewise unreachable behind its own shims.
+    // Per-store load seam: CompetitionCompetitorRow.Id is a CompetitorId, which the shared contract's
+    // Guid-only overloads cannot express. Both shims override, so this default is never taken.
     protected virtual Task<CompetitionCompetitorRow?> LoadRowAsync(
         TOperations operations, CompetitorId competitorRef, CancellationToken cancellation)
         => operations.LoadAsync<CompetitionCompetitorRow>(competitorRef.Value, cancellation);
 }
 
-// Registration marker plus the one per-store override. Marten.Events.Projections.IProjection
-// is IJasperFxProjection<Marten.IDocumentOperations> plus IMartenRegistrable, which declares
-// no instance members — the base class above satisfies every member of both.
+// Registration marker plus the one per-store override.
 internal sealed class MartenCompetitionCompetitorRowProjection
     : CompetitionCompetitorRowProjection<Marten.IDocumentOperations>, Marten.Events.Projections.IProjection
 {
-    // Marten's runtime-dispatching LoadAsync<T>(object id) overload, which a
-    // CompetitorId binds to because it declares no conversion to Guid. Mirrors
-    // People/PersonSummaryProjection.cs's override exactly.
+    // Marten's LoadAsync<T>(object id) overload, which a CompetitorId binds to.
     protected override Task<CompetitionCompetitorRow?> LoadRowAsync(
         Marten.IDocumentOperations operations, CompetitorId competitorRef, CancellationToken cancellation)
         => operations.LoadAsync<CompetitionCompetitorRow>(competitorRef, cancellation);
 }
 
-// The Fisher/SQLite shim — kanban/completed/multi-backend-deployment.md WI-3.
-// Mirrors the Marten shim above exactly; the full note on why both stores need a
-// strong-typed-id load override is on People/PersonSummaryProjection.cs.
+// The Fisher/SQLite shim, mirroring the Marten one.
 internal sealed class FisherCompetitionCompetitorRowProjection
     : CompetitionCompetitorRowProjection<Fisher.IDocumentSession>, Fisher.Projections.IProjection
 {

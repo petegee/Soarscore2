@@ -8,16 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// WI-1 pins for kanban/completed/turn-around-window-score-validation.md:
-/// warn-through plausibility flags computed per entry per group at ScoreGroup
-/// step 2e. Scores are never touched — every assertion below pins both the
-/// warning AND the unchanged score.
-/// Driven through <see cref="ScoringService.ScoreGroup"/> (the grain the
-/// check lives at) with synthetic classes (class-agnostic, NFR-1); no
-/// normalisation, so RawScore IS the points sum and PreNormalisationScores
-/// mirrors it.
-/// </summary>
+/// <summary>Warn-through window plausibility flags from <see cref="ScoringService.ScoreGroup"/>: each test pins
+/// the warning and the unchanged score, on synthetic un-normalised classes.</summary>
 public class WindowPlausibilityTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
@@ -182,9 +174,8 @@ public class WindowPlausibilityTests
         group.Warnings[r].Should().BeEmpty();
     }
 
-    // Ladder 30/15/7: ceiling = 7·30 + 15·(7·6/2) = 525. A window below it
-    // cannot hold the ladder, so the flights are per-launch windows and the
-    // sum check is skipped; a window at or above it applies the check.
+    // Ladder 30/15/7 has ceiling 525: a smaller window means per-launch windows and no sum
+    // check; a window at or above it applies the check.
 
     private static TaskDefinition LadderTaskIn(int workingTime) => MakeTask(
         new LadderFlights { StartTarget = 30, Step = 15, Count = 7 },
@@ -232,9 +223,8 @@ public class WindowPlausibilityTests
     [Fact]
     public void F5K_D_shape_clamps_points_to_599_and_still_warns_window()
     {
-        // Targets 180/180/240 sum to the 600 s window (ceiling 600 ≤ 600 →
-        // apply); the seeded PerTask 599 cap shapes the points while the
-        // window warning flags plausibility — the two coexist.
+        // Targets sum to the 600 s window, so the check applies; the PerTask 599 cap and the
+        // window warning coexist.
         var task = MakeTask(
             new BestNFlights
             {

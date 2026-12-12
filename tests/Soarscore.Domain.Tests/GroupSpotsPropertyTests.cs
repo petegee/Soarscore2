@@ -1,38 +1,5 @@
-// kanban/completed/lane-assignment.md WI-6, invariant P1, stated there
-// verbatim as:
-//
-//   **P1 — a spot assignment is an explicit bijection over the live group,
-//   replaced whole, and dies with the draw.** For any generated competition
-//   (field, drawn phase, withdrawals) and any generated sequence of
-//   AssignGroupSpots attempts driven through the real decide functions and
-//   folded via Apply: (a) after every successful attempt, Group.Spots is
-//   exactly a bijection between the group's live members (drawn ∧ ¬withdrawn)
-//   and a set of distinct positive integers; (b) every defective attempt —
-//   unknown/withdrawn competitor, repeated competitor, repeated spot, spot < 1,
-//   missing live member, empty list, unknown coordinate, annulled round — fails
-//   with its stable code and leaves the fold unchanged; (c) a second success
-//   replaces the first in its entirety; (d) DrawRejected removes the phase and
-//   every assignment on it, and the redraw's groups start unassigned; (e)
-//   RecordingCore projects the assignment verbatim, spot-ordered. Small
-//   reference model tracks {drawn, withdrawn, assigned?} in lockstep — the
-//   CompetitionFieldPropertyTests shape, in its own file citing P1.
-//
-// Item (e) is implemented below (P1_e_…): it drives WI-5's read view
-// (RecordingCore, internal to Soarscore.Application — that project grants
-// Soarscore.Domain.Tests InternalsVisibleTo for exactly this drive, and this
-// test project references the Application assembly), asserting the
-// projection is the recorded assignment verbatim, spot-ordered, withdrawn
-// competitors still listed (vacancy is the consumer's derivation against
-// ExpectedCompetitorRefs), and an unassigned group projecting an empty
-// array — a fact, not an error.
-//
-// Mutation-check non-vacuity (the task-round-lifecycle.md WI-10 discipline):
-// removing the decide function's spotDuplicated check makes the RepeatedSpot
-// defective attempt succeed and (a)'s distinctness clause fail the property;
-// making the fold merge instead of replace (Spots = g.Spots.AddRange(...))
-// makes (c)'s model agreement fail the property. Both mutations were run and
-// reverted. The_bijection_oracle_rejects_defective_mappings additionally
-// stands as the in-repo guard that (a)'s oracle itself can fail.
+// Spot assignment is a bijection over the live group, replaced whole, and dies with the draw;
+// defective attempts fail with a stable code, and RecordingCore projects it spot-ordered.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -54,9 +21,8 @@ public class GroupSpotsPropertyTests
 
     private static readonly ClassDefinition F3K = Corpus.All[0].Definition;
 
-    // SeedF3K's Group.MinPerGroup literal (F3K.9.1) — the model can predict
-    // draw success exactly (eligible ≥ 5), and field 5..9 over that minimum
-    // yields exactly one group per round.
+    // F3K's literal minPerGroup (F3K.9.1) lets the model predict draw success
+    // (eligible ≥ 5), and fields of 5..9 give exactly one group.
     private const int MinPerGroupFloor = 5;
 
     private static readonly string[] CatalogueHead = ["A", "B", "C"];
@@ -132,11 +98,8 @@ public class GroupSpotsPropertyTests
             .TaskRounds[0]
             .Groups.Single(g => g.Id == groupRef);
 
-    /// <summary>
-    /// (a)'s oracle: <paramref name="spots"/> is exactly a bijection between
-    /// the live members and distinct positive integers. Extracted so the
-    /// non-vacuity test can prove the oracle can fail.
-    /// </summary>
+    /// <summary>The oracle: <paramref name="spots"/> is a bijection between the live members and
+    /// distinct positive integers. Separate so a test can prove it can fail.</summary>
     private static bool IsBijection(IReadOnlyList<GroupSpot> spots, List<CompetitorId> live) =>
         spots.Count == live.Count
         && spots.Select(s => s.CompetitorRef).Distinct().Count() == spots.Count
@@ -232,9 +195,8 @@ public class GroupSpotsPropertyTests
                     case OpKind.UnknownCompetitor:
                     case OpKind.WithdrawnCompetitor:
                         {
-                            // Same defect, different provenance: neither id is a
-                            // live member. Withdrawn falls back to unknown when the
-                            // generated competition has no withdrawal to point at.
+                            // Neither id is a live member. Withdrawn falls back to unknown
+                            // when there is no withdrawal to point at.
                             var competitorRef = op.Kind == OpKind.WithdrawnCompetitor && model.Withdrawn.Count > 0
                                 ? model.Withdrawn.ElementAt(op.Index % model.Withdrawn.Count)
                                 : CompetitorId.New();
@@ -343,9 +305,8 @@ public class GroupSpotsPropertyTests
                             result.IsFailure.Should().BeTrue();
                             result.Code.Should().Be("assignSpots.taskRoundAnnulled");
 
-                            // Reopen so later ops see a live round again — the
-                            // surviving assignments (the annul/reopen cycle never
-                            // touches Spots) are asserted by the lockstep below.
+                            // Reopen so later ops see a live round again; the annul/reopen
+                            // cycle never touches Spots.
                             competition = competition.Apply(
                                 new TaskRoundReopened(0, op.TargetRound, 1, "annulled in error", Now));
                             break;
@@ -362,9 +323,8 @@ public class GroupSpotsPropertyTests
                 AssertModelAgreement(competition, model);
             }
 
-            // (d): rejection removes the phase and every assignment on it, and
-            // the redraw's groups start unassigned. Eligible ≥ F3K's floor is
-            // guaranteed by the withdrawal cap.
+            // Rejection removes the phase and every assignment; redrawn groups start unassigned.
+            // The withdrawal cap keeps the eligible field at F3K's floor or above.
             var rejected = competition.RejectDraw(phaseHasEntries: false, "CD rejected the draw", Now);
             rejected.IsSuccess.Should().BeTrue(rejected.Code ?? "reject succeeded");
             competition = competition.Apply(rejected.Value);
@@ -385,13 +345,8 @@ public class GroupSpotsPropertyTests
         });
     }
 
-    // P1 item (e) — lane-assignment.md WI-5/WI-6. RecordingCore (Application,
-    // internal, driven through the InternalsVisibleTo granted for exactly
-    // this) projects the recorded assignment verbatim, spot-ordered: the fold
-    // stores as given, the view sorts. A competitor withdrawn after
-    // assignment is still listed — vacancy is the consumer's derivation
-    // against ExpectedCompetitorRefs — and a never-assigned group projects an
-    // empty array, the unassigned fact, not an error and not a default (D2).
+    // RecordingCore projects the assignment spot-ordered. A competitor withdrawn later is still
+    // listed (vacancy is the consumer's to derive); an unassigned group projects an empty array.
 
     private static readonly Gen<(int FieldSize, int[] Perm, int SpotBase, bool WithdrawAfterAssign)> SpotViewScenario =
         from fieldSize in Gen.Int[MinPerGroupFloor, MinPerGroupFloor + 4]
@@ -413,9 +368,7 @@ public class GroupSpotsPropertyTests
                     competition.RegisterCompetitor(CompetitorId.New(), personRef, Now).Value);
             }
 
-            // Two rounds: round 1 gets the assignment, round 2 stays
-            // unassigned — the empty-array fact asserted beside the
-            // projection, not as a separate example.
+            // Round 1 gets the assignment and round 2 stays unassigned.
             var drawn = competition.DrawPhase(2, ["A", "B"], Now);
             drawn.IsSuccess.Should().BeTrue(drawn.Code ?? "draw succeeded");
             competition = competition.Apply(drawn.Value);
@@ -457,9 +410,7 @@ public class GroupSpotsPropertyTests
 
             if (vacated is { } vacancy)
             {
-                // The withdrawn competitor's spot is still listed — the
-                // consumer derives its vacancy against Expected, which no
-                // longer names them.
+                // The withdrawn competitor's spot is still listed; the consumer derives the vacancy.
                 view[0].Spots.Should().Contain(s => s.CompetitorRef == vacancy);
                 view[0].ExpectedCompetitorRefs.Should().NotContain(vacancy);
             }
@@ -480,9 +431,7 @@ public class GroupSpotsPropertyTests
         }
     }
 
-    // Mutation-check non-vacuity, standing form: (a)'s oracle is not
-    // vacuously true — each deliberately defective shape below fails it, so
-    // the property's bijection assertion has teeth.
+    // Keeps the oracle honest: each defective shape below must fail it.
 
     [Fact]
     public void The_bijection_oracle_rejects_defective_mappings()

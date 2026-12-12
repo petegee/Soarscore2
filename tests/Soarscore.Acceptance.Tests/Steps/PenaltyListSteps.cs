@@ -1,6 +1,5 @@
-// Step definitions for the penalty-list scenarios. Every step drives real HTTP
-// through AuthApi: the Contest Director is Pete (Organiser), and Tama is a competitor
-// who is not in the competition. The list is read back from GET /competition-penalties.
+// The Director is Pete (Organiser) and Tama is a competitor outside the competition.
+// The list is read from GET /competition-penalties.
 
 using System.Collections.Immutable;
 using System.Globalization;

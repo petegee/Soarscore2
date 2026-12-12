@@ -1,10 +1,5 @@
-// secure-automatic-identity-linking.md (security review 2026-09-17) —
-// ContactDetailsPolicy's truth table: authenticated first (401), organiser
-// unrestricted, self bounded to the stored address unchanged or the
-// IdP-verified token email, everything else denied with
-// auth.contact.emailOwnership. Fail-closed arms (no port, wrong command)
-// follow the pipeline's auth.policyMissing stance. The command in each case
-// is the real ChangePersonContactDetails.
+// ContactDetailsPolicy: authenticated first, organiser unrestricted, self limited to the stored
+// or IdP-verified email, all else (including fail-closed arms) denied.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth.Policies;

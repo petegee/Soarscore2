@@ -1,16 +1,5 @@
-// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-2. Property
-// test for named invariant 2 (MemberSetIntegrity) at the Domain layer —
-// the only place the member set is the aggregate's own decision.
-//
-// Generators widened to the story's named scale: a member pool of 1–65
-// PersonIds (the contest scale ceiling), a create with 0–65 generated members
-// (so `members.duplicate` and a non-empty start are generated, not just the
-// empty start the old generator always produced), and 0–100 ops (add/remove/
-// rename/delete) with deliberate repetition.
-//
-// CsCheck 4.9.1 has no Classify: a private per-run counter Hit()s per branch
-// during Sample and RequireReached() after it, which both records the
-// generator's coverage and asserts every branch was reached.
+// MemberSetIntegrity at the Domain layer: pool 1-65, create with 0-65 members, 0-100 repeating ops.
+// CsCheck has no Classify, so Hit() counts branches and RequireReached() asserts all were reached.
 
 using System.Collections.Concurrent;
 using AwesomeAssertions;
@@ -25,16 +14,12 @@ public class PilotGroupMemberSetPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 10, 17, 9, 0, 0, TimeSpan.Zero);
 
-    // The pool: 1–65 distinct PersonIds — the contest scale ceiling. Ops are
-    // drawn from this pool with repetition, so add-when-present and
-    // remove-when-absent are generated, not just happy paths.
+    // 1-65 distinct PersonIds; ops draw with repetition, so add-when-present and
+    // remove-when-absent occur.
     private static readonly Gen<int> PoolSize = Gen.Int[1, 65];
 
-    // kind 0-3 add, 4-6 remove, 7 rename, 8 delete — adds and removes
-    // dominate (the set under test); renames probe projection-independence;
-    // deletes land mid-sequence with repetition (double delete is refused,
-    // not a second event). index: a wide raw draw reduced modulo the pool
-    // size, so repetition is deliberate, not accidental.
+    // kind 0-3 add, 4-6 remove, 7 rename, 8 delete (mid-sequence; double delete refused).
+    // index is reduced modulo the pool size, so repetition is deliberate.
     private static readonly Gen<(int Kind, int Index)> Op =
         from kind in Gen.Int[0, 8]
         from index in Gen.Int[0, 999]
@@ -44,11 +29,7 @@ public class PilotGroupMemberSetPropertyTests
     // the decide's duplicate check must be exercised, not just the empty start.
     private static readonly Gen<int> MemberPick = Gen.Int[0, 999];
 
-    /// <summary>
-    /// CsCheck 4.9.1 has no Classify: a per-run branch counter, Hit() during
-    /// Sample and RequireReached() after it, both records the generator's
-    /// coverage and asserts every branch was reached.
-    /// </summary>
+    /// <summary>CsCheck has no Classify: counts branches in Sample and asserts all were reached.</summary>
     private sealed class Coverage
     {
         // Sample runs its iterations in parallel: a plain HashSet corrupts
@@ -66,14 +47,10 @@ public class PilotGroupMemberSetPropertyTests
     [Fact]
     public void Random_add_remove_rename_delete_sequences_keep_the_member_set_invariant()
     {
-        // CsCheck 4.9.1 has no Classify: one counter for the whole run, Hit()
-        // per decide arm inside every sample, RequireReached() after the run —
-        // the generator's coverage is asserted, not just commented.
+        // Hit() per decide arm, RequireReached() after the run, so coverage is asserted.
         var coverage = new Coverage();
         (from poolSize in PoolSize
-             // A 50/50 split between an empty start and 1–65 members: the empty
-             // branch must be reached in every run, which MemberPick.Array[0, 65]
-             // (empty ~0.1% of samples) could not guarantee.
+             // Half the starts are empty: MemberPick.Array[0, 65] alone would rarely produce one.
          from createMembers in (from isEmpty in Gen.Bool
                                 from members in isEmpty
                                     ? Gen.Const<int[]>([])
@@ -87,9 +64,7 @@ public class PilotGroupMemberSetPropertyTests
             var pool = Enumerable.Range(0, t.poolSize).Select(_ => PersonId.New()).ToArray();
             var memberList = t.createMembers.Select(i => pool[i % t.poolSize]).ToList();
 
-            // The decide refuses duplicate members at creation — the
-            // pilotGroup.members.duplicate arm must be exercised, not just
-            // the empty start.
+            // Creation also exercises the pilotGroup.members.duplicate refusal.
             var create = PilotGroup.Create(PilotGroupId.New(), owner, "Property Group", memberList, Now);
             if (memberList.Distinct().Count() != memberList.Count)
             {
@@ -166,9 +141,8 @@ public class PilotGroupMemberSetPropertyTests
                 }
                 else if (kind == 7)
                 {
-                    // Rename invariance: the member set is untouched, the
-                    // name becomes the event's name (rename-to-same-name is
-                    // legal and lands the same way); a deleted group refuses.
+                    // Rename leaves members alone and takes the event's name (same name is legal);
+                    // a deleted group refuses.
                     var result = group.Rename($"Renamed {index}", Now);
                     if (!deleted)
                     {
@@ -206,9 +180,8 @@ public class PilotGroupMemberSetPropertyTests
                     }
                 }
 
-                // After every step: members are always a set; the owner never
-                // moves; post-delete the fold still carries the full member
-                // list (history is kept — the stream is the audit trail).
+                // Members stay a set, the owner never moves, and the fold keeps them after delete
+                // because the stream is the audit trail.
                 group.Members.Distinct().Count().Should().Be(group.Members.Length);
                 group.Owner.Should().Be(owner);
                 if (deleted)

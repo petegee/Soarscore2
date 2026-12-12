@@ -1,17 +1,5 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-8. Covers
-// OpenEntryHandler directly against a FakeEventStore/FakeEntryQuery — same
-// style as RegisterCompetitorHandlerTests.cs. The Phase/Round/TaskRound/Group
-// shape is hand-built directly into the event stream rather than drawn
-// through DrawPhaseHandler, mirroring OpenEntryDecideTests's own rationale
-// (Domain.Tests) for doing the same at the decide-function level.
-//
-// No "stale-version retry" test in the RegisterCompetitor/DrawPhase sense:
-// OpenEntry's only append is ExpectedVersion.NoStream against a freshly
-// minted EntryId, never a re-append to a stream this handler also read, so
-// there is no read-version to go stale. What genuinely races here is the
-// entry_index read used for openEntry.alreadyOpen — deliberately advisory
-// (the plan's WI-8, silence 2) — so the concurrency-shaped test below proves
-// that race is accepted rather than that it is prevented.
+// OpenEntryHandler against fakes, on a hand-built draw. OpenEntry appends with NoStream, so no
+// read version can go stale; the alreadyOpen read is advisory and its race is accepted.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -66,9 +54,7 @@ public class OpenEntryHandlerTests
             version++;
         }
 
-        // One task-round of the same task ("D") per round, each with one group
-        // containing competitors[0] — the multi-round shape the make-up facts
-        // need (reflight-aggregate-destination.md WI-2).
+        // One task-round of task "D" per round, each with one group holding competitors[0].
         var roundGroupRefs = ImmutableArray.CreateBuilder<GroupId>();
         var rounds = ImmutableArray.CreateBuilder<Round>();
         foreach (var ordinal in Enumerable.Range(1, roundCount - 1 + 1))
@@ -165,18 +151,14 @@ public class OpenEntryHandlerTests
 
         result.IsFailure.Should().BeTrue();
         result.Code.Should().Be("openEntry.alreadyOpen");
-        // The message must not imply the RULES forbid a second entry — only
-        // that an Original one is already open (a re-flight legitimately
-        // opens a second Entry for the same competitor/task-round).
+        // The message must not imply the rules forbid a second entry: a re-flight legitimately opens one.
         result.Message.Should().NotContain("rule");
     }
 
     [Fact]
     public async Task An_annulled_original_entry_does_not_block_a_new_open()
     {
-        // The F3F.1.5 provisional re-flight shape: the competitor re-flies under
-        // protest, the jury annuls the first attempt, and a second Original
-        // Entry opens for the same competitor/task-round.
+        // The F3F.1.5 provisional re-flight: first attempt annulled, then a second Original entry opens.
         var (store, competitionId, competitors, groupRef) = SeedDrawnCompetition();
         var existingId = EntryId.New();
         var entryQuery = new FakeEntryQuery();
@@ -199,9 +181,7 @@ public class OpenEntryHandlerTests
     [Fact]
     public async Task A_live_Filler_entry_blocks_a_new_Original_open()
     {
-        // reflight-groups.md WI-5 flips the pre-reflight behaviour: an
-        // Original open is now blocked by ANY live entry of ANY role, not
-        // just by a live Original.
+        // Any live entry of any role blocks an Original open.
         var (store, competitionId, competitors, groupRef) = SeedDrawnCompetition();
         var existingId = EntryId.New();
         var entryQuery = new FakeEntryQuery();
@@ -288,11 +268,8 @@ public class OpenEntryHandlerTests
     [Fact]
     public async Task Two_concurrent_opens_can_both_succeed_because_the_alreadyOpen_check_is_advisory_not_a_concurrency_arbiter()
     {
-        // entry_index is Inline (read-your-own-writes for a single caller),
-        // but FakeEntryQuery here stands in for a projection that has not yet
-        // observed the first open — exactly the residual race the plan
-        // accepts: two simultaneous opens for one pilot, which a single
-        // scorer at a single task-round does not produce.
+        // FakeEntryQuery stands in for a projection that has not seen the first open: the accepted race
+        // of two simultaneous opens for one pilot.
         var (store, competitionId, competitors, groupRef) = SeedDrawnCompetition();
         var entryQuery = new FakeEntryQuery();
         var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);
@@ -321,17 +298,12 @@ public class OpenEntryHandlerTests
         second.Should().Be(first);
     }
 
-    // reflight-aggregate-destination.md WI-2 handler facts. The duplicate
-    // guard becomes destination-aware (D6) and the D8 destination-conflict
-    // check joins it; the Original branch above is verbatim throughout.
+    // Make-up facts: the duplicate guard compares destination rounds and checks destination conflicts.
 
     [Fact]
     public async Task A_second_live_Entitled_entry_for_the_same_destination_is_blocked_with_reflightAlreadyOpen()
     {
-        // Same-destination duplicate: the existing Entitled counts for round 1
-        // and the new open counts for round 1 too — only the SAME destination
-        // blocks (the destination resolves to the entry's own round when its
-        // counts-for is null), and the message names it.
+        // Only the same destination blocks (null counts-for means the entry's own round); message names it.
         var (store, competitionId, competitors, roundGroups) = SeedCompetition(competitorCount: 2, roundCount: 2);
         var existingId = EntryId.New();
         var entryQuery = new FakeEntryQuery();
@@ -355,9 +327,7 @@ public class OpenEntryHandlerTests
     [Fact]
     public async Task Two_make_ups_with_distinct_destinations_in_one_task_round_are_allowed()
     {
-        // The comp-135 shape: a second reflight-role open with a DIFFERENT
-        // destination does not block on the first (D6), and the decide call
-        // carries the new datum through to the appended event.
+        // A second reflight-role open for a different destination does not block, and reaches the event.
         var (store, competitionId, competitors, roundGroups) = SeedCompetition(competitorCount: 2, roundCount: 3);
         var existingId = EntryId.New();
         var entryQuery = new FakeEntryQuery();
@@ -383,9 +353,7 @@ public class OpenEntryHandlerTests
     [Fact]
     public async Task A_make_up_does_not_unlock_an_Original_open_for_the_same_task_round()
     {
-        // Trap 2's law, verbatim Original branch: a live reflight-role entry
-        // (make-up or not) blocks a new Original open with alreadyOpen — a
-        // make-up must never be openable before the competitor's Original.
+        // A live reflight-role entry blocks a new Original open, so a make-up never precedes it.
         var (store, competitionId, competitors, roundGroups) = SeedCompetition(competitorCount: 2, roundCount: 2);
         var existingId = EntryId.New();
         var entryQuery = new FakeEntryQuery();
@@ -407,9 +375,7 @@ public class OpenEntryHandlerTests
     [Fact]
     public async Task A_make_up_for_a_round_the_competitor_also_flew_is_refused_with_reflightDestinationTaken()
     {
-        // D8: the competitor holds a LIVE entry in the destination round's
-        // matching task-round — a make-up for a round the pilot also flew is
-        // exactly the unwitnessed shape D3 refuses.
+        // A live entry in the destination round refuses the make-up: the pilot also flew that round.
         var (store, competitionId, competitors, roundGroups) = SeedCompetition(competitorCount: 2, roundCount: 2);
         var flownRound1 = EntryId.New();
         var entryQuery = new FakeEntryQuery();
@@ -432,9 +398,7 @@ public class OpenEntryHandlerTests
     [Fact]
     public async Task An_annulled_entry_in_the_destination_round_does_not_block_the_make_up()
     {
-        // D8: annulled entries don't block (the standing annulment stance);
-        // the stream load is what provides live/annulled truth — the index
-        // stays coordinate-only (trap 9).
+        // Annulled entries do not block; only the stream load knows annulment, not the index.
         var (store, competitionId, competitors, roundGroups) = SeedCompetition(competitorCount: 2, roundCount: 2);
         var flownRound1 = EntryId.New();
         var entryQuery = new FakeEntryQuery();
@@ -459,9 +423,7 @@ public class OpenEntryHandlerTests
     [Fact]
     public async Task A_make_up_without_a_reason_surfaces_the_domain_reasonRequired_code()
     {
-        // D4 enforced by the decide, surfaced through the handler unchanged —
-        // the handler's own guard passes the shape through (no duplicate, no
-        // live entry in the destination round).
+        // The decide's refusal surfaces unchanged once the handler's own guard passes.
         var (store, competitionId, competitors, roundGroups) = SeedCompetition(competitorCount: 2, roundCount: 2);
         var entryQuery = new FakeEntryQuery();
         var handler = new OpenEntryHandler(store, entryQuery, new FakeClock(Now), TestActor.CurrentUser);

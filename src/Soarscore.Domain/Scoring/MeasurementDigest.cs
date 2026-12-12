@@ -1,14 +1,5 @@
-// MeasurementDigest — kanban/completed/scoring-steel-thread-plan.md WI-1.
-//
-// Resolves the effective value of every Measurement on a Flight: the most
-// recent Amendment's NewValue by At, or the original Measurement.Value when
-// no amendments exist. Ties on At resolve to the last-appended amendment —
-// the event log's own order is the tiebreak, since two amendments bearing the
-// same instant are still ordered facts.
-//
-// This is the only place amendment resolution happens (finding 2): nothing
-// else in the tree computes an effective value from a Measurement's
-// Amendments.
+// The only place amendments are resolved: the latest NewValue by At, else the original value.
+// Ties on At go to the last-appended amendment, as the event log orders them.
 
 using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -18,14 +9,8 @@ namespace Soarscore.Domain.Scoring;
 public static class MeasurementDigest
 {
     /// <summary>
-    /// The effective, amendment-resolved measurements for one flight, with
-    /// each measurement's effective instrument alongside (tape-points-
-    /// landing-seeds.md WI-4): the value follows the latest-by-At amendment
-    /// below, the instrument follows <see cref="Measurement.EffectiveInstrument"/>
-    /// (WI-3: every new amendment restates it, last-appended wins). Either
-    /// form — a reading naming a declared tape, or a distance naming none —
-    /// rides the same key; completeness and scoring agree on presence by
-    /// metric name (owner decision 9).
+    /// The amendment-resolved measurements for one flight, with each measurement's effective instrument
+    /// alongside; a reading and a distance share the metric's key.
     /// </summary>
     public static ResolvedMeasurements Resolve(Flight flight)
     {

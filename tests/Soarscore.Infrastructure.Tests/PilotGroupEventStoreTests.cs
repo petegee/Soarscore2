@@ -1,27 +1,5 @@
-// kanban/completed/pilot-groups.md WI-6 — the store-backed tests for the
-// pilot-group rows of the `people` read model, against real PostgreSQL via
-// Testcontainers and Fisher/SQLite temp files rather than the FakeEventStore
-// doubles the Application-layer handler tests use. Written once against
-// IStoreFixture so the same suite runs unchanged on both backends (one
-// `dotnet test`; the BDD acceptance suite selects its store per run via
-// SOARSCORE_TEST_STORE in AcceptanceFixture).
-//
-// Four proofs, each backend-sensitive in a way fakes cannot give:
-//   - create-with-members round-trips through the real handlers into the
-//     real read model (Inline, read-your-own-writes for the handler pre-reads);
-//   - the exact-ordinal collation theory: "NZ Pilots" vs "nz pilots" coexist
-//     under one owner while an exact duplicate second create is rejected by
-//     the (Owner, Name) compound index as
-//     eventStore.uniqueConstraintViolation — the arbiter surviving the real
-//     append path on each backend, not just the fake (the friendly
-//     pilotGroup.nameTaken pre-read is Application-tested; here the appends
-//     go straight to the store, the AuthenticationEventStoreTests arbiter
-//     shape, so the index itself decides);
-//   - delete removes the row on both backends (the explicit-delete arms, not
-//     the fold) and frees the name for reuse — the reuse boundary is the
-//     arbiter, not the fold; the name-reuse assertion is gated on this
-//     proof passing on both backends first;
-//   - drop-and-replay lands identical (LADR-0001 §4.10).
+// Pilot-group rows of the people read model on both backends: create, ordinal
+// (Owner, Name) uniqueness, delete freeing the name, and drop-and-replay.
 
 using AwesomeAssertions;
 using Soarscore.Application;
@@ -39,10 +17,8 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // The handlers take ICurrentUser for owner attribution / isolation only
-    // (WI-3); the suite drives the shipped enforcement path's handler half
-    // with fixed PersonIds, the Application.Tests FakeCurrentUser shape, kept
-    // local because that fake is internal to another test assembly.
+    // A local ICurrentUser carrying only the PersonId used for owner attribution and
+    // isolation.
     private sealed record StubCurrentUser(PersonId? PersonId) : ICurrentUser
     {
         public bool IsAuthenticated => PersonId is not null;
@@ -61,9 +37,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
 
         public bool HasRole(PersonRole role) => false;
 
-        // The stub carries no Provider/Subject (the suite drives the handler
-        // half only), so a set PersonId is the person and a null one is
-        // nobody. Fixed identifiers stand in for the missing claims.
+        // No Provider or Subject: a set PersonId is the person, null is nobody.
         public Actor Actor => PersonId is null
             ? Actor.Anonymous
             : Actor.ForPerson(PersonId, "test", "test");
@@ -94,8 +68,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
             TestContext.Current.CancellationToken);
         created.IsSuccess.Should().BeTrue();
 
-        // The Inline projection made the row readable in the same transaction
-        // the append committed — the WI-3 pre-reads' read-your-own-writes.
+        // The Inline projection made the row readable in the same transaction as the append.
         var listed = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(owner, TestContext.Current.CancellationToken);
         listed.Should().ContainSingle();
         listed[0].Id.Should().Be(created.Value);
@@ -157,9 +130,8 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var firstId = PilotGroupId.New();
         var secondId = PilotGroupId.New();
 
-        // Straight to the store, past the friendly pre-read: the collation
-        // question belongs to the index, and only a real append on each
-        // backend answers it.
+        // Straight to the store, past the handler's pre-read: only a real append lets the
+        // index answer the collation question.
         var first = await fixture.EventStore.AppendAsync(
             firstId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(firstId, owner, "NZ Pilots", [], at)],
@@ -190,11 +162,8 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
             TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
 
-        // A different stream claiming the same (owner, name): the row the
-        // Inline projection mints is a NEW document (keyed by the group id),
-        // so the compound index — not the document key — is what rejects it,
-        // inside the append transaction. The AuthenticationEventStoreTests
-        // (Provider, Subject) arbiter shape exactly.
+        // A different stream claiming the same (owner, name) mints a new document, so the
+        // compound index, not the document key, rejects it.
         var second = await fixture.EventStore.AppendAsync(
             secondId.Value, ExpectedVersion.NoStream, TestActor.Value,
             [new PilotGroupCreated(secondId, owner, "Taken Name", [], at)],
@@ -217,10 +186,8 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         otherOwner.IsSuccess.Should().BeTrue();
     }
 
-    // Arbiter: the rename onto a taken name — the same (Owner, Name)
-    // compound index that refuses a second create refuses a rename onto an
-    // already-taken name, inside the append transaction, and both rows are
-    // unchanged afterwards.
+    // The same (Owner, Name) index refuses a rename onto a taken name, leaving both
+    // rows unchanged.
 
     [Fact]
     public async Task Rename_onto_a_taken_name_is_refused_by_the_index_with_both_rows_unchanged()
@@ -268,9 +235,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
             [new PilotGroupCreated(id, owner, "Original", [], at)], TestContext.Current.CancellationToken);
         created.IsSuccess.Should().BeTrue();
 
-        // "Original" → "original" differs only in case: the exact-ordinal
-        // index admits it (the same rule that lets "NZ Pilots" and
-        // "nz pilots" coexist under one owner).
+        // Differs only in case: the exact-ordinal index admits it.
         var renamed = await fixture.EventStore.AppendAsync(
             id.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new PilotGroupRenamed("original", at)], TestContext.Current.CancellationToken);
@@ -281,9 +246,8 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         listed[0].Name.Should().Be("original");
     }
 
-    // Owner isolation's infrastructure half: the real DocumentPeopleQuery's owner-scoped
-    // listing, driven by two organisers whose streams land on the same store —
-    // owner A's rows never appear in B's list and vice versa.
+    // Owner isolation in the real DocumentPeopleQuery: two organisers on one store
+    // never see each other's groups.
 
     [Fact]
     public async Task Two_organisers_never_see_each_others_rows_in_the_listing()
@@ -292,9 +256,7 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var ownerB = PersonId.New();
         var clock = TimeProvider.System;
 
-        // The two groups land through the real create handlers — the same
-        // owner-attributed path a contest day uses — so the listing under
-        // test reads rows those handlers wrote.
+        // Created through the real handlers, so the listing reads rows they wrote.
         var createA = new CreatePilotGroupHandler(
             fixture.EventStore, fixture.PeopleQuery, new StubCurrentUser(ownerA), clock);
         var createB = new CreatePilotGroupHandler(
@@ -342,9 +304,8 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         (await deleteHandler.HandleAsync(new DeletePilotGroup(created.Value), TestContext.Current.CancellationToken))
             .IsSuccess.Should().BeTrue();
 
-        // The explicit-delete arms (WI-6), not the fold: the row is gone on
-        // both backends, so the listing forgets the group while the stream
-        // keeps the history.
+        // The projection's explicit delete removes the row on both backends, while the
+        // stream keeps the history.
         var listed = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(owner, TestContext.Current.CancellationToken);
         listed.Should().NotContain(g => g.Id == created.Value);
 
@@ -381,9 +342,8 @@ public abstract class PilotGroupEventStoreTests<TFixture>(TFixture fixture) : IC
         var before = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(owner, TestContext.Current.CancellationToken);
         before.Should().HaveCount(2);
 
-        // Drop the read model's data only — the event log is untouched
-        // (LADR-0001 §4.10). The stored shape is the storage-owned document,
-        // not the Application row.
+        // Drop only the read model's data. The stored shape is the storage-owned
+        // document, not the Application row.
         await fixture.DropDocumentsAsync<PilotGroupSummaryDocument>(TestContext.Current.CancellationToken);
 
         var afterDrop = await fixture.PeopleQuery.FindPilotGroupsByOwnerAsync(owner, TestContext.Current.CancellationToken);

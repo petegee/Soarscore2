@@ -1,5 +1,4 @@
-// kanban/completed/rem_tie-break-outcome-test-coverage-gaps.md WI-4 (I14, I15).
-// Application command handler tests for pre/post-finalisation recording.
+// Tie-break outcome handlers, recording before and after finalisation.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;

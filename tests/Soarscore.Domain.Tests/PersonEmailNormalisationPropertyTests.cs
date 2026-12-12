@@ -6,9 +6,7 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-// Emails are stored in one case-insensitive form, lowercase. The generator
-// builds plausible ASCII addresses from letters of both cases, digits and
-// ._- so it reaches already-lowercase, all-uppercase and mixed-case inputs.
+// Emails are stored lowercase; the generator reaches all-lower, all-upper and mixed case.
 [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
     Justification = "The invariant under test is lowercase normalisation itself.")]
 public class PersonEmailNormalisationPropertyTests

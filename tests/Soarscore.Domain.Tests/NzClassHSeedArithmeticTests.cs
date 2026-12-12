@@ -1,3 +1,4 @@
+using System.Globalization;
 using AwesomeAssertions;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.Domain.Scoring;
@@ -6,30 +7,13 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Targeted arithmetic locks for the NZ Class H seed (Thermal 2 Metre,
-/// kanban/completed/nz-class-h-thermal-2m-seed.md WI-5), driven through the
-/// same black-box harness as NzNdcSeedArithmeticTests: seed TaskDefinitions
-/// resolved through ParameterResolver, evaluated by FlightInterpreter.</para>
-/// <para>Every expected value is a number NZ.5.5 itself states or implies — one
-/// point per second to the target ((e)(i)), minus one per second over
-/// ((e)(ii), the Class N worked example NZ.7.5(d) fixes that reading for
-/// identical wording), forfeit beyond 60 s over ((e)(iii)), landing 50 within
-/// 15 m measured to the nose ((f)(i)) — or an owner decision recorded in the
-/// story (the forfeit takes the landing bonus with it; the 15 m boundary
-/// rounding).</para>
-/// </summary>
+/// <summary>NZ Class H arithmetic from NZ.5.5: 1 pt/s to target (e)(i), −1/s over ((e)(ii), read
+/// per NZ.7.5(d)), forfeit beyond 60 s over (e)(iii), landing 50 within 15 m (f)(i).</summary>
 public class NzClassHSeedArithmeticTests
 {
     // ------------------------------------------------------ per-task maxima
-
-    /// <summary>
-    /// The class's own arithmetic check: per-task max = target + landing 50 →
-    /// 230 / 290 / 350 / 410 / 470, and the contest max (all five counted, no
-    /// discard, raw sum) = 1750. An evaluator that produces more has
-    /// normalised something, applied a discard, or awarded a landing bonus to
-    /// a forfeited flight.
-    /// </summary>
+    /// <summary>Per-task max = target + 50 (230 to 470) and contest max 1750: more means
+    /// normalisation, a discard or a bonus on a forfeited flight.</summary>
     [Theory]
     [InlineData(3, 230)]
     [InlineData(4, 290)]
@@ -74,9 +58,8 @@ public class NzClassHSeedArithmeticTests
     [Fact]
     public void ClassH_exactly_sixty_seconds_over_still_scores()
     {
-        // NZ.5.5(e)(iii) "MORE than 60 secs": at exactly 60 s over the flight
-        // scores target − 60 = 120. The clause's floor is a forfeit, not a
-        // clamp.
+        // NZ.5.5(e)(iii) "MORE than 60 secs": at exactly 60 s over the flight still
+        // scores target − 60 = 120. The floor is a forfeit, not a clamp.
         var task = ResolveClassHTask(3);
 
         var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(240, landing: 20));
@@ -87,10 +70,8 @@ public class NzClassHSeedArithmeticTests
     [Fact]
     public void ClassH_beyond_sixty_seconds_over_forfeits_the_whole_flight_including_the_landing()
     {
-        // NZ.5.5(e)(iii) via FlightValidWhen, owner decision 2: one second
-        // past the forfeit line the flight — flight points AND landing bonus
-        // — is zero, even landing on the spot. This is the cliff: 120 at
-        // 240 s, 0 at 241 s.
+        // NZ.5.5(e)(iii): one second past the forfeit line, flight and landing bonus are
+        // both zero, even on the spot: 120 at 240 s, 0 at 241 s.
         var task = ResolveClassHTask(3);
 
         var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(241, landing: 1));
@@ -103,9 +84,8 @@ public class NzClassHSeedArithmeticTests
     [Fact]
     public void ClassH_landing_inside_the_fifteen_metre_circle_scores_fifty_and_the_flight_stands()
     {
-        // NZ.5.5(f)(i): 50 points within the 15 m radius, measured to the
-        // nose — the class's own single-step bonus, not the NZ.4.12/NZ.4.13
-        // tables. 100 s flight + 50 = 150.
+        // NZ.5.5(f)(i): 50 points within 15 m, measured to the nose, the class's own
+        // single step, not the NZ.4.12/NZ.4.13 tables.
         var task = ResolveClassHTask(3);
 
         var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(100, landing: 7));
@@ -114,17 +94,16 @@ public class NzClassHSeedArithmeticTests
     }
 
     [Theory]
-    [InlineData(14.9, 50)]  // Ceiling/1 m capture: 14.9 reads 15 — inside
-    [InlineData(15, 50)]    // exactly on the circle
-    [InlineData(15.1, 0)]   // 15.1 reads 16 — outside; the bonus is zero, the flight stands
-    public void ClassH_landing_boundary_follows_the_ceiling_capture_rounding(double landing, decimal landingPoints)
+    [InlineData("14.9", 50)]  // Ceiling/1 m capture: 14.9 reads 15 — inside
+    [InlineData("15", 50)]  // exactly on the circle
+    [InlineData("15.1", 0)] // 15.1 reads 16 — outside; the bonus is zero, the flight stands
+    public void ClassH_landing_boundary_follows_the_ceiling_capture_rounding(string landing, decimal landingPoints)
     {
-        // Chosen, not cited (no capture precision stated): Ceiling/1 m chosen
-        // (the NZ.4.13 "next full metre" convention) — never awards a bonus
-        // to a genuinely-outside reading.
+        // No capture precision is stated: Ceiling to 1 m (the NZ.4.13 "next full metre"
+        // convention) never awards a bonus to an outside reading.
         var task = ResolveClassHTask(3);
 
-        var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(60, (decimal)landing));
+        var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(60, decimal.Parse(landing, CultureInfo.InvariantCulture)));
 
         result.Score.Should().Be(60 + landingPoints);
     }
@@ -132,9 +111,8 @@ public class NzClassHSeedArithmeticTests
     [Fact]
     public void ClassH_landing_outside_the_circle_keeps_the_flight_points()
     {
-        // NZ.5.5(f)(i): outside the 15 m radius only the bonus is zero —
-        // contrast the outside-the-FIELD penalty (landedOutsideFieldBounds),
-        // which zeroes the whole flight and is a recorded infraction.
+        // NZ.5.5(f)(i): outside 15 m only the bonus is zero, unlike landedOutsideFieldBounds,
+        // a recorded infraction that zeroes the whole flight.
         var task = ResolveClassHTask(5);
 
         var result = FlightInterpreter.Interpret(task, 1, ClassHMetrics(280, landing: 16));
