@@ -36,7 +36,6 @@
 // class of reason — its ToListAsync would collide with Marten's own.
 
 using Marten;
-using Marten.Exceptions;
 using Npgsql;
 using Soarscore.Application;
 using Soarscore.Domain;
