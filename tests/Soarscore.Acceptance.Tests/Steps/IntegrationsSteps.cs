@@ -1,11 +1,5 @@
-// authentication-and-authorisation.md WI-10 — Integrations.feature's steps
-// (D12): the machine actor's sub carries no |, so HttpCurrentUser resolves
-// provider client-credentials, subject the client id. The machine is nobody
-// (an unlinked identity) until an organiser binds it with /bind-identity and
-// the competition's allow-list names it — and binding alone, on a competition
-// with the default policy, still refuses: authority is configuration, not the
-// identity's existence. The competition/entry Givens are CapturePolicySteps',
-// shared through CapturePolicyState context injection.
+// A machine's sub has no |, so it resolves as client-credentials and is nobody until bound.
+// Binding alone still refuses under the default policy: authority is configuration.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -31,10 +25,8 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
     [When("^the field-clock-rig client reads /who-am-i$")]
     public async Task WhenTheMachineClientReadsWhoAmI()
     {
-        // A per-scenario client id: an earlier scenario in the run may have
-        // bound the fixed field-clock-rig identity, and this scenario's point
-        // is the UNLINKED shape (D4: an authenticated principal with no
-        // person). sub without | still exercises the D12 rule.
+        // A fresh client id: an earlier scenario may have bound the fixed one, and this one
+        // needs an authenticated principal with no person.
         this.machineClientId = $"clock-rig-{Guid.NewGuid():N}";
         this.state.LastResponse = await AuthApi.GetAsync(TestJwt.ForMachine(this.machineClientId), new Uri("/who-am-i", UriKind.RelativeOrAbsolute));
     }
@@ -49,10 +41,8 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
     [When("^Pete registers a person named (.+) and binds the machine identity to it$")]
     public async Task WhenPeteRegistersAPersonAndBindsTheMachineIdentity(string name)
     {
-        // Scenario-order independence: the machine identity link is globally
-        // unique (the (Provider, Subject) index — the D5 arbiter), so a later
-        // scenario must adopt the person an earlier one bound, not rebind.
-        // The machine's own /who-am-i is the idempotent way to find out.
+        // The (Provider, Subject) link is globally unique, so a later scenario adopts the
+        // person an earlier one bound, found through /who-am-i.
         var whoAmI = await AuthApi.GetAsync(TestJwt.ForMachine(), new Uri("/who-am-i", UriKind.RelativeOrAbsolute));
         whoAmI.EnsureSuccessStatusCode();
         var view = await AuthApi.ReadAsync<WhoAmIView>(whoAmI);
@@ -88,10 +78,7 @@ public sealed class IntegrationsSteps(CapturePolicyState state)
         view.Name.Should().Be(this.machineClientId);
     }
 
-    // ss_auth_test_coverage_gaps WI-5 — the D4 read half. Every read is the
-    // machine token against a real Authenticated-mapped query: 200 with the
-    // competition's data, never 403. The roster asserts its payload (two
-    // registered competitors); the other reads assert a non-empty body.
+    // The machine token reads each Authenticated query: 200 with the competition's data, never 403.
 
     [When("^the machine client reads the competition$")]
     public async Task WhenTheMachineClientReadsTheCompetition() =>

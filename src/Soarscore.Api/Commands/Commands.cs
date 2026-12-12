@@ -1,12 +1,10 @@
 
 namespace Soarscore.Api.Commands;
 
-// CA1724: the type was named `Commands`, clashing with the external namespace
-// JasperFx.CodeGeneration.Commands; the verb-named extension method
-// (MapCommands) is the actual surface, so the type now names its role.
+// CA1724: "Commands" would clash with the namespace JasperFx.CodeGeneration.Commands.
 internal static partial class CommandEndpoints
 {
-    // Verbs, never nouns (high-level-architecture.md "intent-based").
+    // Verbs, never nouns: routes are intent-based.
     public static WebApplication MapCommands(this WebApplication app)
     {
         app.MapIdentityCommands();

@@ -1,6 +1,5 @@
-// kanban/completed/pilot-groups.md WI-4. Fold tests for the pilot-group
-// rows of the `people` read model: create → add ×2 → duplicate-add replay →
-// remove → rename → delete-returns-null, plus change-against-null throws.
+// Fold tests for the pilot-group rows of the people read model, including
+// duplicate-add replay, delete returning null, and change-against-null throwing.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.PilotGroups;
@@ -51,9 +50,8 @@ public class PilotGroupProjectionTests
         current.Name.Should().Be("Canterbury");
         current.Members.Should().Equal(bob);
 
-        // Deleted returns null — the fold-level "row absent" signal while the
-        // stream keeps the history. Null alone removes nothing on either
-        // backend; WI-6's explicit per-store document delete translates it.
+        // Deleted folds to null ("row absent") while the stream keeps the history.
+        // Null alone removes nothing: each store deletes the document explicitly.
         current = PilotGroupProjection.Apply(current, new PilotGroupDeleted(Now));
         current.Should().BeNull();
     }

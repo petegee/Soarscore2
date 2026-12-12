@@ -1,7 +1,5 @@
-// authentication-and-authorisation.md WI-5 — SelfOrOrganiserPolicy's truth
-// table: authenticated first (401, D10's step-1 shape), then self = the
-// principal's D2-resolved PersonId equals the command's PersonRef, then the
-// organiser half. The command in each case is a real S-mapped command.
+// SelfOrOrganiserPolicy: authenticated first, then self (resolved PersonId equals the command's
+// PersonRef), then organiser.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth.Policies;

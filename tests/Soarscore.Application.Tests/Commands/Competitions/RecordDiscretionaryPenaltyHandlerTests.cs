@@ -1,6 +1,5 @@
-// RecordDiscretionaryPenaltyHandler through a FakeEventStore: a recorded penalty is
-// appended as one PenaltyRecorded carrying the recorder, effect, amount and reason;
-// a refusal surfaces its defect code and appends nothing.
+// A recorded penalty is one PenaltyRecorded with recorder, effect, amount and reason; a refusal
+// surfaces its code and appends nothing.
 
 using AwesomeAssertions;
 using CsCheck;

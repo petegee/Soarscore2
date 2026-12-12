@@ -1,6 +1,4 @@
-// Hand-written fakes (LADR-0003 "Doubles") for the WI-6 handler tests — a
-// real DI container and a real store are Infrastructure/Api's composition
-// concerns (WI-7/WI-9), not something a handler test needs.
+// Hand-written fakes for the handler tests.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.People;
@@ -17,13 +15,8 @@ internal sealed class FakeClock(DateTimeOffset now) : TimeProvider
     public override DateTimeOffset GetUtcNow() => now;
 }
 
-/// <summary>
-/// In-memory stand-in for the event store. Enforces exactly the two things
-/// ExpectedVersion promises to check — NoStream and Exact — so handler tests
-/// can prove the concurrency/first-append shape without a real store. It does
-/// not enforce email uniqueness: that invariant lives at the Marten unique
-/// index (WI-7) and is proved against a real Postgres in WI-9, not here.
-/// </summary>
+/// <summary>In-memory event store enforcing only NoStream and Exact. Email uniqueness lives in the
+/// database's unique index and is not enforced here.</summary>
 internal sealed class FakeEventStore : IEventStore
 {
     private readonly Dictionary<Guid, List<IDomainEvent>> streams = [];
@@ -48,8 +41,7 @@ internal sealed class FakeEventStore : IEventStore
         updated.AddRange(events);
         this.streams[streamId] = updated;
 
-        // WI-4: record the actor per appended event so the fake round-trips it
-        // through RecordedEvent like a real store does.
+        // The actor is recorded per event, so RecordedEvent round-trips it like a real store.
         var streamActors = this.actors.GetValueOrDefault(streamId) ?? [];
         streamActors.AddRange(events.Select(_ => actor));
         this.actors[streamId] = streamActors;
@@ -87,7 +79,8 @@ internal sealed class FakeEventStore : IEventStore
     }
 }
 
-/// <summary>In-memory stand-in for the Marten-backed `people` read model (WI-7), folded with the real PeopleProjection.</summary>
+/// <summary>In-memory stand-in for the `people` read model, folded with the real
+/// PeopleProjection.</summary>
 internal sealed class FakePeopleQuery : IPeopleQuery
 {
     private readonly List<PersonSummary> people = [];
@@ -104,14 +97,8 @@ internal sealed class FakePeopleQuery : IPeopleQuery
     public Task<IReadOnlyList<PersonSummary>> FindByIdsAsync(IReadOnlyList<PersonId> ids, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PersonSummary>>([.. this.people.Where(p => ids.Contains(p.Id))]);
 
-    // WI-5 port additions (authentication-and-authorisation.md). Seeded
-    // dictionaries rather than folds of IdentityLinked/RoleGranted events:
-    // this fake stands in for the read model, and the projection that derives
-    // those rows is WI-6/WI-8's subject with its own tests. FindIdentityAsync
-    // is exercised by the WI-9 middleware tests' successors (WI-7's
-    // LinkSignIn); CountByRoleAsync by the last-organiser guard. The port
-    // returns PersonIdentityMatch — WI-8's adapter swap retired the interim
-    // IdentityMatch shape (the two records were structurally identical).
+    // Seeded dictionaries, not folds of IdentityLinked and RoleGranted: this stands in for the
+    // read model, and the projection has its own tests.
     private readonly Dictionary<(string Provider, string Subject), PersonIdentityMatch> identities = [];
 
     public void SeedIdentity(string provider, string subject, PersonId personId, params PersonRole[] roles) =>
@@ -127,19 +114,13 @@ internal sealed class FakePeopleQuery : IPeopleQuery
     public Task<int> CountByRoleAsync(PersonRole role, CancellationToken cancellationToken = default) =>
         Task.FromResult(this.roleCounts.GetValueOrDefault(role, 0));
 
-    // pilot-groups.md WI-4 — the port's first owner-scoped listing. Seeded
-    // rows, filtered in memory like every other id-typed read on this fake.
+    // Owner-scoped listing: seeded rows filtered in memory.
     private readonly List<PilotGroupSummary> pilotGroups = [];
 
     public void SeedPilotGroup(PilotGroupSummary summary) => this.pilotGroups.Add(summary);
 
-    /// <summary>
-    /// Folds a rename into the fake's seeded row so the create handler's
-    /// owner-list pre-read sees post-rename names — the read-model equivalent
-    /// of the PilotGroupRenamed fold (PilotGroupProjection.Apply's rename arm).
-    /// No-op for an id the fake never seeded: the real projection would behave
-    /// the same (a change event on no current row is not folded).
-    /// </summary>
+    /// <summary>Applies a rename to the seeded row, as the projection would, so the create pre-read
+    /// sees the new name. No-op for an unseeded id.</summary>
     public void MirrorRename(PilotGroupId id, string name)
     {
         var index = this.pilotGroups.FindIndex(g => g.Id == id);
@@ -153,13 +134,8 @@ internal sealed class FakePeopleQuery : IPeopleQuery
         Task.FromResult<IReadOnlyList<PilotGroupSummary>>([.. this.pilotGroups.Where(g => g.Owner == owner)]);
 }
 
-/// <summary>
-/// D5's race in a can (authentication-and-authorisation.md WI-7): the
-/// concurrent winner's identity row becomes readable only after the loser's
-/// first append has been rejected — the first <see cref="FindIdentityAsync"/>
-/// call misses, every later one delegates (and hits). <see cref="Inner"/> is
-/// exposed so a test seeds the winner's row up front.
-/// </summary>
+/// <summary>The sign-in race: the first <see cref="FindIdentityAsync"/> misses and later ones hit,
+/// as the winner's row appears only after the loser's append is rejected.</summary>
 internal sealed class RaceWinnerIdentityQuery(FakePeopleQuery inner) : IPeopleQuery
 {
     public FakePeopleQuery Inner => inner;
@@ -190,13 +166,8 @@ internal sealed class RaceWinnerIdentityQuery(FakePeopleQuery inner) : IPeopleQu
     }
 }
 
-/// <summary>
-/// Decorator over <see cref="FakeEventStore"/> that fails the first
-/// <c>violations</c> appends with the adapters' unique-index translation
-/// (MartenEventStore.cs / FisherEventStore.cs surface the people projection's
-/// email and (provider, subject) unique indexes as exactly this failure).
-/// Counts every append so a test can prove the retry happened exactly once.
-/// </summary>
+/// <summary>Fails the first <c>violations</c> appends as the adapters report a unique-index clash,
+/// counting all appends so the single retry can be proved.</summary>
 internal sealed class FakeUniqueIndexEventStore(FakeEventStore inner, int violations) : IEventStore
 {
     public int AppendCalls { get; private set; }

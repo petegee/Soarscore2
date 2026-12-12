@@ -1,8 +1,5 @@
-// Every GliderScore replay fixture declares its elapsed-time metrics as
-// durations, and doing so changes no result and no warning: replayed with the
-// flags as declared, every task-round row reads exactly as when only the
-// metrics named flightTime are flagged. glideTime and courseTime sit in
-// single-flight selections, so flagging them must add nothing.
+// Flagging every elapsed-time metric as a duration must change no result and no warning;
+// glideTime and courseTime are single-flight, so flagging them adds nothing.
 
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support;

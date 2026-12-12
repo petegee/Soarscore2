@@ -6,11 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Black-box sociable tests for PhaseAggregator (WI-7).
-/// Tests ByRound drops, ByTask drops, gate evaluation, mixed task codes,
-/// empty drops, and drop ordering.
-/// </summary>
+/// <summary>Black-box tests for PhaseAggregator: ByRound and ByTask drops, gates,
+/// mixed task codes, empty drops and drop ordering.</summary>
 public class PhaseAggregatorTests
 {
     // ------------------------------------------------------ No drops
@@ -168,7 +165,7 @@ public class PhaseAggregatorTests
         result.Aggregate.Should().Be(900m); // 500 + 0 + 400
     }
 
-    // ------------------------------------------------------ Drop tie-break (WI-4b)
+    // ------------------------------------------------------ Drop tie-break
 
     [Fact]
     public void ByTask_tied_candidates_latest_round_dropped_by_default()
@@ -266,7 +263,7 @@ public class PhaseAggregatorTests
         earliest.Aggregate.Should().Be(900m);
     }
 
-    // ------------------------------------------------------ Multi-task rounds (WI-6)
+    // ------------------------------------------------------ Multi-task rounds
 
     [Fact]
     public void Multi_task_one_of_three_complete_does_not_advance_round_gate()
@@ -403,9 +400,8 @@ public class PhaseAggregatorTests
     [Fact]
     public void Multi_task_entry_absent_task_round_is_omitted_and_not_counted_for_results_gate()
     {
-        // Round 3 has no task-round A (entry-absent, so omitted from RoundData).
-        // Task A therefore has two cells, below ApplyWhenResultsAtLeast = 3, and
-        // must not drop; task B has three cells and drops its lowest.
+        // Round 3 has no task-round A, so task A's two cells are below ApplyWhenResultsAtLeast = 3
+        // and do not drop; task B's three do.
         var phase = MakePhase(drops: [ByTaskDrop(count: 1, completedAtLeast: null, resultsAtLeast: 3)], tasksPerRound: 2);
         var rounds = new[]
         {

@@ -1,9 +1,5 @@
-// authentication-and-authorisation.md WI-10 — the HTTP surface the four auth
-// features drive: the auth-mode factory's client with a bearer token per
-// request (persona tokens never go on DefaultRequestHeaders — the client is
-// shared run-wide). Every call lazily ensures the mock-mode factory exists.
-// Bodies and reads use ApiClient.Options — the same serialiser options the
-// server uses, so ids/enums round-trip identically.
+// HTTP surface for the auth features: the auth-mode client with a bearer token per request, never on DefaultRequestHeaders
+// (the client is shared run-wide). Bodies and reads use ApiClient.Options so ids and enums round-trip as on the server.
 
 using System.Net.Http.Json;
 using System.Text;
@@ -26,9 +22,7 @@ public static class AuthApi
     }
 
     /// <summary>
-    /// POST a body the test built verbatim — for a request whose shape the
-    /// typed command record cannot carry (a mode string the model does not
-    /// bind). Same client, token and content-type handling as PostAsync.
+    /// POST a body the test built verbatim, for a shape the typed command cannot carry (a mode string the model does not bind).
     /// </summary>
     public static async Task<HttpResponseMessage> PostRawJsonAsync(string bearer, string path, string json)
     {
@@ -46,9 +40,7 @@ public static class AuthApi
     }
 
     /// <summary>
-    /// The GET counterpart of <see cref="PostAnonymousAsync"/>
-    /// (ui_task-round-entries-read.md): a query with no bearer token at all,
-    /// for the scenarios proving a read is closed to anonymous callers.
+    /// The GET counterpart of <see cref="PostAnonymousAsync"/>: a query with no bearer token, proving a read is closed to anonymous callers.
     /// </summary>
     public static async Task<HttpResponseMessage> GetAnonymousAsync(string path)
     {
@@ -75,10 +67,8 @@ public static class AuthApi
     }
 
     /// <summary>
-    /// The bearer twin of ApiClient.PostCommandAsync: POST a command, unwrap
-    /// the WI-2 {value, warnings} envelope when one is present, and throw with
-    /// the body when the endpoint refuses (use the Raw/ProblemTitle pair for
-    /// refusals the feature must assert on).
+    /// The bearer twin of ApiClient.PostCommandAsync: unwraps the {value, warnings} envelope when present and throws with
+    /// the body on refusal (use the Raw/ProblemTitle pair to assert on refusals).
     /// </summary>
     public static async Task<T> PostCommandAsync<T>(string bearer, string path, object command)
     {
@@ -99,9 +89,8 @@ public static class AuthApi
     }
 
     /// <summary>
-    /// The typed read of a 200 body, through the server's own options. Reads
-    /// the body as a string first — ReadAsStringAsync caches, so a response a
-    /// step already inspected can be read again by its Then.
+    /// The typed read of a 200 body through the server's own options. ReadAsStringAsync caches, so a response a step
+    /// already inspected can be read again by its Then.
     /// </summary>
     public static async Task<T> ReadAsync<T>(HttpResponseMessage response)
     {
@@ -118,9 +107,7 @@ public static class AuthApi
     }
 
     /// <summary>
-    /// The group id for (round, taskRound 1, group) of the scenario's
-    /// competition — the same resolution CapturingAScoreSteps performs, minus
-    /// the caching this feature's short scenarios do not need.
+    /// The group id for (round, taskRound 1, group) of the scenario's competition, resolved as CapturingAScoreSteps does but uncached.
     /// </summary>
     public static async Task<GroupId> ResolveGroupIdAsync(string bearer, Guid competitionId, int roundOrdinal, int groupOrdinal)
     {

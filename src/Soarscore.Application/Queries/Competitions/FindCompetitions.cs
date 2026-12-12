@@ -1,11 +1,4 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-3. Resolves through
-// ICompetitionsQuery (WI-1) — the cross-stream listing/filtering the
-// `competitions` read model exists for. Not GetCompetition: that goes through
-// IEventStore and folds (GetCompetition.cs).
-//
-// Unlike FindPeople, both filters are optional and neither is required — the
-// plan states no "must supply at least one criterion" rule for this query, so
-// none is invented here.
+// Cross-stream listing from the `competitions` read model; both filters are optional.
 
 using Soarscore.Domain;
 

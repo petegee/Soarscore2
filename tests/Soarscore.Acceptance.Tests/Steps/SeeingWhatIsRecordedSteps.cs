@@ -1,24 +1,5 @@
-// kanban/completed/entry-completeness-indicator.md WI-5 — step definitions
-// for Features/SeeingWhatIsRecorded.feature. Every step drives real HTTP
-// against the real Soarscore.Api (AcceptanceFixture.Client), the discipline
-// CapturingAScoreSteps.cs established and every later Steps class follows.
-//
-// A self-contained [Binding] class with its own Given/When/Then phrasing:
-// Reqnroll binds step regexes assembly-wide, so phrasing shared verbatim with
-// another Binding class is an ambiguous match — hence "an F5J competition
-// under way with" here against ClosingACompetitionSteps's "an F5J competition
-// is under way, with".
-//
-// F5J (30-f5j) throughout: literal MinPerGroup 6 makes a 6-pilot field draw to
-// exactly one group, and its task declares six metrics, so a flight captured
-// with flight time alone leaves a concrete five-metric gap in the task's
-// declared order (startHeight, landingDistance, overflySeconds,
-// touchedByCompetitor, landedWithin75m — the last added by
-// f5j-christchurch-parallel-run-witness.md WI-1, 5.5.11.7 d).
-//
-// Every Then asserts facts about what is recorded — "recorded", "not
-// recorded", "missing" — never completeness. That phrasing discipline is this
-// feature's whole point (entry-completeness-indicator.md, design constraints).
+// Step text is distinct. F5J's six task metrics leave a five-metric gap after flightTime
+// alone (incl. the 5.5.11.7 d gate). Thens say recorded/missing, never completeness.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -189,9 +170,7 @@ public sealed class SeeingWhatIsRecordedSteps
         this.recording!.Groups.Should().ContainSingle().Subject;
 
     /// <summary>
-    /// Opens the Entry and its one flight over HTTP, capturing either all six
-    /// F5J metrics or flightTime alone. Flight times are irrelevant here —
-    /// nothing below scores anything.
+    /// Opens the Entry and flight, capturing all six F5J metrics or flightTime alone.
     /// </summary>
     private async Task CaptureFlightAsync(int roundOrdinal, CompetitorId competitorRef, bool fullMetrics)
     {
@@ -210,9 +189,7 @@ public sealed class SeeingWhatIsRecordedSteps
         await CaptureAsync(entryId, "landingDistance", MeasuredValue.Of(100m));
         await CaptureAsync(entryId, "overflySeconds", MeasuredValue.Of(0m));
         await CaptureAsync(entryId, "touchedByCompetitor", MeasuredValue.Of(false));
-        // f5j-christchurch-parallel-run-witness.md WI-1: the 75 m gate
-        // (5.5.11.7 d) is a declared task metric, so a "fully recorded"
-        // flight records it.
+        // The F5J 5.5.11.7 d 75 m gate is a declared metric, so a fully recorded flight has it.
         await CaptureAsync(entryId, "landedWithin75m", MeasuredValue.Of(true));
     }
 

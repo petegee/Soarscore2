@@ -1,7 +1,4 @@
-// kanban/completed/register-competitor-steel-thread-plan.md WI-3. Covers
-// WithdrawCompetitorHandler directly against a FakeEventStore — same style as
-// RegisterCompetitorHandlerTests.cs, but no person lookup: withdrawal
-// addresses a CompetitorId that, by construction, is already in the field.
+// WithdrawCompetitorHandler against a FakeEventStore; no person lookup, as the id is in the field.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.Competitions;

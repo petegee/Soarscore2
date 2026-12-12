@@ -1,27 +1,5 @@
-// kanban/completed/rem_penalty-exclusion-is-per-entry-not-per-attempt.md WI-9 — step
-// definitions for Features/PenaltiesPerAttempt.feature. Every step drives real HTTP
-// against the real Soarscore.Api (AcceptanceFixture.Client), the same discipline
-// ScoringACompetitionSteps.cs established.
-//
-// The scenarios fly each class's all-flights task (both seeds' Task C: F3K's
-// "All up, last down" and F5K's "All up, 4 minutes maximum (3x)" — three launches,
-// every attempt summed), so a penalty on any attempt lands on the entry's raw and
-// the per-attempt exclusion/accrual is observable through the task-round result.
-// Flight times stay below each task's per-flight cap (F3K 180, F5K 240) for the
-// 170 s fixtures, so raw == the sum of flight times exactly, and every expected
-// value below is computed from that one fact. The penalty-cap fixture flies
-// 400 s per flight (Finding 2 of rem_f3f-penalty-cap-exceeds-1000.md): raw
-// 3 × 400 = 1200 keeps its 1000/1100-point deductions observable below the
-// C.19 zero-score floor, while the per-attempt feature's scenarios keep 170 s.
-// The unpenalised baseline per competitor is recorded at capture
-// time; the Then steps assert the penalty's exact arithmetic against it.
-//
-// F5K's MinPerGroup is a CD-decided parameter with no default (SeedF5K.cs),
-// so its draw refuses until the parameter is bound — the draw step binds it. And
-// the F5K seed declares no launch-height penalty (the NLH bands are a scoring
-// term), so the fixture adds one: launchHeightExceeded, 50 points per occurrence,
-// no exclusion group — PerOccurrence across all flights sums occurrences (story
-// invariant 2), which is exactly what the scenario pins.
+// Each class's Task C sums every launch, so any attempt's penalty reaches the raw; times under
+// the per-flight cap give raw == sum of flights. F5K binds MinPerGroup and adds a penalty.
 
 using System.Collections.Immutable;
 using System.Globalization;
@@ -53,10 +31,8 @@ public sealed partial class PenaltiesPerAttemptSteps
 {
     private static HttpClient Client => AcceptanceFixture.Client;
 
-    // F3K seed — safetyAreaObjectContact (100) and safetyAreaPersonContact (300),
-    // both OncePerAttempt and joined by the safetyInfraction exclusion group
-    // (SeedF3K.cs Excluded). PermittedScopes null ⇒ any scope, which is what the
-    // dual-scope scenario's own fixture relies on too.
+    // Both F3K safety penalties are OncePerAttempt, share the safetyInfraction exclusion
+    // group, and permit any scope.
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
     private static readonly ClassDefinition F3BDefinition = Corpus.All.Single(c => c.FileName == "20-f3b").Definition;
@@ -92,17 +68,8 @@ public sealed partial class PenaltiesPerAttemptSteps
         Penalties = [.. F3KDefinition.Penalties, DualScope],
     };
 
-    // F3F.1.10 shapes (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md):
-    // crossing PerOccurrence 100 with the 1000-point MaxDeduction cap, person
-    // contact 1000, object contact 100 — two exclusion groups exactly as the F3F
-    // seed declares them, flown on the F3K corpus's all-flights task so a
-    // per-attempt penalty is observable through the task-round result. The
-    // fixture's Task C drops F3K's own 180 s per-flight cap (F3K.11.3, TaskC in
-    // SeedF3K.cs): with it, a 400 s flight scores 180 and the raw (540) sits
-    // below the deductions, so the C.19 zero-score floor swallows them and the
-    // cap is unobservable (story Finding 2). Capless, raw == the sum of flight
-    // times — 3 × 400 s = 1200 — and the deductions stay observable below the
-    // floor (capped 1200 − 1000 = 200 vs uncapped 1200 − 1100 = 100).
+    // F3F.1.10 shapes: caps of 1000 over two exclusion groups. F3K's 180 s cap (F3K.11.3) is
+    // dropped so raw reaches 1200 and the C.19 zero floor does not hide the deductions.
     private static readonly ClassDefinition F3KWithF3FCappedSafety = F3KDefinition with
     {
         Name = "RC Hand-Launch Gliders (acceptance fixture: F3F-shaped capped safety penalties)",
@@ -143,20 +110,16 @@ public sealed partial class PenaltiesPerAttemptSteps
     private string? classContentHash;
     private bool publishedClassIsF5K;
 
-    // The fixture's flight time, per class fixture: the per-attempt feature's
-    // scenarios fly 170 s (below every task's per-flight cap, so raw == the sum
-    // of flight times exactly); the penalty-cap fixture flies 400 s so its
-    // deduction (1000/1100) stays observable below the C.19 zero-score floor
-    // (kanban/completed/rem_f3f-penalty-cap-exceeds-1000.md Finding 2).
+    // 170 s stays under every per-flight cap; the penalty-cap fixture flies 400 s so its
+    // 1000/1100 deductions stay observable above the C.19 zero floor.
     private decimal fixtureFlightTime = 170m;
 
     private CompetitionId competitionId;
     private List<CompetitorId> competitors = [];
     private GroupId groupId;
 
-    // competitorRef → (flight sequence → captured flight time) and the entry's
-    // unpenalised baseline, recorded by the flying Givens so the Then steps
-    // compute the expected deduction from the same fact the Given recorded.
+    // Flight times by sequence and each entry's unpenalised baseline, recorded by the flying
+    // Givens so the Thens compute deductions from the same fact.
     private readonly Dictionary<CompetitorId, EntryId> entryIdByCompetitor = [];
     private readonly Dictionary<CompetitorId, Dictionary<int, decimal>> flightTimesByCompetitor = [];
     private readonly Dictionary<CompetitorId, decimal> entryBaselineByCompetitor = [];
@@ -201,10 +164,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Given("^a published class declaring F3F-shaped safety penalties with a 1000-point crossing cap$")]
     public async Task GivenAPublishedClassDeclaringF3FShapedSafetyPenaltiesWithACrossingCap()
     {
-        // 400 s per flight: raw 3 × 400 = 1200 keeps the 1000/1100-point
-        // deductions observable below the C.19 zero-score floor — with 170 s
-        // (raw 510) both deductions floor the score to 0 and the cap is
-        // unobservable (story Finding 2). The other fixtures fly 170 s.
+        // 400 s flights: raw 1200 keeps 1000/1100-point deductions above the C.19 zero floor;
+        // at 170 s both would floor to 0 and the cap be unobservable.
         this.fixtureFlightTime = 400m;
         this.classContentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F3KWithF3FCappedSafety));
@@ -214,9 +175,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Given(@"^a competition is created adopting the class, with (\d+) registered competitors$")]
     public async Task GivenACompetitionIsCreatedAdoptingItWithRegisteredCompetitors(int count)
     {
-        // A unique slug per call — the F5K and dual-scope scenarios re-run this
-        // step after the Background already created one competition. Fresh
-        // scenario state each time: a new competition is a new field.
+        // A unique slug per call: some scenarios re-run this after the Background, each wanting
+        // a fresh competition.
         var slug = Guid.NewGuid().ToString("N")[..8];
         this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
@@ -248,10 +208,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Given("^the preliminary phase is drawn for a single round$")]
     public async Task GivenThePreliminaryPhaseIsDrawnForASingleRound()
     {
-        // F5K's MinPerGroup is a CD-decided parameter with no default
-        // (SeedF5K.cs) — the draw refuses until it is bound, so the draw step
-        // binds it where the organiser would. Six is what makes a 6-pilot field
-        // draw to exactly one group.
+        // F5K's MinPerGroup has no default, so the draw refuses until bound; six makes one group.
         if (this.publishedClassIsF5K)
         {
             await ApiClient.PostCommandAsync<CompetitionId>(
@@ -260,9 +217,7 @@ public sealed partial class PenaltiesPerAttemptSteps
                 new BindParameter(this.competitionId, "minPerGroup", MeasuredValue.Of(6m), "the contest director"));
         }
 
-        // Both classes here are catalogue-choice phases: the CD names the task
-        // for the round as part of the draw itself (DrawingACatalogueChoicePhase
-        // precedent). Task C — the three-launch all-flights task in both seeds.
+        // Catalogue-choice phases: the draw names the task. Task C is the all-flights task in both.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/draw-phase", new DrawPhase(this.competitionId, 1, ["C"]));
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
@@ -304,12 +259,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Given(@"^a reflight is granted for competitor (\d+)$")]
     public async Task GivenAReflightIsGrantedForCompetitor(int competitorNumber)
     {
-        // F3K's reflight rule needs a new group of at least four (F3K.9.6
-        // MinNewGroupSize 4): the entitled pilot plus three fillers drawn from
-        // the same task-round's field. Appending the group and opening the
-        // entitled pilot's entry into it is what "a reflight is granted" means
-        // here — the CD's allocation is the act (reflight-aggregate-destination
-        // D5), and the entitled entry is the re-flyer's official attempt.
+        // F3K.9.6: a new group needs at least four, so the entitled pilot plus three fillers.
+        // The entitled pilot's entry in it is their official attempt.
         var competitorRef = this.competitors[competitorNumber - 1];
         var fillers = this.competitors.Where(c => c != competitorRef).Take(3).ToImmutableArray();
 
@@ -345,9 +296,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     [When(@"^the CD records a ([a-zA-Z]+) penalty with (\d+) occurrences? on flight (\d+) for competitor (\d+)$")]
     public async Task WhenTheCdRecordsAPenaltyWithOccurrences(string infractionType, int occurrences, int flightSequence, int competitorNumber)
     {
-        // Occurrences are separate records of the same infraction type on the
-        // same attempt — GetEntryPenalties groups them (ScoringService.cs), and
-        // PerOccurrence accrual multiplies the points by their count.
+        // Separate records of one infraction type on one attempt: PerOccurrence multiplies by count.
         var competitorRef = this.competitors[competitorNumber - 1];
         foreach (var _ in Enumerable.Range(0, occurrences))
         {
@@ -396,12 +345,8 @@ public sealed partial class PenaltiesPerAttemptSteps
             new RecordEntryPenalty(this.entryIdByCompetitor[competitorRef], infractionType, PenaltyScope.Flight, null, "the contest director"));
     }
 
-    // ---------------------------------------------------------------- F3B scenarios
-
-    // The F3B seed's Task A (Duration) is task-round 1 and Task B (Distance) is
-    // task-round 2 of round 1; each is flown as one flight. Duration flies the
-    // landing distance at 20 m, which scores no landing bonus, so the raw is
-    // exactly the flight time (to 600 points).
+    // F3B scenarios: Task A (Duration) is task-round 1 and Task B (Distance) 2, one flight each.
+    // Duration lands at 20 m (no bonus), so raw is the flight time up to 600.
     private decimal totalBeforePenalty;
 
     [Given("^the F3B class definition is published$")]
@@ -651,13 +596,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Then(@"^competitor (\d+)'s flight (\d+) and flight (\d+) scores are each penalised (\d+) points$")]
     public async Task ThenCompetitorsFlightScoresAreEachPenalised(int competitorNumber, int flight1, int flight2, decimal expectedEach)
     {
-        // "Each penalised" is the per-attempt claim: both attempts' penalties
-        // survive exclusion-group resolution, so the entry's raw is short by
-        // exactly two full charges (and two short of the clean baseline). A
-        // per-Entry engine would collapse them to one charge. The deduction
-        // lands on the entry's raw because the engine routes Flight-scoped
-        // records to the task-round stage (PenaltyEngine.ApplyRawPenalties),
-        // not to per-flight columns.
+        // Both attempts' penalties survive exclusion, so raw is short two full charges, not one.
+        // Flight-scoped records deduct from the entry's raw at the task-round stage.
         var competitorRef = this.competitors[competitorNumber - 1];
         var unpenalised = this.entryBaselineByCompetitor[competitorRef];
 
@@ -670,10 +610,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Then(@"^only the ([a-zA-Z]+) penalty on flight (\d+) is applied$")]
     public async Task ThenOnlyThePenaltyOnFlightIsApplied(string infractionType, int flightSequence)
     {
-        // The exclusion-group collapse within one attempt: two different safety
-        // infractions on the same flight leave only the highest (the 300-point
-        // person contact), so the raw is short by 300 — not the 400 a
-        // no-suppression engine would produce.
+        // Within one attempt the exclusion group keeps only the highest (300), not the sum (400).
         var competitorRef = this.competitors[0];
         var unpenalised = this.entryBaselineByCompetitor[competitorRef];
 
@@ -700,9 +637,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Then(@"^competitor (\d+) receives exactly one ZeroRound penalty$")]
     public async Task ThenCompetitorReceivesExactlyOneZeroRoundPenalty(int competitorNumber)
     {
-        // The ZeroRound effect acts at the task-round stage (D-A1): the entry's
-        // TaskResult zeroes to NoResult — the whole round's score is zero for
-        // that competitor, whatever the number of flights they flew.
+        // ZeroRound acts on the entry's TaskResult: NoResult however many flights were flown.
         var competitorRef = this.competitors[competitorNumber - 1];
         var row = await FetchRowAsync(competitorRef);
 
@@ -713,9 +648,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Then("^the penalty is not multiplied by the number of flights$")]
     public async Task ThenThePenaltyIsNotMultipliedByTheNumberOfFlights()
     {
-        // The multiplication check: one NoResult row for the competitor — not
-        // three (one per attempt). A per-attempt ZeroRound application that
-        // multiplied would still be NoResult, so the row count is the pin.
+        // One NoResult row, not one per attempt: the row count catches a multiplied application.
         var views = await FetchAllGroupViewsAsync();
         var rows = views.SelectMany(v => v.Results).Where(r => r.CompetitorRef == this.competitors[0]).ToImmutableArray();
 
@@ -754,9 +687,8 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Then(@"^both entries are penalised (\d+) points each$")]
     public async Task ThenBothEntriesArePenalisedEach(decimal expectedEach)
     {
-        // Rows are per Entry (ScoreTaskRound.cs): the original entry's row and
-        // the reflight entry's row each carry their own penalty deduction —
-        // and each entry's exclusion evaluation is its own scope.
+        // Rows are per Entry: original and reflight each carry their own deduction and
+        // exclusion scope.
         this.originalEntryId.Should().NotBeNull();
         this.reflightEntryId.Should().NotBeNull();
 
@@ -775,9 +707,7 @@ public sealed partial class PenaltiesPerAttemptSteps
     [Then("^the original entry's penalty does not suppress the reflight entry's penalty$")]
     public async Task ThenTheOriginalEntrysPenaltyDoesNotSuppressTheReflightEntrysPenalty()
     {
-        // Each entry is its own exclusion evaluation scope, so the reflight's
-        // charge survived the original's — its raw is short by the reflight's
-        // own 100-point object contact, not restored to the unpenalised 170.
+        // The reflight's own 100-point charge survives, so its raw is short of the unpenalised 170.
         this.reflightEntryId.Should().NotBeNull();
 
         var views = await FetchAllGroupViewsAsync();
@@ -800,14 +730,8 @@ public sealed partial class PenaltiesPerAttemptSteps
         problem.Title.Should().Be(errorCode);
     }
 
-    // ---------------------------------------------------------------- helpers
-
-    /// <summary>Opens the competitor's Entry (if not already open), opens the
-    /// flight, and captures the flight time. For F5K the launch-altitude metric
-    /// is demanded (no assumption — SeedF5K.cs), so it is captured at the NLH
-    /// (60 m), where the launch bands score exactly zero; every other metric
-    /// the task declares is a recorded-exception flag that resolves to
-    /// compliance when absent.</summary>
+    /// <summary>Opens the entry (if needed) and flight, and captures the flight time. F5K also
+    /// needs launch altitude, captured at 60 m (NLH) where the bands score zero.</summary>
     private async Task<EntryId> FlyAsync(CompetitorId competitorRef, int sequence)
     {
         if (!this.entryIdByCompetitor.TryGetValue(competitorRef, out var entryId))

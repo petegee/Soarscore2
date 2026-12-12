@@ -1,31 +1,5 @@
-// kanban/completed/operational-tie-break-resolution.md WI-4 ("Acceptance") —
-// step definitions for Features/ResolvingATieBreak.feature. Every step drives
-// real HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the
-// same discipline RecordingAReflightRulingSteps.cs established.
-//
-// A self-contained [Binding] class with its own Given/When/Then phrasing:
-// Reqnroll binds step regexes assembly-wide, so a regex shared verbatim across
-// two Binding classes is an ambiguous match. Nothing here reuses another Steps
-// class's phrasing (notably "the leaderboard is requested" and "the contest
-// director finalises the competition").
-//
-// Definition provisioning through Support/Gliderscore/SeedDefinitionLoader —
-// the canonical seed JSON via the same ClassDefinitionIngestion.Options a
-// human POST to /publish-class-definition binds through — following the
-// parallel-run feature's precedent. A missing or stale JSON surfaces here as
-// the loader's InvalidOperationException naming the absent file (run
-// `dotnet run --project tools/Soarscore.SeedData` to regenerate).
-//
-// F5L (60-f5l) for the ruling scenarios: UndefinedRequiresRuling on both
-// phases, so ANY Score tie pends with no fly-off needed. Raw == 2 * flightTime
-// exactly: flightTime stays below the 390 s full-rate band and every flight
-// lands 100 m out, past the landing table's last row for zero landing points.
-// F3K (10-f3k) for the flown scenario: TieBreakFlyoff after BestDroppedScore,
-// a single-drop class (drop gate: 6 completed rounds) where two competitors
-// tying on Score AND dropped cell reach the fly-off rung. Six distinct
-// single-flight catalogue tasks (A, B, F, G, I, J — no declared metrics, no
-// target assignment, no multi-flight selection), every flightTime below every
-// task's cap, so raw == flightTime and every normalised score is exact.
+// Definitions load from seed JSON. F5L pends any score tie (raw = 2 * flightTime, landings
+// score zero); F3K's TieBreakFlyoff follows BestDroppedScore, over six exact catalogue tasks.
 
 using System.Net;
 using System.Net.Http.Json;
@@ -106,9 +80,7 @@ public sealed class ResolvingATieBreakSteps
     {
         await SetupCompetitionAsync("10-f3k.json", competitorCount, "tiebreak-f3k", $"Tie-Break F3K {Guid.NewGuid():N}");
 
-        // Catalogue-choice phase (SeedF3K.cs): the CD names the task for every
-        // round as part of the draw. F3K's MinPerGroup is the literal 5, so a
-        // 5-pilot field draws to exactly one group per round.
+        // The CD names each round's task in the draw; F3K's MinPerGroup 5 makes one group.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/draw-phase", new DrawPhase(this.competitionId, F3KTieBreakTasks.Length, F3KTieBreakTasks));
         // D4: flights require an accepted draw.
@@ -139,10 +111,8 @@ public sealed class ResolvingATieBreakSteps
     [Given("^every round is flown with the first two tied on top$")]
     public async Task GivenEveryRoundIsFlownWithTheFirstTwoTiedOnTop()
     {
-        // Six rounds (the F3K drop gate: ApplyWhenRoundsCompletedAtLeast 6)
-        // flown identically: the pair ties on Score AND on the dropped cell,
-        // so BestDroppedScore cannot separate them and the ladder halts on
-        // the TieBreakFlyoff rung.
+        // Six identical rounds reach the F3K drop gate: the pair ties on Score and dropped
+        // cell, so the ladder halts on TieBreakFlyoff.
         foreach (var roundOrdinal in Enumerable.Range(1, F3KTieBreakTasks.Length - 1 + 1))
         {
             await FlyF3KRoundAsync(roundOrdinal);
@@ -225,9 +195,7 @@ public sealed class ResolvingATieBreakSteps
     [When("^all four rounds are closed$")]
     public async Task WhenAllFourRoundsAreClosed()
     {
-        // F5L Validity.MinRounds is 4: finalisation counts rounds flown to a
-        // result, i.e. closed task-rounds (the ClosingACompetition precedent).
-        // Closing gates nothing about the tie — the pending pair stays pending.
+        // F5L needs 4 rounds flown (closed task-rounds) to finalise; closing leaves the tie pending.
         foreach (var roundOrdinal in Enumerable.Range(1, 4))
         {
             await ApiClient.PostCommandAsync<CompetitionId>(
@@ -340,9 +308,7 @@ public sealed class ResolvingATieBreakSteps
     [Then("^the leaderboard is unchanged and the tie still pends over the original pair$")]
     public Task ThenTheLeaderboardIsUnchangedAndTheTieStillPendsOverTheOriginalPair()
     {
-        // Trap 3 (union), S1: an outcome naming a SUPERSET of the halted
-        // group's refs never matches it (FindMatchingOutcome requires exact
-        // key-set equality) — the same inertness the shared step pins.
+        // An outcome over a superset of the group never matches, since the key set must be equal.
         return ThenTheLeaderboardIsUnchangedAndTheTieStillPends();
     }
 
@@ -418,10 +384,8 @@ public sealed class ResolvingATieBreakSteps
     }
 
     /// <summary>
-    /// One F5L round flown with the tied pair identical on top (300 s each)
-    /// and two distinct outsiders below (270 s, 240 s) — raw 600/540/480,
-    /// normalised 1000/900/800, the pair tied on Score with no comparator to
-    /// separate them (this file's header).
+    /// One F5L round: the tied pair 300 s, outsiders 270 and 240 s (normalised 1000/900/800),
+    /// so the pair ties on Score.
     /// </summary>
     private async Task FlyF5LRoundAsync(int roundOrdinal)
     {
@@ -443,10 +407,8 @@ public sealed class ResolvingATieBreakSteps
     }
 
     /// <summary>
-    /// One F3K round flown with the tied pair identical on top (100 s each)
-    /// and three distinct outsiders below (80/60/40 s) — under every flown
-    /// task's cap (this file's header), so raw == flightTime and every
-    /// normalised score is exact.
+    /// One F3K round: the tied pair 100 s, outsiders 80/60/40 s, under every task's
+    /// cap, so raw == flightTime.
     /// </summary>
     private async Task FlyF3KRoundAsync(int roundOrdinal)
     {
@@ -517,10 +479,8 @@ public sealed class ResolvingATieBreakSteps
     }
 
     /// <summary>
-    /// Opens an entry, opens its one flight, and captures the two F5L task D
-    /// metrics without a when-not-recorded default — flightTime and
-    /// landingDistance. Every other metric resolves to its recorded-exception
-    /// absence default (this file's header).
+    /// Opens an entry and flight with only flightTime and landingDistance, the F5L task D
+    /// metrics without an absence default.
     /// </summary>
     private async Task CaptureF5LFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
     {
@@ -535,10 +495,8 @@ public sealed class ResolvingATieBreakSteps
     }
 
     /// <summary>
-    /// Opens an entry, opens its one flight, and captures the F3F speed task's
-    /// courseTime plus its four compliance predicates (SeedF3F.cs validity) —
-    /// the raw result IS the elapsed time and the direction inverts it, so
-    /// identical times tie.
+    /// Opens an entry and flight with F3F courseTime and its four compliance predicates;
+    /// raw is elapsed time, inverted by direction, so identical times tie.
     /// </summary>
     private async Task CaptureF3FFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal courseTime)
     {
@@ -556,10 +514,8 @@ public sealed class ResolvingATieBreakSteps
     }
 
     /// <summary>
-    /// Opens an entry, opens its one flight, and captures flightTime plus the
-    /// two F3K class-wide flight voids as compliance (landed within the
-    /// window, launched in working time) — one flight suffices for every
-    /// flown task's selection (Last/LastN/BestN all take what is there).
+    /// Opens an entry and flight with flightTime and the two F3K flight voids as compliant;
+    /// one flight satisfies every flown task's selection.
     /// </summary>
     private async Task CaptureF3KFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
     {
@@ -576,7 +532,7 @@ public sealed class ResolvingATieBreakSteps
     private static async Task CaptureAsync(EntryId entryId, string metric, MeasuredValue value) =>
         await ApiClient.PostCommandAsync<EntryId>(Client, "/capture-measurement", new CaptureMeasurement(entryId, 1, metric, value));
 
-    // ---------------------------------------------------------------- WI-3: New scenario steps
+    // ---------------------------------------------------------------- New scenario steps
 
     [When("^the CD records a ruling for three competitors including the tied pair and an outsider$")]
     public async Task WhenTheCdRecordsARulingForThreeCompetitorsIncludingTheTiedPairAndAnOutsider()
@@ -601,9 +557,8 @@ public sealed class ResolvingATieBreakSteps
     [When("^the third tied competitor is disqualified$")]
     public async Task WhenTheThirdTiedCompetitorIsDisqualified()
     {
-        // F3F declares the only Disqualify infraction in the corpus
-        // (prohibitedTelemetry, F3F.1.2); the competition-scoped record
-        // flags the competitor and the ranking drops them.
+        // F3F.1.2's prohibitedTelemetry is the only Disqualify infraction: the competition-scoped
+        // record flags the competitor and the ranking drops them.
         var response = await ApiClient.PostCommandRawAsync(
             Client,
             "/record-competition-penalty",
@@ -789,9 +744,8 @@ public sealed class ResolvingATieBreakSteps
     [Then(@"^one tie pends over the remaining two sharing place (\d+)$")]
     public void ThenOneTiePendsOverTheRemainingTwoSharingPlace(int sharedPlace)
     {
-        // Trap 4 through the API (domain I3): the outcome named the trio; the
-        // DQ of one member reshapes the group to the remaining two, the
-        // outcome stops matching, and they re-pend at the shared place.
+        // Disqualifying one of the trio shrinks the group, so the outcome stops matching and the
+        // two re-pend at the shared place.
         this.pending.Should().NotBeNull();
         this.pending!.Ties.Should().ContainSingle();
 
@@ -805,9 +759,8 @@ public sealed class ResolvingATieBreakSteps
     [Then(@"^one tie pends over the tied trio sharing place (\d+)$")]
     public void ThenOneTiePendsOverTheTiedTrioSharingPlace(int sharedPlace)
     {
-        // The recorded outcome named the pair; a third competitor joining the
-        // tie changes the group's ref set, so the outcome stops matching and
-        // the trio re-pends.
+        // A third competitor joining changes the group's set, so the pair's outcome stops
+        // matching and the trio re-pends.
         this.pending.Should().NotBeNull();
         this.pending!.Ties.Should().ContainSingle();
 
@@ -888,9 +841,8 @@ public sealed class ResolvingATieBreakSteps
     [When("^the third competitor's score is amended to join the tie$")]
     public async Task WhenTheThirdCompetitorsScoreIsAmendedToJoinTheTie()
     {
-        // The outcome was recorded over the original pair; a THIRD competitor
-        // joining the tie changes the group's ref set, so the outcome stops
-        // matching and the larger tie surfaces as pending again.
+        // A third competitor joining changes the group's set, so the outcome stops matching and
+        // the larger tie pends again.
         await ApiClient.PostCommandAsync<EntryId>(
             Client, "/amend-measurement",
             new AmendMeasurement(
@@ -908,12 +860,8 @@ public sealed class ResolvingATieBreakSteps
     [When("^the CD records a fly-off outcome leaving the two tied on the fly-off score$")]
     public async Task WhenTheCdRecordsAFlyOffOutcomeLeavingTheTwoTiedOnTheFlyOffScore()
     {
-        // The fly-off itself left the pair with identical scores: the outcome
-        // records them at the SAME place ([1,1], a well-formed 2-way tie).
-        // No dormant comparator rung follows F3K's fly-off, so the recorded
-        // tie settles them at the shared place (the F3J stance). The
-        // comparator direction for prior-phase figures is single-phase-
-        // unreachable (D9) and stays with the RankingEngine domain tests.
+        // The fly-off left the pair identical, recorded as [1,1]. Nothing follows F3K's fly-off,
+        // so the recorded tie shares the place.
         var response = await ApiClient.PostCommandRawAsync(
             Client,
             "/record-tie-break-outcome",
@@ -941,12 +889,8 @@ public sealed class ResolvingATieBreakSteps
         view.Scores.Single(s => s.CompetitorRef == this.tiedPair[1]).Placing.Should().Be(1);
     }
 
-    // --------------------------------------------------- F3F trap-4 scenarios
-    //
-    // F3F is the corpus's only class with a Disqualify infraction
-    // (prohibitedTelemetry, F3F.1.2) AND a recordable halt (ClassificationRounds,
-    // F3F.1.13) — the trap-4 reshaping (domain test Dq_reshapes_group_outcome_inert)
-    // is only reachable through the API here.
+    // F3F is the only class with both a Disqualify infraction (F3F.1.2) and a recordable halt
+    // (ClassificationRounds, F3F.1.13), so only here is reshaping reachable through the API.
 
     [Given(@"^an F3F tie-break competition of (\d+) competitors drawn for one round$")]
     public async Task GivenAnF3FTieBreakCompetitionDrawnForOneRound(int competitorCount)
@@ -1060,9 +1004,8 @@ public sealed class ResolvingATieBreakSteps
         var view = await ApiClient.GetAsync<CompetitionScoreView>(
             Client, new Uri($"/competition-result?competitionRef={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
 
-        // RankingEngine drops disqualified competitors from the ranking
-        // entirely: the survivor inherits place 1 outright, the DQ'd
-        // competitor is flagged and carries no placing.
+        // Disqualified competitors leave the ranking: the survivor takes place 1, and the
+        // disqualified one is flagged with no placing.
         var survivor = view.Scores.Single(s => s.CompetitorRef == this.tiedPair[1]);
         survivor.Placing.Should().Be(1);
         survivor.Disqualified.Should().BeFalse();

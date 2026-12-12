@@ -1,8 +1,5 @@
-// The highest-volume write in the system. Loads the Entry for its state and
-// the Competition (via the Entry's own coordinate) for the task's declared Metrics,
-// via TaskResolver — same shape as OpenFlightHandler. CapturedAt comes from
-// TimeProvider, never the caller; Metric/Value are the timekeeper's raw
-// observation, validated and rounded by Entry.CaptureMeasurement.
+// The highest-volume write. CapturedAt comes from TimeProvider, never the caller; the value
+// is the raw observation, validated and rounded by the Entry.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -13,7 +10,7 @@ using Soarscore.Domain.PublishedClassDefinition;
 
 namespace Soarscore.Application.Commands.Entries;
 
-// IEntryScopedCommand — same implicit marker as OpenFlight.cs (WI-5).
+// IEntryScopedCommand is satisfied implicitly by EntryRef.
 public sealed record CaptureMeasurement(
     EntryId EntryRef, int FlightSequence, string Metric, MeasuredValue Value, string? Instrument = null) : ICommand<EntryId>, IEntryScopedCommand;
 

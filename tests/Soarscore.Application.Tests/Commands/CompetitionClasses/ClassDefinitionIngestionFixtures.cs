@@ -1,7 +1,4 @@
-// Shared fixture builders for ingestion-limit tests, example-based
-// (ClassDefinitionIngestionTests.cs) and property-based
-// (ClassDefinitionIngestionPropertyTests.cs) alike — one construction, not
-// duplicated per file.
+// Fixture builders shared by the example and property ingestion-limit tests.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;

@@ -1,14 +1,5 @@
-// kanban/completed/teams-mvp.md WI-7. The FinaliseCompetitionHandler's team
-// half: after scoring the individuals the handler runs
-// TeamClassificationEngine.Classify and maps the standings into
-// Finalisation.DeclaredTeamResults, so the declaration freezes the full team
-// classification at the moment it was declared (owner decision 4). The method
-// is FinaliseCompetitionPropertyTests's — the handler is driven for real
-// against the hand-written fakes, the emitted Finalised is read off the
-// stream, and the declaration is compared against an independent
-// re-derivation — extended with the team seeding of
-// ScoreTeamStandingsHandlerTests (real decide functions throughout, the
-// Minimal pass-through task so an aggregate score is the flight time itself).
+// The handler's team half: the declaration freezes the full team classification, compared
+// against an independent re-derivation.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -49,14 +40,8 @@ public class FinaliseCompetitionTeamCaptureTests
         };
     }
 
-    /// <summary>
-    /// Builds a one-team scored, finalisable competition through its decide
-    /// functions and appends the emitted events: every competitor joins the one
-    /// scoring team with the matching contribution flag, the classification is
-    /// configured enabled iff <paramref name="classificationEnabled"/>, the
-    /// whole-field phase is drawn and accepted, each competitor flies one
-    /// flight, and the CD closes the single task-round.
-    /// </summary>
+    /// <summary>A scored, finalisable one-team competition: everyone joins the team, classification is
+    /// enabled as asked, each flies once and the single task-round is closed.</summary>
     private static (
         FakeEventStore Store,
         FakeEntryQuery EntryQuery,
@@ -126,9 +111,7 @@ public class FinaliseCompetitionTeamCaptureTests
 
         foreach (var i in Enumerable.Range(0, flightTimes.Length))
         {
-            // Indexed by the competitors array, not the drawn group order: the
-            // whole-field group holds everyone, and this pairing is what fixes
-            // which competitor flew which time.
+            // Indexed by the competitors array, not draw order, which fixes who flew which time.
             var opened = competition.OpenEntry(
                 EntryId.New(), PhaseOrdinal, RoundOrdinal, TaskRoundOrdinal,
                 group.Id, competitors[i], ReflightRole.Original, Now);
@@ -168,9 +151,7 @@ public class FinaliseCompetitionTeamCaptureTests
     [Fact]
     public async Task Finalising_a_scored_team_competition_declares_exactly_what_the_engine_derived()
     {
-        // Three contributing members and one ineligible (the defending-champion
-        // case): the declaration freezes the full standing — total, place,
-        // contributors with scores and placings, tie-break evidence.
+        // Three contributors and one ineligible: total, place, contributors and tie-break evidence freeze.
         var (store, entryQuery, competitionId, teamId, competitors) =
             SeedFinalisableTeamCompetition([600m, 500m, 400m, 300m], [true, true, true, false], classificationEnabled: true);
 
@@ -194,9 +175,7 @@ public class FinaliseCompetitionTeamCaptureTests
         declared.Contributors.Select(c => (c.CompetitorRef, c.Score, c.Placing)).Should().Equal(
             (competitors[0], 600m, 1), (competitors[1], 500m, 2), (competitors[2], 400m, 3));
 
-        // The independent re-derivation, FinaliseCompetitionPropertyTests's
-        // method: same Competition, same Entries, straight through the engine —
-        // the two paths compared, not one path with itself.
+        // Independent re-derivation: the same Competition and Entries straight through the engine.
         var loaded = await CompetitionLoader.LoadAsync(store, competitionId, TestContext.Current.CancellationToken);
         loaded.IsSuccess.Should().BeTrue();
         var entries = await EntryCollector.CollectAsync(store, entryQuery, competitionId, TestContext.Current.CancellationToken);
@@ -223,9 +202,7 @@ public class FinaliseCompetitionTeamCaptureTests
     [Fact]
     public async Task Finalising_a_competition_whose_classification_is_never_configured_declares_no_team_results()
     {
-        // Teams defined but the classification never switched on: the handler
-        // runs no team derivation, the decide permits an empty declaration, and
-        // the finalisation carries none — a state, not an error.
+        // Teams with the classification never switched on finalise with no team results: not an error.
         var (store, entryQuery, competitionId, _, _) =
             SeedFinalisableTeamCompetition([600m, 500m, 400m, 300m], [true, true, true, false], classificationEnabled: false);
 

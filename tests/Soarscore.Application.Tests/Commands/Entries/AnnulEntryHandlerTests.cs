@@ -1,9 +1,5 @@
-// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
-// AnnulEntryHandler directly against a FakeEventStore — the same style as
-// AmendMeasurementHandlerTests.cs, minus the Competition read (an annulment has
-// no class-definition cost to validate against). Covers the TimeProvider instant
-// reaching the Annulment.At, the recorded Reason/By, the domain defect code
-// surfaced unchanged, and the optimistic-concurrency append.
+// AnnulEntryHandler against a FakeEventStore: instant, reason and author, defect codes unchanged,
+// and the concurrent append.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -98,13 +94,8 @@ public class AnnulEntryHandlerTests
         result.Code.Should().Be("eventStore.concurrencyConflict");
     }
 
-    /// <summary>
-    /// Wraps a real FakeEventStore but truncates one stream's ReadStreamAsync
-    /// result — standing in for a read that happened before a concurrent append
-    /// landed, so the handler computes an ExpectedVersion.Exact that is already
-    /// stale by the time it appends. Mirrors AmendMeasurementHandlerTests's
-    /// double of the same name.
-    /// </summary>
+    /// <summary>Truncates one stream's reads, standing in for a read made before a concurrent append,
+    /// so the handler's ExpectedVersion is already stale.</summary>
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(

@@ -1,20 +1,5 @@
-// Step definitions for Features/PilotGroups.feature: the organiser keeps a
-// named subset of known pilots once, adds and removes members over HTTP, and
-// builds a competition field *from* it — issuing the existing POST
-// /register-competitor once per chosen member — then GET /competition shows
-// exactly those persons, numbered, and the test asserts the competition
-// payload contains no group reference (the engine-agnostic pin). A
-// competitor's group commands are refused and their GET /pilot-groups shows
-// none of the organiser's groups (owner isolation over HTTP). Runs in mock
-// mode (AuthAcceptanceFixture/AuthApi, the shipped enforcement path); no
-// capture-path step appears anywhere in the feature (NFR-4 holds by absence).
-//
-// Every step drives real HTTP against the real Soarscore.Api; a
-// self-contained [Binding] class with its own step phrasings, because
-// Reqnroll binds regexes assembly-wide and a shared regex across two classes
-// is an ambiguous match. Each scenario mints its own slug so scenarios
-// sharing one database never collide (the ScoringTeamsSteps precedent);
-// person emails stay unique system-wide (the people unique index).
+// An organiser's named pilot subset builds a field through ordinary /register-competitor
+// calls, leaving no group reference. Each scenario mints a slug so none collide.
 
 using AwesomeAssertions;
 using Reqnroll;
@@ -178,12 +163,8 @@ public sealed class PilotGroupsSteps
                 new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 12),
                 contentHash));
 
-        // The picker client reads the group's members back from the API (the
-        // same GET /pilot-group the picker UI would call) and fans out over
-        // the existing RegisterCompetitor — one person, one command, with its
-        // own existence + duplicate checks intact — no bulk command. The
-        // scenario has renamed the group, so what comes back is the API's
-        // view, not this scenario's local pilot list.
+        // The picker reads members from the API (the renamed group) and registers each
+        // with the existing command, so there is no bulk path.
         var view = await AuthApi.ReadAsync<PilotGroupView>(
             await AuthApi.GetAsync(PeteToken, new Uri($"/pilot-group?id={this.groupId.Value}", UriKind.RelativeOrAbsolute)));
 
@@ -211,11 +192,7 @@ public sealed class PilotGroupsSteps
         var groups = await AuthApi.ReadAsync<List<PilotGroupSummary>>(
             await AuthApi.GetAsync(PeteToken, new Uri("/pilot-groups", UriKind.RelativeOrAbsolute)));
 
-        // Scoped to this scenario's slug: xunit does not promise scenario
-        // order, so another scenario's group (the "second persona" scenario
-        // also acts as Pete and leaves its group behind while it runs) may be
-        // in the list. This scenario's group must still be the only one with
-        // its name, and no duplicate may have been created.
+        // Scoped to this slug: scenario order is not promised, so other scenarios' groups may be listed.
         var mine = groups.Where(g => g.Name == $"NZ pilots {this.slug}").ToList();
         mine.Should().ContainSingle();
         mine[0].Id.Should().Be(this.groupId);
@@ -257,10 +234,7 @@ public sealed class PilotGroupsSteps
         var body = await (await AuthApi.GetAsync(PeteToken, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute)))
             .Content.ReadAsStringAsync(Xunit.TestContext.Current.CancellationToken);
 
-        // The engine-agnostic pin (WI-8): the created competition records
-        // only chosen persons, never which group aided the pick. No phase is
-        // drawn here, so no draw-group vocabulary is present either — the
-        // assertion is that NOTHING pilot-group-shaped leaked in.
+        // The competition records only chosen persons: nothing pilot-group-shaped may leak in.
         body.Should().NotContainEquivalentOf("pilotgroup");
         body.Should().NotContain(this.groupId.Value.ToString());
     }
@@ -277,8 +251,7 @@ public sealed class PilotGroupsSteps
     [Then("^the group name is reusable for a new group$")]
     public async Task ThenTheGroupNameIsReusableForANewGroup()
     {
-        // Gated on WI-6's both-backend explicit-delete proof (green): the
-        // reuse boundary is the arbiter, not the fold.
+        // The deleted group's name is free to reuse.
         var reused = await AuthApi.PostCommandAsync<PilotGroupId>(
             PeteToken, "/create-pilot-group",
             new CreatePilotGroup($"Canterbury pilots {this.slug}", []));
@@ -305,14 +278,8 @@ public sealed class PilotGroupsSteps
         view.Members.Should().HaveCount(count);
     }
 
-    // ----------------------------------------------------------------- Hooks
-
-    // xunit promises no scenario order, so any scenario's groups can be in the
-    // shared auth store while the others run. Deleting what each scenario
-    // created keeps the picker assertions independent of that order (the
-    // scoped assertion above is the second line of defence). Best effort: a
-    // scenario may already have deleted a group in a step, and a failed
-    // scenario may never have created one.
+    // Scenario order is not promised and the auth store is shared, so each scenario's groups
+    // are deleted, best effort (a step may already have, or none was created).
     [AfterScenario]
     public async Task DeleteCreatedGroups()
     {

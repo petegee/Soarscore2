@@ -1,19 +1,5 @@
-// The command that makes a
-// group's field spots explicit data: the CD (or a consuming setup UI)
-// assigns — or re-assigns — the complete spot mapping for one group of a
-// task-round. Whole-replacement semantics : the payload
-// is the complete mapping and replaces whatever was there; until assigned a
-// group simply reads unassigned.
-//
-// The plain CompetitionLoader.LoadAsync -> decide -> AppendAsync walk at
-// ExpectedVersion.Exact (the AcceptDraw.cs template): no cross-aggregate
-// fact is needed at assignment time — the decide function
-// re-derives the group's live membership from the fold itself, so this
-// handler needs no port beyond IEventStore/TimeProvider.
-//
-// The command returns the GroupId it named — the caller already knows it,
-// but the shape keeps the competition-command family uniform
-// (AppendReflightGroup, ICommand<GroupId>).
+// Replaces the group's whole spot mapping; the decide re-derives live membership from the
+// fold. Returns the GroupId, like the other competition commands.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -23,11 +9,8 @@ using Soarscore.Domain.Competitions;
 namespace Soarscore.Application.Commands.Competitions;
 
 /// <summary>
-/// Assigns (or replaces) the complete field-spot mapping for one group of a
-/// task-round. <see cref="Spots"/> must cover every live member of the group
-/// (drawn ∧ not withdrawn) with distinct positive spots — the decide function
-/// (<see cref="Competition.AssignGroupSpots"/>) validates against the fold,
-/// never the caller's word; success stores the spots as given.
+/// Assigns or replaces the field spots of one group of a task-round. <see cref="Spots"/> must
+/// cover every live member with distinct positive spots.
 /// </summary>
 public sealed record AssignGroupSpots(
     CompetitionId CompetitionRef,

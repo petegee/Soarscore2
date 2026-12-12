@@ -1,21 +1,5 @@
-// Smart constructors — ADR-0002 §2. NOT a fluent builder: these are ordinary
-// static factories over the same records, and their whole job is to make a
-// handful of adoption checks UNWRITABLE rather than merely checked.
-//
-//   Bands  — each band's lower bound IS the previous band's upper bound, so
-//            check 8 (a gap or an overlap between bands, a silent mis-score) and
-//            its corollary (both sides of a join naming the SAME parameter)
-//            cannot be expressed.
-//   Rows   — at most one unbounded row and it is last (check 9), likewise.
-//   P.All  — AllOf's 2..* multiplicity, carried by the signature.
-//
-// M and Params are plainer: they carry no check, and exist so each metric or
-// parameter reads as one line beside its rule ref. That matters for ADR-0002
-// §6's review, which reads each class against the RULE REFS.
-//
-// Everything else is object initialisers and `with`. A task that varies another
-// is `TaskY with { … }`; a value object restated inside it takes the DEFAULT for
-// any member left unset, not the parent's value.
+// Plain static factories over the records, not a builder: they make band gaps,
+// misplaced unbounded rows and one-member AllOf unwritable. M and Params check nothing.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -98,10 +82,8 @@ internal sealed class Rows
 // --------------------------------------------------------------------- metrics
 
 /// <summary>
-/// One metric, one call. The optional <c>whenNotRecorded</c> argument is the
-/// metric's assumed value — the assumption declared
-/// beside the metric and always kind-matched by construction: a Number metric
-/// can only assume a decimal, a Flag metric a bool.
+/// One metric, one call. <c>whenNotRecorded</c> is its assumed value, kind-matched
+/// by construction: a Number assumes a decimal, a Flag a bool.
 /// </summary>
 internal static class Metric
 {
@@ -198,7 +180,7 @@ internal static class Predicate
         RightValue = MeasuredValue.Of(value),
     };
 
-    /// <summary>Presence-gated validity — <c>recorded(&lt;metric&gt;)</c> (kanban/completed/add-recorded-predicate.md): the flight zeroes when no measurement is recorded (5.5.11.7 e "the AMRT does not record any Start Height data").</summary>
+    /// <summary>The flight zeroes when no measurement is recorded (5.5.11.7 e: "the AMRT does not record any Start Height data").</summary>
     public static IsRecorded IsRecorded(string metric) => new() { MetricRef = metric };
 
     /// <summary>AllOf is 2..*; the signature is what says so.</summary>
@@ -241,9 +223,8 @@ internal static class ScoreTerm
 internal static class Intrinsic
 {
     /// <summary>
-    /// The one intrinsic flight fact: which launch this flight was, 1-based.
-    /// Required by 5.5.10.2 — F5K Task B selects only the last flight, so the
-    /// cost of the earlier launches can be read nowhere else.
+    /// Which launch this flight was, 1-based. 5.5.10.2: F5K Task B scores only the
+    /// last flight, so earlier launches' cost is read nowhere else.
     /// </summary>
     public const string FlightSequence = "flight.sequence";
 }

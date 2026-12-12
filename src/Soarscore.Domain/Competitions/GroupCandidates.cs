@@ -10,13 +10,8 @@ internal sealed class StepBudget(long limit)
     public void Spend(int steps) => Used += steps;
 }
 
-/// <summary>
-/// Lazily yields the groups of one size, best first: by the worst resultant pairing, then the sum
-/// of resultant pairings, then field order. A resultant pairing is a pair's earlier shared
-/// groups plus one. Each worst pairing is searched by raising a sum limit one step at a time, so
-/// the best candidates arrive without building and sorting every subset. When the step budget
-/// runs out, a stream allowed to fill greedily ends with one group built pilot by pilot instead.
-/// </summary>
+/// <summary>Lazily yields groups of one size best first (worst pairing, pairing sum, field order)
+/// without sorting every subset; out of step budget it may fill greedily.</summary>
 internal sealed class GroupCandidates(PairTable table, StepBudget steps, int size, int pilotCount)
 {
     private readonly int[] chosen = new int[size];
@@ -28,11 +23,8 @@ internal sealed class GroupCandidates(PairTable table, StepBudget steps, int siz
     private readonly bool[] worstReached = new bool[size + 1];
     private int nextLimit;
 
-    /// <summary>
-    /// Candidates among <paramref name="pool"/> (ascending pilots) whose pairs all resolve to
-    /// <paramref name="ceiling"/> or below and hold at most <paramref name="violationBudget"/>
-    /// protected pairs. The yielded array is reused by the next candidate.
-    /// </summary>
+    /// <summary>Groups from <paramref name="pool"/> within the pairing ceiling and protection budget.
+    /// The yielded array is reused by the next candidate.</summary>
     public IEnumerable<(int[] Members, int Violations)> Candidates(
         int[] pool, int ceiling, int violationBudget, bool[]? forbidden, bool fillGreedilyWhenExhausted)
     {
@@ -107,11 +99,8 @@ internal sealed class GroupCandidates(PairTable table, StepBudget steps, int siz
     private IEnumerable<int[]> SmallGroups(int[] open) =>
         size == 0 ? [[]] : open.Select(pilot => new[] { pilot });
 
-    /// <summary>
-    /// Depth-first in field order over groups whose worst pairing is exactly
-    /// <paramref name="worst"/> and whose sum is exactly <paramref name="limit"/>. Branches over the
-    /// limit record the lowest sum they could still reach in <see cref="nextLimit"/>.
-    /// </summary>
+    /// <summary>Depth-first over groups with exactly this worst pairing and sum; over-limit
+    /// branches record the lowest reachable sum in <see cref="nextLimit"/>.</summary>
     private IEnumerable<(int[] Members, int Violations)> Pass(int[] open, int worst, int limit, int violationBudget)
     {
         var pairTotal = size * (size - 1) / 2;

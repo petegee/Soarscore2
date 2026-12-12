@@ -1,10 +1,5 @@
-// Hand-written fakes (LADR-0003 "Doubles") for the WI-4 handler tests — a real
-// DI container and a real store are Infrastructure/Api's composition concerns
-// (WI-5/WI-9), not something a handler test needs. Not People/TestDoubles.cs's
-// FakeEventStore: that double's NoStream-collision code
-// ("eventStore.streamExists") does not match MartenEventStore.cs's real one
-// ("eventStore.streamAlreadyExists"), which PublishClassDefinitionHandler
-// matches on by exact string — this local double keeps that string honest.
+// Local fake: this FakeEventStore's NoStream collision code, "eventStore.streamAlreadyExists",
+// matches the real adapter's, which PublishClassDefinitionHandler compares by exact string.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Queries.CompetitionClasses;
@@ -44,8 +39,7 @@ internal sealed class FakeEventStore : IEventStore
         updated.AddRange(events);
         this.streams[streamId] = updated;
 
-        // WI-4: record the actor per appended event so the fake round-trips it
-        // through RecordedEvent like a real store does.
+        // The actor is recorded per event, so RecordedEvent round-trips it like a real store.
         var streamActors = this.actors.GetValueOrDefault(streamId) ?? [];
         streamActors.AddRange(events.Select(_ => actor));
         this.actors[streamId] = streamActors;
@@ -83,7 +77,7 @@ internal sealed class FakeEventStore : IEventStore
     }
 }
 
-/// <summary>In-memory stand-in for the Marten-backed `class_library` read model (WI-5).</summary>
+/// <summary>In-memory stand-in for the `class_library` read model.</summary>
 internal sealed class FakeClassLibraryQuery : IClassLibraryQuery
 {
     private readonly List<ClassDefinitionSummary> summaries = [];

@@ -1,13 +1,5 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-7. Resolves through
-// IEntryQuery — the cross-stream lookup the `entry_index` read model exists
-// for. Not GetEntry: that would go through IEventStore and fold (EntryLoader.cs),
-// mirroring Competitions/FindCompetitions.cs and People/FindPeople.cs.
-//
-// Every filter is optional except CompetitionRef: unlike FindCompetitions
-// (which lists across every competition), an entry_index lookup with no
-// competition to scope it to would mean "every Entry in the system", which no
-// caller of this thread's endpoints ever wants and IEntryQuery.FindAsync does
-// not offer.
+// Cross-stream lookup through `entry_index`. CompetitionRef is required, as listing every
+// Entry in the system serves no caller.
 
 using Soarscore.Domain;
 using Soarscore.Domain.Competitions;

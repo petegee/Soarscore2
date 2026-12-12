@@ -1,21 +1,5 @@
-// kanban/completed/task-round-lifecycle.md WI-10, invariant A, stated there
-// verbatim as:
-//
-//   **Invariant A — the validity gate counts completed rounds, never annulled
-//   ones.** For any drawn phase of *n* rounds and any assignment of each round
-//   to {left `Drawn`, `Complete`, `Annulled`}, `Competition.Finalise` succeeds
-//   iff `count(rounds where every task-round is Complete) >= resolved
-//   MinRounds` and the distinct-task count meets `MinTasks`. Generated over the
-//   shape and the assignment, so no fixed fixture can hide a case. This is the
-//   invariant that makes annulment-vs-completion meaningful rather than a
-//   naming difference.
-//
-// A small synthetic class rather than a corpus one, following
-// ScoringServicePropertyTests's precedent: the invariant is about the gate's
-// arithmetic over PhaseDefinition.Validity, not about any one class's numbers,
-// and only a synthetic definition lets MinRounds and MinTasks themselves be
-// generated. The phase is ChooseFromCatalogue over two tasks so the
-// distinct-task half of the gate has something to count.
+// Finalise succeeds iff rounds whose task-rounds are all Complete reach MinRounds and their
+// distinct tasks meet MinTasks; annulled rounds count for neither. Synthetic class.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -64,10 +48,7 @@ public class FinaliseValidityPropertyTests
                 };
             }
 
-            // The oracle, written straight from the invariant's own wording —
-            // rounds where every task-round is Complete, and the distinct tasks
-            // across exactly those rounds. Annulled rounds contribute to
-            // neither count.
+            // The oracle: Complete rounds and the distinct tasks across them; annulled rounds count for neither.
             var flownIndices = Enumerable.Range(0, t.rounds)
                 .Where(i => t.outcomes[i] == RoundOutcome.Complete)
                 .ToImmutableArray();
@@ -92,12 +73,8 @@ public class FinaliseValidityPropertyTests
         });
     }
 
-    /// <summary>
-    /// The half of the invariant that makes annulment mean something: an
-    /// annulled round is not merely renamed, it is subtracted. Every round
-    /// Complete finalises; the same shape with one round annulled instead
-    /// must not, when MinRounds is the full count.
-    /// </summary>
+    /// <summary>Annulment subtracts a round: all Complete finalises, but one
+    /// annulled must not when MinRounds is the full count.</summary>
     [Fact]
     public void Annulling_any_one_of_a_just_sufficient_set_of_completed_rounds_always_breaks_the_gate()
     {
@@ -106,9 +83,7 @@ public class FinaliseValidityPropertyTests
          select (rounds, annulled))
         .Sample(t =>
         {
-            // MinRounds == rounds, and a distinct task per round so MinTasks
-            // never masks the round count. taskRefs cycles A/B, which is all
-            // MinTasks 2 can ask for.
+            // MinRounds equals the round count, with tasks cycling A/B so MinTasks never masks it.
             var taskRefs = Enumerable.Range(0, t.rounds).Select(i => i % 2 == 0 ? "A" : "B").ToImmutableArray();
             var drawn = BuildDrawnCompetition(t.rounds, taskRefs, minRounds: t.rounds, minTasks: null);
 

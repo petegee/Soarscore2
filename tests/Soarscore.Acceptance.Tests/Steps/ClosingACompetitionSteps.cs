@@ -1,29 +1,5 @@
-// kanban/completed/task-round-lifecycle.md WI-10 ("Acceptance") — step
-// definitions for Features/ClosingACompetition.feature. Every step drives real
-// HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the same
-// discipline CapturingAScoreSteps.cs established and ScoringACompetitionSteps.cs
-// and DrawingACatalogueChoicePhaseSteps.cs follow.
-//
-// A self-contained [Binding] class with its own Given/When/Then phrasing:
-// Reqnroll binds step regexes assembly-wide, so a regex shared verbatim across
-// two Binding classes is an ambiguous match. Nothing here reuses
-// ScoringACompetitionSteps' "the F5J class is published" even though the
-// setup underneath is the same, for that reason alone.
-//
-// F5J (30-f5j) throughout, for two reasons this feature needs:
-//   - literal MinPerGroup 6 (SeedF5J.cs), so a 6-pilot field draws to exactly
-//     one group per round and every round has the same membership; and
-//   - Validity.MinRounds == 4 (5.5.11.5 a), a literal rather than a parameter,
-//     so the fifth scenario's gate is class-driven with a concrete number and
-//     needs no BindParameter detour. Its drop policy needs at least 5 completed
-//     rounds, so no scenario below ever trips a drop and every expected
-//     aggregate is a plain sum.
-//
-// Flight-time convention, identical to ScoringACompetitionSteps.cs's: every
-// metric but flightTime is fixed to a value contributing zero to the raw score,
-// so raw == flightTime; and each competitor's flight time is constant across
-// rounds (250, 300, ..., 500), so every round's winner scores 500 raw and every
-// normalised round score is exactly 2 * flightTime. No repeating decimals.
+// F5J: MinPerGroup 6 draws a 6-pilot field as one group; 5.5.11.5 a needs 4 rounds minimum.
+// Flight times (250..500, constant per pilot, rest zero) make each round score 2 * flightTime.
 
 using System.Net;
 using System.Net.Http.Json;
@@ -70,9 +46,7 @@ public sealed class ClosingACompetitionSteps
         var contentHash = await ApiClient.PostCommandAsync<string>(
             Client, "/publish-class-definition", new PublishClassDefinition(F5JDefinition));
 
-        // Person.IsPlausibleEmail rejects whitespace, so a hyphen-free GUID
-        // slug — the same discipline the other Steps classes use to keep
-        // scenarios sharing one database from colliding.
+        // Pilot emails reject whitespace, so a hyphen-free GUID slug keeps scenarios apart.
         var slug = Guid.NewGuid().ToString("N");
         this.competitionId = await ApiClient.PostCommandAsync<CompetitionId>(
             Client,
@@ -92,10 +66,8 @@ public sealed class ClosingACompetitionSteps
         // D4: "under way" means accepted — the scenario closes a flown competition.
         await ApiClient.PostCommandAsync<CompetitionId>(Client, "/accept-draw", new AcceptDraw(this.competitionId));
 
-        // F5J's literal MinPerGroup 6 means a 6-pilot field is exactly one
-        // group, with the same membership every round. Asserted rather than
-        // assumed: if the draw ever produced two groups, every expected value
-        // below (normalisation is per group) would quietly change meaning.
+        // Asserted rather than assumed: normalisation is per group, so a two-group draw
+        // would quietly change every expected value.
         var group = await ResolveGroupAsync(roundOrdinal: 1);
         group.CompetitorRefs.Should().HaveCount(competitorCount);
 
@@ -110,10 +82,7 @@ public sealed class ClosingACompetitionSteps
     {
         var group = await ResolveGroupAsync(roundOrdinal);
 
-        // The latecomer is the fastest of the field (500), so once their score
-        // does arrive it is unambiguously the group's winner — a late score
-        // that changes the result is the case worth proving, not one that
-        // quietly agrees with what was already there.
+        // The latecomer is the fastest (500), so their late score changes the group's winner.
         this.latecomer = this.flightTimeByCompetitor.MaxBy(kv => kv.Value).Key;
 
         foreach (var competitorRef in group.CompetitorRefs.Where(c => c != this.latecomer))
@@ -162,14 +131,9 @@ public sealed class ClosingACompetitionSteps
         }
     }
 
-    // ----------------------------------------------------------------- When
-
     /// <summary>
-    /// The governing principle at the workflow level: the field flew round 1
-    /// then round 2, and the scores reach the system the other way round —
-    /// every one of round 2's before any of round 1's. Nothing in the write
-    /// model may care. This is the scenario that should fail loudly if a future
-    /// thread ever adds sequencing.
+    /// All of round 2's scores arrive before any of round 1's: nothing in the write
+    /// model may depend on capture order.
     /// </summary>
     [When("^every competitor flies rounds 1 and 2, and round 2's scores are all entered before round 1's$")]
     public async Task WhenRound2ScoresAreEnteredBeforeRound1S()
@@ -219,9 +183,7 @@ public sealed class ClosingACompetitionSteps
 
         foreach (var score in view.Scores)
         {
-            // Two rounds, each normalised to 2 * flight time (winner 500), no
-            // drop — so a leaderboard that had silently dropped or refused the
-            // out-of-order round would land on half this.
+            // Two rounds of 2 * flight time, no drop: a lost out-of-order round would halve this.
             score.Disqualified.Should().BeFalse();
             score.Score.Should().Be(2 * 2m * this.flightTimeByCompetitor[score.CompetitorRef]);
         }
@@ -249,10 +211,8 @@ public sealed class ClosingACompetitionSteps
 
         view.Scores.Should().HaveCount(this.flightTimeByCompetitor.Count);
 
-        // The latecomer flew the longest time of the field, so their arrival
-        // makes them the group's winner on the class's normalisation target of
-        // 1000 — the whole group's scores are relative to a flight that was
-        // entered after the round had been closed and reopened.
+        // The latecomer's longest flight wins the group on 1000, though entered after the
+        // round was closed and reopened.
         var late = view.Scores.Single(s => s.CompetitorRef == this.latecomer);
         late.Disqualified.Should().BeFalse();
         late.Score.Should().Be(1000m);
@@ -273,9 +233,7 @@ public sealed class ClosingACompetitionSteps
 
         foreach (var score in view.Scores)
         {
-            // One round's worth, not two: the annulled round's flights are all
-            // still recorded and still normalise, but contribute nothing to the
-            // aggregate. A pipeline that ignored annulment would double this.
+            // One round, not two: the annulled round's flights are recorded but contribute nothing.
             var oneRound = 2m * this.flightTimeByCompetitor[score.CompetitorRef];
             score.Score.Should().Be(oneRound);
             score.Score.Should().NotBe(2 * oneRound);
@@ -292,9 +250,7 @@ public sealed class ClosingACompetitionSteps
         problem.Should().NotBeNull();
         problem.Title.Should().Be("finalise.notEnoughRounds");
 
-        // The number comes from PhaseDefinition.Validity, not from anything in
-        // the core system — F5J's own 5.5.11.5 a minimum of four. That the
-        // message can state it at all is what makes ValidityRule live.
+        // F5J 5.5.11.5 a: a minimum of four rounds, read from the class definition, not the core.
         problem.Detail.Should().Contain("3 round(s) flown to a result");
         problem.Detail.Should().Contain("requires 4");
     }
@@ -354,10 +310,8 @@ public sealed class ClosingACompetitionSteps
     }
 
     /// <summary>
-    /// Opens an Entry, opens its one flight, and captures every metric F5J's
-    /// task D references. Every metric but flightTime is fixed to a value that
-    /// contributes zero to the raw score (this file's header), so raw score ==
-    /// flightTime.
+    /// Opens an entry and flight and captures every task D metric; all but flightTime
+    /// contribute zero, so raw == flightTime.
     /// </summary>
     private async Task CaptureFlightAsync(int roundOrdinal, GroupId groupRef, CompetitorId competitorRef, decimal flightTime)
     {

@@ -1,13 +1,5 @@
-// kanban/completed/pilot-groups.md WI-3. Handler tests against
-// FakeEventStore with a stub ICurrentUser carrying a fixed PersonId and a
-// fake IPeopleQuery: success appends exactly one event at the right version;
-// unknown group → pilotGroup.notFound; unknown member →
-// pilotGroup.unknownPerson; duplicate add / absent remove / blank rename
-// surface the domain codes unchanged (blank-name cases assert no store
-// contact preceded the refusal); organiser B mutating organiser A's group →
-// auth.forbidden with no append; stale version →
-// eventStore.concurrencyConflict. Pipeline rows (OrganiserPolicy deny paths)
-// are covered by the policy-table tests, not here.
+// Pilot group handlers against fakes: one append at the right version, domain codes unchanged,
+// another organiser's group forbidden, and a stale version conflicts.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -353,8 +345,6 @@ public class PilotGroupCommandHandlerTests
         events.Value.Should().HaveCount(1, "the group stream is unchanged");
     }
 
-    // The ExpectedVersion a mutation sends is asserted Exact(folded.Version) —
-    // never Any — by RecordingEventStore in PilotGroupConcurrencyPropertyTests;
-    // the gated race property there proves a real load-then-append loser
-    // receives eventStore.concurrencyConflict.
+    // Mutations must send Exact(folded.Version), never Any; PilotGroupConcurrencyPropertyTests
+    // asserts that and the race loser's conflict.
 }

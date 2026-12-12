@@ -99,9 +99,7 @@ public class EntryEventJsonTests
     [Fact]
     public void Legacy_Measurement_payload_without_instrument_deserialises_as_a_distance_naming_none()
     {
-        // Pre-WI-3 payloads carry no instrument property at all (and
-        // WhenWritingNull omits it for distance measurements still): both
-        // shapes read back as a measurement naming none — the distance path.
+        // A payload with no instrument property reads back naming none: the distance path.
         EntryEvent captured = new MeasurementCaptured(
             1,
             new Measurement { Metric = "flightTime", Value = MeasuredValue.Of(120m), CapturedAt = DateTimeOffset.UtcNow });

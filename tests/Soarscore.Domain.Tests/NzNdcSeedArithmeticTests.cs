@@ -6,24 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Targeted arithmetic locks for the three NZ NDC seed classes
-/// (kanban/completed/nz-ndc-seed-classes.md WI-5), driven through the same
-/// black-box harness as FlightInterpreterTests: seed TaskDefinitions resolved
-/// through ParameterResolver, evaluated by FlightInterpreter.</para>
-/// <para>These are the tests that lock the launch-adjustment SIGN CONVENTION: the
-/// below-origin bonus bands in SeedF5kNdc are NEGATIVE-rate because
-/// FlightInterpreter.EvaluatePiecewise integrates band rates over the walk
-/// from the origin to [metric − origin] as a SIGNED integral — the direction
-/// of travel flips a negative rate into points below the origin. This is the
-/// same convention FAI F5K's Below(0, -0.5) bonus has always used
-/// (kanban/completed/signed-width-piecewise-integration.md made the engine
-/// agree with it); these rows are the tripwire should either encoding or the
-/// evaluator move again.</para>
-/// <para>Every expected value below is a number the rulebook itself states —
-/// NZ.3.16.29's worked table, NZ.3.14.2/3's maxima, NZ.0.3 f's restated
-/// 5.5.11.12 arithmetic — not a value this suite derived.</para>
-/// </summary>
+/// <summary>Arithmetic locks for the NZ NDC seeds: below-origin bonus bands are negative-rate because the walk is a
+/// signed integral. Expected values are the rulebook's own (NZ.3.16.29, NZ.3.14.2/3, NZ.0.3 f, 5.5.11.12).</summary>
 public class NzNdcSeedArithmeticTests
 {
     // ------------------------------------------------------ NZ F5K NDC launch adjustment
@@ -95,9 +79,8 @@ public class NzNdcSeedArithmeticTests
     [Fact]
     public void X5J_still_airborne_at_the_end_of_the_working_time_keeps_glide_but_loses_landing()
     {
-        // NZ.3.14.2 (second d): the watch stops at the end of working time and
-        // no landing points are awarded. There is no over-time deduction to
-        // assert against — contrast the M-NDC Rest(-1) band.
+        // NZ.3.14.2 (second d): the watch stops at the end of working time and no landing points
+        // are awarded; there is no over-time deduction, unlike M-NDC.
         var task = ResolveX5JTaskD();
 
         var result = FlightInterpreter.Interpret(task, 1, X5JMetrics(
@@ -123,14 +106,8 @@ public class NzNdcSeedArithmeticTests
     [Fact]
     public void F5jNdc_horn_reading_is_a_flyaway_capped_at_599_with_no_landing()
     {
-        // The organiser's reinterpret steer
-        // (kanban/completed/landing-zero-and-flyaway-encoding.md): a 600 s
-        // reading means the model flew away and never landed. The flight caps
-        // at 9:59 (599, 5.5.11.12 c) and the landing conditional's
-        // flightTime < 600 test fails, so no landing is awarded: 599 flight
-        // − 100 start-height deduction at exactly 200 m (0.5/m, e) = 499.
-        // An evaluator that normalised the group (5.5.11.12 m) would produce
-        // 1000 — this assertion is still the raw-sum lock, at the new number.
+        // A 600 s reading is a flyaway: capped at 599 (5.5.11.12 c), no landing, -100 at 200 m (e) = 499.
+        // Raw sum: normalising the group (5.5.11.12 m) would give 1000.
         var task = ResolveF5JNdcTaskD();
 
         var result = FlightInterpreter.Interpret(task, 1, F5JNdcMetrics(
@@ -142,10 +119,8 @@ public class NzNdcSeedArithmeticTests
     [Fact]
     public void F5jNdc_within_one_minute_overfly_keeps_flight_points_and_loses_landing()
     {
-        // 5.5.11.12 c/g/k via NZ.0.3 f/g: 599 flight (capped at 9:59 — a 600
-        // reading is a flyaway, never a landed 10:00), landing forfeited (k),
-        // no per-second overtime deduction (the rules state none),
-        // − 100 at a 200 m launch = 499.
+        // 5.5.11.12 c/g/k via NZ.0.3 f/g: 599 flight (a 600 reading is a flyaway), landing forfeited (k),
+        // no overtime deduction, -100 at a 200 m launch = 499.
         var task = ResolveF5JNdcTaskD();
 
         var result = FlightInterpreter.Interpret(task, 1, F5JNdcMetrics(

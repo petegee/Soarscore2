@@ -1,24 +1,5 @@
-// The Api's ICurrentUser implementation — authentication-and-authorisation.md
-// WI-9 step 4 (D2). One instance per request, registered scoped; the
-// current-principal middleware (Composition) binds the JwtBearer-validated
-// ClaimsPrincipal to it and resolves the identity in the same pass.
-//
-// The token supplies sub/email/name plus email_verified — the last is the
-// IdP's vouching for the address, and it is the only claim beyond sub that
-// an email-born decision (D5's email-match link and create arms, D3's
-// bootstrap grant) is allowed to act on (security review 2026-09-16).
-//
-// The sub claim is parsed on the FIRST '|': "provider|subject" is an
-// interactive identity; a sub WITHOUT '|' is a client-credentials (machine)
-// token — the client itself is the actor, provider "client-credentials",
-// subject = the client id (D12). A sub that parses to empty halves (or is
-// missing entirely) leaves the user unauthenticated so the pipeline answers
-// auth.notAuthenticated (401) instead of guessing at an identity.
-//
-// D2: PersonId and roles are never claims. They resolve from the people read
-// model — one indexed IPeopleQuery.FindIdentityAsync per request, resolved in
-// the middleware and cached here for the request's lifetime — so a role grant
-// takes effect on the caller's next request with no token-refresh dance.
+// One instance per request. PersonId and roles are never claims: they resolve from the people
+// read model, so a role grant takes effect on the caller's next request.
 
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
@@ -40,16 +21,9 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
     private IReadOnlyList<PersonRole> roles = [];
 
     /// <summary>
-    /// Binds the validated principal and resolves the identity (one indexed
-    /// read-model lookup per request, D2). Called once, by the middleware,
-    /// before the endpoint — everything downstream (policies, handlers)
-    /// reads the cached values.
+    /// Binds the validated principal and resolves the identity; the middleware calls it once.
     /// </summary>
-    // CA1308 is deliberate: the provider part of a sub is normalized to
-    // lowercase because identity links are stored and resolved as exact
-    // lowercase strings on BOTH sides (the seeder writes "mock|<slug>", IdP
-    // providers are compared the same way). Uppercasing would break matching
-    // against stored identities; no security decision rests on casing.
+    // CA1308: identity links are stored and matched as lowercase provider strings on both sides.
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
         Justification = "Identity provider names are stored and matched lowercase on both write and read sides (identity-link resolution is exact-string); uppercasing would break matching against stored identities. No security decision rests on casing.")]
     public async Task BindAsync(ClaimsPrincipal claimsPrincipal, CancellationToken cancellationToken)
@@ -87,12 +61,8 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
                 return;
             }
 
-            // CA1308 is deliberate here: the provider part of a sub is
-            // normalized to lowercase because identity links are stored and
-            // resolved as exact lowercase strings on BOTH sides (the seeder
-            // writes "mock|<slug>", IdP providers are compared the same way).
-            // Uppercasing would break matching against stored identities;
-            // no security decision rests on casing.
+            // Identity links are stored and resolved as exact lowercase strings on both sides, so the
+            // provider is lowercased; no security decision rests on casing.
             this.provider = parsedProvider.ToLowerInvariant();
             this.subject = parsedSubject;
         }
@@ -104,9 +74,8 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
         }
     }
 
-    // Authenticated means: a validated principal whose sub parsed into a
-    // (provider, subject) pair. An unlinked identity is still authenticated
-    // (nobody yet — PersonId null); a missing or malformed sub is not.
+    // An unlinked identity is still authenticated (PersonId null); a missing or malformed sub
+    // is not.
     public bool IsAuthenticated => this.subject is not null;
 
     public string? Provider => this.provider;
@@ -115,11 +84,8 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
 
     public string? Email => this.principal?.FindFirstValue("email");
 
-    // MapInboundClaims is false, so the wire claim name is "email_verified".
-    // JwtBearer surfaces claim values as strings and an IdP boolean may
-    // arrive as "True"/"true" — bool.TryParse handles both; a missing or
-    // unparseable claim reads as unverified (fail closed, security review
-    // 2026-09-16).
+    // Wire claim name, since MapInboundClaims is false. A missing or unparseable value reads as
+    // unverified (fail closed).
     public bool EmailVerified => bool.TryParse(this.principal?.FindFirstValue("email_verified"), out var verified) && verified;
 
     public string? Name => this.principal?.FindFirstValue("name");
@@ -130,11 +96,8 @@ internal sealed class HttpCurrentUser(IPeopleQuery peopleQuery) : ICurrentUser
 
     public bool HasRole(PersonRole role) => this.roles.Contains(role);
 
-    // The actor this request appends under (LADR-0001 §9). Before bind, or for
-    // a principal whose sub never parsed, nobody is acting (subject is null ⇒
-    // Anonymous). A client-credentials token (D12: sub without '|') is the
-    // machine whose client id is the subject; every other parsed sub is the
-    // person, linked or not (PersonId null while authenticated-but-unlinked).
+    // An unparsed sub is Anonymous; a sub without '|' is a machine client (client id as subject);
+    // any other sub is the person, linked or not.
     public Actor Actor
     {
         get

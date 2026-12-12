@@ -1,14 +1,5 @@
-// NZ F3J hybrid landing entry — the club's "enter points to 2 m" practice on the
-// F3J-graduated side of the tape: a landing within 2 m is entered as the points
-// printed on the tape (100..91), a landing beyond 2 m as the whole metre
-// (reading n is the band (n-1, n] m, so 3 is (2, 3] and 15 is (14, 15]).
-//
-// The cut-offs are NZ.4.12's, taken from SeedTapeNzF3JSide so there is one
-// transcription of the table; only the reading labels differ. Reading 0 is the
-// landing past the 15 m end, as on that side.
-//
-// Composes with SeedTapeNzF3JSide's lookups, sharing the boundaries of 50-f3j (F3J.10.5) and 79-nz-c-premier-duration (NZ.4.12):
-// a reading past 2 m scores its band's award (reading 4 scores 85), not 4.
+// F3J side with points entry to 2 m, whole metres beyond. Cut-offs are NZ.4.12's (F3J.10.5's),
+// taken from SeedTapeNzF3JSide; reading 0 is past 15 m.
 
 namespace Soarscore.SeedData;
 

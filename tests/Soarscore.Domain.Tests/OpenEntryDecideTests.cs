@@ -9,19 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.OpenEntry"/> —
-/// kanban/completed/capture-a-score-steel-thread-plan.md WI-2. Mirrors
-/// PhaseDrawnDecideTests's and BindParameterDecideTests's style: real
-/// seed-corpus ClassDefinitions (Soarscore.SeedData) wherever the corpus
-/// already has the shape a case needs. The draw itself is bypassed —
-/// DrawPhase does not support every corpus composition (F3K is
-/// ChooseFromCatalogue) — so the Phase/Round/TaskRound/Group shape is
-/// hand-built directly, the same way CompetitionReplaceTaskRoundPropertyTests
-/// does for its own navigation tests. The until-all-flights-complete success
-/// path and the two parameterised working-time resolution tests moved to
-/// ResolvedWorkingTimeTests.cs (WI-4).
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.OpenEntry"/> on seed definitions. The draw is
+/// hand-built because DrawPhase does not support every corpus composition (F3K ChooseFromCatalogue).</summary>
 public class OpenEntryDecideTests
 {
     private static (Competition Competition, ImmutableArray<CompetitorId> Competitors) BuildRegisteredCompetition(
@@ -67,21 +56,14 @@ public class OpenEntryDecideTests
         var round = new Round { Ordinal = 1, TaskRounds = [taskRound] };
         var draw = new Draw { CreatedAt = at, Status = "drawn" };
         competition = competition.Apply(new PhaseDrawn(0, PhaseType.Preliminary, draw, [round], at));
-        // Entries open only against an accepted draw (D4) — the acceptance is
-        // arrangement, not the subject here; the D4 gate itself has
-        // DrawAcceptanceDecideTests.
+        // Entries open only against an accepted draw; acceptance is arrangement here, not the subject.
         competition = competition.Apply(new DrawAccepted(0, at));
 
         return (competition, competitors, groupRef);
     }
 
-    /// <summary>
-    /// A competition drawn with <paramref name="roundCount"/> rounds, each one
-    /// task-round of the named task with one group containing
-    /// <c>competitors[0]</c> — the multi-round shape the make-up facts need
-    /// (reflight-aggregate-destination.md WI-2: a counts-for round must be an
-    /// earlier round of the same phase).
-    /// </summary>
+    /// <summary>A competition drawn with <paramref name="roundCount"/> rounds, each one task-round with one group
+    /// holding <c>competitors[0]</c>: a counts-for round must be an earlier round of the same phase.</summary>
     private static (Competition Competition, ImmutableArray<CompetitorId> Competitors, ImmutableArray<GroupId> RoundGroupRefs) BuildMultiRoundCompetition(
         ClassDefinition definition,
         string taskCode,
@@ -179,13 +161,8 @@ public class OpenEntryDecideTests
         result.Code.Should().Be("openEntry.taskRoundClosed");
     }
 
-    // kanban/completed/task-round-lifecycle.md WI-10: the theory above builds
-    // its closed state by hand, which is all that was possible while nothing
-    // could emit TaskRoundCompleted or TaskRoundAnnulled. These three drive the
-    // check the way the system now does — through the real events — so the
-    // dormant check at Competition.cs's OpenEntry gets its first end-to-end
-    // proof, including that a reopening lifts it again (NFR-4: a late score is
-    // never permanently locked out).
+    // Closes and reopens task-rounds through the real events: reopening lifts the refusal,
+    // so a late score is never permanently locked out (NFR-4).
 
     [Fact]
     public void OpenEntry_after_the_task_round_is_completed_fails_with_taskRoundClosed()
@@ -318,13 +295,8 @@ public class OpenEntryDecideTests
         result.Value.Role.Should().Be(role);
     }
 
-    // kanban/completed/reflight-groups.md WI-3. The role is a ruling
-    // recorded as data, not validated here — every existing fact above is
-    // unchanged because the handler supplies ReflightRole.Original (WI-5).
-
-    // reflight-aggregate-destination.md WI-2 — the make-up validations (D6/D4)
-    // and the D5 drawn-check relaxation. One fact per new code; the pinned
-    // Original-role drawn refusal above (competitorNotDrawn) is unchanged.
+    // The role is a ruling recorded as data, not validated here.
+    // Below: the make-up validations and the relaxed drawn-check, one fact per code.
 
     [Fact]
     public void OpenEntry_with_a_counts_for_round_on_an_Original_role_fails_with_destinationOnOriginalRole()
@@ -388,10 +360,8 @@ public class OpenEntryDecideTests
     [Fact]
     public void OpenEntry_for_a_reflight_role_into_a_group_the_competitor_was_not_drawn_into_succeeds()
     {
-        // D5's relaxation: the CD's allocation is the act, so a reflight-role
-        // entry may be opened into any group of the addressed task-round for
-        // a registered, non-withdrawn competitor — including the priority-(a)
-        // shape (re-flown with a group the competitor was not drawn into).
+        // The CD's allocation is the act, so a reflight-role entry may be opened into any group of the
+        // task-round for a registered, non-withdrawn competitor, drawn there or not.
         var at = DateTimeOffset.UtcNow;
         var (competition, competitors, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 
@@ -405,9 +375,8 @@ public class OpenEntryDecideTests
     [Fact]
     public void OpenEntry_make_up_for_a_round_the_competitor_was_not_drawn_into_carries_the_datum()
     {
-        // The make-up shape end to end at the decide: reflight-role entry,
-        // non-drawn group, counts-for an earlier round, reason recorded — and
-        // the event carries all of it verbatim.
+        // Make-up end to end: reflight role, non-drawn group, counts-for an earlier round and a reason,
+        // all carried verbatim on the event.
         var at = DateTimeOffset.UtcNow;
         var (competition, competitors, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 
@@ -423,9 +392,7 @@ public class OpenEntryDecideTests
     [Fact]
     public void OpenEntry_for_an_unregistered_competitor_with_a_reflight_role_fails_with_competitorNotRegistered()
     {
-        // The D5 relaxation removed the drawn-check that implicitly guaranteed
-        // registration for reflight-role opens, so registration is checked
-        // explicitly — for every role.
+        // Reflight-role opens skip the drawn-check, so registration is checked explicitly for every role.
         var at = DateTimeOffset.UtcNow;
         var (competition, _, roundGroups) = BuildMultiRoundCompetition(SeedF3J.Definition, "D", 2, 2, at);
 

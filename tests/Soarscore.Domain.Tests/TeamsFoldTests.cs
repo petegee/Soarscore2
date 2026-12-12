@@ -6,16 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Fold-semantics tests for the seven team events — kanban/completed/teams-mvp.md
-/// WI-3, mirroring CompetitionFoldTests's style: events applied directly, fold
-/// effects asserted on the projection. The story's fold contract: membership
-/// Assigned REPLACES any existing record for that competitor; Cleared removes
-/// all records for the competitor; MemberAdded adds (the decide function
-/// prevents duplicates); MemberRemoved filters the matching pair;
-/// TeamClassificationConfigured replaces last-wins — the log is the audit
-/// trail, the ParameterBindings precedent.
-/// </summary>
+/// <summary>Team event folds: Assigned replaces, Cleared removes all for the competitor, MemberAdded adds,
+/// MemberRemoved filters the pair, TeamClassificationConfigured is last-wins.</summary>
 public class TeamsFoldTests
 {
     private static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);

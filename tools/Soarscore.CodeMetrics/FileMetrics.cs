@@ -4,16 +4,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Soarscore.CodeMetrics;
 
-/// <summary>What the ratchet records per file.</summary>
-/// <param name="Cyclomatic">Cyclomatic complexity of the file's worst member.</param>
-/// <param name="Lines">Non-blank lines in the file.</param>
+/// <summary>What the ratchet records per file: worst-member complexity and non-blank lines.</summary>
 internal readonly record struct FileMetrics(int Cyclomatic, int Lines)
 {
-    // A member belongs to the file whose source text declares it, so a partial
-    // type is measured file by file. Members are methods, constructors,
-    // operators, accessors with a body, expression-bodied properties and
-    // indexers, and the file's top-level statements taken together. Lambdas and
-    // local functions count towards the member that contains them.
+    // A partial type is measured file by file; lambdas and local functions count
+    // towards their member, and top-level statements count as one member.
     public static FileMetrics Measure(string source)
     {
         var root = CSharpSyntaxTree.ParseText(source).GetRoot();
@@ -45,9 +40,8 @@ internal readonly record struct FileMetrics(int Cyclomatic, int Lines)
         _ => false,
     };
 
-    // Cyclomatic complexity is one plus the decision points below: branches,
-    // loops, each non-default case label and switch-expression arm, catch
-    // clauses, ?:, &&, ||, ??, ??=, ?. and the and/or pattern combinators.
+    // One plus each branch, loop, non-default case or switch arm, catch,
+    // ?:, &&, ||, ??, ??=, ?. and and/or pattern.
     private static int Complexity(IReadOnlyList<SyntaxNode> member) =>
         1 + member.Sum(node => node.DescendantNodesAndSelf().Count(IsDecisionPoint));
 

@@ -1,8 +1,4 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-6. Mirrors
-// Competitions/GetCompetitionHandlerTests.cs's found/not-found style, since
-// EntryLoader has no handler of its own yet (WI-8) to exercise it through —
-// the loader is tested directly, the way PersonLoader/CompetitionLoader are
-// exercised indirectly through GetPerson/GetCompetition today.
+// EntryLoader is tested directly: found and not found.
 
 using AwesomeAssertions;
 using Soarscore.Application.Common.Entries;

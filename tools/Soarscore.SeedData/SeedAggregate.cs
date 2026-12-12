@@ -1,24 +1,5 @@
-// Aggregate — MFNZ free flight power duration ("aggy")
-// Rule refs: MFNZ Flying Rules, Section 2: Free Flight (NZFF.x.y). NZFF.* is a
-// THIRD rulebook prefix: MFNZ Section 2, neither NZMAA Section 5 Soaring (NZ.*)
-// nor the FAI Sporting Code — the two MFNZ volumes share clause numbering
-// (both have a §4), so they are kept apart the same way NZ.* keeps apart from
-// the FAI.
-//
-// The twelfth class, and the first outside RC soaring — a free-flight POWER
-// class. Structurally the simplest in the corpus: one phase, one round, one
-// task, one metric, unlimited flights inside one 30-minute window, raw seconds
-// summed. Nobody's score depends on anybody else's (no group), nothing is
-// scaled (no normalise), and every flight counts (no drop). It needed no
-// extension the NZ probe had not already won, and no soaring concept
-// anywhere — the model's discipline-agnosticism tested rather than asserted
-// (NFR-2).
-//
-// Not modelled, per the "not scoring data" rule: motor capacity 1.5cc (4.3 a),
-// no motor-run limit (4.3 b), launch optional (4.3 c), one model / no major
-// component replacement (4.3 g), self-launch and retrieve on foot (4.3 h), the
-// 5 m launch point (4.3 i), and the RDT prohibition (1.6 A e) — equipment and
-// conduct rules that never reach the scorer. Records (4.3 j) are reporting.
+// Aggregate: MFNZ free flight power duration ("aggy"), the first non-soaring class.
+// NZFF.x.y cites MFNZ Section 2 Free Flight, a rulebook apart from NZ.* and the FAI.
 
 using Soarscore.Domain.PublishedClassDefinition;
 
@@ -40,13 +21,11 @@ internal static class SeedAggregate
         {
             Kind = WorkingTimeKind.Fixed,
             WorkingTime = 1800,      // NZFF.4.3 f "flying is for a period of 30 minutes"
-            // no MaxLaunches: unlimited — "the object being to accrue the maximum
-            //   possible flying time in this period" (NZFF.4.3 f)
+            // no MaxLaunches: unlimited (NZFF.4.3 f)
         },
 
-        // no group: nobody's score depends on anybody else's — the whole field
-        //   flies the one window and placings come from total flying time (NZFF.4.3 j)
-        // NO normalise: the score is raw seconds; nothing is scaled (NZFF.4.3 j)
+        // no group and NO normalise: placings come from total raw flying seconds
+        // across the whole field (NZFF.4.3 j)
 
         FlightValidWhen = Predicate.GreaterThanOrEqual("flightTime", 20),  // NZFF.4.3 d "flights of less than 20 seconds are not recorded";
                                                                            //   the same threshold the general no-flight rule states (NZFF.1.4.1 a)
@@ -67,11 +46,8 @@ internal static class SeedAggregate
 
         Parameters =
         [
-            // NZFF.4.3 e states the 180 s. Reducing it on the day is CD PRACTICE on
-            // safety grounds, not a rulebook clause, so 180 is the DEFAULT and the
-            // on-the-day choice reaches the event log as a BeforeFlying binding —
-            // the same path NZ-P's roundDuration takes for a choice the rules DO
-            // leave open.
+            // NZFF.4.3 e states 180 s. Reducing it on the day is CD safety practice, not a
+            // rule, so 180 is the default and a change is a logged BeforeFlying binding.
             Params.Number("maxFlight", "s", @default: 180m, boundAt: ParameterBindingPoint.BeforeFlying,
                 label: "Max flight time",
                 description: "Maximum scoring time per flight in seconds — 180 s default; CD may reduce it on the day for safety (NZFF.4.3 e)."),
@@ -82,15 +58,10 @@ internal static class SeedAggregate
             EntitledScores = ReflightSelection.NotPermitted,  // NZFF.4.3 defines no attempt to re-fly: a flight under the
             OthersScore = ReflightSelection.NotPermitted,     //   threshold is simply "not recorded" (4.3 d) and the
                                                               //   competitor relaunches within the window
-                                                              // no minNewGroup: no re-flight is ever granted, so no new group is ever
-                                                              //   formed and the field is INAPPLICABLE, not unstated
         },
 
-        // no penalty definitions — every consequence in NZFF.4.3 is derived from
-        //   something measured, and the rest is conduct (see the header)
-
-        // Competition-total floor: NZFF silent — applied per owner decision
-        //   2026-09-30 (universal corpus-wide application).
+        // No penalty definitions: every NZFF.4.3 consequence is measured or is conduct.
+        // NZFF states no total floor; zero is applied by owner decision.
         FloorTotalAtZero = true,
 
         Phases =

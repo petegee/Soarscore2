@@ -6,31 +6,31 @@
     },
     "src/Soarscore.Api/Auth/AuthSettings.cs": {
       "cyclomatic": 19,
-      "lines": 191
+      "lines": 159
     },
     "src/Soarscore.Api/Auth/BearerSecurityScheme.cs": {
       "cyclomatic": 3,
-      "lines": 28
+      "lines": 23
     },
     "src/Soarscore.Api/Auth/HttpCurrentUser.cs": {
       "cyclomatic": 8,
-      "lines": 130
+      "lines": 93
     },
     "src/Soarscore.Api/Auth/MockAuthOptions.cs": {
       "cyclomatic": 1,
-      "lines": 39
+      "lines": 22
     },
     "src/Soarscore.Api/Auth/MockPersonaSeederHost.cs": {
       "cyclomatic": 3,
-      "lines": 135
+      "lines": 103
     },
     "src/Soarscore.Api/Auth/MockTokens.cs": {
       "cyclomatic": 1,
-      "lines": 33
+      "lines": 27
     },
     "src/Soarscore.Api/Auth/RequestCaller.cs": {
       "cyclomatic": 1,
-      "lines": 20
+      "lines": 8
     },
     "src/Soarscore.Api/Commands/Commands.Routes.cs": {
       "cyclomatic": 1,
@@ -38,183 +38,183 @@
     },
     "src/Soarscore.Api/Commands/Commands.cs": {
       "cyclomatic": 1,
-      "lines": 18
+      "lines": 16
     },
     "src/Soarscore.Api/Composition.cs": {
       "cyclomatic": 5,
-      "lines": 437
+      "lines": 390
     },
     "src/Soarscore.Api/Program.cs": {
       "cyclomatic": 1,
-      "lines": 10
+      "lines": 5
     },
     "src/Soarscore.Api/Queries/Queries.cs": {
       "cyclomatic": 1,
-      "lines": 57
+      "lines": 52
     },
     "src/Soarscore.Api/Routing/EndpointRouteBuilderExtensions.cs": {
       "cyclomatic": 21,
-      "lines": 175
+      "lines": 111
     },
     "src/Soarscore.Api/Seeding/ClassCorpusSeederHost.cs": {
       "cyclomatic": 6,
-      "lines": 79
+      "lines": 52
     },
     "src/Soarscore.Api/Seeding/TapeCatalogueHost.cs": {
       "cyclomatic": 6,
-      "lines": 68
+      "lines": 46
     },
     "src/Soarscore.Application/Auth/Actor.cs": {
       "cyclomatic": 1,
-      "lines": 28
+      "lines": 22
     },
     "src/Soarscore.Application/Auth/ActorJson.cs": {
       "cyclomatic": 9,
-      "lines": 84
+      "lines": 72
     },
     "src/Soarscore.Application/Auth/AuthBootstrap.cs": {
       "cyclomatic": 1,
-      "lines": 10
+      "lines": 4
     },
     "src/Soarscore.Application/Auth/AuthorizationPipeline.cs": {
       "cyclomatic": 2,
-      "lines": 53
+      "lines": 38
     },
     "src/Soarscore.Application/Auth/CallerAccessToken.cs": {
       "cyclomatic": 1,
-      "lines": 15
+      "lines": 7
     },
     "src/Soarscore.Application/Auth/CommandPolicyTable.cs": {
       "cyclomatic": 1,
-      "lines": 147
+      "lines": 120
     },
     "src/Soarscore.Application/Auth/CommandScopes.cs": {
       "cyclomatic": 1,
-      "lines": 27
+      "lines": 21
     },
     "src/Soarscore.Application/Auth/CurrentUser.cs": {
       "cyclomatic": 1,
-      "lines": 87
+      "lines": 60
     },
     "src/Soarscore.Application/Auth/Policies/AuthenticatedPolicy.cs": {
       "cyclomatic": 2,
-      "lines": 17
+      "lines": 13
     },
     "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.Auth.cs": {
       "cyclomatic": 8,
-      "lines": 101
+      "lines": 95
     },
     "src/Soarscore.Application/Auth/Policies/CapturePolicyPolicy.cs": {
       "cyclomatic": 12,
-      "lines": 105
+      "lines": 73
     },
     "src/Soarscore.Application/Auth/Policies/ContactDetailsPolicy.cs": {
       "cyclomatic": 14,
-      "lines": 80
+      "lines": 56
     },
     "src/Soarscore.Application/Auth/Policies/OrganiserPolicy.cs": {
       "cyclomatic": 3,
-      "lines": 22
+      "lines": 18
     },
     "src/Soarscore.Application/Auth/Policies/SelfOrOrganiserPolicy.cs": {
       "cyclomatic": 5,
-      "lines": 28
+      "lines": 22
     },
     "src/Soarscore.Application/Auth/UserInfo.cs": {
       "cyclomatic": 1,
-      "lines": 51
+      "lines": 31
     },
     "src/Soarscore.Application/CapturePolicyModeJson.cs": {
       "cyclomatic": 3,
-      "lines": 26
+      "lines": 21
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionHashing.cs": {
       "cyclomatic": 1,
-      "lines": 52
+      "lines": 38
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionIngestion.cs": {
       "cyclomatic": 5,
-      "lines": 107
+      "lines": 79
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/ClassDefinitionValidation.cs": {
       "cyclomatic": 12,
-      "lines": 883
+      "lines": 783
     },
     "src/Soarscore.Application/Commands/CompetitionClasses/PublishClassDefinition.cs": {
       "cyclomatic": 5,
-      "lines": 52
+      "lines": 34
     },
     "src/Soarscore.Application/Commands/Competitions/AcceptDraw.cs": {
       "cyclomatic": 4,
-      "lines": 36
+      "lines": 32
     },
     "src/Soarscore.Application/Commands/Competitions/AddProtectionGroupMember.cs": {
       "cyclomatic": 4,
-      "lines": 40
+      "lines": 36
     },
     "src/Soarscore.Application/Commands/Competitions/AssignGroupSpots.cs": {
       "cyclomatic": 4,
-      "lines": 68
+      "lines": 51
     },
     "src/Soarscore.Application/Commands/Competitions/AssignScoringTeamMembership.cs": {
       "cyclomatic": 4,
-      "lines": 41
+      "lines": 37
     },
     "src/Soarscore.Application/Commands/Competitions/BindParameter.cs": {
       "cyclomatic": 7,
-      "lines": 66
+      "lines": 56
     },
     "src/Soarscore.Application/Commands/Competitions/ClearScoringTeamMembership.cs": {
       "cyclomatic": 4,
-      "lines": 37
+      "lines": 33
     },
     "src/Soarscore.Application/Commands/Competitions/ConfigureBackToBackPolicy.cs": {
       "cyclomatic": 4,
-      "lines": 35
+      "lines": 33
     },
     "src/Soarscore.Application/Commands/Competitions/ConfigureCapturePolicy.cs": {
       "cyclomatic": 7,
-      "lines": 56
+      "lines": 46
     },
     "src/Soarscore.Application/Commands/Competitions/ConfigureTeamClassification.cs": {
       "cyclomatic": 4,
-      "lines": 38
+      "lines": 33
     },
     "src/Soarscore.Application/Commands/Competitions/CorrectInstrumentDeclaration.cs": {
       "cyclomatic": 5,
-      "lines": 48
+      "lines": 43
     },
     "src/Soarscore.Application/Commands/Competitions/CreateCompetition.cs": {
       "cyclomatic": 7,
-      "lines": 86
+      "lines": 70
     },
     "src/Soarscore.Application/Commands/Competitions/DeclareInstruments.cs": {
       "cyclomatic": 5,
-      "lines": 47
+      "lines": 41
     },
     "src/Soarscore.Application/Commands/Competitions/DefineProtectionGroup.cs": {
       "cyclomatic": 4,
-      "lines": 36
+      "lines": 33
     },
     "src/Soarscore.Application/Commands/Competitions/DefineScoringTeam.cs": {
       "cyclomatic": 4,
-      "lines": 36
+      "lines": 33
     },
     "src/Soarscore.Application/Commands/Competitions/DrawPhase.cs": {
       "cyclomatic": 7,
-      "lines": 69
+      "lines": 40
     },
     "src/Soarscore.Application/Commands/Competitions/FinaliseCompetition.cs": {
       "cyclomatic": 10,
-      "lines": 147
+      "lines": 108
     },
     "src/Soarscore.Application/Commands/Competitions/PrescribeDraw.cs": {
       "cyclomatic": 5,
-      "lines": 66
+      "lines": 45
     },
     "src/Soarscore.Application/Commands/Competitions/ProtectScoringTeam.cs": {
       "cyclomatic": 5,
-      "lines": 52
+      "lines": 46
     },
     "src/Soarscore.Application/Commands/Competitions/RecordCompetitionPenalty.cs": {
       "cyclomatic": 4,
@@ -222,343 +222,343 @@
     },
     "src/Soarscore.Application/Commands/Competitions/RecordDiscretionaryPenalty.cs": {
       "cyclomatic": 4,
-      "lines": 42
+      "lines": 40
     },
     "src/Soarscore.Application/Commands/Competitions/RecordTieBreakOutcome.cs": {
       "cyclomatic": 4,
-      "lines": 62
+      "lines": 52
     },
     "src/Soarscore.Application/Commands/Competitions/ReflightGroups.cs": {
       "cyclomatic": 4,
-      "lines": 65
+      "lines": 51
     },
     "src/Soarscore.Application/Commands/Competitions/ReflightRulings.cs": {
       "cyclomatic": 4,
-      "lines": 68
+      "lines": 53
     },
     "src/Soarscore.Application/Commands/Competitions/RegisterCompetitor.cs": {
       "cyclomatic": 5,
-      "lines": 52
+      "lines": 41
     },
     "src/Soarscore.Application/Commands/Competitions/RejectDraw.cs": {
       "cyclomatic": 5,
-      "lines": 50
+      "lines": 44
     },
     "src/Soarscore.Application/Commands/Competitions/RemoveProtectionGroupMember.cs": {
       "cyclomatic": 4,
-      "lines": 38
+      "lines": 35
     },
     "src/Soarscore.Application/Commands/Competitions/TaskRoundLifecycle.cs": {
       "cyclomatic": 4,
-      "lines": 110
+      "lines": 99
     },
     "src/Soarscore.Application/Commands/Competitions/WithdrawCompetitor.cs": {
       "cyclomatic": 4,
-      "lines": 33
+      "lines": 30
     },
     "src/Soarscore.Application/Commands/Entries/AmendMeasurement.cs": {
       "cyclomatic": 11,
-      "lines": 72
+      "lines": 62
     },
     "src/Soarscore.Application/Commands/Entries/AnnulEntry.cs": {
       "cyclomatic": 4,
-      "lines": 37
+      "lines": 32
     },
     "src/Soarscore.Application/Commands/Entries/CaptureMeasurement.cs": {
       "cyclomatic": 8,
-      "lines": 52
+      "lines": 49
     },
     "src/Soarscore.Application/Commands/Entries/OpenEntry.Guard.cs": {
       "cyclomatic": 12,
-      "lines": 132
+      "lines": 118
     },
     "src/Soarscore.Application/Commands/Entries/OpenEntry.cs": {
       "cyclomatic": 10,
-      "lines": 132
+      "lines": 80
     },
     "src/Soarscore.Application/Commands/Entries/OpenFlight.cs": {
       "cyclomatic": 8,
-      "lines": 66
+      "lines": 46
     },
     "src/Soarscore.Application/Commands/Entries/RecordEntryPenalty.cs": {
       "cyclomatic": 5,
-      "lines": 52
+      "lines": 47
     },
     "src/Soarscore.Application/Commands/Entries/TaskResolver.cs": {
       "cyclomatic": 6,
-      "lines": 59
+      "lines": 50
     },
     "src/Soarscore.Application/Commands/People/BindIdentity.cs": {
       "cyclomatic": 4,
-      "lines": 53
+      "lines": 38
     },
     "src/Soarscore.Application/Commands/People/ChangePersonClubAffiliation.cs": {
       "cyclomatic": 4,
-      "lines": 35
+      "lines": 34
     },
     "src/Soarscore.Application/Commands/People/ChangePersonContactDetails.cs": {
       "cyclomatic": 4,
-      "lines": 35
+      "lines": 34
     },
     "src/Soarscore.Application/Commands/People/GrantRole.cs": {
       "cyclomatic": 4,
-      "lines": 36
+      "lines": 31
     },
     "src/Soarscore.Application/Commands/People/LinkSignIn.cs": {
       "cyclomatic": 14,
-      "lines": 320
+      "lines": 228
     },
     "src/Soarscore.Application/Commands/People/RegisterPerson.cs": {
       "cyclomatic": 3,
-      "lines": 31
+      "lines": 24
     },
     "src/Soarscore.Application/Commands/People/RenamePerson.cs": {
       "cyclomatic": 4,
-      "lines": 38
+      "lines": 33
     },
     "src/Soarscore.Application/Commands/People/RevokeRole.cs": {
       "cyclomatic": 6,
-      "lines": 60
+      "lines": 41
     },
     "src/Soarscore.Application/Commands/PilotGroups/AddPilotGroupMember.cs": {
       "cyclomatic": 6,
-      "lines": 47
+      "lines": 43
     },
     "src/Soarscore.Application/Commands/PilotGroups/CreatePilotGroup.cs": {
       "cyclomatic": 9,
-      "lines": 83
+      "lines": 61
     },
     "src/Soarscore.Application/Commands/PilotGroups/DeletePilotGroup.cs": {
       "cyclomatic": 5,
-      "lines": 37
+      "lines": 34
     },
     "src/Soarscore.Application/Commands/PilotGroups/RemovePilotGroupMember.cs": {
       "cyclomatic": 5,
-      "lines": 37
+      "lines": 35
     },
     "src/Soarscore.Application/Commands/PilotGroups/RenamePilotGroup.cs": {
       "cyclomatic": 5,
-      "lines": 43
+      "lines": 36
     },
     "src/Soarscore.Application/Common/CompetitionClasses/ClassDefinitionStreamId.cs": {
       "cyclomatic": 2,
-      "lines": 44
+      "lines": 19
     },
     "src/Soarscore.Application/Common/Competitions/CompetitionLoader.cs": {
       "cyclomatic": 3,
-      "lines": 29
+      "lines": 23
     },
     "src/Soarscore.Application/Common/Entries/EntryLoader.cs": {
       "cyclomatic": 2,
-      "lines": 34
+      "lines": 27
     },
     "src/Soarscore.Application/Common/People/PersonLoader.cs": {
       "cyclomatic": 3,
-      "lines": 26
+      "lines": 23
     },
     "src/Soarscore.Application/Common/PilotGroups/PilotGroupLoader.cs": {
       "cyclomatic": 3,
-      "lines": 30
+      "lines": 23
     },
     "src/Soarscore.Application/Dispatcher.cs": {
       "cyclomatic": 5,
-      "lines": 82
+      "lines": 64
     },
     "src/Soarscore.Application/EventJson.cs": {
       "cyclomatic": 2,
-      "lines": 73
+      "lines": 39
     },
     "src/Soarscore.Application/IEventStore.cs": {
       "cyclomatic": 1,
-      "lines": 82
+      "lines": 63
     },
     "src/Soarscore.Application/Queries/CompetitionClasses/ClassDefinitionLoader.cs": {
       "cyclomatic": 3,
-      "lines": 29
+      "lines": 25
     },
     "src/Soarscore.Application/Queries/CompetitionClasses/ClassDefinitionProjection.cs": {
       "cyclomatic": 4,
-      "lines": 57
+      "lines": 32
     },
     "src/Soarscore.Application/Queries/CompetitionClasses/FindClassDefinitions.cs": {
       "cyclomatic": 1,
-      "lines": 22
+      "lines": 15
     },
     "src/Soarscore.Application/Queries/CompetitionClasses/GetClassDefinition.cs": {
       "cyclomatic": 2,
-      "lines": 21
+      "lines": 15
     },
     "src/Soarscore.Application/Queries/CompetitionClasses/GetClassDefinitionEventLog.cs": {
       "cyclomatic": 3,
-      "lines": 33
+      "lines": 31
     },
     "src/Soarscore.Application/Queries/CompetitionClasses/IClassLibraryQuery.cs": {
       "cyclomatic": 1,
-      "lines": 15
+      "lines": 8
     },
     "src/Soarscore.Application/Queries/Competitions/CompetitionCompetitorProjection.cs": {
       "cyclomatic": 6,
-      "lines": 36
+      "lines": 19
     },
     "src/Soarscore.Application/Queries/Competitions/CompetitionCompetitorRow.cs": {
       "cyclomatic": 1,
-      "lines": 27
+      "lines": 13
     },
     "src/Soarscore.Application/Queries/Competitions/CompetitionProjection.cs": {
       "cyclomatic": 9,
-      "lines": 57
+      "lines": 31
     },
     "src/Soarscore.Application/Queries/Competitions/CompetitionSummary.cs": {
       "cyclomatic": 1,
-      "lines": 47
+      "lines": 24
     },
     "src/Soarscore.Application/Queries/Competitions/CompetitorLookup.cs": {
       "cyclomatic": 1,
-      "lines": 15
+      "lines": 8
     },
     "src/Soarscore.Application/Queries/Competitions/EventLogSummariser.cs": {
       "cyclomatic": 55,
-      "lines": 170
+      "lines": 145
     },
     "src/Soarscore.Application/Queries/Competitions/FindCompetitions.cs": {
       "cyclomatic": 1,
-      "lines": 20
+      "lines": 13
     },
     "src/Soarscore.Application/Queries/Competitions/GetCompetition.cs": {
       "cyclomatic": 2,
-      "lines": 38
+      "lines": 25
     },
     "src/Soarscore.Application/Queries/Competitions/GetCompetitionEventLog.cs": {
       "cyclomatic": 5,
-      "lines": 151
+      "lines": 115
     },
     "src/Soarscore.Application/Queries/Competitions/GetCompetitionPenalties.cs": {
       "cyclomatic": 6,
-      "lines": 106
+      "lines": 101
     },
     "src/Soarscore.Application/Queries/Competitions/GetCompetitionRoster.cs": {
       "cyclomatic": 3,
-      "lines": 71
+      "lines": 50
     },
     "src/Soarscore.Application/Queries/Competitions/GetDrawMatrix.Matrix.cs": {
       "cyclomatic": 4,
-      "lines": 89
+      "lines": 88
     },
     "src/Soarscore.Application/Queries/Competitions/GetDrawMatrix.cs": {
       "cyclomatic": 10,
-      "lines": 153
+      "lines": 131
     },
     "src/Soarscore.Application/Queries/Competitions/GetDrawProtectionDiagnostics.cs": {
       "cyclomatic": 2,
-      "lines": 88
+      "lines": 67
     },
     "src/Soarscore.Application/Queries/Competitions/GetTeamRosters.cs": {
       "cyclomatic": 2,
-      "lines": 71
+      "lines": 61
     },
     "src/Soarscore.Application/Queries/Competitions/ICompetitionsQuery.cs": {
       "cyclomatic": 1,
-      "lines": 35
+      "lines": 19
     },
     "src/Soarscore.Application/Queries/Competitions/PairwiseCoOccurrence.cs": {
       "cyclomatic": 5,
-      "lines": 53
+      "lines": 42
     },
     "src/Soarscore.Application/Queries/Entries/EntryCollector.cs": {
       "cyclomatic": 4,
-      "lines": 45
+      "lines": 42
     },
     "src/Soarscore.Application/Queries/Entries/EntryProjection.cs": {
       "cyclomatic": 3,
-      "lines": 28
+      "lines": 17
     },
     "src/Soarscore.Application/Queries/Entries/EntrySummary.cs": {
       "cyclomatic": 1,
-      "lines": 33
+      "lines": 17
     },
     "src/Soarscore.Application/Queries/Entries/EntryViewBuilder.cs": {
       "cyclomatic": 1,
-      "lines": 56
+      "lines": 44
     },
     "src/Soarscore.Application/Queries/Entries/FindEntries.cs": {
       "cyclomatic": 1,
-      "lines": 34
+      "lines": 26
     },
     "src/Soarscore.Application/Queries/Entries/GetEntry.cs": {
       "cyclomatic": 2,
-      "lines": 53
+      "lines": 47
     },
     "src/Soarscore.Application/Queries/Entries/GetTaskRoundEntries.cs": {
       "cyclomatic": 15,
-      "lines": 118
+      "lines": 104
     },
     "src/Soarscore.Application/Queries/Entries/IEntryQuery.cs": {
       "cyclomatic": 1,
-      "lines": 37
+      "lines": 17
     },
     "src/Soarscore.Application/Queries/People/FindPeople.cs": {
       "cyclomatic": 4,
-      "lines": 28
+      "lines": 21
     },
     "src/Soarscore.Application/Queries/People/GetPerson.cs": {
       "cyclomatic": 2,
-      "lines": 31
+      "lines": 21
     },
     "src/Soarscore.Application/Queries/People/GetPersonEventLog.cs": {
       "cyclomatic": 3,
-      "lines": 36
+      "lines": 32
     },
     "src/Soarscore.Application/Queries/People/IPeopleQuery.cs": {
       "cyclomatic": 1,
-      "lines": 70
+      "lines": 32
     },
     "src/Soarscore.Application/Queries/People/PeopleProjection.cs": {
       "cyclomatic": 11,
-      "lines": 81
+      "lines": 52
     },
     "src/Soarscore.Application/Queries/People/PersonIdentityProjection.cs": {
       "cyclomatic": 9,
-      "lines": 63
+      "lines": 26
     },
     "src/Soarscore.Application/Queries/People/WhoAmI.cs": {
       "cyclomatic": 6,
-      "lines": 52
+      "lines": 36
     },
     "src/Soarscore.Application/Queries/PilotGroups/FindMyPilotGroups.cs": {
       "cyclomatic": 2,
-      "lines": 34
+      "lines": 23
     },
     "src/Soarscore.Application/Queries/PilotGroups/GetPilotGroup.cs": {
       "cyclomatic": 5,
-      "lines": 78
+      "lines": 57
     },
     "src/Soarscore.Application/Queries/PilotGroups/PilotGroupProjection.cs": {
       "cyclomatic": 7,
-      "lines": 64
+      "lines": 39
     },
     "src/Soarscore.Application/Queries/Scoring/GetCompetitionProgress.cs": {
       "cyclomatic": 6,
-      "lines": 65
+      "lines": 56
     },
     "src/Soarscore.Application/Queries/Scoring/GetPendingTieBreaks.cs": {
       "cyclomatic": 6,
-      "lines": 69
+      "lines": 61
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreCompetition.cs": {
       "cyclomatic": 6,
-      "lines": 64
+      "lines": 58
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.Groups.cs": {
       "cyclomatic": 7,
-      "lines": 81
+      "lines": 73
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreTaskRound.cs": {
       "cyclomatic": 13,
-      "lines": 389
+      "lines": 296
     },
     "src/Soarscore.Application/Queries/Scoring/ScoreTeamStandings.cs": {
       "cyclomatic": 9,
-      "lines": 88
+      "lines": 62
     },
     "src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.Loader.cs": {
       "cyclomatic": 3,
@@ -566,51 +566,51 @@
     },
     "src/Soarscore.Application/Queries/Scoring/TaskRoundRecording.cs": {
       "cyclomatic": 11,
-      "lines": 321
+      "lines": 215
     },
     "src/Soarscore.Application/Queries/Tapes/FindTapes.cs": {
       "cyclomatic": 1,
-      "lines": 12
+      "lines": 11
     },
     "src/Soarscore.Application/Queries/Tapes/GetTape.cs": {
       "cyclomatic": 2,
-      "lines": 19
+      "lines": 17
     },
     "src/Soarscore.Application/Seeding/ClassCorpusSeeder.cs": {
       "cyclomatic": 6,
-      "lines": 102
+      "lines": 59
     },
     "src/Soarscore.Application/Tapes/ITapeCatalogue.cs": {
       "cyclomatic": 6,
-      "lines": 92
+      "lines": 69
     },
     "src/Soarscore.Application/Tapes/TapeIngestion.cs": {
       "cyclomatic": 1,
-      "lines": 40
+      "lines": 35
     },
     "src/Soarscore.Application/Tapes/TapeIntegrity.cs": {
       "cyclomatic": 13,
-      "lines": 40
+      "lines": 34
     },
     "src/Soarscore.Application/Tapes/TapeView.cs": {
       "cyclomatic": 1,
-      "lines": 46
+      "lines": 28
     },
     "src/Soarscore.Domain/Competitions/CapturePolicy.cs": {
       "cyclomatic": 1,
-      "lines": 20
+      "lines": 10
     },
     "src/Soarscore.Domain/Competitions/Competition.Draw.cs": {
       "cyclomatic": 10,
-      "lines": 340
+      "lines": 325
     },
     "src/Soarscore.Domain/Competitions/Competition.Entries.cs": {
       "cyclomatic": 7,
-      "lines": 83
+      "lines": 77
     },
     "src/Soarscore.Domain/Competitions/Competition.Lifecycle.cs": {
       "cyclomatic": 6,
-      "lines": 131
+      "lines": 123
     },
     "src/Soarscore.Domain/Competitions/Competition.Penalties.cs": {
       "cyclomatic": 12,
@@ -618,11 +618,11 @@
     },
     "src/Soarscore.Domain/Competitions/Competition.cs": {
       "cyclomatic": 30,
-      "lines": 2690
+      "lines": 2023
     },
     "src/Soarscore.Domain/Competitions/CompetitionEvents.cs": {
       "cyclomatic": 1,
-      "lines": 311
+      "lines": 197
     },
     "src/Soarscore.Domain/Competitions/Dummies.cs": {
       "cyclomatic": 1,
@@ -630,15 +630,15 @@
     },
     "src/Soarscore.Domain/Competitions/GroupCandidates.cs": {
       "cyclomatic": 13,
-      "lines": 187
+      "lines": 176
     },
     "src/Soarscore.Domain/Competitions/InstrumentSetCheck.cs": {
       "cyclomatic": 9,
-      "lines": 120
+      "lines": 105
     },
     "src/Soarscore.Domain/Competitions/OpenEntryOptions.cs": {
       "cyclomatic": 1,
-      "lines": 10
+      "lines": 6
     },
     "src/Soarscore.Domain/Competitions/PairTable.cs": {
       "cyclomatic": 2,
@@ -646,179 +646,179 @@
     },
     "src/Soarscore.Domain/Competitions/PhaseDraw.cs": {
       "cyclomatic": 8,
-      "lines": 170
+      "lines": 134
     },
     "src/Soarscore.Domain/Competitions/RoundSearch.cs": {
       "cyclomatic": 7,
-      "lines": 154
+      "lines": 141
     },
     "src/Soarscore.Domain/Competitions/Teams.cs": {
       "cyclomatic": 2,
-      "lines": 152
+      "lines": 102
     },
     "src/Soarscore.Domain/Entries/Entry.Amend.cs": {
       "cyclomatic": 6,
-      "lines": 69
+      "lines": 66
     },
     "src/Soarscore.Domain/Entries/Entry.cs": {
       "cyclomatic": 19,
-      "lines": 703
+      "lines": 516
     },
     "src/Soarscore.Domain/Entries/EntryEvents.cs": {
       "cyclomatic": 1,
-      "lines": 84
+      "lines": 48
     },
     "src/Soarscore.Domain/People/Person.cs": {
       "cyclomatic": 9,
-      "lines": 275
+      "lines": 214
     },
     "src/Soarscore.Domain/People/PersonEvents.cs": {
       "cyclomatic": 1,
-      "lines": 70
+      "lines": 50
     },
     "src/Soarscore.Domain/PilotGroups/PilotGroup.cs": {
       "cyclomatic": 7,
-      "lines": 197
+      "lines": 144
     },
     "src/Soarscore.Domain/PilotGroups/PilotGroupEvents.cs": {
       "cyclomatic": 1,
-      "lines": 36
+      "lines": 33
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.Tasks.cs": {
       "cyclomatic": 2,
-      "lines": 15
+      "lines": 11
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinition.cs": {
       "cyclomatic": 1,
-      "lines": 331
+      "lines": 173
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ClassDefinitionEvents.cs": {
       "cyclomatic": 1,
-      "lines": 48
+      "lines": 21
     },
     "src/Soarscore.Domain/PublishedClassDefinition/Enumerations.cs": {
       "cyclomatic": 1,
-      "lines": 43
+      "lines": 24
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ParameterReference.cs": {
       "cyclomatic": 1,
-      "lines": 56
+      "lines": 33
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ParameterReferenceConverters.cs": {
       "cyclomatic": 8,
-      "lines": 87
+      "lines": 72
     },
     "src/Soarscore.Domain/PublishedClassDefinition/PublishedClassDefinition.cs": {
       "cyclomatic": 5,
-      "lines": 65
+      "lines": 46
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ReadingScale.cs": {
       "cyclomatic": 17,
-      "lines": 340
+      "lines": 260
     },
     "src/Soarscore.Domain/PublishedClassDefinition/ScoringVocabulary.cs": {
       "cyclomatic": 1,
-      "lines": 290
+      "lines": 227
     },
     "src/Soarscore.Domain/PublishedClassDefinition/TieBreakPolicy.cs": {
       "cyclomatic": 1,
-      "lines": 117
+      "lines": 55
     },
     "src/Soarscore.Domain/Result.cs": {
       "cyclomatic": 10,
-      "lines": 96
+      "lines": 74
     },
     "src/Soarscore.Domain/Scoring/FlightInterpreter.cs": {
       "cyclomatic": 8,
-      "lines": 311
+      "lines": 268
     },
     "src/Soarscore.Domain/Scoring/FlightMetricResolution.cs": {
       "cyclomatic": 10,
-      "lines": 277
+      "lines": 213
     },
     "src/Soarscore.Domain/Scoring/FlightSelector.cs": {
       "cyclomatic": 14,
-      "lines": 409
+      "lines": 366
     },
     "src/Soarscore.Domain/Scoring/MeasurementDigest.cs": {
       "cyclomatic": 4,
-      "lines": 49
+      "lines": 34
     },
     "src/Soarscore.Domain/Scoring/NormalisationEngine.Steps.cs": {
       "cyclomatic": 9,
-      "lines": 137
+      "lines": 126
     },
     "src/Soarscore.Domain/Scoring/NormalisationEngine.cs": {
       "cyclomatic": 4,
-      "lines": 96
+      "lines": 71
     },
     "src/Soarscore.Domain/Scoring/ParameterResolver.cs": {
       "cyclomatic": 11,
-      "lines": 328
+      "lines": 303
     },
     "src/Soarscore.Domain/Scoring/PenaltyEngine.cs": {
       "cyclomatic": 13,
-      "lines": 387
+      "lines": 261
     },
     "src/Soarscore.Domain/Scoring/PhaseAggregator.cs": {
       "cyclomatic": 9,
-      "lines": 223
+      "lines": 198
     },
     "src/Soarscore.Domain/Scoring/PredicateEvaluator.cs": {
       "cyclomatic": 13,
-      "lines": 106
+      "lines": 97
     },
     "src/Soarscore.Domain/Scoring/RankingEngine.Placings.cs": {
       "cyclomatic": 9,
-      "lines": 98
+      "lines": 89
     },
     "src/Soarscore.Domain/Scoring/RankingEngine.cs": {
       "cyclomatic": 11,
-      "lines": 249
+      "lines": 199
     },
     "src/Soarscore.Domain/Scoring/ReflightSelector.cs": {
       "cyclomatic": 11,
-      "lines": 160
+      "lines": 105
     },
     "src/Soarscore.Domain/Scoring/RoundingSupport.cs": {
       "cyclomatic": 5,
-      "lines": 34
+      "lines": 29
     },
     "src/Soarscore.Domain/Scoring/ScoreTermRefs.cs": {
       "cyclomatic": 8,
-      "lines": 30
+      "lines": 20
     },
     "src/Soarscore.Domain/Scoring/ScoringResultTypes.cs": {
       "cyclomatic": 2,
-      "lines": 334
+      "lines": 242
     },
     "src/Soarscore.Domain/Scoring/ScoringService.Penalties.cs": {
       "cyclomatic": 7,
-      "lines": 120
+      "lines": 115
     },
     "src/Soarscore.Domain/Scoring/ScoringService.Walk.cs": {
       "cyclomatic": 11,
-      "lines": 554
+      "lines": 497
     },
     "src/Soarscore.Domain/Scoring/ScoringService.cs": {
       "cyclomatic": 6,
-      "lines": 310
+      "lines": 217
     },
     "src/Soarscore.Domain/Scoring/TeamClassification.Helpers.cs": {
       "cyclomatic": 8,
-      "lines": 122
+      "lines": 118
     },
     "src/Soarscore.Domain/Scoring/TeamClassification.cs": {
       "cyclomatic": 8,
-      "lines": 201
+      "lines": 166
     },
     "src/Soarscore.Domain/Scoring/WindowPlausibility.cs": {
       "cyclomatic": 15,
-      "lines": 179
+      "lines": 156
     },
     "src/Soarscore.Domain/Shared.cs": {
       "cyclomatic": 1,
-      "lines": 136
+      "lines": 94
     },
     "src/Soarscore.Domain/UnorderedPairs.cs": {
       "cyclomatic": 1,
@@ -826,35 +826,35 @@
     },
     "src/Soarscore.Infrastructure/Auth/OidcUserInfoProvider.cs": {
       "cyclomatic": 13,
-      "lines": 96
+      "lines": 79
     },
     "src/Soarscore.Infrastructure/CompetitionClasses/ClassDefinitionSummaryProjection.cs": {
       "cyclomatic": 5,
-      "lines": 66
+      "lines": 38
     },
     "src/Soarscore.Infrastructure/CompetitionClasses/DocumentClassLibraryQuery.cs": {
       "cyclomatic": 3,
-      "lines": 37
+      "lines": 28
     },
     "src/Soarscore.Infrastructure/Competitions/CompetitionCompetitorRowProjection.cs": {
       "cyclomatic": 10,
-      "lines": 100
+      "lines": 69
     },
     "src/Soarscore.Infrastructure/Competitions/CompetitionSummaryProjection.cs": {
       "cyclomatic": 5,
-      "lines": 71
+      "lines": 52
     },
     "src/Soarscore.Infrastructure/Competitions/DocumentCompetitionsQuery.cs": {
       "cyclomatic": 3,
-      "lines": 67
+      "lines": 43
     },
     "src/Soarscore.Infrastructure/Entries/DocumentEntryQuery.cs": {
       "cyclomatic": 7,
-      "lines": 92
+      "lines": 50
     },
     "src/Soarscore.Infrastructure/Entries/EntryIndexProjection.cs": {
       "cyclomatic": 5,
-      "lines": 71
+      "lines": 52
     },
     "src/Soarscore.Infrastructure/ExceptionChain.cs": {
       "cyclomatic": 2,
@@ -862,55 +862,55 @@
     },
     "src/Soarscore.Infrastructure/FisherConfig.cs": {
       "cyclomatic": 3,
-      "lines": 107
+      "lines": 82
     },
     "src/Soarscore.Infrastructure/FisherEventStore.cs": {
       "cyclomatic": 3,
-      "lines": 151
+      "lines": 85
     },
     "src/Soarscore.Infrastructure/JasperFxEventStore.cs": {
       "cyclomatic": 6,
-      "lines": 275
+      "lines": 180
     },
     "src/Soarscore.Infrastructure/MartenConfig.cs": {
       "cyclomatic": 2,
-      "lines": 75
+      "lines": 66
     },
     "src/Soarscore.Infrastructure/MartenEventStore.cs": {
       "cyclomatic": 3,
-      "lines": 142
+      "lines": 87
     },
     "src/Soarscore.Infrastructure/People/DocumentPeopleQuery.cs": {
       "cyclomatic": 5,
-      "lines": 129
+      "lines": 78
     },
     "src/Soarscore.Infrastructure/People/PersonIdentityProjection.cs": {
       "cyclomatic": 3,
-      "lines": 126
+      "lines": 45
     },
     "src/Soarscore.Infrastructure/People/PersonSummaryProjection.cs": {
       "cyclomatic": 5,
-      "lines": 109
+      "lines": 52
     },
     "src/Soarscore.Infrastructure/People/PilotGroupSummaryProjection.cs": {
       "cyclomatic": 7,
-      "lines": 161
+      "lines": 87
     },
     "src/Soarscore.Infrastructure/ServiceCollectionExtensions.cs": {
       "cyclomatic": 7,
-      "lines": 109
+      "lines": 85
     },
     "src/Soarscore.Infrastructure/SoarscoreEventTypes.cs": {
       "cyclomatic": 1,
-      "lines": 131
+      "lines": 62
     },
     "tools/Soarscore.CodeMetrics/FileMetrics.cs": {
       "cyclomatic": 8,
-      "lines": 71
+      "lines": 65
     },
     "tools/Soarscore.CodeMetrics/Program.cs": {
       "cyclomatic": 5,
-      "lines": 34
+      "lines": 33
     },
     "tools/Soarscore.CodeMetrics/SourceFiles.cs": {
       "cyclomatic": 2,
@@ -918,23 +918,23 @@
     },
     "tools/Soarscore.SeedData/Authoring.cs": {
       "cyclomatic": 3,
-      "lines": 208
+      "lines": 189
     },
     "tools/Soarscore.SeedData/Corpus.cs": {
       "cyclomatic": 1,
-      "lines": 47
+      "lines": 42
     },
     "tools/Soarscore.SeedData/Json.cs": {
       "cyclomatic": 1,
-      "lines": 97
+      "lines": 74
     },
     "tools/Soarscore.SeedData/Program.cs": {
       "cyclomatic": 34,
-      "lines": 161
+      "lines": 131
     },
     "tools/Soarscore.SeedData/SeedAggregate.cs": {
       "cyclomatic": 1,
-      "lines": 103
+      "lines": 75
     },
     "tools/Soarscore.SeedData/SeedCorpusLocation.cs": {
       "cyclomatic": 4,
@@ -942,123 +942,123 @@
     },
     "tools/Soarscore.SeedData/SeedF3B.cs": {
       "cyclomatic": 1,
-      "lines": 276
+      "lines": 254
     },
     "tools/Soarscore.SeedData/SeedF3F.cs": {
       "cyclomatic": 1,
-      "lines": 174
+      "lines": 139
     },
     "tools/Soarscore.SeedData/SeedF3J.cs": {
       "cyclomatic": 1,
-      "lines": 224
+      "lines": 186
     },
     "tools/Soarscore.SeedData/SeedF3K.cs": {
       "cyclomatic": 1,
-      "lines": 375
+      "lines": 313
     },
     "tools/Soarscore.SeedData/SeedF5J.cs": {
       "cyclomatic": 1,
-      "lines": 274
+      "lines": 201
     },
     "tools/Soarscore.SeedData/SeedF5JGliderscore.cs": {
       "cyclomatic": 1,
-      "lines": 36
+      "lines": 31
     },
     "tools/Soarscore.SeedData/SeedF5K.cs": {
       "cyclomatic": 1,
-      "lines": 409
+      "lines": 305
     },
     "tools/Soarscore.SeedData/SeedF5L.cs": {
       "cyclomatic": 1,
-      "lines": 201
+      "lines": 172
     },
     "tools/Soarscore.SeedData/SeedF5jNdc.cs": {
       "cyclomatic": 1,
-      "lines": 227
+      "lines": 145
     },
     "tools/Soarscore.SeedData/SeedF5kNdc.cs": {
       "cyclomatic": 1,
-      "lines": 420
+      "lines": 233
     },
     "tools/Soarscore.SeedData/SeedNzCPremier.cs": {
       "cyclomatic": 1,
-      "lines": 131
+      "lines": 118
     },
     "tools/Soarscore.SeedData/SeedNzF3kGliderscore.cs": {
       "cyclomatic": 1,
-      "lines": 221
+      "lines": 211
     },
     "tools/Soarscore.SeedData/SeedNzF3kNdc.cs": {
       "cyclomatic": 1,
-      "lines": 213
+      "lines": 164
     },
     "tools/Soarscore.SeedData/SeedNzHThermal2m.cs": {
       "cyclomatic": 1,
-      "lines": 191
+      "lines": 105
     },
     "tools/Soarscore.SeedData/SeedNzMAles200.cs": {
       "cyclomatic": 1,
-      "lines": 181
+      "lines": 133
     },
     "tools/Soarscore.SeedData/SeedNzMNdc.cs": {
       "cyclomatic": 1,
-      "lines": 155
+      "lines": 96
     },
     "tools/Soarscore.SeedData/SeedNzNAles123.cs": {
       "cyclomatic": 1,
-      "lines": 140
+      "lines": 97
     },
     "tools/Soarscore.SeedData/SeedNzPRadian.cs": {
       "cyclomatic": 1,
-      "lines": 152
+      "lines": 100
     },
     "tools/Soarscore.SeedData/SeedNzQf5K.cs": {
       "cyclomatic": 2,
-      "lines": 138
+      "lines": 129
     },
     "tools/Soarscore.SeedData/SeedNzREres2m.cs": {
       "cyclomatic": 1,
-      "lines": 124
+      "lines": 118
     },
     "tools/Soarscore.SeedData/SeedNzRNdc.cs": {
       "cyclomatic": 1,
-      "lines": 55
+      "lines": 50
     },
     "tools/Soarscore.SeedData/SeedTapeMeasure.cs": {
       "cyclomatic": 2,
-      "lines": 87
+      "lines": 33
     },
     "tools/Soarscore.SeedData/SeedTapeNzAlesM10m.cs": {
       "cyclomatic": 1,
-      "lines": 73
+      "lines": 30
     },
     "tools/Soarscore.SeedData/SeedTapeNzF3BSide.cs": {
       "cyclomatic": 1,
-      "lines": 76
+      "lines": 36
     },
     "tools/Soarscore.SeedData/SeedTapeNzF3JHybrid.cs": {
       "cyclomatic": 2,
-      "lines": 31
+      "lines": 22
     },
     "tools/Soarscore.SeedData/SeedTapeNzF3JSide.cs": {
       "cyclomatic": 1,
-      "lines": 78
+      "lines": 44
     },
     "tools/Soarscore.SeedData/SeedX5j.cs": {
       "cyclomatic": 1,
-      "lines": 160
+      "lines": 115
     },
     "tools/Soarscore.SeedData/TapeCorpus.cs": {
       "cyclomatic": 1,
-      "lines": 43
+      "lines": 20
     },
     "tools/Soarscore.SeedData/TapeDefinition.cs": {
       "cyclomatic": 13,
-      "lines": 145
+      "lines": 101
     },
     "tools/Soarscore.SeedData/TapeMapping.cs": {
       "cyclomatic": 2,
-      "lines": 28
+      "lines": 20
     }
   }
 }

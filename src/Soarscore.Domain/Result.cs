@@ -1,16 +1,5 @@
-// Result<T> — kanban/completed/command-side-steel-thread-plan.md WI-3,
-// LADR-0003 "Result type".
-//
-// Lives in Domain, not Application: WI-4's decide functions (Person.Register
-// etc.) return it, and Domain cannot reference Application (LADR-0003
-// "Project layout"). Hand-rolled rather than a library (LanguageExt would add
-// a second language in the codebase; CSharpFunctionalExtensions is defensible
-// but unnecessary at this size).
-//
-// Total and non-throwing: a decide function or handler always returns one of
-// exactly two states and never throws to signal a domain-level failure — the
-// only throw in this file guards a caller reading .Value/.Error off the wrong
-// branch, which is a programming error, not a domain outcome.
+// Result<T> lives in Domain because decide functions return it. It never throws to signal a domain
+// failure; the only throw guards reading Value or Error off the wrong branch.
 
 using System.Diagnostics.CodeAnalysis;
 using Soarscore.Domain.Competitions;
@@ -18,25 +7,14 @@ using Soarscore.Domain.Competitions;
 namespace Soarscore.Domain;
 
 /// <summary>
-/// One validation failure. LADR-0002 §4: "Defect renders as an API error
-/// body — check identity, path into the document, and a message naming the
-/// construct." <see cref="Code"/> is that check identity; the sixteen adoption
-/// checks (LADR-0003 "Validate()", out of scope for this thread) are its first
-/// real producer. <see cref="Result{T}"/> carries a list of these so that
-/// thread can return every failure it finds, not just the first.
+/// One validation failure: the check's identity, the path into the document and a message naming
+/// the construct. A result carries a list so that every failure can be returned.
 /// </summary>
 public sealed record Defect(string Code, string Path, string Message);
 
 /// <summary>
-/// <para>Success carries a <typeparamref name="T"/>; failure carries a stable,
-/// machine-readable <see cref="Code"/>, a human <see cref="Message"/>, and the
-/// <see cref="Defects"/> a validation failure needs to report more than one
-/// problem at once. Never both, never neither.</para>
-/// <para>Success may additionally carry <see cref="Advisories"/>: audit-only
-/// warnings recorded alongside the outcome (kanban/in-progress
-/// /should-level-minima-warn-dont-refuse.md WI-2 — a SHOULD-level draw
-/// minimum prescribed through, not refused). Empty (never null) on failure
-/// and on every pre-existing success path; the outcome stays binary.</para>
+/// <para>Success carries a <typeparamref name="T"/> (plus audit-only <see cref="Advisories"/>);
+/// failure carries <see cref="Code"/>, <see cref="Message"/> and <see cref="Defects"/>.</para>
 /// </summary>
 public readonly struct Result<T> : IEquatable<Result<T>>
 {

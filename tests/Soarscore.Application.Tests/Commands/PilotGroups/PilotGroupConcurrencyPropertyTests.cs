@@ -1,20 +1,5 @@
-// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-5. Property
-// test for named invariant 5 (OptimisticConcurrency) at the handler layer:
-// every mutation handler sends ExpectedVersion.Exact(folded.Version) — never
-// Any — and the loser of a load-then-append race (delete-vs-edit included)
-// receives eventStore.concurrencyConflict.
-//
-// The helpers in this file (WI-5's test surface, per the contract):
-//   - RecordingEventStore — a decorator over FakeEventStore recording the
-//     ExpectedVersion actually sent per append, so the assertion can fail if a
-//     handler sends Any; NoStream is legal only for create.
-//   - GatedEventStore — a decorator that parks every append at a gate until
-//     released, so two handlers that both load version v then append race
-//     deterministically and the loser must receive the conflict.
-//
-// Stale_version_surfaces_concurrencyConflict (PilotGroupCommandHandlerTests)
-// was replaced by this file's properties: that old test corrupted the
-// expected version AFTER the handler sent it, so it was trivially true.
+// Optimistic concurrency at the handlers: each mutation sends Exact(folded.Version), never Any,
+// and the loser of a load-then-append race gets eventStore.concurrencyConflict.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -63,12 +48,8 @@ public class PilotGroupConcurrencyPropertyTests
             inner.ReadAllAsync(fromPosition, batchSize, cancellationToken);
     }
 
-    /// <summary>
-    /// Decorator parking every append at a gate until released, so two
-    /// handlers that both load version v then append race deterministically:
-    /// both appends are conditioned on the same Exact(v), and after release
-    /// they serialize — the first lands, the second loses.
-    /// </summary>
+    /// <summary>Parks every append at a gate until released, so two handlers that loaded version v
+    /// race deterministically: one lands and one loses.</summary>
     private sealed class GatedEventStore(FakeEventStore inner) : IEventStore, IDisposable
     {
         private readonly TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -136,9 +117,7 @@ public class PilotGroupConcurrencyPropertyTests
         created.IsSuccess.Should().BeTrue();
         var id = created.Value;
 
-        // After the create lands (one event on the new stream), each successive
-        // mutation must send Exact(v) where v is exactly the folded version the
-        // handler loaded — never Any.
+        // After the create, each mutation must send exactly the folded version it loaded.
         (await new RenamePilotGroupHandler(recording, user, clock)
             .HandleAsync(new RenamePilotGroup(id, "Renamed"), CancellationToken.None))
             .IsSuccess.Should().BeTrue();
@@ -183,11 +162,8 @@ public class PilotGroupConcurrencyPropertyTests
             var renameHandler = new RenamePilotGroupHandler(gated, user, clock);
             var deleteHandler = new DeletePilotGroupHandler(gated, user, clock);
 
-            // Both handlers load version 1, then park at the append gate before
-            // either append lands — a deterministic last-writer race. The fakes
-            // complete synchronously, so each call runs up to the gated append
-            // on this thread before returning its pending task; no thread-pool
-            // hop, which parallel tests can starve.
+            // Both handlers park at the gate before either append lands. The fakes complete synchronously,
+            // so no thread-pool hop is needed, which parallel tests could starve.
             var renameTask = renameHandler.HandleAsync(new RenamePilotGroup(id, "Winner Name"), CancellationToken.None);
             gated.Parked.Should().Be(1, "the rename handler must reach the gated append");
             var deleteTask = deleteHandler.HandleAsync(new DeletePilotGroup(id), CancellationToken.None);
@@ -203,9 +179,7 @@ public class PilotGroupConcurrencyPropertyTests
             var loser = rename.IsSuccess ? delete : rename;
             loser.Code.Should().Be("eventStore.concurrencyConflict");
 
-            // The stream holds exactly the winner's single event (version 2),
-            // and that event is the winner's — the loser's edit is nowhere in
-            // the log.
+            // The stream holds only the winner's event; the loser's edit is nowhere in the log.
             var stream = await store.ReadStreamAsync(id.Value, 0, CancellationToken.None);
             stream.IsSuccess.Should().BeTrue();
             stream.Value.Should().HaveCount(2);

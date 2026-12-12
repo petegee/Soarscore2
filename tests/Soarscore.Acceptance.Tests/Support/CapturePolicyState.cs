@@ -1,13 +1,5 @@
-// authentication-and-authorisation.md WI-10 — the scenario-scoped state the
-// capture-policy and machine-actor features share (the DrawAcceptanceState
-// pattern: Reqnroll binds step regexes assembly-wide and instantiates each
-// Binding class per scenario with no shared instance state, so the
-// competition, entry and capturer ids the shared Givens create travel across
-// CapturePolicySteps and IntegrationsSteps through context injection).
-//
-// PersonIds are resolved by link-sign-in on first need — idempotent (D5), so
-// whichever feature asks first, and however the feature scenarios interleave,
-// the resolution is the same person.
+// Scenario state shared across Binding classes via context injection, since Reqnroll instantiates each class per scenario.
+// PersonIds resolve by idempotent link-sign-in on first need, so every feature resolves the same person.
 
 using Soarscore.Domain.Competitions;
 using Soarscore.Domain.Entries;
@@ -24,15 +16,12 @@ public sealed class CapturePolicyState
     public EntryId EntryId { get; set; }
 
     /// <summary>
-    /// ss_capture-policy-modes.md WI-4: a second entry belonging to another
-    /// competitor — the cross-entry target the own-mode scenarios capture
-    /// against and Tama is refused on.
+    /// A second entry belonging to another competitor: the cross-entry target the own-mode scenarios capture against.
     /// </summary>
     public EntryId OtherEntryId { get; set; }
 
     /// <summary>
-    /// ss_capture-policy-modes.md WI-4: the reflight-role entry Tama opens
-    /// for their own competitor — the any-own-entry (any role) proof.
+    /// The reflight-role entry Tama opens for their own competitor, proving any own entry (any role) is allowed.
     /// </summary>
     public EntryId OwnEntryId { get; set; }
 
@@ -43,15 +32,12 @@ public sealed class CapturePolicyState
     public PersonId? MachinePersonId { get; set; }
 
     /// <summary>
-    /// The most recent raw response, shared across the Binding classes that
-    /// serve these features — a When in IntegrationsSteps and its Then in
-    /// CapturePolicySteps are the same scenario's state.
+    /// The most recent raw response, shared so a When in IntegrationsSteps and its Then in CapturePolicySteps see one state.
     /// </summary>
     public HttpResponseMessage? LastResponse { get; set; }
 
     /// <summary>
-    /// Every configure-capture-policy attempt a scenario has posted raw — the
-    /// never-existent mode and the removed mode, whose refusals are compared.
+    /// Every configure-capture-policy attempt posted raw (the never-existent and removed modes), whose refusals are compared.
     /// </summary>
     public IList<HttpResponseMessage> ConfigurationAttempts { get; } = [];
 }

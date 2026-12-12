@@ -1,11 +1,5 @@
-// kanban/completed/per-task-group-sizes.md WI-2 — the wire contract of
-// the additive TargetGroupSizes arm. The API binds /draw-phase with the Web
-// JSON defaults (camelCase, Web options), so these tests deserialise the
-// command the same way: an old payload without the arm must still bind with
-// TargetGroupSizes null, and the pitfall cases (explicit null vs [null] vs
-// []) must each bind distinctly — record-level decide tests bypass JSON,
-// so this is what pins the DrawPhase.cs:13-21 boundary convention against a
-// null-conflation regression.
+// The TargetGroupSizes wire contract under Web JSON options: an old payload binds it as null, and
+// explicit null, [null] and [] must each stay distinct.
 
 using System.Text.Json;
 using AwesomeAssertions;
@@ -45,9 +39,7 @@ public class DrawPhaseJsonTests
     [Fact]
     public void A_single_null_entry_deserialises_as_a_supplied_one_element_null_list()
     {
-        // [null] on a 1-round single-task phase is a supplied list: it is
-        // length-checked and falls back to the class minimum — NOT the same
-        // as omitted.
+        // [null] is a supplied list: length-checked and falling back to the class minimum, unlike omitted.
         var command = JsonSerializer.Deserialize<DrawPhase>(Payload(", \"targetGroupSizes\": [null]"), WebOptions)!;
 
         command.TargetGroupSizes.Should().NotBeNull();

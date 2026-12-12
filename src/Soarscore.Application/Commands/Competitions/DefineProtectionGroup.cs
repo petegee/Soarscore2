@@ -1,8 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. The DefineScoringTeam template — the
-// handler mints the ProtectionGroupId and the decide owns the name checks.
-// Protection groups are a draw-only concept, so unlike AddProtectionGroupMember
-// this command has no phase gate either: defining a named group before any
-// draw exists is the normal sequence.
+// Protection groups affect only the draw, but defining one has no phase gate: naming groups
+// before any draw is the normal sequence.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

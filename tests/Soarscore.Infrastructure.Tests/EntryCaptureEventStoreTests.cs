@@ -1,32 +1,5 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-12 — the store-backed
-// tests for the Entry write path and `entry_index`, against a real
-// PostgreSQL via Testcontainers rather than the FakeEventStore double the
-// Application-layer handler tests (tests/Soarscore.Application.Tests/Entries/)
-// use. Same style as DrawPhaseEventStoreTests.cs / BindParameterEventStoreTests.cs:
-// calls the real handlers directly against fixture.EventStore/fixture.EntryQuery,
-// no dispatcher needed for a store-level test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// No GetEntry query exists yet (EntrySummary.cs's doc comment: "a future work
-// item, mirroring GetCompetition") — every assertion about a folded Entry's
-// full state reads the raw stream via fixture.EventStore.ReadStreamAsync and
-// folds it with the public Entry.Apply, the same shape EntryLoader uses
-// internally (that type is `internal` to Soarscore.Application and not
-// visible here).
-//
-// Tests 3 and 4 are the payoff test the whole plan is building towards, run
-// twice: once under a Fixed-timing class (F5J) and once under NZ Class M
-// ALES 200 — UntilAllFlightsComplete AND parameter-bound (groupSize). Scenario
-// 4's point survives the removal of the stored window (remove-stored-working-time.md
-// WI-3): the draw resolves the groupSize binding, so groupSize must be bound
-// before any entry can even be drawn and opened, and once it is, the open
-// succeeds under UntilAllFlightsComplete timing (whose WorkingTime is null —
-// no Fixed-time arm fires for it).
+// The Entry write path and entry_index against a real store, on both backends.
+// With no GetEntry query, a folded Entry is read from its raw stream.
 
 using AwesomeAssertions;
 using Soarscore.Application;
@@ -49,16 +22,12 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // F5J: Fixed timing, literal (non-parameterised) Group.MinPerGroup == 6,
-    // single FixedSequence/TasksPerRound==1 task per phase — the shape
-    // Competition.DrawPhase requires, same choice DrawPhaseEventStoreTests
-    // makes. Used for the entry-stream round-trip, the entry_index filter
-    // test, the replay test and payoff scenario 3 (Fixed timing).
+    // F5J: Fixed timing, literal MinPerGroup 6 and one fixed task per phase, the
+    // shape DrawPhase requires.
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
 
-    // NZ Class M ALES 200 — UntilAllFlightsComplete timing (WorkingTime is
-    // null, not a class datum) AND groupSize is a bound parameter with no
-    // default (bind-parameter-steel-thread-plan.md). Payoff scenario 4.
+    // NZ Class M ALES 200: UntilAllFlightsComplete timing, and groupSize is a bound
+    // parameter with no default.
     private static readonly ClassDefinition NzMAles200Definition = Corpus.All.Single(c => c.FileName == "80-nz-m-ales200").Definition;
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
@@ -98,11 +67,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         return registered.Value;
     }
 
-    /// <summary>
-    /// D4 (kanban/completed/draw-acceptance-redraw.md): an entry cannot open
-    /// against a drawn-but-not-accepted competition — every scenario below
-    /// opens entries, so the CD accepts right after the draw.
-    /// </summary>
+    /// <summary>An entry cannot open against an unaccepted draw, so accept right after drawing.</summary>
     private static async Task AcceptDrawAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
         var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
@@ -111,10 +76,8 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     }
 
     /// <summary>
-    /// Reads the raw Entry stream and folds it with the public <see cref="Entry.Apply(Entry?, EntryEvent)"/> —
-    /// the same shape Application's internal EntryLoader uses, inlined here
-    /// because that type is not visible outside Soarscore.Application and no
-    /// GetEntry query exists yet.
+    /// Reads the raw Entry stream and folds it with <see cref="Entry.Apply(Entry?, EntryEvent)"/>,
+    /// as Application's internal EntryLoader does, which is not visible here.
     /// </summary>
     private static async Task<Entry> LoadEntryAsync(IStoreFixture fixture, EntryId id)
     {
@@ -221,21 +184,14 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
 
         var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser);
 
-        // Round 1 and round 2 are drawn independently, so a round2Group1
-        // competitor can coincidentally be the very pilot already opened as
-        // entryA/entryB in round 1 — legitimate (a different task-round is a
-        // different coordinate) but it would make the "competitorRef alone"
-        // filter below ambiguous between two real entries. Picking a
-        // round2Group1 competitor distinct from entryA's and entryB's keeps
-        // that assertion deterministic; round2Group1 has 6 members, so at
-        // least 4 remain after excluding two.
+        // Rounds are drawn independently, so pick a round 2 competitor other than
+        // entryA's and entryB's; otherwise filtering by competitor alone is ambiguous.
         var entryACompetitor = round1Group1.CompetitorRefs[0];
         var entryBCompetitor = round1Group2.CompetitorRefs[0];
         var entryCCompetitor = round2Group1.CompetitorRefs.First(c => c != entryACompetitor && c != entryBCompetitor);
 
-        // Phase.Ordinal is Phases.Length AT THE TIME OF THE DRAW (Competition.cs's
-        // DrawPhase), so the first (and, in this thread, only) phase drawn is
-        // Ordinal 0 — unlike Round/TaskRound/Group, which are 1-based.
+        // A phase ordinal is Phases.Length at draw time, so the first phase is 0, unlike
+        // the 1-based Round, TaskRound and Group ordinals.
         var entryA = await openEntryHandler.HandleAsync(
             new OpenEntry(competitionId, 0, 1, 1, round1Group1.Id, entryACompetitor), TestContext.Current.CancellationToken);
         entryA.IsSuccess.Should().BeTrue($"{entryA.Code}: {entryA.Message}");
@@ -289,9 +245,8 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
             competitionId, 0, 1, 1, round1Group1.Id, entryACompetitor, cancellationToken: TestContext.Current.CancellationToken);
         fullyQualified.Select(e => e.Id).Should().BeEquivalentTo([entryA.Value]);
 
-        // A competitor never opened returns nothing — deliberately excludes
-        // all three opened competitors (not just entryA's/entryB's) in case
-        // round 1 and round 2's independent draws happened to reuse one.
+        // Exclude all three opened competitors, since the two rounds' independent draws
+        // may reuse one.
         var openedCompetitors = new HashSet<CompetitorId> { entryACompetitor, entryBCompetitor, entryCCompetitor };
         var neverOpenedCompetitor = round1Group1.CompetitorRefs
             .Concat(round1Group2.CompetitorRefs)
@@ -304,11 +259,8 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
     // ---- 3 & 4. The payoff test, run under Fixed timing and under NZ-M -----
 
     /// <summary>
-    /// Adopt a real seed definition, register a field, draw, open an Entry
-    /// per drawn competitor in group 1, capture a flightTime for each —
-    /// against a real store, end to end. Shared by both payoff scenarios;
-    /// <paramref name="bindGroupSizeTo"/> is non-null only for NZ Class M
-    /// ALES 200, whose groupSize parameter has no default.
+    /// Adopt, register, draw, open group 1's entries and capture a flightTime each.
+    /// <paramref name="bindGroupSizeTo"/> is non-null only where groupSize has no default.
     /// </summary>
     private static async Task RunPayoffCaptureScenarioAsync(
         IStoreFixture fixture,
@@ -353,9 +305,7 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
 
         foreach (var competitorRef in group1.CompetitorRefs)
         {
-            // Phase.Ordinal is Phases.Length at draw time — 0 for the first
-            // (and, in this thread, only) phase drawn, unlike the 1-based
-            // Round/TaskRound/Group ordinals.
+            // A phase ordinal is Phases.Length at draw time, so the first phase is 0.
             var opened = await openEntryHandler.HandleAsync(
                 new OpenEntry(competitionId, 0, 1, 1, group1.Id, competitorRef), TestContext.Current.CancellationToken);
             opened.IsSuccess.Should().BeTrue($"{opened.Code}: {opened.Message}");
@@ -365,10 +315,8 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
                 new OpenFlight(entryId), TestContext.Current.CancellationToken);
             openedFlight.IsSuccess.Should().BeTrue();
 
-            // flightTime is truncated to the nearest whole second on both
-            // seed classes (RoundingMode.Truncate, precision 1) — 412.9
-            // proves finding 4's capture-time rounding is applied, not just
-            // that a raw value was stored unchanged.
+            // Both classes truncate flightTime to the whole second, so 412.9 proves
+            // capture-time rounding is applied.
             var captured = await captureHandler.HandleAsync(
                 new CaptureMeasurement(entryId, 1, "flightTime", MeasuredValue.Of(412.9m)),
                 TestContext.Current.CancellationToken);
@@ -449,9 +397,8 @@ public abstract class EntryCaptureEventStoreTests<TFixture>(TFixture fixture) : 
         var afterRebuild = await fixture.EntryQuery.FindAsync(competitionId, null, null, null, null, null, cancellationToken: TestContext.Current.CancellationToken);
         afterRebuild.Should().BeEquivalentTo(before);
 
-        // Each Entry's own stream, unaffected by the read-model drop, still
-        // folds to the same state as before — the replay only touched
-        // entry_index, never the log.
+        // The replay only touched entry_index, never the log, so each Entry stream
+        // folds to the same state.
         foreach (var entryId in openedIds)
         {
             var entry = await LoadEntryAsync(fixture, entryId);

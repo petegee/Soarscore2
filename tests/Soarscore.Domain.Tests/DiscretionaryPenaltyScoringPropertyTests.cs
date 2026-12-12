@@ -10,18 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Scoring properties for discretionary penalties, through
-/// <see cref="ScoringService.ScoreCompetition"/>. The discretionary records are
-/// built directly as stored <see cref="Penalty"/> values, because scoring reads what
-/// the event log holds; the decide function has its own properties.</para>
-/// <para>The class is synthetic and class-agnostic (NFR-1): a rate-1 task whose round
-/// score is the captured value, so expected totals are plain arithmetic. Where a
-/// property needs normalisation it is configured on the task, and the assertions are
-/// metamorphic (with the penalty minus without it), so no normalisation is re-derived here.</para>
-/// <para>Generators produce ties (values drawn from a small range), single-pilot
-/// groups (one competitor), dropped rounds, and up to four competitors and three rounds.</para>
-/// </summary>
+/// <summary>Discretionary penalty properties through <see cref="ScoringService.ScoreCompetition"/>,
+/// on a synthetic rate-1 class; normalised cases compare with and without the penalty.</summary>
 public class DiscretionaryPenaltyScoringPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 4, 9, 0, 0, TimeSpan.Zero);
@@ -90,11 +80,8 @@ public class DiscretionaryPenaltyScoringPropertyTests
             ],
         };
 
-    /// <summary>
-    /// Builds a competition under <paramref name="classDefinition"/> with one competitor per
-    /// row of <paramref name="values"/> and one round per column. Row i, column r is competitor
-    /// i's captured value in round r+1. Entries open against the accepted draw, as in ScoreFloorTests.
-    /// </summary>
+    /// <summary>One competitor per row of <paramref name="values"/> and one round per column;
+    /// entries open against the accepted draw.</summary>
     private static Field BuildField(ClassDefinition classDefinition, decimal[][] values)
     {
         var adoptedRules = new AdoptedRules
@@ -182,9 +169,8 @@ public class DiscretionaryPenaltyScoringPropertyTests
     [Fact]
     public void Discretionary_deduction_reduces_the_normalised_total_by_exactly_its_points_on_every_task()
     {
-        // Normalisation runs per task-round before the deduction. A discretionary DeductPoints
-        // is applied to the normalised total, after it, so the subject's total falls by exactly
-        // the points and no other competitor's total moves. Both directions are covered.
+        // Normalisation runs first; DeductPoints is applied to the normalised total, so only the
+        // subject's total falls, by exactly the points. Both directions are covered.
         var directions = Gen.OneOf(NormalisationDirection.HigherIsBetter, NormalisationDirection.LowerIsBetter);
         var gen = from direction in directions
                   from competitors in Gen.Int[1, 4]
@@ -289,9 +275,8 @@ public class DiscretionaryPenaltyScoringPropertyTests
     [Fact]
     public void Discretionary_deductions_are_cumulative_and_no_exclusion_group_suppresses_them()
     {
-        // Each discretionary record counts once: n records of P take n × P, including when
-        // the declared penalties beside them share an exclusion group. Measured against the
-        // same competition with only the declared penalties, so the declared arithmetic cancels out.
+        // Each record counts once, even when the declared penalties share an exclusion group.
+        // Compared with the declared penalties alone, so their arithmetic cancels out.
         var gen = from declaredA in Gen.Bool
                   from declaredB in Gen.Bool
                   from records in Gen.Int[1, 4]
@@ -377,9 +362,8 @@ public class DiscretionaryPenaltyScoringPropertyTests
     [Fact]
     public void Discretionary_zero_removes_only_its_named_task_round_and_is_not_deducted_again()
     {
-        // A discretionary ZeroRound or ZeroTask zeroes its named task-round and nothing else. The
-        // competitor's total falls by that round's captured score, once. No normalisation here,
-        // so the arithmetic is exact: normalisation, if configured, runs on the zeroed round.
+        // ZeroRound or ZeroTask zeroes its named task-round and nothing else, once.
+        // No normalisation here, so the arithmetic is exact.
         var effects = Gen.OneOf(PenaltyEffect.ZeroRound, PenaltyEffect.ZeroTask);
         var gen = from effect in effects
                   from competitors in Gen.Int[1, 3]
@@ -414,9 +398,8 @@ public class DiscretionaryPenaltyScoringPropertyTests
     [Fact]
     public void Discretionary_zero_round_is_applied_before_normalisation_so_the_field_renormalises()
     {
-        // One round, three pilots, higher-is-better with winner 1000. Zeroing P1's round before
-        // normalisation makes P2 (400) the winner, so P2 normalises to 1000 and P3 (300) to 750.
-        // Zeroing after normalisation would leave P2 at 800 and P3 at 600.
+        // One round, winner 1000. Zeroing P1 before normalising makes P2 (400) the winner at 1000 and
+        // P3 (300) 750; zeroing afterwards would leave P2 at 800 and P3 at 600.
         var task = MakeTask(new Normalisation { Direction = NormalisationDirection.HigherIsBetter, WinnerScore = 1000 });
         var field = BuildField(MakeClass(task), [[500m], [400m], [300m]]);
         var p1 = field.Competitors[0];

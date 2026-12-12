@@ -1,16 +1,5 @@
-// ss_tape-catalogue-on-the-wire.md WI-5 — the acceptance proof of startup tape
-// loading. The host under test is the run's one WebApplicationFactory, which
-// AcceptanceFixture pointed at the repo's frozen corpus before it built (the
-// same thing the Docker image does with /app/seed, tapes included); by the
-// time any scenario runs, TapeCatalogueHost has already loaded the five tapes.
-// So the Given re-states the startup wiring, the Whens read the catalogue
-// over real HTTP, and the Thens check transcription the only honest way:
-// field-for-field against the shipped JSON, plus the OpenAPI proof that no
-// hand-written schema stands between the views and the wire (WI-4).
-//
-// Backend-independent by construction: no store interaction exists anywhere
-// in this path, so this scenario runs on sqlite only and claims no
-// both-backends proof.
+// Startup tape loading, read over HTTP and checked field for field against the shipped JSON,
+// plus the OpenAPI schema. No store is touched, so it runs on sqlite only.
 
 using System.Text.Json;
 using AwesomeAssertions;

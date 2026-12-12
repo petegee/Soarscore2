@@ -1,11 +1,5 @@
-// Step definitions for the discretionary penalties scenarios. Every step
-// drives real HTTP through AuthApi: the Contest Director is Pete (Organiser), and
-// the refusal scenario sends the same command as Tama (Competitor). Totals and raw
-// scores are read back from competition-result and task-round-result.
-//
-// The class is the F3K corpus class with its Task C normalised, so a pilot's
-// normalised total is the class target (1000) before any penalty, and the penalty's
-// arithmetic is read against each pilot's own baseline.
+// The Director is Pete (Organiser); the refusal is Tama (Competitor) sending the same command.
+// Task C is normalised, so every pilot's total is 1000 before any penalty.
 
 using System.Collections.Immutable;
 using System.Globalization;

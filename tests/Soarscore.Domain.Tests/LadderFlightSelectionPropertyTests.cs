@@ -10,13 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Properties of the ladder flight selection: flights are read in capture order
-/// against a target that rises by Step only when a flight reaches it, and a
-/// reaching flight is credited the target. Invariants 2, 5, 6 and 10 run on one
-/// uncapped 1-point-per-unit rate term with no flight gate and no rounding;
-/// invariant 11 adds a flight gate.
-/// </summary>
+/// <summary>Ladder selection: flights are read in capture order against a target that rises by
+/// Step only when reached, and a reaching flight is credited the target.</summary>
 public class LadderFlightSelectionPropertyTests
 {
     // ------------------------------------------------------------ generators

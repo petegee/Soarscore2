@@ -1,10 +1,5 @@
-// The tape ingestion options — ss_tape-catalogue-on-the-wire.md WI-0.
-//
-// src must not reference Soarscore.SeedData (ClassDefinitionIngestion.cs:8-14
-// precedent — copy, don't reference), so the minimal tape wire shape and its
-// JSON options are ported here: camelCase, MaxDepth = 24 copied from
-// SoarscoreJson.IngestionMaxDepth, same as ClassDefinitionIngestion.MaxDepth.
-// The seed tool stays the sole author; this is the read-only load path.
+// Read-only tape load options. Application must not reference the seed tool, so the minimal
+// wire shape is copied here.
 
 using System.Collections.Immutable;
 using System.Text.Json;

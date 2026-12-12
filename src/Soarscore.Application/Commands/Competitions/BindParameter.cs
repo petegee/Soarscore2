@@ -1,12 +1,5 @@
-// kanban/completed/bind-parameter-steel-thread-plan.md WI-4. The plain
-// RenamePerson/DrawPhase read->fold->decide->append template — no
-// cross-aggregate read, the class definition is already sitting in
-// AdoptedRules. The one addition over that template: `By` is validated here,
-// not in Competition.BindParameter, because the trust model has no auth
-// (AGENTS.md: club tool, no sign-off, the event log is the audit trail) — By
-// is a self-declared CD name, an audit breadcrumb rather than an
-// authorisation claim, so its only handler-level obligation is "non-empty",
-// checked before the decide function runs.
+// By is validated here: it is a self-declared CD name, an audit breadcrumb rather than an
+// authorisation claim, so it need only be non-empty.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -45,11 +38,8 @@ public sealed class BindParameterHandler(IEventStore eventStore, IEntryQuery ent
 
         var (competition, version) = loaded.Value;
 
-        // "Has this round actually started flying" — the fact
-        // Competition cannot answer for itself, resolved here and passed in
-        // (kanban/completed/task-round-lifecycle.md WI-9). Only for a genuinely
-        // round-scoped bind: an unscoped one can never be round-frozen, so it
-        // takes no extra query.
+        // Competition cannot know whether the round has flown, so resolve it here; only a
+        // round-scoped bind can be round-frozen.
         var roundHasEntries = false;
         if (command.PhaseOrdinal is { } phaseOrdinal && command.RoundOrdinal is { } roundOrdinal)
         {

@@ -1,9 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. The plain WithdrawCompetitor
-// read→fold→decide→append template. Naming the SAME team is the
-// eligibility-correction path (flips Contributes — the decide refuses a
-// different team while a membership exists); no draw gate and no finalisation
-// gate — corrections after finalisation stay allowed, the divergence becomes
-// visible through the declared-vs-derived read (WI-7).
+// Naming the same team corrects eligibility (Contributes). No draw or finalisation gate:
+// later corrections show up through the declared-vs-derived read.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

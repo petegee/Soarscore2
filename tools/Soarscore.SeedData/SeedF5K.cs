@@ -1,11 +1,5 @@
-// F5K — RC Electric Thermal Duration, Multiple-Task (provisional class)
-// Rule refs: FAI Sporting Code Volume F5 Electric 2026 ed.2 (5.5.10.x)
-//
-// The class that pushes hardest on the
-// model: launch points measured relative to a parameter, a per-launch cost
-// that must read the flight's own sequence number, and a task-total cap and
-// a raw-score rounding with nowhere else to live (F4a, F4b). It also carries the
-// corpus's deepest term nesting and its only load-bearing `else` clauses.
+// F5K, RC electric thermal duration multi-task (FAI F5, 5.5.10.x): relative launch
+// points, per-launch costs, task cap and raw rounding.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -15,13 +9,7 @@ namespace Soarscore.SeedData;
 internal static class SeedF5K
 {
     // ---- metricSet f5kFlight -----------------------------------------------
-
-    // flightTime and launchAltitude are the demanded observations — flightTime
-    // per 5.5.10.6 f, launchAltitude per 5.5.10.5 b (every model MUST carry an
-    // approved AMRT and the launch points of 5.5.10.4 are computed from what it
-    // records) — no assumption on either; a flight without them is a genuine
-    // await. The three flags are the rulebook's recorded EXCEPTIONS, so absence
-    // resolves to compliance.
+    // Demanded: flightTime (5.5.10.6 f), launchAltitude (5.5.10.5 b). Flags are exceptions.
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),                 // 5.5.10.6 f whole seconds, tenths not rounded
@@ -35,30 +23,15 @@ internal static class SeedF5K
                                                                                 //   absence ⇒ no overfly
     ];
 
-    // Launch points relative to the announced NLH. 5.5.10.4 is one clause and one
-    // table, and every task in the catalogue scores against it — so the bands are
-    // declared once and used by A, B, C and E. Written out in each task they
-    // would be four hand-maintained copies of one scoring table. What varies across the catalogue is the GUARD, not
-    // the bands: A, B and C carry the 5.5.10.4 guard alone, while E WRAPS that
-    // same guard in 5.5.10.2's target-achieved condition (see Task E).
-    //
-    // The first
-    // band is the bonus — a NEGATIVE rate over a NEGATIVE portion of the
-    // measurement, which is how each metre below the NLH adds points. Stated
-    // as the engine rule: bands integrate with sign — the walk from the origin
-    // (the NLH) to metric − origin accumulates rate × width and multiplies by
-    // the direction of travel, so the backwards walk below the NLH flips this
-    // band's negative rate into the 5.5.10.4 bonus.
+    // 5.5.10.4 launch points relative to the NLH, shared by A, B, C and E. Bands
+    // integrate with sign, so below the NLH the negative first rate is a bonus.
     private static ImmutableArray<Band> LaunchBands =>                         // 5.5.10.4
         Bands.Below(0, -0.5m)
              .UpTo(10, -1.0m)
              .Rest(-3.0m);
 
-    // 5.5.10.4 again — "there will be no bonus points for flights shorter than 30
-    // seconds, penalty points still apply" — the same table with the bonus band
-    // removed. It repeats two rows of the list above and there is no way to write
-    // "those bands less the first"; inventing one would be model surface no
-    // second class needs, so the repetition is left visible.
+    // 5.5.10.4: no bonus under 30 s but penalties apply, so these repeat the table
+    // without its bonus band.
     private static ImmutableArray<Band> LaunchPenaltyOnlyBands =>              // 5.5.10.4
         Bands.From(0)
              .UpTo(10, -1.0m)
@@ -79,9 +52,7 @@ internal static class SeedF5K
     private static ConditionalTerm OverflyDeduction =>
         ScoreTerm.When(Predicate.Is("overflewLandingWindow", true), ScoreTerm.Constant(-100));         // 5.5.10.12 flight penalty a
 
-    // ---- A, the task every other one derives from --------------------------
-    // Four targets in any order; every flight counts whether or not its target is
-    // reached, so the target is a clamp (as F3K Task K), not a Poker condition.
+    // ---- A, the base task: four targets in any order, each only a clamp ----
 
     private static TaskDefinition TaskA => new()
     {
@@ -91,11 +62,8 @@ internal static class SeedF5K
         Flights = new BestNFlights
         {
             Count = 4,
-            // GS pairs any-order targets with the LONGEST flights (desc-time ↔
-            // desc-target, cell-exact on f5k-ni-round-2), so ranking is by
-            // flightTime — not by per-flight score, which a launch penalty can
-            // reorder. Without it the selector falls back to Poker score
-            // ranking (F3K.11.5) and mis-pairs exactly there.
+            // GliderScore pairs the longest flights with the longest targets, so rank by
+            // flightTime; score ranking (F3K.11.5) mis-pairs when penalties reorder.
             RankByMetric = "flightTime",
             Targets = TargetAssignment.AnyOrder,
             TargetValues = [60, 120, 180, 240],                                // 5.5.10.2
@@ -115,24 +83,15 @@ internal static class SeedF5K
             Round = new(RoundingMode.HalfUp, 1),                               // 5.5.10.15 rounded to whole points
         },
         RawScore = new(RoundingMode.Truncate, 1),                              // 5.5.10.15 raw truncated down to whole points (F4b)
-        // 5.5.10.1: "If the total of all points is negative, the score is
-        //   zero (0)." Round grain (task datum, not phase datum); inherited
-        //   by B, C, D and E through the `with` below. The 40-f5k PHASE
-        //   datum (5.5.10.16) is silent and stays absent — no inference.
+        // 5.5.10.1: negative totals are zero per round; the phase (5.5.10.16) is silent.
         FloorAtZero = true,
-        // 5.5.10.12 flight penalty b zeroes THE FLIGHT, not the flight-time term.
-        // Written as a term wrapper it guarded only the first term, so a
-        // model landing off the field still collected its launch-height adjustment
-        // and its −10/−100 deductions. Here it zeroes every term at once and still
-        // leaves the flight selected — "zero points for that flight only", so Task
-        // B's last flight stays last. Inherited by B, C, D and E through `like`.
+        // 5.5.10.12 flight penalty b zeroes the whole flight, every term, but leaves it
+        // selected, so Task B's last flight stays last.
         FlightValidWhen = Predicate.Is("landedOnField", true),                          // 5.5.10.12 flight penalty b
         Score =
         [
-            // 5.5.10.15 1 pt/s; the assigned target caps each flight, and
-            // 5.5.10.2's "maximum total flight time used for scoring: 9.59 min"
-            // caps the SUM (F4a). Not a cap on the raw score: the launch bonus is
-            // added after it.
+            // 5.5.10.15 1 pt/s, target caps each flight; 5.5.10.2's 9.59 min caps the sum
+            // (F4a), not the raw score, as the launch bonus is added after.
             ScoreTerm.Rate("flightTime", 1, cap: 599, capScope: CapScope.PerTask),
 
             // Cumulative bands read from an origin: at NLH+15 the deduction
@@ -144,11 +103,7 @@ internal static class SeedF5K
     };
 
     // ---- B -----------------------------------------------------------------
-    // Only the last flight counts — so the launch cost must be read off that
-    // flight's own sequence number, which is the whole of finding F6.
-    // B restates `score`, which replaces A's block entirely, so A's
-    // `cap 599 perTask` does not reach B and 5.5.10.2 states no 9:59 total for it.
-    // Everything B does not restate, `rawScore` included, comes from A.
+    // Only the last flight counts; B's `score` drops A's 599 cap (5.5.10.2 states none).
 
     private static TaskDefinition TaskB => TaskA with
     {
@@ -167,9 +122,8 @@ internal static class SeedF5K
             ScoreTerm.Rate("flightTime", 1, cap: 300),                                 // 5.5.10.2 maximum flight time 5 minutes
             LaunchAltitude,
 
-            // 5.5.10.2 Task B launch penalties: CUMULATIVE on the last flight,
-            // −20 total over three launches. Character-identical to Task E's rows
-            // and deliberately not one shared list — see the note there.
+            // 5.5.10.2 Task B: cumulative on the last flight, -20 over three launches.
+            // Deliberately not shared with Task E's identical rows.
             ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref
                 Rows.UpTo(1, 0).ThenUpTo(2, -10).Rest(-20)),
 
@@ -189,13 +143,7 @@ internal static class SeedF5K
         {
             Kind = WorkingTimeKind.Fixed,
             WorkingTime = 241,                                                 // 5.5.10.2 working time 4:01 PER launch
-            // 5.5.10.14 is unconditional — "For each round, the competitors
-            // receive AT LEAST 5 minutes of preparation time" — and applies to
-            // Task C like every other. The 15 seconds this field used to hold is
-            // 5.5.10.2's gap BETWEEN the three all-up flights inside the task
-            // ("the preparation time for the next All-up flight is 15 seconds"),
-            // which is a different quantity with no field of its own. Recording it
-            // here contradicted a stated rule; it is a model gap, not a value.
+            // 5.5.10.14 prep is 5 min or more; 5.5.10.2's 15 s All-up gap has no field.
             PreparationTime = 300,                                             // 5.5.10.14
             MaxLaunches = 3,
         },
@@ -209,11 +157,7 @@ internal static class SeedF5K
     };
 
     // ---- D -----------------------------------------------------------------
-    // D restates no `score` and no `rawScore`, so both come whole from A —
-    // including the `cap 599 perTask` on the flight-time term, which D needs for
-    // the same reason A does: 180+180+240 = 600 s (5.5.10.2). A's two band
-    // lists come with it: `with` copies the task as written, so both tasks score
-    // the same shared bands.
+    // D inherits A's score: the 599 cap applies to 180+180+240 s (5.5.10.2).
 
     private static TaskDefinition TaskD => TaskA with
     {
@@ -222,9 +166,8 @@ internal static class SeedF5K
         Flights = new BestNFlights
         {
             Count = 3,
-            // Restated, not inherited: `with` replaces the whole Flights object
-            // (README's §7.2 edge — a restated block omits the keyword and
-            // takes the default), and the default is the Poker mis-pairing.
+            // Restated: `with` replaces the whole Flights object, whose default is the Poker
+            // mis-pairing.
             RankByMetric = "flightTime",
             Targets = TargetAssignment.AnyOrder,
             TargetValues = [180, 180, 240],                                    // 5.5.10.2
@@ -239,9 +182,7 @@ internal static class SeedF5K
     };
 
     // ---- E -----------------------------------------------------------------
-    // Poker. Unlike F3K's, the launch cost applies to every launch made, so the
-    // selection must be `all` — an unachieved flight scores no flight points and
-    // no height adjustment, but still carries its launch penalty.
+    // Poker, selection `all`: a missed target scores nothing but still pays its launch.
 
     private static TaskDefinition TaskE => TaskA with
     {
@@ -262,38 +203,13 @@ internal static class SeedF5K
             // 5.5.10.2 marked "Y" — the pilot is credited with the target time;
             // landedOnField now gates the whole flight, not this term.
             ScoreTerm.When(Predicate.GreaterThanOrEqual("flightTime", "targetTime"),
-                   ScoreTerm.Rate("targetTime", 1, cap: 599)),                         // "any time over the target time is not counted";
-                                                                               // 5.5.10.2 "the target and maximum allowable flight time is
-                                                                               //   9 minutes and 59 seconds" — per flight, not per task
+                   ScoreTerm.Rate("targetTime", 1, cap: 599)),                         // 5.5.10.2 target and maximum 9:59 per flight
 
-            // Two clauses, NESTED rather than conjoined, and getting that wrong was
-            // an under-deduction in the pilot's favour:
-            //
-            //   5.5.10.2 (Task E)  "The launch altitude bonus or penalty only
-            //     applies only where the target time is achieved … The launch bonus
-            //     OR PENALTY does not apply where the target time is not achieved."
-            //     -> target missed kills BOTH. This is the outer guard.
-            //   5.5.10.4           "There will be no bonus points for flights
-            //     shorter than 30 seconds, PENALTY POINTS STILL APPLY."
-            //     -> under 30 s kills only the bonus. This is the inner one, and it
-            //     is exactly the shared LaunchAltitude conditional A, B and C use.
-            //
-            // ANDing the two into one guard with no `else` made the 30 s rule
-            // inherit the target rule's consequence, so a pilot who nominated a
-            // sub-30 s target, achieved it, and launched high escaped the height
-            // penalty entirely — at a 20 s target launched at NLH+40 that is
-            // 10x1.0 + 30x3.0 = 100 points not deducted. Nothing in 5.5.10.2 puts
-            // a floor under a self-nominated target.
+            // Nested: a missed target kills bonus and penalty; under 30 s (5.5.10.4) only bonus.
             ScoreTerm.When(Predicate.GreaterThanOrEqual("flightTime", "targetTime"), LaunchAltitude),
 
-            // These three rows are character-identical to Task B's and are
-            // deliberately NOT declared as one shared list. They are two different
-            // statements of 5.5.10.2 that happen to agree: B selects only the last
-            // flight, so its rows are the CUMULATIVE cost at that flight's sequence
-            // number and come to −20 over three launches; E selects every flight,
-            // so its rows are the per-launch INCREMENT and come to −30. The rule
-            // states the two totals separately, and naming them one table would
-            // assert an agreement the rulebook does not make.
+            // Not shared with Task B: B's rows are cumulative (-20), E's are per-launch
+            // increments (-30). 5.5.10.2 states the two totals separately.
             ScoreTerm.Lookup(Intrinsic.FlightSequence,                                 // intrinsic ref
                 Rows.UpTo(1, 0).ThenUpTo(2, -10).Rest(-20)),                       // 5.5.10.2 Task E: 2nd launch −10, 3rd a further −20,
                                                                                //   −30 total over three launches
@@ -316,14 +232,8 @@ internal static class SeedF5K
 
         Parameters =
         [
-            // The Nominal Launch Height: 60 m in light wind, 70 m in moderate
-            // wind, announced by the CD one day before from the mean wind
-            // 11:00-17:00. The textbook Parameter — a legitimate local choice,
-            // bound from measured conditions before flying.
-            // `allowed` because 5.5.10.3's table is exhaustive over the permitted
-            // wind range and admits exactly two values. The NLH is the origin of
-            // every launch band in the class, so an out-of-range binding silently
-            // re-prices every flight in the contest.
+            // The NLH (60 m light wind, 70 m moderate) is announced by the CD beforehand. It
+            // is every launch band's origin, so `allowed` admits only 5.5.10.3's two values.
             Params.Number("nlh", "m", 60, allowed: [60, 70],
                           boundAt: ParameterBindingPoint.BeforeFlying,
                           label: "Nominal launch height",
@@ -368,12 +278,8 @@ internal static class SeedF5K
             },
         ],
 
-        // Competition-total floor: docs/rules/00-general-rules.md sec 6 (common:
-        //   "A score that would go negative is recorded as zero (penalties still
-        //   stand)"). 5.5.10.16 checked-silent — the seed rides on the common §6
-        //   + owner decision 2026-09-30 (universal corpus-wide application), not
-        //   an own clause. The round-grain task datum (5.5.10.1) is untouched —
-        //   different datum, different grain.
+        // 5.5.10.16 is silent on a total floor; the general rule (a negative score is
+        // recorded as zero, penalties stand) applies. 5.5.10.1's round floor is separate.
         FloorTotalAtZero = true,
 
         Phases =
@@ -397,22 +303,14 @@ internal static class SeedF5K
                         ApplyWhenRoundsCompletedAtLeast = 7,                    // 5.5.10.16 "if 7 or more rounds are flown"
                     },
                 ],
-                // Tie-breaks: 5.5.10.17 — best dropped score first, then a separate
-                // tie-break fly-off. D10 scope reading: 5.5.10.17's tie clause is
-                // preliminary-scoped; the fly-off phase states nothing and falls
-                // back to the display ladder (where PreDropScore ≡ Score since the
-                // fly-off declares no drops, so ties share).
+                // 5.5.10.17: best dropped score, then a fly-off. Read as preliminary-scoped, so
+                // fly-off ties share.
                 TieBreaks = [new BestDroppedScore(), new TieBreakFlyoff()],      // 5.5.10.17
-                                                                                //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = Catalogue,
             },
 
-            // Whether this phase is flown at all is not class data. 5.5.10 makes
-            // the fly-off mandatory for seniors at World and Continental
-            // Championships and leaves it to the organiser everywhere else, so
-            // mandatoriness is conditional on the event level — something the model
-            // has no notion of. A flag on the phase could only ever have said
-            // "optional" here, and would have been wrong at a championship.
+            // Not class data whether it flies: 5.5.10 mandates a fly-off only for seniors at
+            // World and Continental events, which the model cannot express.
             new()
             {
                 Ordinal = 2,
@@ -431,10 +329,7 @@ internal static class SeedF5K
                     TasksPerRound = 1,
                 },
                 Validity = new() { MinRounds = 3 },                             // 5.5.10 "if fewer than 3 complete, preliminary results stand"
-                // no drop: 5.5.10 states no fly-off discard
-                // no tie-breaks: 5.5.10.17's tie clause is preliminary-scoped (D10);
-                //   the fly-off states nothing and falls back to the display ladder
-                //   (PreDropScore ≡ Score here — no drops — so ties share)
+                // no drop; no tie-breaks (5.5.10.17 is preliminary-scoped)
                 Tasks = Catalogue,
             },
         ],

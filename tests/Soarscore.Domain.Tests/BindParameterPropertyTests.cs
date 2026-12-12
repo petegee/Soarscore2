@@ -1,7 +1,4 @@
-// Property tests — kanban/completed/bind-parameter-steel-thread-plan.md WI-3.
-// CsCheck, in PhaseDrawPropertyTests / PhaseDrawnDecideTests's style: drives
-// Competition.BindParameter / Competition.DrawPhase / ParameterResolver
-// directly, domain-level — no FakeEventStore, no command handler.
+// BindParameter, DrawPhase and ParameterResolver properties, driven directly at domain level.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -44,13 +41,8 @@ public class BindParameterPropertyTests
         return competition;
     }
 
-    /// <summary>
-    /// F3J's first phase/task with Group swapped to an unbound, DECLARED Param
-    /// — the same F5K-shaped isolation PhaseDrawnDecideTests.WithUnboundMinPerGroup
-    /// uses, extended to also add the Parameter to the definition (BindParameter's
-    /// ValidateParameterDeclared checks the declared list; DrawPhase never needed
-    /// to, so the decide-function fixture did not need it either).
-    /// </summary>
+    /// <summary>F3J's first task with Group swapped to an unbound declared Param;
+    /// BindParameter checks the declared list, so the parameter is added too.</summary>
     private static ClassDefinition WithParameterisedMinPerGroup(ClassDefinition definition, string parameterName)
     {
         var phase = definition.Phases[0];
@@ -61,21 +53,8 @@ public class BindParameterPropertyTests
         return definition with { Phases = [phase with { Tasks = [task] }], Parameters = parameters };
     }
 
-    /// <summary>
-    /// Isolates a definition's first phase down to a single FixedSequence
-    /// task — its own first task, Group and declared Parameters untouched —
-    /// so that catalogue-choice / multi-task composition
-    /// (drawPhase.unsupportedRoundComposition) cannot mask the
-    /// parameter-resolution path under test. F5K's real preliminary/fly-off
-    /// phases are ChooseFromCatalogue over five tasks and would fail DrawPhase
-    /// on composition alone, before ever reaching the Group.MinPerGroup check
-    /// — exactly the reason PhaseDrawnDecideTests tests F5K's shape via an
-    /// isolated F3J-based fixture rather than SeedF5K.Definition directly.
-    /// Catalogue-choice rounds are explicitly out of this thread's scope
-    /// (the plan's Finding 1); this isolation is what lets property 5 assert
-    /// the in-scope behaviour (binding unblocks the draw) without also
-    /// asserting the out-of-scope one (catalogue rounds are drawable).
-    /// </summary>
+    /// <summary>Cuts the first phase to its first task, so catalogue or multi-task composition
+    /// (unsupportedRoundComposition) cannot mask the parameter-resolution path.</summary>
     private static ClassDefinition IsolatedToFirstTask(ClassDefinition definition)
     {
         var phase = definition.Phases[0];
@@ -85,16 +64,8 @@ public class BindParameterPropertyTests
     }
 
     // ------------------------------------------------------------ property 1
-
-    /// <summary>
-    /// Shared assertion for property 1 and property 5: DrawPhase fails with
-    /// drawPhase.parameterUnbound; BindParameter then succeeds; the redrawn
-    /// phase satisfies the same size invariants PhaseDrawPropertyTests
-    /// asserts against PhaseDraw.BuildGroups directly for a literal
-    /// MinPerGroup class — every competitor placed exactly once per round,
-    /// group count/sizes from the field/minPerGroup formula, no group below
-    /// the bound minimum.
-    /// </summary>
+    /// <summary>Draw fails parameterUnbound, binding succeeds, and the redraw places everyone
+    /// once per round with no group below the bound minimum.</summary>
     private static void AssertBindingUnblocksTheDraw(
         ClassDefinition definition, string parameterName, int fieldSize, int rounds, decimal boundValue)
     {
@@ -146,13 +117,7 @@ public class BindParameterPropertyTests
     }
 
     // ------------------------------------------------------------ property 2
-
-    /// <summary>
-    /// Property 2 — last-write-wins. For any sequence of bindings of one
-    /// parameter, the draw resolves the final value, and every earlier
-    /// binding is still present in ParameterBindings afterward — the fold
-    /// (Competition.Apply(ParameterBound)) only ever appends.
-    /// </summary>
+    /// <summary>Last write wins, and earlier bindings stay in ParameterBindings.</summary>
     [Fact]
     public void BindParameter_last_write_wins_and_every_earlier_binding_survives_in_ParameterBindings()
     {
@@ -197,16 +162,8 @@ public class BindParameterPropertyTests
     }
 
     // ------------------------------------------------------------ property 3
-
-    /// <summary>
-    /// Property 3 — F5L's shared binding. 5.5.12.4: the fly-off group size
-    /// equals the preliminary group size, and the real definition honours it
-    /// by referencing one groupSize parameter from both phases'
-    /// Group.MinPerGroup. Only the first phase can currently be drawn
-    /// (Competition.DrawPhase's "only the first, unconditional draw"), so
-    /// this resolves both slots directly through ParameterResolver against
-    /// the flattened bindings, rather than calling DrawPhase twice.
-    /// </summary>
+    /// <summary>5.5.12.4: the fly-off group size equals the preliminary one; both phases
+    /// reference one groupSize parameter, resolved directly through ParameterResolver.</summary>
     [Fact]
     public void F5L_binding_groupSize_once_resolves_both_phases_minPerGroup_slots_to_the_same_value()
     {
@@ -232,15 +189,8 @@ public class BindParameterPropertyTests
     }
 
     // ------------------------------------------------------------ property 4
-
-    /// <summary>
-    /// Property 4 — binding beats default, default beats nothing. For every
-    /// Parameter in the seed corpus that declares a DefaultValue: resolving
-    /// with no binding yields the default; resolving with a binding yields
-    /// the bound value regardless of what the default says. Drives
-    /// ParameterResolver directly, per Kind, against a hand-built bindings
-    /// dictionary — not through DrawPhase.
-    /// </summary>
+    /// <summary>Binding beats default, default beats nothing, for every seed Parameter
+    /// with a DefaultValue, through ParameterResolver per Kind.</summary>
     [Fact]
     public void ParameterResolver_prefers_the_binding_over_the_default_and_the_default_over_nothing_for_every_defaulted_corpus_parameter()
     {
@@ -249,9 +199,7 @@ public class BindParameterPropertyTests
             .Where(p => p.DefaultValue is not null)
             .ToImmutableArray();
 
-        // Thirteen today (the plan's Finding 2): F5K nlh, NZ-M targetTime, F3J
-        // flyoffSize, F5J flyoffMaxGroup/flyoffMinRounds, F3B minRounds and
-        // F3K's six per-round values. Guard the premise, not the count.
+        // Guard the premise, not the count.
         defaultedParameters.Should().NotBeEmpty();
 
         var emptyBindings = ImmutableDictionary<string, MeasuredValue>.Empty;
@@ -292,19 +240,8 @@ public class BindParameterPropertyTests
     }
 
     // ------------------------------------------------------------ property 5
-
-    /// <summary>
-    /// Property 5 — generic over the corpus. Discovers every seed definition
-    /// with a parameterised (NumberOrParam.Param, not Literal) minPerGroup on
-    /// any phase's task by scanning Soarscore.SeedData.Corpus.All directly —
-    /// not a hard-coded list — asserts the discovered set is exactly
-    /// {F5K, F5L, NZ Class M ALES 200} so a future fourth parameterised class
-    /// makes this fail loudly rather than silently pass, then runs property
-    /// 1's assertion against each, isolated to a single FixedSequence task
-    /// (see IsolatedToFirstTask) so catalogue-choice composition — out of
-    /// this thread's scope — does not mask the parameter-resolution
-    /// behaviour under test.
-    /// </summary>
+    /// <summary>Every seed class with a parameterised minPerGroup is discovered, and the set is
+    /// asserted to be exactly F5K, F5L and NZ Class M ALES 200, so a new one fails loudly.</summary>
     [Fact]
     public void Every_seed_definition_with_a_parameterised_minPerGroup_is_unblocked_by_BindParameter()
     {
@@ -330,22 +267,8 @@ public class BindParameterPropertyTests
     }
 
     // ------------------------------------------------------------ property 6
-
-    /// <summary>
-    /// Property 6 — round-scope resolution order
-    /// (kanban/completed/per-round-parameter-bindings-plan.md). For any
-    /// sequence of bindings of one parameter, each either unscoped or scoped
-    /// to some (phaseOrdinal, roundOrdinal), and any queried round:
-    /// ScoringService.FlattenParameterBindings resolves to the LAST binding
-    /// in the sequence scoped to exactly the queried round, if one exists;
-    /// failing that, the LAST unscoped binding, if one exists; failing that,
-    /// the parameter is absent from the result entirely (so ParameterResolver
-    /// falls through to the declared default, or throws). Drives
-    /// FlattenParameterBindings directly against hand-built
-    /// ImmutableArray&lt;ParameterBinding&gt; sequences — no Competition, no
-    /// BindParameter — the property that proves the resolution order itself
-    /// is right, independent of any one class fixture.
-    /// </summary>
+    /// <summary>Round-scope order: the last binding scoped to the queried round, else the last
+    /// unscoped one, else the parameter is absent from the result.</summary>
     [Fact]
     public void FlattenParameterBindings_resolves_a_round_scoped_binding_over_unscoped_over_absent()
     {

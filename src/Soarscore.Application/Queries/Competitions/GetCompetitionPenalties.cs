@@ -1,7 +1,5 @@
-// The competition's penalty list: every recorded penalty on the competition
-// stream and on every entry stream, on one timeline by append time. Any
-// authenticated caller reads the same list. It is read from the streams, as the
-// event log is, because no read model holds penalties.
+// Every penalty on the competition and entry streams, by append time, for any authenticated
+// caller; no read model holds penalties.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Queries.Entries;
@@ -15,11 +13,8 @@ using EntryPenaltyRecorded = Soarscore.Domain.Entries.PenaltyRecorded;
 namespace Soarscore.Application.Queries.Competitions;
 
 /// <summary>
-/// One listed penalty. <see cref="Competitor"/> uses the event log's "Name (#n)" label.
-/// <see cref="InfractionType"/> is set on a declared penalty; <see cref="Effect"/> and
-/// <see cref="Reason"/> on a discretionary one. <see cref="Amount"/> is set only on a points
-/// deduction, <see cref="FlightSequence"/> on a Flight penalty or a declared round penalty naming one.
-/// <see cref="By"/> is the recorder, when one was supplied.
+/// One penalty: InfractionType if declared, Effect and Reason if discretionary, Amount only for
+/// points, FlightSequence when one is named, By if supplied.
 /// </summary>
 public sealed record CompetitionPenaltyView(
     string? Competitor,

@@ -1,17 +1,5 @@
-// kanban/completed/literal-record-replay-scenarios.md WI-1..WI-5 — step
-// definitions for Features/RecordingAGliderscoreFixture.feature: a whole
-// GliderScore fixture readable as Gherkin. One "<pilot> enters his scores"
-// block per pilot carries the whole draw; every command payload mirrors
-// ReplayDriver's exactly (no new command surface), and the scenario closes
-// with the cell-for-cell scores-raw self-check (WI-2), the literal placings
-// (WI-4) and the JSON harness's three-grain comparison as referee (WI-5).
-// All HTTP goes over AcceptanceFixture.Client via ApiClient — the Api's own
-// JSON options — and the By/Location provenance carries "Gliderscore literal
-// record" while the competition name and emails carry a run slug so the
-// shared store never collides (mirror ReplayDriver.cs:387-418).
-//
-// One instance per scenario (Reqnroll's default binding lifetime), so the
-// fields below are scenario-scoped — the same discipline as the replay tests.
+// A whole GliderScore fixture as Gherkin, using ReplayDriver's command payloads, then a
+// cell-for-cell self-check, literal placings and the three-grain comparison.
 
 using System.Globalization;
 using System.Text.Json;
@@ -56,14 +44,11 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [GeneratedRegex(@"\bR1\b", RegexOptions.IgnoreCase)]
     private static partial Regex R1CitationPattern { get; }
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the slot
-    // family's two zero-row markers (story decisions 1 and 2).
+    // The slot family's two zero-row markers.
     private const string MarkerNoFlight = "no flight";
     private const string MarkerZeroUnrecorded = "zero (unrecorded)";
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — the seven raw
-    // columns GS packs per Scores row, in slot order; ReplayDriver.F3KSlotMap's
-    // slot lists name these.
+    // The seven raw columns GliderScore packs per Scores row, in slot order.
     private static readonly string[] RawSlotColumns =
     [
         "Laps", "Time1Mins", "Time1Secs", "Time2Mins", "Time2Secs", "Landing", "FlightScoreDeduction",
@@ -83,16 +68,13 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     private readonly List<EnteredRow> enteredRows = [];                    // tables as entered
     private readonly HashSet<string> enteredTableColumns = [];             // union of the tables' headers
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — set by the
-    // slot entry arm; the self-check's slot arm (WI-3) branches on it.
+    // Set by the slot entry arm; the self-check's slot arm branches on it.
     private bool slotFamilyTables;
     private int commandsIssued;                                   // honesty only, unasserted
     private ReplayOutcome outcome = null!;
 
-    // One authored entry-block row, exactly as the feature table carries it.
-    // Time is null when the row is the explicit "no flight" marker; the
-    // Laps/Height/Penalty cells are null when that column is absent from the
-    // fixture's tables.
+    // One entry-block row as the table carries it. Time is null for "no flight";
+    // Laps/Height/Penalty are null when the column is absent.
     private sealed record EnteredRow(
         long PilotNo, string PilotName, int RoundNo,
         string? Time, string? Landing, string? Laps, string? Height, string? Penalty,
@@ -165,9 +147,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [Given(@"^the draw is prescribed as (\d+) rounds? of one group in flying order and accepted$")]
     public async Task GivenTheDrawIsPrescribedAsRoundsOfOneGroupInFlyingOrderAndAccepted(int roundCount)
     {
-        // The shape the feature text claims, asserted loudly — constraint (c)'s
-        // guard: a fixture whose realised draw varies needs literal draw tables
-        // authored first, never a silent mis-prescription.
+        // Asserted loudly: a fixture whose draw varies needs literal draw tables, never a
+        // silent mis-prescription.
         var rows = this.fixture.ScoresRaw.Rows;
 
         rows.Where(r => r.ReFlightNo != 0 || r.OriginalRoundNo != r.RoundNo).Should().BeEmpty(
@@ -200,9 +181,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 $"the feature text omits draw tables on the claim that the flying order never varies; round {roundNo} breaks it");
         }
 
-        // The fixture's per-round task schedule, derived exactly as the driver
-        // does (literal-record-f3k-sample-comp.md §4 Given 4) — empty for the
-        // duration family, one row per prescribed round for a schedule-bearing one.
+        // The per-round task schedule, derived as ReplayDriver does; empty for the duration family.
         var schedule = ReplayDriver.TaskByRound(this.fixture);
 
         if (schedule.Count > 0)
@@ -218,9 +197,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 $"the fixture's task schedule names task code(s) [{string.Join(", ", unknownCodes)}] that the published definition's phase tasks do not declare — prescribing a task the catalogue does not carry is an authoring error");
         }
 
-        // Duration family: TaskByRound is empty, so every prescribed round
-        // carries a null TaskRef — exactly as the driver prescribes
-        // (ReplayDriver.cs:472-490). List order IS the flying order.
+        // Duration family: every prescribed round has a null TaskRef. List order is flying order.
         var prescribedRounds = roundNos
             .Select(roundNo => new PrescribedRound(
                 TaskRef: schedule.GetValueOrDefault(roundNo),
@@ -238,9 +215,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             .Select((roundNo, index) => (roundNo, ordinal: index + 1))
             .ToDictionary(pair => pair.roundNo, pair => pair.ordinal);
 
-        // Read the drawn structure back rather than assume, and key everything
-        // by fixture coordinates (RoundNo/GroupNo/PilotNo), not engine
-        // ordinals — exactly as ReplayDriver.cs:568-588 does.
+        // Read the drawn structure back, keyed by fixture RoundNo/GroupNo/PilotNo, not engine ordinals.
         var view = await ApiClient.GetAsync<CompetitionView>(
             AcceptanceFixture.Client, new Uri($"/competition?id={this.competitionId.Value}", UriKind.RelativeOrAbsolute));
         var phase = view.Competition.Phases.Single();
@@ -286,10 +261,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             $"unknown pilot name '{pilotName}' — the fixture's pilots are [{string.Join(", ", this.pilotNameByNo.Values.Order())}]");
         var pilotNo = matches.Single().Key;
 
-        // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the
-        // entry blocks branch on table shape: the duration family carries a
-        // Time column, the slot family Slot 1..7. A table carrying both or
-        // neither is an authoring error, never a silent guess.
+        // Duration tables carry a Time column, slot tables Slot 1..7; both or neither
+        // is an authoring error.
         var hasTime = table.Header.Contains("Time");
         var hasSlots = table.Header.Contains("Slot 1");
 
@@ -305,10 +278,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             return;
         }
 
-        // The union column set is story decision 4: one family-agnostic step
-        // definition, each fixture's table showing only the columns it uses.
-        // Task is accepted-and-ignored for now (single-task fixtures carry no
-        // Task column; a per-round task schedule fixture widens this step).
+        // One step for every family: each table shows only the columns it uses.
+        // Task is accepted and ignored.
         string[] unionColumns = ["Round", "Task", "Laps", "Time", "Landing", "Height", "Penalty"];
         var unknownColumns = table.Header.Where(h => !unionColumns.Contains(h)).ToList();
         unknownColumns.Should().BeEmpty(
@@ -376,11 +347,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
         }
     }
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-2 — the slot
-    // family's entry arm. The authored m:ss slot cells are decoded with the
-    // same mmss rule as the duration arm; WHICH slots a round reads comes
-    // from the fixture's prescribed schedule via ReplayDriver.F3KSlotMap —
-    // the Task cells never drive behaviour (the self-check pins them).
+    // m:ss slot cells decode like the duration arm's. The fixture's schedule picks the
+    // slots; Task cells never drive behaviour.
     private async Task WhenEntersSlotFamilyScores(string pilotName, long pilotNo, Table table)
     {
         string[] unionColumns =
@@ -509,10 +477,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [Then("^the entered tables match the fixture's scores-raw exactly, cell for cell$")]
     public void ThenTheEnteredTablesMatchTheFixtureScoresRawExactlyCellForCell()
     {
-        // Story decision 3's in-scenario self-check: the hand-authored tables
-        // are diffed against scores-raw.json cell for cell, and EVERY mismatch
-        // is collected (never first-only) with the cell named — an authoring
-        // error must surface here, never disguised as a comparator failure.
+        // Tables are diffed against scores-raw cell for cell, collecting every mismatch, so an
+        // authoring error never looks like a comparator failure.
         var mismatches = new List<string>();
         var rows = this.fixture.ScoresRaw.Rows;
 
@@ -533,11 +499,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
         if (this.slotFamilyTables)
         {
-            // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — the
-            // slot family's arm. The duration checks below must NOT run here:
-            // their Time1Mins flown-rule and Time1Secs/Time2Mins/Time2Secs
-            // neutrality would fire on this fixture's real slot values (§4
-            // Then 6).
+            // Slot family only: the duration checks would fire on its real slot values.
             SlotArmSelfCheck(rows, mismatches);
         }
         else
@@ -594,12 +556,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 }
             }
 
-            // Omitted-column honesty: the m:ss format packs its own seconds, so
-            // Time1Secs is unexpressible in any table here, as are the second-
-            // timekeeper columns (trap 5); Laps, the deduction payload (Height
-            // absent) and Penalty are checked only while their union columns are
-            // absent from the fixture's tables. A non-zero value behind an omitted
-            // column is a named mismatch, never a silent pass.
+            // Raw columns no table can express (or omits) must be zero, else a named mismatch.
             foreach (var fixtureRow in rows)
             {
                 void Neutral(decimal value, string column)
@@ -637,13 +594,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             + $"{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-3 — the slot
-    // family's self-check (§4 Then 6): the authored Task/Slot/Penalty cells are
-    // diffed against scores-raw.json through the fixture's own task schedule
-    // and slot map (the cells never drive behaviour), every mismatch collected
-    // with its cell named. A row is FLOWN on the authored side iff it carries
-    // m:ss flight cells; marker rows record unflown rows, and an unflown row
-    // without a marker is honest only when every slot cell is '—'.
+    // Slot self-check: cells are diffed through the fixture's schedule and slot map. A row is
+    // flown iff it has m:ss cells; an unmarked unflown row must be all '—'.
     private void SlotArmSelfCheck(ScoresRow[] rows, List<string> mismatches)
     {
         var schedule = ReplayDriver.TaskByRound(this.fixture);
@@ -692,9 +644,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             var fixtureFlown = decodedSlots.Exists(value => value != 0m);
             var enteredFlown = entered.SlotCells.Any(cell => cell is not null && MmssPattern.IsMatch(cell));
 
-            // Flown ⇔ marker, slot edition: a fixture row is unflown iff ALL its
-            // task's slots decode to 0 (X rows always are) — a discrepancy is
-            // named both ways.
+            // A fixture row is unflown iff all its task's slots decode to 0; discrepancies are named
+            // both ways.
             if (fixtureFlown != enteredFlown)
             {
                 var enteredDescription = marker.cell is null ? "no flight values" : $"'{marker.cell}'";
@@ -770,13 +721,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             }
             else
             {
-                // Marker discipline (decision 2, machine-checked —
-                // literal-record-f3k-sample-comp.md WI-3): 'no flight' is the
-                // provenance-attested NoTaskSet arm, valid only on a row whose
-                // task code is 'X'; 'zero (unrecorded)' is the undecidable arm,
-                // valid only on an unflown row whose task is NOT 'X' (here
-                // exactly one — R4 / pilot 42). A marker on the wrong arm is a
-                // named mismatch.
+                // 'no flight' is valid only on task code 'X'; 'zero (unrecorded)' only on an unflown
+                // row of another task. A marker on the wrong arm is a mismatch.
                 if (marker.cell is not null)
                 {
                     var markerOnRightArm = marker.cell == MarkerNoFlight
@@ -832,11 +778,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             }
         }
 
-        // Omitted-column honesty, slot edition: all seven raw columns are
-        // potentially slots, so the neutrality question is which columns the
-        // fixture's OWN schedule maps — every column no task maps must be
-        // all-zero in scores-raw. Generic, never fixture-named (here the set is
-        // empty — task D maps all seven).
+        // Every column no task in the schedule maps must be all zero in scores-raw.
         var mappedColumns = new HashSet<string>();
 
         foreach (var code in schedule.Values)
@@ -882,9 +824,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     {
         await PostAsync<CompetitionId>("/finalise-competition", new FinaliseCompetition(this.competitionId, CdName));
 
-        // The referee's ReplayOutcome — the same fields, keyed by the same
-        // fixture coordinates, accumulated exactly as ReplayDriver's is — kept
-        // for the three-grain comparison step.
+        // The ReplayOutcome for the comparison step, keyed and accumulated as ReplayDriver does.
         var taskNo = this.fixture.ScoresRaw.Rows.Select(r => r.TaskNo).Distinct().Single();
 
         this.outcome = new ReplayOutcome(
@@ -908,18 +848,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     }
 
     /// <summary>
-    /// literal-record-replay-scenarios.md WI-4 — decision 6's literal table:
-    /// place, name, score, the dropped witness and the penalty column pinned
-    /// exactly as GS displayed them. The Dropped cell is the load-bearing
-    /// check — where every dropped candidate is a zero cell, conservation
-    /// alone cannot catch a wrong-round drop, so the cell must be the
-    /// engine's own dropped rounds
-    /// (kanban/completed/literal-record-f3k-sample-comp.md WI-4); the
-    /// witness CellSum − DroppedSum − PenaltyDeduction == FinalScore is the
-    /// identity Comparator.CheckConservation asserts independently as the
-    /// referee. All arms are data-driven off the table's columns and the
-    /// engine — an ales table (no Penalty column, '—' drops) reduces to the
-    /// original nothing-dropped form.
+    /// The literal placings. Dropped is checked cell by cell: where every dropped candidate
+    /// is zero, conservation alone cannot catch a wrong-round drop.
     /// </summary>
     [Then("^the final placings are$")]
     public async Task ThenTheFinalPlacingsAre(Table table)
@@ -1024,13 +954,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                 + $"table [{string.Join(", ", tableNames)}] vs engine [{string.Join(", ", engineNames.Order())}]");
         }
 
-        // The conservation witness, per competitor: Σ post-normalisation
-        // per-round cells (ScoreTaskRound.cs:26-27 — the view's RawScore
-        // carries the post-normalisation value) − the dropped cells'
-        // contributions − aggregate penalties == the engine's final Score
-        // exactly (Comparator.CheckConservation asserts the same identity
-        // independently); the ales nothing-dropped, no-penalty tables reduce
-        // it to the original Σ cells == Score.
+        // Conservation: the per-round post-normalisation cells (the view's RawScore), less the
+        // dropped cells and penalties, equal the final Score exactly.
         foreach (var competitorId in this.competitorByPilotNo.Values)
         {
             var name = CompetitorName(competitorId);
@@ -1048,9 +973,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
     [Then("^the three-grain oracle comparison over the same competition still runs exact$")]
     public async Task ThenTheThreeGrainOracleComparisonOverTheSameCompetitionStillRunsExact()
     {
-        // The hand-driven placings sit beside the JSON harness, which stays
-        // the referee: the same three-grain comparison the registry-driven
-        // replay runs, over this scenario's competition.
+        // The JSON harness stays the referee: the same three-grain comparison over this competition.
         var report = await Comparator.CompareAsync(
             this.fixture, this.outcome, AcceptanceFixture.EventStore, AcceptanceFixture.Client);
 
@@ -1062,18 +985,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
             "score conservation must hold for every competitor"
             + $"{Environment.NewLine}{report.ConservationTable()}");
 
-        // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — the
-        // referee may be excused exactly the committed ledger: _fixture
-        // .Divergences (the fixture's triaged divergences.json) is compared
-        // against the excused set the run carries on SubtractLedger's own
-        // identity (grain case-insensitive; round, group and pilotNo
-        // null-or-covers — Comparator.SubtractLedger), so no extra divergence
-        // rides beyond the committed entries and none is missing: every entry
-        // must excuse a real divergence the unledgered run carried (a
-        // ledger-free mirror re-run through SubtractLedger's rule), a T1 entry
-        // excuses its documentary non-run instead. For ales the ledger is
-        // empty and every arm runs over nothing — the old empty-ledger
-        // behaviour.
+        // The referee may excuse exactly the committed ledger: every entry excuses a real
+        // divergence (T1 its documentary non-run), none is missing and none is extra.
         var committed = this.fixture.Divergences;
         var triage = this.fixture.Competition.Triage;
         var violations = new List<string>();
@@ -1106,10 +1019,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     + $"found {entry.PilotNo?.GetRawText() ?? "null"}");
             }
 
-            // gs_03 — the typed expectation: every committed entry declares
-            // a known kind, and numeric entries pin both values. A T1-cited
-            // entry discloses an unrun team comparison (unsupportedComparison);
-            // an R1-cited entry is a representation divergence (numeric).
+            // Every committed entry declares a known kind: T1 an unrun team comparison, R1 a
+            // representation divergence whose numeric values are both pinned.
             string? kind = null;
 
             try
@@ -1250,10 +1161,8 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
                     continue;
                 }
 
-                // gs_03 — the excuse is the entry's own typed witness: a
-                // numeric entry excuses a value-equal mismatch at its cell, a
-                // documentary entry its coverage-gap/orphan shape. A moved
-                // cell or an altered value no longer satisfies the entry.
+                // The excuse is the entry's typed witness, so a moved cell or altered value no longer
+                // satisfies it.
                 var excusedCount = unledgeredMismatches.Count(mismatch =>
                     Comparator.LedgerWitnesses(entry, mismatch));
 
@@ -1278,9 +1187,7 @@ public sealed partial class RecordingAGliderscoreFixtureSteps
 
     private string PilotName(long pilotNo) => this.pilotNameByNo.GetValueOrDefault(pilotNo, $"pilot {pilotNo}");
 
-    // kanban/completed/literal-record-f3k-sample-comp.md WI-5 — a committed
-    // ledger entry's SubtractLedger identity, rendered for the excused-set
-    // comparison (pilot as Covers sees it: number or "*").
+    // A ledger entry's SubtractLedger identity for the excused-set comparison; pilot is a number or "*".
     private static string IdentityPilotNo(DivergenceEntry entry)
     {
         if (entry.PilotNo is not { } pilot)

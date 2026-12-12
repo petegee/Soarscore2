@@ -1,9 +1,5 @@
-// kanban/completed/teams-mvp.md WI-6. The WithdrawCompetitor template — all
-// validation sits in the decide, whose phase gate
-// (addProtectionMember.drawExists) refuses membership edits while any live
-// phase exists ("reject the draw first", owner decision 6). Multi-group
-// membership is allowed and expected; only a duplicate of THIS group is
-// refused.
+// All validation is in the decide, which refuses membership edits while any live phase exists.
+// Membership of several groups is allowed.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;

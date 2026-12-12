@@ -1,13 +1,5 @@
-// TermBreakdownPropertyTests — kanban/completed/per-term-score-breakdown.md WI-4.
-//
-// The named invariant: for any task and any metric inputs, the sum of a
-// selected flight's term Points equals that flight's pre-cap, pre-rounding
-// score (the interpreter's own addition loop, FlightInterpreter.cs:94-99) —
-// and every surfaced Points value is the exact TermContribution.Points the
-// engine resolved (reference-decimal equality, never a re-computation). The
-// wire projection (ScoreTaskRoundHandler.ProjectTerms) forwards those same
-// contribution objects, so holding the invariant at the engine grain holds
-// the breakdown's side of the no-silent-mismatch guard.
+// A selected flight's term Points sum to its pre-cap, pre-rounding score, and each surfaced
+// value is the exact one the engine resolved, never a re-computation.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -140,9 +132,7 @@ public class TermBreakdownPropertyTests
     [Fact]
     public void P_TermPointsSumToFlightScore_SurvivesSelection()
     {
-        // Selection (LastFlight over several complete flights) preserves each
-        // flight's own contributions — the projection reads them, never
-        // re-derives them.
+        // LastFlight preserves each flight's own contributions; the projection never re-derives them.
         (from times in Gen.Int[0, 600].Array[1, 4].Select(a => a.Select(i => (decimal)i).ToArray())
          select times)
         .Sample(times =>
@@ -175,8 +165,7 @@ public class TermBreakdownPropertyTests
     [Fact]
     public void ScoreTermRefs_unwraps_conditional_branches_and_nulls_constants()
     {
-        // WI-2's factor-not-duplicate guard: the wire projection and the
-        // engine's target walk share this unwrap, pinned here.
+        // The wire projection and the engine's target walk share this unwrap.
         ScoreTermRefs.GetTermMetricRef(new RateTerm { MetricRef = "flightTime", Rate = 1 })
             .Should().Be("flightTime");
         ScoreTermRefs.GetTermMetricRef(new LookupTerm

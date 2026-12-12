@@ -1,23 +1,5 @@
-// kanban/completed/ui_task-round-entries-read.md — the Test plan's
-// store-backed case (corrected 2026-10-26: handler-level, not HTTP-shaped —
-// this project does not reference the Api). A task-round is written through
-// the real write handlers into the real store, then GetTaskRoundEntriesHandler
-// and GetEntryHandler are run against fixture.EventStore and
-// fixture.EntryQuery: every element of the batch read must equal its
-// single-Entry read field for field (the Equivalence invariant), with
-// structural equality and strict ordering of Flights, Measurements and
-// Amendments — record == compares ImmutableArray by reference, so it would
-// prove nothing here.
-//
-// The task-round is shaped to make the store do real work: two drawn groups
-// (12 F5J pilots, literal MinPerGroup 6), a Filler entry beside the drawn
-// pilots, an amended flight time, an annulled entry, an entry with no flight,
-// and a noise entry one round over. Completeness against the index and the
-// D5 order are checked too, because they are cheap once the world exists.
-//
-// multi-backend-deployment.md WI-6's shape: written once against
-// IStoreFixture, one concrete subclass per backend at the foot of the file;
-// only the Postgres subclass carries Trait("Category", "Storage").
+// The batch task-round read must equal each single-Entry read field for field, with
+// ordered collections: record == compares ImmutableArray by reference.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;

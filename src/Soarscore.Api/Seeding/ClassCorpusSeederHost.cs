@@ -1,24 +1,5 @@
-// Deployment seeding, policy half — kanban/completed/seed-class-corpus-at-startup.md
-// WI-2. ClassCorpusSeeder (Application) is the mechanics; this hosted service
-// is the deployment policy around it:
-//
-//   - Gate: Soarscore:SeedCorpus (default true) — a deployment that manages its
-//     own catalogue can turn seeding off.
-//   - Directory: Soarscore:SeedCorpusDirectory, default <AppContext.BaseDirectory>/seed
-//     — what the Dockerfile copies tools/Soarscore.SeedData/json to (/app/seed).
-//     A missing directory logs a warning and skips, rather than failing: a bare
-//     `dotnet run` from the repo has no seed directory and must still start.
-//   - Scope: handlers are Scoped (Composition.cs), so the dispatcher is resolved
-//     from a scope created for this pass, not the root provider.
-//   - Timing: registered hosted services start before GenericWebHostService
-//     (Kestrel), so seeding completes before the API accepts a request — a
-//     client can never observe an empty catalogue on a fresh store. If seeding
-//     throws (the corpus is test-verified, so any failure is a bug), StartAsync
-//     propagates and the host fails fast.
-//
-// Re-seeding on every boot is the point, not a defect: the publish command is
-// idempotent by content hash, so this costs sixteen no-op appends after the
-// first boot and survives container restarts and store re-creation alike.
+// Seeds the class corpus before the API takes requests, unless Soarscore:SeedCorpus is off or
+// the directory is absent. Safe every boot: publish is idempotent by content hash.
 
 using Soarscore.Api.Auth;
 using Soarscore.Application;
@@ -50,13 +31,8 @@ internal sealed partial class ClassCorpusSeederHost(
         }
 
         await using var scope = scopeFactory.CreateAsyncScope();
-        // System seeding is not a user request (D1/D3): the system actor is
-        // bound EXPLICITLY here, not by the carrier's default — RequestCaller
-        // fails closed to AnonymousCurrentUser, and the current-principal
-        // middleware never runs in a seeder scope to rebind it. With the
-        // system actor bound, the authorization pipeline allows this publish
-        // exactly as it would for an organiser. Under none-mode no carrier is
-        // registered (and no pipeline consults it), so there is nothing to bind.
+        // Seeding is not a user request: the carrier fails closed to anonymous and no middleware runs
+        // in this scope, so bind the system actor explicitly.
         if (scope.ServiceProvider.GetService<RequestCaller>() is { } caller)
         {
             caller.User = new SystemCurrentUser();
@@ -76,10 +52,7 @@ internal sealed partial class ClassCorpusSeederHost(
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    // CA1848/CA1873: source-generated logging — the templates and their
-    // placeholders are byte-identical to the LoggerExtensions calls they
-    // replace; the arguments (the seeded-details string above) now evaluate
-    // only when the level is enabled.
+    // Source-generated logging, so arguments are evaluated only when the level is enabled.
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Class corpus seeding disabled (Soarscore:SeedCorpus) — the catalogue will only contain what is published through the API.")]
     private static partial void LogSeedingDisabled(ILogger logger);
 

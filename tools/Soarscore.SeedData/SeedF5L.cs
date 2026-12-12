@@ -1,11 +1,5 @@
-// F5L — RC Electric Thermal Gliders, RES (provisional class)
-// Rule refs: FAI Sporting Code Volume F5 Electric 2026 ed.2 (5.5.12.x)
-//
-// Two things make F5L worth writing
-// even though it is the simplest class:
-//   - its penalty catalogue is EMPTY. Every consequence in the F5L rules is
-//     derived from something measured, so all of them are score terms.
-//   - it is the class ReflightSelection.UndefinedRequiresRuling exists for.
+// F5L, RC electric thermal RES (FAI F5, 5.5.12.x): no penalty catalogue, every
+// consequence is a measured score term; uses UndefinedRequiresRuling.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -18,10 +12,8 @@ internal static class SeedF5L
 
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
-        // flightTime and landingDistance are the demanded observations (5.5.12.11.1,
-        // 5.5.12.11.2) — no assumption. Every flag here is a recorded EXCEPTION of
-        // 5.5.12.11.2 ("zero points ... will be recorded for the competitor, if")
-        // or 5.5.12.4 d / 5.5.12.7, so absence resolves to compliance.
+        // flightTime and landingDistance are demanded (5.5.12.11.1, 5.5.12.11.2); flags are
+        // exceptions (5.5.12.11.2, 5.5.12.4 d, 5.5.12.7), absent meaning compliance.
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),                 // 5.5.12.11.1 recorded in full seconds
         Metric.Number("landingDistance", "m", RoundingMode.Truncate, 0.1m),         // 5.5.12.11.2 — no capture precision stated (chosen, not cited)
         Metric.Number("overflySeconds", "s", RoundingMode.Truncate, 1,
@@ -32,10 +24,8 @@ internal static class SeedF5L
         Metric.Flag("lostPart", whenNotRecorded: false),                            // 5.5.12.11.2 a — "the model loses any part" is recorded; absence ⇒ intact
         Metric.Flag("touchedByCompetitor", whenNotRecorded: false),                 // 5.5.12.11.2 c — the touch is recorded; absence ⇒ no touch
         Metric.Flag("touchedBeforeMeasuring", whenNotRecorded: false),              // 5.5.12.11.2 d — the touch before measuring is recorded; absence ⇒ none
-        Metric.Flag("amrtPresetsCorrect", whenNotRecorded: true),                   // 5.5.12.7 — the organiser checks AMRT settings (30 s / 90 m presets)
-                                                                                //   before the competition; a zero is RECORDED when they differ.
-                                                                                //   (Citation corrected from 5.5.12.4, where the clause does not
-                                                                                //   live — flagged in the WI-4 report.)
+        Metric.Flag("amrtPresetsCorrect", whenNotRecorded: true),                   // 5.5.12.7 — the organiser checks AMRT settings (30 s / 90 m presets);
+                                                                                //   a zero is recorded when they differ.
         Metric.Flag("timingDeviationInFavour", whenNotRecorded: false),             // 5.5.12.4 d — a sampled deviation > 3 s in the competitor's favour
                                                                                 //   is what is recorded; absence ⇒ no such deviation
     ];
@@ -48,8 +38,7 @@ internal static class SeedF5L
         Name = "Duration",
         Metrics = FlightMetrics,
         Flights = new LastFlight(),                                            // 5.5.12.8 b "entitled to unlimited attempts during the working
-                                                                               //   time"; 5.5.12.8 d "the result of the last flight will be
-                                                                               //   the official score"
+                                                                               //   time"; 5.5.12.8 d: the last flight is the official score
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 540 },    // 5.5.12.11.1 "within nine (9) minutes (540s) working time"
         Group = new() { MinPerGroup = NumberOrParam.Param("groupSize") },      // 5.5.12.4 — not fixed by the rules; see the fly-off below
         Normalise = new()
@@ -59,9 +48,8 @@ internal static class SeedF5L
         },
         Score =
         [
-            // 2 pt/s to 390 s, then the overflying time is "deducted from 390 s" —
-            // F3B Task A's shape at a different rate. 400 s scores
-            // 390x2 + 10x(−2) = 760, i.e. 380 scored seconds.
+            // 2 pt/s to 390 s, then overflying time is "deducted from 390 s": 400 s scores
+            // 390x2 - 10x2 = 760.
             ScoreTerm.When(Predicate.All(Predicate.Is("landedInLandingArea", true),                    // 5.5.12.11.2 zero for the entire task
                          Predicate.LessThanOrEqual("overflySeconds", 30),                           // 5.5.12.11.2 b
                          Predicate.Is("amrtPresetsCorrect", true),                     // 5.5.12.4
@@ -71,9 +59,7 @@ internal static class SeedF5L
                             .UpTo(390, 2)                                      // 5.5.12.11.1 two points per second, max 6:30
                             .Rest(-2))),                                       // 5.5.12.11.1 "the overflying time will be deducted from 390 s"
 
-            // Five separate ways to lose the landing bonus, plus the two that zero
-            // the whole task. Seven conditions on one term — the clearest case in
-            // the corpus for finding F3.
+            // Seven conditions: five lose the landing bonus, two zero the whole task.
             ScoreTerm.When(Predicate.All(Predicate.Is("landedInLandingArea", true),                    // 5.5.12.11.2 (entire task)
                          Predicate.Is("amrtPresetsCorrect", true),                     // 5.5.12.4
                          Predicate.Is("timingDeviationInFavour", false),               // 5.5.12.4 d
@@ -83,13 +69,7 @@ internal static class SeedF5L
                          Predicate.Is("touchedByCompetitor", false),                   // 5.5.12.11.2 c
                          Predicate.Is("touchedBeforeMeasuring", false)),               // 5.5.12.11.2 d
                    ScoreTerm.Lookup("landingDistance",                                 // 5.5.12.11.2
-                       // exact 0 = paper "beyond the tape" → zero landing points (physically impossible reading, reserved)
-                       // The same twenty-four measured bands F3J.10.5 states (plus the
-                       // exact-zero convention row), and
-                       // deliberately written out again: a shared table is scoped
-                       // to one class definition, so the duplication BETWEEN
-                       // definitions stays on the page as an honest record of what
-                       // that discipline costs.
+                       // 0 = off the tape, no points. F3J.10.5's bands, repeated: tables are per class.
                        Rows.UpTo(0, 0)
                            .ThenUpTo(0.2m, 100)
                            .ThenUpTo(0.4m, 99)
@@ -148,9 +128,8 @@ internal static class SeedF5L
                 description: "Minimum pilots for a re-flight group (5.5.12.9 states no minimum; CD decides)."),                                      // 5.5.12.9 states no minimum for a re-flight group
         ],
 
-        // 5.5.12.9 states entitlement and the claim/waiver conditions and NOTHING
-        // about placement or which score counts. Borrowing the parent pattern would
-        // be a CD ruling, not an F5L rule — so the class says it does not know.
+        // 5.5.12.9 states entitlement and claim conditions, not which score counts, so
+        // the class says it does not know.
         Reflight = new()
         {
             EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // 5.5.12.9
@@ -158,13 +137,8 @@ internal static class SeedF5L
             MinNewGroupSize = NumberOrParam.Param("minNewGroup"),               // 5.5.12.9 states no minimum, so the CD decides at setup
         },
 
-        // no penalty definitions — see the header note
-
-        // Competition-total floor: docs/rules/00-general-rules.md sec 6 (common:
-        //   "A score that would go negative is recorded as zero (penalties still
-        //   stand)"). 5.5.12.12 checked-silent — the seed rides on the common §6
-        //   + owner decision 2026-09-30 (universal corpus-wide application), not
-        //   an own clause.
+        // No penalty definitions. 5.5.12.12 is silent on a total floor; the general rule
+        // (a negative score is recorded as zero, penalties stand) applies.
         FloorTotalAtZero = true,
 
         Phases =
@@ -186,7 +160,6 @@ internal static class SeedF5L
                 // Tie-breaks: 5.5.12.12 states classification and stops — silence
                 //   (UndefinedRequiresRuling), both phases.
                 TieBreaks = [new UndefinedRequiresRuling()],                    // 5.5.12.12
-                                                                                //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = [TaskD],
             },
 
@@ -205,11 +178,8 @@ internal static class SeedF5L
                     CarryPenalties = FlagOrParam.Param("carryPenalties"),       // 5.5.12.4; F5L is SILENT on carry-over
                 },
                 Validity = new() { MinRounds = 2 },                             // 5.5.12.4 "minimum 2 rounds"
-                // no drop: 5.5.12 states no fly-off discard
-                // no tie-breaks: 5.5.12.12 states classification and stops —
-                //   silence (UndefinedRequiresRuling), both phases
+                // no drop: 5.5.12 states none; no tie-breaks: 5.5.12.12 is silent
                 TieBreaks = [new UndefinedRequiresRuling()],                    // 5.5.12.12
-                                                                                //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = [FlyoffTaskD],
             },
         ],

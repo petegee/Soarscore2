@@ -1,34 +1,5 @@
-// FlightMetricResolution — kanban/completed/metric-absence-semantics.md WI-1.
-//
-// The single point where a flight's measurements meet the task's declared
-// metric semantics. After MeasurementDigest.Resolve has produced the
-// amendment-resolved measurements, this class applies the class-declared
-// absence semantics, per metric, before anything interprets the flight:
-//
-//   Tier 1 — the metric declares WhenNotRecorded: the assumed value is
-//   inserted into the metrics (explicit capture always wins — the assumption
-//   is only ever triggered by absence), and the flight interprets now.
-//
-//   Tier 2 — the metric is declared without an assumption and still absent:
-//   the flight interprets as FlightResultState.Pending — never an error —
-//   naming the awaited metric. Missing measurements are never tier 3.
-//
-//   Carve-out (kanban/completed/add-recorded-predicate.md): absence of a
-//   metric referenced by an IsRecorded predicate (recordedness gate) is the
-//   predicate's false — the flight zeroes (5.5.11.7 e: cancelled, still
-//   FLOWN), not tier 2 and never tier 3; only an ordinary referenced metric
-//   can pend.
-//
-//   Tier 3 — the absent metric is not declared on the task at all: definition
-//   integrity, not a capture gap (adoption's CheckMetricReferencesResolve
-//   refuses this shape) — still a loud ArgumentException.
-//
-// The referenced-metric walk is purely structural over the task's predicate
-// and term shapes (ResolvedTask and TaskDefinition hold the same
-// Predicate/ScoreTerm/FlightSelection shapes): it never branches on a metric
-// name or a class/discipline. BestNFlights.RankByMetric is deliberately NOT
-// part of the referenced set — it already degrades to 0 when absent
-// (FlightSelector's ranking) and has never been a throw site.
+// Applies declared absence semantics: an assumed value, else Pending; absence behind IsRecorded is false
+// (5.5.11.7 e: cancelled, still FLOWN); a referenced metric the task does not declare throws.
 
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -44,13 +15,7 @@ public static class FlightMetricResolution
     private const string FlightSequenceIntrinsic = "flight.sequence";
 
     /// <summary>
-    /// The metric refs the task actually reads: every predicate
-    /// (ValidWhen, FlightValidWhen, every ConditionalTerm.When) and every
-    /// score term (Score and ScoreNormalised lists, through ConditionalTerm
-    /// Then/Else). Public and reusable — the Application read model's
-    /// RecordingCore needs the same notion (story WI-3). ResolvedTask and
-    /// TaskDefinition expose the same shapes, so callers pass whichever they
-    /// hold component-wise; the two overloads below do it for them.
+    /// The metric refs the task reads, from every predicate and score term.
     /// </summary>
     public static IReadOnlySet<string> ReferencedMetrics(
         ImmutableArray<ScoreTerm> score,
@@ -86,9 +51,7 @@ public static class FlightMetricResolution
     }
 
     /// <summary>
-    /// The set of metric names referenced by any IsRecorded predicate — the
-    /// recordedness gates. Reused by the tier-2 awaited loop, the Application
-    /// read model (story WI-3) and adoption check 24 (WI-2).
+    /// The metric names referenced by any IsRecorded predicate: the recordedness gates.
     /// </summary>
     public static IReadOnlySet<string> IsRecordedReferencedMetrics(
         ImmutableArray<ScoreTerm> score,
@@ -124,18 +87,9 @@ public static class FlightMetricResolution
     }
 
     /// <summary>
-    /// Resolve, apply absence semantics and interpret every flight of an
-    /// Entry, in sequence order. The orchestrator (ScoringService) routes all
-    /// flight interpretation through here — after this point no consumer can
-    /// observe a declared-but-uncaptured referenced metric as a throw.
+    /// Resolve, apply absence semantics and interpret every flight of an Entry in sequence order, so no
+    /// consumer sees a declared but uncaptured metric as a throw.
     /// </summary>
-    /// <param name="entry">The entry whose flights are interpreted.</param>
-    /// <param name="task">The resolved task the entry's flights are scored against.</param>
-    /// <param name="declaredInstruments">
-    /// The competition's declared set (tape-points-landing-seeds.md WI-3),
-    /// resolved against at lookup evaluation (WI-4). Default (empty) is the
-    /// competition that declared nothing: the existing path unchanged.
-    /// </param>
     public static ImmutableArray<InterpretedFlight> InterpretAllFlights(
         Entry entry,
         ResolvedTask task,
@@ -159,10 +113,8 @@ public static class FlightMetricResolution
     }
 
     /// <summary>
-    /// One flight: digest-resolve, insert assumed values, interpret — or
-    /// pend. Absent-AND-referenced-AND-undeclared throws (tier 3); the first
-    /// such metric in the task's declared-metric order is the awaited one
-    /// when the flight pends (tier 2, deterministic).
+    /// One flight: resolve, insert assumed values, then interpret or pend on the first awaited metric
+    /// in the task's declared order.
     /// </summary>
     private static InterpretedFlight ResolveAndInterpret(
         ResolvedTask task,
@@ -175,21 +127,16 @@ public static class FlightMetricResolution
         var resolved = MeasurementDigest.Resolve(flight);
         var metrics = new Dictionary<string, MeasuredValue>(resolved.Metrics);
 
-        // Tier 1: assumed values — absence is the only trigger, so a recorded
-        // value (or amendment, already resolved by the digest) always wins.
-        // Adoption check 24 (WI-2) refuses whenNotRecorded on any metric an
-        // IsRecorded predicate references, so this loop can never insert a
-        // value for one of those metrics.
+        // Assumed values: absence is the only trigger, so a recorded value always wins. Adoption refuses
+        // whenNotRecorded on any metric an IsRecorded predicate references.
         foreach (var metric in task.Metrics)
         {
             if (metric.WhenNotRecorded is { } assumed)
                 metrics.TryAdd(metric.Name, assumed);
         }
 
-        // Tier 3 first: an absent referenced metric the task does not declare
-        // at all is definition/config integrity (adoption's
-        // CheckMetricReferencesResolve refuses the shape) — never a capture
-        // gap — so it stays a loud failure regardless of tier-2 candidates.
+        // An absent referenced metric the task does not declare is a definition fault, never a capture
+        // gap, so it fails loudly ahead of any pending candidate.
         var undeclared = referenced.FirstOrDefault(metricRef =>
             !declaredByName.ContainsKey(metricRef)
             && metricRef != FlightSequenceIntrinsic
@@ -200,14 +147,8 @@ public static class FlightMetricResolution
                 $"Metric '{undeclared}' is referenced by task '{task.Code}' but is not declared on it.", nameof(task));
         }
 
-        // Tier 2: the first referenced metric, in the task's declared-metric
-        // order, still absent after assumption insertion. IsRecorded-referenced
-        // metrics are skipped: absence on them is the gate's false, never a
-        // capture gap — a flight missing ONLY such metrics interprets and
-        // zeroes through the gate (State Valid, score 0, no contributions);
-        // one of these AND an ordinary referenced metric both absent pends on
-        // the ordinary one first (add-recorded-predicate.md settled decision
-        // 6) and zeroes when that capture arrives.
+        // The first awaited metric in declared order. IsRecorded-referenced metrics are skipped:
+        // their absence is the gate's false, so a flight missing only those zeroes instead of pending.
         var awaited = task.Metrics.FirstOrDefault(metric =>
             referenced.Contains(metric.Name)
             && !isRecordedReferenced.Contains(metric.Name)
@@ -216,13 +157,8 @@ public static class FlightMetricResolution
         if (awaited is null)
             return FlightInterpreter.Interpret(task, flight.Sequence, metrics, resolved.Instruments, declaredInstruments);
 
-        // Tier 2: the awaited metric is declared without an assumption —
-        // Pending, never an error. Score 0, no term contributions, and the
-        // measurements as resolved (assumptions inserted) so reporting sees
-        // exactly what the flight does carry — readings with their scale
-        // (owner decision 4), never waiting for the other input form (owner
-        // decision 9: either a valid reading or a valid distance fulfils the
-        // input; presence is by metric name either way).
+        // Pending, never an error: no score, but measurements as resolved so reporting sees them.
+        // A reading or a distance fulfils the input; presence is by metric name.
         return new InterpretedFlight(
             Result: new FlightResult(
                 State: FlightResultState.Pending,

@@ -1,23 +1,5 @@
-// kanban/completed/rem_pilot-groups-test-coverage-gaps.md WI-1. Property
-// test for named invariant 1 (UniqueNamePerOwner) at the layer that can
-// observe it — the Application handlers over a fake IPeopleQuery that mirrors
-// the projection's (Owner, Name) rows and an IndexSimulatingEventStore that
-// stands in for the store's (Owner, Name) unique index. The story's owner
-// decision (Option A) keeps the index as the arbiter, so the create collision
-// surfaces as the friendly pilotGroup.nameTaken pre-read while the rename
-// collision surfaces as eventStore.uniqueConstraintViolation from the
-// IndexSimulatingEventStore — the real index behaviour is proved in
-// Infrastructure by WI-6's arbiter tests.
-//
-// Two owners, a small name alphabet (so exact collisions are frequent), and
-// create/rename sequences of 0–100 ops. The invariant: no owner ever holds two
-// live groups with the same exact name; case-different names coexist. At the
-// end of each sampled sequence, the model and the store's folded live rows
-// must agree.
-//
-// CsCheck 4.9.1 has no Classify: a private per-run counter Hit()s per branch
-// during Sample and RequireReached() after it, which both records the
-// generator's coverage and asserts every branch was reached.
+// No owner holds two live groups with the same exact name; case-different names coexist. A
+// colliding create fails pilotGroup.nameTaken, a rename eventStore.uniqueConstraintViolation.
 
 using System.Collections.Concurrent;
 using AwesomeAssertions;
@@ -36,14 +18,10 @@ public class PilotGroupUniqueNamePropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 10, 17, 9, 0, 0, TimeSpan.Zero);
 
-    // A small name alphabet so exact collisions are frequent enough to hit
-    // every generator branch within 100 samples; the case-twin arm lowercases
-    // a pick, so case-different names coexist beside the exact ones.
+    // A small alphabet makes exact collisions frequent; the case-twin arm lowercases a pick.
     private static readonly string[] NameAlphabet = ["Alpha", "Bravo", "Charlie", "Delta"];
 
-    // kind 0 = create, 1 = rename of one of the owner's live groups. A name
-    // pick rides along with every op, and a rename target index picks which
-    // live group is renamed.
+    // Kind 0 creates, 1 renames one of the owner's live groups.
     private static readonly Gen<(int Kind, int OwnerIndex, bool IsCaseTwin, int NameIndex, int TargetIndex)> Op =
         from kind in Gen.Int[0, 1]
         from ownerIndex in Gen.Int[0, 1]
@@ -135,10 +113,7 @@ public class PilotGroupUniqueNamePropertyTests
                         continue;
                     }
 
-                    // Rename a live group of THIS owner onto `name`. Same-name
-                    // renames are skipped: the decide allows them and the
-                    // index never refuses a stream's own row — the model keeps
-                    // that out of the collision branch's way.
+                    // Same-name renames are skipped: they are always allowed and are not a collision.
                     var (oldName, targetId) = ownerGroups
                         .First(kv => kv.Value == ownerGroups.Values.ElementAt(targetIndex % ownerGroups.Count));
                     if (oldName == name)
@@ -187,10 +162,7 @@ public class PilotGroupUniqueNamePropertyTests
                 live.SelectMany(kv => kv.Value.Keys.Select(n => $"{kv.Key.Value}:{n}")).Order(),
                 "the model mirrors the store's live rows after every op");
         });
-        // Coverage accumulates across the whole Sample run — a single sample's
-        // op sequence can be too short to produce a rename collision (it needs
-        // two live groups), so the branch assertions hold for the run, not
-        // per sample.
+        // Branches are asserted over the whole run: one sample may be too short to collide on rename.
         coverage.RequireReached("exactNameRequested", "caseDifferentRequested", "created", "createCollision", "renamed", "renameCollision");
     }
 }

@@ -1,8 +1,5 @@
-// RankingEngine — kanban/completed/scoring-service-plan.md WI-8; the tie-break
-// ladder per kanban/completed/tie-break-policy-in-class-definition.md.
-//
-// Produces final placings from per-competitor scores, handling finalRanking
-// kinds and ties. Disqualified competitors are excluded from placings.
+// Final placings from per-competitor scores, applying finalRanking and the tie-break ladder.
+// Disqualified competitors get no placing.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -15,26 +12,9 @@ public sealed record ResolvedTieBreakOutcome(
     ImmutableDictionary<string, int> PlacesByCompetitor);
 
 /// <summary>
-/// The tie-break context the rank stage reads: one phase's ordered directives
-/// plus the figures the comparator rungs compare against. The only reachable
-/// ranking today is Phases[0]'s (ScoringService's phase loop), so the
-/// qualifying-positions map is always empty in production and every
-/// <see cref="Soarscore.Domain.PublishedClassDefinition.QualifyingPosition"/> rung is
-/// unreachable end-to-end (story D9) — the engine still implements it
-/// generically, proven by tests that construct the context directly.
+/// One phase's ordered tie-break directives and the figures its comparator rungs read. An absent
+/// qualifying position leaves the pair tied; the last matching recorded outcome wins.
 /// </summary>
-/// <param name="Directives">The ranking phase's stated ladder, in order. Empty = the display ladder.</param>
-/// <param name="QualifyingPositions">
-/// CompetitorRef → the competitor's placing in the source phase's ranking, for
-/// <see cref="Soarscore.Domain.PublishedClassDefinition.QualifyingPosition"/> rungs. Absent
-/// entries cannot be separated on such a rung (the pair stays tied).
-/// </param>
-/// <param name="Outcomes">
-/// Recorded resolutions for halted tie groups
-/// (operational-tie-break-resolution story D4), oldest first — the LAST
-/// matching outcome wins at lookup. Empty (the default) is structurally
-/// today's path: every halted group surfaces as pending.
-/// </param>
 public sealed record TieBreakContext(
     ImmutableArray<TieBreakDirective> Directives,
     ImmutableDictionary<string, int> QualifyingPositions,
@@ -54,21 +34,9 @@ public sealed record TieBreakContext(
 public static partial class RankingEngine
 {
     /// <summary>
-    /// Rank competitors by final scores.
+    /// Rank competitors by final scores, which the orchestrator has already combined across phases
+    /// per <paramref name="finalRanking"/>.
     /// </summary>
-    /// <param name="scores">All competitors' final scores.</param>
-    /// <param name="finalRanking">
-    /// Determines how phases are combined for ranking.
-    /// The orchestrator pre-computes scores according to this policy
-    /// (LastPhaseReplaces swaps scores, SplitByPromotion splits lists).
-    /// This method ranks what it receives.
-    /// </param>
-    /// <param name="promotion">Promotion rule, for SplitByPromotion context.</param>
-    /// <param name="tieBreaks">
-    /// The ranking phase's tie-break policy and its comparator figures. The
-    /// empty policy (<see cref="TieBreakContext.Display"/>) is byte-identical
-    /// to the pre-policy two-rung display ladder (Invariant T, clause 2).
-    /// </param>
     public static CompetitionResult Rank(
         ImmutableArray<FinalCompetitorScore> scores,
         FinalRankingKind? finalRanking,
@@ -110,10 +78,7 @@ public static partial class RankingEngine
     }
 
     /// <summary>
-    /// The ranking ladder for one phase: the comparator rungs before the halt,
-    /// the halt itself, and the dormant comparator rungs after it. Owns the
-    /// comparison logic, so the engine evaluates rungs generically and never
-    /// branches on which class is being run.
+    /// One phase's ladder: comparator rungs, the halt, then dormant rungs. Generic over the class.
     /// </summary>
     private sealed class RankLadder
     {
@@ -129,11 +94,8 @@ public static partial class RankingEngine
 
         public static RankLadder Create(TieBreakContext tieBreaks)
         {
-            // Rung 1 is always Score DESC — that is what "rank" means, and it is
-            // core-owned rather than class data. A phase stating NO tie-breaks
-            // keeps the display rung 2 (the PreDropScore countback); a phase
-            // stating a list SUPERSEDES rung 2, and the FIRST non-comparator
-            // rung halts evaluation — rungs after it stay dormant.
+            // Score descending is always rung 1. A stated tie-break list supersedes the countback rung, and its
+            // first non-comparator rung halts evaluation.
             var directives = tieBreaks.Directives;
             var halt = directives.FirstOrDefault(
                 d => d is not BestDroppedScore and not QualifyingPosition);
@@ -179,11 +141,7 @@ public static partial class RankingEngine
                         }
                         break;
                     case QualifyingPosition:
-                        // A better prior placing is the LOWER number —
-                        // ascending ("their respective position in the
-                        // qualifying rounds"). A competitor with no figure
-                        // cannot be separated on this rung: the pair stays
-                        // tied (unreachable in the single-phase world — D9).
+                        // The lower prior placing is better; a competitor without one stays tied on this rung.
                         var hasA = TieBreaks.QualifyingPositions.TryGetValue(a.CompetitorRef, out var posA);
                         var hasB = TieBreaks.QualifyingPositions.TryGetValue(b.CompetitorRef, out var posB);
                         if (hasA && hasB)
@@ -198,10 +156,7 @@ public static partial class RankingEngine
                 }
             }
 
-            // The display ladder's rung 2 — the PreDropScore countback —
-            // belongs to the ABSENT policy only: a stated list supersedes it, so
-            // an empty policy is exactly the pre-policy two-rung ladder and any
-            // stated list ends here.
+            // The PreDropScore countback applies only when no tie-break list is stated.
             if (Directives.IsEmpty)
             {
                 c = b.PreDropScore.CompareTo(a.PreDropScore);
@@ -229,9 +184,7 @@ public static partial class RankingEngine
                         }
                         break;
                     case QualifyingPosition:
-                        // A better prior placing is the LOWER number —
-                        // ascending; absent entries stay tied — same logic as
-                        // the pre-halt rung.
+                        // The lower prior placing is better; absent entries stay tied.
                         var hasA = TieBreaks.QualifyingPositions.TryGetValue(a.CompetitorRef, out var posA);
                         var hasB = TieBreaks.QualifyingPositions.TryGetValue(b.CompetitorRef, out var posB);
                         if (hasA && hasB)
@@ -251,11 +204,8 @@ public static partial class RankingEngine
     }
 
     /// <summary>
-    /// The D4 lookup: the last outcome in log order whose directive kind
-    /// matches <paramref name="halt"/> and whose key set equals the tie
-    /// group's ref set (order-independent, exact — all members, each once),
-    /// or null when no outcome matches. A reshaped group (score amendment,
-    /// later DQ, amended ladder) stops matching and surfaces as pending again.
+    /// The last outcome in log order matching the halt's kind and exactly the tied refs, else null;
+    /// so a reshaped group surfaces as pending again.
     /// </summary>
     private static ResolvedTieBreakOutcome? FindMatchingOutcome(
         ImmutableArray<ResolvedTieBreakOutcome> outcomes,

@@ -1,12 +1,5 @@
-// The dedicated read for per-round running totals: each competitor's
-// cumulative figure through every drawn round, so a results view can show a
-// running total without adding scores together itself. The leaderboard view
-// (CompetitionScoreView) stays final-only; this surface reads the walk's
-// RoundTotals instead.
-//
-// Handler: CompetitionLoader -> EntryCollector -> ScoringService.ScoreCompetition
-// (the identical pipeline ScoreCompetitionHandler runs) -> map
-// result.RoundTotals. No person-name resolution: views carry refs.
+// Each competitor's running total through every drawn round, so a results view never adds
+// scores itself. Runs the same scoring pipeline as ScoreCompetitionHandler.
 
 using System.Collections.Immutable;
 using Soarscore.Application.Common.Competitions;
@@ -51,9 +44,7 @@ public sealed class GetCompetitionProgressHandler(IEventStore eventStore, IEntry
 
         var scored = ScoringService.ScoreCompetition(
             competitionLoaded.Value.Competition, entriesLoaded.Value,
-            // As ScoreCompetitionHandler — declared instruments compose with
-            // the class table at resolution; no declaration here means
-            // distances only.
+            // Declared instruments compose with the class table; none declared means distances only.
             competitionLoaded.Value.Competition.DeclaredInstruments?.Instruments ?? []);
         if (scored.IsFailure)
         {
