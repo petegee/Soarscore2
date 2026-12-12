@@ -43,21 +43,11 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
         ((Fisher.IQuerySession)session).Events;
 
     /// <summary>
-    /// Fisher wants the version the stream holds BEFORE the append — the
-    /// opposite of Marten's reading of the same shared-contract argument. So
-    /// <c>ExpectedVersion.Exact(v)</c> passes straight through, and
-    /// <paramref name="eventCount"/> is unused.
+    /// Fisher 2 reads the argument like Marten: the version the stream holds
+    /// AFTER the append, so the current version plus the events being added.
     /// </summary>
-    /// <remarks>
-    /// Established by spiking Fisher directly: against a stream holding one
-    /// event, <c>Append(id, 1, …)</c> succeeds and <c>Append(id, 2, …)</c>
-    /// throws <code>EventStreamUnexpectedMaxEventIdException("expected 2 but was
-    /// 1")</code>. On Marten the same two calls behave the other way round. See
-    /// JasperFxEventStore.cs's header — this is the divergence that made this
-    /// member abstract.
-    /// </remarks>
     protected override long AppendExpectedVersion(long currentVersion, int eventCount) =>
-        currentVersion;
+        currentVersion + eventCount;
 
     /// <summary>
     /// The two Fisher/SQLite append failures with a domain meaning, in the same
@@ -67,7 +57,7 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
     /// </summary>
     protected override Result<long>? TranslateAppendException(Exception exception, Guid streamId)
     {
-        if (exception is Fisher.Exceptions.ExistingStreamIdCollisionException)
+        if (exception is JasperFx.Events.ExistingStreamIdCollisionException)
         {
             return Result<long>.Failure(
                 "eventStore.streamAlreadyExists",
