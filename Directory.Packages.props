@@ -65,7 +65,7 @@
     <PackageVersion Include="Microsoft.OpenApi" Version="2.12.2" />
     <!-- Transitive via Marten -> Weasel.Postgresql, pinned to match rather than
          float independently (LADR-0003 "all versions pinned"). -->
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
     <!-- Transitive via Testcontainers.PostgreSql -> Testcontainers (SSH tunnelling
          to remote Docker hosts). 2025.1.0 and earlier carry GHSA-q939-rpr3-3284
          (ScpClient recursive-download path traversal); patched at 2026.0.0.
