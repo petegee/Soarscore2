@@ -1,10 +1,5 @@
-// Steps against the real API. Every phrase says "any-order" so Reqnroll's
-// assembly-wide binding cannot collide with another feature. The test-only
-// class is shaped like F5K Task A: four flights against 60/120/180/240 second
-// targets in any order at 1 point per second, a 0.5 point per metre bonus
-// below the 60 m reference launch height, a −10 penalty for landing outside
-// the pilot area, and a flight gate that zeroes a landing outside the field.
-// A twin task pairs the same targets in launch order, one per launch.
+// Every phrase says "any-order" so Reqnroll's assembly-wide binding cannot collide with another feature. The test-only
+// class is shaped like F5K Task A (four flights against 60/120/180/240 s targets in any order); a twin pairs them in launch order.
 
 using System.Globalization;
 using System.Text.RegularExpressions;
