@@ -10,15 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property tests for <see cref="ScoringService"/>'s two orchestration-level
-/// invariants — WI-5 invariants 2 and 3 (kanban/completed/scoring-steel-thread-plan.md).
-/// A small synthetic class/task, not a corpus one: these invariants are about
-/// ScoringService's own orchestration (fold-order independence, purity), not
-/// about any particular class's rules, so a minimal fixture is what isolates
-/// them — ScoringCorpusPropertyTests (invariant 7) is where the real corpus
-/// classes get exercised.
-/// </summary>
+/// <summary>ScoringService's orchestration invariants (fold-order independence, purity)
+/// on a minimal synthetic class.</summary>
 public class ScoringServicePropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
@@ -28,9 +21,7 @@ public class ScoringServicePropertyTests
     private static readonly ImmutableArray<MetricDefinition> MetricDefs =
         [.. MetricNames.Select(n => new MetricDefinition { Name = n, Kind = MeasuredKind.Number })];
 
-    // One RateTerm per metric, rate 1 — the raw score is just the sum of the
-    // captured values, so a fold-order bug would show up directly as a wrong
-    // total rather than needing a more elaborate oracle.
+    // Rate 1 per metric: raw is the sum of captured values, so a fold-order bug shows directly.
     private static readonly ImmutableArray<ScoreTerm> ScoreTerms =
         [.. MetricNames.Select<string, ScoreTerm>(n => new RateTerm { MetricRef = n, Rate = 1 })];
 
@@ -78,12 +69,7 @@ public class ScoringServicePropertyTests
 
     // ============================================================ invariant 2
 
-    /// <summary>
-    /// Scoring is order-invariant over distinct metrics: folding the same set
-    /// of MeasurementCaptured events for an Entry, in any permutation, yields
-    /// an identical GroupResult through ScoreGroup — the property that says
-    /// scoring reads the fold (the final Entry state), not the event order.
-    /// </summary>
+    /// <summary>Folding the same measurements in any order yields an identical GroupResult.</summary>
     [Fact]
     public void Scoring_is_order_invariant_over_distinct_metrics()
     {
@@ -125,13 +111,8 @@ public class ScoringServicePropertyTests
 
     // ============================================================ invariant 3
 
-    /// <summary>
-    /// Scoring is a pure function: scoring the same Competition + entries
-    /// twice through ScoreCompetition yields equal results. This is what
-    /// makes LADR-0001 §3's "results are derived, never stored" safe — if
-    /// scoring were not pure, re-deriving a leaderboard on demand could
-    /// silently drift between reads of the same event log.
-    /// </summary>
+    /// <summary>Scoring is pure: the same competition and entries give equal results, so
+    /// derived-on-read leaderboards cannot drift.</summary>
     [Fact]
     public void Scoring_is_a_pure_function()
     {
@@ -215,12 +196,8 @@ public class ScoringServicePropertyTests
         return (competition, entries);
     }
 
-    // ============================================================ WI-5 aggregate penalties
-    // Subject-filtered aggregate penalties — kanban/completed/annul-and-penalise-the-second-entry-thread.md
-    // WI-5. Before the Penalty payload gained a CompetitorRef, every
-    // TaskRound/Competition-scoped penalty deducted from every competitor in
-    // the field (finding 2). These facts and P4 pin the fix: an aggregate
-    // penalty lands on its subject alone.
+    // ============================================================ aggregate penalties
+    // An aggregate penalty lands on its subject alone, not on the whole field.
 
     private static readonly ImmutableArray<PenaltyDefinition> AggregatePenaltyDefs =
     [
@@ -233,14 +210,8 @@ public class ScoringServicePropertyTests
         from subjectIndex in Gen.Int[0, 2]
         select (infractionType, subjectIndex);
 
-    /// <summary>
-    /// A field of <paramref name="fieldSize"/> competitors, each scoring a clean
-    /// 100 aggregate (the synthetic task's raw == sum of metric values), adopting
-    /// a class whose penalties are <paramref name="penalties"/>. Starts with no
-    /// recorded competition penalties — the caller sets <c>Competition.Penalties</c>
-    /// via <c>with</c> once it knows the competitor ids (returned in registration
-    /// == draw order).
-    /// </summary>
+    /// <summary><paramref name="fieldSize"/> competitors each scoring 100 under <paramref name="penalties"/>,
+    /// none recorded; ids are returned in registration (draw) order.</summary>
     private static (Competition Competition, Dictionary<EntryId, Entry> Entries, List<CompetitorId> Competitors)
         BuildCompetitionWithPenalties(
             int fieldSize,
@@ -356,11 +327,7 @@ public class ScoringServicePropertyTests
     }
 
     // ------------------------------------------------------- P4
-    // Subject isolation (partition invariance): for any set of competition-stream
-    // penalties with arbitrary subjects, each competitor's aggregate deduction is
-    // identical to the deduction computed from that competitor's own penalties
-    // alone. The invariant decision 1 exists to make true — before the subject
-    // filter, every penalty hit every competitor (finding 2).
+    // Subject isolation: each deduction equals that from the competitor's own penalties alone.
 
     [Fact]
     public void Aggregate_penalties_are_subject_isolated()
@@ -404,28 +371,8 @@ public class ScoringServicePropertyTests
         });
     }
 
-    // ============================================================ WI-3 properties
-    // P-ZeroRoutingEquivalence —
-    // kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3,
-    // invariant named at planning. The definition used below is deliberately
-    // non-grouped (D-B4): adoption check 16 admits only all-DeductPoints
-    // definitions into exclusion groups
-    // (ClassDefinitionValidation.CheckExclusionGroupsAreDeductOnly), so
-    // exclusion suppression can never hide a Disqualify flag and this
-    // property exercises the un-suppressible shape.
-    //
-    // P-FlagOrAccumulation (the story's other WI-3 property) is below. It
-    // found the one wiring defect of WI-2 as first landed — ScoreGroup step 2c
-    // unpacked only applied.Result, dropping RawPenaltyApplication.Disqualified,
-    // so an entry-scoped Disqualify reached FinalCompetitorScore.Disqualified
-    // as false — fixed in-story by threading the flag at the unpack (D-B1).
-
-    // ------------------------------------------------- P-ZeroRoutingEquivalence
-
-    // D-A4: a PURE-Zero definition — no DeductPoints co-effect. A DeductPoints
-    // half acts at the aggregate stage for aggregate-scoped records but at the
-    // raw stage for entry-scoped ones, so mixed definitions are NOT
-    // scope-equivalent by design; the equivalence property must not use one.
+    // P-ZeroRoutingEquivalence uses a PURE-Zero definition: DeductPoints acts at a different stage per
+    // scope, so mixed definitions are not scope-equivalent. Ungrouped, as only deduct-only ones may group.
     private static readonly ImmutableArray<PenaltyDefinition> PureZeroDefs =
     [
         new()
@@ -435,9 +382,7 @@ public class ScoringServicePropertyTests
         },
     ];
 
-    // Winner-finding only happens with normalisation configured
-    // (NormalisationEngine step 4) — the winner-finding-exclusion half of the
-    // property below needs a WinnerRef to read.
+    // Normalisation configured, so winner-finding yields a WinnerRef to read.
     private static TaskDefinition MakeNormalisingTask() => MakeTask() with
     {
         Normalise = new Normalisation
@@ -447,18 +392,8 @@ public class ScoringServicePropertyTests
         },
     };
 
-    /// <summary>
-    /// P-ZeroRoutingEquivalence
-    /// (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3):
-    /// a Zero* infraction recorded at TaskRound scope naming coordinate (0,1,1)
-    /// produces, for the subject, the same observable task-round outcome —
-    /// NoResult state, RawScore 0, Selection null, excluded from
-    /// winner-finding — as the identical infraction recorded entry-scoped on an
-    /// entry in that task-round: the two scopes are routes to ONE engine path
-    /// (D-A1), never two behaviours. The subject flies the better raw, so a
-    /// silent routing failure would flip the group winner to the subject, not
-    /// merely move a number.
-    /// </summary>
+    /// <summary>P-ZeroRoutingEquivalence: a TaskRound-scoped Zero* gives the entry-scoped outcome (NoResult, 0,
+    /// no Selection, no winner). The subject flies the better raw, so a routing failure flips the winner.</summary>
     [Fact]
     public void P_ZeroRoutingEquivalence_task_round_scoped_and_entry_scoped_zero_records_produce_one_task_round_outcome()
     {
@@ -552,13 +487,8 @@ public class ScoringServicePropertyTests
         return entry;
     }
 
-    // ------------------------------------------------- P-FlagOrAccumulation
-
-    // Pure-effect definitions only, and deliberately non-grouped (D-B4):
-    // adoption check 16 admits only all-DeductPoints definitions into
-    // exclusion groups (ClassDefinitionValidation.CheckExclusionGroupsAreDeductOnly),
-    // so a Disqualify-carrying definition can never be suppressed out of
-    // flagging — these generators exercise the un-suppressible shape.
+    // P-FlagOrAccumulation: pure-effect, ungrouped definitions: only deduct-only ones may join an exclusion group,
+    // so a Disqualify can never be suppressed.
     private static readonly ImmutableArray<PenaltyDefinition> FlagOrAccumulationDefs =
     [
         new()
@@ -579,13 +509,8 @@ public class ScoringServicePropertyTests
         from scope in Gen.OneOf(PenaltyScope.Entry, PenaltyScope.Competition)
         select (infractionType, scope);
 
-    /// <summary>
-    /// Score the synthetic 100-raw field with the given records folded in list
-    /// order — entry-scoped onto the subject's Entry via its decide function,
-    /// aggregate-scoped onto the Competition — and return the subject's final
-    /// score row. Rebuilt fresh for each call so permutations start from
-    /// identical state (folding mutates both aggregates).
-    /// </summary>
+    /// <summary>Scores the 100-raw field with the records folded in order (entry-scoped on the subject's Entry,
+    /// aggregate-scoped on the Competition); rebuilt per call because folding mutates.</summary>
     private static FinalCompetitorScore ScoreSubjectWithRecords(
         List<(string InfractionType, PenaltyScope Scope)> records)
     {
@@ -624,17 +549,8 @@ public class ScoringServicePropertyTests
         return result.Value.Scores[subject.ToString()];
     }
 
-    /// <summary>
-    /// P-FlagOrAccumulation
-    /// (kanban/completed/aggregated-scoped-zero-effects-and-entry-scoped-disqualify-no-op.md#wi-3):
-    /// the final <see cref="FinalCompetitorScore.Disqualified"/> equals the OR
-    /// over every recorded entry- AND aggregate-scoped Disqualify effect for
-    /// that competitor — a Disqualify at either scope flags, and none leaves
-    /// the score untouched (D-B2 flag-only). Invariant under permutation of the
-    /// recorded penalties (order-independence, mirroring P-RawOrderIndependence
-    /// of PenaltyEnginePropertyTests): two re-folded permutations of the same
-    /// record set must produce identical Disqualified and Score.
-    /// </summary>
+    /// <summary>P-FlagOrAccumulation: Disqualified is the OR of every entry- and aggregate-scoped Disqualify,
+    /// flag-only, and Disqualified and Score are invariant under permuting the records.</summary>
     [Fact]
     public void P_FlagOrAccumulation_final_disqualified_is_the_order_independent_or_over_both_scopes()
     {
@@ -646,10 +562,8 @@ public class ScoringServicePropertyTests
             var entryDeduct = 100m * list.Count(r => r is ("lateLanding", PenaltyScope.Entry));
             var aggregateDeduct = 100m * list.Count(r => r is ("lateLanding", PenaltyScope.Competition));
 
-            // Score oracle: the 100-raw subject's DeductPoints halves act at
-            // the stage their scope names — entry-scoped pre-normalisation
-            // (floored at zero, D4), aggregate-scoped flat after drops. A
-            // pure-Disqualify record changes no arithmetic.
+            // Entry-scoped DeductPoints acts pre-normalisation (floored at zero), aggregate-scoped
+            // flat after drops; a pure Disqualify changes no arithmetic.
             var expectedScore = Math.Max(0m, 100m - entryDeduct) - aggregateDeduct;
 
             var original = ScoreSubjectWithRecords(list);

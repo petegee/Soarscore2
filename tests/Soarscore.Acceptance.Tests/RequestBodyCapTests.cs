@@ -1,6 +1,5 @@
-// Every POST route refuses a declared body over the cap with 413 before
-// authentication, the largest legal class definition still publishes, and the
-// largest legal command (a 65 x 16 three-task PrescribeDraw) fits under the cap.
+// POST bodies over the cap get 413 before authentication, while the largest legal class definition
+// and command (a 65 x 16 three-task PrescribeDraw) still fit.
 
 using System.Net;
 using System.Text.Json;

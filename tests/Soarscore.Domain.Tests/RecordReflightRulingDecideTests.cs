@@ -8,16 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for <see cref="Competition.RecordReflightRuling"/> —
-/// kanban/completed/reflight-scoring-rulings.md WI-2. One fact per defect
-/// code plus the happy paths, mirroring AppendReflightGroupDecideTests's
-/// corpus-driven construction (the draw is bypassed; the Phase/Round/TaskRound/
-/// Group shape is hand-built directly). The accepting classes are the corpus's
-/// genuinely silent ones — NZ Class M ALES 200 and F5L (Undefined × 2) — and
-/// F3K is the classRuleSpeaks case (Replacement/BetterOf, both slots concrete).
-/// F3F pins the mixed-class stance: one silent slot keeps the ruling acceptable.
-/// </summary>
+/// <summary>Decide tests for <see cref="Competition.RecordReflightRuling"/>: each defect and the happy paths.
+/// Silent classes (NZ M ALES 200, F5L) and half-silent F3F accept a ruling; F3K gives classRuleSpeaks.</summary>
 public class RecordReflightRulingDecideTests
 {
     private static readonly DateTimeOffset At = new(2026, 8, 24, 9, 0, 0, TimeSpan.Zero);
@@ -229,10 +221,8 @@ public class RecordReflightRulingDecideTests
     [Fact]
     public void RecordReflightRuling_in_a_mixed_class_with_one_silent_slot_is_accepted()
     {
-        // F3F.1.5: EntitledScores Replacement, OthersScore silent. The decide
-        // cannot know the competitor's role, so one silence is enough to keep
-        // the ruling acceptable (planner's call 4); scoring ignores any ruling
-        // that lands on the speaking slot (RR1).
+        // F3F.1.5: EntitledScores speaks, OthersScore is silent. The role is unknown at the decide,
+        // so one silence keeps the ruling acceptable; scoring ignores one on the speaking slot.
         var (competition, competitors) = BuildDrawnCompetition(SeedF3F.Definition);
 
         var result = competition.RecordReflightRuling(Ruling(competitors[0], ReflightSelection.Replacement));

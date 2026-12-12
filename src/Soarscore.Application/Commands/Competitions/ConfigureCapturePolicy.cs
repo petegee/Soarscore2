@@ -1,12 +1,5 @@
-// authentication-and-authorisation.md WI-7 (D10). Configuring who may enter
-// which scores for one competition. One cross-aggregate read before the
-// decide — the CreateCompetition precedent: Competition cannot read people
-// (Competition.cs ConfigureCapturePolicy's own remark), so the handler
-// confirms every allow-listed capturer exists in the people read model. It is
-// a best-effort pre-read for a fast, specific failure, never the arbiter
-// (RegisterPerson email precedent): a capturer registered between the check
-// and the append is additive and harmless, and the decide still owns the
-// policy's shape (emptyAllowList / capturersIgnored).
+// Competition cannot read people, so confirm allow-listed capturers exist first. Best effort,
+// not the arbiter; the decide owns the policy's shape.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -24,11 +17,8 @@ public sealed class ConfigureCapturePolicyHandler(IEventStore eventStore, IPeopl
     public async Task<Result<CompetitionId>> HandleAsync(ConfigureCapturePolicy command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        // Only an AllowList names capturers, so only an AllowList has people
-        // to confirm (the decide refuses capturers on every other mode —
-        // competition.capturePolicy.capturersIgnored). A null list binds
-        // straight through from JSON and is the decide's emptyAllowList, not
-        // an existence-check concern.
+        // Only an AllowList has capturers to confirm. A null list is left to the decide, which
+        // rejects it as empty.
         if (command.Policy.Mode == CapturePolicyMode.AllowList && command.Policy.Capturers is { Count: > 0 } capturers)
         {
             var known = await peopleQuery.FindByIdsAsync(capturers, cancellationToken);

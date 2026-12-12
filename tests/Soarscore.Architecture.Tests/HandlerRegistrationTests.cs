@@ -1,27 +1,5 @@
-// WI-11 (kanban/completed/capture-a-score-steel-thread-plan.md). The gap this
-// closes: RouteShapeTests only reflects over route *shape* (path/verb) and cannot see
-// that a mapped command or query has no matching DI registration — that class
-// of bug currently surfaces as a 500 on first real request, caught only by
-// manual review (found by the bind-parameter thread's near-miss).
-//
-// Builds the same WebApplication RouteShapeTests builds (Composition.Build),
-// then finds every mapped command/query type without touching Commands.cs,
-// Queries.cs or Composition.cs: MapCommand<TCommand,TResult> and
-// MapQuery<TQuery,TResult> (Routing/EndpointRouteBuilderExtensions.cs) each
-// register a compiler-generated lambda — (TMessage, IDispatcher,
-// CancellationToken) — as the endpoint's RequestDelegate, and ASP.NET Core
-// attaches that lambda's MethodInfo as endpoint metadata regardless of verb.
-// Its first parameter is always the concrete command/query type, so that
-// MethodInfo is the one reflection point common to both MapCommand (which
-// also gets AcceptsMetadata, body-only) and MapQuery (which does not).
-//
-// For each message type found this way, the test derives the handler
-// interface exactly as Dispatcher.Invoke does — ICommand<TResult> /
-// IQuery<TResult> on the message gives TResult, which closes
-// ICommandHandler<,>/IQueryHandler<,> — and asserts it resolves from the
-// built IServiceProvider. A route with no matching AddScoped in
-// Composition.cs fails this test with the offending route and message type
-// named, instead of failing silently until the first real request.
+// A mapped command or query with no DI registration would only fail as a 500 on first request.
+// Message types come from each endpoint lambda's first parameter; every handler must resolve.
 
 using System.Reflection;
 using AwesomeAssertions;
@@ -38,10 +16,8 @@ public sealed class HandlerRegistrationTests
     [Fact]
     public void Every_mapped_command_and_query_resolves_its_handler_from_DI()
     {
-        // D8 (authentication-and-authorisation.md): Production refuses every
-        // auth mode but "oidc", so the composition is built in Development —
-        // the byte-identical none-mode default — with the same fake,
-        // unreachable store connection RouteShapeTests has always used.
+        // Production refuses every auth mode but "oidc", so the composition is built in
+        // Development, with a fake, unreachable store connection.
         var app = Composition.Build([
             "--environment=Development",
             "--Soarscore:Store=postgres",
@@ -50,11 +26,8 @@ public sealed class HandlerRegistrationTests
 
         IEndpointRouteBuilder endpoints = app;
 
-        // Only endpoints whose first parameter is itself an ICommand<>/IQuery<>
-        // are ours — this is exactly the generic constraint MapCommand and
-        // MapQuery enforce at compile time, so it isolates their endpoints
-        // from anything else mapped onto the same WebApplication (MapOpenApi
-        // registers an endpoint too, taking a bare HttpContext).
+        // Only endpoints whose first parameter is an ICommand<> or IQuery<> are ours;
+        // other endpoints (MapOpenApi takes a bare HttpContext) are ignored.
         var mappedMessages = endpoints.DataSources
             .SelectMany(dataSource => dataSource.Endpoints)
             .OfType<RouteEndpoint>()
@@ -70,14 +43,8 @@ public sealed class HandlerRegistrationTests
             .Select(x => new { x.Route, x.MessageType, HandlerType = x.HandlerType! })
             .ToList();
 
-        // Sanity check on the reflection technique itself: if this is empty,
-        // the metadata shape MapCommand/MapQuery rely on has changed and the
-        // test below would vacuously pass. Forty-nine commands (48 body + 1
-        // bodiless) + twenty-three queries are mapped as of 2026-10-20. The
-        // floor sits below the live count so ordinary surface growth does not
-        // trip it, but a collapsed reflection technique still does; re-check
-        // the numbers whenever Commands.cs/Queries.cs grows (smaller-items.md
-        // item 7 — this comment has re-staled twice).
+        // If the endpoint metadata shape changes, the enumeration goes empty and the test would pass
+        // vacuously. The floor sits below the live count so ordinary growth does not trip it.
         mappedMessages.Should().HaveCountGreaterThanOrEqualTo(60);
 
         using var scope = app.Services.CreateScope();
@@ -91,13 +58,8 @@ public sealed class HandlerRegistrationTests
         }
     }
 
-    /// <summary>
-    /// Mirrors Dispatcher.Invoke's own derivation (Dispatcher.cs): the
-    /// message's own ICommand&lt;TResult&gt;/IQuery&lt;TResult&gt; interface
-    /// supplies TResult, which closes ICommandHandler&lt;,&gt; /
-    /// IQueryHandler&lt;,&gt; — the exact type the dispatcher asks
-    /// IServiceProvider for at request time.
-    /// </summary>
+    /// <summary>Mirrors Dispatcher.Invoke: the message's ICommand/IQuery interface supplies
+    /// TResult, which closes the handler interface asked of the service provider.</summary>
     private static Type? HandlerInterfaceFor(Type messageType)
     {
         var commandInterface = messageType.GetInterfaces()

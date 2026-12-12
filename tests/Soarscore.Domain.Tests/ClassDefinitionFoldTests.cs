@@ -9,9 +9,7 @@ public class ClassDefinitionFoldTests
 {
     private static readonly ClassDefinition SampleDefinition = Corpus.All[0].Definition;
 
-    // Fold logic treats ContentHash as an opaque string — no need for a real
-    // SHA-256 digest here (that's ClassDefinitionHashing, an Application
-    // concern this project doesn't reference).
+    // The fold treats ContentHash as an opaque string, so no real SHA-256 digest is needed.
     private const string SampleHash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcd";
 
     [Fact]

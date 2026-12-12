@@ -1,10 +1,5 @@
-// F3B — RC Multi-Task Gliders
-// Rule refs: FAI Sporting Code Volume F3 Soaring 2025 ed.2 (F3B.x)
-//
-// The structural outlier, and the
-// reason a Task owns normalisation, group constraints, rounding and flight-time
-// precision rather than the class or the round: every one of those differs
-// between A, B and C inside this one definition.
+// F3B, RC multi-task gliders (FAI Sporting Code F3 Soaring, F3B.x). Tasks differ in
+// normalisation, groups, rounding and precision, so each Task owns them.
 
 using Soarscore.Domain;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -21,9 +16,8 @@ internal static class SeedF3B
         Name = "Duration",                                                     // F3B.2.3
         Metrics =
         [
-        // flightTime and landingDistance are the demanded observations (F3B.2.3
-        // b/d) — no assumption. The three flags are the rulebook's recorded
-        // EXCEPTIONS, so absence resolves to compliance.
+        // flightTime and landingDistance are demanded (F3B.2.3 b/d); the three flags are
+        // recorded exceptions, so absence means compliance.
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 1, duration: true),             // F3B.2.3 b "each full second"
         Metric.Number("landingDistance", "m", RoundingMode.Ceiling, 1),         // F3B.2.3 d "rounded to the nearest higher metre"
         Metric.Flag("landedInDefinedArea", whenNotRecorded: true),              // F3B.2.3 b — "does not land on the defined landing area ⇒ the whole
@@ -35,8 +29,7 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),                                            // F3B.1.5 unlimited attempts; the last is the attempt
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 720 },    // F3B.2.3 a 12 min from the order of the starter, incl. towing
-        // F3B.1.8 b says a group must have at least 5 competitors; Should records NZ club
-        // practice (a smaller group warns, not refuses), not the rule. F3B.1.8 c: at least 2 valid results.
+        // F3B.1.8 b group of at least 5 (Should: club practice warns only); c: 2 valid results.
         Group = new() { MinPerGroup = 5, MinEnforcement = MinEnforcement.Should, MinValidResults = 2 },
         Normalise = new()
         {
@@ -53,10 +46,7 @@ internal static class SeedF3B
                             .UpTo(600, 1)                                      // F3B.2.3 b max 600 points
                             .Rest(-1))),                                       // F3B.2.3 c one point deducted per full second over 600
 
-            // Landing bonus, forfeited four separate ways. The fourth is stated
-            // outside F3B.2.3, in the general flight rules, which is why it is
-            // easy to miss — F3J states the identical rule inside its own
-            // scoring clause (F3J.10.8).
+            // Bonus forfeited four ways, the fourth in the general rules (as F3J.10.8).
             ScoreTerm.When(Predicate.All(Predicate.Is("landedInDefinedArea", true),                    // F3B.2.3 b
                          Predicate.LessThanOrEqual("flightTime", 630),                              // F3B.2.3 d "no landing bonus if the flight time exceeds 630 seconds"
                          Predicate.Is("atRestBy12Min", true),                          // F3B.2.3 e
@@ -98,8 +88,7 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 420 },    // F3B.2.4 a 7 min incl. towing (the 4 min timed window inside it is not modelled)
-        // F3B.1.8 b says a group must have at least 3 competitors; Should records NZ club
-        // practice (a smaller group warns, not refuses), not the rule. F3B.1.8 c: at least 2 valid results.
+        // F3B.1.8 b group of at least 3 (Should: club practice warns only); c: 2 valid results.
         Group = new() { MinPerGroup = 3, MinEnforcement = MinEnforcement.Should, MinValidResults = 2 },
         Normalise = new()
         {
@@ -114,8 +103,7 @@ internal static class SeedF3B
     };
 
     // ---- C, Speed ----------------------------------------------------------
-    // The inverted task. Note validWhen rather than a zero score: a raw zero in a
-    // LowerIsBetter group is the FASTEST time in the group.
+    // Inverted: validWhen, not a zero score, since raw zero is the fastest time.
 
     private static TaskDefinition TaskC => new()
     {
@@ -131,17 +119,15 @@ internal static class SeedF3B
         ],
         Flights = new LastFlight(),                                            // F3B.2.5 i re-launch permitted only before Base A is first crossed
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 240 },    // F3B.2.5 a 4 min incl. towing
-        // F3B.1.8 b: a Speed group is at least 8 competitors, or all of them. Should records NZ club
-        // practice (a smaller group warns, not refuses). F3B.1.8 c: at least 2 valid results.
+        // F3B.1.8 b group of 8 or all (Should: club practice warns only); c: 2 valid results.
         Group = new() { MinPerGroup = 8, MinEnforcement = MinEnforcement.Should, MinValidResults = 2 },
         Normalise = new()
         {
             Direction = NormalisationDirection.LowerIsBetter,
             WinnerScore = 1000,                                                // F3B.2.6 partial C = 1000 x T_winner / T_own; no precision stated
         },
-        // The class default comes from F3B.1.5 e, which scopes itself to
-        // "task A (Duration) … or task B (Distance)" BY NAME and says nothing
-        // about Task C. The silence is recorded rather than assumed away.
+        // F3B.1.5 e names only tasks A and B for the class default; its silence on Task C
+        // is recorded, not assumed away.
         Reflight = new()
         {
             EntitledScores = ReflightSelection.UndefinedRequiresRuling,         // F3B.1.5 e covers Tasks A and B only
@@ -151,9 +137,7 @@ internal static class SeedF3B
         ValidWhen = Predicate.All(Predicate.Is("courseCompleted", true),                       // course completed, and landed in the defined area
                           Predicate.Is("landedInDefinedArea", true),
                           Predicate.GreaterThan("courseTime", 0)),                              // a captured 0 is a mis-capture, not a course flown in zero
-                                                                                                //   time — courseCompleted=true alone does not rule that out,
-                                                                                                //   and a raw 0 would otherwise be crowned the group's winner
-                                                                                                //   (this file's own header note on the inverted task)
+                                                                                                //   time; a raw 0 would otherwise win the group
         Score = [ScoreTerm.Rate("courseTime", 1)],                                     // the raw result IS the elapsed time; the direction inverts it
     };
 
@@ -245,11 +229,8 @@ internal static class SeedF3B
             },
         ],
 
-        // Competition-total floor: docs/rules/00-general-rules.md sec 6 (common:
-        //   "A score that would go negative is recorded as zero (penalties still
-        //   stand)"). F3B.2.8 checked-silent — the seed rides on the common §6 +
-        //   owner decision 2026-09-30 (universal corpus-wide application), not an
-        //   own clause.
+        // F3B.2.8 is silent on a total floor; the general rule ("A score that would go
+        // negative is recorded as zero", penalties still stand) applies.
         FloorTotalAtZero = true,
 
         Phases =
@@ -271,10 +252,8 @@ internal static class SeedF3B
                 },
                 Drops =
                 [
-                    // Both gates, conjunctive. They diverge whenever a group
-                    // is annulled under F3B.1.8 c: a competitor can hold six
-                    // completed rounds but only five Task-C results, and the rule
-                    // requires both counts before the drop applies.
+                    // Both gates apply: an annulled group (F3B.1.8 c) can leave six completed rounds
+                    // but only five Task C results, and the drop needs both.
                     new()
                     {
                         Dimension = DropDimension.ByTask,
@@ -286,7 +265,6 @@ internal static class SeedF3B
                 // Tie-breaks: F3B.2.8 — a tie is broken by flying one additional
                 // full round (all the class's tasks).
                 TieBreaks = [new AdditionalFullRound()],                        // F3B.2.8
-                                                                                //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = [TaskA, TaskB, TaskC],
             },
         ],

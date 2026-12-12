@@ -1,10 +1,5 @@
-// The document-store adapter for ICompetitionsQuery — kanban/completed/create-competition-steel-thread-plan.md
-// WI-1. Reads the `competitions` read model only; never the event log.
-// Mirrors CompetitionClasses/DocumentClassLibraryQuery.cs.
-//
-// Written against JasperFx's store-agnostic document contracts rather than
-// Marten's own types — kanban/completed/jasperfx-shared-store-contracts.md
-// WI-2. The store underneath is still Marten; this class no longer names it.
+// ICompetitionsQuery over the `competitions` read model, never the event log, using JasperFx's
+// store-agnostic document contracts.
 
 using JasperFx.Events.Documents;
 using Soarscore.Application.Queries.Competitions;
@@ -33,17 +28,8 @@ public sealed class DocumentCompetitionsQuery(IDocumentSessionFactory sessions) 
         return await query.ToListAsync(cancellationToken);
     }
 
-    // authentication-and-authorisation.md WI-5 — the capture-policy policy's
-    // one read. A real read already (no WI-8 dependency): the summary carries
-    // the policy (WI-5's positional append) and CompetitionProjection folds
-    // CapturePolicyConfigured onto it, so the store-backed tests in WI-8 need
-    // no adapter change — only the event-type map entries.
-    //
-    // In-memory id filter, DocumentEntryQuery's header finding applied to
-    // CompetitionId (strong-typed ids are stored as nested JSON objects, so a
-    // server-side Where would duck-type straight onto a bare uuid). The
-    // competitions read model is one row per competition ever — the same
-    // trade FindByIdsAsync makes for people.
+    // Ids are filtered in memory: they are stored as nested JSON objects, which a server-side Where
+    // would treat as a bare uuid. The read model has one row per competition.
     public async Task<CapturePolicy?> FindCapturePolicyAsync(CompetitionId competitionRef, CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();
@@ -51,18 +37,8 @@ public sealed class DocumentCompetitionsQuery(IDocumentSessionFactory sessions) 
         return all.FirstOrDefault(s => s.Id == competitionRef)?.CapturePolicy;
     }
 
-    // kanban/completed/ss_capture-policy-modes.md WI-1 — the D10 capture-policy
-    // policy's second read (CompetitorsOnly / OwnEntryOnly). Same in-memory
-    // id-filter precedent as FindCapturePolicyAsync above and
-    // DocumentEntryQuery's header finding: PersonRef/CompetitionRef are
-    // strong-typed ids stored as nested JSON objects, so a server-side Where
-    // would duck-type straight onto a bare uuid. The row count is field-scale
-    // (one row per registered competitor ever), so loading every row and
-    // filtering in plain C# is the same legitimate trade the entry index
-    // makes. SingleOrDefault, not First: Decision 3's mapping is 0..1 (one
-    // person holds at most one competitor per competition —
-    // Competition.cs's ValidateNotAlreadyRegistered), so a second row is data
-    // corruption to surface, never an arbitrary pick for an authz decision.
+    // Ids filtered in memory, as above. SingleOrDefault: a person holds at most one competitor per
+    // competition, so a second row is corruption to surface, never an arbitrary authz pick.
     public async Task<CompetitorLookup?> FindCompetitorForPersonAsync(CompetitionId competitionRef, PersonId personId, CancellationToken cancellationToken = default)
     {
         await using var session = sessions.QuerySession();

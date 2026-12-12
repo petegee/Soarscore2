@@ -1,12 +1,5 @@
-// authentication-and-authorisation.md WI-5 — the D1 step in Dispatcher.Invoke,
-// tested from the outside: a pipeline denial must return before the handler is
-// ever resolved (proved by a spy handler never firing and the event store
-// staying empty); an allowance flows exactly as before; and with NO pipeline
-// registered the Dispatcher behaves byte-identically to its pre-auth shape
-// (DispatcherTests.cs pins that path too and stays untouched).
-//
-// Real table, real policies, real command types — the only fakes are the
-// service provider, the current user, the handler and the store.
+// The Dispatcher's policy step: a denial returns before the handler is resolved, an allowance
+// flows through, and with no pipeline registered dispatch is unchanged.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -23,9 +16,7 @@ namespace Soarscore.Application.Tests.Auth;
 
 public class DispatcherAuthorizationTests
 {
-    // Deliberately absent from CommandPolicyTable — the fail-closed backstop's
-    // proof shape (the totality test in WI-10 makes the backstop unreachable
-    // for real messages).
+    // Deliberately absent from CommandPolicyTable, to prove the fail-closed backstop.
     private sealed record UnmappedProbe(string Text) : ICommand<string>;
 
     private sealed class SpyRegisterPersonHandler : ICommandHandler<RegisterPerson, PersonId>
@@ -75,11 +66,8 @@ public class DispatcherAuthorizationTests
     [Fact]
     public async Task A_pipeline_denial_fails_the_dispatch_without_resolving_or_running_the_handler()
     {
-        // No handler registered: if the denial step were skipped, resolution
-        // would throw the missing-handler InvalidOperationException instead of
-        // returning the policy's failure. An authenticated competitor denies
-        // OrganiserPolicy with auth.forbidden (an anonymous principal would
-        // 401 first — that arm is pinned in the policy tests).
+        // No handler is registered, so a skipped denial would throw missing-handler instead. A
+        // competitor gets auth.forbidden; anonymous would 401 first.
         var (dispatcher, _, _) = Build(Competitor, withPipeline: true, withHandler: false);
 
         var result = await dispatcher.SendAsync(Command, TestContext.Current.CancellationToken);
@@ -117,10 +105,7 @@ public class DispatcherAuthorizationTests
     [Fact]
     public async Task A_query_denial_blocks_its_handler_the_same_way()
     {
-        // Queries share Invoke with commands (D1's one step, not two): a real
-        // A-mapped query denied by the table's AuthenticatedPolicy must fail
-        // without resolving its handler — none is registered here, so a skipped
-        // pipeline would surface as the missing-handler throw instead.
+        // Queries share the policy step: a denied query must fail without resolving its handler.
         var services = new Dictionary<Type, object>();
         var provider = new FakeServiceProvider(services);
         services[typeof(IAuthorizationPipeline)] = new AuthorizationPipeline(new FakeCurrentUser(), provider);
@@ -135,9 +120,7 @@ public class DispatcherAuthorizationTests
     [Fact]
     public async Task The_roster_query_is_organiser_only()
     {
-        // Security review 2026-09-16 (D4 deviation): FindPeople left the A kind
-        // for OrganiserPolicy — an authenticated competitor is a 403, the
-        // roster's contact details and roles are not theirs to read.
+        // FindPeople is organiser-only: the roster's contact details and roles are not a competitor's.
         var services = new Dictionary<Type, object>();
         var provider = new FakeServiceProvider(services);
         services[typeof(IAuthorizationPipeline)] = new AuthorizationPipeline(Competitor, provider);
@@ -172,9 +155,7 @@ public class DispatcherAuthorizationTests
         handler.Invoked.Should().BeTrue();
     }
 
-    // widen-audit-endpoint-to-person-and-class-streams.md: the audit reads are
-    // gated, not Authenticated. The empty store makes "past the gate" visible as
-    // the handler's notFound rather than auth.forbidden.
+    // Audit reads are gated; against the empty store, passing the gate shows as the handler's notFound.
     private static Dispatcher AuditDispatcher(ICurrentUser user)
     {
         var services = new Dictionary<Type, object>();

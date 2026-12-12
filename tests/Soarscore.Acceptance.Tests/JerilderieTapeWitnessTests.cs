@@ -15,10 +15,8 @@ public sealed class JerilderieTapeWitnessTests
 {
     private const long PenalisedPilot = 2;
 
-    // Recomputed from scores-raw.json under the seed's rules, independently of the engine:
-    // flight points capped at 599 and no landing from 600 s (F3J.10.1 c, F3J.10.9), group scores
-    // truncated to 0.1 (F3J.10.11), the lowest score discarded (F3J.3.1 a), then the 100 points
-    // for a towline not cleared within 30 s (F3J.8.3 b).
+    // Recomputed independently: 599 cap, no landing from 600 s (F3J.10.1 c, F3J.10.9), 0.1 truncation
+    // (F3J.10.11), lowest discarded (F3J.3.1 a), then 100 for an uncleared towline (F3J.8.3 b).
     private static readonly (long Pilot, decimal Total, int DroppedRound, decimal DroppedValue, int Place)[] SeedResults =
     [
         (1, 10970.5m, 14, 434.7m, 31),

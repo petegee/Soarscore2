@@ -1,13 +1,5 @@
-// authentication-and-authorisation.md WI-7. Covers LinkSignInHandler directly
-// against the People fakes — all four resolution paths (identity hit, email
-// hit, create, no email claim), the D3 bootstrap grant on each arm that can
-// carry it, D5's bounded retry: the (provider, subject) unique index is
-// the arbiter, so a violation means a concurrent sign-in won the race and the
-// resolution re-runs exactly once before propagating. Streams are read back
-// through ReadStreamAsync — the port, not a store internals peek. The
-// verification gate (security review 2026-09-16) is covered on the arms it
-// guards: an unverified email blocks the email-match link arm, the create
-// arm, and the bootstrap grant.
+// LinkSignInHandler's four resolution paths, bootstrap grant and one retry when a concurrent
+// sign-in wins the unique index; an unverified email blocks link, create and grant.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -276,8 +268,7 @@ public class LinkSignInHandlerTests
         Stream(store, personId.Value).Should().HaveCount(1);       // registration only — no RoleGranted
     }
 
-    // ---- Arm 2 guard: a person that already has a sign-in is not absorbable
-    //      by email match (secure-automatic-identity-linking.md) -------------
+    // ---- Arm 2 guard: a person with a sign-in is not absorbed by email match ----
 
     [Fact]
     public async Task An_email_matching_a_person_that_already_has_an_identity_refuses_automatic_linking()
@@ -327,9 +318,7 @@ public class LinkSignInHandlerTests
 
         var store = new FakeUniqueIndexEventStore(inner, violations: 1);
         var people = new RaceWinnerIdentityQuery(new FakePeopleQuery());
-        // The winner's projection row is seeded, but RaceWinnerIdentityQuery's
-        // first lookup misses — the row only becomes readable after the loser's
-        // append has been rejected, exactly the D5 race.
+        // The winner's row is seeded but the first lookup misses: readable only after the loser's reject.
         people.Inner.SeedIdentity("google-oauth2", "sub-1", winnerId);
 
         var handler = Handler(store, people, SignedIn("loser@example.org"));

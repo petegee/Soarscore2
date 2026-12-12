@@ -1,12 +1,5 @@
-// The actor header convention — kanban/completed/event-actor-attribution.md
-// §"The actor header contract", WI-2. One canonical compact JSON string per
-// actor under the header key `soarscore.actor`. The value is opaque to the
-// store and never queried (LADR-0001 §4.5 applied to metadata).
-//
-// Deliberately NOT SoarscoreEventJson.Options: that carries domain converters
-// (decimals-as-strings, polymorphic $kind, AllowOutOfOrderMetadataProperties)
-// which must not touch this value. The dedicated options below are the whole
-// contract: camelCase keys, null fields omitted.
+// One compact JSON string per actor under header `soarscore.actor`, never queried. It has its
+// own options because the event converters must not touch it.
 
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
@@ -26,9 +19,8 @@ public static class ActorJson
     };
 
     /// <summary>
-    /// The canonical wire form: one compact JSON object, keys <c>kind</c>
-    /// (lowercase), <c>personId</c> (a Guid "D" string), <c>provider</c>,
-    /// <c>subject</c>, with null fields omitted.
+    /// Wire form: compact JSON with <c>kind</c> (lowercase), <c>personId</c>, <c>provider</c> and
+    /// <c>subject</c>, nulls omitted.
     /// </summary>
     [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase",
         Justification = "The kind field is a lowercase wire contract stored in existing rows (WI-2 actor-header convention); uppercasing would change stored data. Invariant, ASCII enum names only — no round-trip hazard, and no security decision rests on the casing.")]
@@ -45,9 +37,7 @@ public static class ActorJson
     }
 
     /// <summary>
-    /// Reads the wire form back. Null, empty, non-JSON or structurally wrong
-    /// values read as null — the store may hand back pre-existing rows with no
-    /// header, and nothing is guessed.
+    /// Null, empty or malformed values read as null: rows may carry no header, and nothing is guessed.
     /// </summary>
     public static Actor? TryParse(string? value)
     {
@@ -89,9 +79,7 @@ public static class ActorJson
         return new Actor(kind, personId, wire.Provider, wire.Subject);
     }
 
-    // The wire shape. Kept separate from Actor because PersonId is a Domain
-    // value object whose default JSON shape (a nested { value }) is not the
-    // contract, and because kind is a lowercase string rather than an enum
-    // handled by JsonStringEnumConverter's casing.
+    // Separate from Actor: PersonId's default JSON is a nested object, and kind must be a
+    // lowercase string.
     private sealed record WireActor(string? Kind, string? PersonId, string? Provider, string? Subject);
 }

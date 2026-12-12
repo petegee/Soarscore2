@@ -1,23 +1,5 @@
-// operational-tie-break-resolution.md WI-3 ("Store-backed") — the store-backed
-// test for RecordTieBreakOutcome, mirroring ReflightRulingEventStoreTests.cs:
-// real handlers, read-back through GetCompetitionHandler so the fold is fresh.
-//
-// This is the suite that fails at runtime if WI-3's registration line is
-// missing: appending TieBreakOutcomeRecorded without its line in
-// SoarscoreEventTypes.All fails at runtime on BOTH backends per LADR-0001
-// §4.8, and nothing below can pass without a real append-and-re-fold through
-// a real store.
-//
-// Written once against IStoreFixture, with one concrete subclass per backend
-// at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// F5L (60-f5l), not F3K: its phase-0 ladder is UndefinedRequiresRuling, so a
-// CD ruling is accepted there with no fly-off machinery needed. Its
-// MinPerGroup is the parameter "groupSize" with no default, which must be
-// bound before DrawPhase or the draw fails drawPhase.parameterUnbound —
-// bound here to 2, so a two-pilot field draws to exactly one round with one
-// task-round and one group of two.
+// RecordTieBreakOutcome against a real store, using F5L, whose phase-0 ladder
+// accepts a CD ruling. groupSize is bound to 2 before the draw.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -157,9 +139,8 @@ public abstract class TieBreakOutcomeEventStoreTests<TFixture>(TFixture fixture)
                 "the contest director"), Ct);
         first.IsSuccess.Should().BeTrue($"{first.Code}: {first.Message}");
 
-        // No uniqueness check by design (D4): re-recording for the same group
-        // supersedes, and the log keeps every decision — last logged wins at
-        // resolution time.
+        // No uniqueness check by design: re-recording supersedes and the log keeps every
+        // decision, last logged winning.
         var second = await recordHandler.HandleAsync(
             new RecordTieBreakOutcome(
                 competitionId, 0, new UndefinedRequiresRuling(),

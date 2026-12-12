@@ -8,15 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Decide-function tests for the seven team commands — kanban/completed/teams-mvp.md
-/// WI-3. Mirrors DrawAcceptanceDecideTests's style: the real F3J corpus
-/// ClassDefinition (Soarscore.SeedData) rather than a hand-built fixture, one
-/// fact per defect code (all fifteen, asserted by stable code) plus the happy
-/// paths and the fold half of each emitted event. The phase-gate tests drive
-/// the real draw lifecycle — drawn, accepted, rejected — with the draw's own
-/// decide functions, exactly as the draw-acceptance tests do.
-/// </summary>
+/// <summary>Decide tests for the seven team commands on the real F3J class: each defect code, happy paths,
+/// event folds, and phase gates through the real draw lifecycle.</summary>
 public class TeamsDecideTests
 {
     internal static readonly DateTimeOffset At = new(2026, 9, 2, 9, 0, 0, TimeSpan.Zero);
@@ -24,15 +17,8 @@ public class TeamsDecideTests
     internal static Competition CompetitionAdopting(ClassDefinition definition, int competitorCount) =>
         CompetitionAdoptingWithNumbers(definition, [.. Enumerable.Range(1, competitorCount)]).Competition;
 
-    /// <summary>
-    /// The same base fixture with the competitor numbers supplied explicitly —
-    /// the state has to be built from <see cref="CompetitorRegistered"/>
-    /// because no command renumbers a competitor and
-    /// <see cref="Competition.RegisterCompetitor"/> always mints Max+1.
-    /// Lets a fixture put number order out of step with registration (and so
-    /// <see cref="CompetitorId"/>) order —
-    /// kanban/completed/rem_protect-scoring-team-test-coverage-gaps.md D5/A5.
-    /// </summary>
+    /// <summary>The base fixture with explicit competitor numbers, built from <see cref="CompetitorRegistered"/>
+    /// so number order can differ from <see cref="CompetitorId"/> order.</summary>
     internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors)
         CompetitionAdoptingWithNumbers(ClassDefinition definition, IReadOnlyList<int> competitorNumbers)
     {
@@ -71,12 +57,8 @@ public class TeamsDecideTests
         return (competition, competitors.ToImmutable());
     }
 
-    /// <summary>
-    /// F3J adopted, five competitors whose <see cref="Competitor.CompetitorNumber"/>
-    /// order is the reverse of their registration (and so
-    /// <see cref="CompetitorId"/>) order — the ordering fixture of
-    /// kanban/completed/rem_protect-scoring-team-test-coverage-gaps.md D5.
-    /// </summary>
+    /// <summary>F3J, five competitors whose <see cref="Competitor.CompetitorNumber"/> order
+    /// reverses their registration (and so <see cref="CompetitorId"/>) order.</summary>
     internal static (Competition Competition, ImmutableArray<CompetitorId> Competitors)
         CompetitionWithCompetitorNumberOrderDivergingFromIdOrder()
     {

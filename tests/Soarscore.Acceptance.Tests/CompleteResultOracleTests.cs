@@ -1,16 +1,5 @@
-// gs_02_complete-result-oracles.md verification — negative comparator cases
-// for the complete-result grains (pre-drop totals, aggregate penalties,
-// discards) and the availability/scope contract gate. Pure unit tests: they
-// drive Comparator.ComparePreDropTotalsGrain, ComparePenaltyDeductionGrain,
-// CompareDiscardsGrain and RequireCompleteOracleContract directly against
-// synthetic fixtures and actuals, so no store, HTTP or replay is involved.
-// The real corpus oracles are pinned through the acceptance scenarios beside
-// these cases (the "complete result oracle matches exactly" step).
-//
-// Invariant under test: changing an asserted field value or a discarded
-// identity breaks equality even when every other field and the final order
-// is unchanged. Internal conservation plays no part here — it is asserted
-// independently by the acceptance scenarios' conservation step.
+// Negative comparator cases on synthetic fixtures: changing an asserted value or discarded identity
+// breaks equality even when every other field and the final order is unchanged.
 
 using AwesomeAssertions;
 using Soarscore.Acceptance.Tests.Support.Gliderscore;
@@ -147,9 +136,7 @@ public sealed class CompleteResultOracleTests
     [Fact]
     public void WrongDiscardIdentity_PreservingTotal_Fails()
     {
-        // Every dropped candidate here is a zero cell: dropping R6 instead
-        // of R9 preserves the total exactly, so only the identity check
-        // fails this shape (the f3k-sample-comp literal-record precedent).
+        // Every dropped candidate is a zero cell, so dropping another keeps the total: only identity fails.
         var actuals = BaseActuals();
         actuals[28] = actuals[28] with
         {
@@ -241,9 +228,7 @@ public sealed class CompleteResultOracleTests
     [Fact]
     public void ZeroOnlyPilot_ExemptFromDiscards()
     {
-        // The f5k pilot-88 shape: a declared zero-only pilot carries no
-        // discard assertion even when the engine drops one of their tied
-        // zero cells — the identity is unknown, never proven empty.
+        // A zero-only pilot carries no discard assertion: which tied zero dropped is unknown, not empty.
         var ranks = new[] { new ExpectedRank(12, "1"), new ExpectedRank(28, "2") };
         var fixture = new GliderscoreFixture(
             Slug: "synthetic-zero-only",
@@ -379,10 +364,7 @@ public sealed class CompleteResultOracleTests
     [InlineData("inapplicable")]
     public void NonAvailableStatuses_PassTheGate(string status)
     {
-        // The gate accepts unavailable/inapplicable with a reason — the
-        // grains then skip the field (never asserted, never zero-filled).
-        // The corpus evidences every field, so no real fixture exercises
-        // this arm; the mechanism is pinned here, not in real data.
+        // Unavailable or inapplicable with a reason is accepted and skipped; only this test reaches that arm.
         var availability = AllAvailable();
         availability[2] = new ResultFieldAvailability("penaltyDeduction", status, "synthetic: no evidence");
         var fixture = Fixture(availability: availability);

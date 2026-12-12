@@ -6,12 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for <see cref="PhaseDraw.BuildGroups(ImmutableArray{CompetitorId}, int, int, bool)"/> —
-/// kanban/completed/phase-drawn-steel-thread-plan.md WI-2, the two invariants the
-/// whole draw thread is about. CsCheck, in CompetitionFieldPropertyTests's
-/// model-based style, driving the real pairing algorithm.
-/// </summary>
+/// <summary>Model-based properties of <see cref="PhaseDraw.BuildGroups(ImmutableArray{CompetitorId}, int, int, bool)"/>:
+/// the group shape and pairing fairness.</summary>
 public class PhaseDrawPropertyTests
 {
     private static ImmutableArray<CompetitorId> Field(int size) =>
@@ -36,12 +32,8 @@ public class PhaseDrawPropertyTests
 
             rounds.Length.Should().Be(t.Rounds);
 
-            // The real invariant PhaseDraw.BuildGroups builds to: groupCount
-            // is chosen so no group need be smaller than minPerGroup, and the
-            // field is then split as evenly as groupCount allows — NOT
-            // "minPerGroup or minPerGroup + 1" (those only coincide when
-            // minPerGroup happens to divide field.Length evenly; e.g. field
-            // 11 / minPerGroup 4 gives two groups of 6 and 5, not 4-or-5).
+            // groupCount is the most groups with none below minPerGroup, split evenly: sizes are not
+            // always minPerGroup or one more (field 11, min 4 gives 6 and 5).
             var groupCount = Math.Max(1, t.Field / t.MinPerGroup);
             var baseSize = t.Field / groupCount;
 
@@ -60,18 +52,8 @@ public class PhaseDrawPropertyTests
         });
     }
 
-    // --------------------------------------------------------- fairness
-
-    // Brute-force reference oracle, small inputs only: the partition search
-    // space is combinatorial in both group count and round count, so this
-    // runs at field 4..8 / rounds 1..3 rather than the plan's originally
-    // proposed 4..9 / 1..4 — the extra corner (field 9 with many small
-    // groups, or 4 rounds) pushes the *unordered*-partition count per round
-    // into four figures, and raising either dimension by one more multiplies
-    // the search depth on top of that. The greedy is not claimed optimal at
-    // full contest scale (AGENTS.md: <=65 pilots, <=16 rounds) — only checked for
-    // correctness here, where "optimal" is itself checkable, mirroring the
-    // rule text's own "as few times as possible", not "provably minimal".
+    // Fairness: a brute-force oracle over small inputs only (fields 4-8, rounds 1-3), as the search
+    // is combinatorial. The greedy is checked here, not claimed optimal at contest scale.
     private static readonly Gen<(int Field, int MinPerGroup, int Rounds)> FairnessInput =
         from field in Gen.Int[4, 8]
         from minPerGroup in Gen.Int[2, Math.Max(2, field / 2)]
@@ -121,16 +103,8 @@ public class PhaseDrawPropertyTests
         return max;
     }
 
-    /// <summary>
-    /// Exhaustive search over every valid partition-per-round for the given
-    /// field/minPerGroup, using PhaseDraw's own group-count/size formula (so
-    /// the oracle partitions the same-shaped groups BuildGroups does), across
-    /// every round, returning the true minimum achievable maximum pairwise
-    /// count. Branch-and-bound: <paramref name="incumbent"/> seeds the bound
-    /// with BuildGroups's own (already-valid) result, which is why most of
-    /// the tree gets pruned immediately at this scale — the greedy is
-    /// usually already optimal or very close for these small fields.
-    /// </summary>
+    /// <summary>Exhaustive branch-and-bound over every partition per round, using PhaseDraw's group sizes;
+    /// <paramref name="incumbent"/> seeds the bound. Returns the minimum achievable maximum pairwise count.</summary>
     private static int TrueMinimumMaxPairwise(
         ImmutableArray<CompetitorId> field, int minPerGroup, int roundCount, int incumbent)
     {
@@ -178,9 +152,7 @@ public class PhaseDrawPropertyTests
                 }
             }
 
-            // Pairwise counts only ever grow across further rounds, so a
-            // partial max already at or past the incumbent can never
-            // produce a strictly better complete assignment — prune.
+            // Pairwise counts only grow, so a partial max at the incumbent can be pruned.
             if (roundMax < best)
             {
                 best = Search(partitions, roundsRemaining - 1, pairCount, roundMax, best);
@@ -217,15 +189,8 @@ public class PhaseDrawPropertyTests
         return builder.MoveToImmutable();
     }
 
-    /// <summary>
-    /// Every way to partition <paramref name="remaining"/> into ordered slots
-    /// of exactly <paramref name="sizes"/> (sizes non-increasing, as GroupSizes
-    /// produces). Canonicalised against re-deriving the same unordered
-    /// partition once per permutation of equal-size slots: within a run of
-    /// equal sizes, each slot's chosen combination must have a strictly
-    /// greater minimum field-index than the previous slot's — <paramref
-    /// name="minIndexFloor"/> carries that constraint down the recursion.
-    /// </summary>
+    /// <summary>Every partition of <paramref name="remaining"/> into slots of <paramref name="sizes"/> (non-increasing);
+    /// <paramref name="minIndexFloor"/> keeps equal-size slots from repeating a partition in another order.</summary>
     private static IEnumerable<ImmutableArray<ImmutableArray<CompetitorId>>> AllPartitions(
         ImmutableArray<CompetitorId> remaining,
         ImmutableArray<int> sizes,

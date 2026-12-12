@@ -1,10 +1,5 @@
-// F3K — RC Hand-Launch Gliders
-// Rule refs: FAI Sporting Code Volume F3 Soaring 2025 ed.2 (F3K.x)
-//
-// 14 authored tasks become 27 fully
-// written ones under expansion — the corpus's hardest test of `like`, five of
-// the six selection kinds, both target-assignment orders, and its only
-// UntilAllFlightsComplete.
+// F3K, RC hand-launch gliders (FAI Sporting Code F3K.x): the heaviest use of
+// `like`, selection kinds, target assignment and UntilAllFlightsComplete.
 
 using System.Collections.Immutable;
 using Soarscore.Domain.PublishedClassDefinition;
@@ -14,10 +9,7 @@ namespace Soarscore.SeedData;
 internal static class SeedF3K
 {
     // ---- metricSet f3kFlight -----------------------------------------------
-
-    // flightTime is the demanded observation (F3K.7) — no assumption. The two
-    // flags are the rulebook's recorded EXCEPTIONS (the zero rulings of F3K.9.3
-    // and F3K.7), so absence resolves to compliance.
+    // flightTime is demanded (F3K.7); flags are zero exceptions (F3K.9.3, F3K.7).
     private static ImmutableArray<MetricDefinition> FlightMetrics =>
     [
         Metric.Number("flightTime", "s", RoundingMode.Truncate, 0.1m, duration: true),  // F3K.7 recorded to 0.1 s, truncated
@@ -42,10 +34,8 @@ internal static class SeedF3K
             WinnerScore = 1000,
             Round = new(RoundingMode.HalfUp, 0.1m),                            // F3K.9.1
         },
-        // Two class-wide flight voids. They zero this flight's contribution
-        // WITHOUT deselecting it, which is what F3K.11.1 needs: a late-landing
-        // last flight must score zero, not promote its predecessor. Every task
-        // below inherits this through `like`.
+        // Class-wide voids zero a flight without deselecting it, as F3K.11.1 needs: a
+        // late last flight scores zero, not its predecessor.
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3 "if a model glider lands later, that flight will score zero"
             Predicate.Is("launchedInWorkingTime", true)),                              // F3K.7
@@ -61,9 +51,8 @@ internal static class SeedF3K
         Score = [ScoreTerm.Rate("flightTime", 1, cap: NumberOrParam.Param("maxFlight.B"))],
     };
 
-    // The only UntilAllFlightsComplete task in the corpus: the working time IS
-    // the sum of the flights ("the aggregate of all 3 (or 5) flight times means
-    // the working time"), so no working time is class data at all.
+    // The working time IS the sum of the flights ("the aggregate of all 3 (or 5)
+    // flight times"), so it is not class data.
     private static TaskDefinition TaskC => TaskA with
     {
         Code = "C",
@@ -77,13 +66,8 @@ internal static class SeedF3K
             PreparationTime = 60,
             MaxLaunches = NumberOrParam.Param("launches.C"),
         },
-        // The launch-signal void is a third condition here, not a score-term
-        // wrapper: with `flights all` a wrapper would have to be repeated on
-        // every term, and this task's landing window is its own (3:03-3:33 per
-        // attempt) rather than the general 30 s one. F3K.9.3's cascade — a model
-        // still airborne during the 60 s preparation time zeroes the NEXT attempt
-        // — is recorded by the timekeeper as the next attempt's landedWithinWindow
-        // flag; a score term sees one flight at a time.
+        // A void, not a term wrapper, which `flights all` would need on every term. The
+        // F3K.9.3 prep-time cascade is recorded as the next attempt's landedWithinWindow.
         FlightValidWhen = Predicate.All(
             Predicate.Is("landedWithinWindow", true),                                  // F3K.9.3 3:03-3:33 window for Task C
             Predicate.Is("launchedInWorkingTime", true),                               // F3K.7
@@ -91,9 +75,7 @@ internal static class SeedF3K
         Score = [ScoreTerm.Rate("flightTime", 1, cap: 180)],                           // F3K.11.3 "the maximum measured flight time is 180 seconds"
     };
 
-    // D restates no `score`, so A's whole term list comes with `like`:
-    // `rate flightTime 1 pt/s cap 300 s` is what F3K.11.4 states for D as well
-    // (300 s each, both flights summed).
+    // D inherits A's terms: 1 pt/s capped at 300 s is what F3K.11.4 states for D too.
     private static TaskDefinition TaskD => TaskA with
     {
         Code = "D",
@@ -102,10 +84,8 @@ internal static class SeedF3K
         Timing = new() { Kind = WorkingTimeKind.Fixed, WorkingTime = 600, MaxLaunches = 2 },
     };
 
-    // Poker. An achieved target credits the TARGET, not the flight time; a missed
-    // one credits nothing. `bestN 3` is what enforces "up to three (3) target
-    // times" — F3K allows unlimited launches, so a launch cap will not.
-    // NO rankBy: the candidates must be ranked by SCORE (see the trap on H).
+    // Poker: an achieved target credits the target; bestN 3 enforces "up to three (3)
+    // target times". No rankBy: candidates rank by score.
     private static TaskDefinition TaskE => TaskA with
     {
         Code = "E",
@@ -136,12 +116,8 @@ internal static class SeedF3K
         Score = [ScoreTerm.Rate("flightTime", 1, cap: 120)],
     };
 
-    // No cap on the term: the assigned target IS the cap. `rankBy flightTime`
-    // is load-bearing and is the ONE place in the corpus that needs it —
-    // F3K.11.8 assigns targets to the four longest FLIGHTS, and no flight has a
-    // score until a target has been assigned, so the default ranking (by score) is
-    // circular here. Task E above is the exact opposite and must NOT have it;
-    // check both against the worked examples, F3K.11.5 -> 142 s, F3K.11.8 -> 569 s.
+    // The target is the cap. F3K.11.8 targets the four longest flights, so rankBy
+    // flightTime. Worked examples: F3K.11.5 -> 142 s, F3K.11.8 -> 569 s.
     private static TaskDefinition TaskH => TaskA with
     {
         Code = "H",
@@ -209,9 +185,8 @@ internal static class SeedF3K
         Score = [ScoreTerm.Rate("flightTime", 1, cap: 599)],
     };
 
-    // Fly-off only. Only the ladder and the working time differ from K; the
-    // uncapped `rate flightTime 1 pt/s` comes with `like` and is right for the
-    // same reason — the assigned target is the cap (F3K.11.13).
+    // Fly-off only: ladder and working time differ from K; the inherited uncapped
+    // rate is right because the target is the cap (F3K.11.13).
     private static TaskDefinition TaskM => TaskK with
     {
         Code = "M",
@@ -232,9 +207,7 @@ internal static class SeedF3K
         Version = "FAI F3 Soaring 2025 ed.2",
         FinalRanking = FinalRankingKind.LastPhaseReplaces,                     // F3K.10 "fly-off replaces preliminary scores for its participants"
 
-        // The rules offer the organiser a choice at each of these points and state
-        // the permitted values, so each carries `allowed`. A parameter with no
-        // default is one the rules leave open entirely.
+        // `allowed` marks a stated choice; no default means the rules leave it open.
         Parameters =
         [
             Params.Number("workingTime.A", "s", 600, [420, 600], ParameterBindingPoint.PerRound,
@@ -286,36 +259,14 @@ internal static class SeedF3K
                 Effects = [new(PenaltyEffect.DeductPoints, 100)],               // F3K.9.5
             },
 
-            // F3K.4.3 "each flight attempt may only incur a single penalty … only
-            // the highest penalty will be applied" — one exclusion group, largest
-            // wins. All four effects are deductions, which is what the group
-            // requires (check 16).
+            // F3K.4.3: "each flight attempt may only incur a single penalty", the highest, so
+            // one exclusion group, largest wins.
             Excluded("safetyAreaObjectContact", 100),                           // F3K.4.3 1) an object, including the ground, inside the safety area
             Excluded("safetyAreaPersonContact", 300),                           // F3K.4.3 2) airborne contact with a person inside the safety area
             Excluded("personContactOutsideSafetyArea", 100),                    // F3K.4.3 3) airborne contact with a person anywhere outside it
             Excluded("landedInSafetyArea", 100),                                // F3K.4.3
 
-            // F3K.4.1 does two things, and only ONE of them is stated here.
-            //
-            // The deduction half is NOT written on this definition. F3K.4.1 says
-            // "the competitor will receive a penalty ACCORDING TO PARAGRAPH
-            // F3K.4.3" — it hands the deduction back to F3K.4.3's schedule rather
-            // than stating one, and F3K.4.3's own "Each flight attempt may only
-            // incur a single penalty" then governs it. The clause that applies is
-            // limb 3: F3K.4.1 scopes itself to contact "on the start and landing
-            // field", and F3K.4.3 opens "The organiser may define safety areas
-            // OUTSIDE OF the start and landing field", so such a contact is never
-            // inside a safety area and can only be "with a person … anywhere
-            // outside the defined safety area … 100 points". That is exactly
-            // `personContactOutsideSafetyArea` above, already in the group at 100.
-            //
-            // So a launch contact is recorded as TWO infractions: that one for the
-            // deduction, and this one for the round zero F3K.4.1 adds on top.
-            // Writing it as one definition carrying both effects is what the rule
-            // reads like and is unrepresentable: the deduction belongs in the
-            // exclusion group, adoption check 16 admits only DeductPoints effects
-            // into a group, and this definition's ZeroRound is not one. The split
-            // is what the model can say; the cost is that the scorer records two.
+            // F3K.4.1 is F3K.4.3's 100 outside the area plus this round zero: two infractions.
             new()
             {
                 InfractionType = "personContactAtLaunch",
@@ -323,11 +274,8 @@ internal static class SeedF3K
             },
         ],
 
-        // Competition-total floor: docs/rules/00-general-rules.md sec 6 (common:
-        //   "A score that would go negative is recorded as zero (penalties still
-        //   stand)"). F3K.10.1 checked-silent — the seed rides on the common §6 +
-        //   owner decision 2026-09-30 (universal corpus-wide application), not an
-        //   own clause.
+        // F3K.10.1 is silent on a total floor; the general rule ("A score that would go
+        // negative is recorded as zero", penalties still stand) applies.
         FloorTotalAtZero = true,
 
         Phases =
@@ -353,21 +301,14 @@ internal static class SeedF3K
                         ApplyWhenRoundsCompletedAtLeast = 6,                    // F3K.10 "if 6 or more rounds are flown"
                     },
                 ],
-                // Tie-breaks: F3K.10.2 — best dropped score first, then a separate
-                // tie-break fly-off. D10 scope reading: F3K.10.2's tie clause is
-                // preliminary-scoped; the fly-off phase states nothing and falls
-                // back to the display ladder (where PreDropScore ≡ Score since the
-                // fly-off declares no drops, so ties share).
+                // F3K.10.2: best dropped score, then a fly-off. Read as preliminary-scoped, so
+                // fly-off ties share.
                 TieBreaks = [new BestDroppedScore(), new TieBreakFlyoff()],      // F3K.10.2
-                                                                                //   encoding: kanban/completed/tie-break-policy-in-class-definition.md
                 Tasks = Catalogue,
             },
 
-            // Mandatory at World / Continental Championships and at the organiser's
-            // discretion elsewhere — conditional on the event level, which the model
-            // has no notion of, so nothing on the phase records it. If fewer than 3
-            // fly-off rounds complete, the preliminary results stand: that is
-            // `validity` plus LastPhaseReplaces, not a separate rule.
+            // Mandatory only at World and Continental events, which the model cannot express.
+            // Under 3 fly-off rounds the preliminary stands: validity plus LastPhaseReplaces.
             new()
             {
                 Ordinal = 2,
@@ -387,11 +328,7 @@ internal static class SeedF3K
                     MaxRounds = 6,                                              // F3K.10.3 "at least three (3) rounds with a maximum of six (6)"
                 },
                 Validity = new() { MinRounds = 3 },                             // F3K.10.3
-                // no drop: F3K.10's discard applies to the preliminary aggregate
-                //   only, so the fly-off has no discard rule to state
-                // no tie-breaks: F3K.10.2's tie clause is preliminary-scoped (D10);
-                //   the fly-off states nothing and falls back to the display ladder
-                //   (PreDropScore ≡ Score here — no drops — so ties share)
+                // no drop; no tie-breaks (F3K.10.2 is preliminary-scoped)
                 Tasks = [.. Catalogue, TaskM],
             },
         ],

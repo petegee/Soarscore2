@@ -1,6 +1,4 @@
-// kanban/completed/class-definition-adoption-steel-thread-plan.md WI-4. Application
-// tests via IDispatcher, a fake IEventStore, a fake clock — mirrors
-// People/PersonCommandsTests.cs's shape.
+// PublishClassDefinition through IDispatcher with a fake event store and clock.
 
 using AwesomeAssertions;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -64,9 +62,7 @@ public class PublishClassDefinitionTests
         var eventStore = new FakeEventStore();
         var dispatcher = BuildDispatcher(eventStore, new FakeClock(DateTimeOffset.UtcNow));
 
-        // Two independent violations at once: check 12 (multi-phase, no finalRanking)
-        // and check 14 (normalised terms with no normalise stage) — proves the
-        // handler surfaces every defect Validate() found, not just the first.
+        // Two violations at once (checks 12 and 14): every defect surfaces, not just the first.
         var phase = ValidDefinition.Phases[0];
         var brokenTask = phase.Tasks[0] with { ScoreNormalised = [new ConstantTerm { Value = 1 }], Normalise = null };
         var brokenPhase = phase with { Tasks = [brokenTask] };

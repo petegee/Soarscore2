@@ -2,18 +2,12 @@ using System.Collections.Immutable;
 
 namespace Soarscore.Domain.Competitions;
 
-/// <summary>
-/// Finds one partition of the field into groups of the requested sizes, round after round, with
-/// the fewest repeat pairings. Pilots are field positions; every partition keeps field order
-/// within and between groups so the same inputs give the same draw.
-/// </summary>
+/// <summary>Partitions the field round by round with the fewest repeat pairings, keeping field
+/// order so the same inputs give the same draw.</summary>
 internal sealed class RoundSearch(int pilotCount, IEnumerable<(int A, int B)> protectedPairs)
 {
-    /// <summary>
-    /// Search steps the first round of a phase may spend proving which repeat ceiling works. Past
-    /// it the round stops proving and fills its groups greedily, so a draw is never held up by a
-    /// proof that no repeat-free partition exists. A search that finishes sooner is unaffected.
-    /// </summary>
+    /// <summary>Steps the first round may spend proving a repeat ceiling; past it groups are
+    /// filled greedily, so a draw is never held up.</summary>
     internal const long StepLimit = 10_000_000;
 
     /// <summary>The fewest steps a later round is allowed; each search that runs out halves the next search's allowance down to this.</summary>
@@ -39,12 +33,8 @@ internal sealed class RoundSearch(int pilotCount, IEnumerable<(int A, int B)> pr
         }
     }
 
-    /// <summary>
-    /// The partition for one round, or null when no ceiling admits one within
-    /// <paramref name="violationBudget"/> protected pairs. The lowest repeat ceiling that works
-    /// wins; the highest one tried constrains nothing, so only protection can defeat it.
-    /// Pilots in <paramref name="avoidInFirstGroup"/> stay out of the first group.
-    /// </summary>
+    /// <summary>The lowest repeat ceiling that works wins; null when none admits a partition within
+    /// <paramref name="violationBudget"/> protected pairs.</summary>
     public int[][]? BuildRound(ImmutableArray<int> sizes, int violationBudget, int[]? avoidInFirstGroup)
     {
         var forbidden = avoidInFirstGroup is null ? null : Mask(avoidInFirstGroup);
@@ -108,11 +98,8 @@ internal sealed class RoundSearch(int pilotCount, IEnumerable<(int A, int B)> pr
         public int[][]? Run(int violationBudget) =>
             Solve(0, [.. Enumerable.Range(0, this.pilotCount)], violationBudget) ? this.groups : null;
 
-        /// <summary>
-        /// Places groups <paramref name="index"/> onward from <paramref name="unplaced"/>. A
-        /// subproblem that fails is remembered: the same pilots left for the same groups with the
-        /// same protection budget fail again however the earlier groups were arranged.
-        /// </summary>
+        /// <summary>Places groups from <paramref name="index"/> on. Failures are memoised: the same pilots,
+        /// groups and budget fail however earlier groups were arranged.</summary>
         private bool Solve(int index, int[] unplaced, int budget)
         {
             if (index == this.sizes.Length)

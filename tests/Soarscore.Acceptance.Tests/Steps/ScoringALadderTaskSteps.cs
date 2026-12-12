@@ -1,9 +1,5 @@
-// Steps against the real API. Every phrase says "ladder pilot" so Reqnroll's
-// assembly-wide binding cannot collide with another feature. The test-only
-// class has one task that selects a 30 s ladder (+15 s a rung, 7 rungs) and
-// scores each credited flight's clamped time at 1 point per second; a flight
-// outside the field is zeroed by the flight gate; the landing penalty is an
-// aggregate 100-point deduction.
+// Every phrase says "ladder pilot" to avoid collisions. One task: a 30 s ladder (+15 s,
+// 7 rungs), 1 point/s; out-of-field flights score zero; landing penalty deducts 100.
 
 using System.Collections.Immutable;
 using System.Globalization;

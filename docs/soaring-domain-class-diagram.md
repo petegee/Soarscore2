@@ -939,6 +939,9 @@ classDiagram
         +TargetAssignment targets
         +decimal[] targetValues
     }
+    %% Under targets=anyOrder a selected flight that scores zero is not assigned
+    %% a target — it was flown, so it keeps its slot at 0 — and the remaining
+    %% selected flights take the largest targets in rank order.
 
     class ExactlyNInOrder {
         <<value object>>

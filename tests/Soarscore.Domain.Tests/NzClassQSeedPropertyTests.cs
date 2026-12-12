@@ -11,11 +11,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The NZ Class Q (F5K) standard-format seed, driven through the public draw,
-/// capture, scoring and finalisation surface. Every expected value comes from
-/// <see cref="Oracle"/>, which states NZ.7.8 in words of its own.
-/// </summary>
+/// <summary>NZ Class Q (F5K) seed through the public draw, capture, scoring and finalisation surface.
+/// Expected values come from <see cref="Oracle"/>, which states NZ.7.8 in words of its own.</summary>
 public class NzClassQSeedPropertyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
@@ -344,10 +341,8 @@ public class NzClassQSeedPropertyTests
     [Fact]
     public void A_flight_landed_outside_the_launch_and_landing_area_contributes_neither_time_nor_height()
     {
-        // Tasks A-E, one to the maximum launches, at least one flight outside,
-        // including every flight outside and Task B's last flight outside. In A
-        // and D every time is within the smallest target, so which target any
-        // flight takes cannot matter.
+        // Tasks A-E with at least one flight outside, up to every flight outside and Task B's last.
+        // In A and D all times are within the smallest target, so target allocation cannot matter.
         (from task in Gen.OneOf(TaskCodes)
          from count in Gen.Int[1, MaxLaunches(task)]
          from flights in (from time in TimesNoTargetCanClamp(task)
@@ -472,10 +467,8 @@ public class NzClassQSeedPropertyTests
     [Fact]
     public void Five_or_fewer_rounds_sum_all_scores_six_or_more_drop_the_lowest_and_safety_deductions_always_come_off()
     {
-        // Fields of 2 to 12 and of 65, 1 to 16 rounds with 5 and 6 oversampled,
-        // tasks repeating freely; one to three safety deductions on some pilots, on
-        // distinct rounds (their lowest included) or against the competition, on
-        // totals that they take to and below zero.
+        // Fields of 2-12 and 65, 1-16 rounds (5 and 6 oversampled), tasks repeating; safety deductions
+        // on distinct rounds (lowest included) or the competition, taking totals to and below zero.
         (from field in Gen.OneOf(Gen.Int[2, 12], Gen.Int[2, 12], Gen.Const(65))
          from groupSize in Gen.OneOf(Gen.Int[2, 8], Gen.Const(65))
          from count in Gen.OneOf(Gen.Int[1, 8], Gen.OneOf(5, 6, 16))
@@ -626,9 +619,8 @@ public class NzClassQSeedPropertyTests
     [Fact]
     public void Finalising_is_refused_while_fewer_than_three_rounds_of_three_different_tasks_are_fully_flown()
     {
-        // 1 to 8 rounds and 16, tasks repeating (often only two distinct, so
-        // the task gate bites with enough rounds), each round drawn, complete
-        // or annulled.
+        // 1-8 rounds and 16, tasks repeating (often only two distinct, so the task gate bites),
+        // each round drawn, complete or annulled.
         (from count in Gen.OneOf(Gen.Int[1, 8], Gen.Const(16))
          from pool in Gen.OneOf(TwoTasks, ThreeTasks, TaskCodes)
          from tasks in Gen.OneOf(pool).Array[count]
@@ -667,8 +659,7 @@ public class NzClassQSeedPropertyTests
 
     // ------------------------------------------------------------ ties
 
-    // A pacer flies 300 s every round, so against it these times normalise to
-    // 0, 250, 500, 800 and 900 exactly.
+    // A pacer flies 300 s every round, so these normalise to 0, 250, 500, 800 and 900 exactly.
     private static readonly Gen<int> Level = Gen.OneOf(0, 75, 150, 240, 270);
 
     private static Gen<(int[][] Pilots, int Penalised)> TyingField(int rounds) =>
@@ -696,10 +687,8 @@ public class NzClassQSeedPropertyTests
     [Fact]
     public void Pilots_level_on_total_rank_by_the_better_dropped_score_and_otherwise_await_a_tie_break_fly_off()
     {
-        // 3 to 8 rounds and 16: below six nothing is dropped. Contenders share
-        // all but their lowest round, flown in any order, so pairs are level on
-        // total with equal or different dropped scores; some carry a deduction;
-        // the field reaches 65.
+        // 3-8 rounds and 16 (nothing drops below six): contenders share all but their lowest round,
+        // so pairs tie on total with equal or different drops; some carry a deduction.
         (from rounds in Gen.OneOf(3, 4, 5, 6, 7, 8, 16)
          from field in TyingField(rounds)
          select (rounds, field))

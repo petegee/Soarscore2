@@ -1,7 +1,5 @@
-// The duration flag rides on the existing reads: GET /class-definition and
-// GET /competition show `duration: true` on the flagged metric and nothing on
-// the others, and the OpenAPI document describes it as a nullable boolean on
-// the MetricDefinition schema.
+// The duration flag shows only on flagged metrics in the class and competition reads, and OpenAPI
+// describes it as a nullable boolean.
 
 using System.Text.Json;
 using AwesomeAssertions;

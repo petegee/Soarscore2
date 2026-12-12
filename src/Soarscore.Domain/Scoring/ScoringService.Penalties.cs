@@ -9,10 +9,8 @@ namespace Soarscore.Domain.Scoring;
 public static partial class ScoringService
 {
     /// <summary>
-    /// The declared TaskRound- and Competition-scoped records whose definition carries a
-    /// zeroing effect and which name <paramref name="coordinate"/>, grouped per competitor
-    /// for that task-round's raw stage. Fails on a zeroing record that names no task-round,
-    /// rather than zero nothing.
+    /// Declared TaskRound/Competition records with a zeroing effect at this coordinate, per competitor.
+    /// A zeroing record naming no task-round fails rather than zeroing nothing.
     /// </summary>
     public static Result<ImmutableDictionary<string, ImmutableArray<RecordedPenalty>>> GetTaskRoundZeroPenalties(
         ImmutableArray<Penalty> competitionPenalties,
@@ -62,9 +60,8 @@ public static partial class ScoringService
             : null;
 
     /// <summary>
-    /// One competitor's declared aggregate-stage penalties. Accrual, the cap and exclusion
-    /// groups resolve separately for each attempt (a task-round plus a flight number, an
-    /// absent number being its own attempt); the deductions add.
+    /// Declared aggregate penalties; accrual, cap and exclusion resolve per attempt (task-round plus
+    /// flight number, absent being its own), and the deductions add.
     /// </summary>
     private static PenaltyApplication ApplyDeclaredAggregatePenalties(
         decimal score, ImmutableArray<Penalty> competitionPenalties, string competitorRef,
@@ -95,10 +92,8 @@ public static partial class ScoringService
             .Select(c => c.ToString())];
 
     /// <summary>
-    /// The competitor's discretionary points deduction and disqualification at the
-    /// final aggregate: taken from the normalised total after the drop, on every
-    /// task (C.19.1; general rule §6). The class floor, where it has one, applies
-    /// afterwards. Each record counts once: nothing is grouped or excluded.
+    /// Discretionary deduction and disqualification, taken from the normalised total after the drop on
+    /// every task (C.19.1; general rule §6), before any class floor; each record counts once.
     /// </summary>
     private static (decimal Deduction, bool Disqualified) GetDiscretionaryAggregate(
         ImmutableArray<Penalty> competitionPenalties, string competitorRef)

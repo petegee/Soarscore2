@@ -5,9 +5,8 @@ using Xunit;
 namespace Soarscore.Acceptance.Tests;
 
 /// <summary>
-/// The F3K poker capture, driven without a store: under a class that declares
-/// targetTime each achieved slot is one flight with target and time equal to the
-/// slot value; under a class that does not, the plain flightTime-only capture stays.
+/// F3K poker capture without a store: a class declaring targetTime gets one flight per achieved
+/// slot with target and time equal; otherwise plain flightTime capture.
 /// </summary>
 public sealed class F3KPokerCaptureTests
 {

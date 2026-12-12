@@ -1,17 +1,5 @@
-// kanban/completed/ss_multi-task-round-draws.md WI-5 — the store-backed
-// payoff tests for multi-task round draws (F3B, tasksPerRound: 3), against a
-// real PostgreSQL via Testcontainers or SQLite via Fisher. Same style as
-// CatalogueDrawEventStoreTests.cs / PrescribeDrawEventStoreTests.cs: the real
-// handlers are called directly against fixture.EventStore/fixture.EntryQuery.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture; the Postgres subclass keeps Trait("Category", "Storage") and
-// EventStoreTests.cs's header says why.
-//
-// F3B (20-f3b) throughout: FixedSequence, three tasks flown in definition
-// order every round (A Duration, B Distance, C Speed), each with its own
-// Group.MinPerGroup literal (5, 3, 8). A 12-pilot field therefore yields
-// 2, 4 and 1 groups per task-round respectively: max(1, 12 / min).
+// Multi-task round draws against a real store, using F3B: three tasks per round,
+// minimum group sizes 5, 3 and 8, so 12 pilots draw 2, 4 and 1 groups.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -235,7 +223,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
             .HandleAsync(new DrawPhase(competitionId, RoundCount), Ct);
         drawn.IsSuccess.Should().BeTrue($"{drawn.Code}: {drawn.Message}");
 
-        // Entries need an accepted draw (D4, kanban/completed/draw-acceptance-redraw.md).
+        // Entries need an accepted draw.
         var accepted = await new AcceptDrawHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser)
             .HandleAsync(new AcceptDraw(competitionId), Ct);
         accepted.IsSuccess.Should().BeTrue($"{accepted.Code}: {accepted.Message}");
@@ -244,9 +232,8 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         var openEntryHandler = new OpenEntryHandler(fixture.EventStore, fixture.EntryQuery, TimeProvider.System, TestActor.CurrentUser);
         var openFlightHandler = new OpenFlightHandler(fixture.EventStore, TimeProvider.System, TestActor.CurrentUser);
 
-        // Fly every task-round of every round. Each task-round is captured
-        // against its own task's metric set, so a wrong dispatch on task
-        // would surface as a capture rejection rather than a silent zero.
+        // Each task-round is captured against its own task's metrics, so a wrong dispatch
+        // surfaces as a capture rejection, not a silent zero.
         foreach (var round in OrderedRounds(competition))
         {
             foreach (var taskRound in OrderedTaskRounds(round))
@@ -281,9 +268,7 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
             }
         }
 
-        // The per-task-round path is real: each task-round scores its own
-        // field through TaskResolver/ScoringService, and the views cover all
-        // twelve pilots — not merely that ScoreCompetition returns something.
+        // Each task-round scores its own field, and the views cover all twelve pilots.
         var scoreTaskRound = new ScoreTaskRoundHandler(fixture.EventStore, fixture.EntryQuery);
         foreach (var round in OrderedRounds(competition))
         {
@@ -322,10 +307,8 @@ public abstract class MultiTaskDrawEventStoreTests<TFixture>(TFixture fixture) :
         var prescribedId = await CreateCompetitionAsync(fixture, "F3B Prescribed Twin");
         var competitorIds = await RegisterFieldAsync(fixture, prescribedId, "f3b-prescribed", FieldSize);
 
-        // Each task-round partitions the eligible field exactly once, into the
-        // group count and sizes the generated draw produces for that task's
-        // minimum. Rotating the field per task-round and per round keeps the
-        // memberships varied, not identical across task-rounds.
+        // Each task-round partitions the field once, to that task's group sizes, with the
+        // field rotated so memberships vary.
         var rounds = new List<PrescribedRound>();
         foreach (var r in Enumerable.Range(0, RoundCount))
         {

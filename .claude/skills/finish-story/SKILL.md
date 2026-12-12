@@ -14,37 +14,38 @@ for the final commit named below; never push.
 the subagent/task tool with agent `X` in opencode. Brief each one as the
 `start-story` skill's "Briefing a subagent" section says.
 
-## 0. Be on the story's branch
+## 0. Be in the story's worktree
 
-The story lives on `story/<story>` (cut by `/start-story`). Confirm
-`git branch --show-current` names it before anything else; if not, switch to it,
-and if no such branch exists stop and ask the owner. Never finish a story on
-`master`.
+The story lives on `story/<story>` in the worktree
+`.claude/worktrees/<story>` (made by `/product-owner` or `/start-story`). Work
+from that directory: confirm `git rev-parse --show-toplevel` is the worktree and
+`git branch --show-current` names the branch before anything else. If the
+worktree is missing but the branch exists, add it
+(`git worktree add .claude/worktrees/<story> story/<story>`); if neither exists
+stop and ask the owner. Never finish a story in the main checkout or on
+`master`. Subagent briefs state the worktree's absolute path.
 
 ## 1. The full gate — once
 
-Run, and keep the output:
+Run `build/full-gate.sh` (add `--corpus` when the story is **corpus-affecting**
+— the story says so; see `product-owner`) and keep its table and logs. It runs
+the checks below in parallel phases and prints one pass/fail table:
 
-1. `dotnet build Soarscore.sln`
-2. `SOARSCORE_TEST_STORE=postgres dotnet test --solution Soarscore.sln --filter "Category!=gliderscore|Tier=smoke"`
-   (PostgreSQL storage tests included; this is the BDD run on PostgreSQL)
-3. BDD on SQLite, the other store:
-   `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --filter "Category!=gliderscore|Tier=smoke"`
+- `dotnet build Soarscore.sln`
+- PostgreSQL tests (storage tests and the BDD run on PostgreSQL) and the BDD run
+  on SQLite, both on the smoke tier of the GliderScore replay corpus (one fixture
+  per competition class, `Tier=smoke`; CI replays the whole corpus). `--corpus`
+  adds the full corpus on SQLite.
+- `dotnet format Soarscore.sln --verify-no-changes`
+- `build/check-inspections.sh`
+- `build/check-complexity.sh` and `build/check-duplication.sh` — the per-file
+  ratchets; a file that got worse fails, and a deliberate rise is recorded with
+  `--accept-regression <file>`, never by editing the baseline by hand
+- Full track: `build/test-lock.sh check`
 
-   The filter keeps the GliderScore replay corpus to its smoke tier (one
-   fixture per competition class, `Tier=smoke`). CI replays the whole corpus
-   (`Category=gliderscore`) on both stores. Run it here too, on SQLite only
-   (`--filter "Category=gliderscore"`), when the story is **corpus-affecting**
-   — the story says so; see `product-owner`.
-4. `dotnet format Soarscore.sln --verify-no-changes`
-5. `build/check-inspections.sh`
-6. `build/check-complexity.sh` and `build/check-duplication.sh` — the per-file
-   ratchets; a file that got worse fails, and a deliberate rise is recorded with
-   `--accept-regression <file>`, never by editing the baseline by hand. Once both
-   pass, run `build/check-complexity.sh --update-baseline` and
-   `build/check-duplication.sh --update-baseline` and commit the lowered
-   baselines, so gains lock in
-7. Full track: `build/test-lock.sh check`
+Once it passes, run `build/check-complexity.sh --update-baseline` and
+`build/check-duplication.sh --update-baseline` and commit the lowered
+baselines, so gains lock in.
 
 A story touching the API, auth, an endpoint, a store adapter or configuration
 also records "security checklist applied" (the code-reviewer's Security section).
@@ -95,5 +96,7 @@ Re-run a gate only if its fixes were substantial.
 4. Commit the green work, the review fixes and the move together:
    `Complete <story>`, listing in the body the track, each gate's verdict and
    every recorded follow-up.
-5. Leave the branch as it is: do not merge it into `master`, delete it or push
-   it. Tell the owner it is ready to merge, naming `story/<story>`.
+5. Leave the branch and worktree as they are: do not merge into `master`,
+   delete the branch, remove the worktree or push. Tell the owner it is ready to
+   merge, naming `story/<story>` and its worktree path; after the merge,
+   `git worktree remove .claude/worktrees/<story>` cleans up.

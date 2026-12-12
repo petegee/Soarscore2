@@ -1,12 +1,5 @@
-// kanban/completed/seed-class-corpus-at-startup.md WI-5 — the acceptance
-// proof of startup seeding. The host under test is the run's one
-// WebApplicationFactory, which AcceptanceFixture pointed at the repo's frozen
-// corpus before it built (the same thing the Docker image does with /app/seed);
-// by the time any scenario runs, the seeder has already published through the
-// ordinary PublishClassDefinition door. So the Given here re-states the
-// startup wiring, the When reads the catalogue over real HTTP, and the Then
-// checks identity the only honest way: recomputing each corpus file's content
-// hash and finding it in the projected class_library.
+// Startup seeding: the host has published the repo's frozen corpus before any scenario.
+// Identity is checked by recomputing each file's content hash and finding it in class_library.
 
 using System.Text.Json;
 using AwesomeAssertions;

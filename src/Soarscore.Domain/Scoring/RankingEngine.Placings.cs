@@ -30,18 +30,11 @@ public static partial class RankingEngine
                 placings[member.CompetitorRef] = currentPlace;
             }
 
-            // Halt: a group the comparators could not separate whose next
-            // unevaluated rung is operational or UndefinedRequiresRuling keeps
-            // its shared places exactly as assigned above and surfaces the
-            // requirement as data — a read-side annotation, never a write gate
-            // (NFR-4). An EMPTY policy never halts (PendingTieBreaks stays empty),
-            // and an exhausted comparator ladder or an EqualPlaces halt is
-            // settled — shared places, no pending entry.
+            // A tied group whose next rung is operational or UndefinedRequiresRuling keeps its shared places
+            // and reports a pending tie-break, never a write gate. EqualPlaces counts as settled.
             if (j - i > 1 && ladder.Halt is not null and not EqualPlaces)
             {
-                // The LAST outcome whose directive kind matches the halt and
-                // whose key set equals the group's ref set resolves the group;
-                // a non-matching outcome is inert.
+                // Only the last outcome matching the halt's kind and exactly this group's refs resolves it.
                 var match = FindMatchingOutcome(ladder.TieBreaks.Outcomes, ladder.Halt, ranked, i, j);
 
                 if (match is null)
@@ -64,10 +57,8 @@ public static partial class RankingEngine
         return (placings, pending.ToImmutable());
     }
 
-    // Order one resolved tie group by recorded place ASC (residual recorded ties
-    // by each dormant comparator rung) and assign places within the slice with
-    // the usual skip-ahead. The group's place span and every competitor outside
-    // it are untouched.
+    // Orders a resolved tie by recorded place, then dormant comparator rungs, with skip-ahead places;
+    // nothing outside the group moves.
     private static void AssignResolvedGroupPlaces(
         List<FinalCompetitorScore> ranked,
         RankLadder ladder,

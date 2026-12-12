@@ -1,10 +1,5 @@
-// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. The
-// Entry-annul command: the plain AmendMeasurement template — EntryLoader for
-// the Entry's state, decide, append at ExpectedVersion.Exact — but with one
-// load, not two: an annulment is a ruling with no class-definition cost to
-// validate against, so no Competition read is needed. At comes from TimeProvider,
-// never the caller — the same rule capture and amend hold, and the reason
-// MeasurementDigest's latest-by-At ordering can be trusted.
+// No Competition read: an annulment needs no class definition. At comes from TimeProvider,
+// never the caller, so latest-by-At ordering holds.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Entries;

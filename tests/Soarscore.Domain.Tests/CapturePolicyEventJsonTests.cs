@@ -7,17 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// JSON round-trips for the capture-policy event — authentication-and-
-/// authorisation.md WI-4, following the TeamsEventJsonTests pattern (itself
-/// the CompetitionEventJsonTests pattern byte for byte): serialize as the
-/// union, assert the <c>$kind</c> discriminator, deserialize, re-emit, and
-/// require byte-for-byte stability (SoarscoreEventJson.Options — the single
-/// source both stores' conventions copy). Payload equality is asserted field
-/// by field, the Finalised declared-team-results precedent: record equality
-/// compares the Capturers list by reference, which a deserialized array
-/// cannot share.
-/// </summary>
+/// <summary>The capture-policy event round-trips byte for byte with its $kind. Payload is
+/// compared field by field, since record equality compares Capturers by reference.</summary>
 public class CapturePolicyEventJsonTests
 {
     private static readonly DateTimeOffset At = new(2026, 9, 15, 9, 0, 0, TimeSpan.Zero);

@@ -10,20 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Property tests for the Entry capture decide functions
-/// (<see cref="Entry.OpenFlight"/>, <see cref="Entry.CaptureMeasurement"/>) —
-/// kanban/completed/capture-a-score-steel-thread-plan.md WI-5, updated by
-/// kanban/completed/out-of-order-flight-entry.md WI-4/WI-5 (flights may now
-/// be opened out of order; the fold keeps Flights ascending by Sequence).
-/// Each test is a named invariant so a failure names the invariant that broke,
-/// not just "a test failed".</para>
-/// <para>Invariants 3 and 4 are generic over <see cref="Corpus.All"/> rather than a
-/// hard-coded class list — the same technique BindParameterPropertyTests'
-/// property 5 uses — because that is how AGENTS.md's core architectural law
-/// ("the core system must not know about any specific competition class") is
-/// asserted rather than assumed.</para>
-/// </summary>
+/// <summary>Capture properties for OpenFlight and CaptureMeasurement. Invariants over
+/// <see cref="Corpus.All"/> check the core law that no class is special-cased.</summary>
 public class EntryCapturePropertyTests
 {
     private static readonly EntryId SampleId = EntryId.New();
@@ -40,17 +28,7 @@ public class EntryCapturePropertyTests
         OpenSampleEntry().Apply(new FlightOpened(1, DateTimeOffset.UtcNow));
 
     // ============================================================ invariant 1
-    // Capture is append-only: folding the events an accepted OpenFlight /
-    // CaptureMeasurement decision produces never removes or alters a
-    // previously recorded Measurement — Flight.Measurements only grows, and
-    // every earlier element stays exactly as it was. Entry.cs:76-81 and
-    // aggregate-roots.md §4 both state this in prose; this is the first test
-    // to exercise it against the write path.
-    //
-    // Flights are compared BY SEQUENCE across before/after, not by position:
-    // since out-of-order opens are legal (out-of-order-flight-entry.md WI-4)
-    // the sorted fold can insert mid-list and reorder positions, so an index
-    // walk would compare the wrong flights.
+    // Capture is append-only. Flights are matched by Sequence, as out-of-order opens reorder positions.
 
     private enum StepKind { OpenFlight, CaptureMeasurement }
 
@@ -59,8 +37,7 @@ public class EntryCapturePropertyTests
     private static readonly ImmutableArray<MetricDefinition> SampleMetricDefs =
         [.. SampleMetricNames.Select(name => new MetricDefinition { Name = name, Kind = MeasuredKind.Number })];
 
-    // The small positive range open attempts are drawn from (WI-4): wide
-    // enough that a walk produces gaps and out-of-order inserts.
+    // Wide enough that a walk produces gaps and out-of-order inserts.
     private const int GeneratedSequenceRange = 8;
 
     private static readonly Gen<(StepKind Kind, int Pick, int MetricIndex)> AppendOnlyStep =
@@ -89,10 +66,7 @@ public class EntryCapturePropertyTests
                 // Never shrinks.
                 after.Length.Should().BeGreaterThanOrEqualTo(before.Length);
 
-                // Every flight present before is unchanged in its own fields,
-                // and its Measurements only ever grows — never loses or
-                // rewrites an earlier element. Matched by Sequence because
-                // insertion may have moved positions.
+                // Every earlier flight is unchanged and its Measurements only grow.
                 foreach (var flightBefore in before)
                 {
                     var flightAfter = after.Single(f => f.Sequence == flightBefore.Sequence);
@@ -115,9 +89,7 @@ public class EntryCapturePropertyTests
             return entry;
         }
 
-        // An arbitrary unused positive value in the range — not Length+1,
-        // which contiguity used to force (out-of-order-flight-entry.md WI-4).
-        // Skipping taken values keeps every attempt accepted, so this walk
+        // An arbitrary unused value, so every attempt is accepted and the walk
         // exercises insertion positions rather than rejections.
         var sequence = NextUnused(pick % GeneratedSequenceRange + 1, entry.Flights.Select(f => f.Sequence));
 
@@ -132,27 +104,18 @@ public class EntryCapturePropertyTests
             return entry;
         }
 
-        // Pick an existing flight by position IN THE SORTED LIST and use its
-        // sequence value: with gaps legal, count arithmetic no longer names a
-        // flight (out-of-order-flight-entry.md WI-4).
+        // Pick a flight by position in the sorted list: gaps mean count arithmetic names none.
         var sequence = entry.Flights[pick % entry.Flights.Length].Sequence;
         var metric = SampleMetricNames[metricIndex];
         var result = entry.CaptureMeasurement(
             sequence, metric, MeasuredValue.Of(pick / 10m), DateTimeOffset.UtcNow, SampleMetricDefs);
 
-        // A rejected capture (e.g. captureMeasurement.alreadyCaptured) leaves
-        // the entry untouched — that IS the invariant, not a case to work
-        // around.
+        // A rejected capture leaves the entry untouched: that is the invariant.
         return result.IsSuccess ? entry.Apply(result.Value) : entry;
     }
 
-    /// <summary>
-    /// The first unused sequence at or (wrapping) after <paramref name="start"/>
-    /// within <see cref="GeneratedSequenceRange"/>. Callers guarantee fewer
-    /// than that many flights exist, so this terminates. Mirrors how the tests'
-    /// reference models derive the same value, keeping actual and model in
-    /// lockstep.
-    /// </summary>
+    /// <summary>The first unused sequence at or (wrapping) after <paramref name="start"/>;
+    /// callers guarantee a free value, so this terminates.</summary>
     private static int NextUnused(int start, IEnumerable<int> taken)
     {
         var seen = taken.ToHashSet();
@@ -166,14 +129,7 @@ public class EntryCapturePropertyTests
     }
 
     // ============================================================ invariant 2
-    // Sequences are unique, positive, and ascending: after any walk of OpenFlight
-    // decisions over a small positive range with repeats included, the folded
-    // Flights' sequences are strictly ascending — each >= 1, no duplicates.
-    // Contiguity is deliberately gone (out-of-order-flight-entry.md decision 2 /
-    // WI-4): gaps mean "not entered yet", so [1, 2, 5] is as legal as [1, 2, 3].
-    // With every attempt positive and maxLaunches unset, the only possible
-    // rejection is openFlight.duplicateSequence. Fold idempotence is invariant
-    // 5's business and is not repeated here.
+    // Sequences stay positive, unique and ascending. Gaps are legal: they mean "not entered yet".
 
     private static readonly Gen<int> AttemptedSequence = Gen.Int[1, GeneratedSequenceRange];
 
@@ -206,17 +162,7 @@ public class EntryCapturePropertyTests
     }
 
     // ============================================================ invariant 3
-    // The launch limit is exactly the class's, for every class in the
-    // corpus: for each seed definition and each of its tasks, OpenFlight
-    // accepts exactly MaxLaunches flights and refuses the next; where
-    // MaxLaunches is unset it accepts an unbounded run (probed with a
-    // large-but-bounded count, not literally unbounded). Resolved via
-    // ParameterResolver — F3K TaskC's launches.C is a parameterised
-    // MaxLaunches with a declared default of 3, so resolution must happen
-    // the same way OpenEntry resolves a parameterised WorkingTime.
-    // The scrambled-order leg (WI-4) checks the limit is a count of flights,
-    // not an ordinal property of the sequence values; P3 below generalises it
-    // to arbitrary permutations on concrete maxima.
+    // Every corpus task accepts exactly its resolved MaxLaunches (50 probes if unset), in any order.
 
     private const int UnboundedProbeCount = 50;
 
@@ -261,9 +207,7 @@ public class EntryCapturePropertyTests
 
         if (maxLaunches is { } max)
         {
-            // The same limit, hit in a scrambled (here: descending) order,
-            // overflows at exactly the same count (out-of-order-flight-entry.md
-            // WI-4): all max opens succeed, the next fails.
+            // The same limit in descending order overflows at the same count.
             var scrambled = OpenSampleEntry();
             foreach (var sequence in Enumerable.Range(1, max).Reverse())
             {
@@ -280,13 +224,7 @@ public class EntryCapturePropertyTests
     }
 
     // ============================================================ invariant 4
-    // Only declared metrics are ever stored: for any capture accepted
-    // against any task in the corpus, the stored Measurement.Metric is one
-    // of that task's declared metric names and its MeasuredValue.Kind
-    // matches that metric's declared Kind. Each attempt mixes a declared or
-    // fabricated metric name with a matching or mismatched value Kind, so
-    // most attempts are rejected (metricNotDeclared / kindMismatch) and only
-    // genuinely valid captures succeed.
+    // Only declared metrics with matching Kind are ever stored, for every corpus task.
 
     private static readonly Gen<(int Pick, bool UseDeclaredName, bool UseMatchingKind, decimal NumericValue, bool FlagValue)>
         CaptureAttempt =
@@ -361,16 +299,7 @@ public class EntryCapturePropertyTests
         kind == MeasuredKind.Number ? MeasuredKind.Flag : MeasuredKind.Number;
 
     // ============================================================ invariant 5
-    // Decide and fold agree: for any accepted command sequence, folding the
-    // appended events reproduces the same Entry the decide functions were
-    // reasoning about. EntryModelBasedFoldTests already model-checks the
-    // fold against hand-built events; this extends the same model-checking
-    // approach to events the decide path (OpenFlight / CaptureMeasurement)
-    // itself produced, so the reference model must also mirror
-    // captureMeasurement.alreadyCaptured's rejection and the fold's
-    // insertion-by-sequence (out-of-order-flight-entry.md WI-4) to stay in
-    // lockstep — DecideStructurallyEqual's positional walk stays valid
-    // because BOTH sides are ascending by Sequence.
+    // Folding decided events matches a model mirroring alreadyCaptured and insertion by sequence.
 
     private sealed class DecideFlightModel
     {
@@ -389,10 +318,8 @@ public class EntryCapturePropertyTests
         public required Entry Value { get; set; }
     }
 
-    // Out-of-order opens (WI-4): each attempt derives an unused positive value
-    // in the bounded range, skipping collisions exactly as a caller would —
-    // so gaps arise and the fold's insertion order is exercised, while
-    // actual and model derive the SAME sequence from their (identical) state.
+    // Each attempt takes an unused value, so gaps arise, and actual and
+    // model derive the same sequence from identical state.
 
     private static readonly GenOperation<DecideActual, DecideModel> DecideOpenFlight =
         Gen.Int[1, GeneratedSequenceRange].Operation<DecideActual, DecideModel>(
@@ -439,9 +366,7 @@ public class EntryCapturePropertyTests
                     return;
                 }
 
-                // Position INTO the sorted flight list, then take that
-                // flight's sequence: gaps make count arithmetic meaningless
-                // under out-of-order opens (out-of-order-flight-entry.md WI-4).
+                // Pick by position in the sorted list: gaps make count arithmetic meaningless.
                 var sequence = actual.Value.Flights[p.pick % actual.Value.Flights.Length].Sequence;
                 var metric = SampleMetricNames[p.metricIndex];
                 var result = actual.Value.CaptureMeasurement(
@@ -462,9 +387,7 @@ public class EntryCapturePropertyTests
                 var flight = model.Flights[p.pick % model.Flights.Count];
                 var metric = SampleMetricNames[p.metricIndex];
 
-                // Mirrors captureMeasurement.alreadyCaptured: a second value
-                // for a metric already captured on this flight is rejected
-                // by the decide function, so the model must reject it too.
+                // Mirrors alreadyCaptured: a second value for a captured metric is rejected.
                 if (!flight.Measurements.Contains(metric))
                 {
                     flight.Measurements.Add(metric);
@@ -509,15 +432,8 @@ public class EntryCapturePropertyTests
         return true;
     }
 
-    // ============================================================ P1 (WI-5)
-    // Capture-order independence — the story's own invariant
-    // (kanban/completed/out-of-order-flight-entry.md): a retrospectively
-    // completed card must be indistinguishable from a live-typed one. Each
-    // flight is planned as a block (its open plus any measurement payloads);
-    // folding the blocks in ANY order and folding them in sequence order produce
-    // structurally equal Entries — same sequence-per-flight, same measurements
-    // per flight. Block-local open-then-capture ordering is what keeps every
-    // capture accepted; block-level shuffling is the arrival-order freedom.
+    // ============================================================ P1
+    // A card completed in any block order (open, then captures) matches one typed in sequence.
 
     private sealed record PlannedCapture(string Metric, MeasuredValue Value);
 
@@ -548,9 +464,7 @@ public class EntryCapturePropertyTests
                     }
                 }
 
-                // t.order's first `count` entries are a random DISTINCT subset of
-                // the pool, so gaps arise exactly as they do in real retrospective
-                // entry.
+                // The first `count` entries are a distinct subset of the pool, so gaps arise.
                 plans.Add(new FlightPlan(t.order[i], captures));
             }
 
@@ -596,12 +510,8 @@ public class EntryCapturePropertyTests
         }
     }
 
-    // ============================================================ P2 (WI-5)
-    // Sortedness is an aggregate invariant: after any interleaving of accepted
-    // and rejected opens — non-positive attempts and duplicates included —
-    // Flights is strictly ascending by Sequence with no duplicates. This guards
-    // WI-2 (the sorted fold) directly, over a wider attempt range than
-    // invariant 2 exercises.
+    // ============================================================ P2
+    // After any mix of accepted and rejected opens, Flights is strictly ascending by Sequence.
 
     private static readonly Gen<int> AnySequenceAttempt = Gen.Int[-2, GeneratedSequenceRange];
 
@@ -631,12 +541,8 @@ public class EntryCapturePropertyTests
         });
     }
 
-    // ============================================================ P3 (WI-5)
-    // The launch limit is a count, not an ordinal: for any permutation of
-    // 1..max (concrete maxima via generation), accepting all of them succeeds
-    // and the next open — whatever its value — fails
-    // openFlight.maxLaunchesExceeded. Generalises invariant 3 beyond the
-    // in-order case (out-of-order-flight-entry.md WI-5).
+    // ============================================================ P3
+    // The limit is a count: after 1..max in any order, the next open fails whatever its value.
 
     private static readonly int[] ProbeMaxima = [2, 4, 7];
 

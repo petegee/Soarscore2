@@ -4,12 +4,8 @@ using Soarscore.Domain.Competitions;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// The exhaustive reference draw search: every k-subset
-/// of the unplaced pilots is built, ranked and tried. It is the oracle the identical-draw
-/// property compares the production draw with, and it stops with
-/// <see cref="TimeoutException"/> once <c>limit</c> has passed.
-/// </summary>
+/// <summary>The exhaustive reference draw search, the oracle for the identical-draw property;
+/// throws <see cref="TimeoutException"/> once <c>limit</c> has passed.</summary>
 internal static class ReferencePhaseDraw
 {
     public static ImmutableArray<ImmutableArray<ImmutableArray<CompetitorId>>> Partitions(

@@ -104,7 +104,8 @@ code decision. Backing: [NFR-1](docs/non-functional-requirements.md#nfr-1--one-c
 Let names and types speak. Comment only where it adds clarity the code cannot —
 the *why*, a non-obvious constraint, an invariant. Every comment is:
 
-- **Short** — a line or two. Anything longer belongs in the story or `docs/`.
+- **Short** — two lines at most (blank comment lines, lone XML tags and lone
+  ReSharper directives don't count). Anything longer belongs in the story or `docs/`.
 - **Self-contained** — states its reason itself. No pointers to stories, `WI-n`,
   `docs/` files, `file:line` or counts. One exception: a rule-derived value
   carries its rule ref *and* says the rule in words
@@ -200,9 +201,10 @@ moving, citing or completing a story. A story is worked through:
 - "What's the actual rule / number" → the `fai-rules` skill; never from memory.
 - "What's the current API" for Marten, JasperFx, xunit.v3, CsCheck, ArchUnitNET,
   AwesomeAssertions, Reqnroll → the `context7` MCP server, not training memory.
-- Codebase structure → `graphify query "<question>"` (also `graphify path "A"
-  "B"`, `graphify explain "X"`) before grepping; `graphify-out/GRAPH_REPORT.md`
-  only for broad architecture review. Dirty `graphify-out/` files are normal.
-  The pre-commit hook refreshes the graph; without it, run `graphify update .`
-  after code changes.
+- Codebase structure → grep or Rider search for a named symbol or an exhaustive
+  list; `graphify query "<question>"` (also `graphify path "A" "B"`, `graphify
+  explain "X"`) only for orientation or to find the model's own vocabulary. Its
+  matches are loose and can miss the obvious file, so confirm with grep before
+  relying on it. `graphify-out/` is a local, untracked cache; run `graphify
+  update .` to refresh it.
 - One-time setup per clone: `git config core.hooksPath build/git-hooks`.

@@ -6,11 +6,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Black-box sociable tests for NormalisationEngine (WI-5).
-/// Tests HigherIsBetter, LowerIsBetter, pass-through, NoResult exclusion,
-/// ScoreNormalised terms, group annulment, and rounding.
-/// </summary>
+/// <summary>Black-box tests for NormalisationEngine: both directions, pass-through, NoResult
+/// exclusion, ScoreNormalised terms, annulment and rounding.</summary>
 public class NormalisationEngineTests
 {
     // ------------------------------------------------------ HigherIsBetter
@@ -57,17 +54,8 @@ public class NormalisationEngineTests
         group.Results["B"].RawScore.Should().Be(750m);
     }
 
-    // A LowerIsBetter raw score of exactly zero must not divide-by-zero.
-    // For any metric this pipeline currently scores (courseTime, always
-    // non-negative), a captured zero is itself the smallest possible value,
-    // so MinBy always crowns IT the winner and the pre-existing
-    // `winnerRaw == 0m` branch above already zeroes the whole group before
-    // this guard is reached (see NormalisationEngineTests' sibling test and
-    // SeedF3F.cs/SeedF3B.cs's ValidWhen, which now reject a captured zero
-    // before it ever reaches here). The guard below is only reachable if a
-    // future LowerIsBetter metric's raw score can go negative — a raw of
-    // -5 stands in for that, giving a nonzero (negative) winnerRaw while a
-    // different, non-winning competitor sits at exactly zero.
+    // A zero raw is normally crowned winner under LowerIsBetter and zeroes the group first. A raw
+    // of -5 reaches the divide-by-zero guard: a negative winner with another competitor at zero.
     [Fact]
     public void LowerIsBetter_non_winning_zero_raw_score_scores_zero_without_dividing_by_zero()
     {
@@ -176,12 +164,8 @@ public class NormalisationEngineTests
         group.Results["B"].RawScore.Should().Be(832.5m);
     }
 
-    // ------------------------------------------------------ Lower clamp
-
-    // Witness cell: f5j-nz-south-island comp 121, R3/G3, pilot 99 — raw
-    // −2026 against the group basis 502.5 normalises to −4031.8 (HalfUp 0.1)
-    // before the clamp; GS records 0.0 (F5J 5.5.11.12 f, Scoring_MOD.vb:310).
-    // The pre-clamp value must never be observable.
+    // A raw of −2026 on basis 502.5 would normalise to −4031.8; it must clamp to 0
+    // (F5J 5.5.11.12 f), never observable before the clamp.
     [Fact]
     public void Negative_normalised_score_is_floored_at_zero()
     {
@@ -206,10 +190,8 @@ public class NormalisationEngineTests
         group.Results["B"].RawScore.Should().Be(0m);
     }
 
-    // The clamp sits AFTER the ScoreNormalised terms (GS floors the option-2
-    // sum after landing, Scoring_MOD.vb:367), so a terms rescue survives:
-    // −100 + 130 scores 30 — not max(0, −100) + 130 = 40 (clamp pre-empting
-    // terms) and not 0 (terms floored away).
+    // The clamp sits after the ScoreNormalised terms, so −100 + 130 scores 30,
+    // not 40 (clamp first) nor 0 (terms floored away).
     [Fact]
     public void Clamp_applies_after_score_normalised_terms_so_a_rescue_survives()
     {
@@ -231,9 +213,8 @@ public class NormalisationEngineTests
         group.Results["B"].RawScore.Should().Be(30m);    // −100 + 130, above the floor
     }
 
-    // A value in (−0.05·precision, 0) rounds to decimal negative zero, which
-    // serialises as "-0.0"; the clamp's `<=` guarantees a literal positive
-    // zero. 1000·(−0.004)/100 = −0.04 → HalfUp 0.1 → −0.0 → clamped to 0m.
+    // A value just below zero rounds to decimal negative zero, serialised "-0.0";
+    // the clamp's `<=` guarantees a literal positive zero.
     [Fact]
     public void Negative_zero_boundary_clamps_to_literal_zero()
     {
@@ -260,10 +241,8 @@ public class NormalisationEngineTests
             .Should().Be("0");  // a surviving -0.0m would serialise as "-0.0"
     }
 
-    // Pass-through asymmetry (story D4): with no Normalisation the raw passes
-    // through unchanged, INCLUDING negative raws — GS's option-0 floor is
-    // deliberately not replicated (no fixture witnesses it; flooring would
-    // change raw-grain semantics the oracle pins).
+    // With no Normalisation the raw passes through unchanged, negative included:
+    // flooring would change raw-grain semantics.
     [Fact]
     public void No_normalisation_passes_negative_raw_through_unfloored()
     {
@@ -305,12 +284,8 @@ public class NormalisationEngineTests
         group.ValidCount.Should().Be(2);
     }
 
-    // ------------------------------------------------------ PreNormalisationScores
-
-    // kanban/completed/pre-normalisation-score-view-field.md#WI-1 — the map
-    // carries each row's incoming RawScore through every overwrite branch.
-    // Key-set equality with Results is part of the contract (story trap 4),
-    // asserted on every group below.
+    // The map carries each row's incoming RawScore through every overwrite branch,
+    // with the same key set as Results.
 
     [Fact]
     public void PreNormalisationScores_pass_through_task_equals_inputs()
@@ -360,9 +335,8 @@ public class NormalisationEngineTests
         group.PreNormalisationScores.Keys.Should().BeEquivalentTo("A", "B");
     }
 
-    // Real selectors never emit a NoResult carrying a non-zero raw, but the
-    // record permits it and the semantics must survive (story trap 1): the
-    // zero-guard overwrites the final to 0 while the pre-value survives.
+    // The record permits a NoResult with a non-zero raw: the zero guard
+    // overwrites the final to 0 while the pre-value survives.
     [Fact]
     public void PreNormalisationScores_NoResult_row_keeps_non_zero_input_raw()
     {
@@ -407,9 +381,8 @@ public class NormalisationEngineTests
         group.PreNormalisationScores.Keys.Should().BeEquivalentTo("A", "B");
     }
 
-    // Mirror of LowerIsBetter_non_winning_zero_raw_score_scores_zero_without_
-    // dividing_by_zero: the backstop'd row's final stays 0 (no division) while
-    // its pre-value — and the negative winner's — survive in the map.
+    // The backstopped row's final stays 0 (no division) while its pre-value
+    // and the negative winner's survive in the map.
     [Fact]
     public void PreNormalisationScores_LowerIsBetter_backstop_row_keeps_input_raw()
     {
@@ -431,15 +404,8 @@ public class NormalisationEngineTests
         group.PreNormalisationScores.Keys.Should().BeEquivalentTo("A", "B");
     }
 
-    // ------------------------------------------------- normalised-term carrier
-    // The engine's own per-term contributions for ScoreNormalised terms, carried
-    // per result key, per selected flight, per term position. Example-based
-    // endpoints the CsCheck property does not reach (a NoResult row, the
-    // all-zero-winner guard, the pass-through task and the flight-gate-zeroed
-    // flight).
-
-    // ALES 200's landing table (NZ.4.13): 1 m awards 50, added after
-    // normalising (NZ.7.4(b)(v)).
+    // Examples the property misses. ALES 200 landing table (NZ.4.13): 1 m awards 50,
+    // added after normalising (NZ.7.4(b)(v)).
     private static readonly ImmutableArray<LookupRow> AlesLandingRows =
     [
         new(0, 0),
@@ -503,9 +469,8 @@ public class NormalisationEngineTests
             },
         ]);
 
-    // The group's best raw (595) normalises to the 1000 anchor; the 1 m landing
-    // adds the table's 50, so the winner reads rawScore 1050 beside
-    // preNormalisationScore 595.
+    // The best raw (595) normalises to 1000 and the 1 m landing adds 50:
+    // rawScore 1050 beside preNormalisationScore 595.
     [Fact]
     public void NormalisedTermScores_carry_the_ales_landing_award_of_50()
     {
@@ -588,9 +553,8 @@ public class NormalisationEngineTests
         group.NormalisedTermScores["Winner"].Should().NotBeEmpty();
     }
 
-    // The all-zero-winner guard zeroes the whole group before step 7: no row is
-    // evaluated, so every row carries an empty array — absence, never a
-    // synthesised zero.
+    // The all-zero-winner guard zeroes the group before step 7, so every
+    // row carries an empty array, never a synthesised zero.
     [Fact]
     public void NormalisedTermScores_are_empty_for_an_all_zero_winner_group()
     {
@@ -639,10 +603,8 @@ public class NormalisationEngineTests
         group.NormalisedTermScores.Values.Should().OnlyContain(carrier => carrier.IsEmpty);
     }
 
-    // A flight zeroed by flightValidWhen stays selected (FlightSelector step 4),
-    // so step 7 evaluates its ScoreNormalised terms: the carrier is non-empty
-    // beside the flight's own empty pre-normalisation terms — engine truth,
-    // never forced symmetry.
+    // A flight zeroed by flightValidWhen stays selected, so step 7 evaluates its
+    // ScoreNormalised terms beside its empty pre-normalisation terms.
     [Fact]
     public void Flight_gate_zeroed_flight_keeps_its_evaluated_normalised_terms_beside_empty_pre_normalisation_terms()
     {

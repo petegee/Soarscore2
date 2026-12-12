@@ -1,21 +1,5 @@
-// kanban/completed/rem_scoring-test-coverage-gaps.md WI-1/WI-2 — step
-// definitions for Features/Scoring/refusal_errors.feature. Every step drives
-// real HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the
-// discipline CapturingAScoreSteps.cs established and every later Steps class
-// follows.
-//
-// A self-contained [Binding] class with its own Given/When/Then phrasing:
-// Reqnroll binds step regexes assembly-wide, so phrasing shared verbatim with
-// another Binding class is an ambiguous match — hence "an F5J competition is
-// drawn and accepted over" here against SeeingWhatIsRecordedSteps's "an F5J
-// competition under way with", and "for a task round that was never drawn"
-// against that file's "asks what is recorded for round".
-//
-// The refusals land in the 400 default bucket of StatusCodeFor: the codes
-// carry capital-N "NotFound" (taskRoundNotFound, groupNotFound), so they do
-// not match the "*.notFound" suffix rule that maps to 404. The assertion is
-// the code itself, not the status — the status is the accident, the stable
-// code is the contract.
+// Step text differs from other bindings to avoid ambiguity. The codes' capital-N "NotFound"
+// maps to 400, not 404, so the stable code is asserted, not the status.
 
 using System.Net;
 using AwesomeAssertions;

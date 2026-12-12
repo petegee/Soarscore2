@@ -1,35 +1,5 @@
-// kanban/completed/bind-parameter-steel-thread-plan.md WI-7 — the store-backed
-// tests for BindParameter, against real PostgreSQL via Testcontainers rather
-// than the FakeEventStore double the Application-layer handler tests use.
-// Same style as DrawPhaseEventStoreTests.cs: calls the real handlers
-// directly against fixture.EventStore, no dispatcher needed for a
-// store-level test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// Test 3 is the payoff test the whole plan is building towards: F5K, F5L and
-// NZ Class M ALES 200 could not be drawn before this thread because their
-// minPerGroup/groupSize parameter has no default (see the plan's Context
-// table). The plan's own WI-3 property tests
-// (BindParameterPropertyTests.IsolatedToFirstTask) found that F5K's real
-// first phase is ChooseFromCatalogue — out of scope for Competition.DrawPhase
-// regardless of binding (drawPhase.unsupportedRoundComposition) — and worked
-// around it with a synthetically isolated FixedSequence/single-task fixture.
-// Checking the other two real seed definitions here (SeedF5L.cs and
-// SeedNzMAles200.cs) shows neither needs that workaround: neither's first
-// phase sets `Rounds` at all, so both default to
-// `RoundComposition { Kind = FixedSequence, TasksPerRound = 1 }`
-// (ClassDefinition.cs:93-95), and both declare exactly one task on that
-// phase (`Tasks = [TaskD]`). That is precisely the shape
-// Competition.DrawPhase requires (Competition.cs:602-604) — so NZ Class M
-// ALES 200's real, unmodified definition is used directly below, no
-// isolation fixture needed. It is the simpler of the two genuinely-unblocked
-// classes (one phase, not two), and it is one of the three classes the plan
-// names as blocked before this thread.
+// BindParameter against real stores (PostgreSQL and SQLite; only Postgres is tagged Storage).
+// The draw test uses NZ Class M ALES 200 unmodified: its minPerGroup has no default.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -48,22 +18,15 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // F3J: literal (non-parameterised) MinPerGroup, single FixedSequence
-    // task per phase — used for tests 1, 2 and 4, which do not depend on a
-    // parameterised group size, only on ParameterBound round-tripping.
-    // flyoffMinRounds is F3J's CompetitionSetup Number parameter with no
-    // default and no AllowedValues (SeedF3J.cs) — the same one
-    // BindParameterDecideTests.cs and BindParameterHandlerTests.cs already
-    // exercise, so a plain MeasuredValue.Of(decimal) bind succeeds cleanly.
+    // F3J: literal MinPerGroup and one FixedSequence task per phase, for tests needing only
+    // ParameterBound round-tripping; flyoffMinRounds has no default.
     private static readonly ClassDefinition F3JDefinition = Corpus.All.Single(c => c.FileName == "50-f3j").Definition;
 
     // The payoff test's class — see the file-header comment for why NZ-M
     // ALES 200's real definition needs no isolation fixture, unlike F5K's.
     private static readonly ClassDefinition NzMAles200Definition = Corpus.All.Single(c => c.FileName == "80-nz-m-ales200").Definition;
 
-    // kanban/completed/per-round-parameter-bindings-plan.md's round-scope test:
-    // F3K is the only corpus class with any ParameterBindingPoint.PerRound
-    // parameter (workingTime.A/B/E/L, maxFlight.B/L, all SeedF3K.cs).
+    // F3K is the only corpus class with PerRound-bound parameters.
     private static readonly ClassDefinition F3KDefinition = Corpus.All.Single(c => c.FileName == "10-f3k").Definition;
 
     private static async Task<CompetitionId> CreateCompetitionAsync(IStoreFixture fixture, ClassDefinition definition, string name)
@@ -145,10 +108,7 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
         var fetched = await getHandler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);
         fetched.IsSuccess.Should().BeTrue();
 
-        // Re-binding before the draw is allowed and the fold only ever
-        // appends — last-write-wins is a resolution-time behaviour
-        // (Competition.cs:631-633), not a fold-time one, so both entries
-        // must remain, in append order.
+        // Re-binding before the draw appends; last-write-wins applies at resolution, so both remain.
         fetched.Value.Competition.ParameterBindings.Should().HaveCount(2);
         fetched.Value.Competition.ParameterBindings.Select(b => b.BoundValue)
             .Should().Equal(MeasuredValue.Of(3m), MeasuredValue.Of(5m));
@@ -261,11 +221,8 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
         before.Value.Competition.ParameterBindings.Should().ContainSingle();
         before.Value.Competition.Phases.Single().Rounds.Should().HaveCount(2);
 
-        // Also capture the CompetitionSummary row: CompetitionProjection's
-        // pass-through default arm is what this test really targets —
-        // ParameterBound and PhaseDrawn must fold through the Inline
-        // projection without being recognised, leaving the summary's own
-        // fields unchanged either side of the drop/rebuild.
+        // ParameterBound and PhaseDrawn must fold through the Inline projection's pass-through
+        // arm, leaving the summary unchanged across a drop and rebuild.
         var summaryBefore = await fixture.CompetitionsQuery.SearchAsync(null, null, TestContext.Current.CancellationToken);
         var rowBefore = summaryBefore.Single(c => c.Id == competitionId);
 
@@ -276,20 +233,15 @@ public abstract class BindParameterEventStoreTests<TFixture>(TFixture fixture) :
         var afterDrop = await fixture.CompetitionsQuery.SearchAsync(null, null, TestContext.Current.CancellationToken);
         afterDrop.Should().NotContain(c => c.Id == competitionId);
 
-        // Replay the whole log — now including ParameterBound and PhaseDrawn
-        // — through the same Inline projection, on demand, never the async
-        // daemon (LADR-0001 §2).
+        // Replay the whole log through the same Inline projection, never the async daemon.
         await fixture.RebuildProjectionAsync("CompetitionSummaryProjection", TestContext.Current.CancellationToken);
 
         var summaryAfter = await fixture.CompetitionsQuery.SearchAsync(null, null, TestContext.Current.CancellationToken);
         var rowAfter = summaryAfter.Single(c => c.Id == competitionId);
         rowAfter.Should().BeEquivalentTo(rowBefore);
 
-        // The bindings and the draw themselves survive replay because they
-        // live in the event log, re-folded fresh by GetCompetitionHandler;
-        // unaffected by the read-model drop, but asserted here to show both
-        // round-trip through a real replay once real instances of them exist
-        // in the log.
+        // Bindings and draw survive replay because they live in the event log, re-folded
+        // by GetCompetitionHandler.
         var after = await getHandler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);
         after.IsSuccess.Should().BeTrue();
         after.Value.Should().BeEquivalentTo(before.Value);

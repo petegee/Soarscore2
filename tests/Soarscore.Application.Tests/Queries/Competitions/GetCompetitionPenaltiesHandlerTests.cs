@@ -1,11 +1,5 @@
-// The penalty-list read, driven through fakes: fake event store, entry_index
-// and people query, no store, no HTTP. The aliases below disambiguate the doubles
-// and the two PenaltyRecorded event types (one per aggregate).
-//
-// The property test pins the invariants: every penalty of the
-// competition stream and of every entry stream is listed exactly once, nothing
-// from another competition is listed, the order is append time with ties by
-// stream id then version, and each row carries only the fields its penalty has.
+// The penalty list read against fakes: every competition and entry penalty once, nothing from
+// another competition, ordered by append time, stream id and version.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -94,11 +88,8 @@ public class GetCompetitionPenaltiesHandlerTests
         listed.Should().ContainSingle().Which.Competitor.Should().Be("Pilot 1 (#1)");
     }
 
-    // The invariants, as one property over generated penalties:
-    // exactly-once listing across the competition and entry streams, nothing from
-    // another competition, append-time order with ties by stream id (the fake store
-    // cannot produce a version tie), and the field rules per row. Pilots are drawn from all three, so single-pilot
-    // and empty streams both occur.
+    // Property over generated penalties: the listing, order and row fields. Pilots are drawn from
+    // all three, so single-pilot and empty streams occur.
     [Fact]
     public void Property_every_penalty_is_listed_once_in_append_time_order_with_only_its_own_fields()
     {
@@ -123,9 +114,7 @@ public class GetCompetitionPenaltiesHandlerTests
                 return false;
             }
 
-            // The fake stamps the event at stream index i as epoch + i seconds, so the
-            // timeline is each penalty's index in its own stream, after the stream's
-            // opening events (CompetitionCreated and the registrations; EntryOpened).
+            // The fake stamps stream index i as epoch + i seconds, counted after the opening events.
             var expected = new List<(DateTimeOffset At, Guid StreamId, long Version, CompetitionPenaltyView View)>();
             AddExpected(expected, world.Id.Value, openingEvents: 1 + CompetitorIds.Length,
                 world.CompetitionPenalties, world.Labels, entryCompetitor: null);
@@ -143,10 +132,8 @@ public class GetCompetitionPenaltiesHandlerTests
         });
     }
 
-    // A row's fields are exactly the ones its penalty has: an infraction row shows no
-    // amount, no effect and no reason; the amount appears only on a points deduction;
-    // a flight number on every Flight-scoped penalty, on no Entry-scoped or
-    // discretionary one; every row names its competitor.
+    // A row has only its penalty's fields: amount only on a points deduction, flight number only on
+    // Flight scope, always a competitor.
     private static bool FieldsMatchTheirPenalty(CompetitionPenaltyView row)
     {
         if (row.Competitor is null)
@@ -297,9 +284,8 @@ public class GetCompetitionPenaltiesHandlerTests
         return [.. result.Value];
     }
 
-    // Writes a competition with three registered pilots, its penalties on the competition
-    // stream, and one entry stream per pilot entry given. Another competition's penalties
-    // sit on its own stream, which the list must not read.
+    // Three registered pilots with penalties on the competition stream and one stream per entry.
+    // Another competition's penalties sit on its own stream, which must not be read.
     private static async Task<World> WorldAsync(
         Penalty[]? competitionPenalties = null,
         (int Pilot, Penalty[] Penalties)[]? entryPenalties = null,

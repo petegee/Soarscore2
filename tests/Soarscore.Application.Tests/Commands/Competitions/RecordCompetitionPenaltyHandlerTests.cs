@@ -1,9 +1,5 @@
-// kanban/completed/annul-and-penalise-the-second-entry-thread.md WI-7. Covers
-// RecordCompetitionPenaltyHandler directly against a FakeEventStore — the plain
-// BindParameter template (CompetitionLoader -> decide -> append), same style as
-// WithdrawCompetitorHandlerTests.cs. The adopted F5K definition declares
-// safetyZone (DeductPoints 300). Covers the payload round-trip, the domain
-// codes surfaced unchanged, and the concurrency append.
+// RecordCompetitionPenaltyHandler on F5K, which declares safetyZone (DeductPoints 300): payload
+// round-trip, domain codes unchanged, and the concurrent append.
 
 using AwesomeAssertions;
 using CsCheck;

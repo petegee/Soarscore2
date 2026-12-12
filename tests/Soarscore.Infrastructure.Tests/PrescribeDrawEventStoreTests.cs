@@ -1,28 +1,5 @@
-// kanban/completed/prescribed-draw-import.md WI-5 — the store-backed proof
-// of the prescription lifecycle end to end: create -> register -> PRESCRIBE
-// -> accept / reject -> re-prescribe -> enter, plus the two properties the
-// story adds beyond DrawAcceptanceEventStoreTests' lifecycle: the appended
-// PhaseDrawn carries PrescribedBy out of a real store (P1's runtime half —
-// WI-3's JSON contract test is the contract half), and a refused prescription
-// appends nothing. Full cycles through the DISPATCHER, never hand-appended
-// events: a real Dispatcher over exactly the handler registrations the Api's
-// composition would build for these commands (reflective resolution included),
-// against the fixture's real store.
-//
-// kanban/completed/multi-backend-deployment.md WI-6's shape, same as
-// DrawAcceptanceEventStoreTests.cs: written once against IStoreFixture, so the
-// file runs unchanged against every backend Soarscore supports —
-// Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per backend at
-// the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
-//
-// F5J (30-f5j) throughout — the corpus class the other drawing store tests all
-// adopt (DrawAcceptanceEventStoreTests.cs, DrawPhaseEventStoreTests.cs,
-// ScoringEventStoreTests.cs): literal MinPerGroup 6 makes a six-pilot field
-// legal for a single whole-field group per round (the group meets both the >=2
-// floor and the resolved minimum), and a single FixedSequence/
-// TasksPerRound==1 task per phase means every round's TaskRef is null — the
-// payload shape an importer sends for such classes.
+// Prescribed draws (prescribe, accept or reject, re-prescribe, enter) through a real
+// Dispatcher. PrescribedBy must survive the store; a refusal appends nothing.
 
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,13 +28,8 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // ------------------------------------------------------------- dispatcher
-
-    // The handlers the four cycles dispatch to, registered against the
-    // fixture's real store exactly as Composition.cs registers them — the
-    // Dispatcher resolves each command's handler reflectively, so what runs is
-    // production's dispatch path, not a hand-wired handler call. DrawPhase is
-    // here only for the generated-draw contrast leg of the provenance test.
+    // Handlers registered against the real store for production's dispatch path.
+    // DrawPhase is only for the generated-draw contrast in the provenance test.
     private static Dispatcher CreateDispatcher(IStoreFixture fixture)
     {
         var clock = TimeProvider.System;
@@ -132,9 +104,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
 
     private static async Task<Competition> LoadCompetitionAsync(IStoreFixture fixture, CompetitionId competitionId)
     {
-        // Reads stay on GetCompetitionHandler directly, as in every other
-        // store-level test file; only the write cycles go through the
-        // dispatcher.
+        // Reads go to GetCompetitionHandler directly; only writes use the dispatcher.
         var fetched = await new GetCompetitionHandler(fixture.EventStore).HandleAsync(new GetCompetition(competitionId), Ct);
         fetched.IsSuccess.Should().BeTrue($"{fetched.Code}: {fetched.Message}");
         return fetched.Value.Competition;
@@ -149,9 +119,8 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         var competitionId = await CreateCompetitionAsync(dispatcher, "Prescribe Then Enter");
         var competitorIds = await RegisterFieldAsync(dispatcher, competitionId, "pilot-prescribe-enter");
 
-        // Deliberately NOT field order: member order is stored as given (story
-        // decision 4 — GliderScore's SeqNo), so the assertion below proves the
-        // order survives a real store round trip, not just the decide/fold.
+        // Deliberately not field order: member order is stored as given, and the
+        // assertion proves it survives a real store round trip.
         var flyingOrder = competitorIds.Reverse().ToList();
         await PrescribeWholeFieldAsync(dispatcher, competitionId, flyingOrder);
 
@@ -164,9 +133,7 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         group.Ordinal.Should().Be(1);
         group.CompetitorRefs.Should().Equal(flyingOrder); // stored in supplied flying order, verbatim
 
-        // D4: with the prescribed draw accepted, the competition can begin —
-        // the entry opens against a PRESCRIBED GroupId, proving the whole
-        // downstream contract sees prescription as an ordinary draw.
+        // The entry opens against a prescribed GroupId: downstream it is an ordinary draw.
         var opened = await dispatcher.SendAsync(
             new OpenEntry(competitionId, 0, 1, 1, group.Id, flyingOrder[0]),
             Ct);
@@ -192,9 +159,8 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         // from the fold entirely, which is why the re-prescription needs no edit.
         (await LoadCompetitionAsync(fixture, competitionId)).Phases.Should().BeEmpty();
 
-        // The corrected prescription lists members in a different flying order,
-        // then accepts and enters — prescription inherits reject/re-draw
-        // semantics wholesale because it emits the same PhaseDrawn.
+        // The corrected prescription changes the flying order; reject and re-draw apply
+        // because it emits the same PhaseDrawn.
         var correctedOrder = competitorIds.Skip(3).Concat(competitorIds.Take(3)).ToList();
         await PrescribeWholeFieldAsync(dispatcher, competitionId, correctedOrder);
         await AcceptAsync(dispatcher, competitionId);
@@ -211,9 +177,8 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
             Ct);
         opened.IsSuccess.Should().BeTrue($"{opened.Code}: {opened.Message}");
 
-        // The audit trail is the stream (D2's stated consequence): the fold
-        // forgot the first prescription, but the log must hold both PhaseDrawn
-        // events plus the rejection — asserted against raw stream events here.
+        // The fold forgets the first prescription, but the log must hold both PhaseDrawn
+        // events and the rejection.
         var stream = await fixture.EventStore.ReadStreamAsync(competitionId.Value, 0, Ct);
         stream.IsSuccess.Should().BeTrue();
 
@@ -240,10 +205,8 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
     [Fact]
     public async Task PrescribedBy_survives_the_store_round_trip_while_a_generated_draw_stays_null()
     {
-        // P1's runtime half: the folded Phase drops PrescribedBy (audit-only),
-        // so this reads the raw stream back from each real store and checks the
-        // property the log exists to keep — and its null on a generated draw,
-        // which is what makes prescribed distinguishable from generated.
+        // The folded Phase drops PrescribedBy, so read the raw stream: it is set when
+        // prescribed and null when generated.
         var dispatcher = CreateDispatcher(fixture);
         var prescribedCompetitionId = await CreateCompetitionAsync(dispatcher, "Provenance Round Trip");
         var competitorIds = await RegisterFieldAsync(dispatcher, prescribedCompetitionId, "pilot-prescribe-provenance");
@@ -286,9 +249,8 @@ public abstract class PrescribeDrawEventStoreTests<TFixture>(TFixture fixture) :
         baseline.Value.Select(r => r.Event.GetType()).Should().NotContain(typeof(PhaseDrawn));
         var baselineLength = baseline.Value.Count;
 
-        // Five of the six placed — the partition invariant (every eligible
-        // competitor in exactly one group) must refuse this at the decide, and
-        // the handler must therefore append nothing.
+        // Five of six placed: every eligible competitor must be in exactly one group, so
+        // decide refuses and nothing is appended.
         var incomplete = competitorIds.Take(5).ToList();
         var refused = await dispatcher.SendAsync(
             new PrescribeDraw(competitionId, [new PrescribedRound(null, [new PrescribedGroup(incomplete)])], CdName),

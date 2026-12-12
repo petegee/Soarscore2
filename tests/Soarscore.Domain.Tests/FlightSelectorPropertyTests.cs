@@ -7,13 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for FlightSelector (LADR-0003: CsCheck, for
-/// scoring-engine invariants). Covers the same rounding invariant as
-/// NormalisationEnginePropertyTests, through this engine's own entry point
-/// — the rounding block is duplicated between the two engines, so each is
-/// tested through its own public surface rather than a shared helper.
-/// </summary>
+/// <summary>FlightSelector properties, including the rounding invariant: the rounding
+/// block is duplicated across the two engines, so each is tested on its own surface.</summary>
 public class FlightSelectorPropertyTests
 {
     private static readonly Gen<decimal> Score =
@@ -53,16 +48,13 @@ public class FlightSelectorPropertyTests
         });
     }
 
-    // ------------------------------------------------- WI-4 (rem_scoring WI-4)
+    // -------------------------------------------------
 
     [Fact]
     public void ExactlyNInOrder_selects_the_first_N_flights_in_capture_order()
     {
-        // F3K.11.11/K and F3K.11.13/M: "Exactly N flights … in order" — the
-        // first N flown, never the last N. A last-N mutant
-        // (Skip(flights.Length - take).Take(take)) takes the flights the
-        // competition flew later, flipping which attempts count; no fixture
-        // records more than N flights, so the invariant is only reachable here.
+        // F3K.11.11 and F3K.11.13: "Exactly N flights ... in order" means the first N flown,
+        // never the last N. No fixture records more than N, so only this reaches it.
         (from flightCount in Gen.Int[4, 12]
          select flightCount)
         .Sample(flightCount =>
@@ -82,10 +74,8 @@ public class FlightSelectorPropertyTests
     [Fact]
     public void ExactlyNInOrder_target_assignment_follows_capture_order()
     {
-        // F3K's "targets inOrder" notation: flight 1 gets target[0], flight 2
-        // target[1], flight 3 target[2]. Each flight scores min(time, target)
-        // — clamped down where the flight overflew, unchanged where it
-        // underflew. A reversed pairing would hand flight 1 the largest target.
+        // F3K "targets in order": flight n gets target n and scores min(time, target);
+        // a reversed pairing would hand flight 1 the largest target.
         (from times in ScoreValue.Array[3]
          from targets in ScoreValue.Array[3]
          select (times, targets))

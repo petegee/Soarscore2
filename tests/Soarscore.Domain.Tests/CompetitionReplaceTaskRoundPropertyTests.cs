@@ -7,23 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Property-based tests for <see cref="Competition"/>'s private ReplaceTaskRound
-/// navigation (LADR-0003: CsCheck) — the ordinal-addressed find-and-replace
-/// across Phase/Round/TaskRound that ReflightGroupAppended, TaskRoundCompleted,
-/// TaskRoundAnnulled and TaskRoundReopened all share. CompetitionFoldTests
-/// exercises it through
-/// two or three fixed, hand-built shapes; this generates the shape (how many
-/// phases, rounds and task-rounds) and the target ordinal, and checks the
-/// general claim: mutating the addressed TaskRound changes exactly that node
-/// and leaves every other Phase/Round/TaskRound in the tree untouched.
-/// <para>
-/// TaskRoundReopened joined the set in kanban/completed/task-round-lifecycle.md
-/// WI-2b. Its case pre-completes the target task-round before the reopen folds,
-/// so the assertion is a real Complete -> Drawn transition rather than the
-/// Drawn -> Drawn no-op a freshly built shape would give.
-/// </para>
-/// </summary>
+/// <summary>Mutating the addressed TaskRound changes that node and no other. A reopen
+/// pre-completes its target, so it is a real Complete to Drawn transition.</summary>
 public class CompetitionReplaceTaskRoundPropertyTests
 {
     private enum EventKind { AppendGroup, Complete, Annul, Reopen }
@@ -53,9 +38,7 @@ public class CompetitionReplaceTaskRoundPropertyTests
             var before = BuildCompetition(t.phaseCount, t.roundsPerPhase, t.taskRoundsPerRound);
             var target = (t.targetPhase, t.targetRound, t.targetTaskRound);
 
-            // Reopen needs a closed task-round to act on, so the target is
-            // completed first — that completion is part of the starting state,
-            // not part of what this property measures.
+            // Reopen needs a closed task-round, so completing it is part of the starting state.
             if (t.kind == EventKind.Reopen)
             {
                 before = before.Apply(new TaskRoundCompleted(

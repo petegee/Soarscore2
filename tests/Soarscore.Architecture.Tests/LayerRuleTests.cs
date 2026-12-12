@@ -7,19 +7,12 @@ using Soarscore.Infrastructure;
 using Xunit;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
-// Not "Soarscore.Architecture.Tests": a namespace segment literally named
-// "Architecture" shadows ArchUnitNET.Domain.Architecture for every unqualified
-// reference in this file, even behind a using-alias. The project/folder name
-// stays as WI-2 specifies; only the C# namespace differs.
+// A namespace segment named "Architecture" would shadow ArchUnitNET.Domain.Architecture,
+// so the C# namespace differs from the project name.
 namespace Soarscore.ArchitectureTests;
 
-// WI-2 (kanban/completed/command-side-steel-thread-plan.md): guards the hexagonal
-// layering AGENTS.md and LADR-0001 §4.2 state in prose. Soarscore.Api (WI-8) is
-// not loaded into the Architecture below — the rules here only constrain
-// Domain/Application/Infrastructure's outbound dependencies, and the
-// Infrastructure-does-not-depend-on-Api rule matches on an assembly-name
-// pattern rather than a project reference, so it holds without loading Api.
-// RouteShapeTests.cs is the rule that exercises Soarscore.Api itself.
+// Guards the outbound dependencies of Domain, Application and Infrastructure. The Api rule
+// matches on assembly-name pattern, so Api need not be loaded; RouteShapeTests exercises Api.
 public sealed class LayerRuleTests
 {
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()

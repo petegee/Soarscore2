@@ -9,18 +9,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Decide-function tests for <see cref="Entry.AmendMeasurement"/> —
-/// kanban/completed/amend-a-measurement.md WI-2. One example per failure code,
-/// plus the happy path asserting the emitted <see cref="Amendment"/> carries the
-/// rounded value, the reason, the by and the clock's instant. Mirrors
-/// CaptureMeasurementDecideTests.cs: amendment is the correcting counterpart of
-/// capture, and the two defect sets together make the capture/amend pair total.</para>
-/// <para>Home to property tests P1–P4 (this WI, named during planning per AGENTS.md's
-/// testing approach). All four assert that the capture and amend write paths
-/// agree, which is exactly where a second fold can silently diverge from the
-/// first.</para>
-/// </summary>
+/// <summary>Decide tests for <see cref="Entry.AmendMeasurement"/>: one per failure code, the
+/// happy path, and properties that the capture and amend write paths agree.</summary>
 public class AmendMeasurementDecideTests
 {
     private static readonly EntryId SampleId = EntryId.New();
@@ -103,10 +93,8 @@ public class AmendMeasurementDecideTests
     [Fact]
     public void AmendMeasurement_against_a_metric_no_longer_declared_fails_with_a_stable_code()
     {
-        // flightTime WAS captured (so notCaptured passes), but the metrics
-        // array handed here no longer declares it — reachable only where a
-        // definition has changed since capture (RulesAmended); kept so that
-        // path cannot land silently.
+        // flightTime was captured but the metrics handed here no longer declare it: only
+        // reachable when rules are amended after capture.
         var entry = WithCapturedFlightTime(120m, SampleMetrics);
         var shrunkMetrics = ImmutableArray.Create(LandedInDefinedAreaMetric);
 
@@ -191,12 +179,8 @@ public class AmendMeasurementDecideTests
         result.Value.Amendment.NewValue.Should().Be(MeasuredValue.Of(true));
     }
 
-    // ======================================================================= PROPERTY TESTS — P1..P4
-    // The four invariants named in planning (WI-2). All four exercise the
-    // capture-then-fold-then-amend path end to end — the fold is what an
-    // accepted write replays, so a property that only looked at the decide
-    // function's return value could believe two folds agree where the fold
-    // disagrees.
+    // ======================================================================= PROPERTY TESTS
+    // Each runs capture, fold, then amend: the decide return value alone could hide a differing fold.
 
     private static readonly DateTimeOffset Base = new(2026, 8, 9, 9, 0, 0, TimeSpan.Zero);
 
@@ -206,11 +190,8 @@ public class AmendMeasurementDecideTests
     /// <summary>A (number, intended-correction-instant) pair for one amendment.</summary>
     private sealed record AmendmentFact(decimal Number, DateTimeOffset At);
 
-    /// <summary>
-    /// Narrow At offsets (0..20 s) deliberately raise the chance of colliding
-    /// instants, so the tie-break half of the resolution rule (last-appended
-    /// wins) is exercised, not only the strict-inequality half.
-    /// </summary>
+    /// <summary>Narrow At offsets (0..20 s) force colliding instants, so the
+    /// last-appended tie-break is exercised as well as the strict ordering.</summary>
     private static readonly Gen<AmendmentFact> AmendmentFactGen =
         from offset in Gen.Int[0, 20]
         from number in DecimalGen
@@ -249,11 +230,7 @@ public class AmendMeasurementDecideTests
         MeasurementDigest.Resolve(WithCapturedFlightTime(number, SampleMetrics).Flights[0]).Metrics["flightTime"];
 
     // ------------------------------------------------------- P1
-    // An amendment is indistinguishable from having captured the right value.
-    // For any original and non-empty sequence of amendments, resolving the
-    // amended measurement equals resolving a measurement captured once with
-    // the latest amendment's value. A reader must never tell a corrected
-    // number from a right-first-time one.
+    // An amended measurement resolves the same as one captured once with the latest value.
 
     [Fact]
     public void An_amendment_is_indistinguishable_from_having_captured_the_right_value()
@@ -272,9 +249,7 @@ public class AmendMeasurementDecideTests
     }
 
     // ------------------------------------------------------- P2
-    // Amending never destroys history: folding n amendments leaves the folded
-    // Measurement.Value at the originally captured value and
-    // Amendments.Length == n, with every appended Amendment present in order.
+    // Amending keeps history: Value stays as captured and every Amendment is present in order.
 
     [Fact]
     public void Amending_never_destroys_history()
@@ -309,10 +284,7 @@ public class AmendMeasurementDecideTests
     }
 
     // ------------------------------------------------------- P3
-    // Capture and amendment round identically: for any two.sample value, the
-    // NewValue on the emitted MeasurementAmended equals the Value on the
-    // MeasurementCaptured that the same input would produce. Guards the one
-    // place the two write paths can drift (finding 5).
+    // Capture and amendment round identically: the one place the two write paths can drift.
 
     [Fact]
     public void Capture_and_amendment_round_identically()
@@ -329,11 +301,7 @@ public class AmendMeasurementDecideTests
     }
 
     // ------------------------------------------------------- P4
-    // Resolution follows At, not append order. For a sequence of amendments
-    // with out-of-order arrivals and colliding At, the resolved value is the
-    // one with the greatest At; ties go to the last appended. This is
-    // MeasurementDigest's documented rule, exercised here through the write
-    // path against an adversarial ordering.
+    // The greatest At wins, not append order; ties go to the last appended.
 
     [Fact]
     public void Amended_resolution_follows_At_then_append_order()

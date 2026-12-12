@@ -1,18 +1,5 @@
-// Step definitions for Features/Scoring/normalised_term_breakdown.feature. Real
-// HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the same
-// discipline CapturingAScoreSteps.cs established.
-//
-// A self-contained [Binding] class with deliberately distinct Given/When
-// phrasing: Reqnroll binds step regexes assembly-wide, so this class must not
-// reuse another feature's step text (ScoringACompetitionSteps.cs's header
-// records why).
-//
-// NZ Class M ALES 200 is the class whose landing bonus is added AFTER
-// normalising (NZ.7.4(b)(v), table at NZ.4.13): a 1 m landing awards 50. Its
-// task D gate (damagedAndNotSafelyFlyable and touchedByCompetitor both false)
-// is open unless a flag says otherwise, and landedWithin75m's absence resolves
-// to within. F5J is the counter-case: its ScoreNormalised list is empty, so its
-// normalised breakdown is always empty.
+// NZ.7.4(b)(v): ALES 200 adds the landing bonus after normalising (NZ.4.13: 1 m awards 50).
+// F5J is the counter-case with no such term. Step text is unique to this feature.
 
 using System.Globalization;
 using AwesomeAssertions;

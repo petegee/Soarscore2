@@ -1,7 +1,5 @@
-// Wiring factored out of Program.cs so the WI-2 route-shape reflection test
-// (Soarscore.Architecture.Tests) can build the same WebApplication in-memory
-// and enumerate its EndpointDataSource without starting Kestrel or opening an
-// HTTP client — "driven without HTTP testing tools" (LADR-0003).
+// Wiring lives apart from Program.cs so the route-shape test can build the app in memory and
+// enumerate its endpoints without Kestrel or HTTP.
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -41,9 +39,8 @@ internal static class Composition
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // The auth mode is validated FIRST — a misconfigured or Production-refused
-        // mode is a loud crash at boot, never a silently open or mock-keyed API.
-        // Everything auth-shaped below branches on this one value.
+        // Validated first: a misconfigured or Production-refused mode crashes at boot. Everything
+        // auth-shaped below branches on this value.
         var auth = AuthSettings.From(builder.Configuration, builder.Environment.IsProduction());
         var corsOrigins = CorsOrigins(builder.Configuration);
 
@@ -90,13 +87,8 @@ internal static class Composition
         // delegates to this once registered.
         builder.Services.AddProblemDetails();
 
-        // What POST /publish-class-definition binds its body through, and what
-        // every response is written with. Only adds to ASP.NET's Web defaults
-        // (already camelCase). Strict numbers make every numeric schema emit
-        // `number`, not `number | string`; responses share these options, so
-        // numbers serialise as numbers. The ingestion depth ceiling lives in the
-        // payload middleware below, not here: OpenAPI schema generation shares
-        // these options and needs room for ClassDefinition's schema.
+        // JSON options for request binding and responses; strict numbers keep schemas `number`. The
+        // depth ceiling is middleware, since OpenAPI generation needs these options deep.
         builder.Services.ConfigureHttpJsonOptions(options =>
         {
             options.SerializerOptions.AllowOutOfOrderMetadataProperties = true;
@@ -109,10 +101,8 @@ internal static class Composition
 
         builder.Services.AddSoarscoreInfrastructure(builder.Configuration);
 
-        // Scoped, not Singleton: Dispatcher resolves the Scoped handlers below
-        // through the provider its constructor captures; a Singleton would
-        // capture the root provider and resolve every handler against the root
-        // scope rather than the request's.
+        // Scoped, not Singleton: a Singleton Dispatcher would resolve every scoped handler from the
+        // root provider rather than the request's scope.
         builder.Services.AddScoped<IDispatcher, Dispatcher>();
     }
 
@@ -127,11 +117,8 @@ internal static class Composition
         builder.Services.AddScoped<IQueryHandler<FindPeople, IReadOnlyList<PersonSummary>>, FindPeopleHandler>();
         builder.Services.AddScoped<IQueryHandler<GetPerson, Person>, GetPersonHandler>();
 
-        // The sign-in/role/capture-policy/identity-binding commands and the
-        // /who-am-i identity bridge. Registered in every mode — the routes are
-        // mapped in every mode and HandlerRegistrationTests resolves every mapped
-        // handler; under none-mode the pipeline is absent, so these behave as
-        // their plain pre-auth handlers would.
+        // Registered in every mode because the routes are mapped in every mode; under none-mode there
+        // is no pipeline in front of these handlers.
         builder.Services.AddScoped<ICommandHandler<LinkSignIn, LinkSignInResult>, LinkSignInHandler>();
         builder.Services.AddScoped<ICommandHandler<GrantRole, PersonId>, GrantRoleHandler>();
         builder.Services.AddScoped<ICommandHandler<RevokeRole, PersonId>, RevokeRoleHandler>();
@@ -228,19 +215,15 @@ internal static class Composition
         builder.Services.AddScoped<IQueryHandler<GetCompetitionProgress, CompetitionProgressView>, GetCompetitionProgressHandler>();
     }
 
-    // The mode-dispatched auth registrations. Under "none" this registers nothing
-    // auth-shaped (no bearer validation, no pipeline, no HttpCurrentUser), which
-    // is the byte-identical default every existing test runs under.
+    // Under "none" this registers nothing auth-shaped.
     private static void AddAuthServices(WebApplicationBuilder builder, AuthSettings auth)
     {
         builder.Services.AddSingleton(new AuthBootstrap(auth.BootstrapOrganisers));
 
         if (auth.Mode is AuthMode.Mock or AuthMode.Oidc)
         {
-            // One HttpCurrentUser per request, bound by the middleware below.
-            // RequestCaller is the per-scope carrier; CallerAccessToken carries the
-            // raw bearer token for the /userinfo fallback, which needs the token
-            // itself, not just the ClaimsPrincipal.
+            // One HttpCurrentUser per request. CallerAccessToken carries the raw bearer token, which the
+            // /userinfo fallback needs.
             builder.Services.AddScoped<HttpCurrentUser>();
             builder.Services.AddScoped<RequestCaller>();
             builder.Services.AddScoped<CallerAccessToken>();
@@ -261,11 +244,8 @@ internal static class Composition
 
             if (auth.Mode is AuthMode.Oidc)
             {
-                // The /userinfo fallback behind LinkSignIn. Oidc-only. The
-                // HttpClient is a singleton owned by the container; the provider is
-                // scoped because it reads the request's bearer token. Plain
-                // HttpClient, not IHttpClientFactory: one IdP endpoint, one
-                // low-frequency call shape.
+                // /userinfo fallback behind LinkSignIn, oidc only. Scoped because it reads the request's
+                // token; plain HttpClient since there is one endpoint called rarely.
                 builder.Services.AddSingleton(new OidcUserInfoOptions(auth.Domain!));
                 builder.Services.AddSingleton(_ => new HttpClient
                 {
@@ -285,9 +265,8 @@ internal static class Composition
 
     private static void AddStartupHostedServices(WebApplicationBuilder builder)
     {
-        // Registered hosted services start before the generic web host (Kestrel),
-        // so the seed corpus and the tape catalogue are published before the API
-        // accepts a request.
+        // Hosted services start before Kestrel, so seed corpus and tape catalogue are published
+        // before the first request.
         builder.Services.AddHostedService<Seeding.ClassCorpusSeederHost>();
         builder.Services.AddHostedService<Seeding.TapeCatalogueHost>();
     }
@@ -316,9 +295,7 @@ internal static class Composition
 
         app.MapOpenApi();
 
-        // Swashbuckle's Swagger UI at /swagger — the UI is the only thing
-        // Swashbuckle supplies; the spec has exactly one generator. Served in
-        // every environment.
+        // Swashbuckle supplies only the UI; the spec has exactly one generator.
         app.UseSwaggerUI(options =>
         {
             options.SwaggerEndpoint("/openapi/v1.json", "Soarscore v1");
@@ -326,11 +303,8 @@ internal static class Composition
         });
     }
 
-    // UseAuthentication runs the JwtBearer handler; the middleware after it binds
-    // the principal to the request scope's ICurrentUser and rebinds the scope's
-    // RequestCaller. UseAuthorization is deliberately ABSENT: the authorization
-    // pipeline (resolved by Dispatcher.Invoke before any handler) is the single
-    // enforcement point. Under none-mode this is never called.
+    // UseAuthorization is deliberately absent: the Dispatcher's authorization pipeline is the
+    // single enforcement point.
     private static void UseAuthenticationAndIdentity(WebApplication app)
     {
         app.UseAuthentication();
@@ -340,9 +314,7 @@ internal static class Composition
             var user = context.RequestServices.GetRequiredService<HttpCurrentUser>();
             await user.BindAsync(context.User, context.RequestAborted);
             caller.User = user;
-            // The /userinfo fallback needs the raw access token, which JwtBearer
-            // does not hand to the principal — captured here from the Authorization
-            // header into the scoped carrier.
+            // JwtBearer does not hand the raw token to the principal, and /userinfo needs it.
             var header = context.Request.Headers.Authorization.ToString();
             context.RequestServices.GetRequiredService<CallerAccessToken>().Token =
                 header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
@@ -352,10 +324,8 @@ internal static class Composition
         });
     }
 
-    // Refuses a POST whose declared Content-Length exceeds the cap with 413,
-    // before authentication and model binding. TestServer enforces no body limit
-    // of its own, so this is what makes the cap observable there; Kestrel's
-    // server-wide limit covers bodies with no declared length.
+    // Refuses an oversize declared Content-Length with 413 before auth and binding. TestServer has
+    // no body limit; Kestrel's server limit covers undeclared lengths.
     private static void UseRequestBodyCap(WebApplication app)
     {
         app.Use(async (context, next) =>
@@ -371,10 +341,8 @@ internal static class Composition
         });
     }
 
-    // The nesting-depth ceiling for the class-definition route, ahead of model
-    // binding: the depth walk enforces LADR-0002 §4's nesting bound with the
-    // same parser semantics before binding parses at the shared default. Scoped
-    // to this one path; every other endpoint's body is small and shallow.
+    // Enforces the class-definition nesting bound ahead of model binding, for this path only;
+    // other bodies are small and shallow.
     private static void UseClassDefinitionDepthCeiling(WebApplication app)
     {
         app.Use(async (context, next) =>
@@ -382,10 +350,8 @@ internal static class Composition
             if (HttpMethods.IsPost(context.Request.Method)
                 && context.Request.Path.Equals("/publish-class-definition", StringComparison.OrdinalIgnoreCase))
             {
-                // The body is buffered (already size-capped by the server-wide limit) and walked once
-                // with Utf8JsonReader at the ingestion MaxDepth, so a JsonException
-                // means malformed JSON or depth beyond the ceiling, both rejected as
-                // a 400. The buffered bytes are put back for binding to parse.
+                // A JsonException means malformed or too deeply nested JSON, rejected as 400. The buffered
+                // bytes are put back for binding.
                 await using var buffered = new MemoryStream();
                 await context.Request.Body.CopyToAsync(buffered, context.RequestAborted);
                 var body = buffered.ToArray();
@@ -415,14 +381,8 @@ internal static class Composition
     }
 
     /// <summary>
-    /// The JwtBearer wiring, one of two shapes per mode. Under "mock" (and under
-    /// "oidc" when a static signing key is configured) the validation parameters
-    /// are pinned wholesale: issuer + audience + symmetric key, no Authority
-    /// metadata retrieval. Under plain "oidc" the handler discovers from the
-    /// Auth0 domain at first request. MapInboundClaims stays off in every
-    /// authenticated mode (the middleware reads <c>sub</c>, <c>email</c>,
-    /// <c>name</c> at their wire names) and the principal's name claim is
-    /// <c>sub</c>.
+    /// Mock mode, or oidc with a static key, pins issuer, audience and key; plain oidc discovers
+    /// from the Auth0 domain. Claims keep their wire names and the name claim is <c>sub</c>.
     /// </summary>
     private static void ConfigureJwtBearer(JwtBearerOptions options, AuthSettings auth)
     {
@@ -459,16 +419,9 @@ internal static class Composition
     }
 
     /// <summary>
-    /// Where allowed origins come from: <c>Soarscore:Cors:Origins</c> (an array
-    /// in appsettings) first, then the flat env alias
-    /// <c>SOARSCORE_CORS_ORIGINS</c> (comma-separated) — the same flat-alias
-    /// convention as <c>SOARSCORE_STORE</c>, because the deployments that need
-    /// this set configuration as environment variables. Empty is the normal
-    /// case: same-origin callers need nothing.
+    /// Origins come from <c>Soarscore:Cors:Origins</c>, else comma-separated
+    /// <c>SOARSCORE_CORS_ORIGINS</c>; empty is normal. Concrete parameter type for CA1859.
     /// </summary>
-    // CA1859: the only caller passes builder.Configuration, which is statically
-    // a ConfigurationManager — the concrete type avoids interface dispatch on
-    // every key lookup.
     private static string[] CorsOrigins(ConfigurationManager configuration)
     {
         var origins = configuration.GetSection("Soarscore:Cors:Origins").Get<string[]>();

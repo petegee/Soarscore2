@@ -1,9 +1,5 @@
-// kanban/completed/ss_multi-task-round-draws.md WI-6 — the multi-task witnesses
-// for the read side. One F3B (tasksPerRound: 3) prescription, built through the
-// Competition aggregate's own decide functions against a FakeEventStore, read
-// by GET /draw-diagnostics, GET /competition and GET /draw-matrix. The field is
-// arranged so the protected pair is co-grouped in task-round C only: A and B
-// split it, C (minimum 8) cannot.
+// Read-side witnesses for a three-task F3B round. The protected pair is co-grouped in
+// task-round C only: A and B split it, C (minimum 8) cannot.
 
 using System.Collections.Immutable;
 using AwesomeAssertions;
@@ -33,12 +29,8 @@ public class MultiTaskRoundQueryTests
         store.AppendAsync(competitionId.Value, ExpectedVersion.Exact(read.Value.Count), TestActor.Value, [decided.Value], TestContext.Current.CancellationToken).GetAwaiter().GetResult().IsSuccess.Should().BeTrue();
     }
 
-    /// <summary>
-    /// Twelve F3B pilots, a protected pair (field[0], field[1]), and one drawn
-    /// round of three task-rounds: A as 6+6 (minimum 5), B as 3+3+3+3 (minimum
-    /// 3), C as one group of 12 (minimum 8). Pair members sit in separate A and
-    /// B groups, so they meet only in C.
-    /// </summary>
+    /// <summary>Twelve F3B pilots, protected pair field[0] and field[1], one round: A as 6+6,
+    /// B as 3+3+3+3, C as one group of 12. The pair meets only in C.</summary>
     private static (FakeEventStore Store, CompetitionId CompetitionId)
         SeedF3BWithProtectedPairInTaskRoundC()
     {

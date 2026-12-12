@@ -7,23 +7,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Decide-function tests for <see cref="Entry.CaptureMeasurement"/> —
-/// kanban/completed/capture-a-score-steel-thread-plan.md WI-4. One per failure
-/// code, plus success for both MeasuredKind variants, plus rounding applied
-/// at each RoundingMode — Truncate in particular, against an F3K-shaped
-/// 0.1 s flightTime metric (finding 4).</para>
-/// <para>Also home to the F3K.7 regression test, which moved here from
-/// OpenFlightDecideTests when kanban/completed/remove-flight-launchat.md removed
-/// Flight.LaunchAt. "A launch before the working time scores zero, it is not
-/// refused" is a rule about a captured fact, not about a timestamp: the classes
-/// that care declare a metric — `launchedInWorkingTime` (F3K.7),
-/// `launchedOnSignal` (F3K.11.3), `launchedWithin30s` (F3F) — and
-/// TaskDefinition.FlightValidWhen turns it into a zero at scoring time. The
-/// capture path must therefore accept the false-start observation rather than
-/// reject it, which is what keeps the rule in the class model where AGENTS.md's
-/// core architectural law puts it.</para>
-/// </summary>
+/// <summary>Decide tests for <see cref="Entry.CaptureMeasurement"/>. A false start (F3K.7,
+/// F3K.11.3) is accepted as a fact; the class's FlightValidWhen zeroes it at scoring.</summary>
 public class CaptureMeasurementDecideTests
 {
     private static readonly EntryId SampleId = EntryId.New();
@@ -46,7 +31,7 @@ public class CaptureMeasurementDecideTests
         Kind = MeasuredKind.Flag,
     };
 
-    /// <summary>F3K.7's false-start observation, shaped as SeedF3K.cs:22 declares it.</summary>
+    /// <summary>F3K.7's false-start observation, shaped as the F3K seed declares it.</summary>
     private static readonly MetricDefinition LaunchedInWorkingTimeMetric = new()
     {
         Name = "launchedInWorkingTime",
@@ -205,15 +190,8 @@ public class CaptureMeasurementDecideTests
         result.Value.Measurement.Value.Should().Be(MeasuredValue.Of(false));
     }
 
-    /// <summary>
-    /// The F3K.7 regression test, relocated from OpenFlightDecideTests by
-    /// kanban/completed/remove-flight-launchat.md. A flight launched before the
-    /// working time began is a scored outcome, never a refused capture: the
-    /// observation goes in as `launchedInWorkingTime = false` alongside a real
-    /// flight time, and it is FlightValidWhen — class data — that zeroes the
-    /// flight later. If this ever fails, the core system has started ruling on
-    /// launch timing itself.
-    /// </summary>
+    /// <summary>F3K.7: a launch before working time is scored zero, never refused. If this fails,
+    /// the core has started ruling on launch timing itself.</summary>
     [Fact]
     public void Capturing_a_false_start_observation_is_accepted_not_refused_F3K_7()
     {
@@ -226,9 +204,7 @@ public class CaptureMeasurementDecideTests
         falseStart.IsSuccess.Should().BeTrue();
         falseStart.Value.Measurement.Value.Flag.Should().BeFalse();
 
-        // And the flight it belongs to still records its time — a false start is
-        // scored, so the raw record must carry what was flown, not be truncated
-        // to the infraction.
+        // A false start is scored, so the flight still records its time.
         var withFalseStart = entry.Apply(falseStart.Value);
         var flightTime = withFalseStart.CaptureMeasurement(
             1, "flightTime", MeasuredValue.Of(62.4m), at, SampleMetrics);

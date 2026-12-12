@@ -1,9 +1,4 @@
-// kanban/completed/per-task-group-sizes.md WI-4 — step definitions for
-// Features/PerTaskGroupSizes.feature. Same real-HTTP discipline as
-// DrawingACatalogueChoicePhaseSteps.cs: a self-contained [Binding] class with
-// its own Given/When/Then phrasing (a step regex shared verbatim across two
-// Binding classes is ambiguous to Reqnroll), F3B from the seed corpus
-// (20-f3b), one thin scenario.
+// One thin F3B scenario; step text is distinct so it is not ambiguous with other bindings.
 
 using System.Globalization;
 using System.Net;

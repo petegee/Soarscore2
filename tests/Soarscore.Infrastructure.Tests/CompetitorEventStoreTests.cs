@@ -1,15 +1,5 @@
-// kanban/completed/register-competitor-steel-thread-plan.md WI-7 — the store-backed
-// tests for RegisterCompetitor/WithdrawCompetitor, against real PostgreSQL via
-// Testcontainers rather than the FakeEventStore double the Application-layer
-// handler tests use. Same style as CompetitionEventStoreTests.cs: calls the
-// real handlers directly against fixture.EventStore, no dispatcher needed for
-// a store-level test.
-//
-// kanban/completed/multi-backend-deployment.md WI-6 made these generic over
-// the fixture, so they now run unchanged against every backend Soarscore
-// supports — Marten/PostgreSQL and Fisher/SQLite — one concrete subclass per
-// backend at the foot of the file. Only the Postgres subclass keeps
-// Trait("Category", "Storage"); EventStoreTests.cs's header says why.
+// RegisterCompetitor and WithdrawCompetitor against a real store, on both
+// backends, calling the handlers directly.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -28,10 +18,8 @@ namespace Soarscore.Infrastructure.Tests;
 public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IClassFixture<TFixture>
     where TFixture : class, IStoreFixture
 {
-    // Any adoptable definition does here — unlike CompetitionEventStoreTests,
-    // nothing in this class inspects AdoptedRules content, so richness doesn't
-    // matter; a distinct FileName per test only avoids ClassDefinition content
-    // hash collisions across the shared fixture.
+    // Any adoptable definition does here; a distinct one per test only avoids
+    // content-hash collisions across the shared fixture.
     private static readonly ClassDefinition F3JDefinition = Corpus.All.Single(c => c.FileName == "50-f3j").Definition;
     private static readonly ClassDefinition F5JDefinition = Corpus.All.Single(c => c.FileName == "30-f5j").Definition;
     private static readonly ClassDefinition F5LDefinition = Corpus.All.Single(c => c.FileName == "60-f5l").Definition;
@@ -102,10 +90,8 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var first = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, person), TestContext.Current.CancellationToken);
         first.IsSuccess.Should().BeTrue();
 
-        // The point of this test: invariant 1 (one registration per PersonId)
-        // is a decide-function check over the folded stream, not a unique
-        // index — this proves it survives a real append/reload round trip,
-        // not just FakeEventStore holding events in memory.
+        // One registration per PersonId is a decide check over the folded stream, not a
+        // unique index; this proves it survives a real append and reload.
         var second = await registerHandler.HandleAsync(new RegisterCompetitor(competitionId, person), TestContext.Current.CancellationToken);
         second.IsFailure.Should().BeTrue();
         second.Code.Should().Be("competition.competitor.alreadyRegistered");
@@ -132,8 +118,7 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var fetched = await getHandler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);
         fetched.IsSuccess.Should().BeTrue();
 
-        // Three, not two: withdrawal records rather than removes
-        // (aggregate-roots.md:330-333) — the number stays retired.
+        // Three, not two: withdrawal records rather than removes, so the number stays retired.
         fetched.Value.Competition.Competitors.Should().HaveCount(3);
         fetched.Value.Competition.Competitors.Single(c => c.Id == first.Value).WithdrawnAt.Should().NotBeNull();
         fetched.Value.Competition.Competitors.Where(c => c.Id != first.Value).Should().OnlyContain(c => c.WithdrawnAt == null);
@@ -165,9 +150,8 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         foundLive.CompetitorRef.Should().Be(live.Value);
         foundLive.WithdrawnAt.Should().BeNull();
 
-        // A withdrawn competitor still resolves (the row is a record, never a
-        // removal) but carries WithdrawnAt — the policy denies on exactly
-        // that marker (ss_capture-policy-modes.md Decision 2).
+        // A withdrawn competitor still resolves but carries WithdrawnAt; the capture
+        // policy denies on that marker.
         var foundWithdrawn = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
             competitionId, personWithdrawn, TestContext.Current.CancellationToken);
         foundWithdrawn.Should().NotBeNull();
@@ -199,9 +183,8 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         firstId.IsSuccess.Should().BeTrue();
         secondId.IsSuccess.Should().BeTrue();
 
-        // The same person holds a different competitor per competition, and
-        // each lookup resolves only its own — the OwnEntryOnly binding key is
-        // competition-scoped, never a person-global identity.
+        // Each competition resolves only its own competitor: the OwnEntryOnly key is
+        // competition-scoped, never person-global.
         var inFirst = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
             first, person, TestContext.Current.CancellationToken);
         var inSecond = await fixture.CompetitionsQuery.FindCompetitorForPersonAsync(
@@ -230,13 +213,8 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var before = await getHandler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);
         before.IsSuccess.Should().BeTrue();
 
-        // Also capture the CompetitionSummary row: CompetitionProjection's
-        // pass-through default arm (CompetitionProjection.cs:19-27) is what
-        // this test really targets — CompetitorRegistered/CompetitorWithdrawn
-        // must fold through the Inline projection without being recognised,
-        // leaving the summary's own fields (which do not carry field data,
-        // deliberately — see CompetitionSummary.cs) unchanged either side of
-        // the drop/rebuild.
+        // CompetitorRegistered and CompetitorWithdrawn must fold through the Inline
+        // projection unrecognised, leaving the summary unchanged by a drop and rebuild.
         var summaryBefore = await fixture.CompetitionsQuery.SearchAsync(null, null, TestContext.Current.CancellationToken);
         var rowBefore = summaryBefore.Single(c => c.Id == competitionId);
 
@@ -247,20 +225,16 @@ public abstract class CompetitorEventStoreTests<TFixture>(TFixture fixture) : IC
         var afterDrop = await fixture.CompetitionsQuery.SearchAsync(null, null, TestContext.Current.CancellationToken);
         afterDrop.Should().NotContain(c => c.Id == competitionId);
 
-        // Replay the whole log — now including CompetitorRegistered and
-        // CompetitorWithdrawn — through the same Inline projection, on
-        // demand, never the async daemon (LADR-0001 §2).
+        // Replay the whole log through the same Inline projection, on demand, never the
+        // async daemon.
         await fixture.RebuildProjectionAsync("CompetitionSummaryProjection", TestContext.Current.CancellationToken);
 
         var summaryAfter = await fixture.CompetitionsQuery.SearchAsync(null, null, TestContext.Current.CancellationToken);
         var rowAfter = summaryAfter.Single(c => c.Id == competitionId);
         rowAfter.Should().BeEquivalentTo(rowBefore);
 
-        // The field itself — Competitors is not on CompetitionSummary at all —
-        // survives replay because it lives in the event log, re-folded fresh
-        // by GetCompetitionHandler; unaffected by the read-model drop, but
-        // asserted here to show the two new event types round-trip correctly
-        // once real instances of them exist in the log.
+        // Competitors is not on CompetitionSummary: it is re-folded from the event log,
+        // which shows the two event types round-trip.
         var after = await getHandler.HandleAsync(new GetCompetition(competitionId), TestContext.Current.CancellationToken);
         after.IsSuccess.Should().BeTrue();
         after.Value.Should().BeEquivalentTo(before.Value);

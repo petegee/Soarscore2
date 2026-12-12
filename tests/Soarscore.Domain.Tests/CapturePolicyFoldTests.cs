@@ -8,11 +8,8 @@ using Xunit;
 namespace Soarscore.Domain.Tests;
 
 /// <summary>
-/// Fold-semantics tests for the capture-policy event — authentication-and-
-/// authorisation.md WI-4, mirroring TeamsFoldTests's style: events applied
-/// directly, fold effects asserted on the projection. The story's fold
-/// contract: latest-wins whole replacement — reconfiguration is allowed at
-/// any time, including mid-contest, and the log keeps every configuration.
+/// Fold-semantics tests for the capture-policy event: events applied directly, effects asserted on the projection. Latest wins
+/// by whole replacement; reconfiguration is allowed any time, including mid-contest, and the log keeps every configuration.
 /// </summary>
 public class CapturePolicyFoldTests
 {

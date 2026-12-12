@@ -1,11 +1,5 @@
-// kanban/completed/bind-parameter-steel-thread-plan.md WI-4. Covers
-// BindParameterHandler directly against a FakeEventStore — same style as
-// DrawPhaseHandlerTests.cs: no cross-aggregate read, the adopted class
-// definition is already sitting in AdoptedRules. Uses SeedF3J's
-// flyoffMinRounds — a CompetitionSetup Number parameter with no default and
-// no AllowedValues (SeedF3J.cs), the same parameter WI-1's own domain tests
-// (BindParameterDecideTests.cs) use for its success/frozen cases — so a plain
-// MeasuredValue.Of(decimal) bind succeeds cleanly.
+// BindParameterHandler against a FakeEventStore, using SeedF3J's flyoffMinRounds: a
+// CompetitionSetup Number with no default, so a plain decimal bind succeeds.
 
 using AwesomeAssertions;
 using Soarscore.Application.Auth;
@@ -18,9 +12,7 @@ using Soarscore.Domain.Entries;
 using Soarscore.Domain.PublishedClassDefinition;
 using Soarscore.SeedData;
 using Xunit;
-// Only the entry double: WI-9 gave BindParameterHandler an IEntryQuery, so
-// its "has this round started flying" lookup has something to ask. Aliased
-// rather than a plain using — Shared/Entries has a FakeEventStore of its own.
+// Aliased because Common/Entries has a FakeEventStore of its own.
 using FakeEntryQuery = Soarscore.Application.Tests.Common.Entries.FakeEntryQuery;
 
 namespace Soarscore.Application.Tests.Commands.Competitions;
@@ -136,10 +128,7 @@ public class BindParameterHandlerTests
         result.Code.Should().Be("competition.parameter.kindMismatch");
     }
 
-    // kanban/completed/draw-acceptance-redraw.md D7 — the freeze moved to
-    // acceptance. The accepted case seeds the stream with a hand-built
-    // DrawAccepted: no AcceptDraw handler exists until that story's stage 2,
-    // and this layer only needs the event in the stream.
+    // Acceptance freezes the parameter; only the DrawAccepted event is needed here, hand-built.
 
     [Fact]
     public async Task Binding_a_CompetitionSetup_parameter_after_a_draw_but_before_acceptance_succeeds()
@@ -212,10 +201,7 @@ public class BindParameterHandlerTests
     {
         var (store, competitionId) = SeedCompetition();
 
-        // A rebind lands for real between this handler's read and its
-        // append — the append's ExpectedVersion.Exact, computed from the
-        // stale one-event read below, no longer matches the store's actual
-        // two-event stream.
+        // A rebind lands between the handler's read and append, so its ExpectedVersion is stale.
         await store.AppendAsync(
             competitionId.Value, ExpectedVersion.Exact(1), TestActor.Value,
             [new ParameterBound(new ParameterBinding { ParameterName = "flyoffMinRounds", BoundValue = MeasuredValue.Of(4m), By = "Other CD", At = Now })],
@@ -254,10 +240,7 @@ public class BindParameterHandlerTests
         second.ParameterBindings.Should().Equal(first.ParameterBindings);
     }
 
-    // Round-scope tests — kanban/completed/per-round-parameter-bindings-plan.md.
-    // Just enough to prove the handler threads PhaseOrdinal/RoundOrdinal
-    // through to Competition.BindParameter unchanged — the decide function's
-    // own validation is exhaustively covered in BindParameterDecideTests.cs.
+    // Round scope: only that the handler passes PhaseOrdinal and RoundOrdinal through unchanged.
 
     [Fact]
     public async Task Binding_round_scoped_against_a_non_PerRound_parameter_surfaces_the_decide_functions_code_unchanged()
@@ -293,11 +276,8 @@ public class BindParameterHandlerTests
         bound.Binding.RoundOrdinal.Should().Be(1);
     }
 
-    // WI-9 — kanban/completed/task-round-lifecycle.md. The handler, not the
-    // aggregate, answers "has this round actually started flying": it asks
-    // IEntryQuery and passes the resolved bool into Competition.BindParameter.
-    // These two prove the resolution, not the rule — the rule itself is covered
-    // in BindParameterDecideTests.cs.
+    // The handler asks IEntryQuery whether the round has started flying and passes the answer in;
+    // these two prove that resolution, not the rule.
 
     [Fact]
     public async Task Binding_round_scoped_against_a_round_with_an_entry_open_fails_with_competition_parameter_roundInProgress()
@@ -338,11 +318,8 @@ public class BindParameterHandlerTests
         bound.Binding.RoundOrdinal.Should().BeNull();
     }
 
-    /// <summary>
-    /// F3K adopted, 10 competitors registered, five rounds drawn A-E — round 1's
-    /// task (A) consumes workingTime.A (F3K.11.1), the PerRound parameter the
-    /// round-scope tests bind.
-    /// </summary>
+    /// <summary>F3K, 10 competitors, five rounds drawn A-E; round 1's task A consumes the PerRound
+    /// parameter workingTime.A (F3K.11.1).</summary>
     private static async Task<(FakeEventStore Store, CompetitionId CompetitionId)> SeedDrawnF3KAsync()
     {
         var store = new FakeEventStore();
@@ -383,13 +360,8 @@ public class BindParameterHandlerTests
         return (store, competitionId);
     }
 
-    /// <summary>
-    /// Wraps a real FakeEventStore but truncates one stream's ReadStreamAsync
-    /// result — standing in for a read that happened before a concurrent
-    /// append landed, so the handler under test computes an
-    /// ExpectedVersion.Exact that is already stale by the time it appends.
-    /// Mirrors DrawPhaseHandlerTests's private double of the same name.
-    /// </summary>
+    /// <summary>Truncates one stream's reads, standing in for a read made before a concurrent append,
+    /// so the handler's ExpectedVersion is already stale.</summary>
     private sealed class StaleReadEventStore(IEventStore inner, Guid staleStreamId, int visibleCount) : IEventStore
     {
         public Task<Result<long>> AppendAsync(

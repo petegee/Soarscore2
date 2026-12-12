@@ -8,31 +8,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Property tests for the metric absence semantics — the three invariants named
-/// at planning in WI-5 of kanban/completed/metric-absence-semantics.md:</para>
-/// <para>1. P-AbsenceTransparency — scoring is observationally identical whether an
-///    assumed-declared metric is explicitly captured AT ITS ASSUMED VALUE or
-///    not captured at all. The property that makes absence semantics safe.
-/// 2. P-ExplicitCaptureWins — a captured value different from the assumed
-///    value always scores as the captured value; the assumption never
-///    displaces an observation.
-/// 3. P-PendingArithmeticallyInvisible — the CsCheck sweep of the
-///    Pending-then-filled invariant ("score what it can"); its example-based
-///    per-stage half lives in MetricAbsenceSemanticsTests.cs.</para>
-/// <para>Generator strategy: four representative task/class shapes that declare
-/// assumptions — the shared synthetic fixture (Flag AND Number assumptions,
-/// the Number one deliberately non-zero) plus three real seed tasks, SeedF3J
-/// Task D (Number + two Flag assumptions, a landing LookupTerm, overfly gates)
-/// and SeedF3K Tasks C and E (three Flag assumptions; Poker's
-/// declared-before-launch target). Every shape carries a per-flight capture
-/// plan generator (one captured-or-absent slot per declared metric, in
-/// declared order, integer values so capture precision is identity) built with
-/// the shared MetricAbsenceFixtures generators. The WI-3
-/// <c>ClassDefinitionFixtures.AbsenceSemantics()</c> fixture lives in
-/// Soarscore.Application.Tests, which this project cannot reference — hence
-/// the local shapes.</para>
-/// </summary>
+/// <summary>Absence semantics over four shapes with assumptions: transparency, explicit
+/// capture wins, and pending flights are arithmetically invisible.</summary>
 public class MetricAbsenceSemanticsPropertyTests
 {
     // The seed snapshots must precede Shapes: static field initializers run in
@@ -137,20 +114,8 @@ public class MetricAbsenceSemanticsPropertyTests
     ];
 
     // ================================================== invariant 1: Transparency
-
-    /// <summary>
-    /// P-AbsenceTransparency
-    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 1):
-    /// scoring is observationally identical whether an assumed-declared metric
-    /// is explicitly captured AT ITS ASSUMED VALUE or not captured at all.
-    /// For any generated shape and any generated capture subset — per flight,
-    /// per declared metric, captured-or-absent, values of the metric's kind in
-    /// plausible ranges — the entry that additionally captures every absent
-    /// assumed metric at its assumed value must produce exactly the outcome the
-    /// bare subset produces: state, raw score entering normalisation, final
-    /// score, and awaited-capture diagnostics. The assumption is only ever the
-    /// absence's value.
-    /// </summary>
+    /// <summary>Capturing an assumed metric at its assumed value or not at all yields the
+    /// same state, raw score, final score and awaited diagnostics.</summary>
     [Fact]
     public void P_AbsenceTransparency_scoring_with_explicit_assumed_captures_equals_scoring_without()
     {
@@ -173,20 +138,8 @@ public class MetricAbsenceSemanticsPropertyTests
     }
 
     // ============================================= invariant 2: Explicit-wins
-
-    /// <summary>
-    /// P-ExplicitCaptureWins
-    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 2):
-    /// a captured value v ≠ assumed on an assumed-declared metric always scores
-    /// as the captured value — the assumption never displaces an observation.
-    /// Property: with every other referenced metric captured, scoring the class
-    /// WITH the assumption against a flight capturing v is identical to scoring
-    /// the SAME class WITHOUT that assumption, same flight — the no-assumption
-    /// computation. For a Flag gate this is the companion statement verbatim:
-    /// capturing false against an assumed-true gate invalidates exactly as a
-    /// false capture does in the assumption-free class. Shares the shapes and
-    /// value generators with invariant 1.
-    /// </summary>
+    /// <summary>A captured value differing from the assumed one scores exactly as in the
+    /// same class without the assumption: it never displaces an observation.</summary>
     [Fact]
     public void P_ExplicitCaptureWins_a_captured_value_scores_as_it_does_without_the_assumption()
     {
@@ -212,21 +165,8 @@ public class MetricAbsenceSemanticsPropertyTests
     }
 
     // ================== invariant 3 (sweep half): Pending-then-filled
-
-    /// <summary>
-    /// <para>P-PendingArithmeticallyInvisible
-    /// (kanban/completed/metric-absence-semantics.md#wi-5, invariant 3, the
-    /// CsCheck sweep of Pending-then-filled): for any subset S of an entry's
-    /// flights, the score of the entry whose flights outside S are pending
-    /// (each misses flightTime, a declared referenced metric with no
-    /// assumption) equals the score of the entry containing exactly S's flights
-    /// — pending flights are arithmetically invisible ("score what it can").</para>
-    /// <para>All six generated selection kinds satisfy this BECAUSE pending flights
-    /// are filtered before selection (FlightSelector.SelectAndScore step 1b):
-    /// AllFlights, LastFlight, LastNFlights, ExactlyNInOrder, BestNFlights and
-    /// LadderFlights each rank and count over the complete flights only, and both entries
-    /// carry the same complete flights under the same sequence numbers.</para>
-    /// </summary>
+    /// <summary>An entry with flights pending scores as one holding only the complete flights,
+    /// since pending flights are filtered before selection for every selection kind.</summary>
     [Fact]
     public void P_PendingArithmeticallyInvisible_a_partially_pending_entry_scores_its_complete_flights_only()
     {
@@ -265,14 +205,8 @@ public class MetricAbsenceSemanticsPropertyTests
     }
 
     // ------------------------------------------------------------- helpers
-
-    /// <summary>
-    /// Fold an entry whose flights carry exactly the generated plan's captures;
-    /// with <paramref name="explicitAssumptions"/> every absent assumed metric
-    /// is additionally captured at its assumed value — the invariant-1 "with"
-    /// variant. Values are integers, so the seeds' capture precision is
-    /// identity and both variants store exactly what was generated.
-    /// </summary>
+    /// <summary>Folds an entry carrying the plan's captures; <paramref name="explicitAssumptions"/>
+    /// also captures each absent assumed metric at its assumed value.</summary>
     private static Entry BuildEntry(TaskDefinition task, MeasuredValue?[][] plans, bool explicitAssumptions)
     {
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: plans.Length);
@@ -295,15 +229,8 @@ public class MetricAbsenceSemanticsPropertyTests
         return entry;
     }
 
-    /// <summary>
-    /// Fold the entry the sweep compares: every flight in the subset (mask
-    /// true) carries its complete plan; with
-    /// <paramref name="pendingFlightsOutsideSubset"/> flights outside it carry
-    /// the plan minus flightTime — pending on a declared unassumed referenced
-    /// metric — and without it they are not opened at all. Sequence numbers
-    /// match between the two entries, so positional selection sees the same
-    /// complete list both sides.
-    /// </summary>
+    /// <summary>Subset flights carry their whole plan. With <paramref name="pendingFlightsOutsideSubset"/>
+    /// the rest pend without flightTime; otherwise they are not opened.</summary>
     private static Entry EntryFromMask(MeasuredValue[][] completePlans, bool[] completeMask, bool pendingFlightsOutsideSubset)
     {
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: 0);
@@ -409,12 +336,8 @@ public class MetricAbsenceSemanticsPropertyTests
     }
 }
 
-/// <summary>One representative task/class shape: the task and its class, a
-/// per-flight capture-plan generator (a captured-or-absent slot per declared
-/// metric, in declared order — the absent slots are what the absence semantics
-/// act on), a complete-capture generator for the explicit-wins property, and
-/// the generator of values ≠ assumed for each of the shape's assumed
-/// metrics.</summary>
+/// <summary>A task/class shape with generators for partial capture plans, complete
+/// plans and values differing from each assumed one.</summary>
 internal sealed record AbsenceShape(
     string Label,
     TaskDefinition Task,

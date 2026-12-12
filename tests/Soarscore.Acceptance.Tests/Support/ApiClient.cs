@@ -1,12 +1,5 @@
-// kanban/completed/capture-a-score-steel-thread-plan.md WI-13. A thin wrapper over
-// HttpClient/System.Net.Http.Json so every step definition serialises and
-// deserialises with the SAME JsonSerializerOptions the real Api uses for
-// every request and response — Composition.cs's ConfigureHttpJsonOptions
-// installs ClassDefinitionIngestion.Options's enum/NumberOrParam/FlagOrParam
-// converters onto the app's global JSON options, not onto one endpoint, so a
-// client using anything else (plain camelCase STJ defaults, say) would
-// disagree with the server on how a MeasuredKind or a ClassDefinition's
-// polymorphic ScoreTerm hierarchy round-trips.
+// Serialises with the Api's own JsonSerializerOptions: its enum, NumberOrParam and
+// ScoreTerm converters are global, and plain defaults would disagree.
 
 using System.Net.Http.Json;
 using Soarscore.Application.Commands.CompetitionClasses;
@@ -20,11 +13,7 @@ public static class ApiClient
     public static System.Text.Json.JsonSerializerOptions Options => ClassDefinitionIngestion.Options;
 
     /// <summary>
-    /// POST a command, unwrapping the WI-2 {value, warnings} envelope when the
-    /// endpoint returns one (a 200 with advisories carries the value beside the
-    /// warnings; empty advisories return the value bare). Warnings are
-    /// discarded here — use <see cref="PostCommandWithWarningsAsync{TResult}"/>
-    /// when the test must assert on them.
+    /// POSTs a command, unwrapping a {value, warnings} envelope and discarding warnings.
     /// </summary>
     public static async Task<TResult> PostCommandAsync<TResult>(HttpClient client, string path, object command)
     {
@@ -33,9 +22,7 @@ public static class ApiClient
     }
 
     /// <summary>
-    /// POST a command, returning the value plus any advisory warnings carried
-    /// in the WI-2 {value, warnings} envelope (empty when the endpoint returned
-    /// the value bare).
+    /// POSTs a command, returning the value and any advisory warnings (empty when bare).
     /// </summary>
     public static async Task<(TResult Value, IReadOnlyList<Advisory> Warnings)> PostCommandWithWarningsAsync<TResult>(
         HttpClient client, string path, object command)
@@ -66,10 +53,7 @@ public static class ApiClient
         return await GetAsync<TResult>(client, new Uri(url, UriKind.RelativeOrAbsolute));
     }
 
-    // CA1054's Uri twin of the string overload above — same read, Uri-typed.
-    // The string form stays the shape every caller passes (interpolated
-    // relative paths against the client's base address) and delegates here, so
-    // exactly one overload issues the HttpClient call.
+    // CA1054's Uri twin: the string overload delegates here, so one place issues the call.
     public static async Task<TResult> GetAsync<TResult>(HttpClient client, Uri url)
     {
         ArgumentNullException.ThrowIfNull(client);

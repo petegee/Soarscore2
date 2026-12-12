@@ -10,12 +10,8 @@ using Xunit;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// Black-box sociable tests for FlightSelector (WI-4).
-/// Tests flight selection, target assignment, validWhen, PerTask caps, and rounding.
-/// P4 (kanban/completed/out-of-order-flight-entry.md WI-5) adds the
-/// capture-order independence property over the real ScoreGroup pipeline.
-/// </summary>
+/// <summary>Black-box tests for flight selection, target assignment, validWhen, PerTask
+/// caps, rounding and capture-order independence through ScoreGroup.</summary>
 public class FlightSelectorTests
 {
     // ------------------------------------------------------ LastFlight selection
@@ -57,10 +53,8 @@ public class FlightSelectorTests
     [Fact]
     public void SingleFlight_selection_with_surplus_flights_keeps_the_last_without_moving_a_score()
     {
-        // A surplus flight is legacy data capture predates the MaxLaunches = 1
-        // limit, never a re-flight (those are separate Entries): keeping the
-        // last matches LastFlight exactly, so the `last` → `single` migration
-        // changes the statement without moving a score.
+        // A surplus flight predates the MaxLaunches = 1 limit, never a re-flight (those are
+        // separate Entries): keeping the last matches LastFlight, so no score moves.
         var task = MakeSingleFlightTask();
         var flights = CreateFlights(task, [100m, 200m, 300m]);
 
@@ -141,12 +135,8 @@ public class FlightSelectorTests
     [Fact]
     public void F5K_TaskA_any_order_targets_pair_by_longest_flight_not_best_score()
     {
-        // GS pairs any-order targets with the LONGEST flights (desc-time ↔
-        // desc-target, cell-exact on f5k-ni-round-2), so ranking for Task A/D
-        // must be by flightTime, not by per-flight score — a launch penalty
-        // can push a long flight's score below a short flight's. Without
-        // RankByMetric the selector falls back to score ranking and mis-pairs
-        // exactly there.
+        // Any-order targets pair with the LONGEST flights, so Task A/D rank by flightTime;
+        // a launch penalty can push a long flight's score below a short one's.
         var task = ResolveF5KTaskA();
 
         var flights = new List<InterpretedFlight>
@@ -163,9 +153,8 @@ public class FlightSelectorTests
             null, task, [.. flights]);
 
         result.State.Should().Be(TaskResultState.Valid);
-        // Longest first: 240→240 target (110), 180→180 (180), 120→120 (120),
-        // 55→60 (55); sum 595 stays under the 599 per-task cap. Score-ranked,
-        // the long flight drops to third, takes the 120 target and lands on −10.
+        // Longest first scores 110, 180, 120, 55, under the 599 cap. Score-ranked, the
+        // long flight would take the 120 target and land on -10.
         result.Selection!.Flights.Select(f => f.Score).Should().Equal(110m, 180m, 120m, 55m);
         result.RawScore.Should().Be(465m);
     }
@@ -175,9 +164,8 @@ public class FlightSelectorTests
     [Fact]
     public void F3K_TaskE_Poker_best_3_by_score()
     {
-        // F3K.11.5: achieved target credits the target, best 3 flights
-        // Flights: 45 (achieved), 0 (missed), 50 (achieved), 47 (achieved)
-        // Best 3: 50, 47, 45 = 142
+        // F3K.11.5: an achieved target credits the target and the best 3 count:
+        // flights 45, 0, 50, 47 give 50 + 47 + 45 = 142.
         var task = ResolveF3KTaskE();
 
         var flights = new List<InterpretedFlight>
@@ -236,15 +224,8 @@ public class FlightSelectorTests
         result.RawScore.Should().Be(0m);
     }
 
-    // ------------------------------------------------------ P4 (out-of-order capture)
-
-    // One real corpus task per positional selection kind (finding 2), each
-    // with the raw score the three flights [100.5, 300.75, 250.25] must yield:
-    // Task A selects only launch 3 (cap 300); Task B the last two (each
-    // capped at maxFlight.B = 240); Task M's ExactlyNInOrder clamps launches
-    // 1..3 to targets [180, 300, 420] and scores all three. ScoreGroup's
-    // returned RawScore is the NORMALISED group score, so the expected raw
-    // value is pinned through the preserved selection instead.
+    // One real task per positional selection kind, with the raw score of [100.5, 300.75, 250.25].
+    // ScoreGroup's RawScore is normalised, so the raw value is read from the selection.
     private static readonly IReadOnlyList<(TaskDefinition Task, ClassDefinition ClassDef, IReadOnlyDictionary<string, MeasuredValue> Bindings, decimal ExpectedRawScore)>
         PositionalTaskCases =
         [
@@ -263,16 +244,8 @@ public class FlightSelectorTests
                 650.75m),
         ];
 
-    /// <summary>
-    /// P4 — Selection is capture-order independent
-    /// (kanban/completed/out-of-order-flight-entry.md WI-5): folding the same
-    /// FlightOpened + MeasurementCaptured events in a shuffled arrival order and
-    /// scoring through the real ScoreGroup pipeline yields the same selected
-    /// flights and raw score as folding them in launch order, for every
-    /// positional selection kind the corpus uses. Pins finding 2 — the
-    /// regression decision 3's sorted fold exists to kill — at the selector
-    /// level, complementing P1's fold-level property.
-    /// </summary>
+    /// <summary>Selection is capture-order independent: shuffled events score through ScoreGroup
+    /// the same as launch order, for every positional selection kind in the corpus.</summary>
     [Fact]
     public void Selection_is_capture_order_independent_for_every_positional_kind()
     {
@@ -322,9 +295,8 @@ public class FlightSelectorTests
         var at = new DateTimeOffset(2026, 8, 24, 9, 0, 0, TimeSpan.Zero);
         var entryKey = competitorRef.ToString();
 
-        // Each launch folds as a block — open then its measurements — with
-        // blocks in the caller's arrival order; the captures of one launch may
-        // therefore precede another launch's open.
+        // Each launch folds as a block in arrival order, so one launch's captures
+        // may precede another launch's open.
         var entry = Entry.Create(new EntryOpened(
             EntryId.New(), CompetitionId.New(), 1, 1, 1,
             groupRef, competitorRef, ReflightRole.Original, at));

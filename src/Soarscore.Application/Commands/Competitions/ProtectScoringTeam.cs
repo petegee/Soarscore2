@@ -1,10 +1,5 @@
-// kanban/completed/ui_protect-scoring-team.md WI-3. One compound intent, one
-// append: the decide finds or creates the team's linked protection group and
-// emits the define (if creating) plus one add per missing live member, so a
-// refusal changes nothing. Idempotent top-up — a press with nothing missing is
-// a success that appends nothing (and therefore does not spend
-// ExpectedVersion.Exact). Skipped withdrawals ride Result.Advisories, the
-// DrawPhase template.
+// One append: finds or creates the team's linked protection group and adds missing members.
+// Idempotent; skipped withdrawals ride Result.Advisories.
 
 using Soarscore.Application.Auth;
 using Soarscore.Application.Common.Competitions;
@@ -39,9 +34,8 @@ public sealed class ProtectScoringTeamHandler(IEventStore eventStore, TimeProvid
             return Result<ProtectionGroupId>.Failure(decision.Code!, decision.Message!, decision.Defects);
         }
 
-        // A clean no-op must not append: nothing changed, so nothing to record,
-        // and no version to spend. The advisories still ride the success — the
-        // advisory set describes the team's state, not this press's delta.
+        // A no-op appends nothing and spends no version; advisories describe the team's state, so
+        // they still ride the success.
         if (decision.Value.Events.IsEmpty)
         {
             return Result<ProtectionGroupId>.Success(decision.Value.GroupRef, decision.Advisories);

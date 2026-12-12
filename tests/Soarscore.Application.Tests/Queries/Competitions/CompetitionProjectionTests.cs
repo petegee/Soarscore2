@@ -1,11 +1,5 @@
-// kanban/completed/create-competition-steel-thread-plan.md WI-1's own "Verify":
-// feed CompetitionCreated and check the built summary, then feed one of the
-// ten out-of-scope event types against a non-null summary and assert the
-// second call is a no-op rather than a throw — CompetitionProjection.Apply's
-// default arm is `_ => current`, unlike PeopleProjection's/
-// ClassDefinitionProjection's `_ => throw`, precisely because those other ten
-// event types have no producing command yet (see CompetitionProjection.cs's
-// header comment for why).
+// An out-of-scope event type against a non-null summary is a no-op rather than a throw: Apply's default arm is `_ => current`,
+// unlike the People and ClassDefinition projections' `_ => throw`, because those event types have no producing command yet.
 
 using AwesomeAssertions;
 using Soarscore.Application.Queries.Competitions;
@@ -95,8 +89,7 @@ public class CompetitionProjectionTests
         result.Should().BeNull();
     }
 
-    // ---- Capture policy on the summary (authentication-and-authorisation.md
-    // ---- WI-5, D10): FindCapturePolicyAsync reads this, never a stream fold.
+    // ---- Capture policy on the summary: FindCapturePolicyAsync reads this, never a stream fold.
 
     [Fact]
     public void A_fresh_summary_has_no_configured_policy_and_CapturePolicyConfigured_sets_it()
@@ -116,8 +109,7 @@ public class CompetitionProjectionTests
     [Fact]
     public void CapturePolicyConfigured_is_last_wins_on_replay()
     {
-        // Reconfiguration is allowed any time, including mid-contest (D10): the
-        // fold replaces the policy whole — the log keeps the history.
+        // Reconfiguration is allowed any time, including mid-contest: the fold replaces the policy whole.
         var summary = CompetitionProjection.Apply(null, SampleCreatedEvent())!;
         var first = new CapturePolicy(CapturePolicyMode.OrganisersOnly, []);
         var second = new CapturePolicy(CapturePolicyMode.CompetitorsOnly, []);

@@ -5,13 +5,8 @@ using Soarscore.Domain.Competitions;
 namespace Soarscore.Application;
 
 /// <summary>
-/// Reads <see cref="CapturePolicyMode"/> mode-agnostically and fail-closed: a
-/// mode token the model does not recognise — an unknown name, or anything
-/// that is not a mode string at all — reads as the organisers-only default,
-/// so an unknown mode can neither make a competition stream unreadable nor
-/// read as an open capture mode. Registered ahead of the shared enum
-/// converter, which would reject such a token outright; every mode name the
-/// model knows reads and writes exactly as that converter would.
+/// Reads <see cref="CapturePolicyMode"/> fail-closed: an unrecognised or non-string token reads as the organisers-only
+/// default, so it cannot make a stream unreadable or open capture. Known names read and write as the shared enum converter would.
 /// </summary>
 public sealed class CapturePolicyModeConverter : JsonConverter<CapturePolicyMode>
 {

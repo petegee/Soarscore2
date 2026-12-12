@@ -1,19 +1,5 @@
-// The IUserInfoProvider implementation — ui_production-oidc-sign-in.md.
-// Infrastructure owns it (not Application: it does HTTP; not Api: it is a
-// port implementation, and this project already holds every other adapter).
-// One GET per sign-in that needs it, at https://{Domain}/userinfo with the
-// caller's bearer token — the token comes from the scoped CallerAccessToken,
-// never from a command body. System.Text.Json and HttpClient are BCL, so no
-// new package or layer widening.
-//
-// Semantics (the port's contract): 401/403 or a profile without an email
-// returns null — the token simply lacks the profile scopes, so the handler
-// keeps emailRequired. Everything else unusual — unreachable IdP, 5xx,
-// timeout, unparseable body — throws UserInfoLookupException, which the
-// handler maps to auth.signIn.identityLookupFailed (502). A caller-cancelled
-// request is rethrown unwrapped: that is cancellation, not an IdP outage.
-// The provider never disposes the HttpClient — the composition owns it as a
-// singleton and the provider holds it only for the request's lifetime.
+// 401/403 or no email returns null (missing profile scopes); other failures throw
+// UserInfoLookupException, except caller cancellation. The HttpClient is never disposed here.
 
 using System.Globalization;
 using System.Net;
@@ -73,11 +59,8 @@ public sealed class OidcUserInfoProvider(
         }
     }
 
-    // Standard OIDC claims (email, email_verified, name). email_verified may
-    // arrive as a JSON boolean or as the "true"/"false" string JwtBearer-style
-    // carriers use — anything else reads as unverified (fail closed, the
-    // HttpCurrentUser precedent). A missing or blank email yields a result
-    // with no email, which the handler treats exactly like a null lookup.
+    // email_verified may be a JSON boolean or a "true"/"false" string; anything else is unverified
+    // (fail closed).
     private static UserInfoResult Parse(string body)
     {
         using var document = JsonDocument.Parse(body);

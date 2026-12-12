@@ -1,26 +1,5 @@
-// kanban/completed/reflight-scoring-rulings.md WI-7 ("Acceptance") — step
-// definitions for Features/RecordingAReflightRuling.feature. Every step drives
-// real HTTP against the real Soarscore.Api (AcceptanceFixture.Client), the
-// same discipline ReflightingAGroupSteps.cs established.
-//
-// A self-contained [Binding] class with its own Given/When/Then phrasing:
-// Reqnroll binds step regexes assembly-wide, so a regex shared verbatim across
-// two Binding classes is an ambiguous match. Nothing here reuses another Steps
-// class's phrasing.
-//
-// NZ Class M ALES 200 (80-nz-m-ales200) throughout — the story's named class,
-// whose rulebook is silent on BOTH reflight slots (NZ.3.12.5 l grants the
-// re-flight and stops). Its task D metrics are flightTime, landingDistance,
-// damagedAndNotSafelyFlyable, touchedByCompetitor and landedWithin75m; raw ==
-// flightTime below the 600 s target time, and landingDistance of 100 m falls
-// past the landing table's last row for zero landing points — so every
-// normalised score is exactly 1000 * raw / winnerRaw with no rounding and no
-// repeating fractions.
-//
-// Numbers: the original group flies 300/270/240/210 s (normalised
-// 1000/900/800/700 against a 300 s winner). The appended reflight group flies
-// to either a 200 s winner (150 s → 750) or, in the filler scenario, the
-// winner re-flies best at 200 s while the filler's 150 s normalises to 750.
+// NZ Class M ALES 200 is silent on both reflight slots (NZ.3.12.5 l only grants it).
+// raw == flightTime under 600 s with 100 m landings (zero points), so normalised scores are exact.
 
 using System.Net;
 using System.Net.Http.Json;
@@ -85,9 +64,7 @@ public sealed class RecordingAReflightRulingSteps
             this.competitors.Add(competitorId);
         }
 
-        // NZ Class M leaves groupSize and minNewGroup to the CD: both must be
-        // bound before their consumers run (the draw resolves MinPerGroup from
-        // groupSize; AppendReflightGroup resolves its minimum from minNewGroup).
+        // NZ Class M leaves groupSize and minNewGroup to the CD: both are bound before use.
         await ApiClient.PostCommandAsync<CompetitionId>(
             Client, "/bind-parameter",
             new BindParameter(this.competitionId, "groupSize", MeasuredValue.Of(4m), "The contest director"));
@@ -103,9 +80,7 @@ public sealed class RecordingAReflightRulingSteps
     [Given("^every competitor flies the original group at their seeded pace$")]
     public async Task GivenEveryCompetitorFliesTheOriginalGroupAtTheirSeededPace()
     {
-        // Winner 300 s; every time divides 300 exactly, so every normalised
-        // score is the whole number 1000 * raw / 300. Raw == flightTime below
-        // the class's 600 s target time (this file's header).
+        // Every time divides the 300 s winner exactly, so each normalised score is whole.
         var times = new[] { 300m, 270m, 240m, 210m };
 
         var originalGroup = await ResolveOriginalGroupAsync();
@@ -118,18 +93,15 @@ public sealed class RecordingAReflightRulingSteps
     [Given("^a reflight group holds the round winner and one filler, and both fly again with the winner worse$")]
     public async Task GivenAReflightGroupHoldsTheWinnerAndOneFillerAndBothFlyAgainWithTheWinnerWorse()
     {
-        // The winner re-flies 150 s into a 200 s group: their re-flight
-        // normalises to 1000 * 150 / 200 = 750, WORSE than their 1000 original,
-        // while the filler's 200 s tops the group at 1000.
+        // The winner re-flies 150 s in a 200 s group: 750, worse than their 1000 original.
         await AppendReflightGroupAndFlyAsync(winnerTime: 150m, fillerTime: 200m);
     }
 
     [Given("^a reflight group holds the round winner and one filler, and both fly again with the winner better$")]
     public async Task GivenAReflightGroupHoldsTheWinnerAndOneFillerAndBothFlyAgainWithTheWinnerBetter()
     {
-        // The winner's 200 s re-flight tops its group (normalised 1000); the
-        // filler's 150 s normalises to 750 — worse than their 900 original,
-        // which is exactly what the filler's BetterOf ruling must see past.
+        // The filler's 150 s normalises to 750, worse than their 900 original, which BetterOf
+        // must see past.
         await AppendReflightGroupAndFlyAsync(winnerTime: 200m, fillerTime: 150m);
     }
 
@@ -237,9 +209,7 @@ public sealed class RecordingAReflightRulingSteps
             "/append-reflight-group",
             new AppendReflightGroup(this.competitionId, 0, 1, 1, this.reflightMembers, "Mid-air collision"));
 
-        // Both entries are opened against the REFLIGHT group — normalisation is
-        // per group, so the pair's scores come from the re-flight group's own
-        // winner (this file's header numbers).
+        // Both entries open against the reflight group: normalisation is per group.
         await CaptureFlightAsync(reflightGroupId, this.reflightMembers[0], winnerTime, ReflightRole.Entitled);
         await CaptureFlightAsync(reflightGroupId, this.reflightMembers[1], fillerTime, ReflightRole.Filler);
     }
@@ -265,9 +235,8 @@ public sealed class RecordingAReflightRulingSteps
     }
 
     /// <summary>
-    /// Opens an entry (with the given role), opens its one flight, and captures
-    /// every metric NZ Class M's task D references — raw == flightTime below
-    /// the 600 s target, landing points zero past the table's last row.
+    /// Opens an entry (with the role) and flight and captures every task D metric:
+    /// raw == flightTime below 600 s, landing past the table scores zero.
     /// </summary>
     private async Task CaptureFlightAsync(GroupId groupRef, CompetitorId competitorRef, decimal flightTime, ReflightRole role)
     {

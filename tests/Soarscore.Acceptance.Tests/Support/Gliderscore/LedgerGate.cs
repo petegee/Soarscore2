@@ -1,9 +1,5 @@
-// kanban/completed/gs-ledger-modes.md WI-3 — the rendered explanations the
-// step classes assert with. The GATE policy lives in the steps (strict →
-// fail pending entries at the When tail, after the full compare, so a red run
-// still reports whether everything else was exact; any mode → fail unwitnessed
-// pending entries); this file only renders the evidence. Everything here is
-// corpus-side: no store, no HTTP.
+// Renders the explanations the steps assert with; the gate policy lives in the steps.
+// No store, no HTTP.
 
 using System.Globalization;
 
@@ -12,19 +8,8 @@ namespace Soarscore.Acceptance.Tests.Support.Gliderscore;
 public static class LedgerGate
 {
     // --------------------------------------------------------------- parity
-
-    /// <summary>The strict-mode explanation for a fixture carrying pending
-    /// divergences: where and how SoarScore splits from GS, one line per
-    /// entry, plus the remainder status (whether everything else is exact).
-    /// Permanent entries are counted for context, never listed — the corpus
-    /// report is their home.
-    /// <para>
-    /// gs_03 — rendered from the entries' structured fields (kind, pinned
-    /// values, evidence), not from prose: a numeric line pins both values, a
-    /// documentary line names its scope. The full reason prose stays as the
-    /// one-glance context; the JSON carries the whole triage.
-    /// </para>
-    /// </summary>
+    /// <summary>Strict-mode explanation: one line per pending entry from its typed fields,
+    /// plus whether the remainder is exact.</summary>
     public static string FixtureDivergenceExplanation(
         GliderscoreFixture fixture, IReadOnlyList<DivergenceEntry> pending, ComparisonReport report)
     {
@@ -74,15 +59,8 @@ public static class LedgerGate
         return string.Join(Environment.NewLine, lines);
     }
 
-    /// <summary>The unwitnessed-entry explanation — a pending entry whose
-    /// divergence no longer fires is a discharged divergence the ledger still
-    /// carries; it fails in every mode (WI-2's hygiene arm).
-    /// <para>
-    /// gs_03 — every observed-difference entry (any disposition) reports
-    /// here with its structured expectation, so a stale pin names the value
-    /// the run no longer produces.
-    /// </para>
-    /// </summary>
+    /// <summary>A pending entry whose divergence no longer fires is discharged;
+    /// it fails in every mode, shown with its expectation.</summary>
     public static string UnwitnessedExplanation(
         GliderscoreFixture fixture, IReadOnlyList<DivergenceEntry> unwitnessed)
     {
@@ -104,9 +82,8 @@ public static class LedgerGate
         return string.Join(Environment.NewLine, lines);
     }
 
-    /// <summary>gs_03 — the documentary scope-break explanation: an
-    /// unsupported-comparison entry whose declared method now runs (or never
-    /// applied) fails in every mode, like a stale entry.</summary>
+    /// <summary>The scope-break explanation: an unsupported comparison whose method now runs,
+    /// or never applied, fails in every mode.</summary>
     public static string ScopeBreakExplanation(
         GliderscoreFixture fixture, IReadOnlyList<string> breaks)
     {
@@ -127,16 +104,8 @@ public static class LedgerGate
     }
 
     // ---------------------------------------------------------- parallel run
-
-    /// <summary>The strict-mode explanation for a pair carrying pending triaged
-    /// differences: the parallel-run split is actionable debt (discharge the
-    /// seed class, or triage to permanent with its citation).
-    /// <para>
-    /// gs_03 — rendered from structured fields: each entry's declared cell
-    /// count (identity + pinned values live in the ledger JSON), never a
-    /// prose-parsed count.
-    /// </para>
-    /// </summary>
+    /// <summary>Strict-mode explanation for pending parallel-run differences: discharge the
+    /// seed class or triage to permanent with its citation.</summary>
     public static string PairDivergenceExplanation(IReadOnlyList<ParallelRunDifferenceEntry> pending)
     {
         ArgumentNullException.ThrowIfNull(pending);
@@ -161,11 +130,8 @@ public static class LedgerGate
     }
 
     // -------------------------------------------------------------- plumbing
-
-    /// <summary>gs_03 — the entry's kind without throwing: the strict-mode
-    /// table renders ledgers that may still be mid-migration, so an unknown
-    /// token prints instead of throwing (the compare itself still fails it
-    /// loudly via KindNormalized).</summary>
+    /// <summary>The kind without throwing: ledgers may be mid-migration, so an unknown
+    /// token prints.</summary>
     private static string SafeKind(DivergenceEntry entry)
     {
         try
@@ -178,9 +144,8 @@ public static class LedgerGate
         }
     }
 
-    /// <summary>gs_03 — the structured expectation one-liner: pinned
-    /// ours-vs-expected values for numeric entries, the documentary scope
-    /// otherwise, with the evidence reference where one is declared.</summary>
+    /// <summary>The structured expectation: pinned values for numeric entries, else the
+    /// documentary scope, plus any evidence.</summary>
     private static string Expectation(DivergenceEntry entry)
     {
         var invariant = CultureInfo.InvariantCulture;

@@ -12,73 +12,13 @@ using ScoreTerm = Soarscore.SeedData.ScoreTerm;
 
 namespace Soarscore.Domain.Tests;
 
-/// <summary>
-/// <para>Property tests for the presence-gated validity (recordedness) semantics —
-/// WI-5 of kanban/completed/add-recorded-predicate.md, the three invariants
-/// named at planning, over one F5J-NDC-shaped task (RecordednessFixtures at the
-/// foot of this file, written with the seed authoring factories the corpus
-/// uses):</para>
-/// <para>1. P-PartialCapture (the metric-absence invariant, amended for the new tier
-///    row) — for any capture subset of an entry's flights, the entry's score
-///    equals a twin entry's where every flight missing ONLY
-///    IsRecorded-referenced metrics is realized as the 5.5.11.7 e flight it is
-///    (docs/rules/source-docs/f5-electric-2026.md:847): FLOWN, gate-zeroed
-///    (State Valid, score 0) and still selected, consuming its slot. Flights
-///    missing ordinary referenced metrics stay REMOVED (pending) on both
-///    sides — that half is the metric-absence precedent
-///    (MetricAbsenceSemanticsPropertyTests.cs P-PendingArithmeticallyInvisible),
-///    unchanged; what changed is that a blank recordedness metric is a zero,
-///    never a capture gap.
-/// 2. P-DigestEquivalence — IsRecorded(M) evaluates exactly as the
-///    amendment-resolved digest (MeasurementDigest.Resolve) contains M:
-///    presence by metric name, either input form fulfilling (a Number reading
-///    or a Flag — metric-absence-semantics.md owner decision 9's convention),
-///    amendments never withdrawing presence. The orchestrator half runs the
-///    same digests through FlightMetricResolution.InterpretAllFlights — where
-///    the absence semantics live — and demands the pend / zero / score routing
-///    the digest dictates.
-/// 3. P-PendThenZero — a flight missing BOTH an IsRecorded-referenced metric
-///    and an ordinary referenced metric pends on the ordinary one (first in
-///    the task's declared order — settled decision 6) and reaches EXACTLY the
-///    zeroed state (State Valid, score 0, still selected) once the ordinary
-///    capture arrives, whatever the capture order: no order produces a
-///    different final state.</para>
-/// <para>Generator strategy: per-flight capture slots over the shape's three
-/// unassumed demands (flightTime, startHeight, landingDistance), integer values
-/// so capture precision is identity, with the shape's three exception metrics
-/// always captured at their compliant values so the only flight-zeroing arms
-/// in play are the recordedness one and the twin's 75 m one. Selection kinds
-/// are generated like the precedent's sweep — the zeroed flight's slot
-/// consumption is only observable under selection, never in the raw sum alone.</para>
-/// <para>Mutation-proven teeth (kanban/completed/add-recorded-predicate.md WI-5):
-/// removing the IsRecorded carve-out from
-/// FlightMetricResolution.ResolveAndInterpret's tier-2 loop turns invariants 1
-/// and 3 red (a height-missing flight pends instead of zeroing); arming
-/// PredicateEvaluator's IsRecorded arm to a constant true turns invariant 2
-/// red (the evaluator leg contradicts the digest on every absent metric).
-/// Reverted immediately after each run.</para>
-/// </summary>
+/// <summary>Recordedness (IsRecorded) properties on an F5J-NDC-shaped task. A flight blank only
+/// in a gate metric is flown and zeroed (5.5.11.7 e), never pending.</summary>
 public class IsRecordedPredicatePropertyTests
 {
     // ================================================== invariant 1: partial capture
-
-    /// <summary>
-    /// P-PartialCapture (amended; kanban/completed/add-recorded-predicate.md
-    /// WI-5, invariant 1): for any generated selection kind and any generated
-    /// per-flight capture subset, scoring the entry AS CAPTURED is
-    ///     observationally identical to scoring the twin entry where every
-    ///     height-only-missing flight is realized as the 5.5.11.7 e flight it is —
-    ///     height captured, gate failed through the 75 m arm — so zeroed, still
-    ///     selected, consuming its slot. The twin equality is what makes
-    ///     "zeroed, not removed" a proved statement rather than an asserted one:
-    ///     a flight that pended would be filtered before selection and its slot
-    ///     would go to a different flight. State, raw score entering
-    ///     normalisation, final score, selected-flight profile and awaited
-    ///     diagnostics all match; and directly at the orchestrator, each
-    ///     height-only-missing flight IS the zeroed state (Valid, 0, no
-    ///     contributions, no awaited diagnostic), while the ordinary gaps name
-    ///     their awaited metric and a blank startHeight contributes none.
-    /// </summary>
+    /// <summary>As captured, an entry scores like a twin where each height-only-missing flight
+    /// is zeroed and still selected (5.5.11.7 e); ordinary gaps pend on both sides.</summary>
     [Fact]
     public void P_PartialCapture_height_only_missing_flights_zero_and_stay_selected_ordinary_missing_ones_are_removed()
     {
@@ -113,9 +53,7 @@ public class IsRecordedPredicatePropertyTests
             capturedRow.AwaitingCapture.Should().Equal(twinRow.AwaitingCapture, $"{because}: awaited-capture diagnostics");
             SelectedShouldMatch(capturedRow.Selection, twinRow.Selection, $"{because}: selection profile");
 
-            // Each height-only-missing flight IS the zeroed state itself —
-            // never pending (the tier-2 carve-out), whatever the selection
-            // rank made of the row.
+            // Each height-only-missing flight is itself the zeroed state, never pending.
             var interpreted = FlightMetricResolution.InterpretAllFlights(asCaptured, RecordednessFixtures.Resolved());
             foreach (var (slot, index) in t.plans.Select((slot, index) => (slot, index)))
             {
@@ -129,9 +67,8 @@ public class IsRecordedPredicatePropertyTests
                 flight.TermContributions.Should().BeEmpty($"{because}: flight {index + 1} is cancelled, not scored");
             }
 
-            // The ordinary gaps still name their awaited metric — flightTime
-            // first in declared order, landingDistance after it — and a blank
-            // startHeight contributes NO diagnostic at all.
+            // Ordinary gaps name their awaited metric, flightTime first; a blank
+            // startHeight contributes no diagnostic.
             var expectedAwaiting = t.plans
                 .Select((slot, index) => (slot, index))
                 .Where(x => x.slot.OrdinaryMissing)
@@ -144,22 +81,8 @@ public class IsRecordedPredicatePropertyTests
     }
 
     // ================================================== invariant 2: digest equivalence
-
-    /// <summary>
-    /// P-DigestEquivalence (kanban/completed/add-recorded-predicate.md WI-5,
-    /// invariant 2): over generated measurement/amendment sets,
-    /// IsRecorded(M) evaluates exactly as the amendment-resolved digest
-    /// contains M — the plain dictionary lookup IS the recordedness fact
-    /// (settled decision 5; adoption check 24 is what makes it sound, since
-    /// the assumption loop can never insert a value for a metric an IsRecorded
-    /// reads, so an inserted assumption is never a recording). Presence is by
-    /// metric name, either input form fulfilling — a Number reading or a Flag
-    /// (owner decision 9) — and an amendment corrects values, never presence.
-    /// The orchestrator half routes the same digests as the digest dictates:
-    /// pend on the absent ordinary metric first, zero when ONLY the
-    /// recordedness metric is absent, score what the digest says when both are
-    /// recorded.
-    /// </summary>
+    /// <summary>IsRecorded(M) holds exactly when the amendment-resolved digest contains M, as a
+    /// Number or a Flag; amendments change values, never presence.</summary>
     [Fact]
     public void P_DigestEquivalence_IsRecorded_holds_exactly_when_the_amendment_resolved_digest_carries_the_metric()
     {
@@ -184,13 +107,8 @@ public class IsRecordedPredicatePropertyTests
                         $"IsRecorded('{name}') is presence by metric name (owner decision 9), never a value or a form");
             }
 
-            // The orchestrator half — the interpreter applies the absence
-            // semantics to the same digest. Dispatched BEFORE interpreting:
-            // the pend and zero paths never reach the score terms, but a
-            // digest with both metrics recorded and a Flag height reaches the
-            // shape's own kind discipline (a PiecewiseTerm over startHeight),
-            // which throws before a score — that case is out of this
-            // invariant's orchestrator scope and belongs to the evaluator leg.
+            // Dispatched before interpreting: both metrics recorded with a Flag height would reach
+            // the PiecewiseTerm's kind check and throw, so the evaluator leg covers that case.
             var entry = EntryWithFlight(flight);
 
             var heightRecorded = t.height.Length > 0;
@@ -216,17 +134,12 @@ public class IsRecordedPredicatePropertyTests
             }
             else if (t.height[0].Value.Kind == MeasuredKind.Flag)
             {
-                // Both recorded with a FLAG height: the recordedness fact
-                // holds (the evaluator leg above), but this shape's own kind
-                // discipline — a PiecewiseTerm over startHeight — stops the
-                // pipeline before a score. Out of this invariant's scope; the
-                // evaluator leg is the statement for the Flag form.
+                // A Flag height records the fact, but this shape's PiecewiseTerm stops
+                // the pipeline before a score, so there is nothing to assert here.
             }
             else
             {
-                // Both recorded (Number height): the flight scores what the
-                // digest says — the amendment-resolved values, never the
-                // originals.
+                // Both recorded: the flight scores the amendment-resolved values, never the originals.
                 var scored = FlightMetricResolution.InterpretAllFlights(entry, RecordednessFixtures.Resolved())[0];
                 var effectiveTime = Effective(t.time[0]);
                 var effectiveHeight = Effective(t.height[0]);
@@ -240,22 +153,8 @@ public class IsRecordedPredicatePropertyTests
     }
 
     // ================================================== invariant 3: pend-then-zero
-
-    /// <summary>
-    /// P-PendThenZero (kanban/completed/add-recorded-predicate.md WI-5,
-    /// invariant 3 — settled decision 6): a flight missing BOTH an
-    /// IsRecorded-referenced metric and an ordinary referenced metric pends on
-    /// the ordinary one — flightTime, first in the shape's declared order
-    /// (flightTime, startHeight, landingDistance, …) among absent ordinary
-    /// referenced metrics — even though the gate is already determinately
-    /// false on the blank height. Once the ordinary capture arrives while the
-    /// height is still blank, the flight reaches EXACTLY the zeroed state:
-    /// State Valid, score 0, no term contributions, no awaited diagnostic, and
-    /// still selected (the flight is FLOWN and consumes the slot). Over both
-    /// capture orders — time-then-height and height-then-time — the final
-    /// state after both captures is identical and is the shape's own
-    /// arithmetic: no capture order produces a different final state.
-    /// </summary>
+    /// <summary>A flight missing a gate and an ordinary metric pends on the ordinary one, then
+    /// reaches the zeroed state once it arrives, whatever the capture order.</summary>
     [Fact]
     public void P_PendThenZero_the_both_missing_flight_converges_to_exactly_the_zeroed_state_whatever_the_capture_order()
     {
@@ -301,10 +200,8 @@ public class IsRecordedPredicatePropertyTests
             var timeThenHeightFinal = MetricAbsenceFixtures.Capture(
                 timeThenHeight, 1, "startHeight", t.startHeight, RecordednessFixtures.Task.Metrics);
 
-            // Order 2 — height then time. The recordedness gap closes first:
-            // the flight still pends on flightTime, the ordinary capture it is
-            // missing — the recordedness gap is not a capture gap and never
-            // awaited.
+            // Height then time: the flight still pends on flightTime, as the
+            // recordedness gap is never awaited.
             var heightThenTime = MetricAbsenceFixtures.Capture(
                 MetricAbsenceFixtures.OpenEntry(flightCount: 1),
                 1, "landingDistance", t.landingDistance, RecordednessFixtures.Task.Metrics);
@@ -318,9 +215,7 @@ public class IsRecordedPredicatePropertyTests
             var heightThenTimeFinal = MetricAbsenceFixtures.Capture(
                 heightThenTime, 1, "flightTime", t.flightTime, RecordednessFixtures.Task.Metrics);
 
-            // The convergence: no capture order produces a different final
-            // state — and it is the shape's own arithmetic, the full
-            // gate-passing score.
+            // Both capture orders converge on the full gate-passing score.
             var expected = RecordednessFixtures.ExpectedFlightScore(
                 t.flightTime.Number!.Value, t.startHeight.Number!.Value, t.landingDistance.Number!.Value);
 
@@ -344,12 +239,8 @@ public class IsRecordedPredicatePropertyTests
 
     private const decimal LandingBaseline = 1m;
 
-    /// <summary>
-    /// One generated capture slot over the shape's three unassumed demands.
-    /// The height is always generated; <see cref="HeightMissing"/> decides
-    /// whether the as-captured entry records it (the twin always does, and
-    /// fails the gate through the 75 m arm instead).
-    /// </summary>
+    /// <summary>One capture slot. <see cref="HeightMissing"/> says whether the as-captured entry
+    /// records the height; the twin always does and fails the 75 m arm instead.</summary>
     private sealed record CaptureSlot(MeasuredValue? Time, MeasuredValue Height, bool HeightMissing, MeasuredValue? Landing)
     {
         public bool HeightOnlyMissing => HeightMissing && Time is not null && Landing is not null;
@@ -364,14 +255,8 @@ public class IsRecordedPredicatePropertyTests
         from landing in MetricAbsenceFixtures.Opt(MetricAbsenceFixtures.Number(0, 15))
         select new CaptureSlot(time, height, heightMissing, landing);
 
-    /// <summary>
-    /// Fold the entry the sweep compares. As captured, every flight carries
-    /// exactly its slot's captures, the shape's three exception metrics at
-    /// their compliant values. The twin realizes every height-missing flight
-    /// as the 5.5.11.7 e flight it is: the height captured anyway and the gate
-    /// failed through the 75 m arm — zeroed, still selected, consuming the
-    /// slot — while ordinary-missing flights pend identically on both sides.
-    /// </summary>
+    /// <summary>Folds the entry under comparison. The twin captures each missing height and fails
+    /// the gate through the 75 m arm (5.5.11.7 e); ordinary gaps pend on both sides.</summary>
     private static Entry EntryFor(IReadOnlyList<CaptureSlot> plans, bool asTwin)
     {
         var entry = MetricAbsenceFixtures.OpenEntry(flightCount: plans.Count);
@@ -403,13 +288,8 @@ public class IsRecordedPredicatePropertyTests
         string.Join('|', plans.Select(p =>
             $"{(p.Time is null ? "·" : "t")}{(p.HeightMissing ? "·" : "h")}{(p.Landing is null ? "·" : "d")}"));
 
-    /// <summary>
-    /// The generated startHeight measurement sets: nothing recorded, a Number
-    /// reading, a Flag (either input form fulfils presence), or a Number
-    /// reading corrected by one amendment (amendments resolve values, never
-    /// presence — there is no amendment that withdraws a measurement).
-    /// Ascending amendment Ats, so the digest's effective value is the last.
-    /// </summary>
+    /// <summary>startHeight sets: nothing, a Number, a Flag, or a Number with one
+    /// amendment. Amendment Ats ascend, so the last value is effective.</summary>
     private static readonly Gen<ImmutableArray<Measurement>> HeightGen =
         Gen.OneOf(
             Gen.Const<ImmutableArray<Measurement>>([]),
@@ -427,11 +307,8 @@ public class IsRecordedPredicatePropertyTests
             from t2 in MetricAbsenceFixtures.Number(1, 600)
             select One("flightTime", t, t2));
 
-    /// <summary>
-    /// The shape's three exception metrics, always recorded at their compliant
-    /// values — the gate's non-recordedness arms pass, so the recordedness arm
-    /// is the only flight-zeroing arm in play.
-    /// </summary>
+    /// <summary>The three exception metrics at compliant values, so the recordedness
+    /// arm is the only one that can zero a flight.</summary>
     private static ImmutableArray<Measurement> GateCompliantBaseline() =>
     [
         One("landingDistance", MeasuredValue.Of(LandingBaseline))[0],
@@ -494,20 +371,8 @@ public class IsRecordedPredicatePropertyTests
     }
 }
 
-/// <summary>
-/// Shared fixture for the recordedness tests — one F5J-NDC-shaped construction
-/// for the property tests above and the example-based tests in
-/// MetricAbsenceSemanticsTests.cs and FlightZeroingTaskGateTests.cs (the
-/// MetricAbsenceFixtures discipline). SeedF5jNdc's task shape written with the
-/// seed authoring factories: six metrics in SeedF5J's declared order —
-/// flightTime, startHeight, landingDistance, overflySeconds,
-/// touchedByCompetitor, landedWithin75m, flightTime BEFORE startHeight, which
-/// is what makes the both-missing flight pend on flightTime (settled decision
-/// 6) — the 5.5.11.7 e recordedness gate (carried by NZ.0.3 c) beside its two
-/// value clauses, and the three score terms of 5.5.11.12 c/e/h. The three
-/// exceptions carry their assumptions (absence ⇒ compliance); startHeight
-/// declares NONE — check 24 forbids it — so its only absence path is the gate.
-/// </summary>
+/// <summary>The F5J-NDC task shape: recordedness gate 5.5.11.7 e (NZ.0.3 c), score terms
+/// 5.5.11.12 c/e/h, and flightTime declared before startHeight so it pends first.</summary>
 internal static class RecordednessFixtures
 {
     public static readonly DateTimeOffset Now = new(2026, 9, 22, 9, 0, 0, TimeSpan.Zero);
@@ -566,13 +431,8 @@ internal static class RecordednessFixtures
     public static ResolvedTask Resolved() =>
         ParameterResolver.ResolveTask(Task, MetricAbsenceFixtures.NoBindings, []);
 
-    /// <summary>
-    /// The independent arithmetic oracle for one complete flight of the shape:
-    /// 1 pt/s capped at 600, cumulative height bands (−0.5/m to 200 m, −3/m
-    /// above), and the landing table (≤5 m → 50, ≤10 → 25, beyond → 0) — the
-    /// lookup's condition passes with the shape's fixed compliant exception
-    /// captures. Written from 5.5.11.12's numbers, not from the engine.
-    /// </summary>
+    /// <summary>Oracle for one complete flight, from 5.5.11.12's numbers: 1 pt/s to 600, height
+    /// −0.5/m to 200 m then −3/m, landing ≤5 m 50, ≤10 m 25.</summary>
     public static decimal ExpectedFlightScore(decimal flightTime, decimal startHeight, decimal landingDistance)
     {
         var flight = Math.Min(flightTime, 600m);

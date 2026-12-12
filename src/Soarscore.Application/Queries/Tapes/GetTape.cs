@@ -1,7 +1,5 @@
-// ss_tape-catalogue-on-the-wire.md WI-2. The single-get half (the picker's
-// detail pane): one tape by file stem — the stable, URL-safe key. Display
-// names carry spaces and casing and are never keys. An unknown key is a
-// not-found refusal: no guess, no fallback.
+// One tape by file stem, the stable URL-safe key; display names are never keys.
+// An unknown key is refused as not found, with no fallback.
 
 using Soarscore.Application.Tapes;
 using Soarscore.Domain;

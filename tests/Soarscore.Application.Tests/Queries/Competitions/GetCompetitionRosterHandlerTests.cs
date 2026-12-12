@@ -1,12 +1,5 @@
-// ui_competition-roster-read.md. Covers GetCompetitionRosterHandler directly
-// against a FakeEventStore plus the People FakePeopleQuery, driven through
-// real competition events: the roster lists every competitor ordered by
-// number with display names and withdrawn flags, degrades a person missing
-// from the read model to "competitor #n" (the event-log precedent), and
-// fails competition.notFound for an unknown competition. The no-contact-
-// details half of the acceptance lives at the HTTP level
-// (CompetitionRosterAcceptanceTests asserts the raw body), because the
-// handler's view type structurally cannot carry them.
+// The roster read: competitors by number with names and withdrawn flags, "competitor #n" for a
+// missing person, competition.notFound otherwise. Contact details are not in the view type.
 
 using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
