@@ -23,18 +23,18 @@ public sealed class FisherEventStore(Fisher.IDocumentStore store) : JasperFxEven
         ((Fisher.IQuerySession)session).Events;
 
     /// <summary>
-    /// Fisher wants the version the stream holds before the append, the opposite of Marten, so it
-    /// passes straight through and <paramref name="eventCount"/> is unused.
+    /// Fisher 2 reads the argument like Marten: the version the stream holds
+    /// AFTER the append, so the current version plus the events being added.
     /// </summary>
     protected override long AppendExpectedVersion(long currentVersion, int eventCount) =>
-        currentVersion;
+        currentVersion + eventCount;
 
     /// <summary>
     /// The append failures with a domain meaning, mapped to the same codes on every backend.
     /// </summary>
     protected override Result<long>? TranslateAppendException(Exception exception, Guid streamId)
     {
-        if (exception is Fisher.Exceptions.ExistingStreamIdCollisionException)
+        if (exception is JasperFx.Events.ExistingStreamIdCollisionException)
         {
             return Result<long>.Failure(
                 "eventStore.streamAlreadyExists",
