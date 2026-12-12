@@ -128,7 +128,7 @@ A system-level authority held by a Person, independent of any competition. For v
 
 ## Capture policy
 
-Per-competition configuration naming who may enter which scores for that competition: organisers only, any registered person, an explicit allow-list of People, competitors only (any live competitor may enter scores for anyone; withdrawn competitors are denied), or own entry only (each live competitor may enter only their own entry, whatever the entry's role; organisers always pass). The core interprets the policy generically; it never branches on who is acting beyond applying it.
+Per-competition configuration naming who may enter which scores for that competition: organisers only, an explicit allow-list of People, competitors only (any live competitor may enter scores for anyone; withdrawn competitors are denied), or own entry only (each live competitor may enter only their own entry, whatever the entry's role; organisers always pass). The core interprets the policy generically; it never branches on who is acting beyond applying it.
 
 ## Pilot Group
 

@@ -334,7 +334,8 @@ classDiagram
     class CapturePolicyMode {
         <<enumeration>>
         OrganisersOnly
-        AnyRegisteredPerson
+        CompetitorsOnly
+        OwnEntryOnly
         AllowList
     }
 
