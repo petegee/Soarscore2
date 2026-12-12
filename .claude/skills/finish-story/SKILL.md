@@ -23,28 +23,25 @@ and if no such branch exists stop and ask the owner. Never finish a story on
 
 ## 1. The full gate — once
 
-Run, and keep the output:
+Run `build/full-gate.sh` (add `--corpus` when the story is **corpus-affecting**
+— the story says so; see `product-owner`) and keep its table and logs. It runs
+the checks below in parallel phases and prints one pass/fail table:
 
-1. `dotnet build Soarscore.sln`
-2. `SOARSCORE_TEST_STORE=postgres dotnet test --solution Soarscore.sln --filter "Category!=gliderscore|Tier=smoke"`
-   (PostgreSQL storage tests included; this is the BDD run on PostgreSQL)
-3. BDD on SQLite, the other store:
-   `SOARSCORE_TEST_STORE=sqlite dotnet test --project tests/Soarscore.Acceptance.Tests/Soarscore.Acceptance.Tests.csproj --filter "Category!=gliderscore|Tier=smoke"`
+- `dotnet build Soarscore.sln`
+- PostgreSQL tests (storage tests and the BDD run on PostgreSQL) and the BDD run
+  on SQLite, both on the smoke tier of the GliderScore replay corpus (one fixture
+  per competition class, `Tier=smoke`; CI replays the whole corpus). `--corpus`
+  adds the full corpus on SQLite.
+- `dotnet format Soarscore.sln --verify-no-changes`
+- `build/check-inspections.sh`
+- `build/check-complexity.sh` and `build/check-duplication.sh` — the per-file
+  ratchets; a file that got worse fails, and a deliberate rise is recorded with
+  `--accept-regression <file>`, never by editing the baseline by hand
+- Full track: `build/test-lock.sh check`
 
-   The filter keeps the GliderScore replay corpus to its smoke tier (one
-   fixture per competition class, `Tier=smoke`). CI replays the whole corpus
-   (`Category=gliderscore`) on both stores. Run it here too, on SQLite only
-   (`--filter "Category=gliderscore"`), when the story is **corpus-affecting**
-   — the story says so; see `product-owner`.
-4. `dotnet format Soarscore.sln --verify-no-changes`
-5. `build/check-inspections.sh`
-6. `build/check-complexity.sh` and `build/check-duplication.sh` — the per-file
-   ratchets; a file that got worse fails, and a deliberate rise is recorded with
-   `--accept-regression <file>`, never by editing the baseline by hand. Once both
-   pass, run `build/check-complexity.sh --update-baseline` and
-   `build/check-duplication.sh --update-baseline` and commit the lowered
-   baselines, so gains lock in
-7. Full track: `build/test-lock.sh check`
+Once it passes, run `build/check-complexity.sh --update-baseline` and
+`build/check-duplication.sh --update-baseline` and commit the lowered
+baselines, so gains lock in.
 
 A story touching the API, auth, an endpoint, a store adapter or configuration
 also records "security checklist applied" (the code-reviewer's Security section).
