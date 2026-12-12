@@ -1,0 +1,17 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "test-projects": [
+      "../../tests/Soarscore.Domain.Tests/Soarscore.Domain.Tests.csproj",
+      "../../tests/Soarscore.Application.Tests/Soarscore.Application.Tests.csproj"
+    ],
+    "reporters": [
+      "json",
+      "html"
+    ],
+    "coverage-analysis": "perTest",
+    "concurrency": 8,
+    "test-case-filter": "FullyQualifiedName!~PhaseDrawTimingTests&FullyQualifiedName!~INV_1_an_undersized_F3B_group_never_refuses",
+    "additional-timeout": 180000
+  }
+}

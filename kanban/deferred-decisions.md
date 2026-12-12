@@ -23,6 +23,7 @@ Drained from `gap.md` (deleted 2026-08-16); decisions dated where the record has
 - Score capture and corrections
 - Annulments and penalties
 - Authentication and authorisation
+- Mutation testing
 - Decisions that have since been taken up
 
 ## Event store
@@ -716,6 +717,26 @@ WI-11).
   tenant is configured, the open-sign-up exposure stands; that is an
   operational step for the owner, not something the repository enforces.
   Reopen if the club ever wants the API itself to refuse unlisted people.
+
+---
+
+## Mutation testing
+
+- **No mutation-testing gate until the runner is repeatable.** **Decided 2026-12-12**
+  (`kanban/blocked/mutation-testing-with-stryker.md`). Stryker.NET 5.2.0 with its
+  preview Microsoft.Testing.Platform runner is the only one that works with
+  xunit.v3, and on this repo it cannot be gated. Same tree, same settings, the
+  same 22 planted bugs in `Teams.cs` and `UnorderedPairs.cs` gave 9, 4, 6 and 6
+  unnoticed (truth: 6), and a timeout counts as a kill. Removing
+  `ArgumentNullException.ThrowIfNull(items)` from `UnorderedPairs.PairsOf`
+  breaks no test, yet one run reported it caught because the tests timed out, so
+  a gate would have passed a change that weakened the tests. A full Domain run
+  had not finished after about 27 minutes (limit: 15), mostly from the heavy
+  CsCheck properties running against every planted bug. Until then, test
+  hardening checks hand-plant faults, as `kanban/completed/rem_scoring-test-coverage-gaps.md`
+  did. Reopen when the MTP runner leaves preview and the kill and timeout
+  results repeat (the nearest open report is stryker-net#3832), then pick up the
+  parked story.
 
 ---
 

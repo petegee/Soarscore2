@@ -32,3 +32,4 @@ src/Soarscore.Api/*.db-*
 
 # Red-phase test lock (build/test-lock.sh) — per working copy, never committed
 .test-lock
+StrykerOutput/

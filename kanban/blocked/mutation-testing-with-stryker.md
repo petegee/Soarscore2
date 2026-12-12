@@ -2,6 +2,17 @@
 
 **Raised:** 2026-12-11 (owner request)
 **Started:** 2026-12-11
+**Parked:** 2026-12-12
+
+## Blocked
+Stryker.NET 5.2.0 with its preview MTP runner gave results that differ between
+identical runs, counted timeouts as kills, and could not finish a full Domain
+run in under 27 minutes (see Progress). Owner parked it on 2026-12-12; the
+reasons are in `kanban/deferred-decisions.md` ("Mutation testing"). It resumes
+when the runner is stable and a full Domain run finishes within 15 minutes.
+The tool entry, `stryker-config.json`, the ratchet options and
+`build/mutation-result.py` on this branch are the starting point, but the
+config, timings and plan must be re-verified (kanban rule 8).
 
 ## What
 Run Stryker.NET over `Soarscore.Domain` and `Soarscore.Application`. It plants
@@ -145,3 +156,62 @@ Not corpus-affecting.
 - `build/check-mutation.sh --self-test` passes.
 - Follow-up stubs exist for the areas worth hardening.
 - No file under `src/` changes behaviour.
+
+## Progress
+
+### 2026-12-12 — WI-1 and WI-2 measured; stopped before WI-3 (decision 3)
+
+Tool: `dotnet-stryker` 5.2.0 added to the existing root `dotnet-tools.json`
+(there is no `.config/` manifest; the root one already pins ReSharper).
+`stryker-config.json` at the root: MTP runner, both test projects, `perTest`
+coverage, concurrency 8, Json and Html reporters, `additional-timeout` 180000,
+and a test filter that leaves out the two `Timing` tests (Stryker's filter
+cannot use `Category`, so it names them). Stryker must run from the project
+directory (`src/Soarscore.Domain`, `src/Soarscore.Application`): from the root
+it detects the solution and refuses test projects. `StrykerOutput/` is ignored.
+
+**Planted faults** (each applied by hand, both test projects run with
+`Category!=Timing`, then reverted):
+
+| Fault | Stryker verdict | Test run (truth) |
+|---|---|---|
+| `RoundingSupport.cs:25` `1m / precision` to `1m * precision` | Killed (all runs) | 13 Domain + 5 Application tests fail: matches |
+| `RoundingSupport.cs:38` `/ factor` to `* factor` (killed in Stryker by property tests) | Killed (all runs) | 10 Domain tests fail, 0 Application; with names containing "Property" excluded 1 still fails, so not property-only: matches on verdict |
+| `UnorderedPairs.cs:10` remove `ThrowIfNull(items)` (removed statement) | Survived, Timeout, Survived, Survived across four runs | all pass: it survives |
+| `Competitions/Teams.cs:31` negate `Guid.TryParse` (and five like it in the file) | Timeout, Timeout, Survived, Timeout across four runs | all pass: it survives |
+
+Not done: a static-initialiser fault and a fault only the other project's tests
+catch (needs an Application run of about 25 minutes; stopped first).
+
+**Results do not repeat.** Same 22 mutants in four files, same tree:
+
+| Run | Settings | Time | Unkilled | Notes |
+|---|---|---|---|---|
+| a | concurrency 8, default timeout | 19m24 | 1 | 8 Timeouts counted as kills |
+| b | `CsCheck_Threads=1`, concurrency 12, default timeout | 14m56 | 0 | 9 Timeouts |
+| c | as b, `additional-timeout` 180 s | 22m54 | 9 | no Timeouts |
+| c2 | identical to c | 24m09 | 4 | five mutants in `Teams.cs` Survived in c and Timeout in c2 |
+| d | concurrency 1 | killed at 26m | | per-test coverage capture alone had not finished |
+
+`Teams.cs` unkilled: 6, 6, 9, 4 in runs a, b, c, c2 (truth: 6 of its mutants
+survive; the report's Timeouts are false kills). `UnorderedPairs.cs`: 1, 0, 1,
+1. Timeout counts as killed, so a mutant that the tests cannot catch is
+sometimes recorded as caught, even with a 180 s timeout.
+
+**Cost.** A full Domain run (3,342 testable mutants) was stopped at 22m30 of
+mutant testing after a 4-minute coverage capture, not finished. Per-test coverage
+capture alone takes 2.5 to 6 minutes at concurrency 8 to 12 and marks 7 to 16
+heavy property tests Dubious (run against every mutant). Each surviving
+mutant costs every covering test, about 3 CPU-minutes. A 22-mutant run took 15
+to 24 minutes. Full-run time is far over the 15-minute limit (decision 4).
+`CsCheck_Iter` and `CsCheck_Seed` did not shorten or steady the runs;
+`CsCheck_Threads=1` shortened them by about a quarter and removed thread
+oversubscription (load average 240 at default) but did not make results repeat.
+
+**Stop.** Decision 3: the gate would not be trustworthy (unrepeatable, with
+false kills from Timeout), and a full run is far past 15 minutes. Changed-files
+mode could be done from `git diff` rather than Stryker's `--since` (#4081 not
+re-tested), but it would still be slow and unrepeatable. WI-3 to WI-5 not done.
+Kept for the owner's decision: `build/ratchet.py` gained `--fail-unlisted` and
+`--scope` with self-tests (the other two gates' self-tests still pass), and
+`build/mutation-result.py` (report to ratchet result, with its own self-test).

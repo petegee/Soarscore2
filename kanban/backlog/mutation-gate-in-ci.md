@@ -11,6 +11,6 @@ A hand-run gate only protects scoring, draw and capture rules when someone
 remembers to run it.
 
 ## Before starting
-- Depends on `kanban/in-progress/mutation-testing-with-stryker.md`.
+- Depends on `kanban/blocked/mutation-testing-with-stryker.md`.
 - Use its measured run time and repeatability to decide whether every push can
   carry the run, or whether it needs a schedule or changed files only.
