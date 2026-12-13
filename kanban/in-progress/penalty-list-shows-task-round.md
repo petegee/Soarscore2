@@ -1,5 +1,7 @@
 # Story — Place each penalty on its competitor and task-round in the penalty list
 
+**Started:** 2026-12-13
+
 **Raised:** 2026-12-06 (refining the per-task-round penalty accrual story);
 widened 2026-12-13 (SoarscoreUI hand-over `ss_penalty-placement-read`)
 
